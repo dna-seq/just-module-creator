@@ -6,6 +6,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 Released 0.48.24 (tag `v0.48.24`, `669fbe5`, 2026-11-29): F173 (six dossiers + coverage test), F174 (check_identifiers without variants.csv), F175 (table-scope records keep counts and history), F176 (no enrich loop without variants.csv), all rechecked by the tester before the cut; plus the gwas_effects dossier's Open Targets posterior (9228ea9). 1138 pass; polygon `registry_check` of fto_bmi `verdict: true`. Tester rechecked it at the tag (7cd25bb): F174/F176 on a fresh cyp2c19 copy, F175 records stay two, fresh session reports v0.48.24. Previous: 0.48.23 (2026-11-28, just-dna 0.9.0). Next release no earlier than 2026-11-30; nothing queued.
 
+Issue #7 (2026-11-29, antonkulaga: Ensembl variations dataset): answered on the issue. Verification already reads that dataset (`ensembl` lane; `lookup_variant`, `enrich_module`); search by gene/region is RM148, waiting on an enricher region reader handed to the liaison (zulip 644574715).
+
 Registry 0.32 adopted and the enricher floored at 0.8.8: released in 0.48.14. The RM445 cache re-pull ran on this machine 2026-11-17.
 away at 05:02Z on 2026-11-05.
 
