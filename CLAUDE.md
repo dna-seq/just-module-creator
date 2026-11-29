@@ -613,6 +613,10 @@ retired with the seats' arrival (2026-11-05); it is in git history if a run outs
 - **"Your commit permit is bounded by this repo only."** Writing an upstream note is the whole job.
 - **Pushing is never persistent.** "push — in this session only." Releases and branch management stay
   the user's.
+- **"Most of sessions install this module from github, meaning that for your changes to take effect
+  you have to push to origin and wait until it will propagate ... instead of assuming they will use you
+  locally."** (2026-11-29.) A change is not live for any consumer until it is on origin; never test a
+  consumer's behaviour against this checkout. The tracked settings take the GitHub source too (§11).
 - **"When we are in plugin development mode we should remove and reinstall it on changes."** An
   install is a copy in `~/.claude/plugins/cache/`. Reinstall **once per batch**, before a new-session
   test, never per edit — it doesn't reach the running session, and uninstall deletes the running
@@ -848,13 +852,16 @@ answers a question over a number written here.*
   A skill needs no command file to be `/`-invocable; `tests/test_plugin_manifest.py` fails on a name
   collision. Lesson: test what the user does (invoke the name), not what you built.
 
-- **The plugin is pinned per repository, not in user scope (2026-10-16).** Here, the tracked
-  `.claude/settings.json` enables `just-module-creator@just-dna` from a `directory` marketplace at
-  `"./"`, so sessions here run this checkout; in -lite, its tracked settings enable `@dna-seq` (the
-  released plugin). A relative `directory` path resolves against the repo's main checkout, and a
-  project-declared marketplace is registered **at session start in a trusted folder**, not by
-  `claude plugin install` (which reports "not found in marketplace" until then).
-  `claude plugin marketplace add ./ --scope project` writes an absolute path; never commit that.
+- **Sessions here run the plugin from GitHub, like every consumer (2026-11-29; was a `directory`
+  marketplace at `"./"` since 2026-10-16).** The tracked `.claude/settings.json` declares `just-dna` as
+  `github dna-seq/just-module-creator`, the same source consumer clones install from. A
+  project-declared marketplace is registered **at session start in a trusted folder**, and marketplace
+  names are machine-wide: the old folder source re-registered `just-dna` as this checkout at every
+  session start here, orphaning the 0.48.24 install of every consumer clone on the machine (the MCP
+  server then timed out in just-dna-curation's seats). **Never declare `just-dna` with any other source
+  than the consumers'.** To try unreleased code, start a session with `claude --plugin-dir .`; a change
+  reaches anyone else only once pushed (and tagged, for clones that pin a tag). In -lite, the tracked
+  settings enable `@dna-seq` (the released plugin).
   The tracked settings also enable `manuscript-skills@dna-seq` (the writer seat's revision tools,
   2026-11-19). A machine or clone without it reports "1 error during load" at every reload until
   `claude plugin install manuscript-skills@dna-seq --scope project` runs once there. The install

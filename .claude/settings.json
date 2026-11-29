@@ -6,8 +6,8 @@
   "extraKnownMarketplaces": {
     "just-dna": {
       "source": {
-        "source": "directory",
-        "path": "./"
+        "source": "github",
+        "repo": "dna-seq/just-module-creator"
       }
     },
     "dna-seq": {
