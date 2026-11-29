@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Release 0.48.24 (tag v0.48.24, 669fbe5), 2026-11-29 ~02:40Z, over the wire and in a fresh Claude Code session:
+holds.** Fresh copies of the reference examples taken at the tag.
+- F174/F176: the CYP2C19 copy checks 1 gene clean from `allele_function`, `diplotypes`, `haplotypes`, attested, skip
+  reason kept, `next_step` null; a directory with only spec, licensing and README is still not applicable.
+- F175: two `variants.csv`/`rows` records on the HFE copy stay two in `review_queue`, "Moved:" reasons intact.
+- Polygon `contract_compatible: true`; `registry_check` on `assets/fto_bmi`: verdict true.
+- `claude -p` in this repo, one MCP tool allowed: instructions say v0.48.24, same `tables_read`, `next_step` null.
+  (`--permission-mode bypassPermissions` was refused by the auto-mode classifier; not needed, so not filed.)
+
 **F173 to F176, found and rechecked 2026-11-28 at main (F176 at d8398b2), on fresh servers and fresh copies of the two
 reference examples: all hold.** F173 (six dossiers) was the lead's ask; F174 and F175 were a drafting agent's
 candidates the lead relayed, reproduced at v0.48.23 before the fix; F176 came out of the F174 recheck.
