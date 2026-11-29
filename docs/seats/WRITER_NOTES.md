@@ -17,9 +17,11 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Destination**: none chosen. Ladder: BMC Bioinformatics (recommended), then Bioinformatics; preprint bioRxiv,
   arXiv fallback. The authors' priorities: "above 3 fast publish" (2026-10-19). Referees in the run: major revision
   at BMC, Application Note or reject at Bioinformatics.
-- **Open in the record**: `evaluation-corpus` (later-round raw archive not recovered), `no-baseline` (never scored
-  against the same model without the plugin), `outside-namespaces` (IC-7), `scored-round-version` (RP-4),
-  `fee-route`, `biorxiv-version-boundary`; `ai_use_case` (the paper's own AI-assistance account) not confirmed.
+- **Open in the record**: `evaluation-corpus` (later-round raw archive not recovered), `no-baseline` (answered in
+  part by round 5), `outside-namespaces` (IC-7, desk #485), `fee-route`, `biorxiv-version-boundary`; `ai_use_case`
+  (the paper's own AI-assistance account) not confirmed. `scored-round-version` closed 2026-11-29 (122b2c4): the four
+  benchmark papers are bibliography entries. The tester was told its centenarian and ards `metadata.json` name the
+  wrong first authors (Wang and Sun for Raj and Dinh).
 - **Build**: renders. `uv run manuscript manuscript` with `MANUSCRIPT_TECTONIC=~/.local/bin/tectonic` (0.17.0):
   15 pages, 5705 words in the Markdown twin (appendix included); the built `.md` is byte-identical to the
   committed one. `.env` was pointed there on 2026-11-18; the old `tectonic-musl` binary is gone from this box.
