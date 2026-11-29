@@ -339,7 +339,7 @@ item reads "built and tested against a recorded payload", never done.
 
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
-**State:** waits until the enricher ships a public region reader over its `ensembl` lane (handed to the liaison 2026-11-29 for a format `S<n>`) · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+**State:** waits until 2026-12-06: the enricher shipping a public region reader over its `ensembl` lane (handed to the liaison 2026-11-29 for a format `S<n>`); re-check upstream then · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
 
 The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
 (`just_dna_enricher.locations`), and it already backs the verification half of #7:
