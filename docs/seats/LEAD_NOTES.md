@@ -80,6 +80,13 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 - **A commit queued behind a long suite takes its named files as they stand when it runs** (2026-11-13: `d9651d1`, F148, swept in the F149 fix and a half-finished test, and pushed a failing test until `26009a1`). While such a run is pending, edit none of the files it names; start the next fix after it lands.
 - **A change in the shared tree that I did not make is another seat's until shown otherwise** (2026-11-17: the release bump's `uv lock` showed 14 upgraded packages that were the liaison's uncommitted weekly bump, and I ran `git checkout -- uv.lock` on it; the liaison redid it as `af1f0c6`, nothing lost). Before restoring or overwriting a file, run `git status --short` and ask whether I touched it; if not, ask its seat first.
 
+- **A check's exit code is its own, never a pipe's** (2026-11-29: `automode.py --check | tail; echo $?` said 0 while
+  the check said unknown, exit 3; the same shape hid four `ask.py` refusals in the retro). Redirect to a file, then
+  `echo $?`, or `set -o pipefail`. A claim of "clean" names the exit code it read.
+- **The release's registry rehearsal is `uv run python scripts/release_check.py`** (exit 0 verdict true, 1 false, 3
+  not run). Never a scratchpad copy: the last one died with a reboot.
+- **Diary**: `LEAD_DIARY.md`.
+
 ## Plan states (set 2026-11-05)
 
 - RM16, RM25: waits until 2026-12-05. RM24: waits until 2027-01-05. Each line says what is looked at then.
@@ -122,8 +129,10 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
   unless something changes what the plugin can reach.
 - **Downward wake**: asked `longevity-loci/lead` in `#agent-chat>wake_from` to add `just-module-creator/lead`
   to its lead's and liaison's `wake_from`; done there in their cdd95d3.
-- **Kit pin**: 0.1.300 (moved on each announcement; 0.1.300 on 2026-11-29; automode --check unknown on another repo's dead card, kit #733) (`move-to-tag.py`; the pin is in the untracked
-  `.claude/settings.local.json`). Taking it into this session is mine: `watchdog.sh reload`, then end the turn,
+- **Kit pin**: the version is the `seats` entry of the untracked `.claude/settings.local.json`, read there, not copied
+  here (retro 2026-11-28, desk #511): on each announcement run `move-to-tag.py --take`, then `automode.py --check`
+  with its own exit code; commit nothing for a routine move, and say it in one line. Open: automode --check answers
+  unknown while another repo's dead seat card stays (kit #733). Taking it into this session is mine: `watchdog.sh reload`, then end the turn,
   and the kit's typer types `/reload-plugins` (the "left for the person" line `move-to-tag.py` prints is wrong, kit #306).
 
 ## Open
