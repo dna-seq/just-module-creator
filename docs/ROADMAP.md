@@ -336,3 +336,18 @@ Slices, each safe to release on its own:
 Codex: whether it has a question tool and what its hook calls it is measured before any matcher is written;
 none means an abstention written into the design. A live run needs a person at a session; until then the
 item reads "built and tested against a recorded payload", never done.
+
+## RM148 — find variants by gene or region in the Ensembl snapshot
+
+**State:** waits until the enricher ships a public region reader over its `ensembl` lane (handed to the liaison 2026-11-29 for a format `S<n>`) · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+
+The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
+(`just_dna_enricher.locations`), and it already backs the verification half of #7:
+`lookup_variant` for one row, and `enrich_module` for a module (`ref_mismatches`,
+`allele_mismatches`, `stale_rsids`). What no tool does is the other half: list the
+Ensembl records in a GRCh38 window, or in a gene's span (`gene_spans.gene_span`, MANE).
+The enricher's public reader, `resolver.lookup_loci`, answers only by rsID or exact
+position, and the lane's parquet layout is upstream's, so building the range scan here
+would reach into it (CLAUDE.md §2). Once the reader ships in what we install: a tool
+taking `gene` or `chrom`/`start`/`end`, routed like `lookup_variant` (`LANES_FOR`), with a
+row cap and `truncated`, its answer a list of candidates to check rather than cells to copy.
