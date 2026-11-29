@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F177 | S168; registry S37 | ours RM148, waits on both | filed 2026-11-29, unanswered |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
 | F132 | S142 | RM427 | patch half passes on 0.8.4; remedy key (minor) open |
@@ -117,6 +118,19 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F177 — no public reader lists the Ensembl lane by region, so issue #7's gene or region search cannot be built (format `S168`, registry `S37`)
+
+**State: filed 2026-11-29 in both intakes, unanswered.** Handed by the lead for RM148 (issue #7: search the
+`ensembl` lane, `just-dna-seq/ensembl_variations_split`, by gene or GRCh38 region). Read on what we install
+(enricher 0.9.0, registry 0.35.0): `resolver.lookup_loci` answers by rsID or exact `(chrom, start, ref, alt)`
+only, and the registry's keyed lane lookup compares the lane's `id`, `chrom` and `start` exactly
+(`key_compare.KEY_COMPARES`), so neither side can list a window. Asked: format `S168`, a public
+`variants_in_region(reference, chrom, start, end, *, limit)` beside `lookup_loci` that says when the limit
+cut it; registry `S37`, a range route over the lane on that reader. A gene stays ours (`gene_spans.gene_span`,
+then the window). **Ours meanwhile: nothing.** Building the scan here would read the lane's parquet layout,
+which is theirs (CLAUDE.md §2); verification by rsID and position is unaffected. Closes when both ship, are in
+our lock and serving on both instances, and RM148 lands.
 
 ## Registry `S35` — an outside reviewer's edit can turn an owner's pinned critique into `curated` (no F#: the tester's S33 check)
 
