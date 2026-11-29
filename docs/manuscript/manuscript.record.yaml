@@ -414,7 +414,11 @@ open_issues:
   update: 'Caption names plugin 0.27.0, just-dna-compiler 0.6.6, Claude Code 2.1.251 and Claude Opus 5, from the
     recovered runs (evaluation-corpus); the person, 2026-11-19: "By". Still open: the paper scored, as a
     bibliography entry.'
-  status: open
+  update2: 'Closed 2026-11-29: the scored paper (Sheikholmolouki et al. 2025, PMID 41249831), the study it
+    replicates (Hirvonen et al. 2017, PMID 28399814) and the two papers the round-5 comparison adds (Raj et al.
+    2025, PMID 41057961; Dinh et al. 2026, PMID 41405793) are bibliography entries, cited where each paper is
+    introduced; metadata read from PubMed by DOI.'
+  status: closed
   route: author-required
 - id: frontier-research-club
   summary: 'The person, 2026-11-18: "retrofit paper draft to be eligible for https://frontierresearchclub.de/",

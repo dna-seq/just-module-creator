@@ -559,11 +559,11 @@ Run & rsID recall & Pair recall & Decoy rate & Citation recall & Direction \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:scores} reports three runs of one prompt on one paper: a smoke
+Table~\ref{tab:scores} reports three runs of one prompt on one paper~\citep{sheikholmolouki2025sirt6}: a smoke
 test showing that the workflow runs end to end and what its output looks like,
 not evidence of reliability across papers, traits, or models. All
 three recovered the variant the paper supports, cited both it and the
-earlier study it replicates, agreed on effect direction, and introduced no
+earlier study it replicates~\citep{hirvonen2017sirt6}, agreed on effect direction, and introduced no
 decoy. Two matched the reference on every genotype row, including a
 homozygous row that asserts nothing because neither cohort observed a
 carrier. All three declined to propagate the seed paper's description of
@@ -643,9 +643,9 @@ written guidance no longer named any of the three papers.
 
 The three papers are the SIRT6 paper of Table~\ref{tab:scores}, scored against
 the adjudicated reference (Table~\ref{tab:baseline-sirt6}); a whole-genome study
-of long-lived individuals with no control group (centenarian); and a
+of long-lived individuals with no control group \citep[centenarian;][]{raj2025centenarians}; and a
 multivariate GWAS of age-related disease whose per-variant statistics are in
-supplementary workbooks (ARDS). The last two have no expert reference, so their
+supplementary workbooks \citep[ARDS;][]{dinh2026multimorbidity}. The last two have no expert reference, so their
 rows were checked one by one against the paper: whether each variant appears
 in it, whether each position agrees with the one the plugin resolved through
 Ensembl or, outside that set, with a live Ensembl record, whether each risk
