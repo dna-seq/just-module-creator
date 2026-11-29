@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.24] — 2026-11-29
+
 - **The `gwas_effects.csv` dossier names its second writer**: the Open Targets pass fills `posterior_probability` and `fine_mapping_method` on rows the GWAS pass wrote. The page now says when it leaves them empty, that filling them moves the table's fact signature, and that deleting and re-deriving the table drops every posterior until that pass runs again.
 
 - **No loop on a module without `variants.csv`** (F176): `check_identifiers` told the agent to run `enrich_module` and call again whenever the gene/chromosome comparison was skipped, even where resolution could not help (no `variants.csv` rows, no gene, no chromosome from HGNC). It now offers that step only when a variant's chromosome is what is missing.
