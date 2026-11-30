@@ -151,11 +151,11 @@ A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plu
   names `JMC_TEST_API_KEY`, the saved account and the `X-Registry-Test-Token` header, and says `http` mode alone does
   not help; with the header set to a probe string, `registry_whoami` gets the polygon's 401, so the header outranks the
   saved account.
-- **F181 not yet rechecked from a fresh session**: the second `claude -p` (~18:44Z) said the plugin "is enabled in
-  project settings but isn't installed"; `claude plugin list` has no `@just-dna` entry while the cache holds 0.48.25
-  and no install was running. Told the lead (644840343). It held on main at 484e4ed (below), so only the
-  fresh-session leg is owed. Rerun: a fresh copy of `data/interim/test_mt3243_wrong`'s three files, `enrich_module`,
-  read `different_events`.
+- **F181 holds** in a fresh `claude -p` session (v0.48.25, 18:53Z, after the lead reinstalled `@just-dna`): a fresh
+  copy of `test_mt3243_wrong` gives `different_events: ["rs1800562: rs1800562 resolves to 6:26092913, a different
+  variant from MT:3243:G (placement unplaced)"]`. The first attempt (~18:44Z) found no `@just-dna` install record,
+  right after the marketplace refreshed at 18:44:34Z; the lead ran no uninstall and the cause is unknown. The install
+  survived this session, so it did not reproduce. If it recurs, that is the case to write up.
 
 **Heteroplasmy probe, 2026-11-30 ~18:15–18:30Z, v0.48.24, host wire, unattended.** The 2026-11-30 handoff's two
 open items were still blocked (no tag past v0.48.24; kit #754 open, no reply), so the next probe came from
