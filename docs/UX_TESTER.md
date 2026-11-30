@@ -143,6 +143,19 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Heteroplasmy probe, 2026-11-30 ~18:15–18:30Z, v0.48.24, host wire, unattended.** The 2026-11-30 handoff's two
+open items were still blocked (no tag past v0.48.24; kit #754 open, no reply), so the next probe came from
+`dogfooding.md`'s "Probes not yet run", first brought up to date (044d9c4: F100/F101, binning and publish had all
+run). `heteroplasmy.csv` was the unrun one. Result: `assets/mt3243_heteroplasmy` (7783f91), m.3243A>G in blood
+from Grady 2018, two bins sharing 0.03, the sentinel. Every bound attack and every scope claim held (the README
+lists them). Two findings, both upstream's, both with the liaison:
+- **F179** (high, format `S169` filed by the liaison): `lookup_variant` by coordinate says `checked: clinvar` and
+  returns no ClinVar call (C282Y, m.3243A>G). The lead had uncommitted work on it in `research.py` at 18:30Z.
+- **F180** (medium, handed 18:28Z, not yet filed as of then): bins naming no variant compile strict under a
+  `positional_rows_unjoinable` warning whose remedy does not apply. Repro dir `data/interim/test_mt3243_noid`.
+Next: recheck F179 at the release that carries the lead's change; the paralogous-rsID probe is the one unrun
+item left on the list.
+
 **Untested items from the 2026-11-30 handoff, worked unattended the same evening, at v0.48.24 (no newer tag):**
 - **F176's still-stepped case: holds.** The HFE reference example has two coordinate-authored rows, which is why the
   2026-11-28 copy without `resolution.csv` still compared. With those two rows and `resolution.csv` removed (11 rsID-only
