@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_variant` by coordinate no longer passes an empty ClinVar answer as a clean one** (F179): the enricher's coordinate key returns no ClinVar call for variants ClinVar calls pathogenic (HFE C282Y, m.3243A>G), while naming the rsID that would answer. When that happens the answer now carries a warning naming the rsID to look up again by. The fix itself is upstream's, filed as format S169.
+
 - **`authenticate`'s refusal no longer sends an agent to a dead end** (F178): on the 2026-07-28 wire it offered "a session-bearing HTTP transport", and a default client over this server's own `http` mode is refused the same way. It now names the env var, a saved account, and over HTTP the request header that carries the token on each call.
 
 ## [0.48.24] — 2026-11-29

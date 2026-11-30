@@ -39,7 +39,7 @@ identity cells emptied; `compile_module(spec_dir=..., strict=True)`.
 ## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
-heteroplasmy probe · **Severity:** high · **Status:** open; upstream's (enricher `lookup`), filed by the liaison
+heteroplasmy probe · **Severity:** high · **Status:** upstream's (enricher `lookup`), filed by the liaison as format S169; **stated here** 2026-11-30 (unreleased): a coordinate key with no `rsid`, an empty `clin_sig` and an `rsid_candidates` entry gets a warning naming the rsID to re-ask by. No pivot: re-asking inside the tool would be a workaround in their layer, and a pick among several candidates ours to get wrong. The warning comes out when the fix is in what we install.
 as format `S169` (2026-11-30)
 
 `lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
