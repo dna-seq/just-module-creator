@@ -239,5 +239,5 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 
 - The lead is also seated on the cluster machine (account seat-37), on the person's word that it must run there. Another lead session commits as winternewt from another machine and is not on the chat. Desk #109 asks whether to stop it. Default: both run, and this lead reads `git log` before an item and skips any the other touched.
 - Done: `8983c74`. The tracked settings take `just-dna` from GitHub; the folder source had clobbered every consumer clone's install on the machine. §10 and §11 say so.
-- The kit pin was not moved to v0.1.302: `move-to-tag.py` refuses while the machine's user-scope pin names v0.1.255, which is the organisation's tooling seat's to move. Retry once it moves.
+- The kit pin was not moved to v0.1.302: `move-to-tag.py` refuses while the machine's user-scope pin names v0.1.255, which is the organisation's tooling seat's to move. It is held at v0.1.255 on purpose, on the person's word, as that seat said on 2026-11-30. Don't retry: the tooling seat will say when the machine is on v0.1.303.
 - Acting duties handed to this seat by the watcher (pm milestones, liaison upstream-index): held until desk #109 settles, so the two leads do not both run them.
