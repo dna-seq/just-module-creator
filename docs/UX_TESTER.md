@@ -154,8 +154,12 @@ lists them). Two findings, both upstream's, both with the liaison:
   stdio servers (scratchpad `call.py`): both coordinate keys warn and name the rsID; the rsID key does not warn.
 - **F180** (medium, format `S170`): bins naming no variant compile strict under a `positional_rows_unjoinable`
   warning whose remedy does not apply; our `on_this_surface` repeats it. Repro `data/interim/test_mt3243_noid`.
-- **F181** (low, layer unsettled): `enrich_module` answers clean while its `resolution.csv` marks the row
-  `different_event`. Repro `data/interim/test_mt3243_wrong`.
+- **F181** (low): `enrich_module` answered clean while its `resolution.csv` marked the row `different_event`.
+  Fixed by the lead (a99e39f, unreleased); **holds on main at 484e4ed**, fresh stdio server, fresh copies: the
+  wrong copy's `different_events` names `rs1800562 resolves to 6:26092913, a different variant from MT:3243:G
+  (placement unplaced)`; the honest example's is `[]`. Recheck in a fresh session at 0.48.25.
+- Upstream answers (just-dna-compiler triage): S169 is RM490, S170 is RM491, both patches; 0.48.25 is to carry
+  F178, F179 and F181.
 - Advisor-driven check: the polygon blocks a wrong `ref` on a copy never enriched locally
   (`data/interim/test_mt3243_wrongref2`), so the README's claim does not lean on a local `verification.json`.
 Next: recheck F179 at the release that carries d75f458, from a fresh Claude session; the paralogous-rsID probe is
