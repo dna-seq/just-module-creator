@@ -27,17 +27,21 @@ fulltext by the agent named in `curator`.
 - **F179** (format `S169`): `lookup_variant` keyed by coordinate (MT:3243 A>G, and HFE C282Y at 6:26092913)
   lists `clinvar` under `checked` and returns no ClinVar call, while the rsID key returns pathogenic. The
   enricher's lookup, passed through unchanged.
-- **F180**: bins that name no variant (no rsID, no coordinate) lint clean and compile strict. The one warning
-  says the table "joins by rsID only" and to run enrich, and neither applies.
+- **F180** (format `S170`): bins that name no variant (no rsID, no coordinate) lint clean and compile strict.
+  The one warning says the table "joins by rsID only" and to run enrich, and neither applies.
+- **F181**: with an rsID from another chromosome on the rows, `enrich_module` answers a clean success while the
+  `resolution.csv` it writes marks the row `different_event`; only the compile says so.
 
 ## What held
 
 - **Bounds:** a shared bound on a continuous axis is clean, a real gap is warned (`no bin covers (0.02,
   0.03)`), an overlap is an error, bounds outside [0, 1] are errors, a missing sentinel is warned, and
   `quantised` on an allele fraction flags the off-grid bound and reports no interior gap, as documented.
-- **Checks reach this table:** `enrich_module` reports a wrong `ref` on it (`authored ref 'C' disagrees with
-  GRCh38 MT:3243, which is 'A'`), and the polygon's `registry_check` blocks it. `enrich_literature_pass` reports a
-  nonexistent `pmid` on a bin. Compile reports an rsID whose locus contradicts the row's coordinate.
+- **Checks reach this table:** on rows keyed by coordinate alone, `enrich_module` reports a wrong `ref`
+  (`authored ref 'C' disagrees with GRCh38 MT:3243, which is 'A'`), and the polygon's `registry_check` blocks it,
+  also on a copy never enriched locally. `enrich_literature_pass` reports a nonexistent `pmid` on a bin. An rsID
+  whose locus contradicts the row's coordinate is reported at compile, as a warning; `enrich_module` says nothing
+  about it (F181).
 - **Build:** strict validate and strict compile agree, with 3 positional rows, all placed. The polygon's
   `registry_check` (`test-sheep/test_mt3243_heteroplasmy`) gives `verdict: true` with the same
   `content_signature` as the local compile.

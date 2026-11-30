@@ -14,11 +14,35 @@ is usable, and what is missing.
 
 ---
 
+## F181 — `enrich_module` reports a clean success while it writes a resolution row that contradicts the authored locus
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
+**Severity:** low · **Status:** open; layer not settled (the enricher's result or our projection of it), lead
+and liaison told
+
+`enrich_module`'s docstring calls it *"the only thing that can catch the mistake no offline gate can"*. On a
+`heteroplasmy.csv` whose rows author `chrom=MT, start=3243` beside `rsid=rs1800562` (HFE, chromosome 6), it
+returned `success: true, resolved: 1, warnings: [], allele_mismatches: [], ref_mismatches: []`. The
+`resolution.csv` it wrote in the same call says otherwise: the rsID placed at `6:26092913`,
+`placement_verdict: unplaced`, `authored_event: different_event`, `judged_coordinate: MT:3243:G`. Nothing in
+the answer points at that row. The contradiction surfaces one step later: `compile_module` carries
+`rsid_coordinate_agreement` (1 of 1) and `positional_identity_contradicted` for all three rows, as warnings, so a
+strict compile still succeeds.
+
+Upstream records the verdict by design (`just_dna_enricher.events.AUTHORED_EVENT_VERDICT`); what is missing is a
+line in the pass's own answer. Nothing in `src/` reads `authored_event` or `placement_verdict`.
+
+**Reproduce:** the reference example's `heteroplasmy.csv` with `rsid=rs1800562` on all three rows,
+`enrich_module`, then read `resolution.csv` (`data/interim/test_mt3243_wrong`, which also carries a wrong
+`ref` and a nonexistent `pmid`).
+
 ## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
 **Severity:** medium · **Status:** open; upstream's (format's `HeteroplasmyRow` and the compiler's warning),
-handed to the liaison
+filed by the liaison as format `S170` (2026-11-30). **Our half, the lead's to weigh:** the compile's
+`on_this_surface` translates the inapplicable remedy into ours (`just-dna-enricher enrich` is `enrich_module`),
+so our surface repeats the wrong advice, and `next_step` stays null with 0 of 3 rows placed.
 
 `table_requirements("heteroplasmy.csv")` has `any_of: []`, where `variants.csv` carries "rsid OR chrom+start".
 So three bins with `gene=MT-TL1`, `reference_sequence=NC_012920.1`, `tissue=blood` and no `rsid`, `chrom`,
