@@ -18,7 +18,7 @@ is usable, and what is missing.
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
 **Severity:** medium · **Status:** open; upstream's (format's `HeteroplasmyRow` and the compiler's warning),
-filed by the liaison as format `S170` (2026-11-30). **Our half, the lead's to weigh:** the compile's
+filed by the liaison as format `S170` (2026-11-30). **Our half, weighed by the lead 2026-11-30: no change here, the whole fix is S170.** `on_this_surface` translates upstream's remedy faithfully, so when S170 corrects the warning the translation follows; making it context-aware would special-case a wrong message we filed. A lint of our own for identity-less rows would hold format's policy (whether a variant-less heteroplasmy row may exist, which S170 asks them). `next_step` stays null because no tool here repairs a row that names no variant: authoring its identity is module-curate's. Reopen if S170 is refused. The finding as recorded:  the compile's
 `on_this_surface` translates the inapplicable remedy into ours (`just-dna-enricher enrich` is `enrich_module`),
 so our surface repeats the wrong advice, and `next_step` stays null with 0 of 3 rows placed.
 
