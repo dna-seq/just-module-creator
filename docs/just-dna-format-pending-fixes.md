@@ -86,7 +86,7 @@ its history.
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
 | F180 | S170 | — | filed 2026-11-30, unanswered |
-| F179 | S169 | — | filed 2026-11-30, unanswered; our interim is the lead's call |
+| F179 | S169 | — | filed 2026-11-30, unanswered; our interim warning on main (`d75f458`, unreleased) |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
@@ -141,8 +141,9 @@ by the liaison on the installed enricher 0.9.0, offline: `rsid="rs1800562"` give
 m.3243A>G. Read in their `lookup.py`: a position key fills `rsid_candidates`, never `loci` (RM125, by design), and
 `_lookup_clin_sig` asks only alleles from `loci`, so it returns silently while the ClinVar loci link has already
 added its label to `checked`. Asked: read ClinVar at the authored allele for a position key, or at least say
-`clin_sig` was not asked and name the candidate. **Ours meanwhile: the lead's call** (a pivot on a single
-`rsid_candidates` entry, or a next step); nothing shipped yet.
+`clin_sig` was not asked and name the candidate. **Ours meanwhile (the lead, `d75f458`, unreleased):** no
+pivot; a coordinate key with no `rsid`, an empty `clin_sig` and an `rsid_candidates` entry carries a
+just-module-creator warning naming the rsID to re-ask by. It comes out when S169's fix is in our lock.
 
 ## F177 — no public reader lists the Ensembl lane by region, so issue #7's gene or region search cannot be built (format `S168`, registry `S37`)
 
