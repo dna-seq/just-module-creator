@@ -115,6 +115,11 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Recipe change, 2026-11-29 (CLAUDE.md §11):** sessions in this repo now install the plugin from GitHub like every
+consumer. A plain `claude -p` here therefore tests the pushed and tagged release, which is the right check for a
+release. To try main before a tag, use `claude --plugin-dir .`. `call.py` probes keep running this checkout. The
+scratchpad (`r5/call.py`) was lost in the 2026-11-29 reboot, so rebuild it from the recipe above when it's next needed.
+
 **Release 0.48.24 (tag v0.48.24, 669fbe5), 2026-11-29 ~02:40Z, over the wire and in a fresh Claude Code session:
 holds.** Fresh copies of the reference examples taken at the tag.
 - F174/F176: the CYP2C19 copy checks 1 gene clean from `allele_function`, `diplotypes`, `haplotypes`, attested, skip
