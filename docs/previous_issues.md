@@ -6,6 +6,35 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F181 — `enrich_module` reports a clean success while it writes a resolution row that contradicts the authored locus
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
+**Severity:** low · **Status:** resolved here 2026-11-30 (unreleased)
+
+`enrich_module`'s docstring calls it *"the only thing that can catch the mistake no offline gate can"*. On a
+`heteroplasmy.csv` whose rows author `chrom=MT, start=3243` beside `rsid=rs1800562` (HFE, chromosome 6), it
+returned `success: true, resolved: 1, warnings: [], allele_mismatches: [], ref_mismatches: []`. The
+`resolution.csv` it wrote in the same call says otherwise: the rsID placed at `6:26092913`,
+`placement_verdict: unplaced`, `authored_event: different_event`, `judged_coordinate: MT:3243:G`. Nothing in
+the answer points at that row. The contradiction surfaces one step later: `compile_module` carries
+`rsid_coordinate_agreement` (1 of 1) and `positional_identity_contradicted` for all three rows, as warnings, so a
+strict compile still succeeds.
+
+Upstream records the verdict by design (`just_dna_enricher.events.AUTHORED_EVENT_VERDICT`); what is missing is a
+line in the pass's own answer. Nothing in `src/` reads `authored_event` or `placement_verdict`.
+
+**Reproduce:** the reference example's `heteroplasmy.csv` with `rsid=rs1800562` on all three rows,
+`enrich_module`, then read `resolution.csv` (`data/interim/test_mt3243_wrong`, which also carries a wrong
+`ref` and a nonexistent `pmid`).
+
+**Resolution.** Ours: the sidecar already carries the verdict, so reading it back is this layer's
+(CLAUDE.md §10, "if a sidecar already carries a derived value, joining it is ours"). `EnrichReport`
+gains `different_events`, one line per variant key the pass wrote as `authored_event: different_event`:
+where the rsID landed, the authored coordinate judged, and the placement verdict
+(`passes._different_event_lines`). `undecided` is left out on purpose. Pinned by
+`tests/test_passes.py::test_a_row_judged_a_different_event_is_named_in_the_answer`, built on upstream's
+own `ResolutionRow`. Whether the enricher's own result should say it too stays open for the liaison.
+
 ## F178 — `authenticate`'s refusal on the 2026-07-28 wire offers "a session-bearing HTTP transport", and this server's own `http` mode is not one on that wire
 
 **Found:** 2026-11-30, probing `authenticate` on the modern wire at v0.48.24 · **Severity:** low · **Status:** resolved 2026-11-30 (unreleased)

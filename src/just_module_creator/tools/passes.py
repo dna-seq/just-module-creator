@@ -752,6 +752,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 _allele_mismatch_line(m) for m in getattr(result, "allele_mismatches", []) or []
             ],
             vrs_minted=getattr(vrs, "minted", None) if vrs else None,
+            different_events=_different_event_lines(getattr(result, "rows", []) or []),
             # Upstream RM48's wrong-build pass, run inside `enrich` over the mismatched rows
             # only. It was computed and dropped here until 2026-11-14; its two fields travel
             # together, since an empty list alone means both "asked, nothing" and "never asked".
@@ -762,6 +763,35 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             warnings=warnings,
             note=_REGENERATE_NOTE,
         )
+
+
+def _different_event_lines(rows: list[Any]) -> list[str]:
+    """The rows upstream judged `different_event`, one line per variant key, sorted (F181).
+
+    Upstream records the verdict in `resolution.csv` by design
+    (`just_dna_enricher.events.AUTHORED_EVENT_VERDICT`) and says nothing of it in the pass's
+    answer, so `enrich_module` once returned `success`, no warnings and no mismatches while
+    writing a row that placed an MT rsID's partner on chromosome 6. The sidecar is upstream's
+    and already carries the value; reading it back into the answer is ours. Only
+    `different_event`: `undecided` is no contradiction, and listing it would bury the one
+    that is.
+    """
+    lines: dict[str, str] = {}
+    for row in rows:
+        if getattr(row, "authored_event", None) != "different_event":
+            continue
+        key = str(getattr(row, "variant_key", "") or getattr(row, "rsid", "") or "?")
+        rsid = getattr(row, "rsid", None)
+        chrom, start = getattr(row, "chrom", None), getattr(row, "start", None)
+        landed = f"{chrom}:{start}" if chrom is not None and start is not None else "no locus"
+        judged = getattr(row, "judged_coordinate", None) or "the authored coordinate"
+        verdict = getattr(row, "placement_verdict", None)
+        lines.setdefault(
+            key,
+            f"{key}: {rsid or 'the rsID'} resolves to {landed}, a different variant from "
+            f"{judged}" + (f" (placement {verdict})" if verdict else ""),
+        )
+    return [lines[k] for k in sorted(lines)]
 
 
 def _allele_mismatch_line(mismatch: AlleleMismatch) -> str:

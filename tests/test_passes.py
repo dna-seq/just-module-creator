@@ -1955,3 +1955,63 @@ async def test_the_wrong_build_diagnosis_reaches_the_report(
     assert report.build_diagnoses == expected
     assert report.build_not_diagnosed == not_diagnosed
     assert handed["grch37_client"] is not None
+
+
+async def test_a_row_judged_a_different_event_is_named_in_the_answer(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F181: `enrich_module` answered success with no warnings while the resolution.csv it
+    wrote said `authored_event: different_event` (rs1800562 placed at 6:26092913 on a row
+    authored at MT:3243). The rows are upstream's own model, built as the enricher builds
+    them, so a renamed field fails here rather than going quiet."""
+    from just_dna_format.resolution import ResolutionRow
+
+    from just_module_creator.tools import passes
+
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    contradicted = ResolutionRow(
+        variant_key="rs1800562",
+        rsid="rs1800562",
+        chrom="6",
+        start=26092913,
+        status="resolved",
+        source="ensembl",
+        placement_witness="clinvar",
+        placement_verdict="unplaced",
+        authored_event="different_event",
+        judged_coordinate="MT:3243:G",
+    )
+    agreeing = ResolutionRow(
+        variant_key="rs4988235",
+        rsid="rs4988235",
+        chrom="2",
+        start=135851076,
+        status="resolved",
+        source="ensembl",
+        authored_event="same_event",
+        judged_coordinate="2:135851076:G",
+    )
+
+    class _Result:
+        rows = [agreeing, contradicted, contradicted]
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.resolved == 3, "the haystack: all three rows reached the answer"
+    [line] = report.different_events
+    assert line.startswith("rs1800562: ")
+    assert "6:26092913" in line and "MT:3243:G" in line and "unplaced" in line
+    assert not any("rs4988235" in e for e in report.different_events)

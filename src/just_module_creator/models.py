@@ -1917,6 +1917,15 @@ class EnrichReport(BaseModel):
         "strand flip, the usual cause.",
     )
     vrs_minted: int | None = Field(default=None, description="VRS allele ids stamped.")
+    different_events: list[str] = Field(
+        default_factory=list,
+        description="Rows this pass wrote to resolution.csv with `authored_event: "
+        "different_event`: the rsID resolved somewhere the authored coordinate is not, so "
+        "the row names two variants. Each line gives the key, where the rsID landed and the "
+        "authored coordinate judged. Not an Ensembl outage and not a strand question: one of "
+        "the two identity cells is wrong, and which is the author's call. The compile warns "
+        "on these and still succeeds under strict.",
+    )
     build_diagnoses: list[str] = Field(
         default_factory=list,
         description="Which `ref_mismatches` read as GRCh37 (hg19) coordinates in a GRCh38 "
