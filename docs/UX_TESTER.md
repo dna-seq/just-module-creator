@@ -143,6 +143,20 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Release 0.48.25 (tag v0.48.25, ef9ed0c), 2026-11-30 ~18:45Z.**
+- **F179 holds** in a fresh `claude -p` session (instructions say v0.48.25): `lookup_variant(chrom=6, start=26092913,
+  ref=G, alts=A)` warns that the empty `clin_sig` is not "ClinVar has nothing" and names rs1800562. Upstream's own fix
+  (RM490) is on just-dna-compiler main, unreleased; the warning comes out when it reaches our lock.
+- **F178 holds** over `http` on the modern wire (scratchpad `modern2.py`, port 3047, stopped by pid): the refusal
+  names `JMC_TEST_API_KEY`, the saved account and the `X-Registry-Test-Token` header, and says `http` mode alone does
+  not help; with the header set to a probe string, `registry_whoami` gets the polygon's 401, so the header outranks the
+  saved account.
+- **F181 not yet rechecked from a fresh session**: the second `claude -p` (~18:44Z) said the plugin "is enabled in
+  project settings but isn't installed"; `claude plugin list` has no `@just-dna` entry while the cache holds 0.48.25
+  and no install was running. Told the lead (644840343). It held on main at 484e4ed (below), so only the
+  fresh-session leg is owed. Rerun: a fresh copy of `data/interim/test_mt3243_wrong`'s three files, `enrich_module`,
+  read `different_events`.
+
 **Heteroplasmy probe, 2026-11-30 ~18:15–18:30Z, v0.48.24, host wire, unattended.** The 2026-11-30 handoff's two
 open items were still blocked (no tag past v0.48.24; kit #754 open, no reply), so the next probe came from
 `dogfooding.md`'s "Probes not yet run", first brought up to date (044d9c4: F100/F101, binning and publish had all
