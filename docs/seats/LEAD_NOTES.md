@@ -234,3 +234,10 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
   1.x enricher (their RM344), and a polars change alone moves `artifact.digest`. longevity-loci capped both
   `<2` until this plugin moves. At that move, copy `assets/reference_examples/` again from the adopted tag
   (its README). longevity-loci asked for a word when we plan it: post it in `#agent-chat>upstream`.
+
+## Seated on the cluster machine (2026-11-30)
+
+- The lead is also seated on the cluster machine (account seat-37), on the person's word that it must run there. Another lead session commits as winternewt from another machine and is not on the chat. Desk #109 asks whether to stop it. Default: both run, and this lead reads `git log` before an item and skips any the other touched.
+- Done: `8983c74`. The tracked settings take `just-dna` from GitHub; the folder source had clobbered every consumer clone's install on the machine. §10 and §11 say so.
+- The kit pin was not moved to v0.1.302: `move-to-tag.py` refuses while the machine's user-scope pin names v0.1.255, which is the organisation's tooling seat's to move. Retry once it moves.
+- Acting duties handed to this seat by the watcher (pm milestones, liaison upstream-index): held until desk #109 settles, so the two leads do not both run them.
