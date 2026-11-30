@@ -1,6 +1,6 @@
 manuscript: manuscript.tex
-updated: '2026-10-27'
-status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits; 17 author decisions open (journal not chosen; scored round still not recovered).
+updated: '2026-11-30'
+status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 6 are settled, 2 wait on desk questions and 9 are open, most of them gated on the journal.
 priority_provenance:
   paper1: Current author choices are in paper1-just-dna-lite.record.yaml and final October 2026 strategy
     section.
@@ -452,6 +452,35 @@ open_issues:
   status: open
   route: author-required
   output: easrp2026-reviews/review-ledger.yaml
+decisions_reading:
+  read: '2026-11-30, by the writer seat, each of the 17 decisions of manuscript.dashboard.html (run
+    20261026T154912Z-1fd1e924) checked against manuscript.tex at 7a013df'
+  settled:
+    D1: direction kept and extended; title, abstract, fifth contribution and conclusion on the person's word of
+      2026-11-19 ("All 5 are good").
+    D2: baseline arms on three papers (round 5, Results "Against the same model without the plugin"), desk #368.
+    D3: runs 1-3 recovered and archived (f778e2d), caption names version, model and host (evaluation-corpus).
+    D10: the corrected sentence stays (stdio and HTTP transports, "This work used only Claude Code and Codex");
+      no directory named.
+    D15: plugin "research use only" (Conclusion, Appendix A); "research and educational use" is said of
+      Just-DNA-Lite and just-prs only, so the two no longer conflict.
+    D16: the text says only what the runs showed (two placebo modules published side by side; the runs declined
+      stop-gained, the cited study says intronic).
+  on_the_desk:
+    D4: desk #485 (outside namespaces).
+    D14: desk #369 (which release the paper describes; appendix counts pinned to 0.27.0 meanwhile).
+  open:
+    D5: display items unchanged (3 figures; Table 3 still in Method, Evaluation dimensions); gated on D6.
+    D6: no journal chosen; settles format, declarations, figure widths, supplement.
+    D7: which companion paper owns the format and the registry; contribution 2 unchanged.
+    D8: no competing-interests, funding, contributions or acknowledgements section; needs D6 and the author list
+      (#367 printed none).
+    D9: AI-use account (ai_use_case) not given; needs D6.
+    D11: no caution specific to the behavioural and cognitive modules beyond the research-only appendix.
+    D12: Discussion still opens on conyngham2026rosie and "Restricting this is not viable".
+    D13: catalog numbers dated 31 August 2026, one sentence for 25 November; no archived snapshot.
+    D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
+      own record names them (the four antonkulaga/* modules, S54), so the seat can propose the sentence.
 ai_use_case:
   status: actual paper2 assistance account not confirmed
   cli_scenario: Default revision mode illustrates policy burdens; it is not an attestation of what happened
