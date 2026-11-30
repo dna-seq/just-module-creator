@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.25] — 2026-11-30
+
 - **`enrich_module` names a row whose rsID and coordinate are two different variants** (F181): it answered a clean success while the `resolution.csv` it wrote marked such a row `different_event` (an HFE rsID on a row authored at MT:3243). The answer now lists them in `different_events`, with where the rsID landed and the coordinate it was judged against.
 
 - **`lookup_variant` by coordinate no longer passes an empty ClinVar answer as a clean one** (F179): the enricher's coordinate key returns no ClinVar call for variants ClinVar calls pathogenic (HFE C282Y, m.3243A>G), while naming the rsID that would answer. When that happens the answer now carries a warning naming the rsID to look up again by. The fix itself is upstream's, filed as format S169.
