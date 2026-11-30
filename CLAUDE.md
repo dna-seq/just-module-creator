@@ -408,8 +408,10 @@ operator's sweep, a build hook, or only a deployment calls it. Say which.
    HTTP needs a shared `FastMCP(session_state_store=...)`. Flatten the target out of the key and a
    second `authenticate` silently retargets the first). Call `auth.session_state_persists`
    before storing and refuse naming the env var — **never report a success the next call cannot
-   find**. It refuses on the 2026-07-28 wire unless a transport session id carries the state
-   (stdio and in-memory have none); the handshake wire persists (§11).
+   find**. It refuses on the 2026-07-28 wire unless a transport session id carries the state,
+   and no client measured sends one there: stdio and in-memory have none, and fastmcp 4.2.5's
+   default client over our own `http` mode skips `initialize`, so it gets none either (F178).
+   The handshake wire persists (§11); which wire is the client's choice, not the transport's.
 6. Add a test using the in-memory client.
 7. **Visibility is not authorization.** `mcp.enable()` / `disable()` are server-global — startup only.
    `ctx.enable_components()` is session-scoped — the only one a request may drive.

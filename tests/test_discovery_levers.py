@@ -175,3 +175,16 @@ async def test_a_handshake_session_keeps_the_token_it_was_given(make_client):
         result = await client.call_tool("authenticate", {"token": "tok_abc123", "target": "test"})
     assert result.data.authenticated is True
     assert set(result.data.unlocked_tools) == set(GATED_TOOLS)
+
+
+async def test_the_refusal_names_only_remedies_the_caller_can_use(client):
+    """F178: the refusal once offered "a session-bearing HTTP transport", and a default client
+    over this server's own `http` mode is refused the same way. It names the env var, the
+    saved account and the per-request header instead, and never the transport remedy."""
+    result = await client.call_tool("authenticate", {"token": "tok_abc123", "target": "test"})
+    message = result.data.message
+    assert result.data.authenticated is False
+    assert "JMC_TEST_API_KEY" in message  # the haystack is the refusal, not some other text
+    assert offline_settings().api_key_header_for("test") in message
+    assert "registry_accounts" in message
+    assert "session-bearing" not in message

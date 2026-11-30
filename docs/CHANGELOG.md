@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`authenticate`'s refusal no longer sends an agent to a dead end** (F178): on the 2026-07-28 wire it offered "a session-bearing HTTP transport", and a default client over this server's own `http` mode is refused the same way. It now names the env var, a saved account, and over HTTP the request header that carries the token on each call.
+
 ## [0.48.24] — 2026-11-29
 
 - **The `gwas_effects.csv` dossier names its second writer**: the Open Targets pass fills `posterior_probability` and `fine_mapping_method` on rows the GWAS pass wrote. The page now says when it leaves them empty, that filling them moves the table's fact signature, and that deleting and re-deriving the table drops every posterior until that pass runs again.

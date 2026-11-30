@@ -125,15 +125,24 @@ def session_state_persists(ctx: Context) -> bool:
     return getattr(connection, "session_id", None) is not None
 
 
+# F178: this once also offered "connect over a session-bearing HTTP transport". Measured on
+# fastmcp 4.2.5 (2026-11-30), a default client over this server's own `http` mode negotiates
+# the 2026-07-28 wire, never sends `initialize`, so never gets an `mcp-session-id`, and is
+# refused the same way. What keeps a stored token is the wire the CLIENT negotiates, not the
+# transport, so the note names what the caller controls: the environment, a saved account,
+# and, over HTTP, the token in the request header, which `resolve_api_key` reads first on
+# every call. The `session_id` branch of `session_state_persists` stays: no client tried
+# reaches it, but a modern-wire client that does send a session id would keep the token.
 def _no_session_note(settings: Settings, target: RegistryTarget) -> str:
     var = "JMC_API_KEY" if target == "prod" else "JMC_TEST_API_KEY"
     return (
-        "This connection speaks the 2026-07-28 protocol over a transport with no session "
-        "id, so a token stored here is gone by the next call. Put it in the environment "
-        f"instead — `{var}` in the environment, or the account saved with "
-        f"`registry_accounts`, reaches every call for "
-        f"{describe(target, settings)} — "
-        "or connect over a session-bearing HTTP transport."
+        "This connection speaks the 2026-07-28 protocol with no session id, so a token "
+        "stored here is gone by the next call. Hand it over another way: "
+        f"`{var}` in the environment, or the account saved with `registry_accounts`, reaches "
+        f"every call for {describe(target, settings)}; over HTTP, the "
+        f"`{settings.api_key_header_for(target)}` request header carries it on each call. "
+        "Starting this server in `http` mode does not help by itself: what keeps a stored "
+        "token is a client on the older handshake wire, which the client chooses."
     )
 
 
