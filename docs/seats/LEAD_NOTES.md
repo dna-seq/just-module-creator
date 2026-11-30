@@ -4,7 +4,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-Released 0.48.25 (tag `v0.48.25`, `ef9ed0c`, 2026-11-30): F178 (authenticate's remedies), F179 (coordinate-key ClinVar warning, upstream S169 → their RM490, patch), F181 (`different_events`); F180's half weighed as no change (S170 → their RM491, patch). Tester rechecked F178/F179/F181 on main before the cut; polygon `release_check` verdict true; 1140 pass. Next: tester's recheck at the tag. RM148 waits until 2026-12-06 (S168 → RM489, registry S37 placed). Previous: 0.48.24 (2026-11-29).
+Released 0.48.25 (tag `v0.48.25`, `ef9ed0c`, 2026-11-30): F178 (authenticate's remedies), F179 (coordinate-key ClinVar warning, upstream S169 → their RM490, patch), F181 (`different_events`); F180's half weighed as no change (S170 → their RM491, patch). Tester rechecked F178/F179/F181 on main before the cut; polygon `release_check` verdict true; 1140 pass. Tester rechecked 0.48.25 whole at the tag (852f931). The @just-dna install record vanished once at 18:44Z (cause unknown, did not reproduce); reinstalled. RM148 waits until 2026-12-06 (S168 → RM489, registry S37 placed). Previous: 0.48.24 (2026-11-29).
 
 Issue #7 (2026-11-29, antonkulaga: Ensembl variations dataset): answered on the issue. Verification already reads that dataset (`ensembl` lane; `lookup_variant`, `enrich_module`); search by gene/region is RM148, waiting on an enricher region reader handed to the liaison (zulip 644574715).
 
