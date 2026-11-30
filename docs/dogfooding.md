@@ -14,6 +14,34 @@ is usable, and what is missing.
 
 ---
 
+## F178 — `authenticate`'s refusal on the 2026-07-28 wire offers "a session-bearing HTTP transport", and this server's own `http` mode is not one on that wire
+
+**Found:** 2026-11-30, probing `authenticate` on the modern wire at v0.48.24 · **Severity:** low · **Status:** open, the lead's
+
+`authenticate` on the 2026-07-28 wire refuses to store a token and ends its message with the third way out: *"Put it
+in the environment instead … or the account saved with `registry_accounts` … — or connect over a session-bearing HTTP
+transport."* `session_state_persists`' docstring names that transport: *"the only stable key is a transport-level
+session id — streamable HTTP's `mcp-session-id`"*.
+
+Reproduced with fastmcp 4.2.5's own `Client`, over the wire, against `just-module-creator http --port 3019`:
+
+| client | protocol | `authenticate` | next `registry_whoami` |
+|---|---|---|---|
+| default, stdio | 2026-07-28 | `authenticated: false`, the message above | the saved `sheep` account (expected) |
+| default, HTTP to the plugin's `http` mode | 2026-07-28 | **the same refusal, the same advice** | the saved `sheep` account |
+| `mode="legacy"`, HTTP | 2025-11-25 | stored | uses the stored string: the polygon answers 401 (the probe sent a non-token on purpose) |
+
+A raw `initialize` POST to the same server gets an `mcp-session-id` header back; the modern client never sends
+`initialize`, so it never gets one, and the branch in `session_state_persists` that would say yes on that wire was
+not reached by any client tried. An agent that follows the third remedy starts the plugin's own HTTP server, connects
+the default way, and gets the refusal it started from. What actually lets the token live is the **handshake wire**,
+which the client picks, not the transport. Claude Code 2.1.330 negotiates the modern wire (CLAUDE.md §11), so for it
+the first two remedies are the only ones that work. CLAUDE.md §5's "unless a transport session id carries the state
+(stdio and in-memory have none)" reads the same way, as if HTTP had one.
+
+Not reached: a modern-wire client that does send `mcp-session-id`. If none exists, the branch and the clause are
+dead; if one does, the message should name it. The repro driver (`modern.py`) is in `docs/UX_TESTER.md`, "In flight".
+
 ## F169 — a round's version pin can't see a commit landed between its runs, so "one build" doesn't hold
 
 **Found:** 2026-11-19, benchmark round 4 · **Severity:** medium for the benchmark · **Status:** mitigated (the round now notices), isolation still open, the lead's

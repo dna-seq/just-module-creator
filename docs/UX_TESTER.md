@@ -143,6 +143,42 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Untested items from the 2026-11-30 handoff, worked unattended the same evening, at v0.48.24 (no newer tag):**
+- **F176's still-stepped case: holds.** The HFE reference example has two coordinate-authored rows, which is why the
+  2026-11-28 copy without `resolution.csv` still compared. With those two rows and `resolution.csv` removed (11 rsID-only
+  rows), `check_identifiers` skips ("no coordinates authored and no resolution.csv beside the spec") and offers the
+  `enrich_module` step. Following it: `enrich_module` resolved 10 rsIDs and wrote `resolution.csv`; the second
+  `check_identifiers` has no skip, no step, no conflicts, and upstream compared 11 rows. The loop closes.
+- **`registry_members` list: holds** (`test-sheep`: `sheep`, owner). add, role, remove and the pre-send refusal of a
+  re-role on a non-member were refused by auto mode, filed as kit #754. Rerun once it allows: list, `role` on
+  `test-tester-rot1` (a non-member; the tool should refuse before sending), add as member, role to admin, remove, list.
+- **`authenticate` on the modern wire: refuses correctly on stdio; F178** on its advice. Driver below, run with
+  `uv run python modern.py stdio`, or `modern.py http://127.0.0.1:PORT/mcp [legacy]` against
+  `uv run --no-dev just-module-creator http --port PORT` (stop that server by the pid `ss -ltnp 'sport = :PORT'` names,
+  never by process name: every seat's server shares it).
+```python
+"""modern.py stdio|URL [legacy]: authenticate then registry_whoami; fastmcp's default (2026-07-28) wire unless legacy."""
+import asyncio, json, sys
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
+
+async def main(where: str) -> None:
+    if where == "stdio":
+        c = Client(StdioTransport(command="uv", args=["run", "--no-dev", "--project", "/data/sources/just-module-creator",
+                   "just-module-creator", "stdio"], cwd="/data/sources/just-module-creator"))
+    else:
+        c = Client(where, mode="legacy") if len(sys.argv) > 2 else Client(where)
+    async with c:
+        r = await c.call_tool("authenticate", {"token": "probe-not-a-registry-token", "target": "test"}, raise_on_error=False)
+        print("authenticate:", json.dumps(r.structured_content or [x.text for x in r.content])[:900])
+        r = await c.call_tool("registry_whoami", {"target": "test"}, raise_on_error=False)
+        print("whoami:", json.dumps(r.structured_content or [x.text for x in r.content])[:900])
+
+asyncio.run(main(sys.argv[1]))
+```
+- Still untested: `routes` non-null, the stale-lane re-offer in `provision_caches`, the F133 outage path (each needs
+  an upstream state this machine cannot produce honestly), and Codex's negotiated wire.
+
 **Release 0.48.24 (tag v0.48.24, 669fbe5), 2026-11-29 ~02:40Z, over the wire and in a fresh Claude Code session:
 holds.** Fresh copies of the reference examples taken at the tag.
 - F174/F176: the CYP2C19 copy checks 1 gene clean from `allele_function`, `diplotypes`, `haplotypes`, attested, skip
