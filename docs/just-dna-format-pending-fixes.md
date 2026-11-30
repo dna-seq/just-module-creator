@@ -129,8 +129,8 @@ the liaison through our tools on format/compiler 0.9.0, offline, on a copy of `d
 `positional_rows_placed: 0`, `fully_resolved: true`, and `positional_rows_unjoinable` says the table "joins by rsID
 only" and to run enrich, neither of which fits a row with no rsID and no position. `HeteroplasmyRow` makes identity
 optional on purpose (0.5.1); what a variant-less bin does in the artifact is unsaid. Asked: its own sentence without
-the enrich remedy, and a word on whether such a row can join at all. **Ours meanwhile: nothing**; the skills already
-teach naming the variant.
+the enrich remedy, and a word on whether such a row can join at all. **Ours meanwhile: nothing**; the heteroplasmy
+dossier says a coordinate makes a row joinable, not that a row without one compiles silently (a gap for the lead to weigh).
 
 ## F179 — `lookup_variant` by coordinate lists `clinvar` in `checked` and returns no ClinVar call (format `S169`)
 
