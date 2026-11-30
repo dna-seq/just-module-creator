@@ -85,7 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F177 | S168; registry S37 | ours RM148, waits on both | filed 2026-11-29, unanswered |
+| F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29, both accepted, neither placed in a release |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
 | F132 | S142 | RM427 | patch half passes on 0.8.4; remedy key (minor) open |
@@ -121,7 +121,7 @@ its history.
 
 ## F177 — no public reader lists the Ensembl lane by region, so issue #7's gene or region search cannot be built (format `S168`, registry `S37`)
 
-**State: filed 2026-11-29 in both intakes, unanswered.** Handed by the lead for RM148 (issue #7: search the
+**State: answered 2026-11-29 in both, accepted as minors, neither placed in a release.** Format: `S168` became their RM489 (a public reader beside `lookup_loci`), our candidate taken as the entry; open there: one row per ALT or per record, and whether a span bound refuses. Registry: `S37` confirmed at 0.35.0 and filed for their pm (a new route and client method); their proxy rule allows a bounded window on `ensembl` and would refuse restricted lanes; it reads through the enricher's reader, so it waits on RM489. Filed 2026-11-29. Handed by the lead for RM148 (issue #7: search the
 `ensembl` lane, `just-dna-seq/ensembl_variations_split`, by gene or GRCh38 region). Read on what we install
 (enricher 0.9.0, registry 0.35.0): `resolver.lookup_loci` answers by rsID or exact `(chrom, start, ref, alt)`
 only, and the registry's keyed lane lookup compares the lane's `id`, `chrom` and `start` exactly
