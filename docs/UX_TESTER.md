@@ -152,6 +152,11 @@ A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plu
 - **`registry_members` list: holds** (`test-sheep`: `sheep`, owner). add, role, remove and the pre-send refusal of a
   re-role on a non-member were refused by auto mode, filed as kit #754. Rerun once it allows: list, `role` on
   `test-tester-rot1` (a non-member; the tool should refuse before sending), add as member, role to admin, remove, list.
+- **F178 recheck at main ded08c4 (unreleased), over `http` on the modern wire: holds.** The refusal now names the env
+  var, the saved account and the `X-Registry-Test-Token` header, and says `http` mode alone does not help. With the
+  header set to a probe string (no `authenticate`), `registry_whoami` sent it and got the polygon's 401, so the header
+  outranks the saved account. Recheck at the release. Driver: scratchpad `modern2.py`, the same as below with
+  `StreamableHttpTransport(url, headers={HEADER: TOKEN})`.
 - **`authenticate` on the modern wire: refuses correctly on stdio; F178** on its advice. Driver below, run with
   `uv run python modern.py stdio`, or `modern.py http://127.0.0.1:PORT/mcp [legacy]` against
   `uv run --no-dev just-module-creator http --port PORT` (stop that server by the pid `ss -ltnp 'sport = :PORT'` names,
