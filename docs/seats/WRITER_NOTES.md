@@ -20,8 +20,8 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Open in the record**: `evaluation-corpus` (later-round raw archive not recovered), `no-baseline` (answered in
   part by round 5), `outside-namespaces` (IC-7, desk #485), `fee-route`, `biorxiv-version-boundary`; `ai_use_case`
   (the paper's own AI-assistance account) not confirmed. `scored-round-version` closed 2026-11-29 (122b2c4): the four
-  benchmark papers are bibliography entries. The tester was told its centenarian and ards `metadata.json` name the
-  wrong first authors (Wang and Sun for Raj and Dinh).
+  benchmark papers are bibliography entries. The tester's centenarian and ards `metadata.json` first authors fixed
+  in db22f57 (Raj, Dinh; checked by DOI), closed 2026-11-30.
 - **Build**: renders. `uv run manuscript manuscript` with `MANUSCRIPT_TECTONIC=~/.local/bin/tectonic` (0.17.0):
   15 pages, 5705 words in the Markdown twin (appendix included); the built `.md` is byte-identical to the
   committed one. `.env` was pointed there on 2026-11-18; the old `tectonic-musl` binary is gone from this box.
