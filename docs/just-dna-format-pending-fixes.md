@@ -85,7 +85,8 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29, both accepted, neither placed in a release |
+| F179 | S169 | — | filed 2026-11-30, unanswered; our interim is the lead's call |
+| F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
 | F132 | S142 | RM427 | patch half passes on 0.8.4; remedy key (minor) open |
@@ -118,6 +119,18 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F179 — `lookup_variant` by coordinate lists `clinvar` in `checked` and returns no ClinVar call (format `S169`)
+
+**State: filed 2026-11-30, unanswered.** Found by the tester (`docs/dogfooding.md` F179, `e2435db`); reproduced
+by the liaison on the installed enricher 0.9.0, offline: `rsid="rs1800562"` gives ClinVar's pathogenic call and
+`checked={ensembl}`; `chrom="6", start=26092913, ref="G", alts="A"` gives no call, no locus,
+`checked={clinvar, ensembl}` and `rsid_candidates=[rs1800562]`; both keys together give the call. Same pattern at
+m.3243A>G. Read in their `lookup.py`: a position key fills `rsid_candidates`, never `loci` (RM125, by design), and
+`_lookup_clin_sig` asks only alleles from `loci`, so it returns silently while the ClinVar loci link has already
+added its label to `checked`. Asked: read ClinVar at the authored allele for a position key, or at least say
+`clin_sig` was not asked and name the candidate. **Ours meanwhile: the lead's call** (a pivot on a single
+`rsid_candidates` entry, or a next step); nothing shipped yet.
 
 ## F177 — no public reader lists the Ensembl lane by region, so issue #7's gene or region search cannot be built (format `S168`, registry `S37`)
 
