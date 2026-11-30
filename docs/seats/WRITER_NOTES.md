@@ -87,5 +87,5 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 
 - (Closed 2026-11-30.) The improvement run's 17 decisions are read item by item in the record's
   `decisions_reading`: 6 settled, 2 on the desk (#485, #369), 9 open, most gated on the journal (D6). Next for the
-  seat, as a proposal only: D17's sentence naming the four audited modules (S54) and what was done about them.
+  seat: D17 proposed on desk #524 (name the four modules or not; default: paragraph unchanged).
 - No revision marks are known to be in the master; who signed which segment is unread.

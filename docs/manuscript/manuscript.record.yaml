@@ -458,7 +458,7 @@ decisions_reading:
   settled:
     D1: direction kept and extended; title, abstract, fifth contribution and conclusion on the person's word of
       2026-11-19 ("All 5 are good").
-    D2: baseline arms on three papers (round 5, Results "Against the same model without the plugin"), desk #368.
+    D2: baseline arms on three papers (round 5, Results "Against the same model without the plugin"), desk issue 368.
     D3: runs 1-3 recovered and archived (f778e2d), caption names version, model and host (evaluation-corpus).
     D10: the corrected sentence stays (stdio and HTTP transports, "This work used only Claude Code and Codex");
       no directory named.
@@ -467,8 +467,8 @@ decisions_reading:
     D16: the text says only what the runs showed (two placebo modules published side by side; the runs declined
       stop-gained, the cited study says intronic).
   on_the_desk:
-    D4: desk #485 (outside namespaces).
-    D14: desk #369 (which release the paper describes; appendix counts pinned to 0.27.0 meanwhile).
+    D4: desk issue 485 (outside namespaces).
+    D14: desk issue 369 (which release the paper describes; appendix counts pinned to 0.27.0 meanwhile).
   open:
     D5: display items unchanged (3 figures; Table 3 still in Method, Evaluation dimensions); gated on D6.
     D6: no journal chosen; settles format, declarations, figure widths, supplement.
@@ -480,7 +480,8 @@ decisions_reading:
     D12: Discussion still opens on conyngham2026rosie and "Restricting this is not viable".
     D13: catalog numbers dated 31 August 2026, one sentence for 25 November; no archived snapshot.
     D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
-      own record names them (the four antonkulaga/* modules, S54), so the seat can propose the sentence.
+      own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by default the paragraph
+      stays as it is).
 ai_use_case:
   status: actual paper2 assistance account not confirmed
   cli_scenario: Default revision mode illustrates policy burdens; it is not an attestation of what happened
