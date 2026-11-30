@@ -177,7 +177,10 @@ async def main(where: str) -> None:
 asyncio.run(main(sys.argv[1]))
 ```
 - Still untested: `routes` non-null, the stale-lane re-offer in `provision_caches`, the F133 outage path (each needs
-  an upstream state this machine cannot produce honestly), and Codex's negotiated wire.
+  an upstream state this machine cannot produce honestly), and Codex's negotiated wire: `codex exec` (0.172.0) has
+  no just-module-creator tools here, because the 0.48.24 copy is cached but the plugin is not enabled in the person's
+  `~/.codex/config.toml`, and enabling it is their global config. The discriminator, once it is enabled: `authenticate`
+  with a probe string refuses on the modern wire and stores on the handshake.
 
 **Release 0.48.24 (tag v0.48.24, 669fbe5), 2026-11-29 ~02:40Z, over the wire and in a fresh Claude Code session:
 holds.** Fresh copies of the reference examples taken at the tag.
