@@ -118,7 +118,30 @@ claims that were plausibly wrong, and it found more than solo probing.
 **Recipe change, 2026-11-29 (CLAUDE.md §11):** sessions in this repo now install the plugin from GitHub like every
 consumer. A plain `claude -p` here therefore tests the pushed and tagged release, which is the right check for a
 release. To try main before a tag, use `claude --plugin-dir .`. `call.py` probes keep running this checkout. The
-scratchpad (`r5/call.py`) was lost in the 2026-11-29 reboot, so rebuild it from the recipe above when it's next needed.
+scratchpad (`r5/call.py`) was lost in the 2026-11-29 reboot. Rebuild it from this text and run it with
+`nice -n 18 uv run --project /data/sources/just-module-creator python call.py TOOL 'JSON_ARGS'`; add
+`JUST_DNA_PIPELINES_CACHE_DIR=<empty dir>` to force a remote answer:
+```python
+"""call.py TOOL JSON_ARGS: one tool call through a fresh stdio server, stdin held open until it answers."""
+import json, os, subprocess, sys
+env = {k: v for k, v in os.environ.items() if k != "JMC_TRACE"}
+p = subprocess.Popen(["uv", "run", "--no-dev", "--project", "/data/sources/just-module-creator", "just-module-creator", "stdio"],
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env, cwd="/data/sources/just-module-creator")
+def send(o): p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
+send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "probe", "version": "0"}}})
+p.stdout.readline()
+send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+send({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": sys.argv[1], "arguments": json.loads(sys.argv[2])}})
+for line in p.stdout:
+    d = json.loads(line)
+    if d.get("id") == 3:
+        for c in (d.get("result") or {}).get("content", []): print(c.get("text", ""))
+        if "error" in d: print(json.dumps(d["error"]))
+        break
+p.stdin.close(); p.wait(timeout=30)
+```
+A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
+(the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
 **Release 0.48.24 (tag v0.48.24, 669fbe5), 2026-11-29 ~02:40Z, over the wire and in a fresh Claude Code session:
 holds.** Fresh copies of the reference examples taken at the tag.
