@@ -149,12 +149,17 @@ open items were still blocked (no tag past v0.48.24; kit #754 open, no reply), s
 run). `heteroplasmy.csv` was the unrun one. Result: `assets/mt3243_heteroplasmy` (7783f91), m.3243A>G in blood
 from Grady 2018, two bins sharing 0.03, the sentinel. Every bound attack and every scope claim held (the README
 lists them). Two findings, both upstream's, both with the liaison:
-- **F179** (high, format `S169` filed by the liaison): `lookup_variant` by coordinate says `checked: clinvar` and
-  returns no ClinVar call (C282Y, m.3243A>G). The lead had uncommitted work on it in `research.py` at 18:30Z.
-- **F180** (medium, handed 18:28Z, not yet filed as of then): bins naming no variant compile strict under a
-  `positional_rows_unjoinable` warning whose remedy does not apply. Repro dir `data/interim/test_mt3243_noid`.
-Next: recheck F179 at the release that carries the lead's change; the paralogous-rsID probe is the one unrun
-item left on the list.
+- **F179** (high, format `S169`): `lookup_variant` by coordinate says `checked: clinvar` and returns no ClinVar
+  call (C282Y, m.3243A>G). The lead's interim warning (d75f458) **holds on main**, rechecked at 859a5a7 on fresh
+  stdio servers (scratchpad `call.py`): both coordinate keys warn and name the rsID; the rsID key does not warn.
+- **F180** (medium, format `S170`): bins naming no variant compile strict under a `positional_rows_unjoinable`
+  warning whose remedy does not apply; our `on_this_surface` repeats it. Repro `data/interim/test_mt3243_noid`.
+- **F181** (low, layer unsettled): `enrich_module` answers clean while its `resolution.csv` marks the row
+  `different_event`. Repro `data/interim/test_mt3243_wrong`.
+- Advisor-driven check: the polygon blocks a wrong `ref` on a copy never enriched locally
+  (`data/interim/test_mt3243_wrongref2`), so the README's claim does not lean on a local `verification.json`.
+Next: recheck F179 at the release that carries d75f458, from a fresh Claude session; the paralogous-rsID probe is
+the one unrun item left on the list.
 
 **Untested items from the 2026-11-30 handoff, worked unattended the same evening, at v0.48.24 (no newer tag):**
 - **F176's still-stepped case: holds.** The HFE reference example has two coordinate-authored rows, which is why the
