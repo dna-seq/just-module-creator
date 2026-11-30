@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: m.3243A>G heteroplasmy in blood (probe)
+  description: Reads the blood level of the MELAS variant m.3243A>G
+  report_title: m.3243A>G blood heteroplasmy
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_mt3243_heteroplasmy
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38

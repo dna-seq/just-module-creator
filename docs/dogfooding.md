@@ -360,8 +360,9 @@ Recorded so the gaps in *this* file are visible too, per the completeness rule.
   `test-sheep/test_htt_cag_repeats@0.1.0` and `test_mthfr_folate@0.1.0` (2026-11-11, `UX_TESTER.md`).
 - **A binning module.** ~~scaffold → validate → compile on a binning module~~: run 2026-11-07 on HTT CAG repeat
   bands, strict validate and strict compile agree (`assets/htt_cag_repeats/README.md`, F128/F129, `S136`/`S137`).
-  **Still not run: `heteroplasmy.csv`**, the other endpoint convention, where bins genuinely do share a bound on a
-  continuous measure.
+  ~~`heteroplasmy.csv`~~, the other endpoint convention: run 2026-11-30 on m.3243A>G blood heteroplasmy, bins
+  sharing a bound on a continuous measure, validate, compile and a polygon dry run (`assets/mt3243_heteroplasmy`,
+  F179, F180).
 - **A module with two of something the examples show one of.** Half run: the HFE reference example carries one
   gene with three variants (C282Y, H63D, S65C). Still not run: a paralogous rsID mapping to several loci, where
   a key that works for one instance stops working.

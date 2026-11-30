@@ -1,0 +1,17 @@
+{
+  "generator": "just-module-creator",
+  "items": [
+    {
+      "variant_key": "heteroplasmy.csv",
+      "rationale": "Authored by hand from the paper's fulltext. The 0.03 bound is the paper's stated assay sensitivity (pyrosequencing, above 3% mutant mtDNA), not a clinical threshold; the paper reports a continuous relationship with no cutoffs, so the module draws only that one. Applying a pyrosequencing limit to a WGS allele fraction is an authoring choice, stated in the README. clin_sig on the detected bin is the author's call, not copied from ClinVar. Moved: 3 rows authored: sentinel, [0, 0.03] and [0.03, 1] blood allele fraction of m.3243A>G (MT:3243 A>G, NC_012920.1). [jmc field=rows value_sha256=0997851967c9 source=PMID 29735722 (Grady et al. 2018) recorded=2026-11-30T18:19:45Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    },
+    {
+      "variant_key": "studies.csv",
+      "rationale": "Authored by hand after reading the fulltext retrieved by fetch_fulltext. The quote is the passage stating the spread between carriers, which is what the detected bin's conclusion leans on. The quote was located by the agent named in curator. Moved: 1 row authored: MT:3243 A, PMID 29735722, provenance_quote located verbatim in the fulltext (Results, disease progression section). [jmc field=rows value_sha256=fb174b6e5f06 source=PMID 29735722 (Grady et al. 2018) recorded=2026-11-30T18:23:40Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    }
+  ]
+}
