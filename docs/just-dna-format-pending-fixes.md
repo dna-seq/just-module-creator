@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F180 | S170 | — | filed 2026-11-30, unanswered |
 | F179 | S169 | — | filed 2026-11-30, unanswered; our interim is the lead's call |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
@@ -119,6 +120,17 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F180 — a `heteroplasmy.csv` naming no variant compiles strict, and its warning says it joins by an rsID it lacks (format `S170`)
+
+**State: filed 2026-11-30, unanswered.** Found by the tester (`docs/dogfooding.md` F180, `6f4cf53`); reproduced by
+the liaison through our tools on format/compiler 0.9.0, offline, on a copy of `data/interim/test_mt3243_noid`:
+`table_requirements` gives `any_of: []`, lint is silent, strict compile succeeds with `positional_rows: 3`,
+`positional_rows_placed: 0`, `fully_resolved: true`, and `positional_rows_unjoinable` says the table "joins by rsID
+only" and to run enrich, neither of which fits a row with no rsID and no position. `HeteroplasmyRow` makes identity
+optional on purpose (0.5.1); what a variant-less bin does in the artifact is unsaid. Asked: its own sentence without
+the enrich remedy, and a word on whether such a row can join at all. **Ours meanwhile: nothing**; the skills already
+teach naming the variant.
 
 ## F179 — `lookup_variant` by coordinate lists `clinvar` in `checked` and returns no ClinVar call (format `S169`)
 
