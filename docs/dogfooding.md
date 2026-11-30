@@ -14,6 +14,39 @@ is usable, and what is missing.
 
 ---
 
+## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
+heteroplasmy probe · **Severity:** high · **Status:** open; upstream's (enricher `lookup`), handed to the liaison
+
+`lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
+says `start` is the number ClinVar shows. Keyed by that coordinate, it returns no ClinVar call and no locus,
+while `checked` lists `clinvar`:
+
+| key | `clin_sig` | `loci` | `checked` | `rsid_candidates` |
+|---|---|---|---|---|
+| `rsid=rs1800562` (HFE C282Y) | pathogenic, 2★ | 6:26092913 G>A,T | `ensembl` | — |
+| `chrom=6, start=26092913, ref=G, alts=A` | **none** | **none** | `clinvar`, `ensembl` | rs1800562 |
+| `rsid=rs199474657` (m.3243A>G) | pathogenic, 3★ expert panel; likely_pathogenic, 3★ | MT:3243 A>G,T | `ensembl` | — |
+| `chrom=MT` (or `chrM`), `start=3243, ref=A, alts=G` | **none** | **none** | `clinvar`, `ensembl` | rs199474657 |
+
+Both answered `route.answered_by: local`. On the coordinate key the only clinical advisories left are
+PubMind's: for C282Y, *conflicting (6), benign (2), uncertain_significance (4)*; for m.3243A>G,
+*uncertain_significance*. So an author working from a position, which is how mtDNA and a VCF-first author
+work, reads "ClinVar checked, nothing" beside an LLM's "benign/conflicting" for a well-known pathogenic
+variant. The `rsid_candidates` field names the rsID that would have answered, and nothing says to pivot to it.
+A second oddity in the same calls: the rsID key, which did get ClinVar's call, leaves `clinvar` out of `checked`.
+
+**Layer.** Our tool passes the enricher's answer through unchanged on the local route. Reproduced in-process
+on the installed `just_dna_enricher.lookup.lookup_variant` 0.9.0, offline and online, with and without
+`ref`/`alts`: same four answers. With `rsid` and the coordinate together, the call returns the ClinVar call.
+
+**Reproduce:** `lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` against
+`lookup_variant(rsid="rs1800562")`.
+
+**Not decided here** (the lead's): whether our side owes anything before upstream answers, such as a pivot on
+a single `rsid_candidates` entry or a `next_step`. The tester only records.
+
 ## F169 — a round's version pin can't see a commit landed between its runs, so "one build" doesn't hold
 
 **Found:** 2026-11-19, benchmark round 4 · **Severity:** medium for the benchmark · **Status:** mitigated (the round now notices), isolation still open, the lead's
