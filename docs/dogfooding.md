@@ -14,10 +14,33 @@ is usable, and what is missing.
 
 ---
 
+## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
+**Severity:** medium · **Status:** open; upstream's (format's `HeteroplasmyRow` and the compiler's warning),
+handed to the liaison
+
+`table_requirements("heteroplasmy.csv")` has `any_of: []`, where `variants.csv` carries "rsid OR chrom+start".
+So three bins with `gene=MT-TL1`, `reference_sequence=NC_012920.1`, `tissue=blood` and no `rsid`, `chrom`,
+`start`, `ref` or `alts` lint clean (no warning), and `compile_module(strict=True)` succeeds with
+`positional_rows: 3, positional_rows_placed: 0, fully_resolved: true, next_step: null`. The one warning,
+`positional_rows_unjoinable`, says:
+
+> heteroplasmy.csv: 3 of 3 row(s) have no chrom+start, so this table joins by rsID only — a VCF whose ID
+> column is empty matches none of them. no resolution.csv row places them — run `just-dna-enricher enrich` first.
+
+Neither half fits: there is no rsID to join by, and enrich has nothing to resolve. The artifact holds bins that
+no VCF record can select, built under strict. Whether a variant-less heteroplasmy row is meant to exist (a
+large deletion has no single position) is format's call; the warning's text is wrong either way.
+
+**Reproduce:** `data/interim/test_mt3243_noid` is the reference example's `heteroplasmy.csv` with the five
+identity cells emptied; `compile_module(spec_dir=..., strict=True)`.
+
 ## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
-heteroplasmy probe · **Severity:** high · **Status:** open; upstream's (enricher `lookup`), handed to the liaison
+heteroplasmy probe · **Severity:** high · **Status:** open; upstream's (enricher `lookup`), filed by the liaison
+as format `S169` (2026-11-30)
 
 `lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
 says `start` is the number ClinVar shows. Keyed by that coordinate, it returns no ClinVar call and no locus,
