@@ -292,59 +292,23 @@ for is the right shape: say what was not looked at.
 
 Recorded so the gaps in *this* file are visible too, per the completeness rule.
 
-- **Re-probe `F100` and `F101` on a current server** (both fixed 2026-09-20, now in
-  `previous_issues.md`). The tester's stdio server stayed on 0.35.0 for the whole run, so neither fix
-  has been exercised by the seat that found it: scaffold with `rows=0` → `draft_from_cpic` on a fresh
-  spec, and `check_pgx` / `check_clinpgx` on one of the ClawBio modules under
-  `data/interim/clawbio_pgx/modules/`. Needs a fresh session or a `/mcp` reconnect.
+- ~~**Re-probe `F100` and `F101` on a current server**~~ Run 2026-11-07 on 0.48.2: F100's repair text no
+  longer fired (F125) and F101's claims held (`previous_issues.md`, F125 and the F101 re-probe beside it).
 - ~~**Run `enrich_expression_effects(rows=true)` against the live Atlas** (`F105`, 2026-09-24).~~ Run
   2026-11-09 on `fto_bmi`, plugin 0.48.3: the pass worked, wrote and licensed as documented, and produced
   F140 and F141. Reference example: `assets/fto_bmi_atlas`. A 13-window plan on `longevity_2026` ran
   the same day: it took 11 to 14 s and produced F142.
-- **Author a real module end to end and publish it.** Everything up to
-  `compile_module` has been exercised on a real spec; `enrich_module` and
-  `registry_publish` have not ([RM4](ROADMAP.md)). This probe would also hit F1
-  from the inside rather than by inspection.
-- **A binning module — partly run, 2026-08-11.** Probed at the `lint_rows` level
-  with real HTT CAG repeat bins (≤26 normal / 27–35 intermediate / 36–39 reduced
-  penetrance / ≥40 full penetrance, plus the `unresolved` sentinel). The bounds
-  handling held up better than expected: the coverage check reports a genuine hole
-  (`no bin covers (26.0, 36.0)` when a bin is missing) and correctly does **not**
-  invent one between adjacent integer bins 26 and 27, and the missing-sentinel
-  warning states the contract outright — a consumer with no measurement selects the
-  sentinel, never the lowest bin. What it did find is [F14](just-dna-format-pending-fixes.md)
-  (`S18` upstream): a ragged row is silently shifted and misdiagnosed. **Still not
-  run:** scaffold → validate → compile on a binning module, and `heteroplasmy.csv`,
-  the other endpoint convention, where bins genuinely do share a bound on a
+- ~~**Author a real module end to end and publish it**, and **`enrich_module` and `registry_publish` end to end
+  against the live services.**~~ Both run many times since the polygon came up: `enrich_module` on the HFE example
+  (2026-11-30) and on `pathogenic_clinvar` (0.48.21), and full polygon rehearsals read back and deleted, e.g.
+  `test-sheep/test_htt_cag_repeats@0.1.0` and `test_mthfr_folate@0.1.0` (2026-11-11, `UX_TESTER.md`).
+- **A binning module.** ~~scaffold → validate → compile on a binning module~~: run 2026-11-07 on HTT CAG repeat
+  bands, strict validate and strict compile agree (`assets/htt_cag_repeats/README.md`, F128/F129, `S136`/`S137`).
+  **Still not run: `heteroplasmy.csv`**, the other endpoint convention, where bins genuinely do share a bound on a
   continuous measure.
-- **`enrich_module` and `registry_publish`, end to end against the live services.**
-  Was tracked as a roadmap item until 2026-08-11; it is a probe, not a
-  deliverable. The offline ceiling keeps the suite hermetic, so neither can be a
-  normal test — what fits is a marked, opt-in integration run alongside authoring
-  a small real module all the way through. `registry_publish` needs a token, a
-  namespace and a module we are willing to publish immutably; the new
-  `published.json` receipt is what makes the result inspectable afterwards.
-  **Unblocked 2026-08-11** — `registry_register` now mints the token from inside the
-  surface ([F12](previous_issues.md)), and `registry_namespace_available` answers the
-  namespace question without spending the irreversible claim to ask it
-  ([F13](previous_issues.md)). Both are wrapped and covered offline; **neither has
-  been driven against the live service to the point of creating anything**, which is
-  precisely what this probe is for.
-
-  **Unblocked differently on 2026-08-11, and this is the bigger change:** the registry
-  now runs a *polygon* (`REGISTRY_MODE=test`), where a publish is a rehearsal that
-  `registry_delete_version` frees again — version number and content claim both. The
-  reason this probe kept being deferred was that it demanded "a module we are willing to
-  publish immutably"; on the polygon it demands nothing of the sort. Run it there, with
-  `target="test"`, as many times as it takes. Two caveats to carry into it: the polygon
-  scopes `duplicate_content` to the publishing account, so a rehearsal cannot prove a
-  cross-account duplicate would be refused; and as of filing the polygon host answers a
-  bare 404 (DNS'd, app not deployed), so the probe waits on that deployment rather than
-  on us.
-- **A module with two of something the examples show one of.** The worked example
-  throughout is a single-gene, single-rsID module. A paralogous rsID mapping to
-  several loci, or one gene carrying two variants with different thresholds, is
-  where a key that works for one instance stops working.
+- **A module with two of something the examples show one of.** Half run: the HFE reference example carries one
+  gene with three variants (C282Y, H63D, S65C). Still not run: a paralogous rsID mapping to several loci, where
+  a key that works for one instance stops working.
 
 ## F22 — `published.json`, the receipt we tell the author to commit, records `owner: null`
 
