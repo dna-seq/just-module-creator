@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_module` says which pseudoautosomal twins it left out, and can keep them** (F182): the enricher records a PAR rsID on X only and reports each Y twin it dropped; the answer threw that report away and said `warnings: []`. It now lists them in `par_twins_dropped`, and `keep_par_twin=true` records both spellings, for a reference whose Y PAR is unmasked. The skills had named a `--keep-par-twin` no tool took; they now name the argument.
+
 ## [0.48.25] — 2026-11-30
 
 - **`enrich_module` names a row whose rsID and coordinate are two different variants** (F181): it answered a clean success while the `resolution.csv` it wrote marked such a row `different_event` (an HFE rsID on a row authored at MT:3243). The answer now lists them in `different_events`, with where the rsID landed and the coordinate it was judged against.

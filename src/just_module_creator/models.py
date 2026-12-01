@@ -1926,6 +1926,14 @@ class EnrichReport(BaseModel):
         "the two identity cells is wrong, and which is the author's call. The compile warns "
         "on these and still succeeds under strict.",
     )
+    par_twins_dropped: list[str] = Field(
+        default_factory=list,
+        description="Pseudoautosomal loci left out, as `rsID chrom:start` of each Y twin: "
+        "dbSNP places the rsID on X and on Y in PAR1/PAR2, one place spelled twice, and only "
+        "the X spelling was recorded, since annotation sources use X and a standard GRCh38 "
+        "analysis set hard-masks the Y PAR. Informational, not a finding. `keep_par_twin=true` "
+        "records both.",
+    )
     build_diagnoses: list[str] = Field(
         default_factory=list,
         description="Which `ref_mismatches` read as GRCh37 (hg19) coordinates in a GRCh38 "

@@ -13,12 +13,14 @@ import csv
 import json
 import re
 import time
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError, append_rows, stub_template
+from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.resolver import AlleleMismatch
 
@@ -2015,3 +2017,44 @@ async def test_a_row_judged_a_different_event_is_named_in_the_answer(
     assert line.startswith("rs1800562: ")
     assert "6:26092913" in line and "MT:3243:G" in line and "unplaced" in line
     assert not any("rs4988235" in e for e in report.different_events)
+
+
+async def test_a_pseudoautosomal_twin_left_out_is_named_and_the_switch_reaches_upstream(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F182: upstream reports each Y pseudoautosomal twin it leaves out (`par_twins_dropped`)
+    so a half-size table is never a silent selection, and `enrich_module` answered `warnings:
+    []` without it while the skills named a `--keep-par-twin` no tool took. The tuples are the
+    tester's SHOX PAR1 probe's (rs137852552, rs137852556), out of order as a list may arrive."""
+    assert "par_twins_dropped" in {f.name for f in fields(EnrichmentResult)}, (
+        "upstream's field name, so a rename fails here rather than going quiet"
+    )
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    seen: list[bool] = []
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+        par_twins_dropped = [("rs137852556", "Y", 640851), ("rs137852552", "Y", 641037)]
+
+    def _enrich(*_a: object, keep_par_twin: bool = False, **_k: object) -> _Result:
+        seen.append(keep_par_twin)
+        return _Result()
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+        await client.call_tool("enrich_module", {"spec_dir": str(spec), "keep_par_twin": True})
+
+    assert report.par_twins_dropped == ["rs137852552 Y:641037", "rs137852556 Y:640851"]
+    assert seen == [False, True]

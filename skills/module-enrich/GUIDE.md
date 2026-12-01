@@ -187,8 +187,9 @@ The same distinction runs through the downstream passes: `not_found` (the source
 - **One rsID may resolve to several loci.** *"maps to N loci; expanded to N rows"* is normal for a
   paralogous rsID — expected, not an error, and **do not delete rows to suppress it.**
 - **A pseudoautosomal variant is recorded once, on X.** That is the spelling every annotation source
-  uses, and a standard GRCh38 analysis set hard-masks the Y PAR. `--keep-par-twin` records both; use it
-  only if your reference is unmasked. The message *"maps to 2 loci that are 1 place(s)"* is saying **one
+  uses, and a standard GRCh38 analysis set hard-masks the Y PAR. The answer's `par_twins_dropped` names
+  each Y twin left out; `enrich_module(keep_par_twin=true)` records both; use it only if your reference is
+  unmasked. The message *"maps to 2 loci that are 1 place(s)"* is saying **one
   place spelled twice**.
 
 ## Edits that corrupt rather than disagree
@@ -289,8 +290,8 @@ land here:
   locus is kept and `--strict` still compiles.
 - *"Enrichment is GRCh38-bound; the module declares genome_build='GRCh37'"* — expected, and the only
   honest answer.
-- *"pseudoautosomal: kept the X spelling"* — informational, and printed so a half-size table is never a
-  surprise.
+- `par_twins_dropped` (the CLI's *"pseudoautosomal: kept the X spelling"*) — informational, and reported
+  so a half-size table is never a surprise.
 
 ## Where to go next
 

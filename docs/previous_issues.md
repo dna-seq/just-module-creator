@@ -6,6 +6,38 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F182 — `enrich_module` drops upstream's pseudoautosomal report, and the skills name a `--keep-par-twin` no tool takes
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX PAR1 probe ·
+**Severity:** medium · **Status:** resolved here 2026-12-01 (unreleased)
+
+Enriching two rsID-only SHOX rows (rs137852556, rs137852552), each of which dbSNP places at X and at Y in PAR1,
+writes `resolution.csv` with the X spelling alone and answers `success`, `warnings: []`. Upstream reported the
+choice: called in-process on a fresh copy, `just_dna_enricher.enrich.enrich(...)` returns
+`par_twins_dropped = [('rs137852552', 'Y', 641037), ('rs137852556', 'Y', 640851)]`, a field its own comment
+says is *"Surfaced rather than only logged: the table is half the size an author might expect, and a selection
+nobody can see is indistinguishable from a silent repair."* `tools/passes.py` builds `EnrichReport` without
+reading it (no `par_twin` anywhere in `src/` or `tests/`).
+
+Our skills promise the opposite: `SYMPTOMS.md` says the line *"pseudoautosomal: kept the X spelling of N
+locus/loci; left out …"* is *"printed rather than silent precisely so a table half the size you expected is
+never a surprise"*, and `SYMPTOMS.md` and `module-enrich` both tell the author that `--keep-par-twin` records
+both spellings when their reference is unmasked. `enrich_module` takes `spec_dir`, `strict` and `offline`
+only, so that is a step the surface names and cannot do (§5's parity signature).
+
+The choice itself held: X is the spelling ClinVar uses (`clinvar-*.parquet` has rs137852556 at X:640851 C>T
+and nothing on Y), and the strict compile and the polygon's `registry_check` both pass with one row per rsID.
+
+**Reproduce:** `data/interim/test_shox_par` (reference example `assets/shox_par`), delete `resolution.csv`,
+`enrich_module`.
+
+**Resolution.** Ours, parity (§5): `enrich_module` takes `keep_par_twin` and passes it to upstream's
+`enrich`, and `EnrichReport.par_twins_dropped` names each Y twin left out as `rsID chrom:start`
+(`tools/passes.py`). `SYMPTOMS.md` and `module-enrich` now name the field and the argument; the CLI's
+`--keep-par-twin` and its printed line are kept as the CLI's. `refresh_sidecar` re-derives with upstream's
+default (X only), which it did before. Test:
+`tests/test_passes.py::test_a_pseudoautosomal_twin_left_out_is_named_and_the_switch_reaches_upstream`.
+
 ## F181 — `enrich_module` reports a clean success while it writes a resolution row that contradicts the authored locus
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, m.3243A>G heteroplasmy probe ·

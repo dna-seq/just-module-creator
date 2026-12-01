@@ -156,12 +156,14 @@ A different message for a different situation, and the wording is the point: PAR
 between X and Y, so this is **one place spelled twice**, not two places. You only see it if the table
 carries both contigs — `enrich` records the X spelling alone by default, since ClinVar holds no PAR
 variant on Y and gnomAD excludes the Y PAR from its callset, so the Y row could match nothing in a
-standard (analysis-set-masked) GRCh38 pipeline. Re-run `enrich` without `--keep-par-twin` to record X
-only; keep both deliberately if your reference is unmasked. Not an error either way.
+standard (analysis-set-masked) GRCh38 pipeline. Both spellings are there only because someone asked
+(`enrich_module(keep_par_twin=true)`, the CLI's `--keep-par-twin`); keep them deliberately if your
+reference is unmasked. Not an error either way.
 
-**`pseudoautosomal: kept the X spelling of N locus/loci; left out …`** (from `enrich`)
-Informational, and printed rather than silent precisely so a table half the size you expected is never a
-surprise. The named Y loci are the same places as the X ones kept. `--keep-par-twin` records both.
+**`par_twins_dropped: ["rsN Y:…"]`** (from `enrich_module`; the CLI prints *"pseudoautosomal: kept the X
+spelling of N locus/loci; left out …"*)
+Informational, and reported rather than silent precisely so a table half the size you expected is never a
+surprise. The named Y loci are the same places as the X ones kept. `keep_par_twin=true` records both.
 
 **`N coordinate-authored row(s) have no rsid in the resolution table, so they stay coordinate-keyed`**
 Not an error and usually not worth acting on: a coordinate is a complete identity and an rsID is a label

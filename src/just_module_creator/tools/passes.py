@@ -533,6 +533,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         spec_dir: str,
         strict: bool = False,
         offline: bool = False,
+        keep_par_twin: bool = False,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -553,6 +554,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         `<<REPLACE>>` anywhere makes this refuse, deliberately, since forward resolution
         is allele-aware. `offline=true` restricts to local caches, where the ref check
         does not run at all, and a check that could not run is not a check that passed.
+        A pseudoautosomal rsID is recorded on X only, `par_twins_dropped` naming each Y twin
+        left out; `keep_par_twin=true` records both, for an unmasked Y PAR.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -656,6 +659,10 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             mode=mode,
                             offline=eff_offline,
                             write=True,
+                            # Upstream's switch, passed through (F182). The choice is recorded
+                            # in resolution.csv, which travels, so it belongs on this pass and
+                            # not on the compile (upstream's `enrich` docstring says why).
+                            keep_par_twin=keep_par_twin,
                             progress=_note_progress,
                             # The server's one GRCh37 client, so the wrong-build pass and
                             # `lookup_old_assembly` spend one paced budget.
@@ -753,6 +760,12 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             ],
             vrs_minted=getattr(vrs, "minted", None) if vrs else None,
             different_events=_different_event_lines(getattr(result, "rows", []) or []),
+            # Upstream surfaces this so a half-size table is never a silent selection, and the
+            # answer once dropped it (F182): warnings [] while the Y twins were left out.
+            par_twins_dropped=[
+                f"{rsid} {chrom}:{start}"
+                for rsid, chrom, start in sorted(getattr(result, "par_twins_dropped", []) or [])
+            ],
             # Upstream RM48's wrong-build pass, run inside `enrich` over the mismatched rows
             # only. It was computed and dropped here until 2026-11-14; its two fields travel
             # together, since an empty list alone means both "asked, nothing" and "never asked".
