@@ -490,10 +490,11 @@ decisions_reading:
       each module's last version before 1 September). The 25 November sentence said 20 modules; the snapshot gives
       24 (all published by 27 September; 67 versions, five listed namespaces; registry_health counts a sixth, which
       the default listing leaves out), corrected in the master as an evidence-backed fix. Its source was
-      unrecorded; a default listing page holds 20 (a guess, not checked). Still open, whether the paper reports a
-      later date than 31 August, cites the snapshot in Code and data availability, and moves "Module sizes range
-      from 2 to 474" before the November sentence it now follows (the range is of the eight August modules; the
-      24 carry variant counts from 0 to 308,990).
+      unrecorded; a default listing page holds 20 (a guess, not checked). The November sentence moved to the end of
+      the paragraph on 2026-12-01, so "Module sizes range from 2 to 474" reads as of the eight August modules it
+      measures (the 24 carry variant counts from 0 to 308,990); an evidence-backed fix, by the writer seat. Still
+      open, whether the paper reports a later date than 31 August and cites the snapshot in Code and data
+      availability.
     D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
       own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by default the paragraph
       stays as it is).
