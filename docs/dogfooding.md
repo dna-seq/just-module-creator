@@ -14,6 +14,98 @@ is usable, and what is missing.
 
 ---
 
+## F182 — `enrich_module` drops upstream's pseudoautosomal report, and the skills name a `--keep-par-twin` no tool takes
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX PAR1 probe ·
+**Severity:** medium · **Status:** open; ours (the lead's).
+
+Enriching two rsID-only SHOX rows (rs137852556, rs137852552), each of which dbSNP places at X and at Y in PAR1,
+writes `resolution.csv` with the X spelling alone and answers `success`, `warnings: []`. Upstream reported the
+choice: called in-process on a fresh copy, `just_dna_enricher.enrich.enrich(...)` returns
+`par_twins_dropped = [('rs137852552', 'Y', 641037), ('rs137852556', 'Y', 640851)]`, a field its own comment
+says is *"Surfaced rather than only logged: the table is half the size an author might expect, and a selection
+nobody can see is indistinguishable from a silent repair."* `tools/passes.py` builds `EnrichReport` without
+reading it (no `par_twin` anywhere in `src/` or `tests/`).
+
+Our skills promise the opposite: `SYMPTOMS.md` says the line *"pseudoautosomal: kept the X spelling of N
+locus/loci; left out …"* is *"printed rather than silent precisely so a table half the size you expected is
+never a surprise"*, and `SYMPTOMS.md` and `module-enrich` both tell the author that `--keep-par-twin` records
+both spellings when their reference is unmasked. `enrich_module` takes `spec_dir`, `strict` and `offline`
+only, so that is a step the surface names and cannot do (§5's parity signature).
+
+The choice itself held: X is the spelling ClinVar uses (`clinvar-*.parquet` has rs137852556 at X:640851 C>T
+and nothing on Y), and the strict compile and the polygon's `registry_check` both pass with one row per rsID.
+
+**Reproduce:** `data/interim/test_shox_par` (reference example `assets/shox_par`), delete `resolution.csv`,
+`enrich_module`.
+
+## F183 — a pseudoautosomal variant authored on Y is called "a different variant" and "reference disagreement"
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher and compiler 0.9.0), host wire, SHOX PAR1 probe ·
+**Severity:** low · **Status:** open; the verdict and the compile's wording are upstream's (enricher
+`authored_event`, compiler `rsid_coordinate_disagrees`), for the liaison to file. Our half: `different_events`
+passes the verdict on as written, and `SYMPTOMS.md` has no entry for this case.
+
+`lookup_variant(rsid="rs137852556")` lists X:640851 and Y:640851 as two equal loci (`ambiguous: 2 locus/loci …
+a pick among equals`), so an author can take either. With rs137852556 authored at `Y,640851,C,T`:
+
+- `enrich_module`: `different_events: ["rs137852556: rs137852556 resolves to X:640851, a different variant
+  from Y:640851:C (placement unplaced)"]`; `resolution.csv` has `authored_event: different_event`,
+  `judged_coordinate: Y:640851:C`.
+- `compile_module(strict=True)` refuses: *"rs137852556 authored as Y:640851:C, but the resolution table maps
+  it to ['X:640851:C'] (reference disagreement)"*. The polygon's `registry_check` blocks with the same text.
+- Best-effort compiles, with `rsid_coordinate_disagrees` as a warning, and `weights.parquet` keeps the row at
+  Y:640851, the spelling upstream's own log says *"could match nothing"* in a standard GRCh38 analysis set.
+
+Refusing is right: X is the spelling a VCF carries. The reason is false. It is one place spelled twice, which
+upstream itself says: `resolution.csv`'s `source_loci` doc calls Y *"a Y pseudoautosomal twin for its X
+partner"*, and `SYMPTOMS.md` quotes an upstream *"rsN is pseudoautosomal … 1 place(s)"* line, which neither
+`lookup_variant` nor this path printed. Nothing tells the author the fix is the X spelling. The X copy
+(`Y` → `X`) and the rsID-only copy compile strict and clean.
+
+Also tried: one row on X and one on Y for the same rsID and genotype. Lint refuses it, *"duplicate of row 0 —
+same key ('rs137852556', 'C/T')"*, which is correct for one place; the message does not say the rows differ only
+by contig.
+
+**Reproduce:** `data/interim/test_shox_par_y` (enrich, then compile strict and best-effort);
+`test_shox_par_x` is the control.
+
+## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·
+**Status:** open; the drafter is upstream's, the decision whether to filter here or there the lead's.
+
+`draft_from_clinvar(genes=["SHOX"], min_review_stars=1)` wrote 60 `studies.csv` rows for 54 variants. 29 cite
+PMID 25741868 (Richards et al. 2015, *"Standards and guidelines for the interpretation of sequence variants"*)
+and 5 cite 26467025 (Karbassi et al. 2016, *"A Standardized DNA Variant Scoring System for Pathogenicity
+Assessments in Mendelian Disorders"*). Both are methods papers a ClinVar submitter cites as its assertion
+method. `fetch_fulltext(pmid="25741868")` returns 98,087 characters (`pmc_bioc`) with no occurrence of
+`SHOX` or `rs137852`. Upstream's own reference example `hfe_hemochromatosis/studies.csv` carries 25741868 on
+7 rows.
+
+Such a row reads as cited while witnessing nothing about the variant, the same shape as title-as-quote (F42):
+`enrich_literature_pass` would confirm the PMID exists, and a reviewer counts it as evidence. The drafter
+says *"25 further ClinVar citation(s) not drafted (--max-citations 3)"*, so the guideline also takes one of the
+three slots a real paper could have had.
+
+**Reproduce:** `data/interim/test_shox_par_draft/studies.csv`; `cut -d, -f5 studies.csv | sort | uniq -c`.
+
+## F185 — the placement witness answers `unplaced` for every multi-allelic row, including ones ClinVar holds
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), reading `resolution.csv` in the SHOX probe ·
+**Severity:** low · **Status:** open; upstream's (enricher RM267 witness), for the liaison to file.
+
+`placement_verdict` is documented as *"`unplaced` means the witness holds no placement of this allele, so the
+row has one witness only"*. In upstream's own `hfe_hemochromatosis/resolution.csv`, every row with one alt reads
+`same_event` (6) and every multi-allelic row reads `unplaced` (4), among them rs1800562 at 6:26092913 G>A,T,
+which ClinVar holds as G>A, 2★ (`clinvar-chr6.parquet`). The SHOX probe repeats it: rs137852556 at X:640851
+C>A,G,T reads `unplaced` while ClinVar holds X:640851 C>T, the allele the row authors. So the verdict looks
+like it compares the whole alt list rather than the authored allele. Nothing gates on it today; upstream's
+RM449 answer proposes `same_event` as the tie-breaker for an indel genotype two spellings host, which a
+multi-allelic site would then never win.
+
+**Reproduce:** read `placement_verdict` beside `alts` in `assets/reference_examples/hfe_hemochromatosis/resolution.csv`.
+
 ## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
@@ -366,8 +458,13 @@ Recorded so the gaps in *this* file are visible too, per the completeness rule.
   sharing a bound on a continuous measure, validate, compile and a polygon dry run (`assets/mt3243_heteroplasmy`,
   F179, F180).
 - **A module with two of something the examples show one of.** Half run: the HFE reference example carries one
-  gene with three variants (C282Y, H63D, S65C). Still not run: a paralogous rsID mapping to several loci, where
-  a key that works for one instance stops working.
+  gene with three variants (C282Y, H63D, S65C). ~~An rsID mapping to several loci~~, the pseudoautosomal half:
+  run 2026-12-01 on SHOX PAR1 (`assets/shox_par`, F182, F183; F184 and F185 found on the way). **Still not run: a
+  genuinely paralogous rsID** (two distinct places). None was found: a scan of the local Ensembl snapshot
+  (`ensembl-variation-2026_07_13-vep116.0`) over all 2,642,256 ClinVar rsIDs plus the `assets/pgx` ones found
+  640 with more than one locus, every one pseudoautosomal (626 PAR1 at one position on X and Y, 14 PAR2 at two).
+  Whether the snapshot keeps multi-mapped autosomal rsIDs at all is unverified; a subject would come from
+  outside ClinVar (a GWAS hit in a segmental duplication, say).
 
 ## F22 — `published.json`, the receipt we tell the author to commit, records `owner: null`
 

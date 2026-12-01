@@ -1,0 +1,17 @@
+{
+  "generator": "just-module-creator",
+  "items": [
+    {
+      "variant_key": "studies.csv",
+      "rationale": "Each PMID is one ClinVar cites for that variant, its title read back with literature_search. Neither fulltext was retrieved (Europe PMC answered 500 for PMC1734877), so provenance_quote is left empty and each study conclusion restates the title's subject only. The guideline PMIDs the draft also carried (25741868, 26467025) were not taken, as they do not discuss these variants. Moved: 2 rows kept (rs137852556 with PMID 11403039, rs137852552 with PMID 11739418), from the 60 a draft_from_clinvar run for SHOX wrote in a scratch copy. [jmc field=rows value_sha256=08ad24130c43 source=clinvar recorded=2026-12-01T03:01:30Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    },
+    {
+      "variant_key": "variants.csv",
+      "rationale": "Probe module for pseudoautosomal rsIDs, not a catalog candidate. Heterozygous because SHOX deficiency is dominant (haploinsufficiency) and PAR1 is diploid in every karyotype; clin_sig is ClinVar's 2-star pathogenic call for both. Identity is the rsID alone so that resolution, not the author, chooses between the X and Y spellings. Moved: 2 rows, one heterozygous C/T genotype per rsID (rs137852556, rs137852552), weight -1, state risk. [jmc field=rows value_sha256=99554ae780a6 source=clinvar recorded=2026-12-01T03:01:30Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    }
+  ]
+}

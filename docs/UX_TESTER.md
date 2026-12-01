@@ -143,6 +143,20 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Pseudoautosomal probe, 2026-12-01 ~02:30–03:10Z, v0.48.25, host wire, unattended.** The last unrun item on the
+list. Result: `assets/shox_par`, two PAR1 SHOX rsIDs, and F182 (ours: `enrich_module` drops `par_twins_dropped`;
+the skills name a `--keep-par-twin` no tool takes), F183 (upstream: a Y-authored twin is "a different variant"),
+F184 (drafter: the ACMG guideline drafted as a study) and F185 (upstream: `unplaced` on every multi-allelic row).
+- **The subject came from an out-of-band DuckDB scan** of `ensembl_variations.duckdb`. The first try, a group-by
+  over every rsID with DuckDB's default memory limit, held 27 GB and pushed october into 39 GB of swap;
+  october-mx/sysadmin flagged it and the 600 s timeout killed it. The rerun semi-joined ClinVar's rsIDs first under
+  `memory_limit='6GB'`, `temp_directory='/data/tmp-duckdb'`, `threads=4`, and took under a minute. **On this box,
+  keep any job under 10 GB.**
+- **The paralogous half is still unrun**: 640 multi-locus rsIDs among 2,642,256 keys, all pseudoautosomal. A
+  subject would have to come from outside ClinVar.
+- Copies in `data/interim/`: `test_shox_par` (honest), `_x`, `_y`, `_xy` (one change each), `_twin` (the in-process
+  `par_twins_dropped` read), `_draft` (the full 54-row ClinVar draft, for F184).
+
 **Release 0.48.25 (tag v0.48.25, ef9ed0c), 2026-11-30 ~18:45Z.**
 - **F179 holds** in a fresh `claude -p` session (instructions say v0.48.25): `lookup_variant(chrom=6, start=26092913,
   ref=G, alts=A)` warns that the empty `clin_sig` is not "ClinVar has nothing" and names rs1800562. Upstream's own fix

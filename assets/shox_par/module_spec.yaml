@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: SHOX pseudoautosomal variants
+  description: SHOX variants behind Leri-Weill dyschondrosteosis, keyed by pseudoautosomal rsIDs
+  report_title: SHOX and short stature
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_shox_par
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38
