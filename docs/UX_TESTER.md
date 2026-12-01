@@ -143,6 +143,15 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Release 0.48.26 (tag v0.48.26, a313e4b), 2026-12-01 ~03:25Z.**
+- **F182 holds** in a fresh `claude -p` session (instructions say v0.48.26): fresh copies of `test_shox_par` give
+  `par_twins_dropped: ["rs137852552 Y:641037", "rs137852556 Y:640851"]` by default, and with `keep_par_twin=true`
+  `resolved: 4` and X and Y rows in `resolution.csv`. The `--keep-par-twin` nit in the compile's line stands.
+- **F178 holds on fastmcp 4.2.6** (the release's bump): `http` on port 3047, `modern2.py`. `authenticate` stores
+  nothing and names `JMC_TEST_API_KEY`, the saved account and the `X-Registry-Test-Token` header; `registry_whoami`
+  then answers from the saved account (`sheep`); with a probe header string, the polygon's 401. Server stopped by pid.
+- F179 and F181 untouched by this release (no enricher or `passes.py` change for them); not rerun.
+
 **Pseudoautosomal probe, 2026-12-01 ~02:30–03:10Z, v0.48.25, host wire, unattended.** The last unrun item on the
 list. Result: `assets/shox_par`, two PAR1 SHOX rsIDs, and F182 (ours: `enrich_module` drops `par_twins_dropped`;
 the skills name a `--keep-par-twin` no tool takes), F183 (upstream: a Y-authored twin is "a different variant"),
