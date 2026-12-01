@@ -4,6 +4,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+Released 0.48.26 (tag `v0.48.26`, `a313e4b`, 2026-12-01): F182 (`par_twins_dropped`, `keep_par_twin` on `enrich_module`) and the liaison's weekly bump (fastmcp 4.2.6, httpx 0.29.0); polygon `release_check` verdict true; 1141 pass; reinstalled at project scope. Tester's recheck owed. F183 → format S171, F184 → S173 (my call: file, not filter here), F185 → S172, all the liaison's. Desk #513 withdrawn (the base settles it); #512 stands. Kit v0.1.306–308 wait for the 2026-12-01 19:57 CET batch.
+
 Released 0.48.25 (tag `v0.48.25`, `ef9ed0c`, 2026-11-30): F178 (authenticate's remedies), F179 (coordinate-key ClinVar warning, upstream S169 → their RM490, patch), F181 (`different_events`); F180's half weighed as no change (S170 → their RM491, patch). Tester rechecked F178/F179/F181 on main before the cut; polygon `release_check` verdict true; 1140 pass. Tester rechecked 0.48.25 whole at the tag (852f931). The @just-dna install record vanished once at 18:44Z (cause unknown, did not reproduce); reinstalled. RM148 waits until 2026-12-06 (S168 → RM489, registry S37 placed). Previous: 0.48.24 (2026-11-29).
 
 Issue #7 (2026-11-29, antonkulaga: Ensembl variations dataset): answered on the issue. Verification already reads that dataset (`ensembl` lane; `lookup_variant`, `enrich_module`); search by gene/region is RM148, waiting on an enricher region reader handed to the liaison (zulip 644574715).
