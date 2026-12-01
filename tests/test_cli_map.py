@@ -96,6 +96,31 @@ def test_a_command_upstream_does_not_register_is_not_mapped() -> None:
     assert cli_map.on_this_surface("Provision one with `just-dna-enricher clinvar pull`.") is None
 
 
+def test_every_flag_mapped_is_an_option_upstream_registers() -> None:
+    """A flag in `FLAGS` names its command, and that command takes it: a renamed or dropped
+    upstream option fails here rather than leaving a translation of nothing."""
+    assert "--keep-par-twin" in cli_map.FLAGS, "the anchor: the one flag this map began with"
+    for flag, (command, _) in cli_map.FLAGS.items():
+        assert command in cli_map.MAPPED, f"{flag}: its command {command} is not mapped"
+        tool, *path = command.split(" ")
+        app = enricher_cli.app if tool == cli_map.ENRICHER else compiler_cli.app
+        node = typer.main.get_command(app)
+        for name in path:
+            node = node.commands[name]  # type: ignore[attr-defined]
+        options = {opt for param in node.params for opt in param.opts}
+        assert flag in options, f"{command} takes no {flag}"
+
+
+def test_the_pseudoautosomal_line_names_the_argument_here() -> None:
+    """The compiler's own line (`just_dna_compiler.resolution`) names the flag without its
+    command; the tester found it read untranslated after F182 (2026-12-01)."""
+    line = cli_map.on_this_surface(
+        "note that a standard GRCh38 analysis set hard-masks the Y PAR, so the Y row matches "
+        "nothing there. Re-run the enricher without --keep-par-twin to record the X spelling alone."
+    )
+    assert line is not None and "keep_par_twin" in line and "enrich_module" in line
+
+
 def test_an_upstream_finding_keeps_its_message_and_gains_the_mapping() -> None:
     message = "Run `just-dna-compiler close <spec-dir>` when the module is complete."
     finding = LintFinding(source="upstream", level="warning", message=message)

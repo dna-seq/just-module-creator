@@ -156,14 +156,28 @@ ABSTAINED: dict[str, str] = {
     **_ABSTAINED,
 }
 
+# A flag upstream text names on its own, without its command ("Re-run the enricher without
+# --keep-par-twin", the compiler's pseudoautosomal line): the command, so the test can hold
+# the flag to the option upstream registers, and what it is here. Hand-kept, like the
+# authoring commands; a flag whose command is not mapped has no business here (F182's nit).
+FLAGS: dict[str, tuple[str, str]] = {
+    "--keep-par-twin": (
+        f"{ENRICHER} enrich",
+        "`enrich_module`'s `keep_par_twin` argument: true records both spellings of a "
+        "pseudoautosomal locus, and the default, false, the X spelling alone",
+    ),
+}
+
 # Longest first, so `clinpgx build-labels` is tried before `clinpgx build`, and a command
 # must end at a boundary that is not part of a longer command name.
-_KNOWN = sorted({**MAPPED, **ABSTAINED}, key=len, reverse=True)
+_KNOWN = sorted({**MAPPED, **ABSTAINED, **FLAGS}, key=len, reverse=True)
 _PATTERN = re.compile("|".join(rf"(?<![\w-]){re.escape(cmd)}(?![\w-])" for cmd in _KNOWN))
 
 
 def describe(command: str) -> str:
-    """One line saying what `command` is here."""
+    """One line saying what `command` (or a flag in `FLAGS`) is here."""
+    if command in FLAGS:
+        return f"`{command}` is {FLAGS[command][1]}."
     if command in MAPPED:
         return f"`{command}` is `{MAPPED[command]}` on this surface."
     return f"`{command}` has no tool here ({ABSTAINED[command]}); use the CLI."

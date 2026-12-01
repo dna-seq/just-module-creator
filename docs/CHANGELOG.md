@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The compiler's pseudoautosomal line now reads in this server's terms**: it says *"Re-run the enricher without --keep-par-twin"*, and a finding carrying it now adds that `--keep-par-twin` is `enrich_module`'s `keep_par_twin` argument (the tester's note on F182).
+
 ## [0.48.26] — 2026-12-01
 
 - **`enrich_module` says which pseudoautosomal twins it left out, and can keep them** (F182): the enricher records a PAR rsID on X only and reports each Y twin it dropped; the answer threw that report away and said `warnings: []`. It now lists them in `par_twins_dropped`, and `keep_par_twin=true` records both spellings, for a reference whose Y PAR is unmasked. The skills had named a `--keep-par-twin` no tool took; they now name the argument.
