@@ -1,0 +1,68 @@
+namespace	name	version	published_at	yanked	variant_count	study_count	gene_count	resolution_mode	genome_build
+eric-mods	lactose_tolerance	1.0.0	2026-08-08T13:59:43Z	false	2	8	1	strict	GRCh38
+antonkulaga	risk_impulsivity_snps	1.0.0	2026-08-14T15:46:36Z	false	474	530	325	strict	GRCh38
+antonkulaga	big_five_personality_snps	1.0.0	2026-08-14T15:46:49Z	false	330	390	185	strict	GRCh38
+antonkulaga	cognitive_intelligence	1.0.0	2026-08-14T15:47:44Z	false	32	89	31	strict	GRCh38
+antonkulaga	aggression_anger_snps	1.0.0	2026-08-14T23:08:07Z	false	28	28	22	strict	GRCh38
+antonkulaga	aggression_anger_snps	1.0.1	2026-08-18T19:32:00Z	false	28	28	22	strict	GRCh38
+antonkulaga	big_five_personality_snps	1.0.1	2026-08-18T19:32:02Z	false	330	390	185	strict	GRCh38
+antonkulaga	cognitive_intelligence	1.0.1	2026-08-18T19:32:26Z	false	32	89	31	strict	GRCh38
+antonkulaga	risk_impulsivity_snps	1.0.1	2026-08-18T19:32:28Z	false	474	530	325	strict	GRCh38
+eric-mods	lactose_tolerance	1.0.1	2026-08-18T19:32:50Z	false	2	8	1	strict	GRCh38
+antonkulaga	big_five_personality_snps	2.0.0	2026-08-19T15:49:47Z	false	330	390	185	strict	GRCh38
+antonkulaga	aggression_anger_snps	1.1.0	2026-08-19T16:11:47Z	false	28	28	22	strict	GRCh38
+antonkulaga	big_five_personality_snps	2.1.0	2026-08-19T16:13:42Z	false	330	390	185	strict	GRCh38
+antonkulaga	cognitive_intelligence	2.0.0	2026-08-19T16:14:14Z	false	32	89	31	strict	GRCh38
+antonkulaga	risk_impulsivity_snps	2.0.0	2026-08-19T16:17:20Z	false	474	530	325	strict	GRCh38
+antonkulaga	aggression_anger_snps	2.0.0	2026-08-19T18:23:41Z	false	28	28	22	strict	GRCh38
+antonkulaga	bodybuilding	1.0.0	2026-08-20T00:34:24Z	false	13	13	13	strict	GRCh38
+ksuha-dna	placebo_response_claude	1.0.0	2026-08-20T16:20:35Z	false	3	9	3	strict	GRCh38
+ksuha-dna	placebo_response_research	2.0.0	2026-08-21T13:56:07Z	false	3	4	3	strict	GRCh38
+antonkulaga	aggression_anger_snps	2.0.1	2026-09-12T19:14:50Z	false	28	28	22	strict	GRCh38
+antonkulaga	big_five_personality_snps	2.1.1	2026-09-12T19:14:52Z	false	330	390	185	strict	GRCh38
+antonkulaga	bodybuilding	1.0.1	2026-09-12T19:14:53Z	false	13	13	13	strict	GRCh38
+antonkulaga	cognitive_intelligence	2.0.1	2026-09-12T19:15:18Z	false	32	89	31	strict	GRCh38
+antonkulaga	risk_impulsivity_snps	2.0.1	2026-09-12T19:15:27Z	false	474	530	325	strict	GRCh38
+eric-mods	lactose_tolerance	1.0.2	2026-09-12T19:15:49Z	false	2	8	1	strict	GRCh38
+ksuha-dna	placebo_response_claude	1.0.1	2026-09-12T19:15:50Z	false	3	9	3	strict	GRCh38
+ksuha-dna	placebo_response_research	2.0.1	2026-09-12T19:15:50Z	false	3	4	3	strict	GRCh38
+antonkulaga	blood_groups	0.1.0	2026-09-26T23:03:09Z	false	0	0	3		GRCh38
+winternewt	adhd_gwas_loci	1.0.0	2026-09-26T23:23:50Z	false	27	27	0	strict	GRCh38
+just-dna-seq	coronary	1.1.0	2026-09-26T23:43:59Z	false	27	118	22	strict	GRCh38
+just-dna-seq	thrombophilia	1.1.0	2026-09-26T23:44:13Z	false	8	27	8	strict	GRCh38
+just-dna-seq	lipidmetabolism	1.1.0	2026-09-26T23:44:28Z	false	15	44	12	strict	GRCh38
+just-dna-seq	vo2max	1.1.0	2026-09-26T23:44:40Z	false	13	19	12	strict	GRCh38
+just-dna-seq	longevitymap	1.2.0	2026-09-26T23:44:53Z	false	528	671	272	strict	GRCh38
+just-dna-seq	superhuman	2.4.0	2026-09-26T23:45:05Z	false	74	74	28	strict	GRCh38
+just-dna-seq	pharmgkb	1.0.0	2026-09-26T23:45:19Z	false	0	0	35		GRCh38
+just-dna-seq	cardio	2.0.0	2026-09-26T23:48:11Z	false	57696	122297	297	strict	GRCh38
+just-dna-seq	cancer	2.0.0	2026-09-26T23:51:34Z	false	70658	140934	298	strict	GRCh38
+just-dna-seq	pathogenic	2.0.0	2026-09-27T00:06:10Z	false	308990	626088	4793	strict	GRCh38
+antonkulaga	apoe_epsilon	1.0.0	2026-09-27T01:23:23Z	false	0	0	1		GRCh38
+antonkulaga	hfe_compound_het	1.0.0	2026-09-27T01:23:41Z	false	0	0	1		GRCh38
+antonkulaga	fut2_secretor	1.0.0	2026-09-27T01:24:00Z	false	0	0	1		GRCh38
+antonkulaga	apoe_epsilon	1.1.0	2026-09-27T08:30:48Z	false	0	11	1		GRCh38
+antonkulaga	hfe_compound_het	1.1.0	2026-09-27T08:31:10Z	false	0	15	1		GRCh38
+antonkulaga	fut2_secretor	1.1.0	2026-09-27T08:31:29Z	false	0	12	1		GRCh38
+antonkulaga	smell	0.1.0	2026-09-27T15:04:32Z	false	31	55	6	strict	GRCh38
+antonkulaga	apoe_epsilon	1.1.1	2026-11-11T01:40:43Z	false	0	11	1		GRCh38
+antonkulaga	aggression_anger_snps	2.0.2	2026-11-11T01:40:44Z	false	28	28	22	strict	GRCh38
+antonkulaga	big_five_personality_snps	2.1.2	2026-11-11T01:40:46Z	false	330	390	185	strict	GRCh38
+antonkulaga	fut2_secretor	1.1.1	2026-11-11T01:42:35Z	false	0	12	1		GRCh38
+antonkulaga	cognitive_intelligence	2.0.2	2026-11-11T01:42:36Z	false	32	89	31	strict	GRCh38
+antonkulaga	hfe_compound_het	1.1.1	2026-11-11T01:42:37Z	false	0	15	1		GRCh38
+antonkulaga	bodybuilding	1.0.2	2026-11-11T01:42:38Z	false	13	13	13	strict	GRCh38
+eric-mods	lactose_tolerance	1.0.3	2026-11-11T01:44:21Z	false	2	8	1	strict	GRCh38
+antonkulaga	risk_impulsivity_snps	2.0.2	2026-11-11T01:44:50Z	false	474	530	325	strict	GRCh38
+antonkulaga	smell	0.1.1	2026-11-11T01:45:03Z	false	31	55	6	strict	GRCh38
+just-dna-seq	coronary	1.1.1	2026-11-11T01:46:20Z	false	27	118	22	strict	GRCh38
+just-dna-seq	lipidmetabolism	1.1.1	2026-11-11T01:46:25Z	false	15	44	12	strict	GRCh38
+just-dna-seq	longevitymap	1.2.1	2026-11-11T01:48:23Z	false	528	671	272	strict	GRCh38
+just-dna-seq	superhuman	2.4.1	2026-11-11T02:03:39Z	false	74	74	28	strict	GRCh38
+just-dna-seq	thrombophilia	1.1.1	2026-11-11T02:04:13Z	false	8	27	8	strict	GRCh38
+just-dna-seq	vo2max	1.1.1	2026-11-11T02:04:47Z	false	13	19	12	strict	GRCh38
+ksuha-dna	placebo_response_claude	1.0.2	2026-11-11T02:05:15Z	false	3	9	3	strict	GRCh38
+ksuha-dna	placebo_response_research	2.0.2	2026-11-11T02:05:43Z	false	3	4	3	strict	GRCh38
+winternewt	adhd_gwas_loci	1.0.1	2026-11-11T02:06:16Z	false	27	27	0	strict	GRCh38
+antonkulaga	blood_groups	0.1.1	2026-11-17T01:05:21Z	false	0	0	3		GRCh38
+just-dna-seq	pharmgkb	1.0.1	2026-11-17T01:20:31Z	false	0	0	35		GRCh38

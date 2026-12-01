@@ -238,7 +238,7 @@ Modules published to the public catalog as of 31 August 2026. All modules target
 
 </div>
 
-Two of the three namespaces belong to authors outside the development team, and three of the eight modules are theirs. These counts show that the path from authoring to an installable module works for more than its developers; they are a feasibility signal, not evidence that the modules are correct or useful. By 25 November 2026 the catalog held 20 modules in five namespaces. Module sizes range from 2 to 474 variants. Four versions of `big_five_personality_snps` show that a published module can be revised and republished. Two modules on the same trait (`placebo_response_research` via Codex, `placebo_response_claude` via Claude Code) were created by the same author to compare the two assistants; both compiled against the same schema and are published side by side.
+Two of the three namespaces belong to authors outside the development team, and three of the eight modules are theirs. These counts show that the path from authoring to an installable module works for more than its developers; they are a feasibility signal, not evidence that the modules are correct or useful. By 25 November 2026 the catalog held 24 modules in five namespaces. Module sizes range from 2 to 474 variants. Four versions of `big_five_personality_snps` show that a published module can be revised and republished. Two modules on the same trait (`placebo_response_research` via Codex, `placebo_response_claude` via Claude Code) were created by the same author to compare the two assistants; both compiled against the same schema and are published side by side.
 
 # Case study: an autonomous curation loop with human checkpoints
 

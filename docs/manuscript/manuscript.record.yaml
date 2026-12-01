@@ -483,7 +483,17 @@ decisions_reading:
     D9: AI-use account (ai_use_case) not given; needs D6.
     D11: no caution specific to the behavioural and cognitive modules beyond the research-only appendix.
     D12: Discussion still opens on conyngham2026rosie and "Restricting this is not viable".
-    D13: catalog numbers dated 31 August 2026, one sentence for 25 November; no archived snapshot.
+    D13: catalog numbers dated 31 August 2026, one sentence for 25 November. Snapshot archived 2026-12-01 as
+      manuscript.catalog.tsv (every production version, read 2026-12-01T02:37Z from the registry's public module
+      and manifest endpoints, with publication time, yanked, variant/study/gene counts, resolution mode, build). Rebuilt
+      from its publication times, Table 2 matches cell for cell (8 modules, 19 versions, 885 variants, 3 namespaces,
+      each module's last version before 1 September). The 25 November sentence said 20 modules; the snapshot gives
+      24 (all published by 27 September; 67 versions, five listed namespaces; registry_health counts a sixth, which
+      the default listing leaves out), corrected in the master as an evidence-backed fix. Its source was
+      unrecorded; a default listing page holds 20 (a guess, not checked). Still open, whether the paper reports a
+      later date than 31 August, cites the snapshot in Code and data availability, and moves "Module sizes range
+      from 2 to 474" before the November sentence it now follows (the range is of the eight August modules; the
+      24 carry variant counts from 0 to 308,990).
     D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
       own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by default the paragraph
       stays as it is).
