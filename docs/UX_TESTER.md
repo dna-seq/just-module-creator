@@ -146,7 +146,9 @@ A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plu
 **Release 0.48.26 (tag v0.48.26, a313e4b), 2026-12-01 ~03:25Z.**
 - **F182 holds** in a fresh `claude -p` session (instructions say v0.48.26): fresh copies of `test_shox_par` give
   `par_twins_dropped: ["rs137852552 Y:641037", "rs137852556 Y:640851"]` by default, and with `keep_par_twin=true`
-  `resolved: 4` and X and Y rows in `resolution.csv`. The `--keep-par-twin` nit in the compile's line stands.
+  `resolved: 4` and X and Y rows in `resolution.csv`. The `--keep-par-twin` nit in the compile's line stands;
+  the lead fixed it in 21af1ed (`on_this_surface` maps the flag to `keep_par_twin`). **Recheck at the next release:**
+  compile `data/interim/test_shox_par_r26k` and read `on_this_surface`.
 - **F178 holds on fastmcp 4.2.6** (the release's bump): `http` on port 3047, `modern2.py`. `authenticate` stores
   nothing and names `JMC_TEST_API_KEY`, the saved account and the `X-Registry-Test-Token` header; `registry_whoami`
   then answers from the saved account (`sheep`); with a probe header string, the polygon's 401. Server stopped by pid.
