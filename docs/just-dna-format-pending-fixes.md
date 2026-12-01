@@ -85,8 +85,8 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F180 | S170 | — | filed 2026-11-30, unanswered |
-| F179 | S169 | — | filed 2026-11-30, unanswered; our interim warning on main (`d75f458`, unreleased) |
+| F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
+| F179 | S169 | RM490 (a patch) | on their main 2026-11-30, unreleased, ships in the first patch after 0.10.0; our interim warning released in 0.48.25 |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
@@ -123,7 +123,7 @@ its history.
 
 ## F180 — a `heteroplasmy.csv` naming no variant compiles strict, and its warning says it joins by an rsID it lacks (format `S170`)
 
-**State: filed 2026-11-30, unanswered.** Found by the tester (`docs/dogfooding.md` F180, `6f4cf53`); reproduced by
+**State: fixed on their main 2026-11-30 as RM491 (a patch), unreleased; ships in the first patch after 0.10.0.** Rows naming no variant get their own clause ("name no variant: no VCF record selects them ... give each row the variant it is about"), no enrich advice; same code. Their reply: `fully_resolved` counts `VariantRow`s only, and `any_of: []` is the model's truth. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F180, `6f4cf53`); reproduced by
 the liaison through our tools on format/compiler 0.9.0, offline, on a copy of `data/interim/test_mt3243_noid`:
 `table_requirements` gives `any_of: []`, lint is silent, strict compile succeeds with `positional_rows: 3`,
 `positional_rows_placed: 0`, `fully_resolved: true`, and `positional_rows_unjoinable` says the table "joins by rsID
@@ -134,7 +134,7 @@ dossier says a coordinate makes a row joinable, not that a row without one compi
 
 ## F179 — `lookup_variant` by coordinate lists `clinvar` in `checked` and returns no ClinVar call (format `S169`)
 
-**State: filed 2026-11-30, unanswered.** Found by the tester (`docs/dogfooding.md` F179, `e2435db`); reproduced
+**State: fixed on their main 2026-11-30 as RM490 (a patch), unreleased; ships in the first patch after 0.10.0.** A coordinate key now gets ClinVar's call at the authored allele, or says `clin_sig unchecked: no allele to ask ClinVar at` / `ClinVar holds no record at`; `checked` stays (a per-question field is a minor residual). Their interim advice matches ours. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F179, `e2435db`); reproduced
 by the liaison on the installed enricher 0.9.0, offline: `rsid="rs1800562"` gives ClinVar's pathogenic call and
 `checked={ensembl}`; `chrom="6", start=26092913, ref="G", alts="A"` gives no call, no locus,
 `checked={clinvar, ensembl}` and `rsid_candidates=[rs1800562]`; both keys together give the call. Same pattern at
@@ -143,7 +143,7 @@ m.3243A>G. Read in their `lookup.py`: a position key fills `rsid_candidates`, ne
 added its label to `checked`. Asked: read ClinVar at the authored allele for a position key, or at least say
 `clin_sig` was not asked and name the candidate. **Ours meanwhile (the lead, `d75f458`, unreleased):** no
 pivot; a coordinate key with no `rsid`, an empty `clin_sig` and an `rsid_candidates` entry carries a
-just-module-creator warning naming the rsID to re-ask by. It comes out when S169's fix is in our lock.
+just-module-creator warning naming the rsID to re-ask by (released in 0.48.25). It comes out when S169's fix is in our lock.
 
 ## F177 — no public reader lists the Ensembl lane by region, so issue #7's gene or region search cannot be built (format `S168`, registry `S37`)
 
