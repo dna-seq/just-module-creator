@@ -85,9 +85,9 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F184 | S173 | — | filed 2026-12-01, unanswered |
-| F185 | S172 | — | filed 2026-12-01, unanswered |
-| F183 | S171 | — | filed 2026-12-01, unanswered |
+| F184 | S173 | RM494 | answered 2026-12-01; with their pm for sizing |
+| F185 | S172 | RM493 (text only) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
+| F183 | S171 | RM492 (wording) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
 | F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
 | F179 | S169 | RM490 (a patch) | on their main 2026-11-30, unreleased, ships in the first patch after 0.10.0; our interim warning released in 0.48.25 |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
@@ -126,7 +126,7 @@ its history.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
 
-**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
+**State: answered 2026-12-01 as their RM494, with their pm for sizing.** Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
 is upstream's, not filtered here, since which citations are assertion-method papers is the drafter's knowledge. Counted
 by the liaison: the SHOX draft (`data/interim/test_shox_par_draft`) has 29 of 60 rows citing 25741868 (ACMG/AMP 2015)
 and 5 citing 26467025 (Karbassi 2016); upstream's `hfe_hemochromatosis/studies.csv` has 25741868 on 7 of 33. Asked:
@@ -135,7 +135,7 @@ nothing.**
 
 ## F185 — `placement_verdict` reads `unplaced` on every multi-allelic row, though the witness holds the authored allele (format `S172`)
 
-**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F185, `4f3639a`). Read by the
+**State: answered 2026-12-01 as their RM493, on their main, unreleased; ships in the first patch after 0.10.0.** Text only: the vocabulary and field description now say the verdict is over every ALT; a per-ALT verdict is recorded and not placed. Their correction: RM449's mirrored-indel fill does read the cell. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F185, `4f3639a`). Read by the
 liaison in the installed enricher 0.9.0: `placement.compare_placements` writes `same_event` only when every ALT at the
 locus was placed by a witness, so a multi-allelic site reads `unplaced`, while `vocab.py` and
 `ResolutionRow.placement_verdict` say `unplaced` means the witness holds no placement "of this allele". In upstream's
@@ -146,7 +146,7 @@ author turns it `unplaced`. **Ours meanwhile: nothing**; nothing gates on it.
 
 ## F183 — a pseudoautosomal variant authored on Y is `different_event` and a "reference disagreement" (format `S171`)
 
-**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F183, `4f3639a`); the strict
+**State: answered 2026-12-01 as their RM492, on their main, unreleased; ships in the first patch after 0.10.0.** The refusal and `different_event` stay; every sentence (strict, positional, the enricher's hedge, `lookup_variant`, lint's duplicate line) now names the Y coordinate as the X locus's pseudoautosomal twin and says to author X. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F183, `4f3639a`); the strict
 refusal reproduced by the liaison on a copy of `data/interim/test_shox_par_y` (compiler 0.9.0). Read in the enricher:
 `events.authored_event` compares contigs by `normalize_chrom` and asks `names_event` over the X locus with
 `chrom="Y"`, never `vrs.in_pseudoautosomal_region`, so the Y twin reads as another variant. The refusal is right (X is
