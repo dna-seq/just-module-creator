@@ -90,4 +90,7 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - (Closed 2026-11-30.) The improvement run's 17 decisions are read item by item in the record's
   `decisions_reading`: 6 settled, 2 on the desk (#485, #369), 9 open, most gated on the journal (D6). Next for the
   seat: D17 proposed on desk #524 (name the four modules or not; default: paragraph unchanged).
+  D13 worked 2026-12-01 (40eba85): catalog snapshot archived (`manuscript.catalog.tsv`), Table 2 reproduced from it
+  cell for cell, the 25 November count corrected 20 -> 24. Its open rest (a later date, citing the snapshot, where
+  the size-range sentence sits) is in the record as proposals. The paper builds to 21 pages.
 - No revision marks are known to be in the master; who signed which segment is unread.
