@@ -130,7 +130,9 @@ liaison in the installed enricher 0.9.0: `placement.compare_placements` writes `
 locus was placed by a witness, so a multi-allelic site reads `unplaced`, while `vocab.py` and
 `ResolutionRow.placement_verdict` say `unplaced` means the witness holds no placement "of this allele". In upstream's
 `hfe_hemochromatosis/resolution.csv` all four multi-ALT rows read `unplaced`, rs1800562 among them. Asked: judge the
-authored alleles, or align the vocabulary's sentence with the code. **Ours meanwhile: nothing**; nothing gates on it.
+authored alleles, or align the vocabulary's sentence with the code. Narrowed 2026-12-01 by the tester's control, appended to S172: a
+multi-ALT row whose every ALT the witness holds reads `same_event` (rs421016); only an un-held ALT the module may not
+author turns it `unplaced`. **Ours meanwhile: nothing**; nothing gates on it.
 
 ## F183 — a pseudoautosomal variant authored on Y is `different_event` and a "reference disagreement" (format `S171`)
 
