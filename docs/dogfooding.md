@@ -14,31 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F182 — `enrich_module` drops upstream's pseudoautosomal report, and the skills name a `--keep-par-twin` no tool takes
-
-**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX PAR1 probe ·
-**Severity:** medium · **Status:** open; ours (the lead's).
-
-Enriching two rsID-only SHOX rows (rs137852556, rs137852552), each of which dbSNP places at X and at Y in PAR1,
-writes `resolution.csv` with the X spelling alone and answers `success`, `warnings: []`. Upstream reported the
-choice: called in-process on a fresh copy, `just_dna_enricher.enrich.enrich(...)` returns
-`par_twins_dropped = [('rs137852552', 'Y', 641037), ('rs137852556', 'Y', 640851)]`, a field its own comment
-says is *"Surfaced rather than only logged: the table is half the size an author might expect, and a selection
-nobody can see is indistinguishable from a silent repair."* `tools/passes.py` builds `EnrichReport` without
-reading it (no `par_twin` anywhere in `src/` or `tests/`).
-
-Our skills promise the opposite: `SYMPTOMS.md` says the line *"pseudoautosomal: kept the X spelling of N
-locus/loci; left out …"* is *"printed rather than silent precisely so a table half the size you expected is
-never a surprise"*, and `SYMPTOMS.md` and `module-enrich` both tell the author that `--keep-par-twin` records
-both spellings when their reference is unmasked. `enrich_module` takes `spec_dir`, `strict` and `offline`
-only, so that is a step the surface names and cannot do (§5's parity signature).
-
-The choice itself held: X is the spelling ClinVar uses (`clinvar-*.parquet` has rs137852556 at X:640851 C>T
-and nothing on Y), and the strict compile and the polygon's `registry_check` both pass with one row per rsID.
-
-**Reproduce:** `data/interim/test_shox_par` (reference example `assets/shox_par`), delete `resolution.csv`,
-`enrich_module`.
-
 ## F183 — a pseudoautosomal variant authored on Y is called "a different variant" and "reference disagreement"
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher and compiler 0.9.0), host wire, SHOX PAR1 probe ·
@@ -73,38 +48,50 @@ by contig.
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·
-**Status:** open; the drafter is upstream's, the decision whether to filter here or there the lead's.
+**Status:** open; upstream's. The lead's call (2026-12-01): filed, not filtered here. Which citations a ClinVar submission's assertion method contributes is the drafter's knowledge, and a filter of ours would be a workaround for its defect; the liaison files it.
 
 `draft_from_clinvar(genes=["SHOX"], min_review_stars=1)` wrote 60 `studies.csv` rows for 54 variants. 29 cite
 PMID 25741868 (Richards et al. 2015, *"Standards and guidelines for the interpretation of sequence variants"*)
 and 5 cite 26467025 (Karbassi et al. 2016, *"A Standardized DNA Variant Scoring System for Pathogenicity
 Assessments in Mendelian Disorders"*). Both are methods papers a ClinVar submitter cites as its assertion
-method. `fetch_fulltext(pmid="25741868")` returns 98,087 characters (`pmc_bioc`) with no occurrence of
-`SHOX` or `rs137852`. Upstream's own reference example `hfe_hemochromatosis/studies.csv` carries 25741868 on
-7 rows.
+method. Neither names a SHOX variant: `fetch_fulltext(pmid="25741868")` returns 98,087 characters
+(`pmc_bioc`) and `fetch_fulltext(pmid="26467025")` 49,325 (`fulltext`), with no occurrence of `SHOX`,
+`rs137852` or `Leri` in either. Upstream's own reference example `hfe_hemochromatosis/studies.csv` carries
+25741868 on 7 rows.
 
-Such a row reads as cited while witnessing nothing about the variant, the same shape as title-as-quote (F42):
-`enrich_literature_pass` would confirm the PMID exists, and a reviewer counts it as evidence. The drafter
+Such a row reads as cited while witnessing nothing about the variant, the same shape as title-as-quote (F42).
+Nothing on our surface notices: on a copy of the reference example with a third study row,
+`rs137852556,25741868`, `enrich_literature_pass` answers `success`, `missing: []`, `warnings: []`
+(`data/interim/test_shox_par_acmg`), and a reviewer counts the row as evidence. The drafter
 says *"25 further ClinVar citation(s) not drafted (--max-citations 3)"*, so the guideline also takes one of the
 three slots a real paper could have had.
 
 **Reproduce:** `data/interim/test_shox_par_draft/studies.csv`; `cut -d, -f5 studies.csv | sort | uniq -c`.
 
-## F185 — the placement witness answers `unplaced` for every multi-allelic row, including ones ClinVar holds
+## F185 — the placement witness answers `unplaced` when ClinVar holds only some of a row's alts, the authored one included
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), reading `resolution.csv` in the SHOX probe ·
-**Severity:** low · **Status:** open; upstream's (enricher RM267 witness), for the liaison to file.
+**Severity:** low · **Status:** open; upstream's (enricher RM267 witness), for the liaison to file. Neighbour:
+upstream RM448 (the witness reading another alt of a multi-allelic indel site as a disagreement).
 
 `placement_verdict` is documented as *"`unplaced` means the witness holds no placement of this allele, so the
-row has one witness only"*. In upstream's own `hfe_hemochromatosis/resolution.csv`, every row with one alt reads
-`same_event` (6) and every multi-allelic row reads `unplaced` (4), among them rs1800562 at 6:26092913 G>A,T,
-which ClinVar holds as G>A, 2★ (`clinvar-chr6.parquet`). The SHOX probe repeats it: rs137852556 at X:640851
-C>A,G,T reads `unplaced` while ClinVar holds X:640851 C>T, the allele the row authors. So the verdict looks
-like it compares the whole alt list rather than the authored allele. Nothing gates on it today; upstream's
-RM449 answer proposes `same_event` as the tie-breaker for an indel genotype two spellings host, which a
-multi-allelic site would then never win.
+row has one witness only"*. Measured on enricher 0.9.0:
 
-**Reproduce:** read `placement_verdict` beside `alts` in `assets/reference_examples/hfe_hemochromatosis/resolution.csv`.
+| rsID | row's `alts` | ClinVar holds | verdict |
+|---|---|---|---|
+| rs137852556 (SHOX) | C>A,G,T | C>T, the authored allele (VCV 9878, 2★), and C>G (no rsID); not C>A | `unplaced` |
+| rs137852552 (SHOX) | C>A,T | C>T, the authored allele (VCV 9872, 2★) | `unplaced` |
+| rs421016 (GBA1), control | A>C,G | A>C and A>G | `same_event` |
+| rs2395029 (HCP5), control | T>G | T>G | `same_event` |
+
+So a multi-allelic row is not the trigger; a row with an alt ClinVar lacks is, even when ClinVar holds the
+allele the row authors. Upstream's own `hfe_hemochromatosis/resolution.csv` (their v0.8.3 tag) shows the same
+split: rs1800562 at 6:26092913 G>A,T, which ClinVar holds as G>A only, reads `unplaced`. Nothing gates on it
+today; upstream's RM449 answer proposes `same_event` as the tie-breaker for an indel genotype two spellings
+host, which such a row would then never win.
+
+**Reproduce:** `data/interim/test_shox_par/resolution.csv` and `data/interim/test_witness_ctl/resolution.csv`
+(the control, enriched 2026-12-01); ClinVar's rows from `clinvar-*.parquet` by `rsid`.
 
 ## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
 

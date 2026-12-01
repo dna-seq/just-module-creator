@@ -2,6 +2,18 @@
   "generator": "just-module-creator",
   "items": [
     {
+      "variant_key": "rs137852552",
+      "rationale": "Written by the agent from ClinVar's condition names for this variant and general knowledge of SHOX deficiency, not from a retrieved paper: the cited fulltext was not fetched. Check the phenotype sentence against a source before using this module for anything but the probe. [jmc field=conclusion value_sha256=8c2208d48c3d source=clinvar recorded=2026-12-01T03:08:10Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    },
+    {
+      "variant_key": "rs137852556",
+      "rationale": "Written by the agent from ClinVar's condition names for this variant and general knowledge of SHOX deficiency, not from a retrieved paper: the cited fulltext could not be fetched. Check the phenotype sentence against a source before using this module for anything but the probe. [jmc field=conclusion value_sha256=f2b67a0f1225 source=clinvar recorded=2026-12-01T03:08:10Z by=claude-opus-5-5 (tester seat)]",
+      "human_reviewed": false,
+      "outranks": {}
+    },
+    {
       "variant_key": "studies.csv",
       "rationale": "Each PMID is one ClinVar cites for that variant, its title read back with literature_search. Neither fulltext was retrieved (Europe PMC answered 500 for PMC1734877), so provenance_quote is left empty and each study conclusion restates the title's subject only. The guideline PMIDs the draft also carried (25741868, 26467025) were not taken, as they do not discuss these variants. Moved: 2 rows kept (rs137852556 with PMID 11403039, rs137852552 with PMID 11739418), from the 60 a draft_from_clinvar run for SHOX wrote in a scratch copy. [jmc field=rows value_sha256=08ad24130c43 source=clinvar recorded=2026-12-01T03:01:30Z by=claude-opus-5-5 (tester seat)]",
       "human_reviewed": false,

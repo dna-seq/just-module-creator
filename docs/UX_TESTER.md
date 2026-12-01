@@ -146,7 +146,13 @@ A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plu
 **Pseudoautosomal probe, 2026-12-01 ~02:30–03:10Z, v0.48.25, host wire, unattended.** The last unrun item on the
 list. Result: `assets/shox_par`, two PAR1 SHOX rsIDs, and F182 (ours: `enrich_module` drops `par_twins_dropped`;
 the skills name a `--keep-par-twin` no tool takes), F183 (upstream: a Y-authored twin is "a different variant"),
-F184 (drafter: the ACMG guideline drafted as a study) and F185 (upstream: `unplaced` on every multi-allelic row).
+F184 (drafter: the ACMG guideline drafted as a study) and F185 (upstream: `unplaced` when ClinVar lacks one of a
+row's alts, even holding the authored one).
+- **Follow-up checks the same night**, before the liaison filed F185 and F184: `lookup_variant` on both module rsIDs
+  (ambiguous, X and Y, as F183 says); a witness control (`data/interim/test_witness_ctl`: rs421016 multi-allelic,
+  all alts in ClinVar, reads `same_event`), which narrowed F185; 26467025's fulltext (no SHOX); and
+  `enrich_literature_pass` on a copy with a guideline study row (`success`, no warning), which F184 now cites.
+  F183 was filed as format S171 by the liaison before these ran; its claims held unchanged.
 - **The subject came from an out-of-band DuckDB scan** of `ensembl_variations.duckdb`. The first try, a group-by
   over every rsID with DuckDB's default memory limit, held 27 GB and pushed october into 39 GB of swap;
   october-mx/sysadmin flagged it and the 600 s timeout killed it. The rerun semi-joined ClinVar's rsIDs first under

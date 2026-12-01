@@ -37,8 +37,9 @@ paralogous half of the item stays open (`docs/dogfooding.md`).
 - **F184**, found while drafting: `draft_from_clinvar` for SHOX wrote 60 study rows, 29 citing the ACMG 2015
   interpretation guideline (PMID 25741868) and 5 a variant-scoring methods paper (26467025), neither of which
   names a SHOX variant.
-- **F185**, found reading `resolution.csv`: `placement_verdict` is `unplaced` for every multi-allelic row,
-  rs137852556 here (C>A,G,T, ClinVar holds C>T) as for rs1800562 in upstream's HFE example.
+- **F185**, found reading `resolution.csv`: `placement_verdict` is `unplaced` on both rows, although ClinVar
+  holds the authored C>T at each, because each row also lists an alt ClinVar lacks; a multi-allelic control
+  whose alts ClinVar all holds (rs421016) reads `same_event`.
 
 ## What held
 
