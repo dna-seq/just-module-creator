@@ -85,6 +85,8 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F185 | S172 | — | filed 2026-12-01, unanswered |
+| F183 | S171 | — | filed 2026-12-01, unanswered |
 | F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
 | F179 | S169 | RM490 (a patch) | on their main 2026-11-30, unreleased, ships in the first patch after 0.10.0; our interim warning released in 0.48.25 |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
@@ -120,6 +122,25 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F185 — `placement_verdict` reads `unplaced` on every multi-allelic row, though the witness holds the authored allele (format `S172`)
+
+**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F185, `4f3639a`). Read by the
+liaison in the installed enricher 0.9.0: `placement.compare_placements` writes `same_event` only when every ALT at the
+locus was placed by a witness, so a multi-allelic site reads `unplaced`, while `vocab.py` and
+`ResolutionRow.placement_verdict` say `unplaced` means the witness holds no placement "of this allele". In upstream's
+`hfe_hemochromatosis/resolution.csv` all four multi-ALT rows read `unplaced`, rs1800562 among them. Asked: judge the
+authored alleles, or align the vocabulary's sentence with the code. **Ours meanwhile: nothing**; nothing gates on it.
+
+## F183 — a pseudoautosomal variant authored on Y is `different_event` and a "reference disagreement" (format `S171`)
+
+**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F183, `4f3639a`); the strict
+refusal reproduced by the liaison on a copy of `data/interim/test_shox_par_y` (compiler 0.9.0). Read in the enricher:
+`events.authored_event` compares contigs by `normalize_chrom` and asks `names_event` over the X locus with
+`chrom="Y"`, never `vrs.in_pseudoautosomal_region`, so the Y twin reads as another variant. The refusal is right (X is
+what a VCF carries), the reason false, and nothing names the X spelling as the fix. Asked: a PAR verdict or sentence
+of its own. **Ours meanwhile: nothing**; `different_events` passes the verdict through, and our `SYMPTOMS.md` has no
+entry for the case (the lead's).
 
 ## F180 — a `heteroplasmy.csv` naming no variant compiles strict, and its warning says it joins by an rsID it lacks (format `S170`)
 
