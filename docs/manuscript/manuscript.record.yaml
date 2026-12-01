@@ -427,11 +427,16 @@ open_issues:
     call invites an "accepted paper or preprint on autonomous research loops or AI for science" for 2-3 talk slots
     (25-30 min + Q&A), by a registration form taking a link or a PDF. It states no length, template, anonymity, AI
     rule, deadline or selection criteria beyond "technical rigor and discussion value". Remaining sessions: Berlin
-    2026-11-27, Zurich 2026-12-03. Whether "accepted paper or preprint" admits an unposted draft is not stated.'
+    2026-11-27, Zurich 2026-12-03. Whether "accepted paper or preprint" admits an unposted draft is not stated.
+    Read again 2026-12-01: Hamburg, Munich and Berlin are marked completed; Zurich (2026-12-03) is the only session
+    left, and its three paper slots are already listed as "Confirmed Spotlight" with named speakers. No later session,
+    deadline or notification date is on the page. The form''s optional call field also says "your paper (or ongoing
+    work)", the one place a draft is implied. Registration wants an institutional email and is confirmed by academic
+    affiliation.'
   status: open
   route: author-required
   source: https://frontierresearchclub.de/
-  checked: '2026-11-18'
+  checked: '2026-12-01'
   applied: 'Section 5, "Case study: an autonomous curation loop with human checkpoints" (sec:loop), between
     Results and Discussion, 17 pages in all; framed as non-blocking asynchronous human-in-the-loop, its limits moved
     to the Discussion''s Limitations. The person''s word, 2026-11-18: "Good otherwise", with those two changes. 2026-11-19, on the person''s "All 5 are good": the
@@ -478,7 +483,18 @@ decisions_reading:
     D9: AI-use account (ai_use_case) not given; needs D6.
     D11: no caution specific to the behavioural and cognitive modules beyond the research-only appendix.
     D12: Discussion still opens on conyngham2026rosie and "Restricting this is not viable".
-    D13: catalog numbers dated 31 August 2026, one sentence for 25 November; no archived snapshot.
+    D13: catalog numbers dated 31 August 2026, one sentence for 25 November. Snapshot archived 2026-12-01 as
+      manuscript.catalog.tsv (every production version, read 2026-12-01T02:37Z from the registry's public module
+      and manifest endpoints, with publication time, yanked, variant/study/gene counts, resolution mode, build). Rebuilt
+      from its publication times, Table 2 matches cell for cell (8 modules, 19 versions, 885 variants, 3 namespaces,
+      each module's last version before 1 September). The 25 November sentence said 20 modules; the snapshot gives
+      24 (all published by 27 September; 67 versions, five listed namespaces; registry_health counts a sixth, which
+      the default listing leaves out), corrected in the master as an evidence-backed fix. Its source was
+      unrecorded; a default listing page holds 20 (a guess, not checked). The November sentence moved to the end of
+      the paragraph on 2026-12-01, so "Module sizes range from 2 to 474" reads as of the eight August modules it
+      measures (the 24 carry variant counts from 0 to 308,990); an evidence-backed fix, by the writer seat. Still
+      open, whether the paper reports a later date than 31 August and cites the snapshot in Code and data
+      availability.
     D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
       own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by default the paragraph
       stays as it is).

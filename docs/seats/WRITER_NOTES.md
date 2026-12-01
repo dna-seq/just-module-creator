@@ -32,8 +32,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 
 - **Frontier Research Club retrofit** (the person, 2026-11-18): section 5 `sec:loop` in the master (daf9c2d),
   facts from longevity-loci origin/main 662e366, framed as non-blocking asynchronous HITL; its limits in the
-  Discussion's Limitations. Paper now 17 pages. Follow-ups not yet proposed: abstract/intro framing; the club wants
-  "accepted paper or preprint" (pm asked, 2026-11-18).
+  Discussion's Limitations. Abstract, contribution 5, conclusion and title name the loop since a26d0ed
+  (2026-11-19). Club page read again 2026-12-01: only Zurich 2026-12-03 is left, its three paper slots already
+  confirmed with named speakers, no later session listed (record `frontier-research-club`). Nothing left for this
+  seat to write for it; the item stays open until the person closes it or the club lists another session.
 
 - **People list**: done, `docs/manuscript/rev-marks.toml` (antonkulaga, winternewt; the person, 2026-11-19).
 - **Table 3's runs found** (2026-11-19, cb8b861): `data/interim/repro-bench-3/run-sirt6-{c,d,e}`, re-scored to an
@@ -88,4 +90,8 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - (Closed 2026-11-30.) The improvement run's 17 decisions are read item by item in the record's
   `decisions_reading`: 6 settled, 2 on the desk (#485, #369), 9 open, most gated on the journal (D6). Next for the
   seat: D17 proposed on desk #524 (name the four modules or not; default: paragraph unchanged).
-- No revision marks are known to be in the master; who signed which segment is unread.
+  D13 worked 2026-12-01 (40eba85): catalog snapshot archived (`manuscript.catalog.tsv`), Table 2 reproduced from it
+  cell for cell, the 25 November count corrected 20 -> 24. The size-range sentence no longer follows the November
+  count (moved, 2026-12-01: it read as true of all 24). Open rest (a later date, citing the snapshot) is in the
+  record as proposals, gated on the person. The paper builds to 21 pages.
+- No revision marks in the master (`@rev` count 0, read 2026-12-01): no segment is signed yet.
