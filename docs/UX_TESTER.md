@@ -153,6 +153,12 @@ row's alts, even holding the authored one).
   all alts in ClinVar, reads `same_event`), which narrowed F185; 26467025's fulltext (no SHOX); and
   `enrich_literature_pass` on a copy with a guideline study row (`success`, no warning), which F184 now cites.
   F183 was filed as format S171 by the liaison before these ran; its claims held unchanged.
+- **F182 fix rechecked on main (f102dec, unreleased), ~03:30Z, `call.py`:** a fresh copy enriches with
+  `par_twins_dropped: ["rs137852552 Y:641037", "rs137852556 Y:640851"]`; with `keep_par_twin=true`, `resolution.csv`
+  carries X and Y rows for both and the strict compile succeeds with 4 weights rows and the upstream line *"… is
+  pseudoautosomal: it maps to 2 loci … that are 1 place(s)"*. Nit for the lead: that line ends *"Re-run the enricher
+  without --keep-par-twin"* and `on_this_surface` does not translate the flag to `keep_par_twin=false`. **Recheck in a
+  fresh session at the release that carries f102dec.**
 - **The subject came from an out-of-band DuckDB scan** of `ensembl_variations.duckdb`. The first try, a group-by
   over every rsID with DuckDB's default memory limit, held 27 GB and pushed october into 39 GB of swap;
   october-mx/sysadmin flagged it and the 600 s timeout killed it. The rerun semi-joined ClinVar's rsIDs first under
