@@ -32,8 +32,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 
 - **Frontier Research Club retrofit** (the person, 2026-11-18): section 5 `sec:loop` in the master (daf9c2d),
   facts from longevity-loci origin/main 662e366, framed as non-blocking asynchronous HITL; its limits in the
-  Discussion's Limitations. Paper now 17 pages. Follow-ups not yet proposed: abstract/intro framing; the club wants
-  "accepted paper or preprint" (pm asked, 2026-11-18).
+  Discussion's Limitations. Abstract, contribution 5, conclusion and title name the loop since a26d0ed
+  (2026-11-19). Club page read again 2026-12-01: only Zurich 2026-12-03 is left, its three paper slots already
+  confirmed with named speakers, no later session listed (record `frontier-research-club`). Nothing left for this
+  seat to write for it; the item stays open until the person closes it or the club lists another session.
 
 - **People list**: done, `docs/manuscript/rev-marks.toml` (antonkulaga, winternewt; the person, 2026-11-19).
 - **Table 3's runs found** (2026-11-19, cb8b861): `data/interim/repro-bench-3/run-sirt6-{c,d,e}`, re-scored to an
