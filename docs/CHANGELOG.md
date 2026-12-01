@@ -5,7 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.26] — 2026-12-01
+
 - **`enrich_module` says which pseudoautosomal twins it left out, and can keep them** (F182): the enricher records a PAR rsID on X only and reports each Y twin it dropped; the answer threw that report away and said `warnings: []`. It now lists them in `par_twins_dropped`, and `keep_par_twin=true` records both spellings, for a reference whose Y PAR is unmasked. The skills had named a `--keep-par-twin` no tool took; they now name the argument.
+
+- **Dependencies**: the weekly bump of 19 packages, among them fastmcp 4.2.6 and httpx 0.29.0; the registry client stays 0.35.0, what both instances serve.
 
 ## [0.48.25] — 2026-11-30
 
