@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F184 | S173 | — | filed 2026-12-01, unanswered |
 | F185 | S172 | — | filed 2026-12-01, unanswered |
 | F183 | S171 | — | filed 2026-12-01, unanswered |
 | F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
@@ -122,6 +123,15 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
+
+**State: filed 2026-12-01, unanswered.** Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
+is upstream's, not filtered here, since which citations are assertion-method papers is the drafter's knowledge. Counted
+by the liaison: the SHOX draft (`data/interim/test_shox_par_draft`) has 29 of 60 rows citing 25741868 (ACMG/AMP 2015)
+and 5 citing 26467025 (Karbassi 2016); upstream's `hfe_hemochromatosis/studies.csv` has 25741868 on 7 of 33. Asked:
+draft evidence citations only, or drop and count classification-method PMIDs, or at least warn. **Ours meanwhile:
+nothing.**
 
 ## F185 — `placement_verdict` reads `unplaced` on every multi-allelic row, though the witness holds the authored allele (format `S172`)
 
