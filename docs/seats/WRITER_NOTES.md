@@ -94,4 +94,4 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   cell for cell, the 25 November count corrected 20 -> 24. The size-range sentence no longer follows the November
   count (moved, 2026-12-01: it read as true of all 24). Open rest (a later date, citing the snapshot) is in the
   record as proposals, gated on the person. The paper builds to 21 pages.
-- No revision marks are known to be in the master; who signed which segment is unread.
+- No revision marks in the master (`@rev` count 0, read 2026-12-01): no segment is signed yet.
