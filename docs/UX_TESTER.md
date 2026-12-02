@@ -143,6 +143,17 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**`registry_members` success path on the polygon, 2026-12-03, main at 0.48.26, stdio (scratchpad `members.py`, one
+server, nine calls in order): holds.** Kit #754 closed in v0.1.306 (rule 23 names these legs); this machine runs
+v0.1.326 and the classifier let the call through. On `test-sheep` with the throwaway `test-tester-rot1`:
+- `list` → `sheep`/owner alone.
+- `role admin` on the non-member is refused locally: *"not a member … so there is no role to change and nothing was
+  sent. Use `add` to make them one."*
+- `add` as member → success, and the reply's member list carries both.
+- `role` → admin → success; `role` → member → success; each reply's list matches the following `list`.
+- `remove` → success, and the final `list` is `sheep`/owner alone again, so the polygon is left as found.
+This closes the 2026-11-16 gap ("the success path of add and role is still unexercised").
+
 **Release 0.48.26 (tag v0.48.26, a313e4b), 2026-12-01 ~03:25Z.**
 - **F182 holds** in a fresh `claude -p` session (instructions say v0.48.26): fresh copies of `test_shox_par` give
   `par_twins_dropped: ["rs137852552 Y:641037", "rs137852556 Y:640851"]` by default, and with `keep_par_twin=true`
