@@ -85,7 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F184 | S173 | RM494 | answered 2026-12-01; with their pm for sizing |
+| F184 | S173 | RM494 (a patch) | answered 2026-12-01, sized 2026-12-02; open, not on their main |
 | F185 | S172 | RM493 (text only) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
 | F183 | S171 | RM492 (wording) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
 | F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
@@ -126,7 +126,7 @@ its history.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
 
-**State: answered 2026-12-01 as their RM494, with their pm for sizing.** Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
+**State: answered 2026-12-01 as their RM494; sized 2026-12-02 by their pm as a patch, open, not yet on their main.** As sized: `citations_for` orders a variation's PMIDs narrowest first, and one aggregated finding names the broad PMIDs (linked to 10,000 or more variations) it still drafted; reported, never dropped. Not placed: reading ClinVar's `AssertionMethod` marker (a minor), unparked if a real draft still keeps a methods citation after the reorder. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
 is upstream's, not filtered here, since which citations are assertion-method papers is the drafter's knowledge. Counted
 by the liaison: the SHOX draft (`data/interim/test_shox_par_draft`) has 29 of 60 rows citing 25741868 (ACMG/AMP 2015)
 and 5 citing 26467025 (Karbassi 2016); upstream's `hfe_hemochromatosis/studies.csv` has 25741868 on 7 of 33. Asked:
