@@ -85,7 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F184 | S173 | RM494 (a patch) | on their main 2026-12-02, unreleased; ships in the first patch after 0.10.0 |
+| F184 | S173, S174 | RM494 (a patch); S174 unanswered | RM494 on their main 2026-12-02, unreleased, ships in the first patch after 0.10.0; S174 (the `AssertionMethod` route) filed 2026-12-03 |
 | F185 | S172 | RM493 (text only) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
 | F183 | S171 | RM492 (wording) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
 | F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
@@ -126,7 +126,7 @@ its history.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
 
-**State: answered 2026-12-01 as their RM494, built on their main 2026-12-02 (`d7a8390e`), unreleased; ships in the first patch after 0.10.0.** As sized: `citations_for` orders a variation's PMIDs narrowest first, and one aggregated finding names the broad PMIDs (linked to 10,000 or more variations) it still drafted; reported, never dropped, since `studies.csv` is mandatory grounding. Their triage says the reorder moves no SHOX row: all 34 ACMG/Karbassi rows sit on variations with nothing narrower, so a SHOX re-draft shows the warning, not fewer rows. Not placed: reading ClinVar's `AssertionMethod` marker (a minor) to drop them on the source's word; it unparks if a real draft still keeps a methods citation after the reorder, and their triage names SHOX as that kind of case. Whether to ask them to unpark it is the lead's call. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
+**State: answered 2026-12-01 as their RM494, built on their main 2026-12-02 (`d7a8390e`), unreleased; ships in the first patch after 0.10.0.** As sized: `citations_for` orders a variation's PMIDs narrowest first, and one aggregated finding names the broad PMIDs (linked to 10,000 or more variations) it still drafted; reported, never dropped, since `studies.csv` is mandatory grounding. Their triage says the reorder moves no SHOX row: all 34 ACMG/Karbassi rows sit on variations with nothing narrower, so a SHOX re-draft shows the warning, not fewer rows. Not placed: reading ClinVar's `AssertionMethod` marker (a minor) to drop them on the source's word; it unparks if a real draft still keeps a methods citation after the reorder, and their triage names SHOX as that kind of case. **S174, filed 2026-12-03 at the lead's request**: ClinVar's VCV XML for two SHOX variations (VCV000933226, VCV001807413) holds the drafted PMID only under `Attribute Type="AssertionMethod"` (`ACMG Guidelines, 2015`; `Athena Diagnostics Criteria`), and no other variant-level PubMed id. Asked: place the route, and either leave such a citation out and report the variant left with no study (our lean), or keep it marked as the method. F184 stays open until that lands. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
 is upstream's, not filtered here, since which citations are assertion-method papers is the drafter's knowledge. Counted
 by the liaison: the SHOX draft (`data/interim/test_shox_par_draft`) has 29 of 60 rows citing 25741868 (ACMG/AMP 2015)
 and 5 citing 26467025 (Karbassi 2016); upstream's `hfe_hemochromatosis/studies.csv` has 25741868 on 7 of 33. Asked:
