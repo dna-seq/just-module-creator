@@ -1,6 +1,6 @@
 manuscript: manuscript.tex
-updated: '2026-11-30'
-status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 6 are settled, 2 wait on desk questions and 9 are open, most of them gated on the journal.
+updated: '2026-12-04'
+status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 6 are settled, 4 wait on desk questions (D4, D6, D14, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
 priority_provenance:
   paper1: Current author choices are in paper1-just-dna-lite.record.yaml and final October 2026 strategy
     section.
@@ -473,10 +473,14 @@ decisions_reading:
       stop-gained, the cited study says intronic).
   on_the_desk:
     D4: desk issue 485 (outside namespaces).
+    D6: desk issue 553 (which journal; filed 2026-12-04, default no journal chosen). Settles format,
+      declarations, figure widths, supplement.
     D14: desk issue 369 (which release the paper describes; appendix counts pinned to 0.27.0 meanwhile).
+    D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
+      own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by
+      default the paragraph stays as it is).
   open:
     D5: display items unchanged (3 figures; Table 3 still in Method, Evaluation dimensions); gated on D6.
-    D6: no journal chosen; settles format, declarations, figure widths, supplement.
     D7: which companion paper owns the format and the registry; contribution 2 unchanged.
     D8: no competing-interests, funding, contributions or acknowledgements section; needs D6 and the author list
       (#367 printed none).
@@ -495,9 +499,20 @@ decisions_reading:
       measures (the 24 carry variant counts from 0 to 308,990); an evidence-backed fix, by the writer seat. Still
       open, whether the paper reports a later date than 31 August and cites the snapshot in Code and data
       availability.
-    D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
-      own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by default the paragraph
-      stays as it is).
+  states_2026_12_04:
+    D5: after D6 (desk issue 553).
+    D8: after D6 (desk issue 553; and the author list, desk issue 367 printed none).
+    D9: after D6 (desk issue 553).
+    D7: waits until the companion paper (paper1) has a citable preprint, whose text settles which paper owns the
+      format and the registry; until then contribution 2 stays as written.
+    D11: after the four open desk questions (369, 484, 485, 524) are answered, then to the desk as its own question
+      (a caution for the behavioural and cognitive modules, or the research-only appendix as the whole answer;
+      a caution adds hedging a referee may read as weakness, none leaves a reader of those modules unwarned).
+    D12: after the same four, then to the desk (keep the Discussion's opening on conyngham2026rosie and
+      "Restricting this is not viable", or open on the plugin's own limits; the first is the run's flagged
+      overreach, the second gives up the paper's framing argument).
+    D13: the rest (a date later than 31 August, the snapshot cited in Code and data availability) after D6 (desk issue 553), since a
+      date picked now is stale by submission.
 ai_use_case:
   status: actual paper2 assistance account not confirmed
   cli_scenario: Default revision mode illustrates policy burdens; it is not an attestation of what happened

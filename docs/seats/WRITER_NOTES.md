@@ -78,7 +78,9 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Appendix counts**: checked 2026-11-19. 60 tools and 20 skills (7 + 13) were true of 0.27.0 (decorators at
   221b95f); today 100 tools and 21 skills (7 + 14). The text now pins the counts to 0.27.0. Whether the appendix
   moves to the current surface waits on desk #369's answer (which version Table 3 reports).
-- **On the desk**: #369 Table 3 and round 4 (default: August runs only; updated 2026-11-28 with Table 4 on
+- **On the desk** (all four unanswered, read 2026-12-04): #553 which journal (D6; filed 2026-12-04 while the person was
+  away; default no journal chosen; recommended BMC Bioinformatics; fees and AI rules are of 2026-10-19 and get
+  re-checked before any submission); #369 Table 3 and round 4 (default: August runs only; updated 2026-11-28 with Table 4 on
   0.48.20); #484 curators for R2.S2/R2.Q3 (default: stated as not done); #485 outside namespaces (default:
   ksuha-dna and eric-mods, three of eight). Filed 2026-11-28. #367 closed on its
   default 2026-11-27 (no authors printed; the title block was already empty). #368 answered 2026-11-25.
@@ -90,6 +92,9 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - (Closed 2026-11-30.) The improvement run's 17 decisions are read item by item in the record's
   `decisions_reading`: 6 settled, 2 on the desk (#485, #369), 9 open, most gated on the journal (D6). Next for the
   seat: D17 proposed on desk #524 (name the four modules or not; default: paragraph unchanged).
+  2026-12-04: every open decision has a state in the record's `states_2026_12_04` (D5, D8, D9, D13's rest after
+  #553; D7 until paper1's preprint; D11, D12 to the desk once #369/#484/#485/#524 are answered). #484's default is
+  already in the Limitations ("no expert counted the rows", "a single curator").
   D13 worked 2026-12-01 (40eba85): catalog snapshot archived (`manuscript.catalog.tsv`), Table 2 reproduced from it
   cell for cell, the 25 November count corrected 20 -> 24. The size-range sentence no longer follows the November
   count (moved, 2026-12-01: it read as true of all 24). Open rest (a later date, citing the snapshot) is in the
