@@ -16,7 +16,17 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM16 — capture the outrank reason, and write `provenance.json` (absorbs RM14)
 
-**State:** waits until 2026-12-05: whether real `record_override` records exist to ground the grading recommendations on, and whether upstream's RM117 (a check reading a record) moved · **Owner:** just-module-creator/lead
+**State:** waits until 2027-01-05: whether real `record_override` records that outrank a source exist to ground the grading recommendations on (the RM117 half is settled, below) · **Owner:** just-module-creator/lead
+
+> **Looked at 2026-12-05 (the lead, cluster machine).** *RM117 is settled, and as a refusal.* Upstream closed
+> its severity half on 2026-08-21 ("putting a checked verdict under authored control is something nothing else
+> in this format does") and shipped the observability half on 2026-08-31 in 0.7.0, recast onto the
+> `overrides.csv` overlay rather than `outranks`: `overlay_answer_vindicated` (RM117) and the moved-call note
+> (RM151); their `ROADMAP_HISTORY.md § RM117`. So item 3 below is answered for good: a record never downgrades
+> a check. Their entry also says `outranks` "is filed for removal at the major" (RM135), and `record_override`
+> writes it: whatever moves it is an upstream major, read then. *No corpus yet:* the only real records found on
+> this machine are longevity-loci's three (`module/provenance.json`, 2026-11-10), all on `module_spec.yaml`
+> with `outranks` empty, so none is an outrank of a source and item 2 still has nothing to ground on.
 
 **Severity:** high · **Status:** **the capture shipped 2026-08-20 (night run); the residue below is open** · **Owner:** agent B · **Opened** 2026-08-20
 
@@ -54,7 +64,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 > 2. **The grading recommendations** (item 4 below) — skill-side, and they belong with a real corpus of
 >    overrides rather than invented ahead of one.
 > 3. **Whether a check downgrades a mismatch on the strength of a record.** `S52`'s *field* shipped
->    in 0.6.5; the check half is open as their `RM117`, for two stated reasons — the pre-emption guard
+>    in 0.6.5; the check half was their `RM117`, **refused 2026-08-21** (see the 2026-12-05 note), for two stated reasons — the pre-emption guard
 >    is a convention the code cannot see, and a record is not yet bound to the value it justifies on
 >    their side. Nothing here assumes it will land: a record downgrades nothing, silences nothing and
 >    passes nothing, which was true before the field existed and is still the design.
@@ -248,7 +258,11 @@ outbound request goes through a `ServiceGate`, while some of them do not.
 
 ## RM25 — nothing reads a log before it is published, and the catalog is immutable
 
-**State:** waits until 2026-12-05: a second real transcript to calibrate `review_logs` against · **Owner:** just-module-creator/lead
+**State:** waits until 2027-01-05: a second real transcript to calibrate `review_logs` against · **Owner:** just-module-creator/lead
+
+> **Looked at 2026-12-05 (the lead, cluster machine).** No second transcript yet: the one authoring log in a
+> sibling module repo on this machine (longevity-loci's `module/logs/authoring.log`) holds three
+> `record_override` lines, not a transcript. Asked again in a month.
 
 **Severity:** medium · **Status: SHIPPED 2026-08-20** — `logscan.py`, the `review_logs` tool, and a
 warning inside `registry_publish`. Kept open until the calibration has met a second real transcript;

@@ -44,9 +44,9 @@ holds. One item per `(variant_key, field)` for a cell, since their `items` list 
 uniqueness rule; a table-scope move is an event, so each one is its own item, and its counts
 travel in `rationale` (F175).
 
-**Whether a check downgrades a mismatch on the strength of one of these is still open
-upstream (their RM117), and nothing here assumes it will.** A record downgrades nothing,
-silences nothing, and passes nothing.
+**A check never downgrades a mismatch on the strength of one of these**: upstream refused
+that half of their RM117 on 2026-08-21 and shipped only its observability half, on the
+`overrides.csv` overlay. A record downgrades nothing, silences nothing, and passes nothing.
 """
 
 from __future__ import annotations
