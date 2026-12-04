@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM16 — capture the outrank reason, and write `provenance.json` (absorbs RM14)
 
-**State:** waits until 2026-12-05: whether real `record_override` records exist to ground the grading recommendations on, and whether upstream's RM117 (a check reading a record) moved · **Owner:** just-module-creator/lead
+**State:** waits until 2027-01-05: whether real `record_override` records exist to ground the grading recommendations on (none on 2026-12-05: the only authoring logs in reach are our own fixtures') · **Owner:** just-module-creator/lead
 
 **Severity:** high · **Status:** **the capture shipped 2026-08-20 (night run); the residue below is open** · **Owner:** agent B · **Opened** 2026-08-20
 
@@ -54,9 +54,9 @@ something and invites a workaround where a note was owed. A probe belongs in
 > 2. **The grading recommendations** (item 4 below) — skill-side, and they belong with a real corpus of
 >    overrides rather than invented ahead of one.
 > 3. **Whether a check downgrades a mismatch on the strength of a record.** `S52`'s *field* shipped
->    in 0.6.5; the check half is open as their `RM117`, for two stated reasons — the pre-emption guard
->    is a convention the code cannot see, and a record is not yet bound to the value it justifies on
->    their side. Nothing here assumes it will land: a record downgrades nothing, silences nothing and
+>    in 0.6.5; their `RM117` closed in 0.7.0 recast onto the overlay as an observation
+>    (`overlay_answer_vindicated`, with `RM151` its second half), never a check that downgrades: a
+>    record is still not bound to the value it justifies (read 2026-12-05). So nothing here waits on it: a record downgrades nothing, silences nothing and
 >    passes nothing, which was true before the field existed and is still the design.
 
 ### The architecture changed, 2026-08-20 — an overlay, not a wider key
@@ -248,7 +248,7 @@ outbound request goes through a `ServiceGate`, while some of them do not.
 
 ## RM25 — nothing reads a log before it is published, and the catalog is immutable
 
-**State:** waits until 2026-12-05: a second real transcript to calibrate `review_logs` against · **Owner:** just-module-creator/lead
+**State:** waits until 2027-01-05: a second real transcript to calibrate `review_logs` against (none had arrived on 2026-12-05) · **Owner:** just-module-creator/lead
 
 **Severity:** medium · **Status: SHIPPED 2026-08-20** — `logscan.py`, the `review_logs` tool, and a
 warning inside `registry_publish`. Kept open until the calibration has met a second real transcript;
