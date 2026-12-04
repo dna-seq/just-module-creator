@@ -4,7 +4,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-Released 0.48.26 (tag `v0.48.26`, `a313e4b`, 2026-12-01): F182 (`par_twins_dropped`, `keep_par_twin` on `enrich_module`) and the liaison's weekly bump (fastmcp 4.2.6, httpx 0.29.0); polygon `release_check` verdict true; 1141 pass; reinstalled at project scope. Tester's recheck owed. F183 → format S171, F184 → S173 (my call: file, not filter here; RM494 on their main only warns on SHOX, so on 2026-12-03 the liaison filed S174, answered as RM495, a minor placed in 0.12, drop-vs-mark decided at their interview), F185 → S172, all the liaison's. Desk #513 withdrawn (the base settles it); #512 stands. Kit pin at v0.1.331 (2026-12-04 batch); kit #838 (the clone the batch skipped) closed in v0.1.322, and the forge-mirror misroute (kit #819) is gone: the duty has no holder here. On main since 0.48.26: 21af1ed (`--keep-par-twin` mapped in `cli_map.FLAGS`).
+Released 0.48.26 (tag `v0.48.26`, `a313e4b`, 2026-12-01): F182 (`par_twins_dropped`, `keep_par_twin` on `enrich_module`) and the liaison's weekly bump (fastmcp 4.2.6, httpx 0.29.0); polygon `release_check` verdict true; 1141 pass; reinstalled at project scope. Tester's recheck owed. F183 → format S171, F184 → S173 (my call: file, not filter here; RM494 on their main only warns on SHOX, so on 2026-12-03 the liaison filed S174, answered as RM495, a minor placed in 0.12, drop-vs-mark decided at their interview), F185 → S172, all the liaison's. Desk #513 withdrawn (the base settles it); #512 stands. Kit pin at v0.1.332 (2026-12-05 batch); kit #838 (the clone the batch skipped) closed in v0.1.322, and the forge-mirror misroute (kit #819) is gone: the duty has no holder here. On main since 0.48.26: 21af1ed (`--keep-par-twin` mapped in `cli_map.FLAGS`).
 
 Released 0.48.25 (tag `v0.48.25`, `ef9ed0c`, 2026-11-30): F178 (authenticate's remedies), F179 (coordinate-key ClinVar warning, upstream S169 → their RM490, patch), F181 (`different_events`); F180's half weighed as no change (S170 → their RM491, patch). Tester rechecked F178/F179/F181 on main before the cut; polygon `release_check` verdict true; 1140 pass. Tester rechecked 0.48.25 whole at the tag (852f931). The @just-dna install record vanished once at 18:44Z (cause unknown, did not reproduce); reinstalled. RM148 waits until 2026-12-06 (S168 → RM489, registry S37 placed). Previous: 0.48.24 (2026-11-29).
 
@@ -93,7 +93,7 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 
 ## Plan states (set 2026-11-05)
 
-- RM16, RM25: waits until 2026-12-05. RM24: waits until 2027-01-05. Each line says what is looked at then.
+- RM16, RM25: waits until 2027-01-05 (rechecked 2026-12-05: nothing moved; RM16 item 3 no longer waits on upstream). RM24: waits until 2027-01-05. Each line says what is looked at then.
 - RM28: shipped in 0.48.13 (2026-11-17); moved to `ROADMAP_HISTORY.md`.
 - RM31: shipped in 0.48.14 (2026-11-18), moved to `ROADMAP_HISTORY.md`. Open as new items when taken up: an author's decisions from the question tool (decision 4), a live Codex run. The worktree `../just-module-creator-rm31` is unlocked and holds branch `rm31-build`; removing it is the person's, after which `git branch -d rm31-build`. Branch pushes are not in this seat's grant: two made (`rm31-trial`, `rm31-build`), named to the person.
 - RM18: moved to `ROADMAP_HISTORY.md` 2026-11-16; the handout is `docs/HANDOUT-antonkulaga-modules.md`, sending it is the person's.
