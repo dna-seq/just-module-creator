@@ -353,7 +353,7 @@ item reads "built and tested against a recorded payload", never done.
 
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
-**State:** waits until 2026-12-06: the enricher shipping a public region reader over its `ensembl` lane (format S168, accepted as their RM489, a minor; registry S37, accepted as a minor; both 2026-11-29); re-check upstream then · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+**State:** waits until 2027-01-05: the enricher shipping a public region reader over its `ensembl` lane (format S168, their RM489, placed in **0.12** by their pm on 2026-11-30; registry S37, a minor); PyPI serves 0.9.0 on 2026-12-06, so nothing to build until 0.12 is released · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
 
 The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
 (`just_dna_enricher.locations`), and it already backs the verification half of #7:
