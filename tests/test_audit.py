@@ -17,6 +17,7 @@ from pathlib import Path
 
 import just_dna_format.verification as upstream_verification
 import pytest
+from fastmcp.exceptions import ToolError
 from just_dna_compiler import draft
 from just_dna_compiler.compiler import SpecError, authored_input_entries, load_spec
 from just_dna_format.manifest import VerificationRecord
@@ -558,7 +559,8 @@ def test_a_signal_that_could_not_be_computed_is_never_folded_into_the_clear_ones
     assert blocked, "an empty directory computes almost nothing and must say so"
     assert all(s.why_not for s in blocked)
     assert all(not s.why_not for s in clear + decisions)
-    assert len(decisions) + len(clear) + len(blocked) == len(audit.SIGNALS)
+    # `derivations_changed_since` takes the release argument, so it is not in SIGNALS.
+    assert len(decisions) + len(clear) + len(blocked) == len(audit.SIGNALS) + 1
 
 
 # --------------------------------------------------------------------------- #
@@ -589,3 +591,69 @@ async def test_fill_false_drops_the_counts_and_nothing_else(client, spec_dir: Pa
     without = await client.call_tool("audit_module", {"spec_dir": str(spec_dir), "fill": False})
     assert with_fill.data.fill and without.data.fill == []
     assert [s.name for s in with_fill.data.decisions] == [s.name for s in without.data.decisions]
+
+
+# --------------------------------------------------------------------------- #
+# Which derived tables a later enricher derives differently (upstream RM399/RM441)
+# --------------------------------------------------------------------------- #
+# The 0.9.0 -> 0.10.0 answers are upstream's documented ones (just-dna-format CONSUMING.md):
+# sources.csv and literature.csv True, gene_validity.csv and resolution.csv False. The installed
+# release is pinned so a later enricher patch does not move these spans.
+def _derived(spec: Path, *tables: str) -> Path:
+    spec.mkdir()
+    for table in tables:
+        (spec / table).write_text("source\n", encoding="utf-8")
+    return spec
+
+
+@pytest.fixture
+def on_0_10(monkeypatch) -> None:
+    monkeypatch.setattr(audit, "version", lambda _name: "0.10.0")
+
+
+def test_a_table_a_later_enricher_derives_differently_is_a_decision(tmp_path: Path, on_0_10):
+    spec = _derived(tmp_path / "m", "literature.csv", "resolution.csv", "gene_validity.csv")
+    signal = audit.derivations_changed_since(spec, "0.9.0")
+    assert signal.state == "decide"
+    assert "literature.csv: 0.10.0 derivation_corrected, RM471" in signal.detail
+    named = {line.split(":", 1)[0] for line in signal.detail if ": " in line}
+    assert "resolution.csv" not in named and "gene_validity.csv" not in named
+
+
+def test_the_licence_table_says_refresh_sidecar_cannot_rederive_it(tmp_path: Path, on_0_10):
+    spec = _derived(tmp_path / "m", "sources.csv")
+    signal = audit.derivations_changed_since(spec, "just-dna-enricher 0.9.0")
+    assert signal.state == "decide"
+    assert "sources.csv: 0.10.0 derivation_corrected, RM350" in signal.detail
+    assert any("refresh_sidecar cannot re-derive it" in line for line in signal.detail)
+
+
+def test_nothing_declared_since_is_clear(tmp_path: Path, on_0_10):
+    spec = _derived(tmp_path / "m", "resolution.csv", "gene_validity.csv")
+    assert audit.derivations_changed_since(spec, "0.9.0").state == "clear"
+
+
+def test_a_span_over_an_unrecorded_release_cannot_say(tmp_path: Path, on_0_10):
+    """0.8.8 has no record (RM445 depended on each host's cache), so a table nothing declared
+    changed since stays unknown across it rather than reading as unchanged."""
+    spec = _derived(tmp_path / "m", "gene_validity.csv")
+    signal = audit.derivations_changed_since(spec, "0.8.7")
+    assert signal.state == "not_computed"
+    assert signal.why_not and "0.8.8" in signal.why_not
+
+
+def test_without_the_release_it_is_not_computed_and_names_each_tables_newest_change(
+    tmp_path: Path, on_0_10
+):
+    spec = _derived(tmp_path / "m", "literature.csv")
+    signal = audit.derivations_changed_since(spec, None)
+    assert signal.state == "not_computed"
+    assert signal.why_not and "literature.csv: last changed by enricher 0.10.0" in signal.why_not
+    assert "enriched_with" in signal.why_not
+
+
+async def test_a_malformed_release_is_refused_by_the_tool(client, spec_dir: Path):
+    with pytest.raises(ToolError, match="enriched_with"):
+        await client.call_tool(
+            "audit_module", {"spec_dir": str(spec_dir), "enriched_with": "last tuesday"}
+        )
