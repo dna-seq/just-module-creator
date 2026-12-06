@@ -579,10 +579,11 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         Generated from the live pydantic models, so it cannot drift from what the
         compiler accepts. Ask before writing any vocabulary cell — several are not what
         intuition suggests, and `direction` is the one that catches everybody: it is an
-        axis, never increase/decrease, and the pick-list this tool returns is the whole
-        of it. `redundancy_bearing` names the columns a later check
-        compares against a source, so author those independently: filling one from the
-        source that checks it makes the check vacuous. `attestation_bearing` is a subset
+        axis, never increase/decrease (that is `studies.csv`'s `effect_direction`), and
+        the pick-list this tool returns is the whole of it. `redundancy_bearing` names
+        the columns a later check compares against a source, so author those
+        independently: filling one from the source that checks it makes the check
+        vacuous. `attestation_bearing` is a subset
         and the stronger case — those cells assert that somebody read something, so
         quote what you located, verbatim, and record who located it, never the article's
         title (`fetch_fulltext`). Authored kinds only: a machine-produced sidecar goes

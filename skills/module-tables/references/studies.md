@@ -173,6 +173,12 @@ Baseline: `content_signature sha256:44ad4449…` (matches the value published in
   than breaking it, which is why the compiler checks it against `resolution.csv`
   (`_check_study_effect_alleles`, `compiler.py`) — and **withholds** on any row it cannot
   resolve, because unresolvable is unknown.
+- **`effect_direction`** (0.10, RM435) — `increase` or `decrease`: the sign a study states for its
+  effect allele when it gives no size, or beside one. Author only, read from the paper. It needs
+  `effect_allele` (half-stated warns `paired_field_half_stated`), a direction that contradicts the
+  size's side of the null warns `study_effect_direction_disagrees_with_size` under `strict` too, and
+  stating it moves `content_signature`. It is not `variants.csv`'s `direction`, which is an axis
+  (`risk`, `protective`, …).
 - **`stat_significance`** is a **closed** vocabulary (`significant|suggestive|not_significant|unknown`)
   — `unknown` is a real member, so use it rather than leaving a blank you mean as "checked, unclear".
   **`effect_measure` is OPEN** — `"wibble"` is accepted (measured). Do not read the pick-list as a
