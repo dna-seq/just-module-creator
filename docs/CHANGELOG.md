@@ -7,6 +7,7 @@ on our side, so agents in sibling repos are not surprised.
 
 - **just-dna 0.10 adopted** (branch `adopt-0.10`): format, compiler and enricher move to `>=0.10.0,<0.11`.
 - **`draft_from_clinvar` writes the run's `panel_provenance:` block into `module_spec.yaml`** (upstream RM265): the genes asked for, the significance drafted, the snapshot's sha256, and the genes that yielded no row. Only that key changes, the write is read back through upstream's reader and logged, and it is withheld, never overwritten, where an authored significance differs; `panel_provenance_status` says which. The skills stop teaching the `panel:` pin, whose one reader moved to the licence row's `dataset` in 0.7.
+- **`lookup_variant` by coordinate drops this server's F179 warning**: the enricher 0.10 asks ClinVar at the authored allele (RM490) and says itself, as an `info` finding, why a `clin_sig` came back empty.
 - **`refresh_sidecar` re-derives `gene_validity.csv` with both its producers**: since 0.10 STRchive's locus grades are rows of that table, so a refresh that ran ClinGen's pass alone would have read every one as withdrawn. A STRchive outage stops the refresh only when STRchive rows were captured; otherwise it is named in `passes_not_asked`.
 
 - **The compiler's pseudoautosomal line now reads in this server's terms**: it says *"Re-run the enricher without --keep-par-twin"*, and a finding carrying it now adds that `--keep-par-twin` is `enrich_module`'s `keep_par_twin` argument (the tester's note on F182).
