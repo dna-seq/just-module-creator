@@ -20,6 +20,7 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError, append_rows, stub_template
+from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.resolver import AlleleMismatch
@@ -2058,3 +2059,41 @@ async def test_a_pseudoautosomal_twin_left_out_is_named_and_the_switch_reaches_u
 
     assert report.par_twins_dropped == ["rs137852552 Y:641037", "rs137852556 Y:640851"]
     assert seen == [False, True]
+
+
+async def test_enrich_module_says_which_answers_came_from_the_store(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.10 (RM468): the enricher keeps live answers between runs and reports, per source,
+    how many subjects came from storage. The answer carries that in upstream's own wording,
+    since a stored answer and a live one look the same in every row."""
+    assert "answer_usage" in {f.name for f in fields(EnrichmentResult)}, (
+        "upstream's field name, so a rename fails here rather than going quiet"
+    )
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    usage = [
+        AnswerUsage(source="ensembl", release="115", stored=3, live=1),
+        AnswerUsage(source="eutils", release=None, stored=0, live=2),
+    ]
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+        answer_usage = usage
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.answer_usage == [
+        "Answer store ensembl release=115 stored=3 live=1",
+        "Answer store eutils release=unknown stored=0 live=2",
+    ]

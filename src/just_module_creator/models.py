@@ -1934,6 +1934,14 @@ class EnrichReport(BaseModel):
         "analysis set hard-masks the Y PAR. Informational, not a finding. `keep_par_twin=true` "
         "records both.",
     )
+    answer_usage: list[str] = Field(
+        default_factory=list,
+        description="Per live source, how many subjects came from the host's stored answers "
+        "and how many were asked live, at which source release (`Answer store <source> "
+        "release=… stored=N live=M`, upstream's wording). Since 0.10 the enricher keeps live "
+        "answers between runs and asks each source's release first, so a fresh-looking answer "
+        "may be a stored one; empty when the store is off or nothing was asked live.",
+    )
     build_diagnoses: list[str] = Field(
         default_factory=list,
         description="Which `ref_mismatches` read as GRCh37 (hg19) coordinates in a GRCh38 "

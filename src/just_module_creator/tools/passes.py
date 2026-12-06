@@ -781,6 +781,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 f"{rsid} {chrom}:{start}"
                 for rsid, chrom, start in sorted(getattr(result, "par_twins_dropped", []) or [])
             ],
+            # 0.10 (RM468): the enricher keeps live answers between runs. Which subjects came
+            # from storage is attribution, as a routed answer's `answered_by` is (CLAUDE.md §2).
+            answer_usage=[str(u) for u in getattr(result, "answer_usage", []) or []],
             # Upstream RM48's wrong-build pass, run inside `enrich` over the mismatched rows
             # only. It was computed and dropped here until 2026-11-14; its two fields travel
             # together, since an empty list alone means both "asked, nothing" and "never asked".
