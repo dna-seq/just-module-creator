@@ -14,6 +14,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -336,6 +337,31 @@ def test_gene_metrics_runs_both_of_its_producers() -> None:
     assert names == ["enrich_gene_metrics", "enrich_dosage_sensitivity"]
     licensed = [p.name for p in ROSTER["gene_metrics.csv"].passes if p.reads_licence_bearing_source]
     assert licensed == ["enrich_dosage_sensitivity"]
+
+
+def test_gene_validity_runs_both_of_its_producers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Since 0.10 STRchive's locus grades are rows of `gene_validity.csv` too (RM498).
+
+    A refresh that ran only the ClinGen/GenCC pass would report every STRchive row as one
+    the source had withdrawn. The STRchive pass is run here through the roster, offline,
+    against the HTT fixture's catalogue, and it must write the row a refresh compares.
+    """
+    names = [p.name for p in ROSTER["gene_validity.csv"].passes]
+    assert names == ["enrich_gene_validity", "enrich_strchive_validity"]
+
+    assets = Path(__file__).resolve().parent.parent / "assets"
+    monkeypatch.setenv("JUST_DNA_STRCHIVE_CACHE", str(assets / "strchive_htt"))
+    spec = tmp_path / "htt"
+    shutil.copytree(assets / "htt_cag_repeats", spec)
+    step = ROSTER["gene_validity.csv"].passes[1]
+    step.run(spec, "best_effort", True, "unstated", None)
+    with (spec / "gene_validity.csv").open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert {(r["gene"], r["submitter"], r["assertion_id"]) for r in rows} == {
+        ("HTT", "STRchive", "HD_HTT")
+    }
 
 
 # --------------------------------------------------------------------------- #

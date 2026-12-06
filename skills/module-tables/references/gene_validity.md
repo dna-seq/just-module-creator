@@ -38,12 +38,16 @@ what the two gene-level tables next door cannot — "constraint says how intoler
 in this gene causes **this** disease… and it is the claim a clinical module most often rests on
 without recording" (`enricher/src/just_dna_enricher/gene_validity.py`).
 
-Two submitters ship, and they are different kinds of thing. **ClinGen** publishes expert-panel
+Three sources fill it, and they are different kinds of thing. **ClinGen** publishes expert-panel
 curations, one per (gene, disease, MOI), each from a named Gene Curation Expert Panel working to a
 numbered SOP. **GenCC** publishes an *aggregate* of nineteen submitters — ClinGen among them, plus
 Orphanet, PanelApp and several laboratories — where "the same gene–disease pair routinely carries
 several submitters at different strengths, and that disagreement is the data"
-(`gene_validity.py`). Its audience is a clinical reader asking "is this gene–disease link
+(`gene_validity.py`). **STRchive** (since 0.10, RM498) adds one row per repeat locus for the
+module's genes, `submitter` `STRchive` and `assertion_id` its locus id, from the enricher's
+`strchive-validity` command (`enrich_strchive_validity`); a locus STRchive has yet to curate is
+graded `provisional`, which sits outside the ladder below. `refresh_sidecar` re-derives both
+producers together, so a refresh never reports STRchive's rows as withdrawn. Its audience is a clinical reader asking "is this gene–disease link
 actually established, or did somebody dispute it", and a catalog wanting to index modules by
 condition. **No annotation table joins to it.** The compiler only cross-checks that its genes are
 genes the module mentions (`compiler.py _cross_check_gene_validity`, warning-only).
@@ -200,7 +204,7 @@ that the closure cannot be carried and the recompiled manifest has no `verificat
 ## The columns that carry judgement
 
 - **`classification`** — the whole point of the table, and **a fact, never this workspace's
-  opinion**. Nine members (`vocab.VALID_GENE_VALIDITY`, `vocab.py`), normalized from the
+  opinion**. The members are `vocab.VALID_GENE_VALIDITY` (ask `describe_machine_table`), normalized from the
   submitter's own wording at the enricher boundary. **Only four of them are on a ladder**:
   `vocab.ORDERED_GENE_VALIDITY` is `("limited", "moderate", "strong", "definitive")` and deliberately
   holds nothing else (`vocab.py`). `disputed` / `refuted` / `no_known_disease_relationship` are
@@ -209,6 +213,8 @@ that the closure cannot be carried and the recompiled manifest has no `verificat
   (GenCC-only, 5,274 of 30,410 submissions on 2026-08-13, mostly Orphanet's).
   `animal_model_only` is ClinGen-only and appeared in **no row** of that release — kept because it is
   a classification ClinGen's own SOP defines and P3 makes its later absence a one-way door.
+  `provisional` (0.10) is STRchive's word for a locus it lists but has not yet curated: off the
+  ladder like `supportive`, never a weak grade, and refused by a 0.9 reader.
 - **An empty `classification` is an ungraded assertion, not a negative verdict.** "A submitter can
   assert an association without grading it; the cell is then empty… It is not the same as
   `no_known_disease_relationship`, which is a graded verdict *against*" (`gene_validity.py`).

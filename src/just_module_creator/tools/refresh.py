@@ -112,6 +112,7 @@ from just_dna_enricher.literature import (
     LiteratureUnavailable,
     enrich_literature,
 )
+from just_dna_enricher.strchive_validity import enrich_strchive_validity
 from just_dna_format.assertions import CLINICAL_ASSERTION_FACT_FIELDS, ClinicalAssertionRow
 from just_dna_format.frequency import FREQUENCY_FACT_FIELDS, FrequencyRow
 from just_dna_format.gene_metrics import GENE_METRICS_FACT_FIELDS, GeneMetricsRow
@@ -259,6 +260,12 @@ def _run_gene_validity(spec_dir: Path, mode: str, offline: bool, use: str, servi
     return enrich_gene_validity(spec_dir, mode=mode, offline=offline, write=True)
 
 
+def _run_strchive_validity(
+    spec_dir: Path, mode: str, offline: bool, use: str, services: Any
+) -> Any:
+    return enrich_strchive_validity(spec_dir, offline=offline, write=True)
+
+
 def _run_clinical_assertions(
     spec_dir: Path, mode: str, offline: bool, use: str, services: Any
 ) -> Any:
@@ -358,6 +365,15 @@ ROSTER: dict[str, Sidecar] = {
             SidecarPass(
                 "enrich_gene_validity",
                 _run_gene_validity,
+                unavailable=(GeneValidityUnavailable,),
+                error=(GeneValidityError,),
+            ),
+            # Since 0.10 (RM498) STRchive's locus grades arrive as rows of this table too,
+            # submitter `STRchive`; without this pass a re-derivation would report every one
+            # of them as withdrawn. It shares the ClinGen pass's exception family.
+            SidecarPass(
+                "enrich_strchive_validity",
+                _run_strchive_validity,
                 unavailable=(GeneValidityUnavailable,),
                 error=(GeneValidityError,),
             ),

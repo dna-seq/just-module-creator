@@ -52,13 +52,14 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | `acmg_sf` vs the ACMG SF list | `check_acmg` | `check-acmg` |
 | repeat bands vs STRchive | `check_repeat_bands` | `check-repeat-bands` |
 | which papers an index holds per locus | `check_literature_coverage` | `litvar coverage` |
-| **fact tables from ClinGen / ClinVar** | — | `gene-validity`, `assertions` |
+| **fact tables from ClinGen / ClinVar / STRchive** | — | `gene-validity`, `strchive-validity`, `assertions` |
 | **published GWAS effect sizes** | `enrich_gwas_effects` | `gwas` |
 | **which rsID sits at a GRCh37 coordinate** | `lookup_old_assembly` | `hint recover` |
 | **locus-to-gene, colocalisations, consequences** (Open Targets) | — | `opentargets enrich` |
 | **LD between a study's proxy rsID and its lead** | — | `ld-pairs` |
 | **where ClinVar-GKM places one allele** | — | `clinvar-gkm lookup` |
 | **snapshot building** | — | `clinvar build`, `clinpgx build`, `acmg build`, `cache pull` |
+| **indexing a host's GRCh38 FASTA** for offline indels | — | `fasta index` |
 
 ## `just-dna-compiler` (offline, never fetches)
 
@@ -97,7 +98,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 
 | Command | Does |
 |---|---|
-| `enrich <dir>` | → `resolution.csv`. `--strict`, `--offline`, `--no-clinvar`, `--no-gnomad`, `--no-vrs`, `--no-verify-ref/-clinsig/-rsids`, `--keep-par-twin`, `--ensembl-cache`, `--clinvar-cache` |
+| `enrich <dir>` | → `resolution.csv`. `--strict`, `--offline`, `--no-clinvar`, `--no-gnomad`, `--no-vrs`, `--no-verify-ref/-clinsig/-rsids`, `--keep-par-twin`, `--ensembl-cache`, `--clinvar-cache`, `--sequence-uri fasta+file:///…` (offline left-alignment against a host FASTA), `--no-answer-store` |
 | `frequencies <dir>` | → `frequencies.csv` from gnomAD. `--populations`, `--dataset`. Online only |
 | `gene-metrics <dir>` | → `gene_metrics.csv` constraint. Snapshot first, live API as fallback |
 | `dosage <dir>` | ClinGen dosage rows onto `gene_metrics.csv`. `--use`, `--url` |
@@ -107,6 +108,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `draft-clinpgx <dir> --snapshot S` | ClinPGx → `pharm_variants.csv`. `--gene`, `--drug`, `--min-evidence-level`, `--use`, `--dry-run` |
 | `check-identifiers <dir>` | trait CURIEs (OLS4), gene symbols (HGNC). `--no-traits`, `--no-genes`. Writes no authored cell — but it **does** record that the question was put, into `verification.json`, unconditionally |
 | `gene-validity <dir>` | → `gene_validity.csv` from ClinGen / GenCC |
+| `strchive-validity <dir>` | STRchive's locus grades → rows of `gene_validity.csv`, submitter `STRchive`. `--offline`, `--rederive` |
 | `assertions <dir>` | → `clinical_assertions.csv` from ClinVar |
 | `gwas <dir>` | → `gwas_effects.csv` from the GWAS Catalog. It deliberately does **not** fill `weight`. Budget is a request per page of associations for each variant plus one per distinct study they name; `--no-study-facts` drops the study requests |
 | `hint recover` | which rs-number GRCh37 dbSNP records at an hg19/GRCh37 coordinate. Reports, never fills |
@@ -125,6 +127,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `opentargets enrich <spec>` | → `locus_to_gene.csv`, `colocalisations.csv`, `consequences.csv`, and the fine-mapping posterior on `gwas_effects.csv`. Reads only the provisioned `opentargets` snapshot; run `enrich` first, since coordinates come from `resolution.csv` |
 | `ld-pairs <dir>` | → `ld_pairs.csv`: r² between each study's `proxy_rsid` and its lead, in the study's own 1000 Genomes superpopulation. Online only; an empty answer is withheld, never written as r² = 0 |
 | `clinvar-gkm lookup\|currency` | where ClinVar-GKM's indel witness places one allele (nothing found means not witnessed), and whether a built snapshot is current |
+| `fasta index <path>` | writes the `.fai` beside an uncompressed GRCh38 FASTA the host supplies (no lane publishes one), for `enrich --sequence-uri` |
 
 The three sources this server reaches that the enricher does not — Semantic Scholar, arXiv and
 Unpaywall — have no CLI equivalent anywhere in the toolchain. Discovery is an app-surface feature;
@@ -134,7 +137,7 @@ the enricher's literature tier verifies citations you already have and deliberat
 the roster below is what `caches.CACHE_LANES` declares — **ask that rather than this list**, a hand-kept
 copy that drifts:
 `clinvar`, `clinpgx`, `acmg`, `gnomad`, `cpic`, `pharmvar`, `civic`, `pubmind`, `mane`, `strchive`,
-`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, plus `cache` and `upload`.
+`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), plus `cache` and `upload`.
 
 Three of them are worth knowing about by name:
 
