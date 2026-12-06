@@ -89,6 +89,13 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
   `echo $?`, or `set -o pipefail`. A claim of "clean" names the exit code it read.
 - **The release's registry rehearsal is `uv run python scripts/release_check.py`** (exit 0 verdict true, 1 false, 3
   not run). Never a scratchpad copy: the last one died with a reboot.
+- **A wake that needed nothing gets `watchdog.sh nothing` and no report; no reply ends with cleanup lines**
+  (retro of 2026-11-29/30, desk #614: about 13 status reports after `nothing`, the worktree block seven times
+  against the person's correction of 2026-11-26; `/seats-cleanup` lists them).
+- **An issue comment is drafted in the scratchpad and each claim checked against the code before posting** (retro
+  desk #614: the issue #7 comment went out overstated and was rewritten after the author was notified).
+- **A test I add is run against the old code before I trust it**: copy the file aside, `git show HEAD:path > path`,
+  run the test, copy back. **A sweep of upstream for a symbol is `grep -r`**, never one directory level.
 - **Diary**: `LEAD_DIARY.md`.
 
 ## Plan states (set 2026-11-05)
@@ -112,6 +119,9 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 
 ## To file (unattended)
 
+- Kit: the issues watcher wakes the seat for its own comment's echo (issue #7, 2026-11-29 22:58); report-to-kit.
+- `unattended`: pytest-xdist into the dev group (retro desk #614): run `-n 4` against a serial run on the same head
+  and keep it only if the two agree; then the full suite drops from about 10 minutes.
 - Plan watcher: added on the seat-builder's word (`[seat.lead.watch.plan]`), running.
 - Pyright: clean since the codex-install test narrows its pipes (was 4 errors before this seat).
 
