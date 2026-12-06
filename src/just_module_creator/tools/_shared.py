@@ -15,13 +15,14 @@ CLAUDE.md §2. What it may not do is launder its own writes as upstream's.
 from __future__ import annotations
 
 import logging
-from collections.abc import Container
+from collections.abc import Callable, Container
 from importlib import metadata
 from pathlib import Path
 from typing import Any
 
 from fastmcp import Context
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.answer_store import StoreSetting, answer_run
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
@@ -210,6 +211,20 @@ def to_published_versions(refs: Any) -> list[PublishedVersion]:
             )
         )
     return out
+
+
+def answered[T](call: Callable[[], T], store: StoreSetting) -> tuple[T, list[str]]:
+    """Run one upstream lookup inside one answer run; return its value and the run's usage.
+
+    Since 0.10 (RM468) every store-backed client asks its source's release once per run, and a
+    lookup outside a run opens its own, whose counts nobody reads. Opening the run here keeps one
+    release probe per source for the whole tool call and hands back, in upstream's wording, how
+    many subjects came from the host's stored answers. Call it inside the worker thread
+    (``run_sync(lambda: answered(...))``): the run lives in a context variable.
+    """
+    with answer_run(store) as run:
+        value = call()
+    return value, [str(usage) for usage in run.report()]
 
 
 def jsonable(value: Any) -> Any:

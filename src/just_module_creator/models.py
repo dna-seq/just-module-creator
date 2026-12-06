@@ -26,10 +26,22 @@ from pydantic import BaseModel, Field, model_validator
 from just_module_creator import cli_map
 from just_module_creator.overrides import OverrideRecord, QueuedOverride
 
-
 # --------------------------------------------------------------------------- #
 # Generic envelopes
 # --------------------------------------------------------------------------- #
+
+# 0.10 (RM468): the enricher keeps live answers in a host-wide store, so a fresh-looking answer
+# may be a stored one. Which it was is attribution, as a routed answer's `answered_by` is
+# (CLAUDE.md §2), so every result an upstream lookup feeds carries this field.
+ANSWER_USAGE = (
+    "Per live source, how many subjects came from the host's stored answers and how many were "
+    "asked live, at which source release (`Answer store <source> release=… stored=N live=M`, "
+    "upstream's wording). Since 0.10 the enricher keeps live answers between runs, so a "
+    "fresh-looking answer may be a stored one; empty when the store is off or no live source "
+    "was asked."
+)
+
+
 class OpResult(BaseModel):
     """Generic success/failure envelope for fallible tools.
 
@@ -1196,6 +1208,7 @@ class VariantLookup(BaseModel):
         "host: `route` (`hf`, `proxy`), `release`, `revision` (the hub commit), "
         "`served_from`. Null when no lane was read remotely.",
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class CitationLookup(BaseModel):
@@ -1246,6 +1259,7 @@ class CitationLookup(BaseModel):
             "record that supplied the PMID makes the DOI cross-check compare a source with itself."
         ),
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class IdentifierStatus(BaseModel):
@@ -1332,6 +1346,7 @@ class OldAssemblyRecovery(BaseModel):
         description="Ours, beside upstream's: what a `none` or an ambiguity asks next. A `none` "
         "for an indel is not absence, since Ensembl may anchor its record a base away.",
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class IdentifierTally(BaseModel):
@@ -1934,14 +1949,7 @@ class EnrichReport(BaseModel):
         "analysis set hard-masks the Y PAR. Informational, not a finding. `keep_par_twin=true` "
         "records both.",
     )
-    answer_usage: list[str] = Field(
-        default_factory=list,
-        description="Per live source, how many subjects came from the host's stored answers "
-        "and how many were asked live, at which source release (`Answer store <source> "
-        "release=… stored=N live=M`, upstream's wording). Since 0.10 the enricher keeps live "
-        "answers between runs and asks each source's release first, so a fresh-looking answer "
-        "may be a stored one; empty when the store is off or nothing was asked live.",
-    )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
     build_diagnoses: list[str] = Field(
         default_factory=list,
         description="Which `ref_mismatches` read as GRCh37 (hg19) coordinates in a GRCh38 "

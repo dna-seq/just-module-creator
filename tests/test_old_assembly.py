@@ -15,6 +15,7 @@ import httpx
 import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.grch37 import Grch37Client
+from just_dna_enricher.locations import ANSWER_STORE_VAR
 
 from just_module_creator import net
 from just_module_creator.settings import Settings
@@ -167,3 +168,39 @@ async def test_an_ambiguity_names_this_tools_arguments_not_the_clis_flags(make_c
     assert "`ref`/`alts`" in payload["message"]
     assert "--ref" not in payload["message"]
     assert payload["next_step"] is None
+
+
+async def test_a_second_ask_says_it_came_from_the_hosts_stored_answers(
+    make_client, monkeypatch, tmp_path
+):
+    """0.10 (RM468): the GRCh37 client keeps answers in the host's store under the release the
+    service states. The second ask is answered from disk without reaching the service, and only
+    `answer_usage` tells the two answers apart, so it must say which one this was."""
+    monkeypatch.setenv(ANSWER_STORE_VAR, str(tmp_path / "answers.sqlite"))
+    asked: list[str] = []
+
+    def _answer(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        if request.url.path.endswith("/info/data"):
+            return httpx.Response(200, json={"releases": [75]})
+        return httpx.Response(200, json=APOE_E4)
+
+    monkeypatch.setattr(
+        net,
+        "new_grch37_client",
+        lambda: Grch37Client(_client=httpx.Client(transport=httpx.MockTransport(_answer))),
+    )
+    where = {"chrom": "19", "start": 45411941, "ref": "T", "alts": "C"}
+    async with make_client(settings=_online()) as client:
+        first = (await client.call_tool("lookup_old_assembly", where)).structured_content or {}
+        second = (await client.call_tool("lookup_old_assembly", where)).structured_content or {}
+
+    assert first["rsids"] == second["rsids"] == ["rs429358"]
+    overlaps = [path for path in asked if "/overlap/" in path]
+    assert len(overlaps) == 1, "the second answer must come from the store, not the service"
+    assert [u.split(" release=")[1] for u in first["answer_usage"]] == [
+        "ensembl_75 stored=0 live=1"
+    ]
+    assert [u.split(" release=")[1] for u in second["answer_usage"]] == [
+        "ensembl_75 stored=1 live=0"
+    ]
