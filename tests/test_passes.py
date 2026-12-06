@@ -2116,7 +2116,7 @@ async def test_enrich_module_reads_bases_from_a_host_fasta(make_client, tmp_path
     spec.mkdir()
     (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
     fasta = _fasta(tmp_path, indexed=True)
-    seen: list[object] = []
+    seen: list[SequenceProxy | None] = []
 
     class _Result:
         rows: list[object] = []
@@ -2142,6 +2142,7 @@ async def test_enrich_module_reads_bases_from_a_host_fasta(make_client, tmp_path
     for proxy in seen[:2]:
         assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
         assert proxy.uri == f"fasta+file://{fasta}"
+    assert seen[0] is not None
     assert "1 digest mismatch" in seen[0].local_read_problem("1", "GRCh38"), (
         "a contig whose bases are not GRCh38's is named, never read"
     )
