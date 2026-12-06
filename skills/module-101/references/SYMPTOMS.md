@@ -543,6 +543,16 @@ says, so remove the stale row.
 "finish" the rename into the parquet or the manifest key — a test upstream pins those, because
 renaming either breaks every reader.
 
+**`panel_provenance: N genes_unmatched entries already appear in variants.csv`**
+(`panel_unmatched_has_rows`.) The block says a gene yielded no row, and a row names it now: you
+authored one by hand, or a later draft added it. The block is stale, not the rows. Re-run
+`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands.
+
+**`panel_provenance: N genes_unmatched entries are absent from the requested genes`**
+(`panel_unmatched_not_requested`.) `genes_unmatched` names a gene `genes` does not, which no draft
+writes: the block was edited by hand. Correct whichever list is wrong, through `record_override` so
+the edit is logged.
+
 **`… are the same table in two places, and both are present`**
 A module carrying **both** `licensing.csv` and `sources.csv` (or one of them twice, once under
 `derived/`). This is an error rather than a warning and there is no correct silent behaviour
@@ -581,12 +591,12 @@ Informational, never a defect, and `--strict` does not escalate it. Blank is a l
 
 **`clin_sig cross-check not run: this module declares it was drafted from the very snapshot the check
 reads`**
-Working as intended, and more honest than the alternative. Your `panel:` block pins the release the
-rows were drafted from, and it is the release the check would compare them against — so every value
-would be matched with its own source and the answer would be zero conflicts whatever the data said. A
-guaranteed zero looks like evidence without being any. The moment a human edits those calls, drop or
-change the pin and the check runs again. `--no-verify-clinsig` is the manual switch and reports
-`not_requested`.
+Working as intended, and more honest than the alternative. The licence row's `dataset` names the
+release the rows were drafted from, and it is the release the check would compare them against — so
+every value would be matched with its own source and the answer would be zero conflicts whatever the
+data said. A guaranteed zero looks like evidence without being any. Once a human has edited those
+calls, enrich with `strict=true`, which pays for the look-up and reports copied, edited and
+conflicting rows apart. `--no-verify-clinsig` is the manual switch and reports `not_requested`.
 
 **`clin_sig cross-check not run: no ClinVar snapshot this run`**
 Different sentence, different meaning: nothing was compared because there was nothing to compare

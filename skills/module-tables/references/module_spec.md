@@ -49,7 +49,7 @@ Gotchas open with.
 - **author** — `module.title`, `module.description`, `module.report_title`, `module.name`,
   `module.icon`, `module.icon_set`, `module.color`, `module.version`, `genome_build`, `defaults.*`,
   `license`, `weighting.*`, `authorship[]`. All of it. There is no other writer.
-- **drafter** — **none.** No provider writes this file. `clinvar_draft` (`clinvar_draft.py`) and `pgx_draft` (`pgx_draft.py`)
+- **drafter** — **none upstream.** No provider writes this file (this server's `draft_from_clinvar` writes its `panel_provenance:` key, below). `clinvar_draft` (`clinvar_draft.py`) and `pgx_draft` (`pgx_draft.py`)
   *read* it (for `genome_build`) and refuse when it will not parse.
 - **enricher pass** — **none writes it.** `enrich` reads `genome_build` out of it and will not guess:
   *"the enricher cannot know the module's declared build, so it will not choose one for you — fix
@@ -74,9 +74,15 @@ Gotchas open with.
   then stamps all three back plus `published_at` and a signature (`publish.py`). The strip
   happens at publish, so **a download is already clean and is republishable as itself** —
   `tests/test_v04.py` asserts `set(module) & IDENTITY_AUTHORITY_KEYS == set()`.
+- **the ClinVar drafter, through this server** — `panel_provenance:` (0.10, RM265): genes asked,
+  significance, the snapshot's sha256 and `genes_unmatched`. Upstream's drafter returns the merged
+  block and its CLI prints it; `draft_from_clinvar` writes it here, read back and logged, and withholds
+  it where an authored significance differs. The manifest carries it as `panel_provenance`; neither
+  identity hash moves.
 - **nobody, ever** — `panel:`. Deprecated in 0.6, removed at 1.0, and **nothing reads it any more**:
-  its last machine reader moved to the licence row's `dataset` column (`spec.py`, RM4). It is
-  published into the manifest and permanently unconsumed.
+  its last machine reader moved to the licence row's `dataset` column (`spec.py`, RM4), and its three
+  fields moved into `panel_provenance:` (0.10). It is published into the manifest and permanently
+  unconsumed.
 
 **Cells no tool may fill even though it easily could.** `hints.REDUNDANCY_BEARING` and
 `hints.ATTESTATION_BEARING` are column maps over the *row* models; neither names anything in this file,

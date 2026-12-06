@@ -200,10 +200,11 @@ read it that way:
 
 Two `clin_sig` skip reasons that read alike and are not:
 
-- *"this module declares it was drafted from the very snapshot the check reads"* — your `panel:` block
-  pins the release the rows came from, so every value would be matched against its own source and the
-  answer would be zero whatever the data said. **A guaranteed zero looks like evidence without being
-  any.** Drop the pin the moment a human edits those calls.
+- *"this module declares it was drafted from the very snapshot the check reads"* — the licence row's
+  `dataset` names the release the rows came from, so every value would be matched against its own
+  source and the answer would be zero whatever the data said. **A guaranteed zero looks like evidence
+  without being any.** Once a human has edited those calls, enrich with `strict=true`: it does the
+  look-up and reports which cells are still copies, which were edited, and which conflict.
 - *"no ClinVar snapshot this run"* — nothing was compared because there was nothing to compare against.
 
 **Every check member has a live emitter except `gene_disease_validity` and `dosage_sensitivity`,
@@ -282,8 +283,8 @@ So the order is: close, then check, then read `dropped_checks`. [`module-close`]
 
 **Apply it and say nothing:** building the ACMG snapshot so the check can answer at all; exempting the
 three passes above from a global `--strict`; re-running a check that reported `skipped` for a reachable
-reason; deduplicating a doubled warning before reporting a count; dropping a `panel:` pin once a human
-has edited the calls it covers.
+reason; deduplicating a doubled warning before reporting a count; deleting an old `panel:` block once
+`panel_block_deprecated` says it can go.
 
 **Surface it, and let a pilot settle it:**
 

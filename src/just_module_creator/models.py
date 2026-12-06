@@ -2340,6 +2340,21 @@ class DraftResult(_NamesUpstreamCommands):
             "DATA an author has to read, not messages about the run."
         ),
     )
+    panel_provenance: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "ClinVar only: the merged `panel_provenance:` block (genes, significance, snapshot "
+            "pin, `genes_unmatched`), as upstream's drafter returned it."
+        ),
+    )
+    panel_provenance_status: str | None = Field(
+        default=None,
+        description=(
+            "ClinVar only: `written` (into module_spec.yaml, read back, logged), `unchanged`, "
+            "`withheld: <why>` (nothing written; an authored significance that differs from "
+            "this run's is yours to settle), or `preview` on a dry run."
+        ),
+    )
     next_step: str = Field(description="What to do now.")
 
 

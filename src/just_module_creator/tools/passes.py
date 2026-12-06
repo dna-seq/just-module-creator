@@ -104,6 +104,7 @@ from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_lo
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
 
+from just_module_creator import panelspec
 from just_module_creator.expression import (
     ROW_STATUSES,
     RowReport,
@@ -477,7 +478,10 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         `enrich_module` included, so curate before you enrich. **If this module was
         drafted before enricher 0.6.3, read the superseded-row warning first**: this run
         recovers the records that version dropped but does not retract the collapsed
-        rows it wrote, so the module would assert both answers for one locus.
+        rows it wrote, so the module would assert both answers for one locus. The run's
+        `panel_provenance:` block (genes asked, significance, snapshot pin, genes that
+        yielded no row) is written into module_spec.yaml and logged; read
+        `panel_provenance_status`, since an authored significance that differs is withheld.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -508,9 +512,20 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        return _draft_result(
+        drafted = _draft_result(
             result, spec_dir=target, source="clinvar", use=declared, dry_run=dry_run
         )
+        panel = getattr(result, "panel_provenance", None)
+        if panel is not None and not drafted.skipped:
+            drafted.panel_provenance = panel.model_dump(mode="json")
+            if dry_run:
+                drafted.panel_provenance_status = "preview"
+            else:
+                carried = panelspec.carry(target, panel, by="draft_from_clinvar")
+                drafted.panel_provenance_status = (
+                    f"{carried.status}: {carried.why}" if carried.why else carried.status
+                )
+        return drafted
 
     # Declared task-capable, but that only makes tasks OPTIONAL: a client that sends no task
     # metadata — and the usual ones do not — gets an ordinary synchronous call. The docstring
