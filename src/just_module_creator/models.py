@@ -2416,6 +2416,7 @@ class LiteratureReport(BaseModel):
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(default="", description="How to regenerate.")
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class FactPassReport(BaseModel):
@@ -2872,6 +2873,7 @@ class SidecarRefreshReport(BaseModel):
         description="What this tool does not decide, and what a moved signature means.",
     )
     produced_by: SchemaVersions = Field(description=_PRODUCED_BY_WHY)
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 # --------------------------------------------------------------------------- #

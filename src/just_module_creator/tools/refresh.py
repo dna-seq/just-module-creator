@@ -152,6 +152,7 @@ from just_module_creator.models import (
 from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    answered,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -550,6 +551,7 @@ for _name, _command in (
 ):
     UNREFRESHABLE[_name] = _UNWRAPPED_PRODUCER.format(command=_command)
 
+
 # --------------------------------------------------------------------------- #
 # Row identity, derived from the live models
 # --------------------------------------------------------------------------- #
@@ -940,6 +942,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         subjects = subject_fields(chosen)
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
+        # Filled as passes run; read by `report` at each return (0.10, RM468).
+        usage: list[str] = []
+
         def report(**fields: Any) -> SidecarRefreshReport:
             base: dict[str, Any] = {
                 "spec_dir": str(target),
@@ -952,6 +957,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 ],
                 "note": _NOTE,
                 "produced_by": schema_versions(),
+                "answer_usage": list(usage),
             }
             base.update(fields)
             return SidecarRefreshReport(**base)
@@ -1081,9 +1087,17 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 # subclass of the type beside it, so a parent-first pair would catch
                 # every outage in the parent arm and leave this one dead.
                 try:
-                    result = await run_sync(
-                        lambda s=step: s.run(target, mode, eff_offline, declared, services)
+                    # One answer run per pass, so a store-backed client asks its source's
+                    # release once and its stored/live count reaches the report. `enrich`
+                    # opens a distinct run of its own and returns that count on its result.
+                    result, lines = await run_sync(
+                        lambda s=step: answered(
+                            lambda: s.run(target, mode, eff_offline, declared, services),
+                            services.lookup_clients.answer_store,
+                        )
                     )
+                    usage.extend(lines)
+                    usage.extend(str(u) for u in getattr(result, "answer_usage", None) or [])
                 except step.unavailable as exc:
                     if step.owns is not None and not _holds_rows_of(captured, step.owns):
                         not_asked.append(f"{step.name}: {exc}")

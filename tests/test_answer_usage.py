@@ -15,9 +15,12 @@ from typing import Any
 import pytest
 from conftest import offline_settings
 from just_dna_enricher.answer_store import AnswerRun
-from just_dna_enricher.lookup import CitationHint, VariantHint
+from just_dna_enricher.identifiers import GeneStatus
+from just_dna_enricher.literature import LiteratureResult
+from just_dna_enricher.lookup import CitationHint, LookupClients, VariantHint
 
-from just_module_creator.tools import research
+from just_module_creator.settings import Settings
+from just_module_creator.tools import passes, research
 
 
 def _counting(hint: Any):
@@ -45,3 +48,49 @@ async def test_a_lookup_says_how_many_answers_came_from_the_store(
     assert data["answer_usage"] == [
         "Answer store https://eutils.ncbi.nlm.nih.gov/pubmed release=2026 stored=1 live=0"
     ]
+
+
+async def test_the_literature_pass_says_how_many_answers_came_from_the_store(
+    make_client, monkeypatch, tmp_path
+) -> None:
+    """The literature pass asks PubMed's `esummary` once per batch; outside one answer run each
+    batch opened its own, asked the release again and dropped its count."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    def enrich_literature(*_: Any, **__: Any) -> LiteratureResult:
+        AnswerRun.current().count(
+            "https://eutils.ncbi.nlm.nih.gov/pubmed", "2026", stored=4, live=1
+        )
+        return LiteratureResult(rows=[])
+
+    monkeypatch.setattr(passes, "enrich_literature", enrich_literature)
+    async with make_client(offline_settings()) as client:
+        data = (
+            await client.call_tool("enrich_literature_pass", {"spec_dir": str(spec)})
+        ).structured_content or {}
+
+    assert data["answer_usage"] == [
+        "Answer store https://eutils.ncbi.nlm.nih.gov/pubmed release=2026 stored=4 live=1"
+    ]
+
+
+async def test_a_gene_check_uses_the_servers_one_client_set(make_client, monkeypatch) -> None:
+    """Upstream asks for one held `LookupClients`: a fresh set per call reopens a connection and
+    loses its pacing state. `lookup_identifier` used to let upstream build one per question."""
+    seen: list[object] = []
+
+    def lookup_gene(symbol: str, *, clients: object = None) -> GeneStatus:
+        seen.append(clients)
+        return GeneStatus(symbol=symbol, state="approved", hgnc_id="HGNC:6614")
+
+    monkeypatch.setattr(research.enricher_lookup, "lookup_gene", lookup_gene)
+    online = Settings(offline=False, api_key=None, _env_file=None)  # type: ignore[call-arg]
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool("lookup_identifier", {"kind": "gene", "identifier": "LCT"})
+        ).structured_content or {}
+
+    assert data["state"] == "approved"
+    assert len(seen) == 1 and isinstance(seen[0], LookupClients)

@@ -22,6 +22,7 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
+from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.enrich import EnrichmentError
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
@@ -251,9 +252,7 @@ def test_provenance_moves_no_fact_signature_which_is_why_source_is_the_only_proo
 
     assert "source" not in RESOLUTION_FACT_FIELDS
     assert resolution_signature([fetched]) == resolution_signature([by_hand])
-    assert canonical(fetched, RESOLUTION_FACT_FIELDS) == canonical(
-        by_hand, RESOLUTION_FACT_FIELDS
-    )
+    assert canonical(fetched, RESOLUTION_FACT_FIELDS) == canonical(by_hand, RESOLUTION_FACT_FIELDS)
     assert fetched.source != by_hand.source
 
 
@@ -261,9 +260,7 @@ def test_provenance_moves_no_fact_signature_which_is_why_source_is_the_only_proo
 #: `refresh_sidecar`'s capture-then-classify shape does not apply. Intersected rather
 #: than asserted outright, because they are in `FACT_CSVS` only from registry 0.25.0 and
 #: this suite runs on both toolchains.
-_WHOLE_REWRITE_SIDECARS = frozenset(
-    {"clin_sig_concordance.csv", "clin_sig_authority_calls.csv"}
-)
+_WHOLE_REWRITE_SIDECARS = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_calls.csv"})
 
 #: The third recorded kind, and it is intersected with the live roster for the same reason
 #: the pair above is: the name reached the registry's `FACT_CSVS` in the AlphaGenome round
@@ -309,9 +306,7 @@ def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
         | (_UNREPRODUCIBLE_QUERY_SIDECARS & set(REFRESHABLE_ROSTER))
         | (_UNWRAPPED_PRODUCER_SIDECARS & set(REFRESHABLE_ROSTER))
     )
-    assert uncovered == accounted, (
-        f"an unaccounted-for fact table: {sorted(uncovered - accounted)}"
-    )
+    assert uncovered == accounted, f"an unaccounted-for fact table: {sorted(uncovered - accounted)}"
     assert uncovered <= set(UNREFRESHABLE), (
         "a fact table with neither a refresh pass nor a written reason: "
         f"{sorted(uncovered - set(UNREFRESHABLE))}"
@@ -678,8 +673,13 @@ _CLINGEN_GV = {
     "source": "clingen",
     "status": "resolved",
 }
-_STRCHIVE_GV = {**_CLINGEN_GV, "submitter": "STRchive", "assertion_id": "HD_HTT",
-                "dataset": "strchive", "source": "strchive"}
+_STRCHIVE_GV = {
+    **_CLINGEN_GV,
+    "submitter": "STRchive",
+    "assertion_id": "HD_HTT",
+    "dataset": "strchive",
+    "source": "strchive",
+}
 
 
 def _patch_gene_validity(monkeypatch, clingen_rows: list[dict[str, str]]) -> None:
@@ -993,8 +993,8 @@ def _catches(earlier: str, caught: str) -> bool:
         return (found,) if isinstance(found, type) else ()
 
     kids, parents = resolve(caught), resolve(earlier)
-    return bool(kids) and bool(parents) and all(
-        any(issubclass(k, p) for p in parents) for k in kids
+    return (
+        bool(kids) and bool(parents) and all(any(issubclass(k, p) for p in parents) for k in kids)
     )
 
 
@@ -1017,6 +1017,7 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
     and would be plainly false here — a refusal that overstates what happened is
     worse than a terse one.
     """
+
     def outage(spec_dir_, mode, offline, use, services):
         raise EnrichmentError("Ensembl returned 503")
 
@@ -1032,3 +1033,36 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
     assert data.refused is not None
     assert "no prior file to restore" in data.refused
     assert "restored exactly as it was" not in data.refused
+
+
+async def test_a_refresh_says_which_answers_came_from_the_hosts_store(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """0.10 (RM468): a pass whose clients count into the caller's answer run (the literature
+    pass's `esummary`) and a pass that opens its own and returns the count (`enrich`) both reach
+    `answer_usage`. A refresh that ran passes outside a run returned neither, and a stored answer
+    looked live."""
+
+    def counting_pass(spec_dir, mode, offline, use, services):
+        AnswerRun.current().count("https://eutils.ncbi.nlm.nih.gov/snp", "157", stored=2)
+        write_csv(spec_dir / "resolution.csv", [ENSEMBL_ROW])
+
+        class Result:
+            skipped_offline = False
+            answer_usage = [AnswerUsage("https://rest.ensembl.org", "ensembl_116", 1, 3)]
+
+        return Result()
+
+    patch_resolution_pass(monkeypatch, counting_pass)
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "resolution.csv"}
+            )
+        ).data
+
+    assert data.success is True
+    assert data.answer_usage == [
+        "Answer store https://eutils.ncbi.nlm.nih.gov/snp release=157 stored=2 live=0",
+        "Answer store https://rest.ensembl.org release=ensembl_116 stored=1 live=3",
+    ]

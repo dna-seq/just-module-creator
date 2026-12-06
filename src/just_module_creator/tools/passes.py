@@ -131,6 +131,7 @@ from just_module_creator.models import (
 from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    answered,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -1071,17 +1072,22 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             await ctx.report_progress(progress=1, total=2)
 
         try:
-            result = await run_sync(
-                lambda: enrich_literature(
-                    target,
-                    mode=mode,
-                    offline=eff_offline,
-                    check_fulltext=check_fulltext,
-                    check_doi=check_doi,
-                    write=True,
-                    eutils=services.lookup_clients.eutils,
-                    europepmc=services.lookup_clients.europepmc,
-                    crossref=services.lookup_clients.crossref,
+            # One answer run for the whole pass: outside one, each `esummary` batch opens its
+            # own, asks PubMed's release again and drops its stored/live count (0.10, RM468).
+            result, usage = await run_sync(
+                lambda: answered(
+                    lambda: enrich_literature(
+                        target,
+                        mode=mode,
+                        offline=eff_offline,
+                        check_fulltext=check_fulltext,
+                        check_doi=check_doi,
+                        write=True,
+                        eutils=services.lookup_clients.eutils,
+                        europepmc=services.lookup_clients.europepmc,
+                        crossref=services.lookup_clients.crossref,
+                    ),
+                    services.lookup_clients.answer_store,
                 )
             )
         except LiteratureEnrichmentError as exc:
@@ -1132,6 +1138,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             skipped_offline=skipped,
             warnings=warnings,
             note=_REGENERATE,
+            answer_usage=usage,
         )
 
     @mcp.tool(
