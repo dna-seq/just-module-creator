@@ -2717,6 +2717,14 @@ class SidecarRefreshReport(BaseModel):
             "half as withdrawn."
         ),
     )
+    passes_not_asked: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Passes whose source never answered, each with the reason, where that did not stop "
+            "the refresh: the captured table held no row that pass writes, so nothing could read "
+            "as withdrawn. Rows it would have added are absent, so ask it again once it answers."
+        ),
+    )
     declared_use_applied_to: list[str] = Field(
         default_factory=list,
         description=(

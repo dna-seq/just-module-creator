@@ -118,8 +118,8 @@ _ABSTAINED: dict[str, str] = {
         "no tool fills gene_validity.csv the first time; refresh_sidecar re-derives one that exists"
     ),
     f"{ENRICHER} strchive-validity": (
-        "no tool fills STRchive's rows of gene_validity.csv the first time; refresh_sidecar "
-        "re-derives them in one that exists"
+        "no tool fills gene_validity.csv the first time; refresh_sidecar runs STRchive's pass "
+        "beside ClinGen's on one that exists"
     ),
     f"{ENRICHER} fasta index": (
         "indexes a GRCh38 FASTA the host provides (no lane publishes one): a host's "

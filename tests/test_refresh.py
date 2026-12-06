@@ -23,6 +23,7 @@ from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_enricher.enrich import EnrichmentError
+from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
 from just_dna_format.integrity import resolution_signature
 from just_dna_format.layout import DERIVED_SUBDIR, preferred_spelling
@@ -661,6 +662,88 @@ async def test_an_unreachable_source_restores_and_is_told_apart_from_a_failure(
 
     assert data.success is False and data.restored is True
     assert data.refused is not None and "never answered" in data.refused
+    assert original.read_bytes() == before
+
+
+_GV_HEADER = list(GeneValidityRow.model_fields)
+_CLINGEN_GV = {
+    "gene": "HTT",
+    "disease_id": "MONDO:0007739",
+    "disease_label": "Huntington disease",
+    "moi": "autosomal_dominant",
+    "classification": "definitive",
+    "classification_raw": "Definitive",
+    "submitter": "ClinGen",
+    "dataset": "clingen",
+    "source": "clingen",
+    "status": "resolved",
+}
+_STRCHIVE_GV = {**_CLINGEN_GV, "submitter": "STRchive", "assertion_id": "HD_HTT",
+                "dataset": "strchive", "source": "strchive"}
+
+
+def _patch_gene_validity(monkeypatch, clingen_rows: list[dict[str, str]]) -> None:
+    """ClinGen's pass writes `clingen_rows`; STRchive's never answers (no lane, offline)."""
+    sidecar = module.ROSTER["gene_validity.csv"]
+
+    def clingen(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "gene_validity.csv", clingen_rows, header=_GV_HEADER)
+
+        class Result:
+            skipped_offline = False
+
+        return Result()
+
+    def strchive_outage(spec_dir_, mode, offline, use, services):
+        raise GeneValidityUnavailable("no local STRchive snapshot")
+
+    clingen_step, strchive_step = sidecar.passes
+    monkeypatch.setitem(
+        module.ROSTER,
+        "gene_validity.csv",
+        replace(
+            sidecar,
+            passes=(
+                replace(clingen_step, run=clingen),
+                replace(strchive_step, run=strchive_outage),
+            ),
+        ),
+    )
+
+
+async def test_a_strchive_outage_does_not_stop_a_refresh_of_a_table_with_no_strchive_row(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """Nothing STRchive owns was captured, so nothing can read as withdrawn: proceed, and say so."""
+    write_csv(spec_dir / "gene_validity.csv", [_CLINGEN_GV], header=_GV_HEADER)
+    _patch_gene_validity(monkeypatch, [_CLINGEN_GV])
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is True, data.refused
+    assert data.passes_run == ["enrich_gene_validity"]
+    assert len(data.passes_not_asked) == 1
+    assert data.passes_not_asked[0].startswith("enrich_strchive_validity: ")
+
+
+async def test_a_strchive_outage_stops_a_refresh_of_a_table_holding_strchive_rows(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """A captured STRchive row would read as withdrawn, so the refresh restores instead."""
+    original = spec_dir / "gene_validity.csv"
+    write_csv(original, [_CLINGEN_GV, _STRCHIVE_GV], header=_GV_HEADER)
+    before = original.read_bytes()
+    _patch_gene_validity(monkeypatch, [_CLINGEN_GV])
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is False and data.restored is True
+    assert data.refused is not None and "enrich_strchive_validity" in data.refused
+    assert data.passes_not_asked == []
     assert original.read_bytes() == before
 
 

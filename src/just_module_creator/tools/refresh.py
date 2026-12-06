@@ -202,6 +202,11 @@ class SidecarPass:
     unavailable: tuple[type[BaseException], ...] = ()
     error: tuple[type[BaseException], ...] = ()
     reads_licence_bearing_source: bool = False
+    #: The rows this pass writes, as ``(column, value)``, when it shares a table with
+    #: another pass. Its outage then stops the refresh only if the captured table holds
+    #: such a row; otherwise nothing it owns could read as withdrawn, and the outage is
+    #: reported in ``passes_not_asked`` instead.
+    owns: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -376,6 +381,7 @@ ROSTER: dict[str, Sidecar] = {
                 _run_strchive_validity,
                 unavailable=(GeneValidityUnavailable,),
                 error=(GeneValidityError,),
+                owns=("submitter", "STRchive"),
             ),
         ),
     ),
@@ -1066,6 +1072,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         ran: list[str] = []
         broke: str | None = None
         did_nothing: list[str] = []
+        not_asked: list[str] = []
         if not resumed or existing is None or not existing.is_file():
             for index, step in enumerate(chosen.passes, start=1):
                 if ctx:
@@ -1078,6 +1085,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                         lambda s=step: s.run(target, mode, eff_offline, declared, services)
                     )
                 except step.unavailable as exc:
+                    if step.owns is not None and not _holds_rows_of(captured, step.owns):
+                        not_asked.append(f"{step.name}: {exc}")
+                        continue
                     broke = (
                         f"{step.name}: the source never answered ({exc}). Nothing was classified "
                         f"— a table that was never filled would report every real row as one the "
@@ -1148,6 +1158,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     "run this again; your copy is at `capture` either way."
                 ),
                 passes_run=ran,
+                passes_not_asked=not_asked,
                 rows_before=len(captured.rows) if captured else None,
                 fact_signature_before=chosen.signature(captured.rows) if captured else None,
                 findings=_as_errors(fresh_errors),
@@ -1220,6 +1231,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 capture_verified=verified,
                 resumed=resumed,
                 passes_run=ran,
+                passes_not_asked=not_asked,
                 rows_before=len(captured.rows) if captured else None,
                 rows_rederived=len(fresh.rows),
                 fact_signature_before=before_signature,
@@ -1302,6 +1314,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
             capture_verified=verified,
             resumed=resumed,
             passes_run=ran,
+            passes_not_asked=not_asked,
             fact_signature_before=before_signature,
             fact_signature_after=after_signature,
             signature_moved=moved,
@@ -1352,6 +1365,12 @@ _NOTE = (
 def _as_errors(messages: Sequence[str]) -> list[LintFinding]:
     """Upstream's parse errors as findings, `level` kept at what they are."""
     return [LintFinding(source=UPSTREAM, level="error", message=str(m)) for m in messages]
+
+
+def _holds_rows_of(table: Table | None, owns: tuple[str, str]) -> bool:
+    """Whether a captured table holds a row the pass identified by ``owns`` writes."""
+    column, value = owns
+    return table is not None and any(row.get(column) == value for row in table.raw)
 
 
 def _restore(capture: Path | None, read_from: Path | None, fresh_path: Path) -> bool:
