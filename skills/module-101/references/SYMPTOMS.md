@@ -165,6 +165,14 @@ spelling of N locus/loci; left out …"*)
 Informational, and reported rather than silent precisely so a table half the size you expected is never a
 surprise. The named Y loci are the same places as the X ones kept. `keep_par_twin=true` records both.
 
+**`rsN: its row's genotype reads as an insertion and as a deletion at …`** (`rsid_genotype_reads_as_two_events`, 0.10)
+The rsID sits at a mirrored site, where one spelling of the genotype is an insertion and the other a
+deletion, so the row's one claim is filled on two opposite events. Counted in `warnings_summary` and,
+unlike the carried codes, shown to the author on every compile. Under 0.9 the variant whose rsID row
+keeps no position was counted as `rsid_no_hosting_locus`; the sentence is the same. **What to do:**
+decide from the source which event the row is about, replace the rsID row with a row authoring that
+event's coordinate (a logged edit), and run `enrich_module` again.
+
 **`N coordinate-authored row(s) have no rsid in the resolution table, so they stay coordinate-keyed`**
 Not an error and usually not worth acting on: a coordinate is a complete identity and an rsID is a label
 on top of it, so these rows are fully resolved. Re-run the enricher if you want the labels back-filled.
@@ -313,6 +321,23 @@ Some fields only mean something with their partner (`confidence` with `confidenc
 with `min_quality`, …). Most pairs are refused when half-stated. One, `effect_size` without
 `effect_measure`, is only a warning (`paired_field_half_stated`), because published modules hold it.
 **What to do:** state the partner from the source, or clear the half that has none; never guess a unit.
+
+**`studies.csv: effect_direction disagrees with effect_size in N row(s)`** (`study_effect_direction_disagrees_with_size`, 0.10)
+A study row states `effect_direction` (`increase` or `decrease`) and an `effect_size` whose side of
+the null says the other. A warning, under `strict` too. **What to do:** read the paper: usually the
+direction was written for the other allele, or the measure is on an inverted scale. Correct the half
+that is wrong through a logged edit; never flip one to match the other unread.
+
+**`N deleted HLA allele name(s) in <release>`** (`hla_allele_deleted`) and **`N HLA allele name(s)
+not assigned in release <release>`** (`hla_allele_not_assigned`), from `enrich_module` (0.10)
+The enricher checks `allele_function.csv`'s HLA names, at their stated resolution, against a pinned
+IPD-IMGT/HLA release, and records the check `hla_allele_assignment` in `verification.json`. A deleted
+name comes with the curators' reason; an unassigned one names the release searched. Warnings, under
+`strict` too. The check reads `allele_function.csv` only, so names in `diplotypes.csv` or
+`haplotypes.csv` go unchecked (upstream RM475), and with no list on the host it records itself
+skipped. The lists come from the per-host `ipd_imgt_hla` lane (`provision_caches`); the curators ask
+that it never be mirrored. **What to do:** for a deleted name, write the name the curators' reason
+points to, from the source; an unassigned one is a typo or a name newer than the pinned release.
 
 **`conclusion_names_other_genotype`: `a conclusion that names another genotype at the locus`**
 A row's conclusion names a different genotype at its locus and never its own. When two rows point at
