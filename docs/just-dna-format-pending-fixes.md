@@ -85,11 +85,11 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F184 | S173, S174 | RM494 (a patch); RM495 (a minor, 0.12) | RM494 on their main 2026-12-02, unreleased, ships in the first patch after 0.10.0; RM495 (the `AssertionMethod` route) answered 2026-12-03, placed in 0.12, not built |
-| F185 | S172 | RM493 (text only) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
-| F183 | S171 | RM492 (wording) | on their main 2026-12-01, unreleased; ships in the first patch after 0.10.0 |
-| F180 | S170 | RM491 (a patch) | on their main 2026-11-30, unreleased; ships in the first patch after 0.10.0 |
-| F179 | S169 | RM490 (a patch) | on their main 2026-11-30, unreleased, ships in the first patch after 0.10.0; our interim warning released in 0.48.25 |
+| F184 | S173, S174 | RM494 (a patch); RM495 (a minor, 0.12) | RM494 released in 0.10.0 (PyPI 2026-12-06), not yet in our lock: both instances serve 0.9.0; RM495 (the `AssertionMethod` route) answered 2026-12-03, placed in 0.12, not built |
+| F185 | S172 | RM493 (text only) | released in 0.10.0 (PyPI 2026-12-06), not yet in our lock: both instances serve 0.9.0 |
+| F183 | S171 | RM492 (wording) | released in 0.10.0 (PyPI 2026-12-06), not yet in our lock: both instances serve 0.9.0 |
+| F180 | S170 | RM491 (a patch) | released in 0.10.0 (PyPI 2026-12-06), not yet in our lock: both instances serve 0.9.0 |
+| F179 | S169 | RM490 (a patch) | released in 0.10.0 (PyPI 2026-12-06), not yet in our lock: both instances serve 0.9.0; our interim warning released in 0.48.25 |
 | F177 | S168; registry S37 | their RM489 (a minor), registry's pm (a minor); ours RM148 | answered 2026-11-29; the registry places S37 in its release that floors upstream at 0.12, with RM489, not the 0.10 adoption |
 | F146 | S143 | RM428 | CLOSED 2026-11-12 (run live on 0.8.4) |
 | F146 | S144 | RM429 | parked upstream (a minor); our interim on main since 0.48.7 |
@@ -126,7 +126,7 @@ its history.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
 
-**State: answered 2026-12-01 as their RM494, built on their main 2026-12-02 (`d7a8390e`), unreleased; ships in the first patch after 0.10.0.** As sized: `citations_for` orders a variation's PMIDs narrowest first, and one aggregated finding names the broad PMIDs (linked to 10,000 or more variations) it still drafted; reported, never dropped, since `studies.csv` is mandatory grounding. Their triage says the reorder moves no SHOX row: all 34 ACMG/Karbassi rows sit on variations with nothing narrower, so a SHOX re-draft shows the warning, not fewer rows. Not placed: reading ClinVar's `AssertionMethod` marker (a minor) to drop them on the source's word; it unparks if a real draft still keeps a methods citation after the reorder, and their triage names SHOX as that kind of case. **S174, filed 2026-12-03 at the lead's request**: ClinVar's VCV XML for two SHOX variations (VCV000933226, VCV001807413) holds the drafted PMID only under `Attribute Type="AssertionMethod"` (`ACMG Guidelines, 2015`; `Athena Diagnostics Criteria`), and no other variant-level PubMed id. Asked: place the route, and either leave such a citation out and report the variant left with no study (our lean), or keep it marked as the method. **Answered 2026-12-03 as their RM495, a minor placed in 0.12 beside RM489, nothing built**: bulk XML release first, then a three-state column per (variation, PMID) on the citations parquet, then the drafter reads it; (a) or (b) is decided at their 0.12 interview. Their pilot of ten records agreed and found a lab criteria paper (24033266, on variation 162841) far below RM494's 10,000 line. They also note grounding is checked per table, not per variant: a variant with no `studies.csv` row compiles today without a word. F184 stays open until RM495 is released and in our lock. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
+**State: answered 2026-12-01 as their RM494, built on their main 2026-12-02 (`d7a8390e`), released in 0.10.0 (PyPI 2026-12-06; their re-cut of 2026-12-04 took the patches built on main), not yet in our lock: both instances serve 0.9.0.** As sized: `citations_for` orders a variation's PMIDs narrowest first, and one aggregated finding names the broad PMIDs (linked to 10,000 or more variations) it still drafted; reported, never dropped, since `studies.csv` is mandatory grounding. Their triage says the reorder moves no SHOX row: all 34 ACMG/Karbassi rows sit on variations with nothing narrower, so a SHOX re-draft shows the warning, not fewer rows. Not placed: reading ClinVar's `AssertionMethod` marker (a minor) to drop them on the source's word; it unparks if a real draft still keeps a methods citation after the reorder, and their triage names SHOX as that kind of case. **S174, filed 2026-12-03 at the lead's request**: ClinVar's VCV XML for two SHOX variations (VCV000933226, VCV001807413) holds the drafted PMID only under `Attribute Type="AssertionMethod"` (`ACMG Guidelines, 2015`; `Athena Diagnostics Criteria`), and no other variant-level PubMed id. Asked: place the route, and either leave such a citation out and report the variant left with no study (our lean), or keep it marked as the method. **Answered 2026-12-03 as their RM495, a minor placed in 0.12 beside RM489, nothing built**: bulk XML release first, then a three-state column per (variation, PMID) on the citations parquet, then the drafter reads it; (a) or (b) is decided at their 0.12 interview. Their pilot of ten records agreed and found a lab criteria paper (24033266, on variation 162841) far below RM494's 10,000 line. They also note grounding is checked per table, not per variant: a variant with no `studies.csv` row compiles today without a word. F184 stays open until RM495 is released and in our lock. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F184, `4f3639a`); the lead decided it
 is upstream's, not filtered here, since which citations are assertion-method papers is the drafter's knowledge. Counted
 by the liaison: the SHOX draft (`data/interim/test_shox_par_draft`) has 29 of 60 rows citing 25741868 (ACMG/AMP 2015)
 and 5 citing 26467025 (Karbassi 2016); upstream's `hfe_hemochromatosis/studies.csv` has 25741868 on 7 of 33. Asked:
@@ -135,7 +135,7 @@ nothing.**
 
 ## F185 — `placement_verdict` reads `unplaced` on every multi-allelic row, though the witness holds the authored allele (format `S172`)
 
-**State: answered 2026-12-01 as their RM493, on their main, unreleased; ships in the first patch after 0.10.0.** Text only: the vocabulary and field description now say the verdict is over every ALT; a per-ALT verdict is recorded and not placed. Their correction: RM449's mirrored-indel fill does read the cell. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F185, `4f3639a`). Read by the
+**State: answered 2026-12-01 as their RM493, on their main, released in 0.10.0 (PyPI 2026-12-06; their re-cut of 2026-12-04 took the patches built on main), not yet in our lock: both instances serve 0.9.0.** Text only: the vocabulary and field description now say the verdict is over every ALT; a per-ALT verdict is recorded and not placed. Their correction: RM449's mirrored-indel fill does read the cell. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F185, `4f3639a`). Read by the
 liaison in the installed enricher 0.9.0: `placement.compare_placements` writes `same_event` only when every ALT at the
 locus was placed by a witness, so a multi-allelic site reads `unplaced`, while `vocab.py` and
 `ResolutionRow.placement_verdict` say `unplaced` means the witness holds no placement "of this allele". In upstream's
@@ -146,7 +146,7 @@ author turns it `unplaced`. **Ours meanwhile: nothing**; nothing gates on it.
 
 ## F183 — a pseudoautosomal variant authored on Y is `different_event` and a "reference disagreement" (format `S171`)
 
-**State: answered 2026-12-01 as their RM492, on their main, unreleased; ships in the first patch after 0.10.0.** The refusal and `different_event` stay; every sentence (strict, positional, the enricher's hedge, `lookup_variant`, lint's duplicate line) now names the Y coordinate as the X locus's pseudoautosomal twin and says to author X. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F183, `4f3639a`); the strict
+**State: answered 2026-12-01 as their RM492, on their main, released in 0.10.0 (PyPI 2026-12-06; their re-cut of 2026-12-04 took the patches built on main), not yet in our lock: both instances serve 0.9.0.** The refusal and `different_event` stay; every sentence (strict, positional, the enricher's hedge, `lookup_variant`, lint's duplicate line) now names the Y coordinate as the X locus's pseudoautosomal twin and says to author X. Filed 2026-12-01. Found by the tester (`docs/dogfooding.md` F183, `4f3639a`); the strict
 refusal reproduced by the liaison on a copy of `data/interim/test_shox_par_y` (compiler 0.9.0). Read in the enricher:
 `events.authored_event` compares contigs by `normalize_chrom` and asks `names_event` over the X locus with
 `chrom="Y"`, never `vrs.in_pseudoautosomal_region`, so the Y twin reads as another variant. The refusal is right (X is
@@ -156,7 +156,7 @@ entry for the case (the lead's).
 
 ## F180 — a `heteroplasmy.csv` naming no variant compiles strict, and its warning says it joins by an rsID it lacks (format `S170`)
 
-**State: fixed on their main 2026-11-30 as RM491 (a patch), unreleased; ships in the first patch after 0.10.0.** Rows naming no variant get their own clause ("name no variant: no VCF record selects them ... give each row the variant it is about"), no enrich advice; same code. Their reply: `fully_resolved` counts `VariantRow`s only, and `any_of: []` is the model's truth. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F180, `6f4cf53`); reproduced by
+**State: fixed on their main 2026-11-30 as RM491 (a patch), released in 0.10.0 (PyPI 2026-12-06; their re-cut of 2026-12-04 took the patches built on main), not yet in our lock: both instances serve 0.9.0.** Rows naming no variant get their own clause ("name no variant: no VCF record selects them ... give each row the variant it is about"), no enrich advice; same code. Their reply: `fully_resolved` counts `VariantRow`s only, and `any_of: []` is the model's truth. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F180, `6f4cf53`); reproduced by
 the liaison through our tools on format/compiler 0.9.0, offline, on a copy of `data/interim/test_mt3243_noid`:
 `table_requirements` gives `any_of: []`, lint is silent, strict compile succeeds with `positional_rows: 3`,
 `positional_rows_placed: 0`, `fully_resolved: true`, and `positional_rows_unjoinable` says the table "joins by rsID
@@ -167,7 +167,7 @@ dossier says a coordinate makes a row joinable, not that a row without one compi
 
 ## F179 — `lookup_variant` by coordinate lists `clinvar` in `checked` and returns no ClinVar call (format `S169`)
 
-**State: fixed on their main 2026-11-30 as RM490 (a patch), unreleased; ships in the first patch after 0.10.0.** A coordinate key now gets ClinVar's call at the authored allele, or says `clin_sig unchecked: no allele to ask ClinVar at` / `ClinVar holds no record at`; `checked` stays (a per-question field is a minor residual). Their interim advice matches ours. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F179, `e2435db`); reproduced
+**State: fixed on their main 2026-11-30 as RM490 (a patch), released in 0.10.0 (PyPI 2026-12-06; their re-cut of 2026-12-04 took the patches built on main), not yet in our lock: both instances serve 0.9.0.** A coordinate key now gets ClinVar's call at the authored allele, or says `clin_sig unchecked: no allele to ask ClinVar at` / `ClinVar holds no record at`; `checked` stays (a per-question field is a minor residual). Their interim advice matches ours. Filed 2026-11-30. Found by the tester (`docs/dogfooding.md` F179, `e2435db`); reproduced
 by the liaison on the installed enricher 0.9.0, offline: `rsid="rs1800562"` gives ClinVar's pathogenic call and
 `checked={ensembl}`; `chrom="6", start=26092913, ref="G", alts="A"` gives no call, no locus,
 `checked={clinvar, ensembl}` and `rsid_candidates=[rs1800562]`; both keys together give the call. Same pattern at
