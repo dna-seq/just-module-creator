@@ -3531,8 +3531,9 @@ class CachePlanLane(BaseModel):
         "when the state is `stale`.",
     )
     route: str = Field(
-        description="How it would arrive: `present` (nothing to do), `pull` (published, "
-        "so downloading is right), `build` (nothing publishes it, so building here is the "
+        description="How it would arrive: `present` (nothing to do), `pull` (a download: a "
+        "published snapshot, or for a per-host lane such as `ipd_imgt_hla` the curators' own "
+        "release, fetched directly), `build` (nothing publishes it, so building here is the "
         "only route there will ever be), or `none`.",
     )
     why_no_route: str | None = Field(

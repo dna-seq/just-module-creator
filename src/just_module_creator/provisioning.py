@@ -11,8 +11,10 @@ together, they are the lanes a registry proxy cannot serve either — so a thin 
 not a substitute — and building them here costs one command instead of a metered round
 trip per question for the rest of the session.
 
-**The route is never ours to choose.** `lane.ensure` means published, so pulling is
-right; no `ensure` and a `rebuild` means building is the only route there will ever be.
+**The route is never ours to choose.** `lane.ensure` means downloading is right: a published
+snapshot, or for a per-host lane (`lane.per_host`, IPD-IMGT/HLA today) the curators' own release,
+fetched directly and never from a mirror. No `ensure` and a `rebuild` means building is the only
+route there will ever be.
 Upstream's `prepare_lane` already encodes that ladder, licence check included, and this
 module calls it rather than restating it. What is ours is the part upstream does not
 answer: *does it fit, what does it cost, and should the author be asked at all.*
@@ -214,6 +216,8 @@ def _route_for(lane: Any, present: bool) -> tuple[str, str | None]:
     if present:
         return "present", None
     if lane.ensure is not None:
+        # A download either way: a published snapshot, or a per-host lane's own fetch from the
+        # curators (`lane.per_host`), which nothing publishes.
         return "pull", None
     if lane.rebuild is not None:
         return "build", None
