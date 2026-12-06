@@ -80,6 +80,10 @@ absent and only one of the two is fixed by provisioning.
 **Substitution VRS ids mint offline; indels and MNVs need the reference sequence.** Expect ~50% id
 coverage on an indel-heavy module offline against ~99% online. Re-run `vrs mint` **without** `--offline`
 to fill the rest.
+An offline run with `enrich_module(sequence_uri=…)`, an indexed GRCh38 FASTA on this host
+(`just-dna-enricher fasta index` writes the `.fai`), reads bases locally and left-aligns indels too,
+but only on contigs whose bases match GRCh38: the Ensembl primary assembly bound 10 of 25 when
+upstream measured it, and every other contig is named as not read, never guessed.
 
 ## AlphaGenome, and the one thing it does not tell you
 
@@ -269,7 +273,8 @@ or is not the one you wrote, on the rows where those differ.
 **It cannot lift a coordinate between assemblies.** It recovers the rsID instead, which is the honest
 operation.
 
-**It cannot mint an id for an indel offline**, and it cannot mint one at all off GRCh38.
+**It cannot mint an id for an indel offline** without a host FASTA (`sequence_uri`), and it cannot
+mint one at all off GRCh38.
 
 **It cannot refresh what is already recorded.** That is [`module-refresh`](../module-refresh/GUIDE.md).
 

@@ -174,6 +174,11 @@ FLAGS: dict[str, tuple[str, str]] = {
         "`enrich_module`'s `keep_par_twin` argument: true records both spellings of a "
         "pseudoautosomal locus, and the default, false, the X spelling alone",
     ),
+    "--sequence-uri": (
+        f"{ENRICHER} enrich",
+        "`enrich_module`'s `sequence_uri` argument (an indexed GRCh38 FASTA on this host); the "
+        "drafts and `vrs mint` take it upstream only, unwrapped here",
+    ),
 }
 
 # Longest first, so `clinpgx build-labels` is tried before `clinpgx build`, and a command

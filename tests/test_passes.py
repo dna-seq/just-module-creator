@@ -24,6 +24,7 @@ from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.resolver import AlleleMismatch
+from just_dna_enricher.sequences import SequenceProxy
 
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
 from just_module_creator.models import DraftResult
@@ -2097,3 +2098,69 @@ async def test_enrich_module_says_which_answers_came_from_the_store(
         "Answer store ensembl release=115 stored=3 live=1",
         "Answer store eutils release=unknown stored=0 live=2",
     ]
+
+
+def _fasta(directory: Path, *, indexed: bool) -> Path:
+    """A one-contig FASTA. Its bases are not GRCh38's, so upstream binds no contig of it."""
+    fasta = directory / "reference.fa"
+    fasta.write_text(">1\nACGTACGTAC\nGT\n", encoding="ascii")
+    if indexed:
+        (directory / "reference.fa.fai").write_text("1\t12\t3\t10\t11\n", encoding="ascii")
+    return fasta
+
+
+async def test_enrich_module_reads_bases_from_a_host_fasta(make_client, tmp_path, monkeypatch):
+    """0.10 (RM385): an indexed local FASTA is the one reference that answers offline, so an
+    offline run can left-align an indel. The path reaches upstream as its `fasta+file` proxy."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    seen: list[object] = []
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    def _enrich(*_a, sequences=None, **_k):
+        seen.append(sequences)
+        return _Result()
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    async with make_client(offline_settings()) as client:
+        for given in (str(fasta), f"fasta+file://{fasta}"):
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "sequence_uri": given})
+        await client.call_tool("enrich_module", {"spec_dir": str(spec)})
+
+    assert seen[2] is None, "no URI leaves upstream's own default"
+    for proxy in seen[:2]:
+        assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
+        assert proxy.uri == f"fasta+file://{fasta}"
+    assert "1 digest mismatch" in seen[0].local_read_problem("1", "GRCh38"), (
+        "a contig whose bases are not GRCh38's is named, never read"
+    )
+
+
+async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(
+    make_client, tmp_path
+):
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=False)
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError, match=r"sequence_uri: .*\.fai"):
+            await client.call_tool(
+                "enrich_module", {"spec_dir": str(spec), "sequence_uri": str(fasta)}
+            )
+        with pytest.raises(ToolError, match="indexed local FASTA"):
+            await client.call_tool(
+                "enrich_module",
+                {"spec_dir": str(spec), "sequence_uri": "seqrepo+file:///data/seqrepo"},
+            )

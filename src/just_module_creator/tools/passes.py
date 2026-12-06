@@ -65,6 +65,7 @@ from just_dna_enricher.expression import (
     ExpressionUnavailable,
     enrich_expression,
 )
+from just_dna_enricher.fasta import FASTA_SCHEME, FastaConfigurationError
 from just_dna_enricher.frequencies import (
     FrequencyEnrichmentError,
     FrequencyUnavailable,
@@ -100,6 +101,7 @@ from just_dna_enricher.pubmind_draft import (
     draft_gene_panel_from_pubmind,
 )
 from just_dna_enricher.resolver import AlleleMismatch
+from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
@@ -550,6 +552,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         strict: bool = False,
         offline: bool = False,
         keep_par_twin: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -572,10 +575,38 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         does not run at all, and a check that could not run is not a check that passed.
         A pseudoautosomal rsID is recorded on X only, `par_twins_dropped` naming each Y twin
         left out; `keep_par_twin=true` records both, for an unmasked Y PAR.
+        `sequence_uri` (`fasta+file:///abs/path.fa`, or the path) reads reference bases from an
+        indexed GRCh38 FASTA on this host, offline too, so an offline run can left-align indels;
+        a contig whose bases do not match GRCh38 is not read. The first use digests the file
+        (minutes for a whole genome) and writes `<fasta>.refget.json` beside it.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
+        # Upstream RM385 (0.10): only a local FASTA supplies bases offline. A seqrepo directory
+        # needs `biocommons.seqrepo`, which is no dependency here, and the remote default is what
+        # an omitted URI already reads, so a FASTA is the one source this argument takes.
+        sequences: SequenceProxy | None = None
+        if sequence_uri is not None:
+            raw = sequence_uri.strip()
+            if "://" in raw and not raw.startswith(FASTA_SCHEME):
+                raise ToolError(
+                    f"sequence_uri takes an indexed local FASTA ({FASTA_SCHEME}///abs/path.fa or "
+                    "the path); without it the run reads the remote reference already."
+                )
+            fasta = resolve_source(raw.removeprefix(FASTA_SCHEME).removeprefix("//"), settings)
+            sequences = SequenceProxy(uri=f"{FASTA_SCHEME}//{fasta}", offline=eff_offline)
+            if ctx:
+                await narrate(
+                    ctx,
+                    f"Checking {fasta.name} against GRCh38; a first use digests it, which takes "
+                    "minutes for a whole genome",
+                )
+            try:
+                # Upstream's CLI checks the file the same way before a run (`sequence_source`).
+                await run_sync(sequences.proxy)
+            except FastaConfigurationError as exc:
+                raise ToolError(f"sequence_uri: {exc}") from exc
 
         if ctx:
             await narrate(
@@ -683,6 +714,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # The server's one GRCh37 client, so the wrong-build pass and
                             # `lookup_old_assembly` spend one paced budget.
                             grch37_client=services.grch37,
+                            sequences=sequences,
                         )
                     )
                     beat.cancel_scope.cancel()
