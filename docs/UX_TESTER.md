@@ -143,6 +143,12 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Waits for the release that merges `adopt-0.10` (desk #623; the lead's default is a release at noon CET,
+2026-12-07).** RM490–RM494 ship in just-dna 0.10.0 itself, not a later patch (the liaison, 2026-12-06), so that
+release is when to recheck F179, F180, F183, F184's warning and F185 on fresh copies (`data/interim/test_shox_par_*`,
+`test_witness_ctl`), and the `--keep-par-twin` line below. Then dogfood the new surface it names: `panel_provenance`
+from `draft_from_clinvar`, `audit_module(enriched_with=)`, `enrich_module(sequence_uri=)`, `answer_usage`.
+
 **`registry_members` success path on the polygon, 2026-12-03, main at 0.48.26, stdio (scratchpad `members.py`, one
 server, nine calls in order): holds.** Kit #754 closed in v0.1.306 (rule 23 names these legs); this machine runs
 v0.1.326 and the classifier let the call through. On `test-sheep` with the throwaway `test-tester-rot1`:
