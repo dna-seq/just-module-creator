@@ -14,6 +14,56 @@ is usable, and what is missing.
 
 ---
 
+## F186 — `enrich_module(sequence_uri=)` says nothing when the FASTA is not read, and says the ref check did not run when it did
+
+**Found:** 2026-12-07, tester, plugin 0.48.27 (enricher 0.10.0), stdio on the installed plugin, first use of
+`sequence_uri` · **Severity:** medium · **Status:** open; ours (`tools/passes.py`, the answer's projection of
+upstream's result). The enricher reports both facts; our answer drops one and contradicts the other.
+
+The 0.48.27 changelog says the argument reads bases *"on the contigs whose bases match GRCh38; the others are named
+as not read"*. Probe: a right-shifted CFTR F508del, authored `7,117559591,TCTT,T` (left-aligned it is
+`117559590 ATCT>A`), plus rs421016, enriched `offline=true`:
+
+| FASTA | upstream CLI, same copy | `enrich_module` answer |
+|---|---|---|
+| Ensembl `Homo_sapiens.GRCh38.dna.primary_assembly.fa` (indexed, already digested on this host) | *"local FASTA: 7 digest mismatch"*, same for 1; *"VRS coverage … 1 still carry no ga4gh:VA. id"*; *"reference-allele check with local FASTA not run: unreachable"* | `success`, `vrs_minted: 2`, no contig named, no allele named; one warning: *"No ref mismatches reported — but this ran offline, where the check needs sequence access and therefore did not run at all."* `resolution.csv` byte-identical to the run without `sequence_uri` |
+| NCBI `GCF_000001405.40_GRCh38.p14_genomic.fna` (bound, every contig) | — | `vrs_minted: 3`, the indel gets a VRS id and `left_aligned=false`; the same "did not run at all" warning |
+| NCBI, the indel's ref made wrong (`GCTT`) | — | `ref_mismatches` names it (*"authored ref 'GCTT' disagrees with GRCh38 … 'TCTT'"*), and the warning is gone |
+
+So (a) on a FASTA whose contigs do not match, the author is told nothing: the file was given and nothing was read
+from chromosomes 1 and 7, and an allele went without its VRS id while `vrs_minted` reads as normal. (b) With a FASTA
+that does match, the check ran (the third row shows it would have caught a wrong ref), and the warning says it did
+not. The warning is `passes.py`'s, raised on `offline and not mismatches` regardless of `sequence_uri`; upstream's
+result carries the check's own skip reason.
+
+The Ensembl file is a plausible first pick for an author: it is the GRCh38 primary assembly, indexed, beside the
+other caches. Why its 1 and 7 differ from GRCh38's digests is not settled here (NCBI's IUPAC codes are one candidate).
+
+**What held:** the success path. With the NCBI FASTA the shifted and the left-aligned spelling get the same VRS
+id (`ga4gh:VA.1XMYiWeH-zAzuRLwPcJGQaQ1MHV5Sf0n`), and a wrong `ref` is caught offline. Reference example:
+`assets/cftr_shifted_indel`.
+
+**Reproduce:** `data/interim/r27_seq` (Ensembl), `r27_seq_ncbi`, `r27_seq_bad`, `r27_seq_nofa` (no FASTA), and
+`r27_seq_cli` for the CLI's lines (`just-dna-enricher enrich --offline --sequence-uri fasta+file://…`). Delete
+`resolution.csv` before a re-run.
+
+## F187 — `audit_module(enriched_with=)` names `sources.csv` in a module whose file is `licensing.csv`
+
+**Found:** 2026-12-07, tester, plugin 0.48.27 · **Severity:** low · **Status:** open; ours (`audit.py`,
+`derivations_changed_since`).
+
+On a copy of `assets/shox_par` with its sidecars (`data/interim/r27_audit`), `audit_module(enriched_with="0.9.0")`
+decides *"2 derived table(s) are derived differently by enricher 0.10.0 than by 0.9.0"*, listing *"sources.csv:
+0.10.0 derivation_corrected, RM350"* and *"sources.csv is written a row at a time … re-run the pass that owns the
+rows"*. The directory has no `sources.csv`; it has `licensing.csv`, the preferred spelling. With `licensing.csv`
+removed (`r27_audit2`) the line goes away, so the file on disk is read, and its canonical key (`sidecar_key`) is
+printed instead of its name. The `enriched_with`-less answer names it the same way (*"sources.csv: last changed by
+enricher 0.10.0"*). CLAUDE.md §2: the rename stops at the CSV, so an author should see the name of the file they
+have. What held: without `enriched_with` the signal is `not_computed` with its reason, and with it the two
+tables 0.10.0 changed (`literature.csv` RM471 being the other) are named, and the three it did not are left out.
+
+**Reproduce:** `audit_module(spec_dir="data/interim/r27_audit", enriched_with="0.9.0")`.
+
 ## F183 — a pseudoautosomal variant authored on Y is called "a different variant" and "reference disagreement"
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher and compiler 0.9.0), host wire, SHOX PAR1 probe ·

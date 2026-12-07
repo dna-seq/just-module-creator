@@ -155,7 +155,9 @@ copies.** Per finding in `docs/dogfooding.md`:
 - F185: values unchanged by design, the vocabulary now says "every ALT" (RM493).
 - `--keep-par-twin` holds: `r27_r26k`'s `on_this_surface` maps it to `keep_par_twin`.
 - `draft_from_clinvar` now requires `use` and wrote `panel_provenance` (`panel_provenance_status: written`).
-Still to dogfood from this release: `audit_module(enriched_with=)`, `enrich_module(sequence_uri=)`.
+Then the release's new surface: `enrich_module(sequence_uri=)` works on NCBI's FASTA and is silent on Ensembl's
+(**F186**, `assets/cftr_shifted_indel`); `audit_module(enriched_with=)` names the right tables under the wrong
+spelling (**F187**). Not yet tried: `sequence_uri` on `draft_from_cpic` / `draft_from_civic`.
 
 **`registry_members` success path on the polygon, 2026-12-03, main at 0.48.26, stdio (scratchpad `members.py`, one
 server, nine calls in order): holds.** Kit #754 closed in v0.1.306 (rule 23 names these legs); this machine runs
