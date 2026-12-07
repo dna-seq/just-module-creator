@@ -64,7 +64,6 @@ from just_module_creator.models import (
     IdentifierStatus,
     InstanceHealth,
     LintAlteration,
-    LintFinding,
     LiteratureSearchResult,
     NamespaceAvailability,
     OldAssemblyRecovery,
@@ -93,6 +92,7 @@ from just_module_creator.targets import (
     instance_note,
 )
 from just_module_creator.tools._shared import (
+    answered,
     jsonable,
     offline_for,
     resolve_dir,
@@ -495,45 +495,28 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 hint = None
 
         proxied = route.answered_by == "registry" and hint is not None
+        usage: list[str] = []
         if hint is None:
-            hint = await run_sync(
-                lambda: enricher_lookup.lookup_variant(
-                    rsid=rsid,
-                    chrom=chrom,
-                    start=start,
-                    ref=ref,
-                    alts=alts,
-                    ambiguity=ambiguity,
-                    frequencies=frequencies,
-                    offline=eff_offline,
-                    clients=services.lookup_clients,
+            hint, usage = await run_sync(
+                lambda: answered(
+                    lambda: enricher_lookup.lookup_variant(
+                        rsid=rsid,
+                        chrom=chrom,
+                        start=start,
+                        ref=ref,
+                        alts=alts,
+                        ambiguity=ambiguity,
+                        frequencies=frequencies,
+                        offline=eff_offline,
+                        clients=services.lookup_clients,
+                    ),
+                    services.lookup_clients.answer_store,
                 )
             )
 
         fields = routing.variant_fields(hint, proxied=proxied)
         cost = routing.cost_from(hint) if proxied else None
         findings = to_findings(getattr(hint, "findings", []))
-        # F179: upstream's coordinate key (enricher 0.9.0) answers no ClinVar call and no locus
-        # for variants ClinVar calls pathogenic, while `checked` lists clinvar and
-        # `rsid_candidates` names the rsID that would have answered. Stated, not repaired:
-        # re-asking by the candidate here would be a workaround in their layer (filed through
-        # the liaison), and a pick among several candidates would be ours to get wrong. The
-        # warning goes when the fix ships in what we install and a coordinate key answers.
-        if not rsid and not fields["clin_sig"] and fields["rsid_candidates"]:
-            candidates = ", ".join(fields["rsid_candidates"])
-            findings.append(
-                LintFinding(
-                    level="warning",
-                    source="just-module-creator",
-                    message=(
-                        "No ClinVar call came back for this coordinate, but the snapshot names "
-                        f"{candidates} at it. A coordinate key does not reach ClinVar's call in "
-                        "the enricher this server installs (F179), so this empty `clin_sig` is "
-                        "not 'ClinVar has nothing'. Call again with `rsid` (the coordinate "
-                        "too, if you like) before reading it so."
-                    ),
-                )
-            )
         return VariantLookup(
             rsid=fields["rsid"] or rsid,
             rsid_state=fields["rsid_state"],
@@ -552,6 +535,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             route=RouteInfo(**route.as_dict()),
             cost=ProxyCost(**cost) if cost else None,
             routes=fields["routes"],
+            answer_usage=usage,
         )
 
     @mcp.tool(
@@ -592,13 +576,16 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             raise ToolError("Provide a pmid, doi or pmcid.")
 
         eff_offline = offline_for(settings, offline)
-        hint = await run_sync(
-            lambda: enricher_lookup.lookup_citation(
-                pmid=pmid,
-                doi=doi,
-                pmcid=pmcid,
-                offline=eff_offline,
-                clients=services.lookup_clients,
+        hint, usage = await run_sync(
+            lambda: answered(
+                lambda: enricher_lookup.lookup_citation(
+                    pmid=pmid,
+                    doi=doi,
+                    pmcid=pmcid,
+                    offline=eff_offline,
+                    clients=services.lookup_clients,
+                ),
+                services.lookup_clients.answer_store,
             )
         )
         result = CitationLookup(
@@ -616,6 +603,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             first_author=getattr(hint, "first_author", None),
             findings=to_findings(getattr(hint, "findings", [])),
             withheld=to_alterations(getattr(hint, "alterations", [])),
+            answer_usage=usage,
         )
         return result
 
@@ -1369,7 +1357,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             raise ToolError("The server is configured offline (JMC_OFFLINE).")
 
         if kind == "gene":
-            status = await run_sync(lambda: enricher_lookup.lookup_gene(identifier))
+            status = await run_sync(
+                lambda: enricher_lookup.lookup_gene(identifier, clients=services.lookup_clients)
+            )
             return IdentifierStatus(
                 identifier=status.symbol,
                 kind="gene",
@@ -1377,7 +1367,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 current=status.current,
                 label=status.hgnc_id,
             )
-        status = await run_sync(lambda: enricher_lookup.lookup_trait(identifier))
+        status = await run_sync(
+            lambda: enricher_lookup.lookup_trait(identifier, clients=services.lookup_clients)
+        )
         return IdentifierStatus(
             identifier=status.curie,
             kind="trait",
@@ -1474,9 +1466,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         if start < 1:
             raise ToolError("`start` is the 1-based GRCh37 position, so it is 1 or more.")
         client = services.grch37
-        found = await run_sync(
-            lambda: recover_rsid(
-                chrom, start, ref=ref, alts=alts, client=client, offline=settings.offline
+        found, usage = await run_sync(
+            lambda: answered(
+                lambda: recover_rsid(
+                    chrom, start, ref=ref, alts=alts, client=client, offline=settings.offline
+                ),
+                services.lookup_clients.answer_store,
             )
         )
         return OldAssemblyRecovery(
@@ -1491,6 +1486,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             next_step=_old_assembly_next_step(
                 found.outcome, start=start, alleles=bool(ref or alts)
             ),
+            answer_usage=usage,
         )
 
     # ----------------------------------------------------------------- #

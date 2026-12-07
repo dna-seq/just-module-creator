@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import csv
 from collections.abc import Iterable, Mapping, Sequence
+from importlib.metadata import version
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
@@ -42,8 +43,14 @@ from typing import Any
 import yaml
 from just_dna_compiler import draft
 from just_dna_compiler.compiler import authored_input_entries
+from just_dna_compiler.hints import DERIVED_TABLE_MODELS
+from just_dna_enricher.derivation_records import (
+    needs_rederive,
+    newest_rederive_release,
+    rederive_reasons,
+)
 from just_dna_enricher.verification import read_verification
-from just_dna_format.layout import SidecarCollision, resolve_sidecar
+from just_dna_format.layout import SidecarCollision, resolve_sidecar, sidecar_key
 from just_dna_format.verification import attestation_failure, module_binding
 from just_dna_format.vrs import normalize_chrom
 from just_dna_registry.specfiles import FACT_CSVS, RESOLUTION_CSV, SOURCES_CSV
@@ -800,6 +807,95 @@ def sidecar_rows_nothing_authors(spec_dir: Path) -> AuditSignal:
     )
 
 
+def _derived_present(spec_dir: Path) -> dict[str, Path]:
+    """Every derived table on disk, one entry per table whatever its spelling."""
+    present: dict[str, Path] = {}
+    for name in sorted(DERIVED_TABLE_MODELS):
+        key = sidecar_key(name)
+        if key in present:
+            continue
+        path = resolve_sidecar(spec_dir, name)
+        if path is not None and path.is_file():
+            present[key] = path
+    return present
+
+
+#: `refresh_sidecar` cannot re-derive the licence table: each pass writes its own rows into it.
+_SOURCES_NOTE = (
+    f"{SOURCES_CSV} is written a row at a time by the pass beside each table and refresh_sidecar "
+    "cannot re-derive it: re-run the pass that owns the rows the change names (its items)."
+)
+
+
+def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> AuditSignal:
+    """Derived tables whose derivation an enricher release after `enriched_with` declares changed.
+
+    Upstream's offline record (`derivation_records`, RM399/RM441) answers per table and three
+    ways. Nothing in a module says which enricher wrote a table (S164: `producer` is rewritten by
+    a gap-fill while older rows stay), so the release comes from whoever ran the enrich and is
+    never inferred here; without it this signal names each table's newest declared change.
+    """
+    name = "derivations_changed_since"
+    try:
+        present = _derived_present(spec_dir)
+    except SidecarCollision as exc:
+        return _blocked(name, str(exc))
+    if not present:
+        return _clear(name, "no derived table is here")
+    installed = version("just-dna-enricher")
+    if enriched_with is None:
+        newest = [
+            f"{table}: last changed by enricher {newest_rederive_release(table) or 'no release'}"
+            for table in present
+        ]
+        return _blocked(
+            name,
+            (
+                "no table records the enricher release that wrote it (upstream S164; a stamp is "
+                "RM441's to decide). Pass `enriched_with`, the enricher release the module was "
+                f"last enriched with, to compare against the installed {installed}. Meanwhile, a "
+                "table derived before the release named beside it is the one a re-derive can move: "
+                + "; ".join(newest)
+            ),
+        )
+    moved: list[str] = []
+    tables: set[str] = set()
+    unknown: dict[str, tuple[str, ...]] = {}
+    for table in present:
+        answer = needs_rederive(enriched_with, installed, table)
+        if answer is None:
+            unknown[table] = rederive_reasons(enriched_with, installed, table).unknown_releases
+        elif answer:
+            tables.add(table)
+            for release, change in rederive_reasons(enriched_with, installed, table).changes:
+                lane = f" ({change.lane} -> {change.new_release})" if change.lane else ""
+                moved.append(f"{table}: {release} {change.cause}{lane}, {', '.join(change.items)}")
+    cannot_say = [
+        f"{table}: cannot say, enricher {', '.join(releases)} has no derivation record"
+        for table, releases in unknown.items()
+    ]
+    if moved:
+        return _decide(
+            name,
+            f"{len(tables)} derived table(s) are derived differently by enricher {installed} than "
+            f"by {enriched_with}",
+            moved
+            + cannot_say
+            + ([_SOURCES_NOTE] if SOURCES_CSV in tables else [])
+            + [
+                "a table re-derived by the installed enricher can differ from the one here. "
+                "refresh_sidecar re-derives one and captures the old file first. Your call.",
+            ],
+        )
+    if unknown:
+        return _blocked(name, "; ".join(cannot_say))
+    return _clear(
+        name,
+        f"no enricher release after {enriched_with} up to {installed} declares a change to "
+        f"{_listed(present)}",
+    )
+
+
 SIGNALS = (
     weight_scale,
     checks_that_never_ran,
@@ -811,9 +907,12 @@ SIGNALS = (
 )
 
 
-def run(spec_dir: Path) -> tuple[list[AuditSignal], list[AuditSignal], list[AuditSignal]]:
+def run(
+    spec_dir: Path, enriched_with: str | None = None
+) -> tuple[list[AuditSignal], list[AuditSignal], list[AuditSignal]]:
     """Every signal, split into decide / clear / could-not-compute."""
     computed = [signal(spec_dir) for signal in SIGNALS]
+    computed.append(derivations_changed_since(spec_dir, enriched_with))
     return (
         [s for s in computed if s.state == "decide"],
         [s for s in computed if s.state == "clear"],

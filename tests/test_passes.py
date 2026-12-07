@@ -20,9 +20,13 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError, append_rows, stub_template
+from just_dna_enricher.answer_store import AnswerUsage
+from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
+from just_dna_enricher.sequences import SequenceProxy
 
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
 from just_module_creator.models import DraftResult
@@ -2058,3 +2062,151 @@ async def test_a_pseudoautosomal_twin_left_out_is_named_and_the_switch_reaches_u
 
     assert report.par_twins_dropped == ["rs137852552 Y:641037", "rs137852556 Y:640851"]
     assert seen == [False, True]
+
+
+async def test_enrich_module_says_which_answers_came_from_the_store(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.10 (RM468): the enricher keeps live answers between runs and reports, per source,
+    how many subjects came from storage. The answer carries that in upstream's own wording,
+    since a stored answer and a live one look the same in every row."""
+    assert "answer_usage" in {f.name for f in fields(EnrichmentResult)}, (
+        "upstream's field name, so a rename fails here rather than going quiet"
+    )
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    usage = [
+        AnswerUsage(source="ensembl", release="115", stored=3, live=1),
+        AnswerUsage(source="eutils", release=None, stored=0, live=2),
+    ]
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+        answer_usage = usage
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.answer_usage == [
+        "Answer store ensembl release=115 stored=3 live=1",
+        "Answer store eutils release=unknown stored=0 live=2",
+    ]
+
+
+def _fasta(directory: Path, *, indexed: bool) -> Path:
+    """A one-contig FASTA. Its bases are not GRCh38's, so upstream binds no contig of it."""
+    fasta = directory / "reference.fa"
+    fasta.write_text(">1\nACGTACGTAC\nGT\n", encoding="ascii")
+    if indexed:
+        (directory / "reference.fa.fai").write_text("1\t12\t3\t10\t11\n", encoding="ascii")
+    return fasta
+
+
+async def test_enrich_module_reads_bases_from_a_host_fasta(make_client, tmp_path, monkeypatch):
+    """0.10 (RM385): an indexed local FASTA is the one reference that answers offline, so an
+    offline run can left-align an indel. The path reaches upstream as its `fasta+file` proxy."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    seen: list[SequenceProxy | None] = []
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    def _enrich(*_a, sequences=None, **_k):
+        seen.append(sequences)
+        return _Result()
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    async with make_client(offline_settings()) as client:
+        for given in (str(fasta), f"fasta+file://{fasta}"):
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "sequence_uri": given})
+        await client.call_tool("enrich_module", {"spec_dir": str(spec)})
+
+    assert seen[2] is None, "no URI leaves upstream's own default"
+    for proxy in seen[:2]:
+        assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
+        assert proxy.uri == f"fasta+file://{fasta}"
+    assert seen[0] is not None
+    assert "1 digest mismatch" in seen[0].local_read_problem("1", "GRCh38"), (
+        "a contig whose bases are not GRCh38's is named, never read"
+    )
+
+
+async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(
+    make_client, tmp_path
+):
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=False)
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError, match=r"sequence_uri: .*\.fai"):
+            await client.call_tool(
+                "enrich_module", {"spec_dir": str(spec), "sequence_uri": str(fasta)}
+            )
+        with pytest.raises(ToolError, match="indexed local FASTA"):
+            await client.call_tool(
+                "enrich_module",
+                {"spec_dir": str(spec), "sequence_uri": "seqrepo+file:///data/seqrepo"},
+            )
+
+
+@pytest.mark.parametrize(
+    ("tool", "upstream", "args", "result"),
+    [
+        ("draft_from_cpic", "draft_gene", {"gene": "CYP2C19"}, PgxDraftResult),
+        ("draft_from_civic", "draft_panel_from_civic", {"genes": ["BRCA1"]}, CivicDraftResult),
+    ],
+)
+async def test_the_drafts_read_bases_from_a_host_fasta(
+    make_client, tmp_path, monkeypatch, tool, upstream, args, result
+):
+    """0.10: upstream's `draft` (CPIC) and `draft-panel --source civic` take `--sequence-uri` to
+    spell DEL/INS/repeat alleles and anchor indels offline. The drafts take the same argument
+    `enrich_module` does, through the same check: a FASTA reaches upstream as its proxy, no
+    URI leaves upstream's default, and an unindexed file or another scheme never starts a run."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    seen: list[SequenceProxy | None] = []
+
+    def _draft(*_a, sequences=None, **_k):
+        seen.append(sequences)
+        return result()
+
+    monkeypatch.setattr(passes, upstream, _draft)
+    call = {"spec_dir": str(spec), "use": "non-commercial", "offline": True, **args}
+    async with make_client(offline_settings()) as client:
+        for given in (str(fasta), f"fasta+file://{fasta}"):
+            await client.call_tool(tool, {**call, "sequence_uri": given})
+        await client.call_tool(tool, call)
+        with pytest.raises(ToolError, match="indexed local FASTA"):
+            await client.call_tool(tool, {**call, "sequence_uri": "seqrepo+file:///data/seqrepo"})
+        (tmp_path / "reference.fa.fai").unlink()
+        with pytest.raises(ToolError, match=r"sequence_uri: .*\.fai"):
+            await client.call_tool(tool, {**call, "sequence_uri": str(fasta)})
+
+    assert len(seen) == 3, "the two refusals never reached upstream"
+    assert seen[2] is None, "no URI leaves upstream's own default"
+    for proxy in seen[:2]:
+        assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
+        assert proxy.uri == f"fasta+file://{fasta}"

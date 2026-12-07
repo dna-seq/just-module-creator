@@ -18,6 +18,7 @@ import json
 import os
 from collections import Counter
 from dataclasses import asdict
+from importlib.metadata import version
 from typing import get_args, get_origin
 
 from anyio.to_thread import run_sync
@@ -29,6 +30,7 @@ from fastmcp.server.elicitation import (
     parse_elicit_response_type,
 )
 from just_dna_compiler import compiler, draft, hints, scaffold
+from just_dna_enricher.derivation_records import rederive_reasons
 from just_dna_format import layout, reference
 from just_dna_format.integrity import IntegrityError, verify_manifest
 from just_dna_format.manifest import read_manifest
@@ -579,10 +581,11 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         Generated from the live pydantic models, so it cannot drift from what the
         compiler accepts. Ask before writing any vocabulary cell — several are not what
         intuition suggests, and `direction` is the one that catches everybody: it is an
-        axis, never increase/decrease, and the pick-list this tool returns is the whole
-        of it. `redundancy_bearing` names the columns a later check
-        compares against a source, so author those independently: filling one from the
-        source that checks it makes the check vacuous. `attestation_bearing` is a subset
+        axis, never increase/decrease (that is `studies.csv`'s `effect_direction`), and
+        the pick-list this tool returns is the whole of it. `redundancy_bearing` names
+        the columns a later check compares against a source, so author those
+        independently: filling one from the source that checks it makes the check
+        vacuous. `attestation_bearing` is a subset
         and the stronger case — those cells assert that somebody read something, so
         quote what you located, verbatim, and record who located it, never the article's
         title (`fetch_fulltext`). Authored kinds only: a machine-produced sidecar goes
@@ -1258,7 +1261,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             title="Audit a module offline", read_only_hint=True, idempotent_hint=True
         )
     )
-    async def audit_module(spec_dir: str, fill: bool = True) -> AuditReport:
+    async def audit_module(
+        spec_dir: str, fill: bool = True, enriched_with: str | None = None
+    ) -> AuditReport:
         """Ask what a curation pass would ask. Offline, reads only; writes nothing.
 
         **Every other gate here answers "will this build?".** `validate_module`,
@@ -1281,7 +1286,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         label saying otherwise; and whether rows asserting a clinical significance
         have any paper behind them. `fill` adds a per-column fill count for every
         authored table — data rather than a decision, and the cheapest way to see
-        what is there to curate.
+        what is there to curate. `enriched_with`, the enricher release the module was last
+        enriched with (`0.9.0`), names the derived tables a later release derives
+        differently; no table records its writer, so without it that signal is not computed.
 
         **It reports and never repairs, and a signal is not a verdict on the work.**
         A module that raises one is out of date or undeclared, not broken; several of
@@ -1291,9 +1298,15 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         five specific questions computable without a network came back quiet.
         """
         target = resolve_dir(spec_dir, settings)
+        if enriched_with is not None:
+            # Upstream raises ValueError on a malformed stamp or a span running backwards.
+            try:
+                rederive_reasons(enriched_with, version("just-dna-enricher"))
+            except ValueError as exc:
+                raise ToolError(f"enriched_with: {exc}") from exc
 
         def read() -> AuditReport:
-            decisions, clear, blocked = audit.run(target)
+            decisions, clear, blocked = audit.run(target, enriched_with)
             return AuditReport(
                 spec_dir=str(target),
                 decisions=decisions,

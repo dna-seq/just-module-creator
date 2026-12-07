@@ -14,6 +14,7 @@ from __future__ import annotations
 import ast
 import csv
 import json
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -21,7 +22,9 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
+from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.enrich import EnrichmentError
+from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
 from just_dna_format.integrity import resolution_signature
 from just_dna_format.layout import DERIVED_SUBDIR, preferred_spelling
@@ -249,9 +252,7 @@ def test_provenance_moves_no_fact_signature_which_is_why_source_is_the_only_proo
 
     assert "source" not in RESOLUTION_FACT_FIELDS
     assert resolution_signature([fetched]) == resolution_signature([by_hand])
-    assert canonical(fetched, RESOLUTION_FACT_FIELDS) == canonical(
-        by_hand, RESOLUTION_FACT_FIELDS
-    )
+    assert canonical(fetched, RESOLUTION_FACT_FIELDS) == canonical(by_hand, RESOLUTION_FACT_FIELDS)
     assert fetched.source != by_hand.source
 
 
@@ -259,9 +260,7 @@ def test_provenance_moves_no_fact_signature_which_is_why_source_is_the_only_proo
 #: `refresh_sidecar`'s capture-then-classify shape does not apply. Intersected rather
 #: than asserted outright, because they are in `FACT_CSVS` only from registry 0.25.0 and
 #: this suite runs on both toolchains.
-_WHOLE_REWRITE_SIDECARS = frozenset(
-    {"clin_sig_concordance.csv", "clin_sig_authority_calls.csv"}
-)
+_WHOLE_REWRITE_SIDECARS = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_calls.csv"})
 
 #: The third recorded kind, and it is intersected with the live roster for the same reason
 #: the pair above is: the name reached the registry's `FACT_CSVS` in the AlphaGenome round
@@ -307,9 +306,7 @@ def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
         | (_UNREPRODUCIBLE_QUERY_SIDECARS & set(REFRESHABLE_ROSTER))
         | (_UNWRAPPED_PRODUCER_SIDECARS & set(REFRESHABLE_ROSTER))
     )
-    assert uncovered == accounted, (
-        f"an unaccounted-for fact table: {sorted(uncovered - accounted)}"
-    )
+    assert uncovered == accounted, f"an unaccounted-for fact table: {sorted(uncovered - accounted)}"
     assert uncovered <= set(UNREFRESHABLE), (
         "a fact table with neither a refresh pass nor a written reason: "
         f"{sorted(uncovered - set(UNREFRESHABLE))}"
@@ -336,6 +333,31 @@ def test_gene_metrics_runs_both_of_its_producers() -> None:
     assert names == ["enrich_gene_metrics", "enrich_dosage_sensitivity"]
     licensed = [p.name for p in ROSTER["gene_metrics.csv"].passes if p.reads_licence_bearing_source]
     assert licensed == ["enrich_dosage_sensitivity"]
+
+
+def test_gene_validity_runs_both_of_its_producers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Since 0.10 STRchive's locus grades are rows of `gene_validity.csv` too (RM498).
+
+    A refresh that ran only the ClinGen/GenCC pass would report every STRchive row as one
+    the source had withdrawn. The STRchive pass is run here through the roster, offline,
+    against the HTT fixture's catalogue, and it must write the row a refresh compares.
+    """
+    names = [p.name for p in ROSTER["gene_validity.csv"].passes]
+    assert names == ["enrich_gene_validity", "enrich_strchive_validity"]
+
+    assets = Path(__file__).resolve().parent.parent / "assets"
+    monkeypatch.setenv("JUST_DNA_STRCHIVE_CACHE", str(assets / "strchive_htt"))
+    spec = tmp_path / "htt"
+    shutil.copytree(assets / "htt_cag_repeats", spec)
+    step = ROSTER["gene_validity.csv"].passes[1]
+    step.run(spec, "best_effort", True, "unstated", None)
+    with (spec / "gene_validity.csv").open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert {(r["gene"], r["submitter"], r["assertion_id"]) for r in rows} == {
+        ("HTT", "STRchive", "HD_HTT")
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -638,6 +660,93 @@ async def test_an_unreachable_source_restores_and_is_told_apart_from_a_failure(
     assert original.read_bytes() == before
 
 
+_GV_HEADER = list(GeneValidityRow.model_fields)
+_CLINGEN_GV = {
+    "gene": "HTT",
+    "disease_id": "MONDO:0007739",
+    "disease_label": "Huntington disease",
+    "moi": "autosomal_dominant",
+    "classification": "definitive",
+    "classification_raw": "Definitive",
+    "submitter": "ClinGen",
+    "dataset": "clingen",
+    "source": "clingen",
+    "status": "resolved",
+}
+_STRCHIVE_GV = {
+    **_CLINGEN_GV,
+    "submitter": "STRchive",
+    "assertion_id": "HD_HTT",
+    "dataset": "strchive",
+    "source": "strchive",
+}
+
+
+def _patch_gene_validity(monkeypatch, clingen_rows: list[dict[str, str]]) -> None:
+    """ClinGen's pass writes `clingen_rows`; STRchive's never answers (no lane, offline)."""
+    sidecar = module.ROSTER["gene_validity.csv"]
+
+    def clingen(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "gene_validity.csv", clingen_rows, header=_GV_HEADER)
+
+        class Result:
+            skipped_offline = False
+
+        return Result()
+
+    def strchive_outage(spec_dir_, mode, offline, use, services):
+        raise GeneValidityUnavailable("no local STRchive snapshot")
+
+    clingen_step, strchive_step = sidecar.passes
+    monkeypatch.setitem(
+        module.ROSTER,
+        "gene_validity.csv",
+        replace(
+            sidecar,
+            passes=(
+                replace(clingen_step, run=clingen),
+                replace(strchive_step, run=strchive_outage),
+            ),
+        ),
+    )
+
+
+async def test_a_strchive_outage_does_not_stop_a_refresh_of_a_table_with_no_strchive_row(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """Nothing STRchive owns was captured, so nothing can read as withdrawn: proceed, and say so."""
+    write_csv(spec_dir / "gene_validity.csv", [_CLINGEN_GV], header=_GV_HEADER)
+    _patch_gene_validity(monkeypatch, [_CLINGEN_GV])
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is True, data.refused
+    assert data.passes_run == ["enrich_gene_validity"]
+    assert len(data.passes_not_asked) == 1
+    assert data.passes_not_asked[0].startswith("enrich_strchive_validity: ")
+
+
+async def test_a_strchive_outage_stops_a_refresh_of_a_table_holding_strchive_rows(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """A captured STRchive row would read as withdrawn, so the refresh restores instead."""
+    original = spec_dir / "gene_validity.csv"
+    write_csv(original, [_CLINGEN_GV, _STRCHIVE_GV], header=_GV_HEADER)
+    before = original.read_bytes()
+    _patch_gene_validity(monkeypatch, [_CLINGEN_GV])
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is False and data.restored is True
+    assert data.refused is not None and "enrich_strchive_validity" in data.refused
+    assert data.passes_not_asked == []
+    assert original.read_bytes() == before
+
+
 async def test_a_row_whose_source_proves_nothing_is_withheld_not_reapplied(
     make_client, online, spec_dir, tmp_path, monkeypatch
 ) -> None:
@@ -884,8 +993,8 @@ def _catches(earlier: str, caught: str) -> bool:
         return (found,) if isinstance(found, type) else ()
 
     kids, parents = resolve(caught), resolve(earlier)
-    return bool(kids) and bool(parents) and all(
-        any(issubclass(k, p) for p in parents) for k in kids
+    return (
+        bool(kids) and bool(parents) and all(any(issubclass(k, p) for p in parents) for k in kids)
     )
 
 
@@ -908,6 +1017,7 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
     and would be plainly false here — a refusal that overstates what happened is
     worse than a terse one.
     """
+
     def outage(spec_dir_, mode, offline, use, services):
         raise EnrichmentError("Ensembl returned 503")
 
@@ -923,3 +1033,36 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
     assert data.refused is not None
     assert "no prior file to restore" in data.refused
     assert "restored exactly as it was" not in data.refused
+
+
+async def test_a_refresh_says_which_answers_came_from_the_hosts_store(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """0.10 (RM468): a pass whose clients count into the caller's answer run (the literature
+    pass's `esummary`) and a pass that opens its own and returns the count (`enrich`) both reach
+    `answer_usage`. A refresh that ran passes outside a run returned neither, and a stored answer
+    looked live."""
+
+    def counting_pass(spec_dir, mode, offline, use, services):
+        AnswerRun.current().count("https://eutils.ncbi.nlm.nih.gov/snp", "157", stored=2)
+        write_csv(spec_dir / "resolution.csv", [ENSEMBL_ROW])
+
+        class Result:
+            skipped_offline = False
+            answer_usage = [AnswerUsage("https://rest.ensembl.org", "ensembl_116", 1, 3)]
+
+        return Result()
+
+    patch_resolution_pass(monkeypatch, counting_pass)
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "resolution.csv"}
+            )
+        ).data
+
+    assert data.success is True
+    assert data.answer_usage == [
+        "Answer store https://eutils.ncbi.nlm.nih.gov/snp release=157 stored=2 live=0",
+        "Answer store https://rest.ensembl.org release=ensembl_116 stored=1 live=3",
+    ]

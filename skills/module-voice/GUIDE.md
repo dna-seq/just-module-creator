@@ -84,6 +84,18 @@ two places in the gene."* Most readers do not know that ε4 is a combination of 
 that C282Y is a one-letter change. A term nobody outside a lab uses does not belong in a conclusion. **Layer 3 is complete and exact**, because for a professional it *is* the result; it is
 folded, not trimmed.
 
+### Two shorter registers, optional (0.10)
+
+`conclusion` is the detailed wording. Since 0.10 a row on `variants.csv`, `diplotypes.csv`,
+`pharm_variants.csv` or a measure-bin table may also carry `conclusion_lay`, the same finding for a
+reader with no biology, and `conclusion_concise`, a one-line form for a crowded view. Both are
+author-only and both are optional: leave them blank unless the author wants them, and a blank keeps
+`content_signature` and the artifact digest. A stated one moves the signature and survives
+`reverse`. They follow every rule here, the lay one most strictly: layers 1 and 2 only, terms
+explained in place. **Each says the same finding as `conclusion`, never a softer or stronger one**:
+the genotype-mismatch check reads `conclusion` alone (upstream RM474), so a register that drifts
+from it is checked by nobody.
+
 ## The failure this prevents
 
 A real report, before:

@@ -117,6 +117,14 @@ _ABSTAINED: dict[str, str] = {
     f"{ENRICHER} gene-validity": (
         "no tool fills gene_validity.csv the first time; refresh_sidecar re-derives one that exists"
     ),
+    f"{ENRICHER} strchive-validity": (
+        "no tool fills gene_validity.csv the first time; refresh_sidecar runs STRchive's pass "
+        "beside ClinGen's on one that exists"
+    ),
+    f"{ENRICHER} fasta index": (
+        "indexes a GRCh38 FASTA the host provides (no lane publishes one): a host's "
+        "provisioning step, not an author's"
+    ),
     f"{ENRICHER} assertions": (
         "no tool fills clinical_assertions.csv the first time; refresh_sidecar re-derives "
         "one that exists"
@@ -165,6 +173,11 @@ FLAGS: dict[str, tuple[str, str]] = {
         f"{ENRICHER} enrich",
         "`enrich_module`'s `keep_par_twin` argument: true records both spellings of a "
         "pseudoautosomal locus, and the default, false, the X spelling alone",
+    ),
+    "--sequence-uri": (
+        f"{ENRICHER} enrich",
+        "the `sequence_uri` argument of `enrich_module` (which also mints what `vrs mint` "
+        "does), `draft_from_cpic` and `draft_from_civic`: an indexed GRCh38 FASTA on this host",
     ),
 }
 

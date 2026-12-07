@@ -27,7 +27,7 @@ from just_dna_compiler import hints as _hints
 # guarded module-level import § 2 allows for an optional dependency, and it was genuinely
 # optional only for the length of that interval — the repo has no optional imports again.
 from just_dna_enricher.caches import CACHE_LANES
-from just_dna_enricher.locations import CACHE_BASE_VAR
+from just_dna_enricher.locations import ANSWER_STORE_VAR, CACHE_BASE_VAR
 from just_dna_registry import specfiles as _specfiles
 
 from just_module_creator.server import build_server
@@ -228,6 +228,10 @@ def _hermetic_configuration(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
             monkeypatch.setattr(module, "load_dotenv", _refuse_dotenv, raising=False)
     for var in _ECOSYSTEM_VARS:
         monkeypatch.delenv(var, raising=False)
+    # The enricher's live-answer store (0.10, RM468) is ON when its variable is unset, and set
+    # empty it is off: a cleared variable would let a test read answers a developer's earlier
+    # run stored in the host-wide SQLite file, and probe each source's release first.
+    monkeypatch.setenv(ANSWER_STORE_VAR, "")
     # The user config file (`userconfig`) is the one place `remember_setting` writes, and
     # it lives in the developer's home directory. Every test gets its own, not yet created.
     monkeypatch.setenv(CONFIG_FILE_VAR, str(tmp_path / "user-config" / ".env"))

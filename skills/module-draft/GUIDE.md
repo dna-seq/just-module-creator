@@ -58,6 +58,11 @@ The two PGx drafters are the expensive ones — a whole-source draft is sized by
 published rather than by what you named — which is worth knowing before you fire one at a large
 star-allele gene, not a reason to reach for the CLI instead.
 
+**Offline, `draft_from_cpic` and `draft_from_civic` need a host FASTA for indels.** A CPIC DEL, INS or
+repeat-count allele is spelled with reference bases, and a one-sided CIViC indel is anchored with one;
+offline, only `sequence_uri` (an indexed GRCh38 FASTA on this host, as `enrich_module` takes it) supplies
+them, and without it those rows are withheld with the reason. Online, the remote reference does it.
+
 **`use` is required on all seven and has no default.** `unstated` silently skips licence-bearing
 sources; anything else asserts a licence position you may not hold. If a draft returns
 `skipped=true`, **nothing was fetched — but read `next_step` for WHY before touching `use`.** Two
@@ -126,16 +131,22 @@ one-to-many rsIDs that need it. **So you cannot "enrich first to see the alleles
 to: the draft report prints the allele pair for each stubbed row**, and `lookup_variant` gives you the
 same for a row you are writing by hand.
 
-## Pin the release you drafted from
+## The release you drafted from is recorded for you
 
-Add a `panel:` block naming the source, the release and its hash. Then `enrich` recognises that its
-ClinVar `clin_sig` cross-check would be comparing your values against **the file they came out of**,
-skips it, and says so — rather than reporting a zero it could not have avoided. A guaranteed zero looks
-like evidence without being any.
+`draft_from_clinvar` writes it twice, and you write neither. The licence row's `dataset` names the
+snapshot, and `enrich_module` reads it: comparing your `clin_sig` values against **the file they came
+out of** would report a zero it could not have avoided, so `best_effort` skips that cross-check and
+says so, and `strict=true` pays for the look-up and splits the rows into copied, edited by hand, and
+conflicting. A guaranteed zero looks like evidence without being any.
 
-**Leave the block out the moment a human has touched those calls**, and the check runs as usual. That is
-the whole point of the pin: it is a statement about where the values came from, not a way to quieten a
-check.
+Since 0.10 the draft also writes the `panel_provenance:` block into `module_spec.yaml`: the genes
+asked for, the significance this run drafted, the snapshot's sha256, and `genes_unmatched`, the genes
+that yielded no row. That last list is what tells a reader a gene came up empty from a gene nobody
+asked for. Read `panel_provenance_status` in the result. `written` and `unchanged` need nothing.
+`withheld` with a significance reason means the block already states another predicate than this
+run's: the module now holds rows drafted under both, and which one the block claims is the author's
+call, so put it to them. An older module's `panel:` block stays until the compiler's
+`panel_block_deprecated` warning says it can go.
 
 ## What the PGx drafters drop, silently
 

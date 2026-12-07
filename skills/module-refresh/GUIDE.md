@@ -108,6 +108,15 @@ re-derives anything. So after changing a licence mapping or correcting a `licens
 `literature.csv` and re-run** — otherwise every stale right survives, silently. Several upstream docs
 said the opposite and were wrong.
 
+**After an enricher upgrade, ask which tables it derives differently before refreshing any.** Upstream
+records, offline and per table, which releases changed a derivation. `audit_module` reads it when you
+pass `enriched_with`, the enricher release the module was last enriched with: a table under
+`decide` names the release and roadmap items that moved it, a table with nothing declared is `clear`,
+and a span over a release with no record stays `not_computed` (never read that as unchanged). No
+module records which enricher wrote a table, so that release comes from whoever ran the enrich (their
+notes, the log, the plugin version they used); never guess it, since too new a guess answers `clear`
+over rows a change still reaches. `sources.csv` cannot be refreshed: re-run the pass the change names.
+
 ## What a re-draft does, and what it cannot repair
 
 **A re-draft appends and reports; it never rewrites.** A row whose key already exists comes back

@@ -26,10 +26,22 @@ from pydantic import BaseModel, Field, model_validator
 from just_module_creator import cli_map
 from just_module_creator.overrides import OverrideRecord, QueuedOverride
 
-
 # --------------------------------------------------------------------------- #
 # Generic envelopes
 # --------------------------------------------------------------------------- #
+
+# 0.10 (RM468): the enricher keeps live answers in a host-wide store, so a fresh-looking answer
+# may be a stored one. Which it was is attribution, as a routed answer's `answered_by` is
+# (CLAUDE.md §2), so every result an upstream lookup feeds carries this field.
+ANSWER_USAGE = (
+    "Per live source, how many subjects came from the host's stored answers and how many were "
+    "asked live, at which source release (`Answer store <source> release=… stored=N live=M`, "
+    "upstream's wording). Since 0.10 the enricher keeps live answers between runs, so a "
+    "fresh-looking answer may be a stored one; empty when the store is off or no live source "
+    "was asked."
+)
+
+
 class OpResult(BaseModel):
     """Generic success/failure envelope for fallible tools.
 
@@ -1196,6 +1208,7 @@ class VariantLookup(BaseModel):
         "host: `route` (`hf`, `proxy`), `release`, `revision` (the hub commit), "
         "`served_from`. Null when no lane was read remotely.",
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class CitationLookup(BaseModel):
@@ -1246,6 +1259,7 @@ class CitationLookup(BaseModel):
             "record that supplied the PMID makes the DOI cross-check compare a source with itself."
         ),
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class IdentifierStatus(BaseModel):
@@ -1332,6 +1346,7 @@ class OldAssemblyRecovery(BaseModel):
         description="Ours, beside upstream's: what a `none` or an ambiguity asks next. A `none` "
         "for an indel is not absence, since Ensembl may anchor its record a base away.",
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class IdentifierTally(BaseModel):
@@ -1934,6 +1949,7 @@ class EnrichReport(BaseModel):
         "analysis set hard-masks the Y PAR. Informational, not a finding. `keep_par_twin=true` "
         "records both.",
     )
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
     build_diagnoses: list[str] = Field(
         default_factory=list,
         description="Which `ref_mismatches` read as GRCh37 (hg19) coordinates in a GRCh38 "
@@ -2340,6 +2356,21 @@ class DraftResult(_NamesUpstreamCommands):
             "DATA an author has to read, not messages about the run."
         ),
     )
+    panel_provenance: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "ClinVar only: the merged `panel_provenance:` block (genes, significance, snapshot "
+            "pin, `genes_unmatched`), as upstream's drafter returned it."
+        ),
+    )
+    panel_provenance_status: str | None = Field(
+        default=None,
+        description=(
+            "ClinVar only: `written` (into module_spec.yaml, read back, logged), `unchanged`, "
+            "`withheld: <why>` (nothing written; an authored significance that differs from "
+            "this run's is yours to settle), or `preview` on a dry run."
+        ),
+    )
     next_step: str = Field(description="What to do now.")
 
 
@@ -2385,6 +2416,7 @@ class LiteratureReport(BaseModel):
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(default="", description="How to regenerate.")
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 class FactPassReport(BaseModel):
@@ -2717,6 +2749,14 @@ class SidecarRefreshReport(BaseModel):
             "half as withdrawn."
         ),
     )
+    passes_not_asked: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Passes whose source never answered, each with the reason, where that did not stop "
+            "the refresh: the captured table held no row that pass writes, so nothing could read "
+            "as withdrawn. Rows it would have added are absent, so ask it again once it answers."
+        ),
+    )
     declared_use_applied_to: list[str] = Field(
         default_factory=list,
         description=(
@@ -2833,6 +2873,7 @@ class SidecarRefreshReport(BaseModel):
         description="What this tool does not decide, and what a moved signature means.",
     )
     produced_by: SchemaVersions = Field(description=_PRODUCED_BY_WHY)
+    answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 
 
 # --------------------------------------------------------------------------- #
@@ -3490,8 +3531,9 @@ class CachePlanLane(BaseModel):
         "when the state is `stale`.",
     )
     route: str = Field(
-        description="How it would arrive: `present` (nothing to do), `pull` (published, "
-        "so downloading is right), `build` (nothing publishes it, so building here is the "
+        description="How it would arrive: `present` (nothing to do), `pull` (a download: a "
+        "published snapshot, or for a per-host lane such as `ipd_imgt_hla` the curators' own "
+        "release, fetched directly), `build` (nothing publishes it, so building here is the "
         "only route there will ever be), or `none`.",
     )
     why_no_route: str | None = Field(

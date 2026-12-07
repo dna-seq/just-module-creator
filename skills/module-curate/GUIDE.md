@@ -86,8 +86,9 @@ green.
 | `genotype` | Sources publish **alleles, not genotypes**. Whether one copy is informative follows from the condition's inheritance mode. **Except on a non-diploid contig**, where only one genotype is expressible and `draft-panel` writes it for you |
 | `state` (when stubbed) | The record is `uncertain_significance` and **no vocabulary member means "undecided"** — `neutral` says benign, `risk` says a direction. If you can justify neither, **drop the row** rather than pick one to make the compile pass |
 | `weight`, `direction`, `effect_size` | Your model of the finding. ClinVar publishes no effect statistic. [`module-weights`](../module-weights/GUIDE.md) owns the whole question. **`direction` has a case of its own — see below** |
+| `effect_direction` (`studies.csv`, 0.10) | The sign the paper states for its effect allele, `increase` or `decrease`, when it gives no size. Read it from the paper with `effect_allele` beside it; never derive it from `direction` or `weight`, which are your model, not the study's |
 | `trait_efo_id` | A source's condition is free text or MedGen. Mapping it to an ontology is inference |
-| `conclusion` | What the module *says*. Keep it hedged where the biology is — penetrance, tissue, co-factors. **How it says it** (plain first sentence about the reader, frequency, practical note, no codes) is [`module-voice`](../module-voice/GUIDE.md) |
+| `conclusion` | What the module *says*. Keep it hedged where the biology is — penetrance, tissue, co-factors. **How it says it** (plain first sentence about the reader, frequency, practical note, no codes) is [`module-voice`](../module-voice/GUIDE.md), which also owns the two optional shorter registers, `conclusion_lay` and `conclusion_concise` (0.10) |
 
 To write a genotype you need the alleles. Ask, without writing anything:
 

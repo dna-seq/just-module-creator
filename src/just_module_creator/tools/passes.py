@@ -65,6 +65,7 @@ from just_dna_enricher.expression import (
     ExpressionUnavailable,
     enrich_expression,
 )
+from just_dna_enricher.fasta import FASTA_SCHEME, FastaConfigurationError
 from just_dna_enricher.frequencies import (
     FrequencyEnrichmentError,
     FrequencyUnavailable,
@@ -100,10 +101,12 @@ from just_dna_enricher.pubmind_draft import (
     draft_gene_panel_from_pubmind,
 )
 from just_dna_enricher.resolver import AlleleMismatch
+from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
 
+from just_module_creator import panelspec
 from just_module_creator.expression import (
     ROW_STATUSES,
     RowReport,
@@ -130,6 +133,7 @@ from just_module_creator.models import (
 from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    answered,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -305,6 +309,42 @@ async def _guard(call):
         raise ToolError(_translate(str(exc))) from exc
 
 
+async def _host_sequences(
+    sequence_uri: str | None, *, offline: bool, settings: Settings, ctx: Context | None
+) -> SequenceProxy | None:
+    """The reference reader for a `sequence_uri` argument, checked before the run starts.
+
+    None for an omitted URI, which leaves upstream's own default (the remote reference, or
+    nothing offline). Upstream RM385 (0.10): only a local FASTA supplies bases offline. A
+    seqrepo directory needs `biocommons.seqrepo`, which is no dependency here, and the remote
+    default is what an omitted URI already reads, so a FASTA is the one source this takes.
+    One helper for every tool that takes the argument (`enrich_module`, `draft_from_cpic`,
+    `draft_from_civic`), so the three accept and refuse the same strings.
+    """
+    if sequence_uri is None:
+        return None
+    raw = sequence_uri.strip()
+    if "://" in raw and not raw.startswith(FASTA_SCHEME):
+        raise ToolError(
+            f"sequence_uri takes an indexed local FASTA ({FASTA_SCHEME}///abs/path.fa or "
+            "the path); without it the run reads the remote reference already."
+        )
+    fasta = resolve_source(raw.removeprefix(FASTA_SCHEME).removeprefix("//"), settings)
+    sequences = SequenceProxy(uri=f"{FASTA_SCHEME}//{fasta}", offline=offline)
+    if ctx:
+        await narrate(
+            ctx,
+            f"Checking {fasta.name} against GRCh38; a first use digests it, which takes "
+            "minutes for a whole genome",
+        )
+    try:
+        # Upstream's CLI checks the file the same way before a run (`sequence_source`).
+        await run_sync(sequences.proxy)
+    except FastaConfigurationError as exc:
+        raise ToolError(f"sequence_uri: {exc}") from exc
+    return sequences
+
+
 def _check_use(use: str) -> str:
     """Validate the licence declaration. Never defaulted, never guessed.
 
@@ -477,7 +517,10 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         `enrich_module` included, so curate before you enrich. **If this module was
         drafted before enricher 0.6.3, read the superseded-row warning first**: this run
         recovers the records that version dropped but does not retract the collapsed
-        rows it wrote, so the module would assert both answers for one locus.
+        rows it wrote, so the module would assert both answers for one locus. The run's
+        `panel_provenance:` block (genes asked, significance, snapshot pin, genes that
+        yielded no row) is written into module_spec.yaml and logged; read
+        `panel_provenance_status`, since an authored significance that differs is withheld.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -508,9 +551,20 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        return _draft_result(
+        drafted = _draft_result(
             result, spec_dir=target, source="clinvar", use=declared, dry_run=dry_run
         )
+        panel = getattr(result, "panel_provenance", None)
+        if panel is not None and not drafted.skipped:
+            drafted.panel_provenance = panel.model_dump(mode="json")
+            if dry_run:
+                drafted.panel_provenance_status = "preview"
+            else:
+                carried = panelspec.carry(target, panel, by="draft_from_clinvar")
+                drafted.panel_provenance_status = (
+                    f"{carried.status}: {carried.why}" if carried.why else carried.status
+                )
+        return drafted
 
     # Declared task-capable, but that only makes tasks OPTIONAL: a client that sends no task
     # metadata — and the usual ones do not — gets an ordinary synchronous call. The docstring
@@ -534,6 +588,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         strict: bool = False,
         offline: bool = False,
         keep_par_twin: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -556,10 +611,17 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         does not run at all, and a check that could not run is not a check that passed.
         A pseudoautosomal rsID is recorded on X only, `par_twins_dropped` naming each Y twin
         left out; `keep_par_twin=true` records both, for an unmasked Y PAR.
+        `sequence_uri` (`fasta+file:///abs/path.fa`, or the path) reads reference bases from an
+        indexed GRCh38 FASTA on this host, offline too, so an offline run can left-align indels;
+        a contig whose bases do not match GRCh38 is not read. The first use digests the file
+        (minutes for a whole genome) and writes `<fasta>.refget.json` beside it.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
 
         if ctx:
             await narrate(
@@ -667,6 +729,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # The server's one GRCh37 client, so the wrong-build pass and
                             # `lookup_old_assembly` spend one paced budget.
                             grch37_client=services.grch37,
+                            sequences=sequences,
                         )
                     )
                     beat.cancel_scope.cancel()
@@ -766,6 +829,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 f"{rsid} {chrom}:{start}"
                 for rsid, chrom, start in sorted(getattr(result, "par_twins_dropped", []) or [])
             ],
+            # 0.10 (RM468): the enricher keeps live answers between runs. Which subjects came
+            # from storage is attribution, as a routed answer's `answered_by` is (CLAUDE.md §2).
+            answer_usage=[str(u) for u in getattr(result, "answer_usage", []) or []],
             # Upstream RM48's wrong-build pass, run inside `enrich` over the mismatched rows
             # only. It was computed and dropped here until 2026-11-14; its two fields travel
             # together, since an empty list alone means both "asked, nothing" and "never asked".
@@ -875,6 +941,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         population: str | None = None,
         dry_run: bool = False,
         offline: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> DraftResult:
         """Draft `haplotypes.csv`, `allele_function.csv` and `diplotypes.csv` from CPIC.
@@ -898,10 +965,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         is *n(n+1)/2* diplotypes, and unfiltered CYP2D6 is 16,290 rows. Your real
         bound is the allele set your caller emits. The filter covers all three
         tables and `*1` is always kept.
+
+        `sequence_uri` (as `enrich_module` takes it: an indexed GRCh38 FASTA on this
+        host) supplies the bases a DEL, INS or repeat-count allele is spelled with.
+        Offline, it is the only source of them; without it those rows are withheld
+        with the reason.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
 
         if ctx:
             await narrate(ctx, f"Drafting {gene} from CPIC into {target.name}")
@@ -917,6 +992,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 declared_use=declared,
                 dry_run=dry_run,
                 offline=eff_offline,
+                sequences=sequences,
             )
         )
         if ctx:
@@ -1053,17 +1129,22 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             await ctx.report_progress(progress=1, total=2)
 
         try:
-            result = await run_sync(
-                lambda: enrich_literature(
-                    target,
-                    mode=mode,
-                    offline=eff_offline,
-                    check_fulltext=check_fulltext,
-                    check_doi=check_doi,
-                    write=True,
-                    eutils=services.lookup_clients.eutils,
-                    europepmc=services.lookup_clients.europepmc,
-                    crossref=services.lookup_clients.crossref,
+            # One answer run for the whole pass: outside one, each `esummary` batch opens its
+            # own, asks PubMed's release again and drops its stored/live count (0.10, RM468).
+            result, usage = await run_sync(
+                lambda: answered(
+                    lambda: enrich_literature(
+                        target,
+                        mode=mode,
+                        offline=eff_offline,
+                        check_fulltext=check_fulltext,
+                        check_doi=check_doi,
+                        write=True,
+                        eutils=services.lookup_clients.eutils,
+                        europepmc=services.lookup_clients.europepmc,
+                        crossref=services.lookup_clients.crossref,
+                    ),
+                    services.lookup_clients.answer_store,
                 )
             )
         except LiteratureEnrichmentError as exc:
@@ -1114,6 +1195,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             skipped_offline=skipped,
             warnings=warnings,
             note=_REGENERATE,
+            answer_usage=usage,
         )
 
     @mcp.tool(
@@ -1466,6 +1548,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         use: str,
         dry_run: bool = False,
         offline: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> DraftResult:
         """Draft variant rows from CIViC's curated clinical evidence.
@@ -1483,11 +1566,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         Identity comes back as a CAID from the ClinGen Allele Registry where CIViC gives a
         coordinate rather than an rsID, so rows resolve that could not be joined on rsID
-        alone. `offline=true` uses only the local snapshot.
+        alone. `offline=true` uses only the local snapshot. `sequence_uri` (as
+        `enrich_module` takes it: an indexed GRCh38 FASTA on this host) supplies the bases
+        that anchor and left-align a one-sided indel; offline, it is the only source of them.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
         if ctx:
             await narrate(ctx, f"Drafting {', '.join(genes)} from CIViC into {target.name}")
             await ctx.report_progress(progress=1, total=2)
@@ -1499,6 +1587,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     declared_use=declared,
                     offline=eff_offline,
                     dry_run=dry_run,
+                    sequences=sequences,
                 )
             )
         except CivicDraftError as exc:

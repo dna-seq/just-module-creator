@@ -112,6 +112,7 @@ from just_dna_enricher.literature import (
     LiteratureUnavailable,
     enrich_literature,
 )
+from just_dna_enricher.strchive_validity import enrich_strchive_validity
 from just_dna_format.assertions import CLINICAL_ASSERTION_FACT_FIELDS, ClinicalAssertionRow
 from just_dna_format.frequency import FREQUENCY_FACT_FIELDS, FrequencyRow
 from just_dna_format.gene_metrics import GENE_METRICS_FACT_FIELDS, GeneMetricsRow
@@ -151,6 +152,7 @@ from just_module_creator.models import (
 from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    answered,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -201,6 +203,11 @@ class SidecarPass:
     unavailable: tuple[type[BaseException], ...] = ()
     error: tuple[type[BaseException], ...] = ()
     reads_licence_bearing_source: bool = False
+    #: The rows this pass writes, as ``(column, value)``, when it shares a table with
+    #: another pass. Its outage then stops the refresh only if the captured table holds
+    #: such a row; otherwise nothing it owns could read as withdrawn, and the outage is
+    #: reported in ``passes_not_asked`` instead.
+    owns: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -257,6 +264,12 @@ def _run_literature(spec_dir: Path, mode: str, offline: bool, use: str, services
 
 def _run_gene_validity(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     return enrich_gene_validity(spec_dir, mode=mode, offline=offline, write=True)
+
+
+def _run_strchive_validity(
+    spec_dir: Path, mode: str, offline: bool, use: str, services: Any
+) -> Any:
+    return enrich_strchive_validity(spec_dir, offline=offline, write=True)
 
 
 def _run_clinical_assertions(
@@ -360,6 +373,16 @@ ROSTER: dict[str, Sidecar] = {
                 _run_gene_validity,
                 unavailable=(GeneValidityUnavailable,),
                 error=(GeneValidityError,),
+            ),
+            # Since 0.10 (RM498) STRchive's locus grades arrive as rows of this table too,
+            # submitter `STRchive`; without this pass a re-derivation would report every one
+            # of them as withdrawn. It shares the ClinGen pass's exception family.
+            SidecarPass(
+                "enrich_strchive_validity",
+                _run_strchive_validity,
+                unavailable=(GeneValidityUnavailable,),
+                error=(GeneValidityError,),
+                owns=("submitter", "STRchive"),
             ),
         ),
     ),
@@ -527,6 +550,7 @@ for _name, _command in (
     ("ld_pairs.csv", "ld-pairs"),
 ):
     UNREFRESHABLE[_name] = _UNWRAPPED_PRODUCER.format(command=_command)
+
 
 # --------------------------------------------------------------------------- #
 # Row identity, derived from the live models
@@ -918,6 +942,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         subjects = subject_fields(chosen)
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
+        # Filled as passes run; read by `report` at each return (0.10, RM468).
+        usage: list[str] = []
+
         def report(**fields: Any) -> SidecarRefreshReport:
             base: dict[str, Any] = {
                 "spec_dir": str(target),
@@ -930,6 +957,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 ],
                 "note": _NOTE,
                 "produced_by": schema_versions(),
+                "answer_usage": list(usage),
             }
             base.update(fields)
             return SidecarRefreshReport(**base)
@@ -1050,6 +1078,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         ran: list[str] = []
         broke: str | None = None
         did_nothing: list[str] = []
+        not_asked: list[str] = []
         if not resumed or existing is None or not existing.is_file():
             for index, step in enumerate(chosen.passes, start=1):
                 if ctx:
@@ -1058,10 +1087,21 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 # subclass of the type beside it, so a parent-first pair would catch
                 # every outage in the parent arm and leave this one dead.
                 try:
-                    result = await run_sync(
-                        lambda s=step: s.run(target, mode, eff_offline, declared, services)
+                    # One answer run per pass, so a store-backed client asks its source's
+                    # release once and its stored/live count reaches the report. `enrich`
+                    # opens a distinct run of its own and returns that count on its result.
+                    result, lines = await run_sync(
+                        lambda s=step: answered(
+                            lambda: s.run(target, mode, eff_offline, declared, services),
+                            services.lookup_clients.answer_store,
+                        )
                     )
+                    usage.extend(lines)
+                    usage.extend(str(u) for u in getattr(result, "answer_usage", None) or [])
                 except step.unavailable as exc:
+                    if step.owns is not None and not _holds_rows_of(captured, step.owns):
+                        not_asked.append(f"{step.name}: {exc}")
+                        continue
                     broke = (
                         f"{step.name}: the source never answered ({exc}). Nothing was classified "
                         f"— a table that was never filled would report every real row as one the "
@@ -1132,6 +1172,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     "run this again; your copy is at `capture` either way."
                 ),
                 passes_run=ran,
+                passes_not_asked=not_asked,
                 rows_before=len(captured.rows) if captured else None,
                 fact_signature_before=chosen.signature(captured.rows) if captured else None,
                 findings=_as_errors(fresh_errors),
@@ -1204,6 +1245,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 capture_verified=verified,
                 resumed=resumed,
                 passes_run=ran,
+                passes_not_asked=not_asked,
                 rows_before=len(captured.rows) if captured else None,
                 rows_rederived=len(fresh.rows),
                 fact_signature_before=before_signature,
@@ -1286,6 +1328,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
             capture_verified=verified,
             resumed=resumed,
             passes_run=ran,
+            passes_not_asked=not_asked,
             fact_signature_before=before_signature,
             fact_signature_after=after_signature,
             signature_moved=moved,
@@ -1336,6 +1379,12 @@ _NOTE = (
 def _as_errors(messages: Sequence[str]) -> list[LintFinding]:
     """Upstream's parse errors as findings, `level` kept at what they are."""
     return [LintFinding(source=UPSTREAM, level="error", message=str(m)) for m in messages]
+
+
+def _holds_rows_of(table: Table | None, owns: tuple[str, str]) -> bool:
+    """Whether a captured table holds a row the pass identified by ``owns`` writes."""
+    column, value = owns
+    return table is not None and any(row.get(column) == value for row in table.raw)
 
 
 def _restore(capture: Path | None, read_from: Path | None, fresh_path: Path) -> bool:

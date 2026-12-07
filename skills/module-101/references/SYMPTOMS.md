@@ -165,6 +165,14 @@ spelling of N locus/loci; left out …"*)
 Informational, and reported rather than silent precisely so a table half the size you expected is never a
 surprise. The named Y loci are the same places as the X ones kept. `keep_par_twin=true` records both.
 
+**`rsN: its row's genotype reads as an insertion and as a deletion at …`** (`rsid_genotype_reads_as_two_events`, 0.10)
+The rsID sits at a mirrored site, where one spelling of the genotype is an insertion and the other a
+deletion, so the row's one claim is filled on two opposite events. Counted in `warnings_summary` and,
+unlike the carried codes, shown to the author on every compile. Under 0.9 the variant whose rsID row
+keeps no position was counted as `rsid_no_hosting_locus`; the sentence is the same. **What to do:**
+decide from the source which event the row is about, replace the rsID row with a row authoring that
+event's coordinate (a logged edit), and run `enrich_module` again.
+
 **`N coordinate-authored row(s) have no rsid in the resolution table, so they stay coordinate-keyed`**
 Not an error and usually not worth acting on: a coordinate is a complete identity and an rsID is a label
 on top of it, so these rows are fully resolved. Re-run the enricher if you want the labels back-filled.
@@ -313,6 +321,23 @@ Some fields only mean something with their partner (`confidence` with `confidenc
 with `min_quality`, …). Most pairs are refused when half-stated. One, `effect_size` without
 `effect_measure`, is only a warning (`paired_field_half_stated`), because published modules hold it.
 **What to do:** state the partner from the source, or clear the half that has none; never guess a unit.
+
+**`studies.csv: effect_direction disagrees with effect_size in N row(s)`** (`study_effect_direction_disagrees_with_size`, 0.10)
+A study row states `effect_direction` (`increase` or `decrease`) and an `effect_size` whose side of
+the null says the other. A warning, under `strict` too. **What to do:** read the paper: usually the
+direction was written for the other allele, or the measure is on an inverted scale. Correct the half
+that is wrong through a logged edit; never flip one to match the other unread.
+
+**`N deleted HLA allele name(s) in <release>`** (`hla_allele_deleted`) and **`N HLA allele name(s)
+not assigned in release <release>`** (`hla_allele_not_assigned`), from `enrich_module` (0.10)
+The enricher checks `allele_function.csv`'s HLA names, at their stated resolution, against a pinned
+IPD-IMGT/HLA release, and records the check `hla_allele_assignment` in `verification.json`. A deleted
+name comes with the curators' reason; an unassigned one names the release searched. Warnings, under
+`strict` too. The check reads `allele_function.csv` only, so names in `diplotypes.csv` or
+`haplotypes.csv` go unchecked (upstream RM475), and with no list on the host it records itself
+skipped. The lists come from the per-host `ipd_imgt_hla` lane (`provision_caches`); the curators ask
+that it never be mirrored. **What to do:** for a deleted name, write the name the curators' reason
+points to, from the source; an unassigned one is a typo or a name newer than the pinned release.
 
 **`conclusion_names_other_genotype`: `a conclusion that names another genotype at the locus`**
 A row's conclusion names a different genotype at its locus and never its own. When two rows point at
@@ -543,6 +568,16 @@ says, so remove the stale row.
 "finish" the rename into the parquet or the manifest key — a test upstream pins those, because
 renaming either breaks every reader.
 
+**`panel_provenance: N genes_unmatched entries already appear in variants.csv`**
+(`panel_unmatched_has_rows`.) The block says a gene yielded no row, and a row names it now: you
+authored one by hand, or a later draft added it. The block is stale, not the rows. Re-run
+`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands.
+
+**`panel_provenance: N genes_unmatched entries are absent from the requested genes`**
+(`panel_unmatched_not_requested`.) `genes_unmatched` names a gene `genes` does not, which no draft
+writes: the block was edited by hand. Correct whichever list is wrong, through `record_override` so
+the edit is logged.
+
 **`… are the same table in two places, and both are present`**
 A module carrying **both** `licensing.csv` and `sources.csv` (or one of them twice, once under
 `derived/`). This is an error rather than a warning and there is no correct silent behaviour
@@ -581,12 +616,12 @@ Informational, never a defect, and `--strict` does not escalate it. Blank is a l
 
 **`clin_sig cross-check not run: this module declares it was drafted from the very snapshot the check
 reads`**
-Working as intended, and more honest than the alternative. Your `panel:` block pins the release the
-rows were drafted from, and it is the release the check would compare them against — so every value
-would be matched with its own source and the answer would be zero conflicts whatever the data said. A
-guaranteed zero looks like evidence without being any. The moment a human edits those calls, drop or
-change the pin and the check runs again. `--no-verify-clinsig` is the manual switch and reports
-`not_requested`.
+Working as intended, and more honest than the alternative. The licence row's `dataset` names the
+release the rows were drafted from, and it is the release the check would compare them against — so
+every value would be matched with its own source and the answer would be zero conflicts whatever the
+data said. A guaranteed zero looks like evidence without being any. Once a human has edited those
+calls, enrich with `strict=true`, which pays for the look-up and reports copied, edited and
+conflicting rows apart. `--no-verify-clinsig` is the manual switch and reports `not_requested`.
 
 **`clin_sig cross-check not run: no ClinVar snapshot this run`**
 Different sentence, different meaning: nothing was compared because there was nothing to compare
