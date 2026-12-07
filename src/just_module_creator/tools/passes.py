@@ -309,6 +309,42 @@ async def _guard(call):
         raise ToolError(_translate(str(exc))) from exc
 
 
+async def _host_sequences(
+    sequence_uri: str | None, *, offline: bool, settings: Settings, ctx: Context | None
+) -> SequenceProxy | None:
+    """The reference reader for a `sequence_uri` argument, checked before the run starts.
+
+    None for an omitted URI, which leaves upstream's own default (the remote reference, or
+    nothing offline). Upstream RM385 (0.10): only a local FASTA supplies bases offline. A
+    seqrepo directory needs `biocommons.seqrepo`, which is no dependency here, and the remote
+    default is what an omitted URI already reads, so a FASTA is the one source this takes.
+    One helper for every tool that takes the argument (`enrich_module`, `draft_from_cpic`,
+    `draft_from_civic`), so the three accept and refuse the same strings.
+    """
+    if sequence_uri is None:
+        return None
+    raw = sequence_uri.strip()
+    if "://" in raw and not raw.startswith(FASTA_SCHEME):
+        raise ToolError(
+            f"sequence_uri takes an indexed local FASTA ({FASTA_SCHEME}///abs/path.fa or "
+            "the path); without it the run reads the remote reference already."
+        )
+    fasta = resolve_source(raw.removeprefix(FASTA_SCHEME).removeprefix("//"), settings)
+    sequences = SequenceProxy(uri=f"{FASTA_SCHEME}//{fasta}", offline=offline)
+    if ctx:
+        await narrate(
+            ctx,
+            f"Checking {fasta.name} against GRCh38; a first use digests it, which takes "
+            "minutes for a whole genome",
+        )
+    try:
+        # Upstream's CLI checks the file the same way before a run (`sequence_source`).
+        await run_sync(sequences.proxy)
+    except FastaConfigurationError as exc:
+        raise ToolError(f"sequence_uri: {exc}") from exc
+    return sequences
+
+
 def _check_use(use: str) -> str:
     """Validate the licence declaration. Never defaulted, never guessed.
 
@@ -583,30 +619,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
-        # Upstream RM385 (0.10): only a local FASTA supplies bases offline. A seqrepo directory
-        # needs `biocommons.seqrepo`, which is no dependency here, and the remote default is what
-        # an omitted URI already reads, so a FASTA is the one source this argument takes.
-        sequences: SequenceProxy | None = None
-        if sequence_uri is not None:
-            raw = sequence_uri.strip()
-            if "://" in raw and not raw.startswith(FASTA_SCHEME):
-                raise ToolError(
-                    f"sequence_uri takes an indexed local FASTA ({FASTA_SCHEME}///abs/path.fa or "
-                    "the path); without it the run reads the remote reference already."
-                )
-            fasta = resolve_source(raw.removeprefix(FASTA_SCHEME).removeprefix("//"), settings)
-            sequences = SequenceProxy(uri=f"{FASTA_SCHEME}//{fasta}", offline=eff_offline)
-            if ctx:
-                await narrate(
-                    ctx,
-                    f"Checking {fasta.name} against GRCh38; a first use digests it, which takes "
-                    "minutes for a whole genome",
-                )
-            try:
-                # Upstream's CLI checks the file the same way before a run (`sequence_source`).
-                await run_sync(sequences.proxy)
-            except FastaConfigurationError as exc:
-                raise ToolError(f"sequence_uri: {exc}") from exc
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
 
         if ctx:
             await narrate(
@@ -926,6 +941,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         population: str | None = None,
         dry_run: bool = False,
         offline: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> DraftResult:
         """Draft `haplotypes.csv`, `allele_function.csv` and `diplotypes.csv` from CPIC.
@@ -949,10 +965,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         is *n(n+1)/2* diplotypes, and unfiltered CYP2D6 is 16,290 rows. Your real
         bound is the allele set your caller emits. The filter covers all three
         tables and `*1` is always kept.
+
+        `sequence_uri` (as `enrich_module` takes it: an indexed GRCh38 FASTA on this
+        host) supplies the bases a DEL, INS or repeat-count allele is spelled with.
+        Offline, it is the only source of them; without it those rows are withheld
+        with the reason.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
 
         if ctx:
             await narrate(ctx, f"Drafting {gene} from CPIC into {target.name}")
@@ -968,6 +992,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 declared_use=declared,
                 dry_run=dry_run,
                 offline=eff_offline,
+                sequences=sequences,
             )
         )
         if ctx:
@@ -1523,6 +1548,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         use: str,
         dry_run: bool = False,
         offline: bool = False,
+        sequence_uri: str | None = None,
         ctx: Context | None = None,
     ) -> DraftResult:
         """Draft variant rows from CIViC's curated clinical evidence.
@@ -1540,11 +1566,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         Identity comes back as a CAID from the ClinGen Allele Registry where CIViC gives a
         coordinate rather than an rsID, so rows resolve that could not be joined on rsID
-        alone. `offline=true` uses only the local snapshot.
+        alone. `offline=true` uses only the local snapshot. `sequence_uri` (as
+        `enrich_module` takes it: an indexed GRCh38 FASTA on this host) supplies the bases
+        that anchor and left-align a one-sided indel; offline, it is the only source of them.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
+        sequences = await _host_sequences(
+            sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
+        )
         if ctx:
             await narrate(ctx, f"Drafting {', '.join(genes)} from CIViC into {target.name}")
             await ctx.report_progress(progress=1, total=2)
@@ -1556,6 +1587,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     declared_use=declared,
                     offline=eff_offline,
                     dry_run=dry_run,
+                    sequences=sequences,
                 )
             )
         except CivicDraftError as exc:

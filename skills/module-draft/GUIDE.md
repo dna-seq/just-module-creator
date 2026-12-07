@@ -58,6 +58,11 @@ The two PGx drafters are the expensive ones — a whole-source draft is sized by
 published rather than by what you named — which is worth knowing before you fire one at a large
 star-allele gene, not a reason to reach for the CLI instead.
 
+**Offline, `draft_from_cpic` and `draft_from_civic` need a host FASTA for indels.** A CPIC DEL, INS or
+repeat-count allele is spelled with reference bases, and a one-sided CIViC indel is anchored with one;
+offline, only `sequence_uri` (an indexed GRCh38 FASTA on this host, as `enrich_module` takes it) supplies
+them, and without it those rows are withheld with the reason. Online, the remote reference does it.
+
 **`use` is required on all seven and has no default.** `unstated` silently skips licence-bearing
 sources; anything else asserts a licence position you may not hold. If a draft returns
 `skipped=true`, **nothing was fetched — but read `next_step` for WHY before touching `use`.** Two

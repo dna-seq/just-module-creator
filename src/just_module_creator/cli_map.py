@@ -176,8 +176,8 @@ FLAGS: dict[str, tuple[str, str]] = {
     ),
     "--sequence-uri": (
         f"{ENRICHER} enrich",
-        "`enrich_module`'s `sequence_uri` argument (an indexed GRCh38 FASTA on this host); the "
-        "drafts and `vrs mint` take it upstream only, unwrapped here",
+        "the `sequence_uri` argument of `enrich_module` (which also mints what `vrs mint` "
+        "does), `draft_from_cpic` and `draft_from_civic`: an indexed GRCh38 FASTA on this host",
     ),
 }
 

@@ -21,8 +21,10 @@ from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError, append_rows, stub_template
 from just_dna_enricher.answer_store import AnswerUsage
+from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 
@@ -2165,3 +2167,46 @@ async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(
                 "enrich_module",
                 {"spec_dir": str(spec), "sequence_uri": "seqrepo+file:///data/seqrepo"},
             )
+
+
+@pytest.mark.parametrize(
+    ("tool", "upstream", "args", "result"),
+    [
+        ("draft_from_cpic", "draft_gene", {"gene": "CYP2C19"}, PgxDraftResult),
+        ("draft_from_civic", "draft_panel_from_civic", {"genes": ["BRCA1"]}, CivicDraftResult),
+    ],
+)
+async def test_the_drafts_read_bases_from_a_host_fasta(
+    make_client, tmp_path, monkeypatch, tool, upstream, args, result
+):
+    """0.10: upstream's `draft` (CPIC) and `draft-panel --source civic` take `--sequence-uri` to
+    spell DEL/INS/repeat alleles and anchor indels offline. The drafts take the same argument
+    `enrich_module` does, through the same check: a FASTA reaches upstream as its proxy, no
+    URI leaves upstream's default, and an unindexed file or another scheme never starts a run."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    seen: list[SequenceProxy | None] = []
+
+    def _draft(*_a, sequences=None, **_k):
+        seen.append(sequences)
+        return result()
+
+    monkeypatch.setattr(passes, upstream, _draft)
+    call = {"spec_dir": str(spec), "use": "non-commercial", "offline": True, **args}
+    async with make_client(offline_settings()) as client:
+        for given in (str(fasta), f"fasta+file://{fasta}"):
+            await client.call_tool(tool, {**call, "sequence_uri": given})
+        await client.call_tool(tool, call)
+        with pytest.raises(ToolError, match="indexed local FASTA"):
+            await client.call_tool(tool, {**call, "sequence_uri": "seqrepo+file:///data/seqrepo"})
+        (tmp_path / "reference.fa.fai").unlink()
+        with pytest.raises(ToolError, match=r"sequence_uri: .*\.fai"):
+            await client.call_tool(tool, {**call, "sequence_uri": str(fasta)})
+
+    assert len(seen) == 3, "the two refusals never reached upstream"
+    assert seen[2] is None, "no URI leaves upstream's own default"
+    for proxy in seen[:2]:
+        assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
+        assert proxy.uri == f"fasta+file://{fasta}"
