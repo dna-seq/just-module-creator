@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F186 | S179, S180 | not answered | filed 2026-12-07 (S179: a CPIC draft's withhold never names a FASTA that fails its digest; S180: ENRICHING.md does not say Ensembl's and UCSC's GRCh38 FASTAs bind 10 of 25); ours resolved in 0.48.28 (`574e749`) |
 | F184 | S173, S174 | RM494 (a patch); RM495 (a minor, 0.12) | RM494 in our lock since 0.48.27 (0.10.0), the warning seen on the tester's recheck 2026-12-07 (`bb0db02`); RM495 (the `AssertionMethod` route) answered 2026-12-03, placed in 0.12, not built |
 | F185 | S172 | RM493 (text only) | CLOSED 2026-12-07 (in our lock since 0.48.27; the tester's recheck `bb0db02` reads the new wording; the per-ALT verdict recorded upstream, not placed) |
 | F183 | S171 | RM492 (wording) | CLOSED 2026-12-07 (in our lock since 0.48.27; recheck `bb0db02`; our leftover fixed in 0.48.28, `574e749`) |
@@ -123,6 +124,10 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F186 — a draft given a FASTA that does not bind says only that the reference could not be read (format `S179`, `S180`)
+
+**State: filed 2026-12-07, not answered.** Found by the tester (`docs/previous_issues.md` F186, `4658fc5`, `cc9601c`); ours resolved in 0.48.28 (`574e749`: `enrich_module` and both drafts name the contigs a `sequence_uri` FASTA does not bind). Two upstream halves, handed by the lead: **S179**, `draft_from_cpic` on Ensembl's GRCh38 primary assembly gives the same withhold as with no FASTA, *"offline, an unreachable sequence service, or a contig with no refget accession"* (`cpic_notation.NOT_SPELLED_EXPLANATION`), never the digest mismatch `SequenceProxy.local_read_problem` already words; the CIViC drafter appends that sentence (read in code, not run). **S180**, `docs/ENRICHING.md` names NCBI's `GCF_000001405.40` as binding all 25 but indexes an Ensembl-named file in its example and never says Ensembl's whole-genome file binds 10 (15 fail here: 1, 2, 3, 6, 7, 9, 10, 12, 13, 16, 17, 21, 22, X, Y; the registry's S165 saw the same 10); cause unchecked (IUPAC codes is our guess). Text only.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant (format `S173`)
 
