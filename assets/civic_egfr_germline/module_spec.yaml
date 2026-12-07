@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: EGFR from CIViC, germline snapshot probe
+  description: A draft_from_civic probe on a gene the germline snapshot lacks
+  report_title: EGFR, CIViC germline probe
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_egfr_civic
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38

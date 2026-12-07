@@ -162,6 +162,11 @@ fresh `data/interim/r28_*` copies: F186, F187 and F183's leftover hold fixed** (
 - Seen once, not reproduced: the first call after the update (`r28_seq_ens`, while an `audit_module` call started a
   second server on the same fresh install) answered `No module named 'fastmcp.server.providers.prefab_payload'`
   after writing `resolution.csv`. Run alone, the same call answered normally. No finding.
+Then the one untried surface, `draft_from_civic(sequence_uri=)`: offline it changes nothing for VHL (the rows it
+could serve wait on the Allele Registry); online, Ensembl's FASTA withholds 39 VHL indels that the run without a FASTA
+drafts, and `enrich_module` online loses the CFTR indel's VRS id the same way, while the warning says those rows are
+treated as if no FASTA were given (**F188**). EGFR, asked of CIViC, answers an empty success with no word that the
+snapshot is germline-only (**F189**, `assets/civic_egfr_germline`).
 
 **Release 0.48.27 (tag v0.48.27, just-dna 0.10.0), 2026-12-07, stdio on the installed plugin
 (`~/.claude/plugins/cache/just-dna/just-module-creator/0.48.27`, scratchpad `call27.py`), fresh `data/interim/r27_*`
