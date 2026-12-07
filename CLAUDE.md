@@ -273,6 +273,7 @@ scripts/                   operational one-offs, not importable
 ```bash
 uv sync
 uv run pytest                                  # -vvv when diagnosing
+nice -n 18 uv run pytest -n 4                  # pytest-xdist: the whole suite in ~1.5 min, not ~8
 uv run ruff check . && uv run pyright
 uv run just-module-creator stdio
 uv run just-module-creator http --port 3011

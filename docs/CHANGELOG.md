@@ -17,6 +17,8 @@ on our side, so agents in sibling repos are not surprised.
 - **`lookup_variant` by coordinate drops this server's F179 warning**: the enricher 0.10 asks ClinVar at the authored allele (RM490) and says itself, as an `info` finding, why a `clin_sig` came back empty.
 - **`refresh_sidecar` re-derives `gene_validity.csv` with both its producers**: since 0.10 STRchive's locus grades are rows of that table, so a refresh that ran ClinGen's pass alone would have read every one as withdrawn. A STRchive outage stops the refresh only when STRchive rows were captured; otherwise it is named in `passes_not_asked`.
 
+- **Development: pytest-xdist joins the dev group.** `nice -n 18 uv run pytest -n 4` ran the suite in 1 min 33 s against 7 min 44 s serially at the same head, both 1169 passed and 1 skipped.
+
 - **The compiler's pseudoautosomal line now reads in this server's terms**: it says *"Re-run the enricher without --keep-par-twin"*, and a finding carrying it now adds that `--keep-par-twin` is `enrich_module`'s `keep_par_twin` argument (the tester's note on F182).
 
 ## [0.48.26] — 2026-12-01

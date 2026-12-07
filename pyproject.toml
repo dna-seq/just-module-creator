@@ -187,6 +187,7 @@ dev = [
     "pypandoc-binary>=1.17",
     "tecto>=0.16.9",
     "grpcio-tools>=1.83.1",
+    "pytest-xdist>=3.8.0",
 ]
 
 [tool.pytest.ini_options]
