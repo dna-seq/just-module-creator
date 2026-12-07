@@ -6,6 +6,25 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F187 — `audit_module(enriched_with=)` names `sources.csv` in a module whose file is `licensing.csv`
+
+**Found:** 2026-12-07, tester, plugin 0.48.27 · **Severity:** low · **Status:** resolved here 2026-12-07 (unreleased): the signal keys upstream's records by
+`sidecar_key` and shows each table as the file on disk (`audit.derivations_changed_since`, test
+`test_the_licence_table_is_named_as_the_file_on_disk`). Previously: open; ours (`audit.py`,
+`derivations_changed_since`).
+
+On a copy of `assets/shox_par` with its sidecars (`data/interim/r27_audit`), `audit_module(enriched_with="0.9.0")`
+decides *"2 derived table(s) are derived differently by enricher 0.10.0 than by 0.9.0"*, listing *"sources.csv:
+0.10.0 derivation_corrected, RM350"* and *"sources.csv is written a row at a time … re-run the pass that owns the
+rows"*. The directory has no `sources.csv`; it has `licensing.csv`, the preferred spelling. With `licensing.csv`
+removed (`r27_audit2`) the line goes away, so the file on disk is read, and its canonical key (`sidecar_key`) is
+printed instead of its name. The `enriched_with`-less answer names it the same way (*"sources.csv: last changed by
+enricher 0.10.0"*). CLAUDE.md §2: the rename stops at the CSV, so an author should see the name of the file they
+have. What held: without `enriched_with` the signal is `not_computed` with its reason, and with it the two
+tables 0.10.0 changed (`literature.csv` RM471 being the other) are named, and the three it did not are left out.
+
+**Reproduce:** `audit_module(spec_dir="data/interim/r27_audit", enriched_with="0.9.0")`.
+
 ## F186 — `enrich_module(sequence_uri=)` says nothing when the FASTA is not read, and says the ref check did not run when it did
 
 **Found:** 2026-12-07, tester, plugin 0.48.27 (enricher 0.10.0), stdio on the installed plugin, first use of

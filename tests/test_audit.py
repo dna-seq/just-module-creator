@@ -628,6 +628,22 @@ def test_the_licence_table_says_refresh_sidecar_cannot_rederive_it(tmp_path: Pat
     assert any("refresh_sidecar cannot re-derive it" in line for line in signal.detail)
 
 
+def test_the_licence_table_is_named_as_the_file_on_disk(tmp_path: Path, on_0_10):
+    """F187 (tester 4658fc5): on `assets/shox_par`'s sidecars the audit named `sources.csv`, the
+    canonical key upstream's records use, in a module whose file is `licensing.csv`."""
+    spec = _derived(tmp_path / "m", "licensing.csv")
+    signal = audit.derivations_changed_since(spec, "0.9.0")
+    assert signal.state == "decide"
+    assert "licensing.csv: 0.10.0 derivation_corrected, RM350" in signal.detail
+    assert any(
+        line.startswith("licensing.csv is written a row at a time") for line in signal.detail
+    )
+    assert not any("sources.csv" in line for line in signal.detail)
+    bare = audit.derivations_changed_since(spec, None)
+    assert bare.why_not and "licensing.csv: last changed by enricher 0.10.0" in bare.why_not
+    assert "sources.csv" not in bare.why_not
+
+
 def test_nothing_declared_since_is_clear(tmp_path: Path, on_0_10):
     spec = _derived(tmp_path / "m", "resolution.csv", "gene_validity.csv")
     assert audit.derivations_changed_since(spec, "0.9.0").state == "clear"

@@ -822,7 +822,7 @@ def _derived_present(spec_dir: Path) -> dict[str, Path]:
 
 #: `refresh_sidecar` cannot re-derive the licence table: each pass writes its own rows into it.
 _SOURCES_NOTE = (
-    f"{SOURCES_CSV} is written a row at a time by the pass beside each table and refresh_sidecar "
+    "{file} is written a row at a time by the pass beside each table and refresh_sidecar "
     "cannot re-derive it: re-run the pass that owns the rows the change names (its items)."
 )
 
@@ -843,9 +843,13 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
     if not present:
         return _clear(name, "no derived table is here")
     installed = version("just-dna-enricher")
+    # Upstream's records are keyed by the canonical name (`sidecar_key`: `sources.csv`); the
+    # author reads the file they have, `licensing.csv` where that is the spelling on disk (F187).
+    shown = {table: path.name for table, path in present.items()}
     if enriched_with is None:
         newest = [
-            f"{table}: last changed by enricher {newest_rederive_release(table) or 'no release'}"
+            f"{shown[table]}: last changed by enricher "
+            f"{newest_rederive_release(table) or 'no release'}"
             for table in present
         ]
         return _blocked(
@@ -869,9 +873,11 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
             tables.add(table)
             for release, change in rederive_reasons(enriched_with, installed, table).changes:
                 lane = f" ({change.lane} -> {change.new_release})" if change.lane else ""
-                moved.append(f"{table}: {release} {change.cause}{lane}, {', '.join(change.items)}")
+                moved.append(
+                    f"{shown[table]}: {release} {change.cause}{lane}, {', '.join(change.items)}"
+                )
     cannot_say = [
-        f"{table}: cannot say, enricher {', '.join(releases)} has no derivation record"
+        f"{shown[table]}: cannot say, enricher {', '.join(releases)} has no derivation record"
         for table, releases in unknown.items()
     ]
     if moved:
@@ -881,7 +887,7 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
             f"by {enriched_with}",
             moved
             + cannot_say
-            + ([_SOURCES_NOTE] if SOURCES_CSV in tables else [])
+            + ([_SOURCES_NOTE.format(file=shown[SOURCES_CSV])] if SOURCES_CSV in tables else [])
             + [
                 "a table re-derived by the installed enricher can differ from the one here. "
                 "refresh_sidecar re-derives one and captures the old file first. Your call.",
@@ -892,7 +898,7 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
     return _clear(
         name,
         f"no enricher release after {enriched_with} up to {installed} declares a change to "
-        f"{_listed(present)}",
+        f"{_listed(shown.values())}",
     )
 
 

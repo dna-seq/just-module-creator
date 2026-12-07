@@ -7,6 +7,7 @@ on our side, so agents in sibling repos are not surprised.
 
 - **`enrich_module` says what the reference-allele check did, from upstream's own record** (F186): `ref_checked` counts the rows compared and `ref_not_checked` says why the check did not run, with the reads that failed. Offline with a host FASTA the check runs, and the answer no longer says it did not; a FASTA left unread no longer reads as a clean pass. Upstream's VRS shortfall line (how many alleles carry no id, and why) reaches the answer beside `vrs_minted`.
 - **`enrich_module`, `draft_from_cpic` and `draft_from_civic` name the contigs a `sequence_uri` FASTA does not supply** (F186): one warning, grouped by reason (bases that differ from GRCh38's, or not in the file). Ensembl's primary assembly is such a file on several contigs; its rows were treated as if no FASTA were given, with nothing said.
+- **`audit_module`'s derivation signal names the licence table as the file on disk** (F187): `licensing.csv` where that is the spelling, never upstream's canonical `sources.csv`.
 - **`different_events` calls a Y pseudoautosomal twin one place on two contigs** (F183), in the compiler's own words, instead of "a different variant"; `SYMPTOMS.md` has the entry.
 
 ## [0.48.27] — 2026-12-07
