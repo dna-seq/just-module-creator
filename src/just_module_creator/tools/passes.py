@@ -50,6 +50,8 @@ from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError
+from just_dna_compiler.resolution import pseudoautosomal_twin
+from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
 from just_dna_enricher.civic_draft import CivicDraftError, draft_panel_from_civic
 from just_dna_enricher.clingen import (
     ClinGenError,
@@ -345,6 +347,41 @@ async def _host_sequences(
     return sequences
 
 
+def _unread_contigs(sequences: SequenceProxy | None) -> list[str]:
+    """One line naming the GRCh38 contigs a `sequence_uri` FASTA supplies no bases for (F186).
+
+    Upstream reads a contig only where its digest matches GRCh38's, and says which it
+    refused only in log lines this server's caller never sees: an author who passed
+    Ensembl's primary assembly heard a plain success while chromosomes 1 and 7 went unread.
+    The identity is upstream's (`contig_identity`, read from the digest file the first use
+    wrote, so it costs nothing after `proxy()`); the grouping by status is ours, so 15
+    mismatched contigs read as one line rather than 15. Empty for no URI or a FASTA that
+    binds every contig.
+    """
+    if sequences is None:
+        return []
+    by_status: dict[str, list[str]] = {}
+    for chrom, identity in (sequences.contig_identity() or {}).items():
+        if identity.status != "bound":
+            by_status.setdefault(identity.status, []).append(chrom)
+    if not by_status:
+        return []
+    said = {
+        "digest_mismatch": "bases differ from GRCh38's (digest mismatch)",
+        "absent": "not in the file",
+    }
+    parts = "; ".join(
+        f"{', '.join(chroms)}: {said.get(status, status)}"
+        for status, chroms in sorted(by_status.items())
+    )
+    return [
+        f"sequence_uri: no bases are read from this FASTA on "
+        f"{sum(map(len, by_status.values()))} GRCh38 contig(s) ({parts}). A row there is "
+        "treated as if no FASTA were given: offline, its indel is not left-aligned or minted "
+        "and its ref is not checked."
+    ]
+
+
 def _check_use(use: str) -> str:
     """Validate the licence declaration. Never defaulted, never guessed.
 
@@ -608,13 +645,15 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         rather than a theoretical one: serialize enrichment yourself there. Curate first — a
         `<<REPLACE>>` anywhere makes this refuse, deliberately, since forward resolution
         is allele-aware. `offline=true` restricts to local caches, where the ref check
-        does not run at all, and a check that could not run is not a check that passed.
+        runs only on a `sequence_uri` FASTA; `ref_not_checked` says when it did not run, and
+        a check that could not run is not a check that passed.
         A pseudoautosomal rsID is recorded on X only, `par_twins_dropped` naming each Y twin
         left out; `keep_par_twin=true` records both, for an unmasked Y PAR.
         `sequence_uri` (`fasta+file:///abs/path.fa`, or the path) reads reference bases from an
         indexed GRCh38 FASTA on this host, offline too, so an offline run can left-align indels;
-        a contig whose bases do not match GRCh38 is not read. The first use digests the file
-        (minutes for a whole genome) and writes `<fasta>.refget.json` beside it.
+        a contig whose bases do not match GRCh38 is not read, and `warnings` names each. The
+        first use digests the file (minutes for a whole genome) and writes
+        `<fasta>.refget.json` beside it.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -765,12 +804,41 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
 
         vrs = getattr(result, "vrs", None)
         mismatches = [str(m) for m in getattr(result, "ref_mismatches", []) or []]
-        warnings: list[str] = []
-        if eff_offline and not mismatches:
+        warnings: list[str] = await run_sync(lambda: _unread_contigs(sequences))
+        # What the ref check DID is upstream's `RefCheck` (RM45), not a guess from `offline`:
+        # with a host FASTA the check runs offline, and the old line keyed on `offline` told
+        # an author whose FASTA had just caught a wrong ref that nothing was checked (F186).
+        ref_check = getattr(result, "ref_check", None)
+        if ref_check is None:
+            if eff_offline and not mismatches:
+                warnings.append(
+                    "No ref mismatches reported, and this result does not say whether the "
+                    "check ran: offline with no sequence_uri it cannot, and a check that "
+                    "could not run is not a check that passed."
+                )
+        elif ref_check.not_checked is not None:
+            reasons = "; ".join(ref_check.unread_reasons)
             warnings.append(
-                "No ref mismatches reported — but this ran offline, where the check "
-                "needs sequence access and therefore did not run at all."
+                f"The reference-allele check did not run ({ref_check.not_checked}"
+                + (f": {reasons}" if reasons else "")
+                + "). No ref mismatch is reported because none was looked for, not because "
+                "the refs agree."
             )
+        elif ref_check.unread:
+            warnings.append(
+                f"The reference-allele check compared {ref_check.subjects} row(s) and could "
+                f"not read {ref_check.unread} more ("
+                + "; ".join(ref_check.unread_reasons)
+                + "): those rows' refs are unchecked."
+            )
+        # Upstream's own shortfall lines (`MintResult.coverage_warnings`), which it logs and
+        # `vrs_minted` alone hides: a count of ids stamped reads as complete on a table where
+        # one indel went without (F186).
+        coverage_warnings = getattr(vrs, "coverage_warnings", None)
+        if coverage_warnings is not None:
+            head, *reasons = [line.strip() for line in coverage_warnings()] or [""]
+            if head:
+                warnings.append(f"{head}: {'; '.join(reasons)}" if reasons else head)
         # Before enricher 0.7.1 a row authored with BOTH an rsID and a coordinate took
         # upstream's last resolver branch — "nothing to resolve" — and the sidecar restated
         # the authored coordinate under `source=authored` with no `ref`, no `alts` and no
@@ -822,6 +890,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 _allele_mismatch_line(m) for m in getattr(result, "allele_mismatches", []) or []
             ],
             vrs_minted=getattr(vrs, "minted", None) if vrs else None,
+            ref_checked=getattr(ref_check, "subjects", None) if ref_check else None,
+            ref_not_checked=getattr(ref_check, "not_checked", None) if ref_check else None,
             different_events=_different_event_lines(getattr(result, "rows", []) or []),
             # Upstream surfaces this so a half-size table is never a silent selection, and the
             # answer once dropped it (F182): warnings [] while the Y twins were left out.
@@ -865,12 +935,46 @@ def _different_event_lines(rows: list[Any]) -> list[str]:
         landed = f"{chrom}:{start}" if chrom is not None and start is not None else "no locus"
         judged = getattr(row, "judged_coordinate", None) or "the authored coordinate"
         verdict = getattr(row, "placement_verdict", None)
+        twin = _pseudoautosomal_twin_of(row)
+        if twin is not None:
+            # A Y coordinate at the PAR partner of the X locus, same ref, reads
+            # `different_event` by upstream's design (RM492), and the compile now names it
+            # as one place on two contigs. Saying "a different variant" here contradicted
+            # it in the same session (F183's leftover); the wording is the compiler's.
+            lines.setdefault(
+                key,
+                f"{key}: {rsid or 'the rsID'} resolves to {landed}; "
+                + pseudoautosomal_twin_reading(authored=twin[0], twin=twin[1]),
+            )
+            continue
         lines.setdefault(
             key,
             f"{key}: {rsid or 'the rsID'} resolves to {landed}, a different variant from "
             f"{judged}" + (f" (placement {verdict})" if verdict else ""),
         )
     return [lines[k] for k in sorted(lines)]
+
+
+def _pseudoautosomal_twin_of(row: Any) -> tuple[str, str] | None:
+    """`(authored, twin)` places when a row's judged coordinate is the Y twin of its X locus.
+
+    `judged_coordinate` is `chrom:start[:ref]` (`authored_coordinate_key`); upstream's
+    `pseudoautosomal_twin` decides, so a row with no ref, another ref or a position outside
+    the PAR answers None and keeps the generic sentence.
+    """
+    chrom, _, rest = str(getattr(row, "judged_coordinate", None) or "").partition(":")
+    start, _, ref = rest.partition(":")
+    if not chrom or not start.isdigit():
+        return None
+    partner = pseudoautosomal_twin(
+        chrom,
+        int(start),
+        ref or None,
+        [(getattr(row, "chrom", None), getattr(row, "start", None), getattr(row, "ref", None))],
+    )
+    if partner is None:
+        return None
+    return f"{chrom}:{start}", f"{partner[0]}:{partner[1]}"
 
 
 def _allele_mismatch_line(mismatch: AlleleMismatch) -> str:
@@ -997,7 +1101,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        return _draft_result(result, spec_dir=target, source="cpic", use=declared, dry_run=dry_run)
+        report = _draft_result(
+            result, spec_dir=target, source="cpic", use=declared, dry_run=dry_run
+        )
+        # Upstream's withheld reason names offline and a missing accession, never the FASTA the
+        # caller passed; the contigs it would not read are ours to name beside it (F186).
+        report.warnings[:0] = await run_sync(lambda: _unread_contigs(sequences))
+        return report
 
     @mcp.tool(
         task=True,
@@ -1603,7 +1713,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        return _draft_result(
+        report = _draft_result(
             result,
             spec_dir=target,
             source="civic",
@@ -1611,6 +1721,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             findings=findings,
         )
+        report.warnings[:0] = await run_sync(lambda: _unread_contigs(sequences))
+        return report
 
     @mcp.tool(
         task=True,

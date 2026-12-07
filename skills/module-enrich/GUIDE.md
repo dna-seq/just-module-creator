@@ -27,7 +27,7 @@ the allele filter on exactly the one-to-many rsIDs that need it.
 ```
 enrich_module(spec_dir="spec")                  # → resolution.csv: rsid ↔ coordinate, VRS ids, ref check
 enrich_module(spec_dir="spec", strict=True)
-enrich_module(spec_dir="spec", offline=True)    # caches only, zero egress — and the ref check does NOT run
+enrich_module(spec_dir="spec", offline=True)    # caches only, zero egress — the ref check runs only with sequence_uri
 ```
 
 It blocks, and there is no task id and nothing to poll — the tool is declared task-capable, but a client that sends no task metadata gets a plain synchronous call, and the usual ones do not send it. Progress is reported before the work and after, never during, so what you hit on a large module is a client idle timeout. Nothing is written until the end, so an interrupted run persists nothing; and the interruption is client-side only, so the work continues here and still writes when it finishes. After a timeout, count `resolution.csv` against the authored subject count before trusting anything downstream. Several links run in order —
@@ -35,8 +35,11 @@ It blocks, and there is no task id and nothing to poll — the tool is declared 
 base, `clin_sig`, and rsID currency. Snapshots are provisioned from HuggingFace when absent.
 
 **`offline=True` is not a cheaper version of the same run.** It restricts to local caches, and the
-reference check — the only thing that can catch a shifted coordinate — **does not run at all**. An empty
-result from an offline run means *unchecked*, never *clean*.
+reference check — the only thing that can catch a shifted coordinate — **does not run** unless
+`sequence_uri` names a host FASTA whose contigs match GRCh38. Read `ref_not_checked` and `ref_checked`:
+an empty `ref_mismatches` with `ref_not_checked` set means *unchecked*, never *clean*. A FASTA can bind
+some contigs and not others (Ensembl's primary assembly fails GRCh38's digest on several);
+`warnings` names the contigs it did not read, and the VRS coverage line names the alleles left without an id.
 
 ### If this machine has no snapshots: `remote_derive`
 

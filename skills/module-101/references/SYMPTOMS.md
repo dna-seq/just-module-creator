@@ -165,6 +165,14 @@ spelling of N locus/loci; left out …"*)
 Informational, and reported rather than silent precisely so a table half the size you expected is never a
 surprise. The named Y loci are the same places as the X ones kept. `keep_par_twin=true` records both.
 
+**`Y:… is the pseudoautosomal twin of X:…, one place spelled on two contigs … author X:…`** (the strict
+compile's reference disagreement, and a line of `enrich_module`'s `different_events`, 0.10)
+The row authors the Y spelling of a pseudoautosomal place whose X spelling is what `resolution.csv`
+records. Not a different variant and not a wrong coordinate: `resolution.csv` says `authored_event:
+different_event` for it by design, because a GRCh38 analysis set calls the region on X only. **What to
+do:** author the X coordinate the line names; keep the Y spelling only for an unmasked Y PAR, with
+`keep_par_twin=true`.
+
 **`rsN: its row's genotype reads as an insertion and as a deletion at …`** (`rsid_genotype_reads_as_two_events`, 0.10)
 The rsID sits at a mirrored site, where one spelling of the genotype is an insertion and the other a
 deletion, so the row's one claim is filled on two opposite events. Counted in `warnings_summary` and,

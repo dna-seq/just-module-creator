@@ -26,7 +26,9 @@ from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
-from just_dna_enricher.sequences import SequenceProxy
+from just_dna_enricher.sequences import RefCheck, SequenceProxy
+from just_dna_enricher.vrs import MintResult
+from just_dna_format.resolution import ResolutionRow
 
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
 from just_module_creator.models import DraftResult
@@ -2023,6 +2025,55 @@ async def test_a_row_judged_a_different_event_is_named_in_the_answer(
     assert not any("rs4988235" in e for e in report.different_events)
 
 
+async def test_a_pseudoautosomal_twin_reads_as_one_place_not_a_different_variant(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F183's leftover (tester bb0db02): a row authored at Y:640851 for rs137852556 resolves to
+    X:640851 with `authored_event: different_event` by upstream's design, and the compile names
+    it as one place on two contigs, while `different_events` said "a different variant". The
+    row is the one enrich wrote on the tester's copy (`data/interim/r27_y`). A Y coordinate
+    with another ref is not a twin and keeps the generic sentence."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    def _row(key: str, judged: str) -> ResolutionRow:
+        return ResolutionRow(
+            variant_key=key,
+            rsid="rs137852556",
+            chrom="X",
+            start=640851,
+            ref="C",
+            alts="A,G,T",
+            status="resolved",
+            source="ensembl",
+            placement_witness="clinvar",
+            placement_verdict="unplaced",
+            authored_event="different_event",
+            judged_coordinate=judged,
+        )
+
+    class _Result:
+        rows = [_row("rs137852556", "Y:640851:C"), _row("other", "Y:640851:G")]
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    other, twin = report.different_events
+    assert twin.startswith("rs137852556: rs137852556 resolves to X:640851; Y:640851 is the ")
+    assert "pseudoautosomal twin of X:640851" in twin and "author X:640851" in twin
+    assert "a different variant" not in twin
+    assert "a different variant from Y:640851:G" in other, "another ref is no twin"
+
+
 async def test_a_pseudoautosomal_twin_left_out_is_named_and_the_switch_reaches_upstream(
     make_client, tmp_path, monkeypatch
 ) -> None:
@@ -2148,6 +2199,97 @@ async def test_enrich_module_reads_bases_from_a_host_fasta(make_client, tmp_path
     assert "1 digest mismatch" in seen[0].local_read_problem("1", "GRCh38"), (
         "a contig whose bases are not GRCh38's is named, never read"
     )
+
+
+_DIGEST_1 = (
+    "local FASTA: 1 digest mismatch (found SQ.2YnepKM7OkBoOrKmvHbGqguVfF9amCST, "
+    "expected SQ.Ya6Rs7DHhDeg7YaOSg1EoNi3U_nQ9SvO)"
+)
+
+
+@pytest.mark.parametrize(
+    ("ref_check", "says", "never"),
+    [
+        # Ensembl's primary assembly (F186, tester 4658fc5): every read failed, so upstream
+        # reports `unreachable` with the contig's digest reason.
+        (
+            RefCheck([], 0, "unreachable", unread=1, source="fasta", unread_reasons=(_DIGEST_1,)),
+            ["did not run (unreachable: " + _DIGEST_1],
+            "compared",
+        ),
+        # NCBI's FASTA: the check ran offline over two rows and found nothing.
+        (RefCheck([], 2, None, source="fasta"), [], "did not run"),
+        # Ran on one row, the other unread: the unread row is named, the run is not denied.
+        (
+            RefCheck([], 1, None, unread=1, source="fasta", unread_reasons=(_DIGEST_1,)),
+            ["compared 1 row(s) and could not read 1 more (" + _DIGEST_1],
+            "did not run",
+        ),
+    ],
+)
+async def test_the_ref_check_line_reads_what_upstream_did_not_whether_it_was_offline(
+    make_client, tmp_path, monkeypatch, ref_check, says, never
+):
+    """F186: the warning was keyed on `offline`, so a run whose host FASTA had just compared
+    every ref was told the check "did not run at all", and one whose FASTA was unread heard
+    nothing more. It reads upstream's `RefCheck` now, and passes upstream's VRS shortfall
+    through, which `vrs_minted` alone hid."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    mint = MintResult(
+        minted_stdlib=2,
+        alleles=3,
+        identified=2,
+        unmintable_reasons={"local FASTA could not normalize an allele on 7": 1},
+    )
+
+    class _Result:
+        rows: list[object] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = mint
+
+    _Result.ref_check = ref_check  # type: ignore[attr-defined]
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.ref_checked == ref_check.subjects
+    assert report.ref_not_checked == ref_check.not_checked
+    joined = " | ".join(report.warnings)
+    assert "VRS allele identity covers 2/3 allele(s)" in joined, joined
+    assert "1 allele(s): local FASTA could not normalize an allele on 7" in joined
+    for line in says:
+        assert line in joined, joined
+    assert never not in joined
+
+
+async def test_the_drafts_name_the_contigs_a_fasta_does_not_supply(
+    make_client, tmp_path, monkeypatch
+):
+    """F186 on `draft_from_cpic`: with Ensembl's FASTA the answer was the no-FASTA answer word
+    for word, its withheld reason naming offline and accessions but never the file passed."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    monkeypatch.setattr(passes, "draft_gene", lambda *_a, **_k: PgxDraftResult())
+    call = {"spec_dir": str(spec), "use": "non-commercial", "offline": True, "gene": "UGT1A1"}
+    async with make_client(offline_settings()) as client:
+        with_fasta = {**call, "sequence_uri": str(fasta)}
+        given = (await client.call_tool("draft_from_cpic", with_fasta)).data
+        bare = (await client.call_tool("draft_from_cpic", call)).data
+
+    line = given.warnings[0]
+    assert line.startswith("sequence_uri: no bases are read from this FASTA on 25 GRCh38 contig(s)")
+    assert "1: bases differ from GRCh38's (digest mismatch)" in line
+    assert "7, " in line and "not in the file" in line
+    assert not any(w.startswith("sequence_uri:") for w in bare.warnings)
 
 
 async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(

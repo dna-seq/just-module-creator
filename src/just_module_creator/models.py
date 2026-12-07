@@ -1916,7 +1916,18 @@ class EnrichReport(BaseModel):
     ref_mismatches: list[str] = Field(
         description="THE check nothing offline can catch. A 'coordinate shifted 1 base' "
         "line is about `start`, not `ref`: `start` is the 1-based VCF position. "
-        "Empty under --offline means UNCHECKED, not clean."
+        "Empty with `ref_not_checked` set means UNCHECKED, not clean."
+    )
+    ref_checked: int | None = Field(
+        default=None,
+        description="Rows whose authored ref was read and compared: the denominator of "
+        "`ref_mismatches`. None when the result does not say.",
+    )
+    ref_not_checked: str | None = Field(
+        default=None,
+        description="Why the reference-allele check did not run, when it did not "
+        "(upstream's reason: `offline` with no FASTA, `unreachable` when every "
+        "read failed). Offline with a host FASTA (`sequence_uri`) the check runs.",
     )
     clin_sig_conflicts: list[str] = Field(description="Authored clin_sig vs ClinVar. Never fatal.")
     clin_sig_not_checked: str | None = Field(

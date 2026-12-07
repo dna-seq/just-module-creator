@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_module` says what the reference-allele check did, from upstream's own record** (F186): `ref_checked` counts the rows compared and `ref_not_checked` says why the check did not run, with the reads that failed. Offline with a host FASTA the check runs, and the answer no longer says it did not; a FASTA left unread no longer reads as a clean pass. Upstream's VRS shortfall line (how many alleles carry no id, and why) reaches the answer beside `vrs_minted`.
+- **`enrich_module`, `draft_from_cpic` and `draft_from_civic` name the contigs a `sequence_uri` FASTA does not supply** (F186): one warning, grouped by reason (bases that differ from GRCh38's, or not in the file). Ensembl's primary assembly is such a file on several contigs; its rows were treated as if no FASTA were given, with nothing said.
+- **`different_events` calls a Y pseudoautosomal twin one place on two contigs** (F183), in the compiler's own words, instead of "a different variant"; `SYMPTOMS.md` has the entry.
+
 ## [0.48.27] — 2026-12-07
 
 - **just-dna 0.10 adopted** (branch `adopt-0.10`): format, compiler and enricher move to `>=0.10.0,<0.11`, and the registry client to 0.36.0, which both instances serve on format 0.10.0 (read 2026-12-07); its client surface is unchanged.

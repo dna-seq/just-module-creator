@@ -6,6 +6,97 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F186 — `enrich_module(sequence_uri=)` says nothing when the FASTA is not read, and says the ref check did not run when it did
+
+**Found:** 2026-12-07, tester, plugin 0.48.27 (enricher 0.10.0), stdio on the installed plugin, first use of
+`sequence_uri` · **Severity:** medium · **Status:** resolved here 2026-12-07 (unreleased): `enrich_module` reads upstream's `RefCheck` (`ref_checked`,
+`ref_not_checked`, the unread rows' reasons) instead of keying a line on `offline`, passes `MintResult.coverage_warnings`
+through, and it and both drafts name the contigs a `sequence_uri` FASTA does not bind (`passes._unread_contigs`).
+Tests: `test_the_ref_check_line_reads_what_upstream_did_not_whether_it_was_offline`,
+`test_the_drafts_name_the_contigs_a_fasta_does_not_supply`. Upstream half for the liaison: a draft's withheld
+reason never names the FASTA passed. Previously: open; ours (`tools/passes.py`, the answer's projection of
+upstream's result). The enricher reports both facts; our answer drops one and contradicts the other.
+
+The 0.48.27 changelog says the argument reads bases *"on the contigs whose bases match GRCh38; the others are named
+as not read"*. Probe: a right-shifted CFTR F508del, authored `7,117559591,TCTT,T` (left-aligned it is
+`117559590 ATCT>A`), plus rs421016, enriched `offline=true`:
+
+| FASTA | upstream CLI, same copy | `enrich_module` answer |
+|---|---|---|
+| Ensembl `Homo_sapiens.GRCh38.dna.primary_assembly.fa` (indexed, already digested on this host) | *"local FASTA: 7 digest mismatch"*, same for 1; *"VRS coverage … 1 still carry no ga4gh:VA. id"*; *"reference-allele check with local FASTA not run: unreachable"* | `success`, `vrs_minted: 2`, no contig named, no allele named; one warning: *"No ref mismatches reported — but this ran offline, where the check needs sequence access and therefore did not run at all."* `resolution.csv` byte-identical to the run without `sequence_uri` |
+| NCBI `GCF_000001405.40_GRCh38.p14_genomic.fna` (bound, every contig) | — | `vrs_minted: 3`, the indel gets a VRS id and `left_aligned=false`; the same "did not run at all" warning |
+| NCBI, the indel's ref made wrong (`GCTT`) | — | `ref_mismatches` names it (*"authored ref 'GCTT' disagrees with GRCh38 … 'TCTT'"*), and the warning is gone |
+
+So (a) on a FASTA whose contigs do not match, the author is told nothing: the file was given and nothing was read
+from chromosomes 1 and 7, and an allele went without its VRS id while `vrs_minted` reads as normal. (b) With a FASTA
+that does match, the check ran (the third row shows it would have caught a wrong ref), and the warning says it did
+not. The warning is `passes.py`'s, raised on `offline and not mismatches` regardless of `sequence_uri`; upstream's
+result carries the check's own skip reason.
+
+The Ensembl file is a plausible first pick for an author: it is the GRCh38 primary assembly, indexed, beside the
+other caches. Why its 1 and 7 differ from GRCh38's digests is not settled here (NCBI's IUPAC codes are one candidate).
+
+**The same on `draft_from_cpic`** (shared `_host_sequences`; UGT1A1, `offline=true`, `data/interim/r27_cpic_*`):
+with NCBI's FASTA the six TA-repeat alleles are spelled (`*28` = `2:233760233 C>CAT`, `*36` `CAT>C`, `*37`
+`C>CATAT`; 14 haplotype rows against 8). With Ensembl's FASTA the answer is the no-FASTA answer, word for word:
+*"6 defining allele(s) … not spelled … the reference could not be read this run (offline, an unreachable sequence
+service, or a contig with no refget accession)"*. The FASTA the caller passed is not among the causes it names.
+
+**What held:** the success path. With the NCBI FASTA the shifted and the left-aligned spelling get the same VRS
+id (`ga4gh:VA.1XMYiWeH-zAzuRLwPcJGQaQ1MHV5Sf0n`), and a wrong `ref` is caught offline. Reference example:
+`assets/cftr_shifted_indel`.
+
+**Reproduce:** `data/interim/r27_seq` (Ensembl), `r27_seq_ncbi`, `r27_seq_bad`, `r27_seq_nofa` (no FASTA), and
+`r27_seq_cli` for the CLI's lines (`just-dna-enricher enrich --offline --sequence-uri fasta+file://…`). Delete
+`resolution.csv` before a re-run.
+
+## F183 — a pseudoautosomal variant authored on Y is called "a different variant" and "reference disagreement"
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher and compiler 0.9.0), host wire, SHOX PAR1 probe ·
+**Severity:** low · **Status:** resolved here 2026-12-07 (unreleased): upstream's half shipped in 0.10 (RM492), and
+`different_events` now words a Y twin with the compiler's own `pseudoautosomal_twin_reading`
+(`passes._pseudoautosomal_twin_of`, test `test_a_pseudoautosomal_twin_reads_as_one_place_not_a_different_variant`);
+`SYMPTOMS.md` has the entry. Previously: open; the verdict and the compile's wording are upstream's (enricher
+`authored_event`, compiler `rsid_coordinate_disagrees`), for the liaison to file. Our half: `different_events`
+passes the verdict on as written, and `SYMPTOMS.md` has no entry for this case.
+
+`lookup_variant(rsid="rs137852556")` lists X:640851 and Y:640851 as two equal loci (`ambiguous: 2 locus/loci …
+a pick among equals`), so an author can take either. With rs137852556 authored at `Y,640851,C,T`:
+
+- `enrich_module`: `different_events: ["rs137852556: rs137852556 resolves to X:640851, a different variant
+  from Y:640851:C (placement unplaced)"]`; `resolution.csv` has `authored_event: different_event`,
+  `judged_coordinate: Y:640851:C`.
+- `compile_module(strict=True)` refuses: *"rs137852556 authored as Y:640851:C, but the resolution table maps
+  it to ['X:640851:C'] (reference disagreement)"*. The polygon's `registry_check` blocks with the same text.
+- Best-effort compiles, with `rsid_coordinate_disagrees` as a warning, and `weights.parquet` keeps the row at
+  Y:640851, the spelling upstream's own log says *"could match nothing"* in a standard GRCh38 analysis set.
+
+Refusing is right: X is the spelling a VCF carries. The reason is false. It is one place spelled twice, which
+upstream itself says: `resolution.csv`'s `source_loci` doc calls Y *"a Y pseudoautosomal twin for its X
+partner"*, and `SYMPTOMS.md` quotes an upstream *"rsN is pseudoautosomal … 1 place(s)"* line, which neither
+`lookup_variant` nor this path printed. Nothing tells the author the fix is the X spelling. The X copy
+(`Y` → `X`) and the rsID-only copy compile strict and clean.
+
+Also tried: one row on X and one on Y for the same rsID and genotype. Lint refuses it, *"duplicate of row 0 —
+same key ('rs137852556', 'C/T')"*, which is correct for one place; the message does not say the rows differ only
+by contig.
+
+**Reproduce:** `data/interim/test_shox_par_y` (enrich, then compile strict and best-effort);
+`test_shox_par_x` is the control.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher and compiler 0.10.0, RM492), fresh copies, stdio on the installed
+plugin: upstream's half holds, ours does not.** `data/interim/r27_y` (the Y-authored copy, no `resolution.csv`):
+the strict compile still refuses, now with *"(reference disagreement — Y:640851 is the pseudoautosomal twin of
+X:640851, one place spelled on two contigs, and the X spelling is the one a GRCh38 analysis set calls and enrich
+records: author X:640851)"*. `lookup_variant(rsid="rs137852556", ambiguity=true)` adds an `info` finding: *"Y:640851
+and X:640851 are one pseudoautosomal place spelled on two contigs, not two variants to choose between: author
+X:640851"*. `lint_rows` on the X+Y pair now ends *"the two rows differ only as Y:640851 and X:640851 … keep the
+X:640851 row"*. **Still open, ours:** `enrich_module` on the same copy answers `different_events: ["rs137852556:
+rs137852556 resolves to X:640851, a different variant from Y:640851:C (placement unplaced)"]`. That sentence is
+`passes._different_event_lines` (F181's), and it now contradicts upstream's own `authored_event` description, which
+says a Y twin reads `different_event` as *"the same place on the other contig"*. So the author still hears "a
+different variant" from enrich and "the same place" from the compile, in one session.
+
 ## F182 — `enrich_module` drops upstream's pseudoautosomal report, and the skills name a `--keep-par-twin` no tool takes
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX PAR1 probe ·
