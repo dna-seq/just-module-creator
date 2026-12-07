@@ -143,11 +143,19 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
-**Waits for the release that merges `adopt-0.10` (desk #623; the lead's default is a release at noon CET,
-2026-12-07).** RM490–RM494 ship in just-dna 0.10.0 itself, not a later patch (the liaison, 2026-12-06), so that
-release is when to recheck F179, F180, F183, F184's warning and F185 on fresh copies (`data/interim/test_shox_par_*`,
-`test_witness_ctl`), and the `--keep-par-twin` line below. Then dogfood the new surface it names: `panel_provenance`
-from `draft_from_clinvar`, `audit_module(enriched_with=)`, `enrich_module(sequence_uri=)`, `answer_usage`.
+**Release 0.48.27 (tag v0.48.27, just-dna 0.10.0), 2026-12-07, stdio on the installed plugin
+(`~/.claude/plugins/cache/just-dna/just-module-creator/0.48.27`, scratchpad `call27.py`), fresh `data/interim/r27_*`
+copies.** Per finding in `docs/dogfooding.md`:
+- F179 holds: ClinVar's call by coordinate (HFE, m.3243A>G); `loci: []` on that key and `checked` without `clinvar`
+  on the rsID key stand.
+- F180 fixed: the warning says the rows name no variant; nothing translated on our surface.
+- F183: upstream's half holds (compile, `lookup_variant` info, lint). **Ours open:** `enrich_module`'s
+  `different_events` still says "a different variant" for a Y twin.
+- F184: the drafter names the 35 framework rows; `enrich_literature_pass` is still silent on a kept one (RM495, 0.12).
+- F185: values unchanged by design, the vocabulary now says "every ALT" (RM493).
+- `--keep-par-twin` holds: `r27_r26k`'s `on_this_surface` maps it to `keep_par_twin`.
+- `draft_from_clinvar` now requires `use` and wrote `panel_provenance` (`panel_provenance_status: written`).
+Still to dogfood from this release: `audit_module(enriched_with=)`, `enrich_module(sequence_uri=)`.
 
 **`registry_members` success path on the polygon, 2026-12-03, main at 0.48.26, stdio (scratchpad `members.py`, one
 server, nine calls in order): holds.** Kit #754 closed in v0.1.306 (rule 23 names these legs); this machine runs

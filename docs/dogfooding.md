@@ -45,6 +45,19 @@ by contig.
 **Reproduce:** `data/interim/test_shox_par_y` (enrich, then compile strict and best-effort);
 `test_shox_par_x` is the control.
 
+**Recheck 2026-12-07, release 0.48.27 (enricher and compiler 0.10.0, RM492), fresh copies, stdio on the installed
+plugin: upstream's half holds, ours does not.** `data/interim/r27_y` (the Y-authored copy, no `resolution.csv`):
+the strict compile still refuses, now with *"(reference disagreement — Y:640851 is the pseudoautosomal twin of
+X:640851, one place spelled on two contigs, and the X spelling is the one a GRCh38 analysis set calls and enrich
+records: author X:640851)"*. `lookup_variant(rsid="rs137852556", ambiguity=true)` adds an `info` finding: *"Y:640851
+and X:640851 are one pseudoautosomal place spelled on two contigs, not two variants to choose between: author
+X:640851"*. `lint_rows` on the X+Y pair now ends *"the two rows differ only as Y:640851 and X:640851 … keep the
+X:640851 row"*. **Still open, ours:** `enrich_module` on the same copy answers `different_events: ["rs137852556:
+rs137852556 resolves to X:640851, a different variant from Y:640851:C (placement unplaced)"]`. That sentence is
+`passes._different_event_lines` (F181's), and it now contradicts upstream's own `authored_event` description, which
+says a Y twin reads `different_event` as *"the same place on the other contig"*. So the author still hears "a
+different variant" from enrich and "the same place" from the compile, in one session.
+
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·
@@ -67,6 +80,17 @@ says *"25 further ClinVar citation(s) not drafted (--max-citations 3)"*, so the 
 three slots a real paper could have had.
 
 **Reproduce:** `data/interim/test_shox_par_draft/studies.csv`; `cut -d, -f5 studies.csv | sort | uniq -c`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM494): the drafter's half holds, the literature pass is
+unchanged.** `draft_from_clinvar(genes=["SHOX"], min_review_stars=1, use="non_commercial")` on a fresh
+`data/interim/r27_draft` still writes 25741868 on 30 rows and 26467025 on 5 (28 of 40 variants have only those two),
+but now says so: *"35 drafted studies.csv row(s) cite a PMID ClinVar links to 10,000 or more variations, more likely
+the classification method a submitter used than a study of the variant: 25741868 (901,090 variations, 30 row(s)),
+26467025 (45,041 variations, 5 row(s)). Each was kept only because its variation has fewer narrower citations than
+--max-citations; review them before keeping."* A row kept past that warning is silent afterwards:
+`enrich_literature_pass` on `data/interim/r27_acmg` (the three-row copy with `rs137852556,25741868`) answers
+`success`, `missing: []`, `warnings: []`, as on 0.9.0. Upstream's follow-up is RM495 (ClinVar's XML marks an
+assertion-method citation per occurrence; a minor, placed at 0.12).
 
 ## F185 — the placement witness answers `unplaced` when ClinVar holds only some of a row's alts, the authored one included
 
@@ -93,6 +117,14 @@ host, which such a row would then never win.
 **Reproduce:** `data/interim/test_shox_par/resolution.csv` and `data/interim/test_witness_ctl/resolution.csv`
 (the control, enriched 2026-12-01); ClinVar's rows from `clinvar-*.parquet` by `rsid`.
 
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM493): resolved as upstream scoped it.** On fresh copies
+(`data/interim/r27_honest`, `r27_ctl`) the values do not move, by design: both SHOX rows still read `unplaced`, and
+rs421016 and rs2395029 read `same_event`. What moved is the wording, read through `describe_machine_table`:
+`placement_verdict` is now *"What `placement_witness` answered about every ALT this row lists … `unplaced` when some
+ALT has no placement by the witness (it may hold the others) … A multi-allelic row whose witness holds only the
+allele a module is about reads `unplaced` (RM493)."* The per-ALT verdict, the finding's option (a), is recorded and
+not placed upstream.
+
 ## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
@@ -116,6 +148,12 @@ large deletion has no single position) is format's call; the warning's text is w
 
 **Reproduce:** `data/interim/test_mt3243_noid` is the reference example's `heteroplasmy.csv` with the five
 identity cells emptied; `compile_module(spec_dir=..., strict=True)`.
+
+**Recheck 2026-12-07, release 0.48.27 (compiler 0.10.0, S170): the warning is fixed.** `data/interim/r27_noid`
+still compiles strict (`positional_rows_placed: 0`, `next_step: null`), and the warning now reads *"heteroplasmy.csv:
+3 of 3 row(s) have no chrom+start and no rsid either, so they name no variant: no VCF record selects them by either
+key and no pass can place them; give each row the variant it is about (rsid, or chrom+start)."* `on_this_surface`
+no longer carries a translated `just-dna-enricher enrich`, so the wrong advice is gone from our surface too.
 
 ## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
 
@@ -147,6 +185,13 @@ on the installed `just_dna_enricher.lookup.lookup_variant` 0.9.0, offline and on
 
 **Reproduce:** `lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` against
 `lookup_variant(rsid="rs1800562")`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM490): the ClinVar call holds.** By coordinate,
+`lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` returns `pathogenic`, 2★ (VCV 9), and `chrom="MT",
+start=3243, ref="A", alts="G"` returns `pathogenic`, 3★ expert panel (VCV 9589); our interim warning is gone.
+Two smaller things stand: on a coordinate key `loci` is still `[]` and `rsid` null (the rsID is only in
+`rsid_candidates`), and the rsID key still leaves `clinvar` out of `checked` while returning ClinVar's calls
+(`rs137852556`: `checked: ["ensembl"]`, two ClinVar calls).
 
 **Not decided here** (the lead's): whether our side owes anything before upstream answers, such as a pivot on
 a single `rsid_candidates` entry or a `next_step`. The tester only records.
