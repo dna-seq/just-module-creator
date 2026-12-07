@@ -12,13 +12,16 @@ candidate: no studies, and it is enriched, not compiled. The name is `test_`-pre
 | rs421016 (GBA1) | rsID alone | an SNV control; its VRS id is minted with or without a FASTA |
 | CFTR F508del | `7,117559591,TCTT,T`, no rsID | the right-shifted spelling of `7:117559590 ATCT>A` (rs113993960): deleting CTT at 117,559,592–594 leaves the same sequence as deleting TCT at 591–593 |
 
-## What it found (findings in `docs/dogfooding.md`)
+## What it found (F186, now in `docs/previous_issues.md`)
 
 - **F186**: with a FASTA whose chromosomes 1 and 7 do not match GRCh38's digests (Ensembl's
   `Homo_sapiens.GRCh38.dna.primary_assembly.fa` on this host), the answer is a plain success. No contig is named as
   not read, and the indel silently goes without a VRS id. `resolution.csv` is byte-identical to a run without the
   argument, while upstream's CLI prints the digest mismatches. With a matching FASTA, the answer still says the
   reference-allele check *"did not run at all"*, though the same setup catches a wrong `ref`.
+  **Fixed in 0.48.28**, rechecked on fresh copies: on Ensembl's file the answer names the 15 contigs it does not
+  read, says the check did not run (`ref_not_checked: "unreachable"`, with the digests) and why one allele has no
+  VRS id; on NCBI's it reports `ref_checked: 2` and no warning.
 
 ## What held
 

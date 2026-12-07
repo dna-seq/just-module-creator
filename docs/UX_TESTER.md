@@ -143,6 +143,26 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Release 0.48.28 (tag v0.48.28, 14c9419), 2026-12-07, stdio on the installed plugin (scratchpad `call28.py`),
+fresh `data/interim/r28_*` copies: F186, F187 and F183's leftover hold fixed** (all three moved to
+`docs/previous_issues.md` by the lead).
+- F186, `enrich_module(offline=true, sequence_uri=)` on `assets/cftr_shifted_indel`:
+  - Ensembl's FASTA (`r28_seq_ens2`): one warning names the 15 contigs it does not read (`1, 2, 3, 6, 7, 9, 10, 12,
+    13, 16, 17, 21, 22, X, Y`, digest mismatch); `ref_checked: 0`, `ref_not_checked: "unreachable"` with the
+    digests of 1 and 7; the VRS line says 1 of 3 alleles has no id, and why.
+  - NCBI's (`r28_seq_ncbi`): `ref_checked: 2`, `vrs_minted: 3`, no warning.
+  - NCBI with a wrong ref (`r28_seq_bad`): `ref_mismatches` names GRCh38's `TCTT`, no warning.
+  - No FASTA (`r28_seq_nofa`): the check *"did not run (offline)"*, and the VRS line points at `--sequence-uri`.
+  - `draft_from_cpic(UGT1A1, offline, Ensembl's FASTA)` (`r28_cpic_ens`) gives the same 15-contig warning. Its
+    withheld line still lists no FASTA among the causes; that half is upstream's (the liaison's S179).
+- F187 (`r28_audit`, `enriched_with=0.9.0` and without): the derivation signal names `licensing.csv`; a copy
+  spelled `sources.csv` (`r28_audit_src`) names `sources.csv`.
+- F183 (`r28_y`, online): `different_events` now reads *"Y:640851 is the pseudoautosomal twin of X:640851, one place
+  spelled on two contigs … author X:640851"*, the compile's words.
+- Seen once, not reproduced: the first call after the update (`r28_seq_ens`, while an `audit_module` call started a
+  second server on the same fresh install) answered `No module named 'fastmcp.server.providers.prefab_payload'`
+  after writing `resolution.csv`. Run alone, the same call answered normally. No finding.
+
 **Release 0.48.27 (tag v0.48.27, just-dna 0.10.0), 2026-12-07, stdio on the installed plugin
 (`~/.claude/plugins/cache/just-dna/just-module-creator/0.48.27`, scratchpad `call27.py`), fresh `data/interim/r27_*`
 copies.** Per finding in `docs/dogfooding.md`:
