@@ -157,7 +157,9 @@ copies.** Per finding in `docs/dogfooding.md`:
 - `draft_from_clinvar` now requires `use` and wrote `panel_provenance` (`panel_provenance_status: written`).
 Then the release's new surface: `enrich_module(sequence_uri=)` works on NCBI's FASTA and is silent on Ensembl's
 (**F186**, `assets/cftr_shifted_indel`); `audit_module(enriched_with=)` names the right tables under the wrong
-spelling (**F187**). Not yet tried: `sequence_uri` on `draft_from_cpic` / `draft_from_civic`.
+spelling (**F187**). `draft_from_cpic(sequence_uri=)` spells UGT1A1's TA-repeat alleles on NCBI's FASTA and is silent the same way on
+Ensembl's (added to F186). Not tried: `draft_from_civic(sequence_uri=)`. The offline no-FASTA CPIC draft took
+about 10 minutes, once; not measured further.
 
 **`registry_members` success path on the polygon, 2026-12-03, main at 0.48.26, stdio (scratchpad `members.py`, one
 server, nine calls in order): holds.** Kit #754 closed in v0.1.306 (rule 23 names these legs); this machine runs

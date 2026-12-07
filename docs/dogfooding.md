@@ -39,6 +39,12 @@ result carries the check's own skip reason.
 The Ensembl file is a plausible first pick for an author: it is the GRCh38 primary assembly, indexed, beside the
 other caches. Why its 1 and 7 differ from GRCh38's digests is not settled here (NCBI's IUPAC codes are one candidate).
 
+**The same on `draft_from_cpic`** (shared `_host_sequences`; UGT1A1, `offline=true`, `data/interim/r27_cpic_*`):
+with NCBI's FASTA the six TA-repeat alleles are spelled (`*28` = `2:233760233 C>CAT`, `*36` `CAT>C`, `*37`
+`C>CATAT`; 14 haplotype rows against 8). With Ensembl's FASTA the answer is the no-FASTA answer, word for word:
+*"6 defining allele(s) … not spelled … the reference could not be read this run (offline, an unreachable sequence
+service, or a contig with no refget accession)"*. The FASTA the caller passed is not among the causes it names.
+
 **What held:** the success path. With the NCBI FASTA the shifted and the left-aligned spelling get the same VRS
 id (`ga4gh:VA.1XMYiWeH-zAzuRLwPcJGQaQ1MHV5Sf0n`), and a wrong `ref` is caught offline. Reference example:
 `assets/cftr_shifted_indel`.
