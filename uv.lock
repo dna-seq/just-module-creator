@@ -1015,7 +1015,7 @@ wheels = [
 
 [[package]]
 name = "just-dna-registry"
-version = "0.35.0"
+version = "0.36.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -1023,9 +1023,9 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/38/ef/2d21d485e0d21c61a53616e83db7ac8d59588915ae72327e61c910d5315a/just_dna_registry-0.35.0.tar.gz", hash = "sha256:275713dfdede736e777c51855643827bf2ea6cdda838f29cb1bb648cee4d4dd6", size = 578475, upload-time = "2026-11-28T00:46:16.833Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/ff/bb8f0a52ee923d227954d225fa5201385e969ae5689cf5639a89df65a9f0/just_dna_registry-0.36.0.tar.gz", hash = "sha256:c1c3ddf1d9ef36f183107f97929fca12d6004bf75913e4136dbddd1acdba5ecb", size = 589071, upload-time = "2026-12-06T23:22:04.39Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/86/11dfa5b5173d5675dc90bbe2a7a3d81cff8fbfdcec4bc30677b44a99f085/just_dna_registry-0.35.0-py3-none-any.whl", hash = "sha256:fb799657c2fd37357e3574d464147c0ee2c6634cb154d85529994725d6c3c9a9", size = 552943, upload-time = "2026-11-28T00:46:15.644Z" },
+    { url = "https://files.pythonhosted.org/packages/40/cb/88c46b65e6d82125e8fecb18982de8b7c7e61760b4da484414517ddd92c7/just_dna_registry-0.36.0-py3-none-any.whl", hash = "sha256:e93b781efb92fe72c1da2cefc9f21792c6706bf8c1c74115b2d24ea7c758880a", size = 563369, upload-time = "2026-12-06T23:22:01.884Z" },
 ]
 
 [[package]]
@@ -1072,7 +1072,7 @@ requires-dist = [
     { name = "just-dna-compiler", specifier = ">=0.10.0,<0.11" },
     { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.10.0,<0.11" },
     { name = "just-dna-format", specifier = ">=0.10.0,<0.11" },
-    { name = "just-dna-registry", specifier = ">=0.35.0" },
+    { name = "just-dna-registry", specifier = ">=0.36.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "platformdirs", specifier = ">=4.12.0" },
     { name = "pydantic", specifier = ">=2" },

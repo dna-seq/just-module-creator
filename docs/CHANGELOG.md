@@ -5,7 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
-- **just-dna 0.10 adopted** (branch `adopt-0.10`): format, compiler and enricher move to `>=0.10.0,<0.11`.
+- **just-dna 0.10 adopted** (branch `adopt-0.10`): format, compiler and enricher move to `>=0.10.0,<0.11`, and the registry client to 0.36.0, which both instances serve on format 0.10.0 (read 2026-12-07); its client surface is unchanged.
 - **`draft_from_clinvar` writes the run's `panel_provenance:` block into `module_spec.yaml`** (upstream RM265): the genes asked for, the significance drafted, the snapshot's sha256, and the genes that yielded no row. Only that key changes, the write is read back through upstream's reader and logged, and it is withheld, never overwritten, where an authored significance differs; `panel_provenance_status` says which. The skills stop teaching the `panel:` pin, whose one reader moved to the licence row's `dataset` in 0.7.
 - **`enrich_module` says which answers came from the host's stored copy** (`answer_usage`): since 0.10 the enricher keeps live answers between runs and asks each source's release first, so per source the answer now counts stored and live subjects, in upstream's wording.
 - **`lookup_variant`, `lookup_citation` and `lookup_old_assembly` say the same** (`answer_usage`): each opens one answer run around its upstream call, so a source's release is asked once per call and a stored answer no longer reaches the caller looking live. `lookup_identifier` now passes the server's one client set to HGNC and OLS4 instead of opening a fresh one per call.

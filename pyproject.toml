@@ -122,7 +122,9 @@ dependencies = [
     # 0.35.0 (both instances serve it from 2026-11-28) floors format/compiler/enricher
     # `>=0.9.0`, so it moves with the trio; lane rows say which key `compares` ran, and
     # `/hint` says which lane was read remotely (`routes`), both carried through.
-    "just-dna-registry>=0.35.0",
+    # 0.36.0 (both instances serve it, on format 0.10.0, from 2026-12-07) floors the trio
+    # `>=0.10.0`, so it moves with the 0.10 adoption; its client surface is unchanged.
+    "just-dna-registry>=0.36.0",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.
