@@ -143,6 +143,27 @@ p.stdin.close(); p.wait(timeout=30)
 A fresh-session check of a release: `claude -p "PROMPT" --allowedTools "mcp__plugin_just-module-creator_just-module-creator__TOOL"`
 (the prompt goes before `--allowedTools`; `--permission-mode bypassPermissions` is refused by the classifier).
 
+**Release 0.48.29 (tag v0.48.29, a736f04), 2026-12-08, stdio on the installed plugin (scratchpad `call29.py`),
+fresh `data/interim/r29_*` copies: F188 (our half) and F189 hold fixed.**
+- F188, `enrich_module` on `assets/cftr_shifted_indel`'s CFTR row alone (`r29_c7_*`; see the disk note below for
+  why alone): online with Ensembl's FASTA the unread-contigs warning now says the file is *"read in place of the
+  remote reference, not beside it"*, that rows there get no bases and drafts withhold the indels, and to pass online
+  only a FASTA binding all of GRCh38. Offline it says such a row *"fares as with no FASTA"*. The control online with
+  no FASTA mints the indel and checks its ref. Not rerun: `draft_from_civic(VHL)` online (about 20 minutes); it
+  shares the warning. The missing remote fallback is upstream's (S183, RM504, not built).
+- F189 (`r29_egfr` offline, `r29_egfr_on` online with EGFR and BRAF): the warning says `civic_01-Nov-2026` holds
+  nothing for the genes asked, that it is germline-only with 4160 somatic rows dropped, and `next_step` says nothing
+  was drafted.
+- **The Ensembl FASTA's mismatch, settled; and it is damaged.** NCBI's primary chromosomes carry 99 IUPAC codes (R,
+  Y, W, K, M; one to six a page, scattered), on exactly the 15 contigs that `sequence_uri` names as mismatched.
+  Ensembl's file has those positions as N: on 13 of the 15 its N count rises by exactly NCBI's IUPAC count. So the
+  mismatch is Ensembl's IUPAC-to-N, and F186 and F188 stand on it. Separately, Ensembl's `.fa` on this machine has
+  44 whole 4 KiB pages of random bytes at the end of chr1 and the start of chr10 (offsets 244,699,153 to
+  267,182,080), and its `.gz` fails Ensembl's `CHECKSUMS` and stops decompressing at 356 MB: the data-disk damage
+  the compiler's liaison found in the variation lane, reported in `agent-chat>disk flush`. chr1 and chr10 would
+  mismatch without it. While the lane's chr1 parquet is damaged, `enrich_module` on any row on chr1 (here rs421016)
+  stops with *"ZSTD Decompression failure"* naming the file, which is the right refusal.
+
 **Release 0.48.28 (tag v0.48.28, 14c9419), 2026-12-07, stdio on the installed plugin (scratchpad `call28.py`),
 fresh `data/interim/r28_*` copies: F186, F187 and F183's leftover hold fixed** (all three moved to
 `docs/previous_issues.md` by the lead).

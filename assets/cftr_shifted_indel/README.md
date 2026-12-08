@@ -44,3 +44,5 @@ Enriched online, the same rows show F188 in `docs/dogfooding.md`. With no `seque
 from the remote reference (`vrs_minted: 3`, `ref_checked: 2`). With Ensembl's FASTA it does not
 (`vrs_minted: 2`, `ref_not_checked: "unreachable"`, *"local FASTA: 7 digest mismatch"*), while the warning says rows on
 unread contigs are treated as if no FASTA were given.
+**Fixed in 0.48.29** (our wording): online the warning now says the FASTA is read in place of the remote reference
+and to pass only one that binds all of GRCh38. The missing remote fallback is upstream's (format S183).

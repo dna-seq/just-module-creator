@@ -11,6 +11,8 @@ this gene it writes nothing. The name is `test_`-prefixed; it is not a catalog c
 author to curate stubbed cells. The local CIViC snapshot (`civic_01-Nov-2026`) is germline-only: 507 records, 476
 of them VHL, with 4160 somatic rows dropped (`release.json`, `non_germline_origin`). EGFR's evidence in CIViC is
 somatic, so the snapshot has none, and nothing in the answer or the docstring says so.
+**Fixed in 0.48.29**: the answer warns that `civic_01-Nov-2026` holds nothing for the genes asked and is
+germline-only (4160 somatic rows dropped), and `next_step` says nothing was drafted.
 
 ## Control
 
