@@ -52,7 +52,11 @@ from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError
 from just_dna_compiler.resolution import pseudoautosomal_twin
 from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
-from just_dna_enricher.civic_draft import CivicDraftError, draft_panel_from_civic
+from just_dna_enricher.civic_draft import (
+    CivicDraftError,
+    draft_panel_from_civic,
+    resolve_civic_reference,
+)
 from just_dna_enricher.clingen import (
     ClinGenError,
     ClinGenUnavailable,
@@ -105,6 +109,7 @@ from just_dna_enricher.pubmind_draft import (
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
+from just_dna_format.snapshot import read_release
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
 
@@ -347,7 +352,7 @@ async def _host_sequences(
     return sequences
 
 
-def _unread_contigs(sequences: SequenceProxy | None) -> list[str]:
+def _unread_contigs(sequences: SequenceProxy | None, *, offline: bool) -> list[str]:
     """One line naming the GRCh38 contigs a `sequence_uri` FASTA supplies no bases for (F186).
 
     Upstream reads a contig only where its digest matches GRCh38's, and says which it
@@ -357,6 +362,13 @@ def _unread_contigs(sequences: SequenceProxy | None) -> list[str]:
     wrote, so it costs nothing after `proxy()`); the grouping by status is ours, so 15
     mismatched contigs read as one line rather than 15. Empty for no URI or a FASTA that
     binds every contig.
+
+    What such a row costs depends on `offline` (F188). Offline nothing else could read it,
+    so it fares as with no FASTA. Online, upstream reads the FASTA *in place of* the remote
+    reference on every contig, so the row gets no bases at all where leaving the URI out
+    would have read the remote reference: the line says so and says what to do. Upstream's
+    RM504 (our format S183) proposes the online fallback; when it is in our lock, the online
+    sentence goes.
     """
     if sequences is None:
         return []
@@ -374,11 +386,52 @@ def _unread_contigs(sequences: SequenceProxy | None) -> list[str]:
         f"{', '.join(chroms)}: {said.get(status, status)}"
         for status, chroms in sorted(by_status.items())
     )
-    return [
+    head = (
         f"sequence_uri: no bases are read from this FASTA on "
-        f"{sum(map(len, by_status.values()))} GRCh38 contig(s) ({parts}). A row there is "
-        "treated as if no FASTA were given: offline, its indel is not left-aligned or minted "
-        "and its ref is not checked."
+        f"{sum(map(len, by_status.values()))} GRCh38 contig(s) ({parts})."
+    )
+    if offline:
+        return [
+            f"{head} Offline a row there fares as with no FASTA: its indel is not "
+            "left-aligned or minted and its ref is not checked."
+        ]
+    return [
+        f"{head} Online this FASTA is read in place of the remote reference, not beside it, "
+        "so a row there gets no bases at all: its indel is not left-aligned or minted, its "
+        "ref is not checked, and a draft withholds the indels it cannot anchor. Without "
+        "sequence_uri this run would read the remote reference on every contig; on a "
+        "networked run pass only a FASTA that binds all of GRCh38."
+    ]
+
+
+def _civic_found_nothing(result: Any, genes: Sequence[str]) -> list[str]:
+    """One line when a CIViC draft admitted no row for the genes asked (F189).
+
+    Upstream counts the gene filter apart from the withholding (`gene_not_requested`) so that
+    "CIViC has nothing for this gene" can be told from "we would not write it", but a run that
+    admitted nothing still answered as an ordinary empty success. The snapshot is built from
+    CIViC's germline evidence only, and CIViC curates most genes somatically (EGFR, its most
+    curated gene, has no germline row in it). That is the builder's design, guarded by a test
+    on `CIVIC_DROP_REASONS`; the count of somatic rows dropped is the snapshot's own
+    `release.json` (`dropped.non_germline_origin`, an undeclared key, so read when present).
+    """
+    if not genes or getattr(result, "skipped", False) or getattr(result, "candidates", None):
+        return []
+    total = (getattr(result, "withheld", {}) or {}).get("gene_not_requested")
+    dataset = getattr(result, "dataset", None) or "the local snapshot"
+    somatic = None
+    reference = resolve_civic_reference()
+    if reference is not None:
+        root = reference if reference.is_dir() else reference.parent.parent
+        release = read_release(root)
+        dropped = ((release.model_extra or {}) if release else {}).get("dropped") or {}
+        somatic = dropped.get("non_germline_origin")
+    held = f"all {total} of its rows are for other genes" if total else "it admitted no row"
+    built = f"; {somatic} somatic rows were dropped when it was built" if somatic else ""
+    return [
+        f"CIViC: {dataset} holds nothing for {', '.join(genes)} ({held}). The snapshot carries "
+        f"CIViC's germline evidence only{built}, and CIViC curates most genes somatically, so "
+        "a gene known to CIViC can still have no row here."
     ]
 
 
@@ -474,6 +527,15 @@ def _draft_result(
         )
     elif dry_run:
         next_step = "Preview only, nothing written. Re-run with dry_run=false to apply."
+    elif not any(t.added or t.already_present or t.differs or t.invalid for t in tables):
+        # F189: CIViC on EGFR answered `candidates: 0`, no tables, and "curate the stubbed
+        # cells" when there were none. An empty run is an answer of its own, and the place to
+        # read it is what the source withheld and why.
+        next_step = (
+            "Nothing was drafted, so there are no cells to curate. `withheld` counts what the "
+            "source had and why none of it was written, and `warnings` says what the source "
+            "holds; it may simply have nothing for what you asked."
+        )
     elif source == "strchive":
         # A binning table has no genotype or weight, and its drafter leaves the bands out
         # by design (F134), so the variant tables' next step names cells it does not have.
@@ -651,7 +713,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         left out; `keep_par_twin=true` records both, for an unmasked Y PAR.
         `sequence_uri` (`fasta+file:///abs/path.fa`, or the path) reads reference bases from an
         indexed GRCh38 FASTA on this host, offline too, so an offline run can left-align indels;
-        a contig whose bases do not match GRCh38 is not read, and `warnings` names each. The
+        a contig whose bases do not match GRCh38 is not read, and `warnings` names each.
+        Online the FASTA replaces the remote reference rather than adding to it, so a contig
+        it does not bind gets no bases: online, pass one that binds all of GRCh38. The
         first use digests the file (minutes for a whole genome) and writes
         `<fasta>.refget.json` beside it.
         """
@@ -804,7 +868,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
 
         vrs = getattr(result, "vrs", None)
         mismatches = [str(m) for m in getattr(result, "ref_mismatches", []) or []]
-        warnings: list[str] = await run_sync(lambda: _unread_contigs(sequences))
+        warnings: list[str] = await run_sync(
+            lambda: _unread_contigs(sequences, offline=eff_offline)
+        )
         # What the ref check DID is upstream's `RefCheck` (RM45), not a guess from `offline`:
         # with a host FASTA the check runs offline, and the old line keyed on `offline` told
         # an author whose FASTA had just caught a wrong ref that nothing was checked (F186).
@@ -1073,7 +1139,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `sequence_uri` (as `enrich_module` takes it: an indexed GRCh38 FASTA on this
         host) supplies the bases a DEL, INS or repeat-count allele is spelled with.
         Offline, it is the only source of them; without it those rows are withheld
-        with the reason.
+        with the reason. Online it replaces the remote reference on every contig.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1106,7 +1172,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         # Upstream's withheld reason names offline and a missing accession, never the FASTA the
         # caller passed; the contigs it would not read are ours to name beside it (F186).
-        report.warnings[:0] = await run_sync(lambda: _unread_contigs(sequences))
+        report.warnings[:0] = await run_sync(
+            lambda: _unread_contigs(sequences, offline=eff_offline)
+        )
         return report
 
     @mcp.tool(
@@ -1674,11 +1742,14 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `direction=contested` exists in `variants.csv` for exactly that. Nothing is
         auto-resolved, because which side wins is a judgement.
 
-        Identity comes back as a CAID from the ClinGen Allele Registry where CIViC gives a
-        coordinate rather than an rsID, so rows resolve that could not be joined on rsID
-        alone. `offline=true` uses only the local snapshot. `sequence_uri` (as
+        The snapshot holds CIViC's germline evidence only, and CIViC curates most genes
+        somatically, so a gene it knows can draft nothing; `warnings` says when none of
+        `genes` had a row. Identity comes back as a CAID from the ClinGen Allele Registry
+        where CIViC gives a coordinate rather than an rsID. `offline=true` uses only the
+        local snapshot. `sequence_uri` (as
         `enrich_module` takes it: an indexed GRCh38 FASTA on this host) supplies the bases
-        that anchor and left-align a one-sided indel; offline, it is the only source of them.
+        that anchor and left-align a one-sided indel; offline, it is the only source of them,
+        and online it replaces the remote reference on every contig.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1721,7 +1792,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             findings=findings,
         )
-        report.warnings[:0] = await run_sync(lambda: _unread_contigs(sequences))
+        report.warnings[:0] = await run_sync(
+            lambda: _unread_contigs(sequences, offline=eff_offline)
+        )
+        report.warnings += await run_sync(lambda: _civic_found_nothing(result, genes))
         return report
 
     @mcp.tool(

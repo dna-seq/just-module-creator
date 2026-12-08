@@ -17,10 +17,11 @@ from dataclasses import fields
 from pathlib import Path
 
 import pytest
-from conftest import offline_settings
+from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError, append_rows, stub_template
 from just_dna_enricher.answer_store import AnswerUsage
+from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
@@ -2289,7 +2290,71 @@ async def test_the_drafts_name_the_contigs_a_fasta_does_not_supply(
     assert line.startswith("sequence_uri: no bases are read from this FASTA on 25 GRCh38 contig(s)")
     assert "1: bases differ from GRCh38's (digest mismatch)" in line
     assert "7, " in line and "not in the file" in line
+    assert "Offline a row there fares as with no FASTA" in line
+    assert "in place of the remote reference" not in line
     assert not any(w.startswith("sequence_uri:") for w in bare.warnings)
+
+
+async def test_online_the_unread_contigs_line_says_the_fasta_replaced_the_remote(
+    make_client, tmp_path, monkeypatch
+):
+    """F188: online, upstream reads a FASTA in place of the remote reference, so a row on a
+    contig it does not bind gets no bases where no FASTA would have read the remote. The
+    F186 line said such a row is treated as if no FASTA were given, true offline only;
+    Ensembl's FASTA cost CIViC's VHL draft 34 indels and the CFTR indel its VRS id."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    fasta = _fasta(tmp_path, indexed=True)
+    monkeypatch.setattr(passes, "draft_gene", lambda *_a, **_k: PgxDraftResult())
+    call = {
+        "spec_dir": str(spec),
+        "use": "non-commercial",
+        "gene": "UGT1A1",
+        "sequence_uri": str(fasta),
+    }
+    async with make_client(routed_settings()) as client:
+        online = (await client.call_tool("draft_from_cpic", call)).data
+
+    line = online.warnings[0]
+    assert line.startswith("sequence_uri: no bases are read from this FASTA on 25 GRCh38 contig(s)")
+    assert "Online this FASTA is read in place of the remote reference, not beside it" in line
+    assert "a draft withholds the indels it cannot anchor" in line
+    assert "fares as with no FASTA" not in line
+
+
+async def test_a_draft_that_wrote_nothing_does_not_ask_to_curate_stubbed_cells(
+    make_client, tmp_path, monkeypatch
+):
+    """F189: CIViC on EGFR answered `candidates: 0`, no tables, and "curate the stubbed
+    cells" when there were none. EGFR is CIViC's most curated gene, somatically, and the
+    snapshot is germline-only; the answer now says the draft is empty and why."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    empty = CivicDraftResult(
+        withheld={"gene_not_requested": 507}, candidates=0, dataset="civic_01-Nov-2026"
+    )
+    monkeypatch.setattr(passes, "draft_panel_from_civic", lambda *_a, **_k: empty)
+    call = {"spec_dir": str(spec), "genes": ["EGFR"], "use": "commercial"}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_civic", call)).data
+
+    assert report.candidates == 0
+    assert report.next_step.startswith("Nothing was drafted, so there are no cells to curate")
+    assert "stubbed" not in report.next_step
+    line = next(w for w in report.warnings if w.startswith("CIViC:"))
+    assert (
+        "civic_01-Nov-2026 holds nothing for EGFR (all 507 of its rows are for other genes)" in line
+    )
+    assert "germline evidence only" in line
+
+
+def test_the_civic_snapshot_drops_somatic_rows_as_the_warning_says():
+    """The F189 line says the snapshot is germline-only. That is the builder's design, not a
+    schema fact we can generate, so this guards it: the moment the builder stops dropping
+    somatic rows, this fails and the line comes out."""
+    assert "non_germline_origin" in CIVIC_DROP_REASONS
 
 
 async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(

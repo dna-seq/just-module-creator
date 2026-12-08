@@ -6,6 +6,62 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F189 — `draft_from_civic` on a gene the snapshot does not carry answers an empty success
+
+**Found:** 2026-12-07, tester, plugin 0.48.28, stdio · **Severity:** low · **Status:** resolved here 2026-12-08:
+a draft that wrote nothing says so in `next_step` instead of asking to curate stubbed cells (every drafter,
+`passes._draft_result`); `draft_from_civic` warns when none of the genes asked had a row, naming the snapshot, its
+germline-only build and the somatic rows it dropped (`passes._civic_found_nothing`), and its docstring says the
+snapshot is germline-only (tests `test_a_draft_that_wrote_nothing_does_not_ask_to_curate_stubbed_cells`,
+`test_the_civic_snapshot_drops_somatic_rows_as_the_warning_says`). Previously: open; ours (the answer and the
+docstring).
+
+`draft_from_civic(genes=["EGFR"], use="commercial")`, online and offline, with and without a FASTA, answers
+`candidates: 0`, `tables: []`, `warnings: []`, `withheld: {"gene_not_requested": 507}`, and a `next_step` of
+*"Curate the stubbed cells — genotype, state, weight, conclusion are yours"*, when there are no cells. EGFR is
+the gene CIViC curates most, but somatically: the local snapshot (`civic_01-Nov-2026`, 507 records, 476 of them
+VHL) is germline-only, its `release.json` counting 4160 rows dropped as `non_germline_origin`. Neither the tool's
+docstring nor the answer says the snapshot is germline-only, or that nothing was found for the gene asked. The
+only trace is `gene_not_requested` equal to the whole snapshot, which reads as "you asked for something else".
+
+**Reproduce:** `data/interim/r28_civic_nofa` (offline), `r28_civic_egfr_on` (online).
+
+**`draft_from_civic(sequence_uri=)` offline, what held:** VHL's 120 drafted rows are identical with no FASTA,
+NCBI's and Ensembl's (`r28_civic_vhl_{nofa,ncbi,ens}`). The indels that need anchoring are the 138 placed only
+through the ClinGen Allele Registry, which offline does not consult, so offline the FASTA has nothing to serve in
+this snapshot. Ensembl's run adds the unread-contigs warning, correctly.
+
+## F188 — online, a `sequence_uri` FASTA that does not match GRCh38 costs rows, and the warning says it costs nothing
+
+**Found:** 2026-12-07, tester, plugin 0.48.28 (enricher 0.10.0), stdio on the installed plugin · **Severity:**
+medium · **Status:** ours resolved here 2026-12-08: online, the line says the FASTA is read in place of the
+remote reference, that a row on an unread contig gets no bases and a draft withholds the indels it cannot anchor,
+and to pass online only a FASTA that binds all of GRCh38; offline it keeps the old reading
+(`passes._unread_contigs(offline=)`, tests `test_online_the_unread_contigs_line_says_the_fasta_replaced_the_remote`
+and `test_the_drafts_name_the_contigs_a_fasta_does_not_supply`); the guides and the three docstrings say the same.
+Upstream's half, an online fallback to the remote reference for an unbound contig, is format S183 / their RM504,
+tracked in `just-dna-format-pending-fixes.md`; the online sentence comes out when it is in our lock. Previously:
+open. The warning is ours (`passes._unread_contigs`, F186's fix); not falling back to the remote reference for an
+unread contig while online is upstream's `SequenceProxy`, for the lead to route.
+
+F186's fix names the contigs a FASTA does not supply and says: *"A row there is treated as if no FASTA were given:
+offline, its indel is not left-aligned or minted and its ref is not checked."* That is true offline. Online it is
+not: without a FASTA an online run reads the remote reference, but with a FASTA it reads only the file, and on an
+unread contig it gets nothing.
+
+| call, online | no `sequence_uri` | Ensembl's `Homo_sapiens.GRCh38.dna.primary_assembly.fa` (1, 2, 3, 6, 7, … unread) |
+|---|---|---|
+| `enrich_module` on `assets/cftr_shifted_indel` | `vrs_minted: 3`, `ref_checked: 2`, the indel gets `ga4gh:VA.1XMYiWeH-zAzuRLwPcJGQaQ1MHV5Sf0n`, no warning | `vrs_minted: 2`, `ref_checked: 0`, `ref_not_checked: "unreachable"` (*"local FASTA: 7 digest mismatch"*), the indel has no VRS id |
+| `draft_from_civic(genes=["VHL"])` | 204 `variants.csv` rows | 170 rows; `withheld.anchor_base_unreadable: 39`, *"the GRCh38 reference could not supply its anchored, left-aligned spelling … local FASTA: 3 digest mismatch"*. The 34 missing rows are all indels |
+
+Each run's own lines name the local FASTA as the cause, so the file was read in place of the remote reference, not
+beside it. An author who passes the FASTA "to be safe" on a networked run loses rows, and the one warning that
+mentions it tells them the rows are handled as if they had passed nothing.
+
+**Reproduce:** `data/interim/r28_seq_on` and `r28_seq_on_ens` (enrich, about a minute each);
+`r28_civic_vhl_on` and `r28_civic_vhl_on_ens` (CIViC online, about 20 minutes each; the no-FASTA run outlived a
+25-minute client timeout and finished writing on its own).
+
 ## F187 — `audit_module(enriched_with=)` names `sources.csv` in a module whose file is `licensing.csv`
 
 **Found:** 2026-12-07, tester, plugin 0.48.27 · **Severity:** low · **Status:** resolved here 2026-12-07 (unreleased): the signal keys upstream's records by

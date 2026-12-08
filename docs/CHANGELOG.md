@@ -5,6 +5,12 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.29] — 2026-12-08
+
+- **Online, the unread-contigs warning says a `sequence_uri` FASTA replaced the remote reference** (F188): on a networked run upstream reads the FASTA in place of the remote reference, so a row on a contig it does not bind gets no bases at all and a draft withholds the indels it cannot anchor. The line said such a row was treated as if no FASTA were given, true offline only; it now says which, and to pass online only a FASTA that binds all of GRCh38. The fallback itself is upstream's (format S183).
+- **A draft that wrote nothing says so** (F189): `next_step` no longer asks to curate stubbed cells that do not exist, and `draft_from_civic` warns when none of the genes asked had a row, naming the snapshot as germline-only (CIViC curates most genes somatically, EGFR among them).
+- **Weekly dependency bump** (2026-12-08): 16 packages, fastmcp 4.2.7; the registry client stays at 0.36.0, what both instances serve.
+
 ## [0.48.28] — 2026-12-07
 
 - **`enrich_module` says what the reference-allele check did, from upstream's own record** (F186): `ref_checked` counts the rows compared and `ref_not_checked` says why the check did not run, with the reads that failed. Offline with a host FASTA the check runs, and the answer no longer says it did not; a FASTA left unread no longer reads as a clean pass. Upstream's VRS shortfall line (how many alleles carry no id, and why) reaches the answer beside `vrs_minted`.

@@ -40,6 +40,9 @@ reference check — the only thing that can catch a shifted coordinate — **doe
 an empty `ref_mismatches` with `ref_not_checked` set means *unchecked*, never *clean*. A FASTA can bind
 some contigs and not others (Ensembl's primary assembly fails GRCh38's digest on several);
 `warnings` names the contigs it did not read, and the VRS coverage line names the alleles left without an id.
+**Online, a FASTA replaces the remote reference instead of adding to it**: a contig it does not bind gets no
+bases at all, where leaving `sequence_uri` out would have read the remote reference. On a networked run pass
+only a FASTA that binds every contig (NCBI's `GCF_000001405.40` does), or none.
 
 ### If this machine has no snapshots: `remote_derive`
 
