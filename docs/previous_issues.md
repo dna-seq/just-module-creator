@@ -109,7 +109,10 @@ not. The warning is `passes.py`'s, raised on `offline and not mismatches` regard
 result carries the check's own skip reason.
 
 The Ensembl file is a plausible first pick for an author: it is the GRCh38 primary assembly, indexed, beside the
-other caches. Why its 1 and 7 differ from GRCh38's digests is not settled here (NCBI's IUPAC codes are one candidate).
+other caches. Why its contigs differ from GRCh38's digests was settled by the tester on 2026-12-08 (`44bcd05`): NCBI's
+GRCh38 carries 99 IUPAC ambiguity codes, on exactly the 15 contigs that fail, and Ensembl writes `N` in their place,
+so the bases differ by design, not by damage. (This disk's Ensembl `.fa` is also damaged on chr1 and chr10, found
+the same day; the mismatch on the other 13 contigs does not depend on it.)
 
 **The same on `draft_from_cpic`** (shared `_host_sequences`; UGT1A1, `offline=true`, `data/interim/r27_cpic_*`):
 with NCBI's FASTA the six TA-repeat alleles are spelled (`*28` = `2:233760233 C>CAT`, `*36` `CAT>C`, `*37`
