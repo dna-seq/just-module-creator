@@ -23,6 +23,7 @@ from just_dna_compiler.draft import DraftError, append_rows, stub_template
 from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
+from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.pgx_draft import PgxDraftResult
@@ -2024,6 +2025,39 @@ async def test_a_row_judged_a_different_event_is_named_in_the_answer(
     assert line.startswith("rs1800562: ")
     assert "6:26092913" in line and "MT:3243:G" in line and "unplaced" in line
     assert not any("rs4988235" in e for e in report.different_events)
+
+
+async def test_a_row_clinvar_could_not_compare_is_counted_not_agreed(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F198 (tester; upstream S189 → RM518): CFTR F508del authored right-shifted
+    (7:117559591 TCTT>T) has no ClinVar record at that spelling, so its clin_sig was never
+    compared, and the answer kept only `clin_sig_conflicts`: empty, which read as agreement.
+    Upstream's comparison carries the denominator and the misses; both reach the answer now."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    class _Result:
+        rows: list[ResolutionRow] = []
+        unresolved: list[str] = []
+        sources = ["ensembl", "clinvar"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        clin_sig_comparison = ClinSigComparison(compared=1, no_record=1)
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.clin_sig_conflicts == []
+    assert report.clin_sig_compared == 1
+    assert report.clin_sig_no_record == 1
+    assert any(w.startswith("1 resolved row(s) had no ClinVar record") for w in report.warnings)
 
 
 async def test_a_pseudoautosomal_twin_reads_as_one_place_not_a_different_variant(

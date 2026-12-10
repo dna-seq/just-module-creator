@@ -932,6 +932,14 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "`refresh_sidecar(sidecar='resolution.csv')` re-derives it so the "
                 "reference's answer is recorded."
             )
+        comparison = getattr(result, "clin_sig_comparison", None)
+        no_record = getattr(comparison, "no_record", 0) or 0
+        if no_record:
+            warnings.append(
+                f"{no_record} resolved row(s) had no ClinVar record at their coordinates, so their "
+                "clin_sig was not compared (`clin_sig_no_record`): unchecked, not agreed. A "
+                "right-shifted indel spelling is one cause; ClinVar files indels left-aligned."
+            )
         return EnrichReport(
             success=True,
             spec_dir=str(target),
@@ -952,6 +960,10 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             ref_mismatches=mismatches,
             clin_sig_conflicts=[str(c) for c in getattr(result, "clin_sig_conflicts", []) or []],
             clin_sig_not_checked=getattr(result, "clin_sig_not_checked", None),
+            # F198: upstream's comparison carries its denominator and the rows it could not ask;
+            # without them a row ClinVar has no record for read as agreeing.
+            clin_sig_compared=getattr(comparison, "compared", None),
+            clin_sig_no_record=getattr(comparison, "no_record", None),
             stale_rsids=[str(s) for s in getattr(result, "stale_rsids", []) or []],
             allele_mismatches=[
                 _allele_mismatch_line(m) for m in getattr(result, "allele_mismatches", []) or []

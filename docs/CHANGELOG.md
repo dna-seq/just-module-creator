@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_module` counts the clin_sig values ClinVar could not compare** (F198, our half; upstream's is S189 → RM518): `clin_sig_compared` and `clin_sig_no_record` carry upstream's comparison, and a warning names rows with no ClinVar record at their coordinates (a right-shifted indel is one cause), which an empty `clin_sig_conflicts` read as agreement.
 ## [0.48.30] — 2026-12-10
 
 - **`refresh_sidecar`'s refusal says which tool a CLI step it names is** (F199): upstream's "run `just-dna-enricher enrich` first" now comes with `on_this_surface` naming `enrich_module`, and `next_step` no longer points at a copy that does not exist.
