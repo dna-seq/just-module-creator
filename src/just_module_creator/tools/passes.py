@@ -931,6 +931,15 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "`refresh_sidecar(sidecar='resolution.csv')` re-derives it so the "
                 "reference's answer is recorded."
             )
+        withdrawn = _withdrawn_lines(getattr(result, "rows", []) or [])
+        if withdrawn:
+            warnings.append(
+                f"{len(withdrawn)} rsID(s) dbSNP withdrew (rsid_status=withdrawn in "
+                "resolution.csv): " + "; ".join(withdrawn) + ". validate_module and "
+                "compile_module refuse such a row in best_effort as well as strict. The "
+                "remedy is the module's: drop the rsID and keep the coordinates, through a "
+                "logged edit (module-curate; resolution.md point 5)."
+            )
         return EnrichReport(
             success=True,
             spec_dir=str(target),
@@ -978,6 +987,27 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             warnings=warnings,
             note=_REGENERATE_NOTE,
         )
+
+
+def _withdrawn_lines(rows: list[Any]) -> list[str]:
+    """The rows `resolution.csv` marks `rsid_status=withdrawn`, one line per rsID, sorted (F190).
+
+    From 0.11 an offline enrichment records a withdrawal for every rsID dbSNP lists as
+    unsupported (the `dbsnp_history` lane), and the compile then refuses the row in both modes.
+    Upstream says so only in a log line, so the answer read `success` with no warning while the
+    sidecar it had just written carried the verdict. Reading it back is ours.
+    """
+    lines: dict[str, str] = {}
+    for row in rows:
+        if getattr(row, "rsid_status", None) != "withdrawn":
+            continue
+        rsid = str(getattr(row, "rsid", "") or getattr(row, "variant_key", "") or "?")
+        chrom, start = getattr(row, "chrom", None), getattr(row, "start", None)
+        ref, alts = getattr(row, "ref", None), getattr(row, "alts", None)
+        place = f" at {chrom}:{start}" if chrom and start is not None else ""
+        allele = f" {ref}>{alts}" if place and ref and alts else ""
+        lines[rsid] = f"{rsid}{place}{allele}"
+    return [lines[key] for key in sorted(lines)]
 
 
 def _different_event_lines(rows: list[Any]) -> list[str]:

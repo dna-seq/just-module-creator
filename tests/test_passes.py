@@ -2026,6 +2026,61 @@ async def test_a_row_judged_a_different_event_is_named_in_the_answer(
     assert not any("rs4988235" in e for e in report.different_events)
 
 
+async def test_a_withdrawn_rsid_is_named_in_the_answer(make_client, tmp_path, monkeypatch) -> None:
+    """F190 (tester 6242d2b): offline on 0.11, `enrich_module` wrote rs2152382691 with
+    `rsid_status=withdrawn` from the dbSNP history lane and answered `success` with no warning,
+    though `validate_module` and both compiles then refuse the row. The rows are upstream's own
+    model, so a renamed field fails here rather than going quiet."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    withdrawn = ResolutionRow(
+        variant_key="rs2152382691",
+        rsid="rs2152382691",
+        chrom="6",
+        start=56464724,
+        ref="C",
+        alts="A",
+        status="resolved",
+        source="dbsnp",
+        authority="dbsnp",
+        rsid_status="withdrawn",
+    )
+    merged = ResolutionRow(
+        variant_key="rs332",
+        rsid="rs332",
+        chrom="3",
+        start=46373453,
+        status="resolved",
+        source="ensembl",
+        rsid_status="merged",
+        rsid_current="rs121909001",
+    )
+
+    class _Result:
+        rows = [merged, withdrawn]
+        unresolved: list[str] = []
+        sources = ["ensembl", "dbsnp"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.resolved == 2, "the haystack: both rows reached the answer"
+    [line] = [w for w in report.warnings if "withdrew" in w]
+    assert line.startswith("1 rsID(s) dbSNP withdrew")
+    assert "rs2152382691 at 6:56464724 C>A" in line
+    assert "drop the rsID and keep the coordinates" in line
+    assert "rs332" not in line
+
+
 async def test_a_pseudoautosomal_twin_reads_as_one_place_not_a_different_variant(
     make_client, tmp_path, monkeypatch
 ) -> None:

@@ -1934,7 +1934,12 @@ class EnrichReport(BaseModel):
     clin_sig_not_checked: str | None = Field(
         default=None, description="Why the clin_sig check did not run, when it did not."
     )
-    stale_rsids: list[str] = Field(description="rsIDs that were merged or withdrawn.")
+    stale_rsids: list[str] = Field(
+        description="rsIDs the identifier check found merged or withdrawn. That check asks a "
+        "live source, so an offline run leaves this empty: there the dbSNP history lane's "
+        "verdicts are in resolution.csv's rsid_status, and a withdrawn rsID is named in "
+        "`warnings`."
+    )
     allele_mismatches: list[str] = Field(
         default_factory=list,
         description="rsIDs the source HAS, answered only at loci the authored genotype "
