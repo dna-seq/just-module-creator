@@ -127,7 +127,9 @@ S186 answered as compiler RM515; its widening reproduced here the same evening: 
 the asset writes rs2152382691 `live`/`ensembl` and the best_effort compile passes it (F191, asset README "Online").
 Recheck both halves at RM515's release.
 F192 rechecked on main 41bce45 the same evening: the rsID forms hold fixed; the coordinate form regressed (F193,
-to the lead), and two older registry-route defects surfaced (F194, F195). Recheck F193 at the lead's fix.
+to the lead), and two older registry-route defects surfaced (F194, F195). Recheck F193 at the lead's fix. The `frequencies=true` fallback on the registry route (HTTP 422, empty `start`) is
+registry S39, fixed for registry 0.36.3: recheck `lookup_variant(rsid=rs1065852, frequencies=true)` on the registry
+route once our lock carries it.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 
