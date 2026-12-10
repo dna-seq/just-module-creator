@@ -1,0 +1,3 @@
+gene,gene_id,disease_id,disease_label,moi,classification,classification_raw,classification_date,submitter,assertion_id,report_url,dataset,source,status,fetched_at
+HTT,HGNC:4851,MONDO:0007739,Huntington disease,autosomal_dominant,definitive,Definitive,2021-11-08T19:39:55Z,General Gene Curation Expert Panel,CGGV:assertion_617c18ee-9476-4bc0-b403-20bc55150c7c-2021-11-08T193955.489Z,https://search.clinicalgenome.org/kb/gene-validity/CGGV:assertion_617c18ee-9476-4bc0-b403-20bc55150c7c-2021-11-08T193955.489Z,clingen_gene_validity_2026-12-10,clingen,resolved,2026-12-10T17:56:52Z
+HTT,,MONDO:0007739,Huntington disease,autosomal_dominant,definitive,Definitive,,STRchive,HD_HTT,,strchive_v2.29.1,strchive,resolved,2026-12-10T17:56:53Z

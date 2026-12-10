@@ -52,7 +52,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | `acmg_sf` vs the ACMG SF list | `check_acmg` | `check-acmg` |
 | repeat bands vs STRchive | `check_repeat_bands` | `check-repeat-bands` |
 | which papers an index holds per locus | `check_literature_coverage` | `litvar coverage` |
-| **fact tables from ClinGen / ClinVar / STRchive** | — | `gene-validity`, `strchive-validity`, `assertions` |
+| **fact tables from ClinGen / ClinVar / STRchive** (first fill or re-derive) | `refresh_sidecar(sidecar="gene_validity.csv")`, `refresh_sidecar(sidecar="clinical_assertions.csv")` | `gene-validity`, `strchive-validity`, `assertions` |
 | **published GWAS effect sizes** | `enrich_gwas_effects` | `gwas` |
 | **which rsID sits at a GRCh37 coordinate** | `lookup_old_assembly` | `hint recover` |
 | **locus-to-gene, colocalisations, consequences** (Open Targets) | — | `opentargets enrich` |

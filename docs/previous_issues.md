@@ -6,6 +6,22 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F197 — three documents say no tool fills `gene_validity.csv` the first time; `refresh_sidecar` does
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** low (an agent is sent to
+the CLI for what the server does) · **Status:** resolved here 2026-12-10 in `413a8df`: `cli_map` maps `gene-validity`,
+`strchive-validity` and `assertions` to `refresh_sidecar` (its sidecar argument), `CLI.md` names the tool, and
+`gene_validity.md`'s first gotcha says it is the one route. `tests/test_cli_map.py` asserts `refresh_sidecar` is
+among the mapped tools.
+
+`cli_map.py` says *"no tool fills gene_validity.csv the first time"*, `references/gene_validity.md`'s first gotcha
+says the table is *"CLI-only"* and to *"shell out to `just-dna-enricher gene-validity <dir>`. Do that"*, and
+`CLI.md` shows `—` in the MCP column for it. On a copy of `assets/htt_cag_repeats` with no such file,
+`refresh_sidecar(sidecar="gene_validity.csv")` ran both passes (ClinGen's and STRchive's) and wrote two rows and
+their two licence rows, `success: true`.
+
+**Reproduce:** `assets/gene_validity_first_fill/` (README).
+
 ## F196 — `draft_from_clinvar` says `genes_unmatched` lists the genes that yielded no row; a hand-authored row of the gene takes it off the list
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** medium (the block

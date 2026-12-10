@@ -73,6 +73,12 @@ _AUTHORING: dict[str, str] = {
     f"{ENRICHER} cache status": "registry_caches, or provision_caches(dry_run=true)",
     f"{ENRICHER} cache pull": "provision_caches",
     f"{ENRICHER} cache prepare": "provision_caches",
+    # `refresh_sidecar` fills these tables the first time as well as re-deriving one that
+    # exists (F197: an abstention here said otherwise and sent agents to the CLI). The
+    # gene_validity sidecar runs ClinGen's pass and STRchive's together.
+    f"{ENRICHER} gene-validity": 'refresh_sidecar(sidecar="gene_validity.csv")',
+    f"{ENRICHER} strchive-validity": 'refresh_sidecar(sidecar="gene_validity.csv")',
+    f"{ENRICHER} assertions": 'refresh_sidecar(sidecar="clinical_assertions.csv")',
 }
 
 # Commands with no tool here, and why. The CLI is the route for each.
@@ -114,20 +120,9 @@ _ABSTAINED: dict[str, str] = {
         "asks whether a built ClinVar-GKM snapshot is current, which is the operator's call "
         "to rebuild it, not an author's"
     ),
-    f"{ENRICHER} gene-validity": (
-        "no tool fills gene_validity.csv the first time; refresh_sidecar re-derives one that exists"
-    ),
-    f"{ENRICHER} strchive-validity": (
-        "no tool fills gene_validity.csv the first time; refresh_sidecar runs STRchive's pass "
-        "beside ClinGen's on one that exists"
-    ),
     f"{ENRICHER} fasta index": (
         "indexes a GRCh38 FASTA the host provides (no lane publishes one): a host's "
         "provisioning step, not an author's"
-    ),
-    f"{ENRICHER} assertions": (
-        "no tool fills clinical_assertions.csv the first time; refresh_sidecar re-derives "
-        "one that exists"
     ),
 }
 

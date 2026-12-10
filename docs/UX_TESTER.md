@@ -134,8 +134,18 @@ route once our lock carries it.
 `assets/lookup_route_divergence`, "Recheck of F193…"). Recheck at the release that carries b906956: a fresh session.
 **`panel_provenance` second pass, 2026-12-10 ~17:50Z, 0.48.29, host MCP:** withheld/merge/only-the-key/logged hold;
 F196 (`genes_unmatched` counts a hand-authored row; our wording overclaims, the field's semantics to the liaison;
-posted 648981608). Asset `assets/panel_provenance_unmatched`. Next unattended probe: `refresh_sidecar` on
-`gene_validity.csv` for a repeat module (both producers; no STRchive row read as withdrawn).
+posted 648981608). Asset `assets/panel_provenance_unmatched`. The wording half holds fixed on fe42287 (read
+2026-12-10); the field's semantics is compiler S188 (liaison, ed5af4d): recheck at its answer.
+**`gene_validity.csv` refresh, 2026-12-10 ~18:00Z, 0.48.29, host MCP, copy `data/interim/r30_htt`:** a first
+`refresh_sidecar` with no file on disk ran both passes and wrote ClinGen's HTT row and STRchive's `HD_HTT`. So
+`cli_map.py`'s *"no tool fills gene_validity.csv the first time"* and `references/gene_validity.md` gotcha 1
+(*"CLI-only ... shell out"*) read stale; CLI.md:55 shows `—` for it too. Filed as F197 (asset
+`assets/gene_validity_first_fill`). Two later refreshes met ClinGen's export disconnecting: each refused,
+restored byte-for-byte, classified nothing (holds). **Owed:** the STRchive-not-withdrawn half, once ClinGen
+answers: `refresh_sidecar(spec_dir=data/interim/r30_htt, sidecar=gene_validity.csv)`, expect `HD_HTT` in neither
+`only_in_capture` nor `conflicts`. Run it back-to-back with a first fill on a fresh copy of
+`assets/htt_cag_repeats`: if the fill succeeds while the refresh fails, that is a refresh-path finding, not an outage.
+**Next probe candidate:** the same first-fill call on `clinical_assertions.csv`, which shares CLI.md's `—` row.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 
