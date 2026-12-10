@@ -115,6 +115,22 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
+rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format
+S183 / RM504 is in our lock (built on just-dna-compiler main 2026-12-10, a patch, not cut; online with Ensembl's FASTA
+the indel should then mint from the remote reference); F184's literature-pass half at RM495 (0.12). After the
+/data move, the reference FASTAs and lanes are new copies: rerun `assets/cftr_shifted_indel` before trusting a result.
+
+**Waits until the /data move (2026-12-11) and the sysadmin's `/data/uv` sweep: three Codex 0.172 to 0.175 host
+changes, asked by the liaison (648926235; `docs/UPSTREAM_HOSTS.md`, Codex 0.175.0).** (1) 0.172 lazy start: after a
+reinstall, does the cold `.venv` build on the first tool call finish inside `tool_timeout_sec`/`startup_timeout_sec`?
+(2) 0.173's discovery watchdog: which wire does a server silent through `uv sync` land on? (3) 0.175 patch hooks on
+shell-submitted patches: does the trace ledger record one edit twice? Why it waits: today's uv cache builds a cold venv
+broken (truncated fastmcp-slim files), so (1) and (2) would measure the disk. How: a throwaway `CODEX_HOME` as
+`tests/test_codex_install.py` builds it, never the person's own install (it is disabled there at 0.48.24, their
+setting). Needs the person once: Codex auth in that home and the plugin's hooks trusted in `/hooks` for (3); ask
+while they are present. RECORD-hash the venv before reading a failure.
+
 **Recipe change, 2026-11-29 (CLAUDE.md §11):** sessions in this repo now install the plugin from GitHub like every
 consumer. A plain `claude -p` here therefore tests the pushed and tagged release, which is the right check for a
 release. To try main before a tag, use `claude --plugin-dir .`. `call.py` probes keep running this checkout. The

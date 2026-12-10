@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: An rsID dbSNP withdrew, and one it merged
+  description: An enrich probe of the dbSNP history lane, just-dna 0.11
+  report_title: dbSNP withdrawn and merged rsIDs
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_dbsnp_withdrawn
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38

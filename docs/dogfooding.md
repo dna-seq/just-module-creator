@@ -14,6 +14,31 @@ is usable, and what is missing.
 
 ---
 
+## F190 — `enrich_module` answers `success` for a row it just marked withdrawn, which then refuses the compile in both modes
+
+**Found:** 2026-12-10, tester, branch `adopt-0.11` (09d7de6, just-dna 0.11.0, not released), stdio on that
+worktree's server · **Severity:** low · **Status:** open.
+
+`enrich_module(offline=true)` on `assets/dbsnp_withdrawn_rsid` (rs2152382691, which dbSNP lists as unsupported, and
+the merged rs332 as a control) writes what 0.11 promises: rs2152382691 at `6:56464724 C>A` with `authority=dbsnp`,
+`rsid_status=withdrawn`, `source_release=dbsnp_157`. But its answer is `success: true`, `resolved: 2`,
+`unresolved: []`, and its only warnings are the offline ref check and VRS coverage. Nothing says that one row is
+withdrawn and will stop `validate_module` and `compile_module` in `best_effort` too. Upstream's
+*"dbSNP history: dbSNP classifies as unsupported (1 rsID(s): rs2152382691)"* is a `logger.warning` in
+`just_dna_enricher.dbsnp_history` and reaches only the server's stderr. The value is in the sidecar the run just
+wrote (`resolution.csv`'s `rsid_status`), so reading it back is ours (CLAUDE.md §10, a derived value a sidecar
+already carries).
+
+Second half, a claim: `stale_rsids` is described as *"rsIDs that were merged or withdrawn"* and comes back `[]`
+with one merged and one withdrawn row. Upstream fills it from its identifier check, not from the history lane, so
+the description promises more than the field holds offline.
+
+Held: `validate_module(strict=false)` and both compiles refuse with upstream's sentence, and the skills' remedy
+(drop the rsID, keep the coordinates, through a logged edit) clears it. So the cost is one round trip: the agent
+learns at validate what enrich already knew.
+
+**Reproduce:** `data/interim/t011_withdrawn` (re-keyed; the first run's answer in the README of the asset).
+
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·
