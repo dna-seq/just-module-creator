@@ -37,7 +37,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Waiting on others
 
-- **just-dna 0.11.0 on PyPI** (2026-12-10 14:49 UTC, tag `16c0734f`), read and tried the same day (the compiler ledger): 9 adoption fails, all ours, handed to the lead. Adoption waits on both instances serving format 0.11 (both on 0.10.0 at 15:05 UTC); then the caps move, an explicit minor. Trial worktree `.worktrees/liaison-try-0.11.0`, locked until the lead's adoption lands.
+- **just-dna 0.11.0 on PyPI** (2026-12-10 14:49 UTC, tag `16c0734f`), read and tried the same day (the compiler ledger): 9 adoption fails, all ours, handed to the lead. Adoption waits on both instances serving format 0.11 (both on 0.10.0 at 15:05 UTC); then the caps move, an explicit minor. The lead built the adoption on `adopt-0.11` (`09d7de6`, 1179 pass); the trial worktree is unlocked.
 - **/data/uv cache truncated by the 12-09 chkdsk** (zero-length files in fastmcp-slim 4.2.7, cyclopts, opentelemetry-api, pydocket; hardlinked into every venv). Main's `.venv` and the trial worktree's repaired with `uv sync --no-cache --reinstall-package …` (a `--refresh-package` relinks the damaged entry). The cache is october-mx/sysadmin's (sent 2026-12-10). Until it is swept, a cold venv (`test_codex_install`, a fresh worktree) builds broken: check with a RECORD-hash walk before trusting a fail.
 
 - Nothing from the lead's lifts: F59 closed in 0.48.11; F93 and F94 lifted on main 2026-11-18 (`43a36f5`, `3934432`,
