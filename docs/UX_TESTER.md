@@ -123,6 +123,9 @@ liaison). Asset `assets/lookup_route_divergence`. Untried: F192 with `chrom`/`st
 F192 is wholly ours (we never pass `offline=False`), registry S38 a doc gap. F190 rechecked on adopt-0.11 6f939a5
 (`enrich_module(offline=true)` on a copy of `assets/dbsnp_withdrawn_rsid`): the warning names rs2152382691 at
 `6:56464724 C>A`, the refusal and the remedy. Holds; it moves on main with the 0.11 merge.
+S186 answered as compiler RM515; its widening reproduced here the same evening: online `enrich_module` on a copy of
+the asset writes rs2152382691 `live`/`ensembl` and the best_effort compile passes it (F191, asset README "Online").
+Recheck both halves at RM515's release.
 
 **Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
 rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format
