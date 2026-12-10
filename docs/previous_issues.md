@@ -6,6 +6,27 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F199 — `refresh_sidecar`'s refusal sends the agent to a CLI command and to a `capture` that is null
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP; reproduced on main 9eafc63 over stdio ·
+**Severity:** low (a first fill of `clinical_assertions.csv` before `enrich_module` is the natural order to try) ·
+**Status:** resolved here 2026-12-10: `SidecarRefreshReport.on_this_surface` maps the CLI commands `refused`
+and `warnings` name, and `next_step` points at `capture` only when a copy exists. Test:
+`tests/test_refresh.py::test_a_refusal_naming_a_cli_step_says_the_tool_and_points_at_no_missing_copy` (fails with
+the mapping off).
+
+On a spec with no `resolution.csv`, `refresh_sidecar(sidecar="clinical_assertions.csv")` refuses with upstream's
+*"run `just-dna-enricher enrich` first"*. Two things in the same answer:
+
+1. The result carries no `on_this_surface`, so nothing says the step is `enrich_module` here. `ValidationReport`,
+   `CompileReport` and `DraftResult` map the CLI commands their messages name (F132); `SidecarRefreshReport` does
+   not, and the mapping reads `errors`/`warnings`/`info`, never a `refused` string.
+2. `next_step` says *"your copy is at `capture` either way"* while `capture` is `null`. The same answer's `refused`
+   says there was no prior file, so there is no copy anywhere.
+
+**Reproduce:** copy `assets/clinvar_shifted_indel_miss/shifted/` without `observed/`, then call
+`refresh_sidecar(spec_dir, sidecar="clinical_assertions.csv")` before `enrich_module`.
+
 ## F197 — three documents say no tool fills `gene_validity.csv` the first time; `refresh_sidecar` does
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** low (an agent is sent to
