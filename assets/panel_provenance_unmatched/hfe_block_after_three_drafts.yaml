@@ -1,0 +1,11 @@
+panel_provenance:
+  genes:
+  - HFE
+  - OR4F5
+  - TFR2
+  genes_unmatched:
+  - OR4F5
+  significance:
+  - likely_pathogenic
+  - pathogenic
+  reference_sha256: sha256:8cc9d5366fb12f6674d56c06b103780dbb4caeac7d0eb067d82b03ecb066fe8d
