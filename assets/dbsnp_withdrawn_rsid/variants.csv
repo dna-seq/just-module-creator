@@ -1,0 +1,3 @@
+rsid,chrom,start,ref,alts,gene,genotype,state,direction,effect_allele,weight,phenotype,clin_sig,conclusion
+rs2152382691,,,,,,A/C,risk,risk,A,-1,Probe phenotype,pathogenic,Probe row: an rsID dbSNP lists as unsupported; 0.11 should place it from dbSNP's history and call it withdrawn.
+rs332,,,,,CFTR,C/CTTT,risk,risk,C,-1,Cystic fibrosis,pathogenic,Probe row: an rsID dbSNP merged into another; the control.
