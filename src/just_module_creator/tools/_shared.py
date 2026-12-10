@@ -15,7 +15,7 @@ CLAUDE.md §2. What it may not do is launder its own writes as upstream's.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Container
+from collections.abc import Callable, Container, Mapping
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -146,17 +146,27 @@ def to_findings(items: Any) -> list[LintFinding]:
     """
     out: list[LintFinding] = []
     for f in items or []:
+        # The registry's reports carry findings as plain dicts (`VariantHintReport.findings`),
+        # where `getattr` reads nothing: every one arrived as `info` with its dict as the
+        # message, a PubMind `warning` among them (F194). Read a mapping by key.
         out.append(
             LintFinding(
                 source=UPSTREAM,
-                row=getattr(f, "row", None),
-                column=getattr(f, "column", None),
-                level=getattr(f, "level", "info"),
-                message=getattr(f, "message", str(f)),
-                line=getattr(f, "line", None),
+                row=_field(f, "row", None),
+                column=_field(f, "column", None),
+                level=_field(f, "level", "info"),
+                message=_field(f, "message", str(f)),
+                line=_field(f, "line", None),
             )
         )
     return out
+
+
+def _field(item: Any, name: str, default: Any) -> Any:
+    """One field of an upstream finding, an object's attribute or a mapping's key."""
+    if isinstance(item, Mapping):
+        return item.get(name, default)
+    return getattr(item, name, default)
 
 
 def to_alterations(items: Any) -> list[LintAlteration]:

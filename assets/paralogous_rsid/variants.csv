@@ -1,0 +1,3 @@
+rsid,chrom,start,ref,alts,gene,genotype,state,direction,effect_allele,weight,phenotype,clin_sig,conclusion
+rs1240277043,,,,,,C/T,risk,risk,T,-1,Probe phenotype,,Probe row: an rsID Ensembl places on chr2 and chr22 (paralogous); authored rsID-only in chr2's orientation.
+rs1161014739,,,,,,A/T,risk,risk,T,-1,Probe phenotype,,Probe row: an rsID Ensembl places on chr2 and chr22 (paralogous); authored A/T; both places carry those alleles.

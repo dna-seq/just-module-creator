@@ -29,3 +29,17 @@ What each shows:
 The control: rs1065852 (CYP2D6\*10) and rs6471 (CYP21A2), which Ensembl maps to chr22 or chr6 plus five or four alt
 scaffolds each, came back with one primary locus and `ambiguous: false` on both routes, so the description's
 "more than one locus means paralogous or pseudoautosomal" holds for alt-scaffold mappings: they never arrive.
+
+## Recheck of F192 on main 41bce45 (unreleased), 2026-12-10
+
+| File | Call (registry route, empty cache dir) | Answer |
+|---|---|---|
+| `registry_miss_41bce45.json` | `rsid="rs2152382691"` | `local_online_after_registry_miss`, placed at `6:56464724 C>A`: F192 fixed (F195: its `why` opens with the old claim) |
+| `registry_hit_rs1065852_41bce45.json` | `rsid="rs1065852", ambiguity=true` | `registry`, one locus, `why` says currency was not asked: fixed |
+| `registry_coord_bf565ae.json` | `chrom="22", start=42130692, ref="G", alts="A"`, code before the fix | `registry`, `loci: []`, ClinVar `drug_response` |
+| `registry_coord_41bce45.json` | the same, after the fix | a "miss", live fallback, `clin_sig: []` (F193) |
+| `local_coord_41bce45.json` | the same, local route | `local`, `loci: []`, ClinVar `drug_response`, PubMind conflict as a `warning` (F194: `info` on the registry route) |
+
+`frequencies=true` on the registry route falls back live for a hit too (`HTTP 422` on an empty `start`), which the
+lead handed to the liaison as the registry's. The pre-fix run used `git archive bf565ae src` on `PYTHONPATH` over
+main's venv.

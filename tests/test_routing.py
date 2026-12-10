@@ -1139,8 +1139,61 @@ async def test_a_registry_report_with_no_locus_falls_back_live_and_says_so(
     assert asked_live == [False], "then the live service, online"
     assert data.route is not None
     assert data.route.answered_by == "local_online_after_registry_miss"
-    assert "no snapshot the registry holds placed this key" in data.route.why
+    assert "no snapshot the registry holds placed this rsID" in data.route.why
+    # F195: the kept decision sentence must not say the registry answered what it could not.
+    assert "answered by the registry" not in data.route.why
     assert data.loci and data.loci[0]["start"] == 56464724
+
+
+async def test_a_coordinate_lookup_the_registry_answered_is_not_a_miss(monkeypatch, make_client):
+    """F193 (tester f28042f): F192's rule called every report with no locus a miss, and a
+    coordinate key never comes back with one on either route, so `22:42130692 G>A` fell back
+    live and lost the registry's ClinVar `drug_response` call. Only an rsID-only key asks for a
+    placement. The report also carries upstream's findings as dicts (F194): a PubMind
+    `warning` must arrive as a warning with its column, not as `info` holding a dict's text."""
+    pubmind = "PubMind's own records disagree here: conflicting, pathogenic"
+    report = registry_api.VariantHintReport(
+        loci=[],
+        clin_sig=[{"clin_sig": "drug_response", "review_stars": 2, "variation_id": "16893"}],
+        findings=[
+            {"level": "info", "column": None, "message": "offline: rsID currency was not checked"},
+            {"level": "warning", "column": "clin_sig", "message": pubmind},
+        ],
+        cost=registry_api.HintCost(charged={}, served_from=["clinvar", "ensembl"], limit=None),
+    )
+
+    class _Double:
+        def hint_variants(self, *, keys, frequencies=False, offline=True):
+            return registry_api.VariantHintBatchResponse(
+                results=[report], total_charged={}, cost=registry_api.HintCost(charged={})
+            )
+
+    def no_live(**_: Any) -> VariantHint:
+        raise AssertionError("the registry answered; nothing should fall back live")
+
+    monkeypatch.setattr(research, "client_for", lambda *_a, **_k: _Double())
+    monkeypatch.setattr(research.enricher_lookup, "lookup_variant", no_live)
+    monkeypatch.setattr(
+        routing, "local_lane_presence", lambda: {"ensembl": False, "clinvar": False}
+    )
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        offline=False,
+        snapshot_route="auto",
+        proxy_target="test",
+    )
+    async with make_client(settings) as client:
+        data = (
+            await client.call_tool(
+                "lookup_variant", {"chrom": "22", "start": 42130692, "ref": "G", "alts": "A"}
+            )
+        ).data
+
+    assert data.route is not None and data.route.answered_by == "registry"
+    assert [c["clin_sig"] for c in data.clin_sig] == ["drug_response"]
+    warning = next(f for f in data.findings if f.message == pubmind)
+    assert warning.level == "warning" and warning.column == "clin_sig"
+    assert not any(f.message.startswith("{") for f in data.findings)
 
 
 async def test_a_proxy_failure_falls_back_live_and_says_so(monkeypatch, make_client):

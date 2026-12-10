@@ -476,12 +476,10 @@ Recorded so the gaps in *this* file are visible too, per the completeness rule.
   F179, F180).
 - **A module with two of something the examples show one of.** Half run: the HFE reference example carries one
   gene with three variants (C282Y, H63D, S65C). ~~An rsID mapping to several loci~~, the pseudoautosomal half:
-  run 2026-12-01 on SHOX PAR1 (`assets/shox_par`, F182, F183; F184 and F185 found on the way). **Still not run: a
-  genuinely paralogous rsID** (two distinct places). None was found: a scan of the local Ensembl snapshot
-  (`ensembl-variation-2026_07_13-vep116.0`) over all 2,642,256 ClinVar rsIDs plus the `assets/pgx` ones found
-  640 with more than one locus, every one pseudoautosomal (626 PAR1 at one position on X and Y, 14 PAR2 at two).
-  Whether the snapshot keeps multi-mapped autosomal rsIDs at all is unverified; a subject would come from
-  outside ClinVar (a GWAS hit in a segmental duplication, say).
+  run 2026-12-01 on SHOX PAR1 (`assets/shox_par`, F182, F183; F184 and F185 found on the way). ~~A genuinely
+  paralogous rsID~~ (two distinct places): run 2026-12-10 on main 3d8a1d5, holds, no finding
+  (`assets/paralogous_rsid`, chr2 IGK against chr22). ClinVar's keys held none (every one of the 640 multi-locus
+  rsIDs a scan found was pseudoautosomal), so the subject came from Ensembl's variation snapshot.
 
 ## F22 — `published.json`, the receipt we tell the author to commit, records `owner: null`
 

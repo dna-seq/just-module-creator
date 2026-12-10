@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: Two paralogous rsIDs
+  description: An enrich probe of rsIDs placed on two chromosomes
+  report_title: Paralogous rsIDs
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_paralogous_rsid
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38
