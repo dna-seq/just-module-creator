@@ -143,9 +143,12 @@ says so, and `strict=true` pays for the look-up and splits the rows into copied,
 conflicting. A guaranteed zero looks like evidence without being any.
 
 Since 0.10 the draft also writes the `panel_provenance:` block into `module_spec.yaml`: the genes
-asked for, the significance this run drafted, the snapshot's sha256, and `genes_unmatched`, the genes
-that yielded no row. That last list is what tells a reader a gene came up empty from a gene nobody
-asked for. Read `panel_provenance_status` in the result. `written` and `unchanged` need nothing.
+asked for, the significance this run drafted, the snapshot's sha256, and `genes_unmatched`, the asked
+genes with no row in `variants.csv` once the draft ran. That last list is what tells a reader a gene came
+up empty from a gene nobody asked for, and it is only as narrow as that: a row of **any** origin takes a
+gene off it, a hand-authored one included, so a gene missing from the list may have no ClinVar row under
+this significance at all (upstream's own definition; F196). Where that matters to a reader, say it in
+the README. Read `panel_provenance_status` in the result. `written` and `unchanged` need nothing.
 `withheld` with a significance reason means the block already states another predicate than this
 run's: the module now holds rows drafted under both, and which one the block claims is the author's
 call, so put it to them. An older module's `panel:` block stays until the compiler's

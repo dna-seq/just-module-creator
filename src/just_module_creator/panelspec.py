@@ -4,7 +4,10 @@ Upstream's drafter merges the panel blocks it read with this run's genes, signif
 snapshot pin, and hands the merged block back as `ClinVarDraftResult.panel_provenance`; its
 CLI prints it for the author to paste. Here the tool writes it, because an agent driving
 the server has no terminal to paste from, and a drafted panel without the block cannot tell
-a gene that yielded no row from one nobody asked for.
+a gene with no row from one nobody asked for. `genes_unmatched` is upstream's "requested
+genes with no row in variants.csv" (`clinvar_draft._record_unmatched`): a row of any origin
+takes a gene off it, a hand-authored one included, so it says nothing about what ClinVar
+holds for a gene that has rows (F196).
 
 The write is narrow on purpose. Only the top-level `panel_provenance:` key changes: every
 other byte of the file stays, comments and placeholders included, since `manifest.inputs[]`

@@ -577,9 +577,11 @@ says, so remove the stale row.
 renaming either breaks every reader.
 
 **`panel_provenance: N genes_unmatched entries already appear in variants.csv`**
-(`panel_unmatched_has_rows`.) The block says a gene yielded no row, and a row names it now: you
+(`panel_unmatched_has_rows`.) The block says a gene has no row, and a row names it now: you
 authored one by hand, or a later draft added it. The block is stale, not the rows. Re-run
-`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands.
+`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands. That
+takes the gene off the list whatever the row's origin: `genes_unmatched` counts rows in
+`variants.csv`, not ClinVar matches, so a hand-authored row does not mean ClinVar holds one (F196).
 
 **`panel_provenance: N genes_unmatched entries are absent from the requested genes`**
 (`panel_unmatched_not_requested`.) `genes_unmatched` names a gene `genes` does not, which no draft

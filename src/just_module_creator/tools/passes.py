@@ -617,8 +617,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         drafted before enricher 0.6.3, read the superseded-row warning first**: this run
         recovers the records that version dropped but does not retract the collapsed
         rows it wrote, so the module would assert both answers for one locus. The run's
-        `panel_provenance:` block (genes asked, significance, snapshot pin, genes that
-        yielded no row) is written into module_spec.yaml and logged; read
+        `panel_provenance:` block (genes asked, significance, snapshot pin, asked genes
+        with no row of any origin in variants.csv) is written into module_spec.yaml and
+        logged; read
         `panel_provenance_status`, since an authored significance that differs is withheld.
         """
         declared = _check_use(use)

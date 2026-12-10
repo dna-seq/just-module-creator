@@ -18,7 +18,7 @@ is usable, and what is missing.
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** medium (the block
 publishes into the manifest) · **Status:** open; the wording is ours (the lead's); whether the field should count
-by the predicate is a question for the liaison to put upstream.
+by the predicate is upstream's, filed as compiler S188 (ed5af4d).
 
 The tool's description says the block carries the *"genes that yielded no row"*, and `skills/module-draft/GUIDE.md`
 says that list *"is what tells a reader a gene came up empty from a gene nobody asked for"* (the 0.48.27 changelog
