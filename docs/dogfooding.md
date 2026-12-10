@@ -14,6 +14,50 @@ is usable, and what is missing.
 
 ---
 
+## F192 — on the registry route, `lookup_variant` answers an empty locus for an rsID no snapshot holds, labels it answered by the registry, and calls an online call offline
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0) and `adopt-0.11` (6f939a5, 0.11.0), stdio, the
+`call.py` recipe · **Severity:** medium · **Status:** open; ours (the label), the registry's (the batch).
+
+The description: *"`route` says who answered — a missing snapshot lane sends the question to a registry that holds
+one, and `local_online_after_registry_miss` means no snapshot served it at all."* On a machine with no snapshot
+lanes (`JUST_DNA_PIPELINES_CACHE_DIR` an empty directory, which is a consumer's first run),
+`lookup_variant(rsid="rs2152382691")` with `offline: false` answers `loci: []`, `rsid_state: null`, the findings
+*"rs2152382691: position remains unset"* and *"offline: rsID currency and frequencies were not checked"*, and
+`route.answered_by: "registry"`. No snapshot served it (both lanes say *"not in the injected ... snapshot"*), so by
+the description the route is `local_online_after_registry_miss`, and the local path would then have placed it: the
+same call with the lanes present answers `6:56464724 C>A` from live Ensembl REST. Same answer on 0.10 and 0.11.
+
+Why: `tools/research.py` sends a key-only call as a one-key `hint_variants` batch, whose comment says the batch *"goes
+online only for the misses"*; the polygon's batch did not, and returned a report, so our fallback (taken only on an
+exception or no report) never fired and `missed_at_registry` never relabelled it. The enricher's `offline:` sentence
+is the registry's own offline pass, passed through verbatim to a caller who asked online.
+
+What an author meets: an rsID dbSNP and Ensembl both place comes back unplaced, attributed to the registry, and the
+description warns only that *"under `offline=true` an empty result means unchecked, not absent"*: this one was
+asked with `offline: false`. Asking with `chrom`/`start` or setting
+`frequencies=true` (the non-batch `hint_variant` path) was not tried.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`registry_0.10.json`, `local_0.10.json`).
+
+## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
+stdio · **Severity:** medium · **Status:** open; upstream's (enricher), to the liaison.
+
+The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
+`rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
+dbSNP's own record (`variation/v0/refsnp/2152382691`, read the same day) holds it as `unsupported_snapshot_data`,
+build 157. On 0.11 the same server's `enrich_module` writes it `rsid_status=withdrawn`, `authority=dbsnp`, and
+validate and compile refuse the row (F190). So one install answers "live" to the lookup an agent uses to decide a
+row and "withdrawn" at enrich; an agent that checked first is told the rsID is fine.
+
+`rsid_state` is the enricher's `RsidStatus.state` from its currency leg, passed through by `routing.variant_fields`;
+the 0.11 `dbsnp_history` lane that knows the classification is not consulted by `lookup.lookup_variant`. Ours to
+carry nothing: a merge of the two answers here would be a second producer of upstream's value.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`).
+
 ## F190 — `enrich_module` answers `success` for a row it just marked withdrawn, which then refuses the compile in both modes
 
 **Found:** 2026-12-10, tester, branch `adopt-0.11` (09d7de6, just-dna 0.11.0, not released), stdio on that
