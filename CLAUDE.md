@@ -869,7 +869,8 @@ answers a question over a number written here.*
   2026-11-19). A machine or clone without it reports "1 error during load" at every reload until
   `claude plugin install manuscript-skills@dna-seq --scope project` runs once there. The install
   reorders the tracked settings' keys: noise to restore, not a change to commit.
-- **Since Claude Code 2.1.337, an open session loads a newly installed plugin itself** (the liaison's
+- **Since Claude Code 2.1.339 (the ledger names 2.1.337 too), an open session loads a newly installed
+  plugin itself** (the liaison's
   hosts ledger, `docs/UPSTREAM_HOSTS.md`, read 2026-12-10). So §10's "tell the user to start a new
   session" after a reinstall is no longer needed; a code change after `uv sync` still wants
   `/reload-plugins`. §10 keeps the person's words as they were said.
