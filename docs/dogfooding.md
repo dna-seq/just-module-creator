@@ -17,7 +17,7 @@ is usable, and what is missing.
 ## F192 — on the registry route, `lookup_variant` answers an empty locus for an rsID no snapshot holds, labels it answered by the registry, and calls an online call offline
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0) and `adopt-0.11` (6f939a5, 0.11.0), stdio, the
-`call.py` recipe · **Severity:** medium · **Status:** open; ours (the label), the registry's (the batch).
+`call.py` recipe · **Severity:** medium · **Status:** open; ours, the lead's. The liaison's reading (2026-12-10): the batch half is ours too, since `research.py` never passes `offline=False` and the client and route default to offline; an online batch needs a token, so what an anonymous online miss does is part of the fix. The registry owes only its docstrings' unconditioned *"goes online for the misses"* (registry S38). Currency on a hit is the registry's design today; format S186 would let the offline pass answer it.
 
 The description: *"`route` says who answered — a missing snapshot lane sends the question to a registry that holds
 one, and `local_online_after_registry_miss` means no snapshot served it at all."* With the default settings
@@ -47,7 +47,7 @@ asked with `offline: false`. Asking with `chrom`/`start` or setting
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
-stdio · **Severity:** medium · **Status:** open; upstream's (enricher), to the liaison.
+stdio · **Severity:** medium · **Status:** open; upstream's (enricher), filed as format S186 (2026-12-10).
 
 The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
 `rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
