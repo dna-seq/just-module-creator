@@ -24,6 +24,7 @@ import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.key_compare import lane_compare
+from just_dna_enricher.lookup import VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.layout import sidecar_write_path
 from just_dna_registry.client import RegistryClient, VersionMismatchError
@@ -32,7 +33,7 @@ from just_dna_registry.version import VersionInfo
 
 from just_module_creator import routing
 from just_module_creator.settings import Settings
-from just_module_creator.tools import proxy
+from just_module_creator.tools import proxy, research
 
 
 def test_the_floor_buys_every_proxy_method_named_here():
@@ -1083,6 +1084,63 @@ async def test_a_routed_lookup_reports_the_registry_and_its_cost(monkeypatch, ma
     # The batch, not the single form: an online single lookup egresses unconditionally
     # because dbSNP merge status has no snapshot in that tree.
     assert double.batched == [[{"rsid": "rs4988235"}]]
+    # F192: on a hit the registry's offline pass asked no one for rsID currency, and says so.
+    assert "rsID currency (merged or withdrawn) was not asked on this route" in data.route.why
+
+
+async def test_a_registry_report_with_no_locus_falls_back_live_and_says_so(
+    monkeypatch, make_client
+):
+    """F192 (tester 209b6ca): the registry's batch is its offline pass (an anonymous online
+    batch is refused 401), so an rsID its snapshots lack came back `loci: []` labelled answered
+    by the registry, though the caller asked online and the live service places it
+    (rs2152382691, 6:56464724 C>A). A report with no locus is a miss: the fallback asks live and
+    the route says the registry did not place it."""
+    report = registry_api.VariantHintReport(
+        rsid="rs2152382691",
+        loci=[],
+        cost=registry_api.HintCost(charged={}, served_from=["clinvar", "ensembl"], limit=None),
+    )
+    batched: list[Any] = []
+
+    class _Double:
+        def hint_variants(self, *, keys, frequencies=False, offline=True):
+            batched.append((keys, offline))
+            return registry_api.VariantHintBatchResponse(
+                results=[report], total_charged={}, cost=registry_api.HintCost(charged={})
+            )
+
+    live = VariantHint(
+        rsid="rs2152382691",
+        loci=[{"chrom": "6", "start": 56464724, "ref": "C", "alts": ["A"]}],
+    )
+    asked_live: list[bool] = []
+
+    def lookup_variant(**kwargs: Any) -> VariantHint:
+        asked_live.append(kwargs["offline"])
+        return live
+
+    monkeypatch.setattr(research, "client_for", lambda *_a, **_k: _Double())
+    monkeypatch.setattr(research.enricher_lookup, "lookup_variant", lookup_variant)
+    monkeypatch.setattr(
+        routing, "local_lane_presence", lambda: {"ensembl": False, "clinvar": False}
+    )
+
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        offline=False,
+        snapshot_route="auto",
+        proxy_target="test",
+    )
+    async with make_client(settings) as client:
+        data = (await client.call_tool("lookup_variant", {"rsid": "rs2152382691"})).data
+
+    assert batched == [([{"rsid": "rs2152382691"}], True)], "the registry was asked first"
+    assert asked_live == [False], "then the live service, online"
+    assert data.route is not None
+    assert data.route.answered_by == "local_online_after_registry_miss"
+    assert "no snapshot the registry holds placed this key" in data.route.why
+    assert data.loci and data.loci[0]["start"] == 56464724
 
 
 async def test_a_proxy_failure_falls_back_live_and_says_so(monkeypatch, make_client):
