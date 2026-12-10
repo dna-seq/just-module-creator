@@ -119,7 +119,8 @@ claims that were plausibly wrong, and it found more than solo probing.
 (rs1065852, rs6471) give one primary locus on both routes: the "paralogous or pseudoautosomal" claim holds; a true
 two-place rsID is still unrun. rs2152382691 gave F191 (enricher, `live` for dbSNP-unsupported; to the liaison) and
 F192 (registry route answers empty for a snapshot miss, labelled `registry`; to the lead, the batch half to the
-liaison). Asset `assets/lookup_route_divergence`. Untried: F192 with `chrom`/`start` or `frequencies=true`.
+liaison). Asset `assets/lookup_route_divergence`. Untried: F192 with `chrom`/`start` or `frequencies=true`. Handed, not yet
+acknowledged: F191 and F192's batch half to the liaison (asked to file before the move), F192 to the lead.
 
 **Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
 rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format

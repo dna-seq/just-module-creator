@@ -13,6 +13,7 @@ The four answers, each through a fresh stdio server (the `call.py` recipe in `do
 | `registry_0.10.json` | the same | `JUST_DNA_PIPELINES_CACHE_DIR` an empty directory, so the registry (polygon) answers |
 | `local_0.11.json` | `adopt-0.11` at 6f939a5, just-dna 0.11.0 | local, online |
 | `registry_0.11.json` | the same | registry, as above (byte-identical to the 0.10 one) |
+| `registry_hit_rs1065852_0.10.json` | main, 0.48.29 | registry, `rsid="rs1065852", ambiguity=true`: a snapshot hit, still `rsid_state: null` with the `offline:` line (the local route answers `live`) |
 
 What each shows:
 
