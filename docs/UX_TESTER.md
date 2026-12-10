@@ -126,6 +126,8 @@ F192 is wholly ours (we never pass `offline=False`), registry S38 a doc gap. F19
 S186 answered as compiler RM515; its widening reproduced here the same evening: online `enrich_module` on a copy of
 the asset writes rs2152382691 `live`/`ensembl` and the best_effort compile passes it (F191, asset README "Online").
 Recheck both halves at RM515's release.
+F192 rechecked on main 41bce45 the same evening: the rsID forms hold fixed; the coordinate form regressed (F193,
+to the lead), and two older registry-route defects surfaced (F194, F195). Recheck F193 at the lead's fix.
 
 **Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
 rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format
