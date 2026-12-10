@@ -1036,7 +1036,7 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
 
 
 async def test_a_refresh_says_which_answers_came_from_the_hosts_store(
-    make_client, online, spec_dir, monkeypatch
+    make_client, online, spec_dir, monkeypatch, answer_store_on
 ) -> None:
     """0.10 (RM468): a pass whose clients count into the caller's answer run (the literature
     pass's `esummary`) and a pass that opens its own and returns the count (`enrich`) both reach

@@ -331,6 +331,19 @@ def make_client():
 
 
 @pytest.fixture
+def answer_store_on(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """The enricher's answer store on, in this test's own file.
+
+    The autouse fixture turns it off; since 0.11 (RM486) an off store's usage line reads
+    `Live lookups (answer store off) <source> live=N` and drops the stored count, so a test
+    about answers served from the store needs one that is on.
+    """
+    path = tmp_path / "answers.sqlite"
+    monkeypatch.setenv(ANSWER_STORE_VAR, str(path))
+    return path
+
+
+@pytest.fixture
 def spec_dir(tmp_path: Path) -> Path:
     """A minimal but complete, compilable spec directory."""
     spec = tmp_path / "spec"

@@ -349,9 +349,11 @@ points to, from the source; an unassigned one is a typo or a name newer than the
 
 **`conclusion_names_other_genotype`: `a conclusion that names another genotype at the locus`**
 A row's conclusion names a different genotype at its locus and never its own. When two rows point at
-each other the conclusions look swapped; otherwise one looks copied. **What to do:** read both rows
-against the source, then exchange or rewrite the text through a logged edit (`module-voice` owns how
-it reads). Nothing is changed for you.
+each other the conclusions look swapped; otherwise one looks copied. Since 0.11 it reads each register,
+`conclusion`, `conclusion_lay` and `conclusion_concise`, and ends `Register: <field>.`, so one slip
+copied into two registers is two warnings, and a count of warnings is not a count of rows. **What to
+do:** read both rows against the source, then exchange or rewrite the text in every register the
+warnings name, through a logged edit (`module-voice` owns how it reads). Nothing is changed for you.
 
 **`phenotype_class_unrecognized`: `phenotype_class outside the recommended set`**
 The set is open, so the rows stand. **What to do:** check each value is not a second spelling of a
@@ -542,10 +544,26 @@ so. **Silent when no attestation exists** — an unenriched module is the ordina
 **`<key>: dbSNP has WITHDRAWN <rsid> — the variant itself was retracted`**
 It is the one refusal here that **fires in `best_effort` too** — unlike a
 merged or an absent rsID, which warn. dbSNP withdrew the variant, so the annotation resting on it may
-be describing nothing. Remove the row or re-key it onto a coordinate. The pre-flight catches this; `compile` already refused it in both modes, so it is the failure moving
+be describing nothing. Remove the row or re-key it onto a coordinate. Since 0.11 an offline
+enrichment records it for every rsID dbSNP lists as unsupported (the `dbsnp_history` lane), so a
+module that compiled under 0.10 can meet it after a re-derive. The pre-flight catches this; `compile` already refused it in both modes, so it is the failure moving
 earlier rather than a new one. The sharper case is an *expanded* variant carrying such a row, which is
 refused as never legal. GRCh38 only; on another build the check does not run, which is not the same as
 passing.
+
+**`<key>: the resolution table marks this rsid ambiguous … a deterministic pick among equals, not a fact`**
+`strict` refuses an rsID that resolved to several loci with nothing to choose between them;
+`best_effort` compiles on the pick and warns (`rsid_ambiguous`). The sentence names the overlay that
+settles it, per subject. **What to do:** choose the candidate from the source the row came from, then
+write the `overrides.csv` rows the sentence names; never edit `resolution.csv`, which a re-derive
+rewrites. Choosing is a decision: when the source does not settle it, put it to the pilot.
+[`resolution.md`](../../module-tables/references/resolution.md), point 6.
+
+**`rsid_ambiguous_one_variant`: `multiple rsIDs for one variant`**
+A warning, published once for every position-authored row whose candidate rsIDs are dbSNP's unmerged
+duplicates of one variant (they share one VRS allele). The row compiles under `strict` too, since the
+position names the variant and the label carries no identity. **What to do:** nothing for the build. A
+tool that reads only `rsid_ambiguous` misses these rows.
 
 **`inconsistent reference allele`**
 Two rows share a key while disagreeing about `ref`. Exactly one can be right — a VRS allele id names the

@@ -248,11 +248,24 @@ Ordered by how likely a first-timer is to hit them.
    refuses on the key either way.
 5. **`rsid_status=withdrawn` is fatal in `best_effort` too.** Measured: `strict=False` still refused
    with *"dbSNP has WITHDRAWN … this refuses in best_effort too, unlike a merged or absent rsid."*
-   Nothing emits it — the automated check reports `absent` because a retraction is byte-identical to a
-   never-assigned id through every live endpoint (`resolution.py`). It exists for a curator who
-   established the retraction by hand.
+   Since enricher 0.11 an offline enrichment emits it: an rsID the Ensembl snapshot does not hold is
+   asked of the `dbsnp_history` lane, and one dbSNP lists as unsupported is placed from dbSNP's last
+   GRCh38 record and marked `withdrawn` (`authority=dbsnp`). Live endpoints still cannot tell a
+   retraction from a never-assigned id, so without that lane the row stays `absent`, and a curator
+   may still record a retraction by hand. So a module that compiled under 0.10 can refuse after a
+   re-derive. **The remedy is the module's: drop the rsID and keep the coordinates** (re-key the row
+   on `chrom`/`start`/`ref`/`alts`, through a logged edit). A merged rsID keeps its spelling, with
+   the final target in `rsid_current` and both `source_release` and `dbsnp_history_release` named.
 6. **`status=ambiguous` compiles under `best_effort` and refuses under `strict`.** Measured both ways.
-   The strict message: *"The label is a deterministic pick among equals, not a fact."*
+   The strict message: *"The label is a deterministic pick among equals, not a fact."* A re-derive keeps
+   a recorded pick (0.11), and the refusal names its own remedy, an overlay in `overrides.csv`
+   ([`overrides.md`](overrides.md)), never an edit to this table: two `update` rows on the subject,
+   `field=rsid` to the chosen candidate and `field=status` to `resolved`; or, for an ambiguous dbSNP
+   merge, keep the authored rsID and record the verified target in `rsid_current` with its placement.
+   **Which candidate is the module's call**: read it from the source the row came from, and put it
+   in front of a pilot when the source does not settle it. A position-authored row whose candidate
+   rsIDs share one VRS allele is no longer refused: it compiles, and `rsid_ambiguous_one_variant` is
+   published once for all such rows.
 7. **One rsID can name several *different* variants, and the genotype decides which.** Forward
    resolution is allele-aware: a locus whose `{ref} ∪ alts` cannot host the authored genotype is left
    out of the table entirely (`hosting_verdict`, three-valued — `True`/`False`/**`None`**, and `None`

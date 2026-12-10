@@ -312,6 +312,9 @@ def plan(*, declared_use: str = "unstated", settings: Settings | None = None) ->
                 release=getattr(status, "release", None),
                 stale_reason=getattr(status, "stale", None) if state == "stale" else None,
                 occupied_path=str(path) if state == "occupied" and path else None,
+                unreadable_reason=(
+                    getattr(status, "unreadable_reason", None) if state == "unreadable" else None
+                ),
             )
         )
 
@@ -324,10 +327,13 @@ def _offerable(row: CachePlanLane) -> bool:
     """A lane an offer may name: it has a route, it is permitted, and it fits.
 
     `fits is True` rather than `is not False` on purpose — a lane nobody could price is
-    not offered, because the whole point of the offer is that it states the cost.
+    not offered, because the whole point of the offer is that it states the cost. Nor is a
+    lane nobody could inspect (`unreadable`, 0.11): `prepare_lane` answers a failed
+    inspection with no route, so an offer there would name a step that cannot run.
     """
     return (
         row.route in ("pull", "build")
+        and row.state != "unreadable"
         and row.licence_skip is None
         and row.fits is True
         and (row.total_mb or 0.0) <= _OFFER_CEILING_MB
@@ -499,6 +505,16 @@ def _note(
             "snapshot, and provisioning refuses rather than building over it: "
             f"{', '.join(occupied)}. "
             "Move it aside or `cache prune --only <lane>`."
+        )
+    unreadable = [r for r in rows if r.state == "unreadable"]
+    if unreadable:
+        parts.append(
+            "Unreadable, so neither present nor absent — inspecting the directory failed, and "
+            "nothing is offered over it until the fault is repaired: "
+            + "; ".join(
+                f"{r.lane} ({r.unreadable_reason or 'no reason given'})" for r in unreadable
+            )
+            + "."
         )
     if not configured and usable is True:
         parts.append(

@@ -34,6 +34,7 @@ class _Status:
     release_unreadable: bool = False
     looked_in: Path | None = None
     stale: str | None = None
+    unreadable_reason: str | None = None
 
 
 def _empty_box(monkeypatch, tmp_path: Path, *, free_mb: float = 5000.0) -> None:
@@ -328,6 +329,41 @@ def test_an_occupied_directory_is_neither_present_nor_absent(monkeypatch, tmp_pa
     assert row.occupied_path == str(stray)
     assert "occupied" in plan.note.lower() and "mane" in plan.note
     assert "prune" in plan.note
+
+
+def test_an_unreadable_lane_is_named_with_its_reason_and_never_offered(monkeypatch, tmp_path):
+    """0.11's `unreadable` (`caches.LANE_STATES`): inspecting the directory raised an OS error, so
+    the enricher withholds the verdict, and `prepare_lane` answers that with no route. An offer
+    there would name a step that cannot run, so the plan names the fault and offers nothing."""
+    lane = next(lane for lane in routing.CACHE_LANES if lane.name == "mane")
+    reason = f"{tmp_path / 'mane'}: [Errno 5] Input/output error"
+    monkeypatch.setenv(provisioning.CACHE_DIR_VAR, str(tmp_path))
+    monkeypatch.setattr(provisioning, "cache_root", lambda: tmp_path)
+    monkeypatch.setattr(provisioning, "free_mb_at", lambda _p: 5000.0)
+
+    def statuses(state: str) -> list[_Status]:
+        return [
+            _Status(
+                lane=lane,
+                state=state,
+                unreadable_reason=reason if state == "unreadable" else None,
+            )
+            if other.name == "mane"
+            else _Status(lane=other, state="absent")
+            for other in routing.CACHE_LANES
+        ]
+
+    # Anchor: on the same box an absent mane is offered, so its absence below is the state's doing.
+    monkeypatch.setattr(provisioning, "lane_status", lambda *_a, **_k: statuses("absent"))
+    assert "mane" in provisioning.plan(settings=offline_settings()).prewarm_lanes
+
+    monkeypatch.setattr(provisioning, "lane_status", lambda *_a, **_k: statuses("unreadable"))
+    plan = provisioning.plan(settings=offline_settings())
+    row = next(r for r in plan.lanes if r.lane == "mane")
+    assert row.state == "unreadable"
+    assert "mane" not in plan.prewarm_lanes and "mane" not in plan.full_lanes
+    assert row.unreadable_reason == reason
+    assert "Unreadable" in plan.note and f"mane ({reason})" in plan.note
 
 
 def test_a_stale_lane_is_offered_again_and_says_why(monkeypatch, tmp_path):

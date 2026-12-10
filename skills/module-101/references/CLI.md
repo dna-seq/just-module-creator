@@ -137,7 +137,7 @@ the enricher's literature tier verifies citations you already have and deliberat
 the roster below is what `caches.CACHE_LANES` declares — **ask that rather than this list**, a hand-kept
 copy that drifts:
 `clinvar`, `clinpgx`, `acmg`, `gnomad`, `cpic`, `pharmvar`, `civic`, `pubmind`, `mane`, `strchive`,
-`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), plus `cache` and `upload`.
+`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), `dbsnp-history` (0.11: dbSNP's merged and unsupported rsIDs, read offline by `enrich`), plus `cache` and `upload`.
 
 Three of them are worth knowing about by name:
 

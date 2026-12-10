@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **just-dna 0.11 adopted** (format, compiler and enricher `>=0.11.0,<0.12`; branch `adopt-0.11` until both registry instances serve 0.11, since a 0.10 reader refuses `dbsnp_history_release` and `supplementary_files`). `answer_usage` documents the `Live lookups (answer store off)` line that replaces the store's when it is off. The cache plan carries the new `unreadable` lane state with its reason, names it in the note, and offers nothing over it (`prepare_lane` answers a failed inspection with no route). `dbsnp-history` is in `CLI.md`, its `publish` abstained as the publisher's. The skills teach the `withdrawn` remedy (drop the rsID, keep the coordinates; an offline enrich now emits it from dbSNP's unsupported list), the `overrides.csv` overlay for an ambiguous rsID, `rsid_ambiguous_one_variant`, and `conclusion_names_other_genotype` firing once per register.
+
 ## [0.48.29] — 2026-12-08
 
 - **Online, the unread-contigs warning says a `sequence_uri` FASTA replaced the remote reference** (F188): on a networked run upstream reads the FASTA in place of the remote reference, so a row on a contig it does not bind gets no bases at all and a draft withholds the indels it cannot anchor. The line said such a row was treated as if no FASTA were given, true offline only; it now says which, and to pass online only a FASTA that binds all of GRCh38. The fallback itself is upstream's (format S183).

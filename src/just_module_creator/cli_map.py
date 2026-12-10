@@ -156,6 +156,7 @@ _PUBLISH = (
     "alphagenome publish",
     "clinvar-gkm publish",
     "opentargets publish",
+    "dbsnp-history publish",
 )
 
 MAPPED: dict[str, str] = {**_lane_commands(), **_AUTHORING}

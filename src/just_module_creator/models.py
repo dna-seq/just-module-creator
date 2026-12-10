@@ -37,8 +37,9 @@ ANSWER_USAGE = (
     "Per live source, how many subjects came from the host's stored answers and how many were "
     "asked live, at which source release (`Answer store <source> release=… stored=N live=M`, "
     "upstream's wording). Since 0.10 the enricher keeps live answers between runs, so a "
-    "fresh-looking answer may be a stored one; empty when the store is off or no live source "
-    "was asked."
+    "fresh-looking answer may be a stored one. With the store off the line reads "
+    "`Live lookups (answer store off) <source> live=M`: every answer was asked live. Empty "
+    "when no live source was asked."
 )
 
 
@@ -3534,7 +3535,10 @@ class CachePlanLane(BaseModel):
         "`present`, `stale` (held but out of date; `stale_reason` says why, and it is "
         "offered again like an absent lane), `absent`, or `occupied` (a directory that "
         "exists and holds no snapshot, which provisioning refuses to build over rather "
-        "than deleting). Null when the installed enricher cannot be asked.",
+        "than deleting), or `unreadable` (0.11: inspecting the directory failed, so the "
+        "enricher withholds the verdict; `unreadable_reason` carries the path and the OS "
+        "error; it is not offered until that is repaired). Null when the installed "
+        "enricher cannot be asked.",
     )
     stale_reason: str | None = Field(
         default=None,
@@ -3609,6 +3613,11 @@ class CachePlanLane(BaseModel):
     occupied_path: str | None = Field(
         default=None,
         description="The directory to move aside, when the state is `occupied`.",
+    )
+    unreadable_reason: str | None = Field(
+        default=None,
+        description="Why the enricher could not inspect the lane (the path and the OS error), "
+        "when the state is `unreadable`. A disk or permission fault to repair before any pull.",
     )
 
 

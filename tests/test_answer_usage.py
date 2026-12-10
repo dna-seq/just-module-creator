@@ -39,7 +39,7 @@ def _counting(hint: Any):
     ],
 )
 async def test_a_lookup_says_how_many_answers_came_from_the_store(
-    make_client, monkeypatch, tool: str, upstream: str, hint: Any, arguments: dict
+    make_client, monkeypatch, answer_store_on, tool: str, upstream: str, hint: Any, arguments: dict
 ) -> None:
     monkeypatch.setattr(research.enricher_lookup, upstream, _counting(hint))
     async with make_client(offline_settings()) as client:
@@ -51,7 +51,7 @@ async def test_a_lookup_says_how_many_answers_came_from_the_store(
 
 
 async def test_the_literature_pass_says_how_many_answers_came_from_the_store(
-    make_client, monkeypatch, tmp_path
+    make_client, monkeypatch, tmp_path, answer_store_on
 ) -> None:
     """The literature pass asks PubMed's `esummary` once per batch; outside one answer run each
     batch opened its own, asked the release again and dropped its count."""
@@ -73,6 +73,30 @@ async def test_the_literature_pass_says_how_many_answers_came_from_the_store(
 
     assert data["answer_usage"] == [
         "Answer store https://eutils.ncbi.nlm.nih.gov/pubmed release=2026 stored=4 live=1"
+    ]
+
+
+async def test_with_the_store_off_the_line_says_every_answer_was_asked_live(
+    make_client, monkeypatch, tmp_path
+) -> None:
+    """0.11 (RM486): an off store reports live lookups only, under its own wording, so the line
+    cannot be misread as a store that served nothing. The conftest turns the store off."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    def enrich_literature(*_: Any, **__: Any) -> LiteratureResult:
+        AnswerRun.current().count("https://eutils.ncbi.nlm.nih.gov/pubmed", "2026", live=5)
+        return LiteratureResult(rows=[])
+
+    monkeypatch.setattr(passes, "enrich_literature", enrich_literature)
+    async with make_client(offline_settings()) as client:
+        data = (
+            await client.call_tool("enrich_literature_pass", {"spec_dir": str(spec)})
+        ).structured_content or {}
+
+    assert data["answer_usage"] == [
+        "Live lookups (answer store off) https://eutils.ncbi.nlm.nih.gov/pubmed live=5"
     ]
 
 

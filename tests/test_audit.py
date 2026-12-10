@@ -20,6 +20,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import draft
 from just_dna_compiler.compiler import SpecError, authored_input_entries, load_spec
+from just_dna_enricher.derivation_records import newest_rederive_release
 from just_dna_format.manifest import VerificationRecord
 
 from just_module_creator import audit
@@ -640,7 +641,11 @@ def test_the_licence_table_is_named_as_the_file_on_disk(tmp_path: Path, on_0_10)
     )
     assert not any("sources.csv" in line for line in signal.detail)
     bare = audit.derivations_changed_since(spec, None)
-    assert bare.why_not and "licensing.csv: last changed by enricher 0.10.0" in bare.why_not
+    # The newest change comes from upstream's records as installed (their key is `sources.csv`), so
+    # a release that re-derives the table again moves it without moving this test.
+    newest = newest_rederive_release("sources.csv")
+    assert newest is not None
+    assert bare.why_not and f"licensing.csv: last changed by enricher {newest}" in bare.why_not
     assert "sources.csv" not in bare.why_not
 
 
@@ -664,7 +669,9 @@ def test_without_the_release_it_is_not_computed_and_names_each_tables_newest_cha
     spec = _derived(tmp_path / "m", "literature.csv")
     signal = audit.derivations_changed_since(spec, None)
     assert signal.state == "not_computed"
-    assert signal.why_not and "literature.csv: last changed by enricher 0.10.0" in signal.why_not
+    newest = newest_rederive_release("literature.csv")
+    assert newest is not None
+    assert signal.why_not and f"literature.csv: last changed by enricher {newest}" in signal.why_not
     assert "enriched_with" in signal.why_not
 
 
