@@ -14,6 +14,26 @@ is usable, and what is missing.
 
 ---
 
+## F200 — `refresh_sidecar`'s first fill says "commit the file" when one of its two passes did not run
+
+**Found:** 2026-12-10, tester, plugin 0.48.30 (installed copy, just-dna 0.10.0), stdio · **Severity:** low (half a
+table, said as whole; nothing lost, a later refresh adds the rest) · **Status:** open; ours.
+
+`refresh_sidecar(sidecar="gene_validity.csv")` on a fresh copy of `assets/htt_cag_repeats`, where STRchive's lane
+could not be opened (`[Errno 20] Not a directory` on the cache path), answered `success: true`, `passes_run:
+[enrich_gene_validity]`, `rows_after: 1`, and listed STRchive under `passes_not_asked`. Its `next_step` reads
+*"There was no sidecar to capture, so this was a plain derivation and nothing was at risk. Commit the file; from here
+a refresh has something to compare against."* The warnings say only that a row was added. The file lacks STRchive's
+`HD_HTT`, which the same call writes when the lane opens. The field's own description says *"Rows it would have added
+are absent, so ask it again once it answers"*; the sentence an agent acts on says the opposite. `_next_step`'s
+`fresh_start` branch returns before reading `passes_not_asked`; the same holds for a real STRchive outage on a first
+fill. A side note for the lead: the field says the pass's *"source never answered"*, and here no source was asked
+(upstream's `strchive_validity` wraps any `OSError` as `GeneValidityUnavailable` on purpose).
+
+**Reproduce:** `assets/gene_validity_first_fill/` (README, "Recheck at the release";
+`refresh_half_fill_0.48.30.json`): copy `assets/htt_cag_repeats`, start the server with
+`JUST_DNA_PIPELINES_CACHE_DIR` pointing at a regular file's path, run the call.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),

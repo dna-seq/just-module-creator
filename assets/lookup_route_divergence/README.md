@@ -53,3 +53,15 @@ main's venv.
 | `registry_miss_b906956.json` | `rsid="rs2152382691"` | `local_online_after_registry_miss`; `why` says the snapshots *were asked*, then that the registry could not serve it: F195 fixed |
 
 `rsid="rs1065852"` (the hit control) answered as at 41bce45, with the finding's level and column now kept.
+
+## Recheck at the release, plugin 0.48.30 (tag v0.48.30), 2026-12-10
+
+The installed plugin copy, through a fresh stdio server (`call.py` with `--project` at the installed copy), the same
+four calls on the registry route. Each answers as on b906956: F192, F193, F194 and F195 hold in the release.
+
+| File | Call | Answer |
+|---|---|---|
+| `registry_coord_0.48.30.json` | `chrom="22", start=42130692, ref="G", alts="A"` | `registry`, ClinVar `drug_response` kept, PubMind conflict a `warning` on `clin_sig` |
+| `registry_coord6_0.48.30.json` | `chrom="6", start=56464724, ref="C", alts="A"` | `registry`, ClinVar's empty answer said as such, no miss |
+| `registry_miss_0.48.30.json` | `rsid="rs2152382691"` | `local_online_after_registry_miss`, placed at `6:56464724 C>A`; `why` says the snapshots were asked |
+| `registry_hit_rs1065852_0.48.30.json` | `rsid="rs1065852", ambiguity=true` | `registry`, one locus, currency not asked said in `why` |
