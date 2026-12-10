@@ -37,7 +37,8 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Waiting on others
 
-- **Kit v0.1.356** (released 2026-12-10 14:43 CET): `move-to-tag v0.1.356` at 17:00 UTC was held for the machine's daily Claude batch (L205); it moves this clone's seats at the batch due 2026-12-11 13:41 CET, and the watchdog tells the lead and this seat then. After it: `bin/automode.py --check`, `--apply` on stale entries.
+- **Kit pin: v0.1.359** (moved 2026-12-10 19:20 UTC by `move-to-tag`, the batch having taken 0.1.357 and 0.1.358 earlier); `automode.py --check` clean on 0.1.359. Other seats' sessions reload themselves.
+- **Open upstream, 2026-12-10:** compiler S188 → RM517 (0.12), S189 → RM518 (a patch, proposed), S186 → RM515 (0.12); registry S38 and S39 released in 0.37.0, client held at 0.36.0 until an instance serves 0.37. F198's other half is ours (`enrich_module` drops `clin_sig_comparison.no_record`), handed to the lead 2026-12-10.
 - **just-dna 0.11.0 on PyPI** (2026-12-10 14:49 UTC, tag `16c0734f`), read and tried the same day (the compiler ledger): 9 adoption fails, all ours, handed to the lead. Adoption waits on both instances serving format 0.11 (both still on 0.10.0 at 15:05 and 17:00 UTC); then the caps move, an explicit minor. The lead built the adoption on `adopt-0.11` (`09d7de6`, 1179 pass); the trial worktree is unlocked.
 - **/data/uv cache truncated by the 12-09 chkdsk** (zero-length files in fastmcp-slim 4.2.7, cyclopts, opentelemetry-api, pydocket; hardlinked into every venv). Main's `.venv` and the trial worktree's repaired with `uv sync --no-cache --reinstall-package …` (a `--refresh-package` relinks the damaged entry). The cache is october-mx/sysadmin's (sent 2026-12-10). Until it is swept, a cold venv (`test_codex_install`, a fresh worktree) builds broken: check with a RECORD-hash walk before trusting a fail.
 
