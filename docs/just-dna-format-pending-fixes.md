@@ -86,7 +86,7 @@ its history.
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
 | F188 | S183 | RM504 (a patch, proposed; the pm sizes it) | answered 2026-12-08, a gap (`78fdf10f`): online, a contig the FASTA does not bind will fall through to seqrepo, reports naming both sources; not built. Filed 2026-12-07: online, a local FASTA replaces the remote reference on every contig, so an unbound contig is read from nowhere (asks a remote fallback, or the doc saying so); ours resolved in 0.48.29 (`0d13fc5`) |
-| F186 | S179, S180 | RM500 (a patch); S180 docs only | S179 built on their `main` (`c223305d`), not released; S180 fixed in ENRICHING.md on `main` (`0f33cb34`), no package moves; ours resolved in 0.48.28 (`574e749`) |
+| F186 | S179, S180 | RM500 (a patch); S180 docs only | S179 built on their `main` (`c223305d`), not released; S180 fixed in ENRICHING.md on `main` (`0f33cb34`), no package moves; its cause (IUPAC codes GRCh38 carries on exactly the 15 failing contigs, written N by Ensembl; tester `44bcd05`) filed 2026-12-10 as S184; ours resolved in 0.48.28 (`574e749`) |
 | F184 | S173, S174 | RM494 (a patch); RM495 (a minor, 0.12) | RM494 in our lock since 0.48.27 (0.10.0), the warning seen on the tester's recheck 2026-12-07 (`bb0db02`); RM495 (the `AssertionMethod` route) answered 2026-12-03, placed in 0.12, not built |
 | F185 | S172 | RM493 (text only) | CLOSED 2026-12-07 (in our lock since 0.48.27; the tester's recheck `bb0db02` reads the new wording; the per-ALT verdict recorded upstream, not placed) |
 | F183 | S171 | RM492 (wording) | CLOSED 2026-12-07 (in our lock since 0.48.27; recheck `bb0db02`; our leftover fixed in 0.48.28, `574e749`) |
