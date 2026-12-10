@@ -14,19 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F197 — three documents say no tool fills `gene_validity.csv` the first time; `refresh_sidecar` does
-
-**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** low (an agent is sent to
-the CLI for what the server does) · **Status:** open; ours (the lead's).
-
-`cli_map.py` says *"no tool fills gene_validity.csv the first time"*, `references/gene_validity.md`'s first gotcha
-says the table is *"CLI-only"* and to *"shell out to `just-dna-enricher gene-validity <dir>`. Do that"*, and
-`CLI.md` shows `—` in the MCP column for it. On a copy of `assets/htt_cag_repeats` with no such file,
-`refresh_sidecar(sidecar="gene_validity.csv")` ran both passes (ClinGen's and STRchive's) and wrote two rows and
-their two licence rows, `success: true`.
-
-**Reproduce:** `assets/gene_validity_first_fill/` (README).
-
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
