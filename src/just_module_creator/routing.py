@@ -290,8 +290,10 @@ def route_for(
         lanes_needed=lanes,
         lanes_local=local,
         why=(
-            f"missing {', '.join(missing)} on this machine, so this was answered by the "
-            "registry's snapshots rather than by fetching."
+            # "asked", not "answered": `missed_at_registry` keeps this sentence and adds the
+            # fall-back, so it must still be true when the registry could not serve it (F195).
+            f"missing {', '.join(missing)} on this machine, so the registry's snapshots were "
+            "asked rather than fetching."
         ),
         offline=False,
         target=target,

@@ -425,8 +425,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         `frequencies=true` for gnomAD populations, and note that under `offline=true` an
         empty result means unchecked, not absent. **`route` says who answered** — a
         missing snapshot lane sends the question to a registry that holds one, which
-        reports no rsID currency, and `local_online_after_registry_miss` means its
-        snapshots did not place the key and the live service was asked. The first
+        reports no rsID currency, and `local_online_after_registry_miss` means it could
+        not serve the call (an rsID its snapshots do not place counts) and the live
+        service was asked. The first
         call on a fresh server opens the local snapshots and has taken minutes; later
         calls take seconds.
         """
@@ -491,10 +492,13 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                     hint = reports[0] if reports else None
                 if hint is None:
                     raise LookupError("the batch came back with no report for this key")
-                if not list(getattr(hint, "loci", None) or []):
-                    # Structured, never the `offline:` finding's text: no snapshot the
-                    # registry holds placed this key, so its answer is unchecked, not absent.
-                    raise LookupError("no snapshot the registry holds placed this key")
+                if rsid and not (chrom and start) and not list(getattr(hint, "loci", None) or []):
+                    # Structured, never the `offline:` finding's text: an rsID-only key asks
+                    # for a placement, and none of the registry's snapshots gave one, so its
+                    # answer is unchecked, not absent. Only that key: a coordinate key never
+                    # comes back with a locus on either route, and its ClinVar call is the
+                    # answer (F193, which this rule once threw away).
+                    raise LookupError("no snapshot the registry holds placed this rsID")
             except Exception as exc:  # noqa: BLE001 — any far-side failure falls back
                 # Named, never silent. A 503 means the deployment lacks that lane too,
                 # so the live service is the only thing left — and the caller has to be
