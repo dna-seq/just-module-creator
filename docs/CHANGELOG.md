@@ -6,6 +6,7 @@ on our side, so agents in sibling repos are not surprised.
 ## [Unreleased]
 
 - **just-dna 0.11 adopted** (format, compiler and enricher `>=0.11.0,<0.12`; branch `adopt-0.11` until both registry instances serve 0.11, since a 0.10 reader refuses `dbsnp_history_release` and `supplementary_files`). `answer_usage` documents the `Live lookups (answer store off)` line that replaces the store's when it is off. The cache plan carries the new `unreadable` lane state with its reason, names it in the note, and gives it no route and no offer, as `prepare_lane` answers a failed inspection. `dbsnp-history` is in `CLI.md`, its `publish` abstained as the publisher's. The skills teach the `withdrawn` remedy (drop the rsID, keep the coordinates; an offline enrich now emits it from dbSNP's unsupported list), the `overrides.csv` overlay for an ambiguous rsID, `rsid_ambiguous_one_variant`, and `conclusion_names_other_genotype` firing once per register.
+- **`enrich_module` names an rsID dbSNP withdrew** (F190): from 0.11 an offline run records `rsid_status=withdrawn` from the dbSNP history lane, which validate and compile then refuse in both modes; the answer said `success` with no warning. It now names each such rsID, its placement and the remedy. `stale_rsids` says it holds the identifier check's verdicts only.
 
 ## [0.48.29] — 2026-12-08
 
