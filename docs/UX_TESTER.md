@@ -147,7 +147,11 @@ one `500 Internal Server Error`), every failure a refresh of `r30_htt` or a byte
 `next_step` points at a null `capture`; reproduced on main 9eafc63 by stdio). With CFTR F508del spelled both ways:
 **F198** (ClinVar misses the right-shifted spelling in the assertions table and in the `clin_sig` check, which then
 reads as agreed), upstream's, filed by the liaison as compiler S189 (3b0cd74). Asset `assets/clinvar_shifted_indel_miss`.
-Recheck F198 at S189's answer, F199 at the lead's fix.
+S189 answered as compiler RM518: `EnrichmentResult.clin_sig_comparison` already carries `compared` and
+`no_record`, and our `enrich_module` drops them, so F198 has a half that is ours (liaison 785872c, to the lead):
+recheck it at the lead's fix on `assets/clinvar_shifted_indel_miss/shifted`, expecting the CFTR miss counted as
+not compared. **F199 holds fixed on main 7ffb5b0** (stdio, `data/interim/r32_norez`): `on_this_surface` maps the
+step to `enrich_module`, and `next_step` says there is no copy. Recheck both at the release that carries them.
 **Next probe candidate:** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
 nothing, and what each needs first), on a copy of a real module rather than a probe.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
