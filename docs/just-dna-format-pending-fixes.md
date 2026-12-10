@@ -85,8 +85,8 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
-| F191 | S186 | — | filed 2026-12-10, unanswered: `lookup._check_rsid_currency` asks eutils alone, which answers a dbSNP-unsupported rsID `live`, while 0.11's offline `enrich` writes it `withdrawn` from the `dbsnp_history` lane; asks the lookup to read the lane. Nothing of ours to mitigate (a merge would make us a second producer) |
-| F192 | registry S38 | — | filed 2026-12-10, unanswered, a doc gap: `hint_variants`' three docstrings say a batch goes online for misses, without saying that needs `offline=False` and a token, while the client defaults offline. Our half (`research.py` never passes `offline=False`) is the lead's F192 |
+| F191 | S186 | RM515 (a minor, proposed) | answered 2026-12-10 (`f6050328`), wider than the lookup: eutils serves the id with `merged_sort` 0 but empty `chrpos`/`spdi`/`snp_class`, `classify_rsid` reads only the first two, so online `enrich` keeps the row live and it compiles too; RM515 reads the empty placement and the lane. Filed: `lookup._check_rsid_currency` asks eutils alone, which answers a dbSNP-unsupported rsID `live`, while 0.11's offline `enrich` writes it `withdrawn` from the `dbsnp_history` lane; asks the lookup to read the lane. Nothing of ours to mitigate (a merge would make us a second producer) |
+| F192 | registry S38, S39 | — | S38 answered 2026-12-10 (`14e05da`, docs only, registry 0.36.3; currency from `dbsnp_history` waits on S186, the lane arriving with their 0.11 adoption in 0.38). S39 filed 2026-12-10, unanswered: `RegistryClient.hint_variant` sends unset `chrom`/`start` as empty strings (httpx encodes `None` as `''`), so an rsID-only call is a 422 and our frequencies path always falls back. S38 was a doc gap: `hint_variants`' three docstrings say a batch goes online for misses, without saying that needs `offline=False` and a token, while the client defaults offline. Our half (`research.py` never passes `offline=False`) is the lead's F192 |
 | F188 | S183 | RM504 (a patch) | answered 2026-12-08, a gap (`78fdf10f`); **built on their `main` 2026-12-10 (`1ef1ead0`), not cut**: online, a contig the FASTA does not bind is read from seqrepo, the `reference_allele` witness naming `fasta`, `seqrepo` or `fasta+seqrepo`; `--offline` reads the file alone. Ships in the next enricher patch. Filed 2026-12-07: online, a local FASTA replaces the remote reference on every contig, so an unbound contig is read from nowhere (asks a remote fallback, or the doc saying so); ours resolved in 0.48.29 (`0d13fc5`) |
 | F186 | S179, S180 | RM500 (a patch); S180 docs only | S179 released in 0.11.0 (PyPI 2026-12-10), not in our lock (caps `<0.11`); S180 fixed in ENRICHING.md (`0f33cb34`), no package moves; its cause filed as S184, answered 2026-12-10 (`4749cf90`, text only: the 99 IUPAC codes are the whole difference); ours resolved in 0.48.28 (`574e749`) |
 | F184 | S173, S174 | RM494 (a patch); RM495 (a minor, 0.12) | RM494 in our lock since 0.48.27 (0.10.0), the warning seen on the tester's recheck 2026-12-07 (`bb0db02`); RM495 (the `AssertionMethod` route) answered 2026-12-03, placed in 0.12, not built |
@@ -130,7 +130,7 @@ its history.
 
 ## F191 — `lookup_variant` says `live` for an rsID 0.11's `enrich` writes `withdrawn` (format `S186`)
 
-**State: filed 2026-12-10, unanswered.** rs2152382691 (dbSNP: `unsupported_snapshot_data`, build 157): the lookup's
+**State: answered 2026-12-10 as RM515, a minor proposed (`f6050328`); not built.** Their reproduction widens it: eutils serves rs2152382691 with `merged_sort` 0 and empty `chrpos`, `spdi` and `snp_class`, and `classify_rsid` reads only the id and `merged_sort`, so online `enrich` keeps the row live and it compiles while offline refuses. RM515 proposes reading the empty placement, and our ask. Filed: rs2152382691 (dbSNP: `unsupported_snapshot_data`, build 157): the lookup's
 currency leg, `lookup._check_rsid_currency`, asks `identifiers.check_rsids` over eutils, which answers `live`; the
 `dbsnp_history` lane that classifies it is read only by offline `enrich` (RM501), which writes `withdrawn` and makes
 the row refuse in both modes. Asked: let the lookup read the lane when present and prefer its classification, or name
@@ -139,7 +139,7 @@ both sources. Found by the tester (`docs/dogfooding.md` F191, `209b6ca`; evidenc
 
 ## F192 — the registry batch hint stays offline unless asked, which its docs do not say (registry `S38`)
 
-**State: filed 2026-12-10, unanswered, a documentation gap.** `RegistryClient.hint_variants`, the `POST /hint/variants`
+**State: S38 answered 2026-12-10 (`14e05da`, docs only, 0.36.3). S39 filed the same day, unanswered:** the lead found `hint_variant(rsid=..., frequencies=True, offline=False)` refused with 422 `int_parsing` on `start=''`; the client puts unset keys in `params` as `None`, which httpx 0.29 sends as empty strings. S38 was a documentation gap: `RegistryClient.hint_variants`, the `POST /hint/variants`
 route docstring and `API-REFERENCE.md` say a batch *"goes online only for the misses"*; `offline` defaults to `True`
 on both route and client, and the online tier needs a token (`_resolve_offline`). Our `research.py` followed the
 docstring and never passed `offline=False`, so a key-only `lookup_variant(offline=false)` with no local lanes was asked
