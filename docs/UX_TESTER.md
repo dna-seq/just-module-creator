@@ -115,6 +115,12 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
+rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format
+S183 / RM504 is in our lock (built on just-dna-compiler main 2026-12-10, a patch, not cut; online with Ensembl's FASTA
+the indel should then mint from the remote reference); F184's literature-pass half at RM495 (0.12). After the
+/data move, the reference FASTAs and lanes are new copies: rerun `assets/cftr_shifted_indel` before trusting a result.
+
 **Waits until the /data move (2026-12-11) and the sysadmin's `/data/uv` sweep: three Codex 0.172 to 0.175 host
 changes, asked by the liaison (648926235; `docs/UPSTREAM_HOSTS.md`, Codex 0.175.0).** (1) 0.172 lazy start: after a
 reinstall, does the cold `.venv` build on the first tool call finish inside `tool_timeout_sec`/`startup_timeout_sec`?
