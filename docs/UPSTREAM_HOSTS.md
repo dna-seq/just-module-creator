@@ -11,6 +11,56 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.341** (read 2026-12-10 from `~/.claude/cache/changelog.md`, 2.1.321 to 2.1.341; no 2.1.324 or
+  2.1.338 sections). Read by a subagent against the list below, each claim it made that bears on us checked here.
+  - *Breaks us, watch:* 2.1.340, "most edits to a plugin's marketplace listing now reach you only with a new version
+    or a reinstall" (we bump on every release; a listing-only edit no longer travels). 2.1.330, a session moved to the
+    background cannot follow an MCP task "if its server uses stdio" (our task tools). 2.1.335, a plugin fetched during a
+    headless first start (`-p`, SDK) "may not load until a later start" (benchmark and fresh-clone `-p` runs).
+    2.1.325, plugin loading skips "unsafe paths and links": `claude plugin validate .` on 2.1.341 passes, the
+    `AGENTS.md` symlink not flagged (one warning: no icon). 2.1.334, a plugin past an unstated size limit is refused.
+  - *The host now does a piece of ours:* 2.1.339 and 2.1.337, open sessions load a newly installed plugin themselves,
+    so CLAUDE.md §10's "tell the user to start a new session" after a reinstall is no longer needed (a code change
+    after `uv sync` still wants `/reload-plugins`). 2.1.337, `/plugin` counts a plugin's skills' context cost (we
+    measured ours by hand). 2.1.333, a `/plugin` warning names two skill folders sharing a name.
+  - *Levers:* 2.1.323, `engines["claude-code"]` in `plugin.json` (a host floor for the wire we rely on). 2.1.332,
+    skills served by an MCP server (beta, `server:skill`): the server could serve the guides. 2.1.323,
+    `MCP_SDK_GENERATION=v1` runs the v2 client with the earlier handshake; whether that brings back a session id or a
+    pushed question is unmeasured.
+  - *Fixed what hit us:* 2.1.326, tool search "loading another MCP server's tool when asked for a tool by its exact
+    name" (our `validate_module` beside -lite's); 2.1.326, parallel MCP calls reading another call's result; 2.1.333,
+    two sessions adding or updating a marketplace at once (seats starting together); 2.1.331, an interrupted plugin
+    update leaving a partial folder; 2.1.333, a CRLF skill header with an unquoted colon ignored (NTFS clones).
+  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, an
+    MCP output cap or an MCP startup timeout. *Nothing for us:* HTTP, remote and OAuth MCP, mods, Code Mode, managed
+    settings, Remote Control and cloud, IDE and Desktop UI, auto mode and sandbox, providers and models, compaction,
+    terminal UI, Windows-only fixes, artifacts, workflows, telemetry.
+- **Codex `codex-cli` 0.175.0** (read 2026-12-10 from the release notes, `rust-v0.168.0` to `rust-v0.175.0` with
+  0.169.1 and the 0.167.x patches; PR bodies read where they could change a verdict).
+  - *Breaks us, watch (unmeasured):* 0.172 #62366, "Optional stdio MCP servers with cached tool lists now start on
+    their first tool call by default": after a reinstall the cold `.venv` build moves from session start onto the first
+    tool call, under a timeout the notes do not name (`startup_timeout_sec` or `tool_timeout_sec`). 0.173 #62552, a
+    discovery watchdog that may relaunch a server silent on `server/discover`; ours is silent through `uv sync`, so
+    which wire it lands on may depend on start speed. 0.175 #65077, patch hooks now run on patches submitted through
+    the shell: our trace hook may record such an edit twice (`Bash` and the patch).
+  - *The host now does a piece of ours:* 0.173 #62552, MCP connections shared across chats by default, only on the
+    2026-07-28 wire, where `session_state_persists` already refuses to store a token. 0.169 #60038, a server's
+    startup error reaches the model instead of a generic unavailable-tool error.
+  - *Levers:* 0.169 #60638, `readOnlyHint` now decides automatic approval (checked 2026-12-10: the 48 tools marked
+    read-only include none that writes; `record_decision` writes nothing itself, its hook records it). 0.171 #61286,
+    `marketplaces.<name>.auto_update` (default false) would let consumer installs take a push without remove/add.
+    0.174 #64023, numeric elicitation fields (handshake wire only; nothing on input-required). 0.174 #63613, a measured
+    `durationMs` for a server's start.
+  - *Fixed what we worked around:* 0.173 #62552, handshake initialization uses the configured startup timeout and a
+    restart gets a fresh one (`test_a_killed_first_start_does_not_poison_the_next`'s case). 0.171 #62105, a release
+    advertised for the plugin keeps live MCP sessions while the local bundle is unchanged.
+  - No change to `${PLUGIN_ROOT}` substitution for `mcpServers`, our `"cwd": "."` (0.171 #61444 overrides it only
+    when a host names the plugin), symlinks in installs, plugin skill discovery, or the MCP protocol versions.
+    *Nothing for us:* TUI and workspace, cloud and remote exec, sandbox and permission profiles, providers and OAuth,
+    HTTP-only MCP fixes, the `-c` deprecation, hook `onFailure: block`, Claude home-skill migration.
+
+Earlier marks:
+
 - **Claude Code 2.1.319** (2026-11-07, the version running this seat). No release before it is read: the mark
   starts here, fast-forwarded (the kit's base, "A mark may be fast-forwarded").
 - **Codex `codex-cli` 0.167.0** (read 2026-11-07 from its release notes, `rust-v0.167.0`, 2026-11-06; the mark started
@@ -27,26 +77,34 @@ and a version past the mark is read from the host's release notes against the li
 
 - `.claude-plugin/plugin.json`: `skills: "./skills"` (every `SKILL.md` a `/`-command, every `GUIDE.md` loaded
   by path); `mcpServers` launching `uv run --no-dev --project ${CLAUDE_PLUGIN_ROOT} …` over stdio.
-- `.claude-plugin/marketplace.json`, a `directory` marketplace; the tracked `.claude/settings.json` enables the
-  plugin per repository (CLAUDE.md §11). Install is a copy under `~/.claude/plugins/cache/`; `claude plugin
+- `.claude-plugin/marketplace.json`; the tracked `.claude/settings.json` declares the `just-dna` marketplace as a
+  `github` source (`dna-seq/just-module-creator`, what consumer clones install from; a `directory` source until
+  2026-11-29) and enables the plugin per repository (CLAUDE.md §11). A project-declared marketplace registers at
+  session start, and marketplace names are machine-wide. Install is a copy under `~/.claude/plugins/cache/`; `claude plugin
   uninstall / marketplace update / install` is the reinstall (CLAUDE.md §10).
-- No hooks, no `commands/` directory (a command file would shadow a skill of the same name; a test refuses it).
-- MCP: tool listing size (descriptions are paid context), `ToolAnnotations` in camelCase (SDK 1.x drops
-  snake_case), the session lifetime the token store relies on (`auth.session_state_persists`).
+- Hooks: `hooks/hooks.json` (auto-discovered), the RM31 trace ledger on `PreToolUse`, `PostToolUse` and
+  `SessionEnd`. No `commands/` directory (a command file would shadow a skill of the same name; a test refuses it).
+- MCP: tool listing size (descriptions are paid context), `ToolAnnotations` in snake_case (SDK 2.x field names;
+  `test_every_tool_hint_reaches_the_wire` reads them off the wire), the session lifetime the token store relies on
+  (`auth.session_state_persists`).
 
 ### Codex
 
 - `.codex-plugin/plugin.json`: `skills: "./skills/"`; `mcpServers` with `"cwd": "."`, because Codex substitutes
   `${PLUGIN_ROOT}` only in hook commands. It carries the second hand-bumped version.
+- Hooks: `"hooks": "./hooks/codex-hooks.json"`, the same trace ledger on `PreToolUse` and `PostToolUse`.
 - Installs from git into `~/.codex/plugins/cache/<marketplace>/just-module-creator/<version>/`, dropping symlinks
   (`AGENTS.md` arrives missing); the first start builds that copy's `.venv` cold. `tests/test_codex_install.py`
   drives the reinstall (CLAUDE.md §11).
 
 ### Both
 
-- The MCP wire: fastmcp is pinned `>=3.4.6,<4` because fastmcp 4 negotiates the sessionless 2026-07-28 protocol
-  (memory `fastmcp-pinned-below-4.md`). A host release that drops the older protocol versions breaks us there
-  first; read each host release for its MCP protocol line.
+- The MCP wire: fastmcp is `>=4.2.5,<5` (the `<4` pin lifted 2026-11-23, 0.48.19). Claude Code negotiates the
+  sessionless 2026-07-28 protocol; there `set_state` lasts one call without a transport session id, so
+  `auth.session_state_persists` refuses to store a token, and the server cannot push a question, so a tool that
+  asks returns an `InputRequiredResult` and reads `ctx.input_responses` on the host's next call (`record_decision`,
+  F172). A host release that gives that wire a session id, or drops input-required, moves us there first; one that
+  drops the handshake protocol versions moves Codex's path. Read each host release for its MCP protocol line.
 
 ## What to read in a host release
 

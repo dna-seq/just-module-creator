@@ -37,7 +37,8 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Waiting on others
 
-- **just-dna 0.11.0 is cut** on the compiler's main (`65c7dd08`, 2026-12-10), not yet on PyPI; our caps are `<0.11`, so it is an explicit minor bump after PyPI and both instances serve it. Their liaison's note: an offline enrichment reading the new `dbsnp_history` lane records `withdrawn` for a dbSNP-unsupported rsID, and `withdrawn` refuses under `best_effort` too (RM207). Read `docs/INTEGRATION_0_11.md` §2–3 at the publish.
+- **just-dna 0.11.0 on PyPI** (2026-12-10 14:49 UTC, tag `16c0734f`), read and tried the same day (the compiler ledger): 9 adoption fails, all ours, handed to the lead. Adoption waits on both instances serving format 0.11 (both on 0.10.0 at 15:05 UTC); then the caps move, an explicit minor. Trial worktree `.worktrees/liaison-try-0.11.0`, locked until the lead's adoption lands.
+- **/data/uv cache truncated by the 12-09 chkdsk** (zero-length files in fastmcp-slim 4.2.7, cyclopts, opentelemetry-api, pydocket; hardlinked into every venv). Main's `.venv` and the trial worktree's repaired with `uv sync --no-cache --reinstall-package …` (a `--refresh-package` relinks the damaged entry). The cache is october-mx/sysadmin's (sent 2026-12-10). Until it is swept, a cold venv (`test_codex_install`, a fresh worktree) builds broken: check with a RECORD-hash walk before trusting a fail.
 
 - Nothing from the lead's lifts: F59 closed in 0.48.11; F93 and F94 lifted on main 2026-11-18 (`43a36f5`, `3934432`,
   ship in 0.48.15); F63 and F67 kept by the lead's decision (`18c3319`/`f974123`, `e0ea8d4`). All five closed in the ledger.
