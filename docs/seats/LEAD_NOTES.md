@@ -261,3 +261,5 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 2026-12-08 07:10 CET (cluster lead): desk #109 copied to `#just-module-creator>human decisions` (zulip 647977611) under Anton's 2026-12-07 rule (red-line ask, a copy per decision, closed there when answered). Do not post a second copy; close that one when #109 resolves.
 
 2026-12-09 (cluster lead): kit D267 (v0.1.351) has each seat record the person's decisions in `docs/DECISIONS.md` and backfill from past transcripts. **Waits until this machine's pin reaches v0.1.351** (it is on v0.1.255 until the tooling seat moves it). When it does: CLAUDE.md §10 already holds the person's preferences in their words, so a second ledger beside it is a two-homes conflict; put it to the person per §1 before `bin/init.py` creates the file.
+
+2026-12-10 (cluster lead): the D267 overlap noted 2026-12-09 is settled by 3219e1f (the other lead): CLAUDE.md §10 keeps how-to-work preferences, `docs/DECISIONS.md` keeps calls on the work, numbered Dn. No question for the person.
