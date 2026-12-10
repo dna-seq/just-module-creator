@@ -1,0 +1,3 @@
+variant_key,rsid,chrom,start,ref,alts,genome_build,locus_index,vrs_id,vrs_spec,caid,source,authority,status,rsid_alternates,rsid_current,rsid_status,placement_witness,placement_verdict,left_aligned,authored_event,judged_coordinate,fetched_at,source_release,source_loci
+7:117559591:TCTT:T,,7,117559591,TCTT,T,GRCh38,0,ga4gh:VA.1XMYiWeH-zAzuRLwPcJGQaQ1MHV5Sf0n,2.0,,authored,,resolved,,,,,,false,,,,,
+rs421016,rs421016,1,155235252,A,"C,G",GRCh38,0,"ga4gh:VA.EhTwPBH33nIf1QZ0b8PFH6ym8yEJEEup,ga4gh:VA.rSZmdCePa0bWrvP5xSV4ueozSbmJD_s0",2.0,,cache,ensembl,resolved,,,live,clinvar+clinvar_gkm,same_event,true,,,,ensembl-variation-2026_07_13-vep116.0,

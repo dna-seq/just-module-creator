@@ -1,0 +1,13 @@
+schema_version: '1.0'
+module:
+  title: CFTR F508del spelled right-shifted
+  description: An enrich probe for sequence_uri, one shifted indel and one SNV
+  report_title: CFTR F508del, shifted spelling
+  icon: database
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_cftr_shifted_indel
+defaults:
+  curator: claude-opus-5-5 (tester seat)
+  method: literature-review
+genome_build: GRCh38

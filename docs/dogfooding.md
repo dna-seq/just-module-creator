@@ -14,6 +14,24 @@ is usable, and what is missing.
 
 ---
 
+## F199 — `refresh_sidecar`'s refusal sends the agent to a CLI command and to a `capture` that is null
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP; reproduced on main 9eafc63 over stdio ·
+**Severity:** low (a first fill of `clinical_assertions.csv` before `enrich_module` is the natural order to try) ·
+**Status:** open; ours (the lead's).
+
+On a spec with no `resolution.csv`, `refresh_sidecar(sidecar="clinical_assertions.csv")` refuses with upstream's
+*"run `just-dna-enricher enrich` first"*. Two things in the same answer:
+
+1. The result carries no `on_this_surface`, so nothing says the step is `enrich_module` here. `ValidationReport`,
+   `CompileReport` and `DraftResult` map the CLI commands their messages name (F132); `SidecarRefreshReport` does
+   not, and the mapping reads `errors`/`warnings`/`info`, never a `refused` string.
+2. `next_step` says *"your copy is at `capture` either way"* while `capture` is `null`. The same answer's `refused`
+   says there was no prior file, so there is no copy anywhere.
+
+**Reproduce:** copy `assets/clinvar_shifted_indel_miss/shifted/` without `observed/`, then call
+`refresh_sidecar(spec_dir, sidecar="clinical_assertions.csv")` before `enrich_module`.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
