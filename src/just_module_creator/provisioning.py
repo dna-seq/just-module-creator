@@ -259,6 +259,11 @@ def plan(*, declared_use: str = "unstated", settings: Settings | None = None) ->
         path = getattr(status, "path", None)
         present = state == "present"
         route, why_none = _route_for(lane, present)
+        unreadable_reason = getattr(status, "unreadable_reason", None)
+        if state == "unreadable":
+            # `prepare_lane` answers a failed inspection with no route (0.11), so the plan
+            # says the same rather than offering a pull over a directory nobody could read.
+            route, why_none = "none", unreadable_reason or "the lane could not be inspected"
 
         # **Both routes are gated, not just the pull.** Upstream runs the declared-use
         # gate inside `rebuild_lane` as well as before an `ensure`, because a build takes
@@ -312,9 +317,7 @@ def plan(*, declared_use: str = "unstated", settings: Settings | None = None) ->
                 release=getattr(status, "release", None),
                 stale_reason=getattr(status, "stale", None) if state == "stale" else None,
                 occupied_path=str(path) if state == "occupied" and path else None,
-                unreadable_reason=(
-                    getattr(status, "unreadable_reason", None) if state == "unreadable" else None
-                ),
+                unreadable_reason=unreadable_reason if state == "unreadable" else None,
             )
         )
 
@@ -327,13 +330,10 @@ def _offerable(row: CachePlanLane) -> bool:
     """A lane an offer may name: it has a route, it is permitted, and it fits.
 
     `fits is True` rather than `is not False` on purpose — a lane nobody could price is
-    not offered, because the whole point of the offer is that it states the cost. Nor is a
-    lane nobody could inspect (`unreadable`, 0.11): `prepare_lane` answers a failed
-    inspection with no route, so an offer there would name a step that cannot run.
+    not offered, because the whole point of the offer is that it states the cost.
     """
     return (
         row.route in ("pull", "build")
-        and row.state != "unreadable"
         and row.licence_skip is None
         and row.fits is True
         and (row.total_mb or 0.0) <= _OFFER_CEILING_MB

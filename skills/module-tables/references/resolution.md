@@ -251,8 +251,9 @@ Ordered by how likely a first-timer is to hit them.
    Since enricher 0.11 an offline enrichment emits it: an rsID the Ensembl snapshot does not hold is
    asked of the `dbsnp_history` lane, and one dbSNP lists as unsupported is placed from dbSNP's last
    GRCh38 record and marked `withdrawn` (`authority=dbsnp`). Live endpoints still cannot tell a
-   retraction from a never-assigned id, so without that lane the row stays `absent`, and a curator
-   may still record a retraction by hand. So a module that compiled under 0.10 can refuse after a
+   retraction from a never-assigned id, and without that lane the misses stay as 0.10 left them
+   (`strict` says so); a curator may still record a retraction by hand. The lane is
+   `provision_caches(lanes=["dbsnp_history"])`. So a module that compiled under 0.10 can refuse after a
    re-derive. **The remedy is the module's: drop the rsID and keep the coordinates** (re-key the row
    on `chrom`/`start`/`ref`/`alts`, through a logged edit). A merged rsID keeps its spelling, with
    the final target in `rsid_current` and both `source_release` and `dbsnp_history_release` named.

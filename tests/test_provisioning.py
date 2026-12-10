@@ -12,12 +12,13 @@ directory**: it holds 14 GB of Ensembl and a `du` over it is not a unit test.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from conftest import offline_settings
-from just_dna_enricher.caches import LANE_STATES
+from just_dna_enricher.caches import LANE_STATES, LaneStatus
 
 from just_module_creator import provisioning, routing
 from just_module_creator.models import CachePlanLane
@@ -361,6 +362,7 @@ def test_an_unreadable_lane_is_named_with_its_reason_and_never_offered(monkeypat
     plan = provisioning.plan(settings=offline_settings())
     row = next(r for r in plan.lanes if r.lane == "mane")
     assert row.state == "unreadable"
+    assert row.route == "none" and row.why_no_route == reason
     assert "mane" not in plan.prewarm_lanes and "mane" not in plan.full_lanes
     assert row.unreadable_reason == reason
     assert "Unreadable" in plan.note and f"mane ({reason})" in plan.note
@@ -397,6 +399,15 @@ def test_a_stale_lane_is_offered_again_and_says_why(monkeypatch, tmp_path):
     assert row.stale_reason == reason
     assert row.route in ("pull", "build")
     assert row.measured_mb is None
+
+
+def test_the_lane_status_fields_this_layer_reads_are_upstreams():
+    """`plan` reads these off upstream's `LaneStatus` by name, and the stand-in `_Status` above
+    carries them too; a rename upstream would leave the stand-in passing alone."""
+    fields = {f.name for f in dataclasses.fields(LaneStatus)}
+    assert "state" in fields, "LaneStatus no longer exposes its fields by name"
+    for name in ("state", "path", "release", "stale", "unreadable_reason"):
+        assert name in fields, f"LaneStatus has no {name}"
 
 
 def test_the_states_this_layer_names_are_the_enrichers_own():
