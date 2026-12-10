@@ -1035,6 +1035,33 @@ async def test_a_refusal_never_claims_a_restoration_that_did_not_happen(
     assert "restored exactly as it was" not in data.refused
 
 
+async def test_a_refusal_naming_a_cli_step_says_the_tool_and_points_at_no_missing_copy(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """F199 (tester e20e622): a pass refused with upstream's "run `just-dna-enricher enrich`
+    first" on a spec with no prior sidecar. Nothing said the step is `enrich_module` here, and
+    `next_step` said "your copy is at `capture`" while `capture` was null."""
+
+    def needs_enrich(spec_dir_, mode, offline, use, services):
+        raise EnrichmentError("no resolution.csv: run `just-dna-enricher enrich` first")
+
+    patch_resolution_pass(monkeypatch, needs_enrich)
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "resolution.csv"}
+            )
+        ).data
+
+    assert data.success is False and data.capture is None
+    assert data.refused is not None and "just-dna-enricher enrich" in data.refused
+    assert data.on_this_surface == [
+        "`just-dna-enricher enrich` is `enrich_module` on this surface."
+    ]
+    assert "your copy is at `capture`" not in data.next_step
+    assert "there is no copy" in data.next_step
+
+
 async def test_a_refresh_says_which_answers_came_from_the_hosts_store(
     make_client, online, spec_dir, monkeypatch
 ) -> None:
