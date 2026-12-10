@@ -6,6 +6,47 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F193 — F192's fix turns every coordinate lookup on the registry route into a miss, and the live fallback drops the registry's ClinVar call
+
+**Found:** 2026-12-10, tester, main at 3d8a1d5 (41bce45, unreleased), stdio, `JUST_DNA_PIPELINES_CACHE_DIR` an
+empty directory · **Severity:** high (a regression, not yet released) · **Status:** resolved here 2026-12-10 in `b906956` (unreleased; F192's fix had not shipped either): only an rsID-only key can miss for want of a locus, so a coordinate lookup the registry answered stays the registry's, ClinVar call included. Test: `tests/test_routing.py::test_a_coordinate_lookup_the_registry_answered_is_not_a_miss` (fails with the old rule).
+
+The fix raises a miss when the registry's report has no locus, and the docstring now says
+`local_online_after_registry_miss` *"means its snapshots did not place the key and the live service was asked"*.
+But a coordinate key never comes back with a locus: the local route answers
+`lookup_variant(chrom="22", start=42130692, ref="G", alts="A")` with `loci: []` and ClinVar's `drug_response`
+(2 stars). Before 41bce45 (bf565ae) the registry route answered the same call the same way, ClinVar call included,
+`answered_by: "registry"`. Now it says *"no snapshot the registry holds placed this key"*, falls back live, and
+answers `clin_sig: []`: the ClinVar call is lost and the route blames the registry for a key it served. The same for
+`6:56464724 C>A`. The rsID forms are fine (F192's recheck below).
+
+**Reproduce:** `assets/lookup_route_divergence/` (`registry_coord_bf565ae.json`, `registry_coord_41bce45.json`,
+`local_coord_41bce45.json`).
+
+## F194 — on the registry route every upstream finding arrives as `info` with a Python dict as its message
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 and main 3d8a1d5, stdio, registry route · **Severity:** medium ·
+**Status:** resolved here 2026-12-10 in `b906956`: `to_findings` reads a mapping by key (`_shared._field`), so a registry finding keeps its `level`, `column` and `message`. Tested in the F193 test above (fails with the mapping read off).
+
+`_shared.to_findings` promises *"preserving `level` verbatim"*. On the registry route the report's findings are
+dicts, and `getattr(dict, "level", "info")` returns the default, so each becomes `level: "info"` with
+`message: "{'level': 'warning', 'column': 'clin_sig', 'message': \"PubMind's own records disagree here …\"}"`.
+That PubMind conflict is a `warning` on the local route for the same key; on the registry route it is demoted to
+`info` and its `column` is lost. Present in every registry answer of the asset, 0.10 and 0.11 alike.
+
+**Reproduce:** `assets/lookup_route_divergence/registry_hit_rs1065852_41bce45.json` against `local_coord_41bce45.json`.
+
+## F195 — a registry miss's `route.why` opens by saying the registry's snapshots answered
+
+**Found:** 2026-12-10, tester, main 3d8a1d5, stdio · **Severity:** low · **Status:** resolved here 2026-12-10 in `b906956`: the registry route's `why` says its snapshots were asked, not that they answered, so the sentence a miss keeps stays true. Asserted in `test_a_registry_report_with_no_locus_falls_back_live_and_says_so` (fails with the old wording).
+
+`missed_at_registry` prefixes the original route's text, so a miss reads *"… so this was answered by the registry's
+snapshots rather than by fetching. The registry could not serve it either (…), so this fell through to the live
+service"*. The label is right; the first sentence says the opposite of the second. F192's fix makes this the text of
+every rsID miss.
+
+**Reproduce:** `assets/lookup_route_divergence/registry_miss_41bce45.json`.
+
 ## F192 — on the registry route, `lookup_variant` answers an empty locus for an rsID no snapshot holds, labels it answered by the registry, and calls an online call offline
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0) and `adopt-0.11` (6f939a5, 0.11.0), stdio, the
