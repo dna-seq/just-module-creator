@@ -19,14 +19,16 @@ Three of our documents say no tool produces this table:
 `passes_run: [enrich_gene_validity, enrich_strchive_validity]`, `rows_after: 2`, and `next_step`: *"There was no
 sidecar to capture, so this was a plain derivation and nothing was at risk."* It wrote ClinGen's HTT row
 (`definitive`, General Gene Curation Expert Panel) and STRchive's `HD_HTT` (`strchive_v2.29.1`), and two licence
-rows (ClinGen CC0-1.0, STRchive MIT). An agent following the guide shells out for what the server does itself, and
-loses the licence and log handling the tool carries.
+rows (ClinGen CC0-1.0, STRchive MIT). It wrote nothing to `logs/` and left `provenance.json` unchanged (`diff`
+against the source asset). An agent following the guide shells out for what the server does itself.
 
 ## What held
 
 Two later refreshes met ClinGen's export disconnecting (*"Server disconnected without sending a response"*). Each
-captured and verified the file, classified nothing, and restored it byte-for-byte (`restored: true`), as the tool
-promises for a partial re-derivation. The 0.48.27 claim that a refresh keeps STRchive's rows from reading as
+captured and verified the file, classified nothing, and restored it (`restored: true`), as the tool promises for
+a partial re-derivation: `cmp` of the file against the capture taken before the first failure is equal, and no
+`pending.*` was left in the capture folder. That ClinGen was down is the refusal's own explanation; both failures
+followed the successful fill by minutes. The 0.48.27 claim that a refresh keeps STRchive's rows from reading as
 withdrawn is still unrun: it needs ClinGen to answer.
 
 **Reproduce:** copy `assets/htt_cag_repeats`, run the call above.

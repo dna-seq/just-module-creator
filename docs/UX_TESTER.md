@@ -143,7 +143,9 @@ posted 648981608). Asset `assets/panel_provenance_unmatched`. The wording half h
 `assets/gene_validity_first_fill`). Two later refreshes met ClinGen's export disconnecting: each refused,
 restored byte-for-byte, classified nothing (holds). **Owed:** the STRchive-not-withdrawn half, once ClinGen
 answers: `refresh_sidecar(spec_dir=data/interim/r30_htt, sidecar=gene_validity.csv)`, expect `HD_HTT` in neither
-`only_in_capture` nor `conflicts`.
+`only_in_capture` nor `conflicts`. Run it back-to-back with a first fill on a fresh copy of
+`assets/htt_cag_repeats`: if the fill succeeds while the refresh fails, that is a refresh-path finding, not an outage.
+**Next probe candidate:** the same first-fill call on `clinical_assertions.csv`, which shares CLI.md's `—` row.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 
