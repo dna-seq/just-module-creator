@@ -32,3 +32,17 @@ followed the successful fill by minutes. The 0.48.27 claim that a refresh keeps 
 withdrawn is still unrun: it needs ClinGen to answer.
 
 **Reproduce:** copy `assets/htt_cag_repeats`, run the call above.
+
+## Recheck at the release, plugin 0.48.30, 2026-12-10, and F200
+
+F197 holds: on the installed 0.48.30 copy (stdio), a first fill of a fresh copy of `assets/htt_cag_repeats` with
+`JUST_DNA_PIPELINES_CACHE_DIR` set ran both passes and wrote ClinGen's HTT row and STRchive's `HD_HTT` (2 rows), and
+`cli_map.py`, the gene-validity dossier and `CLI.md` name `refresh_sidecar` for the first fill. ClinGen's export
+disconnected once more on the first try (a refusal, nothing written); the next copy filled.
+
+**F200.** The same first fill run with the cache variable unset in the server's environment (this machine guards the
+default `~/.cache/just-dna-pipelines` with a file, so STRchive's lane cannot be opened) answered `success: true`,
+`passes_run: [enrich_gene_validity]`, `rows_after: 1`, and `passes_not_asked: ["enrich_strchive_validity: [Errno 20]
+Not a directory: ..."]`. Its `next_step` is the fresh-start sentence: *"There was no sidecar to capture, so this was a
+plain derivation and nothing was at risk. Commit the file"*. The warnings say only that 1 row was added. The written
+table lacks `HD_HTT`. `refresh_half_fill_0.48.30.json` is that answer.

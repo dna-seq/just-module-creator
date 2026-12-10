@@ -115,12 +115,17 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**Release 0.48.30 (tag v0.48.30, aeeaa25), 2026-12-10 ~19:40Z: recheck owed, in a fresh session on the installed
-plugin.** It carries F192-F197 and F199 (all moved to `previous_issues.md` by the lead). Per finding: F193-F195 on
-`assets/lookup_route_divergence` (registry route, empty cache dir), F192's rsID forms, F196's tool description as the
-host lists it, F197 (`gene_validity.csv` first fill, `assets/gene_validity_first_fill`; ClinGen's export is
-intermittent, so a refusal there is the source until a fresh copy also fails), F199 (refusal before enrich,
-`assets/clinvar_shifted_indel_miss/shifted`). F198's own half (`no_record` dropped) is not in it.
+**Release 0.48.30 (tag v0.48.30, aeeaa25), rechecked 2026-12-10 ~20:00-20:15Z on the installed copy: F192-F197 and
+F199 all hold.** F192-F195: stdio, registry route (`assets/lookup_route_divergence`, "Recheck at the release").
+F196: a fresh `claude -p` session lists upstream's definition ("asked genes with no row of any origin"). F197: first
+fill writes both rows, docs name `refresh_sidecar` (`assets/gene_validity_first_fill`). F199: stdio on
+`data/interim/r33_norez`. New: **F200** (first fill with one pass not run still says "commit the file"; to the lead).
+**The installed copy's first start builds its `.venv` broken** from the `/data/uv` cache damage (zero-length files in
+the same four packages LIAISON_NOTES names). Here that first start was this seat's own probe (20:02Z; no `.venv`
+before it), repaired at ~20:05Z with `uv sync --no-dev --no-cache --reinstall-package` on the four (RECORD walk clean
+after); a fresh `claude -p` then started it as v0.48.30. Until the sysadmin's sweep, every reinstall's first start
+builds it broken again: RECORD-walk the installed copy first. `call30.py` (scratchpad) takes the
+project from `PROJ`; it runs with cwd at the plugin copy, so set `JUST_DNA_PIPELINES_CACHE_DIR` in its env.
 
 **Lookup routes probe, 2026-12-10 ~16:00Z, 0.48.29 and adopt-0.11 (6f939a5), stdio.** Alt-scaffold rsIDs
 (rs1065852, rs6471) give one primary locus on both routes: the "paralogous or pseudoautosomal" claim holds; a true
