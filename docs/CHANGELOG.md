@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`refresh_sidecar` says when a fill is half a table** (F200): a pass that did not run (STRchive's lane unreadable, a source down) is named in `next_step`, which no longer tells a first fill to commit the file as if it were whole; run it again once the source answers.
 - **`enrich_module` counts the clin_sig values ClinVar could not compare** (F198, our half; upstream's is S189 → RM518): `clin_sig_compared` and `clin_sig_no_record` carry upstream's comparison, and a warning names rows with no ClinVar record at their coordinates (a right-shifted indel is one cause), which an empty `clin_sig_conflicts` read as agreement.
 ## [0.48.30] — 2026-12-10
 

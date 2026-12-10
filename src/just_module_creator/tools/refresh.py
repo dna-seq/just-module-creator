@@ -1353,7 +1353,13 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
             findings=_as_errors(after_errors),
             warnings=warnings,
             next_step=_next_step(
-                moved, conflicts, reapplied, captured is None, removed=len(unnamed)
+                moved,
+                conflicts,
+                reapplied,
+                captured is None,
+                removed=len(unnamed),
+                ran=ran,
+                not_asked=not_asked,
             ),
         )
 
@@ -1436,12 +1442,22 @@ def _next_step(
     fresh_start: bool,
     *,
     removed: int = 0,
+    ran: Sequence[str] = (),
+    not_asked: Sequence[str] = (),
 ) -> str:
     """What to do with this result, in the order it matters."""
+    # A pass that did not run leaves part of the table unwritten; the sentence an
+    # agent acts on must say so, or "commit the file" reads as "the table is whole"
+    # while the field beside it says the opposite (F200).
+    partial = _partial_table(ran, not_asked)
     if fresh_start:
-        return (
-            "There was no sidecar to capture, so this was a plain derivation and nothing was at "
-            "risk. Commit the file; from here a refresh has something to compare against."
+        return " ".join(
+            [
+                "There was no sidecar to capture, so this was a plain derivation and nothing was "
+                "at risk.",
+                *([partial] if partial else []),
+                "Commit the file; from here a refresh has something to compare against.",
+            ]
         )
     parts: list[str] = []
     if conflicts:
@@ -1449,6 +1465,8 @@ def _next_step(
             f"Read the {len(conflicts)} conflict(s) first — they are the only thing here that "
             "needs a decision, and nothing was changed on either side."
         )
+    if partial:
+        parts.append(partial)
     if removed:
         parts.append(
             f"{removed} captured row(s) name a subject no authored table names any more: you "
@@ -1477,6 +1495,20 @@ def _next_step(
         )
     parts.append("Then re-run validate_module and compile_module — the sidecar changed.")
     return " ".join(parts)
+
+
+def _partial_table(ran: Sequence[str], not_asked: Sequence[str]) -> str | None:
+    """The sentence saying a table is part-written, or None when every pass ran."""
+    if not not_asked:
+        return None
+    missing = ", ".join(line.split(":", 1)[0] for line in not_asked)
+    wrote = ", ".join(ran) if ran else "no pass"
+    return (
+        f"{len(not_asked)} pass(es) did not run ({missing}; each reason is in "
+        f"`passes_not_asked`), so the file holds only what {wrote} wrote: part of the table, "
+        "not all of it. Run refresh_sidecar again once that source answers, and it adds the "
+        "missing rows."
+    )
 
 
 #: The public roster this module must cover, for the test that pins it. Derived

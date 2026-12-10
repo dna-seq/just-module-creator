@@ -726,6 +726,74 @@ async def test_a_strchive_outage_does_not_stop_a_refresh_of_a_table_with_no_strc
     assert data.passes_run == ["enrich_gene_validity"]
     assert len(data.passes_not_asked) == 1
     assert data.passes_not_asked[0].startswith("enrich_strchive_validity: ")
+    # The sentence an agent acts on says the table is partial, and which pass is missing (F200).
+    assert "part of the table" in data.next_step
+    assert "enrich_strchive_validity" in data.next_step
+
+
+async def test_a_first_fill_with_a_pass_not_run_does_not_call_the_file_whole(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """F200: no file before, STRchive down. The first fill is half a table and must say so."""
+    assert not (spec_dir / "gene_validity.csv").exists()
+    _patch_gene_validity(monkeypatch, [_CLINGEN_GV])
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is True, data.refused
+    assert data.capture is None and data.rows_after == 1
+    assert [line.split(":", 1)[0] for line in data.passes_not_asked] == [
+        "enrich_strchive_validity"
+    ]
+    assert "plain derivation" in data.next_step
+    assert "part of the table" in data.next_step
+    assert "enrich_strchive_validity" in data.next_step
+    assert "enrich_gene_validity wrote" in data.next_step
+
+
+async def test_a_first_fill_with_every_pass_run_says_nothing_about_a_partial_table(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """The partial sentence is conditional: a whole first fill keeps the plain wording."""
+    sidecar = module.ROSTER["gene_validity.csv"]
+
+    def clingen(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "gene_validity.csv", [_CLINGEN_GV], header=_GV_HEADER)
+
+        class Result:
+            skipped_offline = False
+
+        return Result()
+
+    def strchive(spec_dir_, mode, offline, use, services):
+        rows = [_CLINGEN_GV, _STRCHIVE_GV]
+        write_csv(spec_dir_ / "gene_validity.csv", rows, header=_GV_HEADER)
+
+        class Result:
+            skipped_offline = False
+
+        return Result()
+
+    clingen_step, strchive_step = sidecar.passes
+    monkeypatch.setitem(
+        module.ROSTER,
+        "gene_validity.csv",
+        replace(
+            sidecar,
+            passes=(replace(clingen_step, run=clingen), replace(strchive_step, run=strchive)),
+        ),
+    )
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "gene_validity.csv"}
+        )
+    data = result.data
+    assert data.success is True, data.refused
+    assert data.passes_not_asked == [] and data.rows_after == 2
+    assert "plain derivation" in data.next_step
+    assert "part of the table" not in data.next_step
 
 
 async def test_a_strchive_outage_stops_a_refresh_of_a_table_holding_strchive_rows(
