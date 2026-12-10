@@ -43,3 +43,10 @@ Run before `enrich_module`, `refresh_sidecar(sidecar="clinical_assertions.csv")`
 Copy one directory without `observed/`, run `enrich_module(spec_dir)` online, then
 `refresh_sidecar(spec_dir, sidecar="clinical_assertions.csv")`. Compare `clin_sig_conflicts` and the CFTR row of
 `clinical_assertions.csv` across the two.
+
+## F198's own half rechecked on main aa38e4e (unreleased), 2026-12-10 ~22:20Z
+
+`enrich_module(spec_dir)` online on a copy of `shifted/` without `observed/`, stdio from main: `clin_sig_compared: 1`
+(GBA1), `clin_sig_no_record: 1` (the right-shifted CFTR row), and a warning that the row's clin_sig *"was not
+compared ... unchecked, not agreed"*, naming right-shifted indels as one cause. The miss no longer reads as checked.
+Holds; recheck at the release that carries it. ClinVar's miss itself is upstream's (compiler S189 / RM518).
