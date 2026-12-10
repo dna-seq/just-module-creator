@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.30] — 2026-12-10
+
 - **`refresh_sidecar`'s refusal says which tool a CLI step it names is** (F199): upstream's "run `just-dna-enricher enrich` first" now comes with `on_this_surface` naming `enrich_module`, and `next_step` no longer points at a copy that does not exist.
 - **`gene_validity.csv` and `clinical_assertions.csv` are filled by `refresh_sidecar`, first time included** (F197): the CLI reference and the table's dossier said no tool did and sent agents to the CLI.
 - **`genes_unmatched` is described as what it is** (F196): the asked genes with no row of any origin in `variants.csv`, upstream's definition. A hand-authored row takes a gene off the list, so the tool, the drafting guide and SYMPTOMS no longer say the list names every gene that yielded no ClinVar row.
