@@ -134,8 +134,13 @@ route once our lock carries it.
 `assets/lookup_route_divergence`, "Recheck of F193…"). Recheck at the release that carries b906956: a fresh session.
 **`panel_provenance` second pass, 2026-12-10 ~17:50Z, 0.48.29, host MCP:** withheld/merge/only-the-key/logged hold;
 F196 (`genes_unmatched` counts a hand-authored row; our wording overclaims, the field's semantics to the liaison;
-posted 648981608). Asset `assets/panel_provenance_unmatched`. Next unattended probe: `refresh_sidecar` on
-`gene_validity.csv` for a repeat module (both producers; no STRchive row read as withdrawn).
+posted 648981608). Asset `assets/panel_provenance_unmatched`. The wording half holds fixed on fe42287 (read
+2026-12-10); the field's semantics is compiler S188 (liaison, ed5af4d): recheck at its answer.
+**`gene_validity.csv` refresh, 2026-12-10 ~18:00Z, 0.48.29, host MCP, copy `data/interim/r30_htt`:** a first
+`refresh_sidecar` with no file on disk ran both passes and wrote ClinGen's HTT row and STRchive's `HD_HTT`. So
+`cli_map.py`'s *"no tool fills gene_validity.csv the first time"* and `references/gene_validity.md` gotcha 1
+(*"CLI-only ... shell out"*) read stale; CLI.md:55 shows `—` for it too. The second refresh (the STRchive
+withdrawn claim) was in flight at the reset; see the handoff.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 
