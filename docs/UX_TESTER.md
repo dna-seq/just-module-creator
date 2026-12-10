@@ -139,8 +139,11 @@ posted 648981608). Asset `assets/panel_provenance_unmatched`. The wording half h
 **`gene_validity.csv` refresh, 2026-12-10 ~18:00Z, 0.48.29, host MCP, copy `data/interim/r30_htt`:** a first
 `refresh_sidecar` with no file on disk ran both passes and wrote ClinGen's HTT row and STRchive's `HD_HTT`. So
 `cli_map.py`'s *"no tool fills gene_validity.csv the first time"* and `references/gene_validity.md` gotcha 1
-(*"CLI-only ... shell out"*) read stale; CLI.md:55 shows `—` for it too. The second refresh (the STRchive
-withdrawn claim) was in flight at the reset; see the handoff.
+(*"CLI-only ... shell out"*) read stale; CLI.md:55 shows `—` for it too. Filed as F197 (asset
+`assets/gene_validity_first_fill`). Two later refreshes met ClinGen's export disconnecting: each refused,
+restored byte-for-byte, classified nothing (holds). **Owed:** the STRchive-not-withdrawn half, once ClinGen
+answers: `refresh_sidecar(spec_dir=data/interim/r30_htt, sidecar=gene_validity.csv)`, expect `HD_HTT` in neither
+`only_in_capture` nor `conflicts`.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 
