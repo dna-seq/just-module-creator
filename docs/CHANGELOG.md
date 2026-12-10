@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`genes_unmatched` is described as what it is** (F196): the asked genes with no row of any origin in `variants.csv`, upstream's definition. A hand-authored row takes a gene off the list, so the tool, the drafting guide and SYMPTOMS no longer say the list names every gene that yielded no ClinVar row.
 - **`lookup_variant` on the registry route keeps the registry's findings as they were said** (F194): each arrived as `info` with a dict's text, a PubMind warning among them. A coordinate lookup the registry answered is no longer taken for a miss (F193, introduced and fixed before release), and the route's reason no longer says the registry answered what it could not (F195).
 - **`lookup_variant` on the registry route asks live when the registry's snapshots place nothing** (F192): the registry's batch is its free offline pass, so an rsID its snapshots lack came back `loci: []` labelled as the registry's answer. It now falls back to the live service and the route says `local_online_after_registry_miss`; on a hit, `route.why` says rsID currency was not asked there.
 
