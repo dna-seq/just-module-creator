@@ -21,7 +21,13 @@ inline YAML comment.
 3. `genes=[TFR2]`, default significance: 55 rows, block `written`, genes merged to `[HFE, OR4F5, TFR2]`, the
    only diff one added line (`- TFR2`), a second log line.
 
-`hfe_block_after_three_drafts.yaml` and `hfe_authoring.log` are the end state.
+`hfe_block_after_three_drafts.yaml` is the end state, and `logs/authoring.log` held these two lines (the
+withheld run wrote none):
+
+```
+2026-12-10T17:48:48Z spec module_spec.yaml panel_provenance written by draft_from_clinvar: genes=['HFE', 'OR4F5'] significance=['likely_pathogenic', 'pathogenic'] reference_sha256=sha256:8cc9d5366fb12f6674d56c06b103780dbb4caeac7d0eb067d82b03ecb066fe8d genes_unmatched=['OR4F5']
+2026-12-10T17:50:00Z spec module_spec.yaml panel_provenance written by draft_from_clinvar: genes=['HFE', 'OR4F5', 'TFR2'] significance=['likely_pathogenic', 'pathogenic'] reference_sha256=sha256:8cc9d5366fb12f6674d56c06b103780dbb4caeac7d0eb067d82b03ecb066fe8d genes_unmatched=['OR4F5']
+```
 
 ## What it broke on (F196): FTO, a gene with only an authored row
 
