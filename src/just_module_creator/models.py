@@ -2891,6 +2891,17 @@ class SidecarRefreshReport(BaseModel):
     )
     produced_by: SchemaVersions = Field(description=_PRODUCED_BY_WHY)
     answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
+    on_this_surface: list[str] = Field(default_factory=list, description=_ON_THIS_SURFACE)
+
+    @model_validator(mode="after")
+    def _map_cli_commands(self) -> SidecarRefreshReport:
+        # `refused` carries upstream's sentence when a pass refused ("run `just-dna-enricher
+        # enrich` first"), which the other reports' `errors` would hold (F199). `findings` map
+        # themselves, one `LintFinding.on_this_surface` each.
+        if not self.on_this_surface:
+            refused = [self.refused] if self.refused else []
+            self.on_this_surface = cli_map.for_messages([*refused, *self.warnings])
+        return self
 
 
 # --------------------------------------------------------------------------- #

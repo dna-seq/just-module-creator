@@ -136,16 +136,20 @@ route once our lock carries it.
 F196 (`genes_unmatched` counts a hand-authored row; our wording overclaims, the field's semantics to the liaison;
 posted 648981608). Asset `assets/panel_provenance_unmatched`. The wording half holds fixed on fe42287 (read
 2026-12-10); the field's semantics is compiler S188 (liaison, ed5af4d): recheck at its answer.
-**`gene_validity.csv` refresh, 2026-12-10 ~18:00Z, 0.48.29, host MCP, copy `data/interim/r30_htt`:** a first
-`refresh_sidecar` with no file on disk ran both passes and wrote ClinGen's HTT row and STRchive's `HD_HTT`. So
-`cli_map.py`'s *"no tool fills gene_validity.csv the first time"* and `references/gene_validity.md` gotcha 1
-(*"CLI-only ... shell out"*) read stale; CLI.md:55 shows `—` for it too. Filed as F197 (asset
-`assets/gene_validity_first_fill`). Two later refreshes met ClinGen's export disconnecting: each refused,
-restored byte-for-byte, classified nothing (holds). **Owed:** the STRchive-not-withdrawn half, once ClinGen
-answers: `refresh_sidecar(spec_dir=data/interim/r30_htt, sidecar=gene_validity.csv)`, expect `HD_HTT` in neither
-`only_in_capture` nor `conflicts`. Run it back-to-back with a first fill on a fresh copy of
-`assets/htt_cag_repeats`: if the fill succeeds while the refresh fails, that is a refresh-path finding, not an outage.
-**Next probe candidate:** the same first-fill call on `clinical_assertions.csv`, which shares CLI.md's `—` row.
+**`gene_validity.csv` refresh, 2026-12-10 ~18:00Z, 0.48.29, host MCP:** F197 (the first fill said CLI-only) fixed
+on main 413a8df, in `previous_issues.md`; recheck at the release that carries it. The owed STRchive half **holds**
+(18:11Z, `data/interim/r31_htt_fill`, a refresh over a fresh fill): `signature_moved: false`, `HD_HTT` in neither
+`only_in_capture` nor `conflicts`. ClinGen's export failed six of ten calls between 17:56Z and 18:16Z (disconnects,
+one `500 Internal Server Error`), every failure a refresh of `r30_htt` or a byte copy of it; the successes were
+`r30_htt`'s own first fill and three calls on fresh copies. The copy's 500 says the source, not the directory. Each failure restored the file. No finding.
+**`clinical_assertions.csv` first fill, 2026-12-10 ~18:10Z, 0.48.29, host MCP:** fills once `resolution.csv` exists
+(the doc half is in 413a8df). Before `enrich_module` the refusal gave **F199** (ours: no `on_this_surface`, and
+`next_step` points at a null `capture`; reproduced on main 9eafc63 by stdio). With CFTR F508del spelled both ways:
+**F198** (ClinVar misses the right-shifted spelling in the assertions table and in the `clin_sig` check, which then
+reads as agreed), upstream's, filed by the liaison as compiler S189 (3b0cd74). Asset `assets/clinvar_shifted_indel_miss`.
+Recheck F198 at S189's answer, F199 at the lead's fix.
+**Next probe candidate:** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
+nothing, and what each needs first), on a copy of a real module rather than a probe.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 

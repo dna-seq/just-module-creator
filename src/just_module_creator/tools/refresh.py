@@ -1167,9 +1167,17 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 resumed=resumed,
                 restored=restored,
                 refused=(broke or f"{chosen.csv} could not be read after the pass ran.") + outcome,
+                # Only a copy that exists is pointed at: with no prior file `capture` is null,
+                # and "your copy is at `capture`" sent the reader to nothing (F199).
                 next_step=(
-                    "Nothing was refreshed and nothing was lost. Fix what the refusal names and "
-                    "run this again; your copy is at `capture` either way."
+                    "Nothing was refreshed and nothing was lost. Fix what the refusal names "
+                    "(`on_this_surface` says which tool here does a CLI step it names) and run "
+                    "this again"
+                    + (
+                        "; your copy is at `capture` either way."
+                        if capture_path
+                        else "; there was no prior file, so there is no copy to keep."
+                    )
                 ),
                 passes_run=ran,
                 passes_not_asked=not_asked,
