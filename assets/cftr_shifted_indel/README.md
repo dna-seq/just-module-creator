@@ -46,3 +46,5 @@ from the remote reference (`vrs_minted: 3`, `ref_checked: 2`). With Ensembl's FA
 unread contigs are treated as if no FASTA were given.
 **Fixed in 0.48.29** (our wording): online the warning now says the FASTA is read in place of the remote reference
 and to pass only one that binds all of GRCh38. The missing remote fallback is upstream's (format S183).
+Rerun on 0.48.29 on 2026-12-10 with a fresh, checksum-verified copy of Ensembl's FASTA: the same 15 contigs and
+digests, offline and online, so the mismatch is not the 2026-12-08 disk damage.

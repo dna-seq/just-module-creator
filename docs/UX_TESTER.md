@@ -163,6 +163,11 @@ fresh `data/interim/r29_*` copies: F188 (our half) and F189 hold fixed.**
   the compiler's liaison found in the variation lane, reported in `agent-chat>disk flush`. chr1 and chr10 would
   mismatch without it. While the lane's chr1 parquet is damaged, `enrich_module` on any row on chr1 (here rs421016)
   stops with *"ZSTD Decompression failure"* naming the file, which is the right refusal.
+- **Rerun 2026-12-10 on the re-pulled lane and FASTA** (both equal to their published hashes, the registry lead's
+  648096345), both rows of `assets/cftr_shifted_indel` (`r29b_ens` offline, `r29b_on_ens` online): the chr1 row runs,
+  and the warnings are the ones above. The clean FASTA fails the same 15 contigs with the same digests for 1 and 7, so
+  the mismatch is Ensembl's IUPAC-to-N, not the damage. Its index was not re-pulled: `sequence_uri` on it first
+  answered *"cannot open indexed FASTA … No such file … .fai"* (`r29_nofai`), a plain refusal naming the missing file.
 
 **Release 0.48.28 (tag v0.48.28, 14c9419), 2026-12-07, stdio on the installed plugin (scratchpad `call28.py`),
 fresh `data/interim/r28_*` copies: F186, F187 and F183's leftover hold fixed** (all three moved to
