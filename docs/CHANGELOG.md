@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_variant` on the registry route asks live when the registry's snapshots place nothing** (F192): the registry's batch is its free offline pass, so an rsID its snapshots lack came back `loci: []` labelled as the registry's answer. It now falls back to the live service and the route says `local_online_after_registry_miss`; on a hit, `route.why` says rsID currency was not asked there.
+
 ## [0.48.29] — 2026-12-08
 
 - **Online, the unread-contigs warning says a `sequence_uri` FASTA replaced the remote reference** (F188): on a networked run upstream reads the FASTA in place of the remote reference, so a row on a contig it does not bind gets no bases at all and a draft withholds the indels it cannot anchor. The line said such a row was treated as if no FASTA were given, true offline only; it now says which, and to pass online only a FASTA that binds all of GRCh38. The fallback itself is upstream's (format S183).
