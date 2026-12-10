@@ -424,8 +424,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         twice). Pass `ambiguity=true` to be warned when the answer is not unique,
         `frequencies=true` for gnomAD populations, and note that under `offline=true` an
         empty result means unchecked, not absent. **`route` says who answered** — a
-        missing snapshot lane sends the question to a registry that holds one, and
-        `local_online_after_registry_miss` means no snapshot served it at all. The first
+        missing snapshot lane sends the question to a registry that holds one, which
+        reports no rsID currency, and `local_online_after_registry_miss` means its
+        snapshots did not place the key and the live service was asked. The first
         call on a fresh server opens the local snapshots and has taken minutes; later
         calls take seconds.
         """
@@ -447,11 +448,15 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 # The BATCH form with one key, never `hint_variant`, and the reason is
                 # not politeness: an online single lookup egresses unconditionally,
                 # because dbSNP merge status has no snapshot in that tree and the
-                # currency leg runs whatever the cache said. The batch runs the offline
-                # pass over every key at zero cost and goes online only for the misses,
-                # so on a provisioned deployment this charges nothing — the producer
-                # asserts exactly that with a socket tripwire armed. `frequencies` is
-                # refused in a batch outright (six seconds per key), so it falls back.
+                # currency leg runs whatever the cache said. The batch is sent with the
+                # client's default `offline=True`, the deployment's snapshots only, at no
+                # cost to anyone; an online batch needs a registry token (the polygon
+                # answers an anonymous one `401 online_hint_needs_a_token`, measured
+                # 2026-12-10), and this call carries none. So the batch never asks dbSNP
+                # for currency and never places a key its snapshots lack: a report with
+                # no locus is a miss (F192), raised below so the fallback asks live and
+                # `missed_at_registry` says so. `frequencies` is refused in a batch
+                # outright (six seconds per key), so it takes the single form.
                 if frequencies:
                     hint = await run_sync(
                         lambda: client.hint_variant(
@@ -486,6 +491,10 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                     hint = reports[0] if reports else None
                 if hint is None:
                     raise LookupError("the batch came back with no report for this key")
+                if not list(getattr(hint, "loci", None) or []):
+                    # Structured, never the `offline:` finding's text: no snapshot the
+                    # registry holds placed this key, so its answer is unchecked, not absent.
+                    raise LookupError("no snapshot the registry holds placed this key")
             except Exception as exc:  # noqa: BLE001 — any far-side failure falls back
                 # Named, never silent. A 503 means the deployment lacks that lane too,
                 # so the live service is the only thing left — and the caller has to be
@@ -495,6 +504,14 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 hint = None
 
         proxied = route.answered_by == "registry" and hint is not None
+        if proxied and not frequencies:
+            # F192: the offline batch placed the key from snapshots and asked no one for
+            # rsID currency, so a null `rsid_state` here means unasked, not current.
+            route.why = (
+                f"{route.why} rsID currency (merged or withdrawn) was not asked on this route: "
+                "the registry answered from its snapshots offline; `rsid_state` is null for that "
+                "reason."
+            )
         usage: list[str] = []
         if hint is None:
             hint, usage = await run_sync(

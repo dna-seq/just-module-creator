@@ -31,6 +31,17 @@ the compile in both modes: upstream's *"dbSNP history: dbSNP classifies as unsup
 reaches only the server's stderr. Its `stale_rsids`, described as *"rsIDs that were merged or withdrawn"*, is `[]`
 with one of each.
 
+## Online (F191, upstream S186 / RM515)
+
+Rerun 2026-12-10 on `adopt-0.11` 6f939a5 with `enrich_module(offline=false)`: the answer is `success: true`,
+`resolved: 2`, no warning, `sources: ["ensembl-rest"]`, and `resolution.csv` holds
+
+    rs2152382691,…,6,56464724,C,A,GRCh38,…,ensembl-rest,ensembl,resolved,,,live,…,ensembl_116,
+
+`compile_module(strict=false)` then reports one error, the missing `studies.csv`. The withdrawn refusal of the
+offline run does not appear: eutils serves the id with an empty placement and the enricher's currency check reads
+it as live. rs332 comes back `merged` into rs121909001 on both paths.
+
 ## Reproduce
 
 Copy this directory; `enrich_module(spec_dir=COPY, offline=true)` with the `dbsnp_history` lane provisioned

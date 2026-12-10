@@ -6,6 +6,36 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F192 — on the registry route, `lookup_variant` answers an empty locus for an rsID no snapshot holds, labels it answered by the registry, and calls an online call offline
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0) and `adopt-0.11` (6f939a5, 0.11.0), stdio, the
+`call.py` recipe · **Severity:** medium · **Status:** resolved here 2026-12-10 in `41bce45` (unreleased on main; reaches `adopt-0.11` by merge): the free offline batch stays (an anonymous online batch is refused `401 online_hint_needs_a_token`, measured on the polygon that day); a report with no locus is now a registry miss, so the fallback asks live and the route reads `local_online_after_registry_miss` with the reason; a hit's `route.why` says rsID currency was not asked on that route, and the docstring no longer promises it there. Tests: `tests/test_routing.py::test_a_registry_report_with_no_locus_falls_back_live_and_says_so` (fails with the fix off) and the hit assertion beside it. Seen on the way: the `frequencies=true` single-hint form answers `422` on the polygon for an rsID-only key (the client sends an empty `start`), so that path always falls back; handed to the liaison. Before the fix: The liaison's reading (2026-12-10): the batch half is ours too, since `research.py` never passes `offline=False` and the client and route default to offline; an online batch needs a token, so what an anonymous online miss does is part of the fix. The registry owes only its docstrings' unconditioned *"goes online for the misses"* (registry S38). Currency on a hit is the registry's design today; format S186 would let the offline pass answer it.
+
+The description: *"`route` says who answered — a missing snapshot lane sends the question to a registry that holds
+one, and `local_online_after_registry_miss` means no snapshot served it at all."* With the default settings
+(`snapshot_route="auto"`, `proxy_target="test"` in `settings.py`) and no snapshot lanes on the machine
+(`JUST_DNA_PIPELINES_CACHE_DIR` an empty directory, as before any provisioning),
+`lookup_variant(rsid="rs2152382691")` with `offline: false` answers `loci: []`, `rsid_state: null`, the findings
+*"rs2152382691: position remains unset"* and *"offline: rsID currency and frequencies were not checked"*, and
+`route.answered_by: "registry"`. No snapshot served it (both lanes say *"not in the injected ... snapshot"*), so by
+the description the route is `local_online_after_registry_miss`, and the local path would then have placed it: the
+same call with the lanes present answers `6:56464724 C>A` from live Ensembl REST. Same answer on 0.10 and 0.11.
+
+Why: `tools/research.py` sends a key-only call as a one-key `hint_variants` batch, whose comment says the batch *"goes
+online only for the misses"*; the polygon's batch did not, and returned a report, so our fallback (taken only on an
+exception or no report) never fired and `missed_at_registry` never relabelled it. The enricher's `offline:` sentence
+is the registry's own offline pass, passed through verbatim to a caller who asked online. It is not only a miss's
+symptom: for rs1065852, a snapshot hit, the registry route also answers `rsid_state: null` with the same `offline:`
+line, where the local route asks dbSNP and answers `live`. So on that route rsID currency is never reported, and the
+description's *"rsID currency"* holds on the local route only.
+
+What an author meets: an rsID dbSNP and Ensembl both place comes back unplaced, attributed to the registry, and the
+description warns only that *"under `offline=true` an empty result means unchecked, not absent"*: this one was
+asked with `offline: false`. Asking with `chrom`/`start` or setting
+`frequencies=true` (the non-batch `hint_variant` path) was not tried.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`registry_0.10.json`, `local_0.10.json`).
+
 ## F190 — `enrich_module` answers `success` for a row it just marked withdrawn, which then refuses the compile in both modes
 
 **Found:** 2026-12-10, tester, branch `adopt-0.11` (09d7de6, just-dna 0.11.0, not released), stdio on that

@@ -14,6 +14,35 @@ is usable, and what is missing.
 
 ---
 
+## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
+stdio · **Severity:** medium · **Status:** open; upstream's (enricher), filed as format S186 (2026-12-10),
+answered the same day as compiler RM515 (a proposed minor; not in our lock).
+
+The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
+`rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
+dbSNP's own record (`variation/v0/refsnp/2152382691`, read the same day) holds it as `unsupported_snapshot_data`,
+build 157. On 0.11 the same server's `enrich_module` writes it `rsid_status=withdrawn`, `authority=dbsnp`, and
+validate and compile refuse the row (F190). So one install answers "live" to the lookup an agent uses to decide a
+row and "withdrawn" at enrich; an agent that checked first is told the rsID is fine.
+
+`rsid_state` is the enricher's `RsidStatus.state` from its currency leg, passed through by `routing.variant_fields`;
+the 0.11 `dbsnp_history` lane that knows the classification is not consulted by `lookup.lookup_variant`. Ours to
+carry nothing: a merge of the two answers here would be a second producer of upstream's value.
+
+**Wider than the lookup: one row, online kept and compiled, offline refused** (upstream's S186 answer, reproduced
+here 2026-12-10 on `adopt-0.11` 6f939a5, stdio). `enrich_module(offline=false)` on a copy of
+`assets/dbsnp_withdrawn_rsid` answers `success: true` with no warning and writes rs2152382691 at `6:56464724 C>A`
+with `authority=ensembl`, `rsid_status=live`, `source_release=ensembl_116`; `compile_module(strict=false)` then
+stops only on the probe's missing `studies.csv`. Offline, the same row is written `withdrawn` and refused in both
+modes (F190). So whether a module carrying this row compiles depends on the author's network flag, and the online
+path is the default. Upstream's cause: eutils returns the id with empty `chrpos`/`spdi`, and `classify_rsid` reads
+neither; RM515 proposes reading the empty placement.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`); the enrich half from
+`assets/dbsnp_withdrawn_rsid` (its README, "Online").
+
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·

@@ -115,6 +115,18 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Lookup routes probe, 2026-12-10 ~16:00Z, 0.48.29 and adopt-0.11 (6f939a5), stdio.** Alt-scaffold rsIDs
+(rs1065852, rs6471) give one primary locus on both routes: the "paralogous or pseudoautosomal" claim holds; a true
+two-place rsID is still unrun. rs2152382691 gave F191 (enricher, `live` for dbSNP-unsupported; to the liaison) and
+F192 (registry route answers empty for a snapshot miss, labelled `registry`; to the lead, the batch half to the
+liaison). Asset `assets/lookup_route_divergence`. Untried: F192 with `chrom`/`start` or `frequencies=true`. F191 filed as format S186;
+F192 is wholly ours (we never pass `offline=False`), registry S38 a doc gap. F190 rechecked on adopt-0.11 6f939a5
+(`enrich_module(offline=true)` on a copy of `assets/dbsnp_withdrawn_rsid`): the warning names rs2152382691 at
+`6:56464724 C>A`, the refusal and the remedy. Holds; it moves on main with the 0.11 merge.
+S186 answered as compiler RM515; its widening reproduced here the same evening: online `enrich_module` on a copy of
+the asset writes rs2152382691 `live`/`ensembl` and the best_effort compile passes it (F191, asset README "Online").
+Recheck both halves at RM515's release.
+
 **Rechecks owed (2026-12-10), each at the release that carries it:** F190 (enrich's answer silent on a withdrawn
 rsID; `assets/dbsnp_withdrawn_rsid`) once the lead fixes it, on the 0.11 adoption; F188's remote fallback once format
 S183 / RM504 is in our lock (built on just-dna-compiler main 2026-12-10, a patch, not cut; online with Ensembl's FASTA
