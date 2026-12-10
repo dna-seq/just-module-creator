@@ -256,16 +256,14 @@ that the closure cannot be carried and the recompiled manifest has no `verificat
 
 Ordered by how likely a first-timer is to hit it.
 
-### 1 — There is no route to this table from the authoring plugin. It is CLI-only
+### 1 — `refresh_sidecar` fills this table, first time included; nothing else in the plugin does
 
-`just_module_creator.tools.passes._FACT_PASSES` is `("frequencies", "gene_metrics", "dosage")`
-(`src/just_module_creator/tools/passes.py`), so `enrich_facts` cannot run this pass, and
-`describe_table` / `table_requirements` / `get_template` / `lint_rows` all refuse the table because
-they gate on `draft.DRAFTABLE`. `skills/module-101/references/CLI.md:34` already states the
-consequence — `gene-validity` is listed under "**fact tables from ClinGen / ClinVar / GWAS
-Catalog**" with an em-dash in the MCP column. Cost: an agent following the taught order has no tool
-that produces this table and must shell out to `just-dna-enricher gene-validity <dir>`. Do that;
-do not hand-write rows to work around it.
+`refresh_sidecar(sidecar="gene_validity.csv")` runs ClinGen's pass and STRchive's on a spec directory
+with no such file and writes the rows and their licence rows (F197: this gotcha once said the table was
+CLI-only, and sent agents to shell out). `enrich_facts` does not run this pass
+(`just_module_creator.tools.passes._FACT_PASSES`), and `describe_table` / `table_requirements` /
+`get_template` / `lint_rows` refuse the table, since they gate on `draft.DRAFTABLE`. So the route is that one
+tool: do not hand-write rows to work around a refusal elsewhere.
 
 ### 2 — An exact duplicate row passes validate and compile with **zero** warnings
 

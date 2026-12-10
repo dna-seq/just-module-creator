@@ -61,7 +61,8 @@ def test_every_tool_a_mapping_names_exists() -> None:
     named = {
         word
         for value in cli_map.MAPPED.values()
-        for word in re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", value)
+        # A quoted argument value is data, not a tool (`sidecar="gene_validity.csv"`).
+        for word in re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", re.sub(r'"[^"]*"', "", value))
     }
     # Argument names and values that are not tools: lane names (`provision_caches(lanes=[...])`),
     # read from the installed lane registry so a new lane (0.9's `ensembl_rsid_index`) is not
@@ -70,6 +71,7 @@ def test_every_tool_a_mapping_names_exists() -> None:
     assert "mitomap_miss" in lanes, "the lane enumeration lost a lane it must hold"
     named -= lanes | {"dry_run", "gene_metrics"}
     assert "provision_caches" in named and "close_module" in named
+    assert "refresh_sidecar" in named, "the first-fill mappings (F197) lost their tool"
     assert not named - ours, f"cli_map names tools that do not exist: {sorted(named - ours)}"
 
 
