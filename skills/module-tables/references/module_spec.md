@@ -75,7 +75,8 @@ Gotchas open with.
   happens at publish, so **a download is already clean and is republishable as itself** —
   `tests/test_v04.py` asserts `set(module) & IDENTITY_AUTHORITY_KEYS == set()`.
 - **the ClinVar drafter, through this server** — `panel_provenance:` (0.10, RM265): genes asked,
-  significance, the snapshot's sha256 and `genes_unmatched`. Upstream's drafter returns the merged
+  significance, the snapshot's sha256 and `genes_unmatched` (asked genes with no row of any origin in
+  `variants.csv`, not genes ClinVar had nothing for; F196). Upstream's drafter returns the merged
   block and its CLI prints it; `draft_from_clinvar` writes it here, read back and logged, and withholds
   it where an authored significance differs. The manifest carries it as `panel_provenance`; neither
   identity hash moves.

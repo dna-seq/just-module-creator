@@ -130,6 +130,12 @@ F192 rechecked on main 41bce45 the same evening: the rsID forms hold fixed; the 
 to the lead), and two older registry-route defects surfaced (F194, F195). Recheck F193 at the lead's fix. The `frequencies=true` fallback on the registry route (HTTP 422, empty `start`) is
 registry S39, fixed for registry 0.36.3: recheck `lookup_variant(rsid=rs1065852, frequencies=true)` on the registry
 route once our lock carries it.
+**F193, F194, F195 rechecked on main b906956, 2026-12-10 ~18:00Z: all three hold fixed** (asset table
+`assets/lookup_route_divergence`, "Recheck of F193…"). Recheck at the release that carries b906956: a fresh session.
+**`panel_provenance` second pass, 2026-12-10 ~17:50Z, 0.48.29, host MCP:** withheld/merge/only-the-key/logged hold;
+F196 (`genes_unmatched` counts a hand-authored row; our wording overclaims, the field's semantics to the liaison;
+posted 648981608). Asset `assets/panel_provenance_unmatched`. Next unattended probe: `refresh_sidecar` on
+`gene_validity.csv` for a repeat module (both producers; no STRchive row read as withdrawn).
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
 

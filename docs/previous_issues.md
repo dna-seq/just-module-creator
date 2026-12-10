@@ -6,6 +6,29 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F196 — `draft_from_clinvar` says `genes_unmatched` lists the genes that yielded no row; a hand-authored row of the gene takes it off the list
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (just-dna 0.10.0), host MCP · **Severity:** medium (the block
+publishes into the manifest) · **Status:** the wording resolved here 2026-12-10 in `fe42287`: the tool description,
+`panelspec.py`, `module-draft`'s guide, `module_spec.md` and the SYMPTOMS entry give upstream's own definition
+(asked genes with no row of any origin in `variants.csv`) and say an absent gene may still have no ClinVar row under
+the draft's significance. Whether the field should count by the predicate is upstream's, filed as format S188
+(ed5af4d), tracked in `just-dna-format-pending-fixes.md`.
+
+The tool's description says the block carries the *"genes that yielded no row"*, and `skills/module-draft/GUIDE.md`
+says that list *"is what tells a reader a gene came up empty from a gene nobody asked for"* (the 0.48.27 changelog
+line and `panelspec.py`'s docstring say the same). On a copy of `assets/fto_bmi` (three hand-authored FTO GWAS
+rows), `draft_from_clinvar(genes=[FTO, MC4R])` drafted 24 MC4R rows and no FTO row, and wrote
+`genes_unmatched: []` under `significance: [likely_pathogenic, pathogenic]`. The FTO row the author wrote counts as
+a match. Upstream's field is narrower and the code keeps it (*"Requested genes with no row in variants.csv"*,
+`clinvar_draft._record_unmatched`), and our `SYMPTOMS.md` entry for `panel_unmatched_has_rows` even teaches
+re-drafting to take such a gene off the list. A reader of the published manifest is told FTO carries a pathogenic
+ClinVar row under that snapshot. Rows of another significance (a benign draft whose block was withheld) would count
+the same way. What held on the second pass (withheld on a different significance, merged genes, only the key
+changed, comments kept, logged without a path) is in the asset's README.
+
+**Reproduce:** `assets/panel_provenance_unmatched/` (README; `fto_block_after_draft.yaml`).
+
 ## F193 — F192's fix turns every coordinate lookup on the registry route into a miss, and the live fallback drops the registry's ClinVar call
 
 **Found:** 2026-12-10, tester, main at 3d8a1d5 (41bce45, unreleased), stdio, `JUST_DNA_PIPELINES_CACHE_DIR` an
