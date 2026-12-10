@@ -1934,6 +1934,17 @@ class EnrichReport(BaseModel):
     clin_sig_not_checked: str | None = Field(
         default=None, description="Why the clin_sig check did not run, when it did not."
     )
+    clin_sig_compared: int | None = Field(
+        default=None,
+        description="Authored clin_sig values the ClinVar snapshot could answer, upstream's "
+        "denominator for `clin_sig_conflicts`. Null when no comparison ran.",
+    )
+    clin_sig_no_record: int | None = Field(
+        default=None,
+        description="Resolved rows ClinVar held nothing for at those coordinates, so their "
+        "clin_sig was not compared: unchecked, not agreed (a right-shifted indel spelling is "
+        "one way in). Null when no comparison ran.",
+    )
     stale_rsids: list[str] = Field(
         description="rsIDs the identifier check found merged or withdrawn. That check asks a "
         "live source, so an offline run leaves this empty: there the dbSNP history lane's "

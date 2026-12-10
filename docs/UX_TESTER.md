@@ -115,6 +115,13 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Release 0.48.30 (tag v0.48.30, aeeaa25), 2026-12-10 ~19:40Z: recheck owed, in a fresh session on the installed
+plugin.** It carries F192-F197 and F199 (all moved to `previous_issues.md` by the lead). Per finding: F193-F195 on
+`assets/lookup_route_divergence` (registry route, empty cache dir), F192's rsID forms, F196's tool description as the
+host lists it, F197 (`gene_validity.csv` first fill, `assets/gene_validity_first_fill`; ClinGen's export is
+intermittent, so a refusal there is the source until a fresh copy also fails), F199 (refusal before enrich,
+`assets/clinvar_shifted_indel_miss/shifted`). F198's own half (`no_record` dropped) is not in it.
+
 **Lookup routes probe, 2026-12-10 ~16:00Z, 0.48.29 and adopt-0.11 (6f939a5), stdio.** Alt-scaffold rsIDs
 (rs1065852, rs6471) give one primary locus on both routes: the "paralogous or pseudoautosomal" claim holds; a true
 two-place rsID ran later the same day (`assets/paralogous_rsid`, holds). rs2152382691 gave F191 (enricher, `live` for dbSNP-unsupported; to the liaison) and
