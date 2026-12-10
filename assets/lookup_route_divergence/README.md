@@ -43,3 +43,13 @@ scaffolds each, came back with one primary locus and `ambiguous: false` on both 
 `frequencies=true` on the registry route falls back live for a hit too (`HTTP 422` on an empty `start`), which the
 lead handed to the liaison as the registry's. The pre-fix run used `git archive bf565ae src` on `PYTHONPATH` over
 main's venv.
+
+## Recheck of F193, F194, F195 on main b906956 (unreleased), 2026-12-10
+
+| File | Call (registry route, empty cache dir) | Answer |
+|---|---|---|
+| `registry_coord_b906956.json` | `chrom="22", start=42130692, ref="G", alts="A"` | `registry`, `loci: []`, ClinVar `drug_response` (2 stars) kept, as before 41bce45: F193 fixed. The PubMind conflict is a `warning` with `column: clin_sig`, as on the local route: F194 fixed |
+| `registry_coord6_b906956.json` | `chrom="6", start=56464724, ref="C", alts="A"` | `registry`, no miss, ClinVar's empty answer said as such: F193's second case fixed |
+| `registry_miss_b906956.json` | `rsid="rs2152382691"` | `local_online_after_registry_miss`; `why` says the snapshots *were asked*, then that the registry could not serve it: F195 fixed |
+
+`rsid="rs1065852"` (the hit control) answered as at 41bce45, with the finding's level and column now kept.
