@@ -11,30 +11,21 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
-- **Claude Code 2.1.341** (read 2026-12-10 from `~/.claude/cache/changelog.md`, 2.1.321 to 2.1.341; no 2.1.324 or
-  2.1.338 sections). Read by a subagent against the list below, each claim it made that bears on us checked here.
-  - *Breaks us, watch:* 2.1.340, "most edits to a plugin's marketplace listing now reach you only with a new version
-    or a reinstall" (we bump on every release; a listing-only edit no longer travels). 2.1.330, a session moved to the
-    background cannot follow an MCP task "if its server uses stdio" (our task tools). 2.1.335, a plugin fetched during a
-    headless first start (`-p`, SDK) "may not load until a later start" (benchmark and fresh-clone `-p` runs).
-    2.1.325, plugin loading skips "unsafe paths and links": `claude plugin validate .` on 2.1.341 passes, the
-    `AGENTS.md` symlink not flagged (one warning: no icon). 2.1.334, a plugin past an unstated size limit is refused.
-  - *The host now does a piece of ours:* 2.1.339 and 2.1.337, open sessions load a newly installed plugin themselves,
-    so CLAUDE.md §10's "tell the user to start a new session" after a reinstall is no longer needed (a code change
-    after `uv sync` still wants `/reload-plugins`). 2.1.337, `/plugin` counts a plugin's skills' context cost (we
-    measured ours by hand). 2.1.333, a `/plugin` warning names two skill folders sharing a name.
-  - *Levers:* 2.1.323, `engines["claude-code"]` in `plugin.json` (a host floor for the wire we rely on). 2.1.332,
-    skills served by an MCP server (beta, `server:skill`): the server could serve the guides. 2.1.323,
-    `MCP_SDK_GENERATION=v1` runs the v2 client with the earlier handshake; whether that brings back a session id or a
-    pushed question is unmeasured.
-  - *Fixed what hit us:* 2.1.326, tool search "loading another MCP server's tool when asked for a tool by its exact
-    name" (our `validate_module` beside -lite's); 2.1.326, parallel MCP calls reading another call's result; 2.1.333,
-    two sessions adding or updating a marketplace at once (seats starting together); 2.1.331, an interrupted plugin
-    update leaving a partial folder; 2.1.333, a CRLF skill header with an unquoted colon ignored (NTFS clones).
-  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, an
-    MCP output cap or an MCP startup timeout. *Nothing for us:* HTTP, remote and OAuth MCP, mods, Code Mode, managed
-    settings, Remote Control and cloud, IDE and Desktop UI, auto mode and sandbox, providers and models, compaction,
-    terminal UI, Windows-only fixes, artifacts, workflows, telemetry.
+- **Claude Code 2.1.345** (read 2026-12-11 from the public `CHANGELOG.md` of `anthropics/claude-code`, the local
+  cache stopping at 2.1.341; no 2.1.342 to 2.1.344 sections).
+  - *Fixed what hit us:* a conversation stuck on "Prompt is too long" when the MCP tools are too large for one
+    request (claude-code#102389); long calls to a local
+    MCP server timing out after the computer wakes from sleep (our corpus-sized tools); an MCP server skipped for up
+    to 15 minutes after its settings are corrected; a plugin uninstalled after a rename when its marketplace cannot
+    be read, or no longer loading after a marketplace update brought a bad `marketplace.json`.
+  - *Outside the plugin:* subagents' worktrees no longer stay locked after their background work ends
+    (the person's global rule on unlocking worktrees was written against that behaviour).
+  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, MCP
+    elicitation beyond screen-reader wording, skills served by a server, or `engines`. *Nothing for us:* workflows,
+    fullscreen and screen reader, providers and sign-in, managed settings and sandbox, auto mode, hooks' new fields,
+    OpenTelemetry, Remote Control and the web, the self-hosted runner, VS Code, Windows-only fixes.
+  - The 2.1.341 read's *Breaks us, watch* items still stand (under Earlier marks).
+
 - **Codex `codex-cli` 0.175.0** (read 2026-12-10 from the release notes, `rust-v0.168.0` to `rust-v0.175.0` with
   0.169.1 and the 0.167.x patches; PR bodies read where they could change a verdict).
   - *Breaks us, watch (unmeasured):* 0.172 #62366, "Optional stdio MCP servers with cached tool lists now start on
@@ -61,6 +52,30 @@ and a version past the mark is read from the host's release notes against the li
 
 Earlier marks:
 
+- **Claude Code 2.1.341** (read 2026-12-10 from `~/.claude/cache/changelog.md`, 2.1.321 to 2.1.341; no 2.1.324 or
+  2.1.338 sections). Read by a subagent against the list below, each claim it made that bears on us checked here.
+  - *Breaks us, watch:* 2.1.340, "most edits to a plugin's marketplace listing now reach you only with a new version
+    or a reinstall" (we bump on every release; a listing-only edit no longer travels). 2.1.330, a session moved to the
+    background cannot follow an MCP task "if its server uses stdio" (our task tools). 2.1.335, a plugin fetched during a
+    headless first start (`-p`, SDK) "may not load until a later start" (benchmark and fresh-clone `-p` runs).
+    2.1.325, plugin loading skips "unsafe paths and links": `claude plugin validate .` on 2.1.341 passes, the
+    `AGENTS.md` symlink not flagged (one warning: no icon). 2.1.334, a plugin past an unstated size limit is refused.
+  - *The host now does a piece of ours:* 2.1.339 and 2.1.337, open sessions load a newly installed plugin themselves,
+    so CLAUDE.md §10's "tell the user to start a new session" after a reinstall is no longer needed (a code change
+    after `uv sync` still wants `/reload-plugins`). 2.1.337, `/plugin` counts a plugin's skills' context cost (we
+    measured ours by hand). 2.1.333, a `/plugin` warning names two skill folders sharing a name.
+  - *Levers:* 2.1.323, `engines["claude-code"]` in `plugin.json` (a host floor for the wire we rely on). 2.1.332,
+    skills served by an MCP server (beta, `server:skill`): the server could serve the guides. 2.1.323,
+    `MCP_SDK_GENERATION=v1` runs the v2 client with the earlier handshake; whether that brings back a session id or a
+    pushed question is unmeasured.
+  - *Fixed what hit us:* 2.1.326, tool search "loading another MCP server's tool when asked for a tool by its exact
+    name" (our `validate_module` beside -lite's); 2.1.326, parallel MCP calls reading another call's result; 2.1.333,
+    two sessions adding or updating a marketplace at once (seats starting together); 2.1.331, an interrupted plugin
+    update leaving a partial folder; 2.1.333, a CRLF skill header with an unquoted colon ignored (NTFS clones).
+  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, an
+    MCP output cap or an MCP startup timeout. *Nothing for us:* HTTP, remote and OAuth MCP, mods, Code Mode, managed
+    settings, Remote Control and cloud, IDE and Desktop UI, auto mode and sandbox, providers and models, compaction,
+    terminal UI, Windows-only fixes, artifacts, workflows, telemetry.
 - **Claude Code 2.1.319** (2026-11-07, the version running this seat). No release before it is read: the mark
   starts here, fast-forwarded (the kit's base, "A mark may be fast-forwarded").
 - **Codex `codex-cli` 0.167.0** (read 2026-11-07 from its release notes, `rust-v0.167.0`, 2026-11-06; the mark started

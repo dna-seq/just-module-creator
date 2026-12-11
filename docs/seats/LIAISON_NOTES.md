@@ -37,7 +37,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Waiting on others
 
-- **Kit pin: v0.1.359** (moved 2026-12-10 19:20 UTC by `move-to-tag`, the batch having taken 0.1.357 and 0.1.358 earlier); `automode.py --check` clean on 0.1.359. Other seats' sessions reload themselves.
+- **Kit pin**: the lead's duty (`pin-mover` in its table, D148/D181); its notes `866362e` record v0.1.362, the watchdog runs v0.1.363 (2026-12-11).
 - **Open upstream, 2026-12-11:** compiler S189 → RM518 on their main (`3243c03a`, ships in 0.11.1): once 0.11.1 is in our lock, re-run enrich and the assertions pass on F198's asset and close F198 (our half shipped in 0.48.31). S188 → RM517 and S186 → RM515 are in 0.12. Registry S38 and S39 released in 0.37.0, client held at 0.36.0 until an instance serves 0.37 (both on 0.36.0 at 02:05 UTC 2026-12-11).
 - **0.12 consumer preview** (b733e100) answered 2026-12-11 "nothing found" (`45f8672`, the compiler ledger); the adoption items went to the lead in `#just-module-creator>0.12`. Trial worktree `.worktrees/liaison-try-0.12`, branch `liaison/try-0.12` (`95543ae`), unlocked.
 - **just-dna 0.11.0 on PyPI** (2026-12-10 14:49 UTC, tag `16c0734f`), read and tried the same day (the compiler ledger): 9 adoption fails, all ours, handed to the lead. Adoption waits on both instances serving format 0.11 (both still on 0.10.0 at 15:05 and 17:00 UTC); then the caps move, an explicit minor. The lead built the adoption on `adopt-0.11` (`09d7de6`, 1179 pass); the trial worktree is unlocked.
