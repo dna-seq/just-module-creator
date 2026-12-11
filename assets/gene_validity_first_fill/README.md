@@ -46,3 +46,9 @@ default `~/.cache/just-dna-pipelines` with a file, so STRchive's lane cannot be 
 Not a directory: ..."]`. Its `next_step` is the fresh-start sentence: *"There was no sidecar to capture, so this was a
 plain derivation and nothing was at risk. Commit the file"*. The warnings say only that 1 row was added. The written
 table lacks `HD_HTT`. `refresh_half_fill_0.48.30.json` is that answer.
+
+**F200 rechecked on main 4828816 (unreleased), 2026-12-10 ~22:30Z, stdio, `JUST_DNA_PIPELINES_CACHE_DIR` pointing
+at a regular file** (this also confirms that recipe): `passes_not_asked` names STRchive's ENOTDIR, `rows_after: 1`,
+and `next_step` now says the pass did not run, that the file is *"part of the table, not all of it"*, and to run the
+refresh again once that source answers. The field's description says a local copy that could not be opened counts
+too. Holds; recheck at the release that carries it.
