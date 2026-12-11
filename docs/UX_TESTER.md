@@ -116,8 +116,9 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **F198's own half (aa38e4e) and F200 (4828816) hold on main, 2026-12-10 ~22:25Z, stdio** (asset READMEs of
-`clinvar_shifted_indel_miss` and `gene_validity_first_fill`). Recheck both at 0.48.31 (the lead cuts it after these,
-not before 2026-12-11), on the installed copy after a RECORD walk.
+`clinvar_shifted_indel_miss` and `gene_validity_first_fill`). **At 0.48.31 (installed copy, 2026-12-11 ~00:20Z):
+F198's half holds; F200 is owed** (ClinGen's export refused three fresh copies; rerun when it answers). The 0.48.31
+copy's first `uv sync` built the same four packages broken again; repaired as for 0.48.30.
 
 **Release 0.48.30 (tag v0.48.30, aeeaa25), rechecked 2026-12-10 ~20:00-20:15Z on the installed copy: F192-F197 and
 F199 all hold.** F192-F195: stdio, registry route (`assets/lookup_route_divergence`, "Recheck at the release").

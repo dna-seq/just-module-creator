@@ -52,3 +52,7 @@ at a regular file** (this also confirms that recipe): `passes_not_asked` names S
 and `next_step` now says the pass did not run, that the file is *"part of the table, not all of it"*, and to run the
 refresh again once that source answers. The field's description says a local copy that could not be opened counts
 too. Holds; recheck at the release that carries it.
+
+**Release 0.48.31, 2026-12-11 ~00:20Z: not yet rerun.** Three fresh copies, three refusals from ClinGen's export
+(*"Server disconnected"*), each before STRchive's pass; the installed copy carries the new `next_step` text. Rerun
+when ClinGen answers.
