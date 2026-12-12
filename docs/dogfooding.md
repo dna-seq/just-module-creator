@@ -230,6 +230,23 @@ complement `G>A` gets the same advice. Our `next_step` fires on every `none` wit
 the answer never says the overlapping record starts at the position with alleles `G/A`, the exact complement, which is
 the reading upstream's `enrich` already gives a strand flip (RM382, F-list in `just-dna-format-pending-fixes.md`).
 
+## F214 — `draft_from_clinpgx` says F508del is recovered; it drafts only the non-carrier genotype and skips every carrier row as a "structural allele"
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, snapshot `clinpgx_2026-08-05`), host MCP, unattended
+· **Severity:** high · **Status:** open; the skip and its warning are upstream's (`just_dna_enricher.clinpgx_draft`,
+`skipped_symbolic`, to the liaison); the docstring's claim is ours (`tools/passes.py`, `draft_from_clinpgx`, to the
+lead). Asset `assets/clinpgx_f508del_carriers`.
+
+The docstring: *"`CTT/CTT` ... [was] declined, costing CFTR F508del and every MT-RNR1 annotation ... a plain re-run
+is the whole repair."* `draft_from_clinpgx(genes=["CFTR","MT-RNR1"], use="non-commercial")` on a fresh scaffold drafts
+7 rows for rs113993960, all `CTT/CTT`. The snapshot holds 21: 7 each of `CTT/CTT`, `CTT/del`, `del/del`. The 14
+carrier rows are the whole of *"14 annotation(s) skipped: naming a structural allele (del/ins/dup) ... only with a
+length, and ClinPGx publishes none ... Add the length by hand if you know it."* The length is in the genotype string:
+`del` is the deletion of the record's `CTT`, a 3-base indel, not a symbolic SV. The warning names no rsID, so an agent
+cannot tell it lost F508del; the rows it kept say *"as compared to patients with the CTT/del or del/del genotypes"*.
+A CF pharmacogenomics module drafted this way holds the drug-response rows for people without the variant only.
+MT-RNR1's haploid rows, the other half of the claim, hold.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
