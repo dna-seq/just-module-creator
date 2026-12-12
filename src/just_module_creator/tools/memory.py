@@ -12,6 +12,7 @@ still has to be done or decided, since nothing else carries it across a restart.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 from anyio.to_thread import run_sync
@@ -57,6 +58,33 @@ def _views(state: localstore.State, target: str | None) -> list[AccountView]:
 
 def _todo_views(records: list[localstore.TodoRecord]) -> list[TodoView]:
     return [TodoView(**r.model_dump()) for r in sorted(records, key=lambda r: r.id)]
+
+
+def _module_keys(raw: str | None) -> set[str]:
+    """The spellings one `module` value matches under (F219).
+
+    A spec directory is the same module with a trailing slash, relative or absolute, so
+    a value naming an existing directory also answers to its resolved path. A
+    `namespace/name` or a bare name names no directory here and matches as written. Only
+    a comparison: nothing at the path is read or written, so no containment applies.
+    """
+    text = (raw or "").strip()
+    if not text:
+        return set()
+    keys = {text.rstrip("/") or text}
+    path = Path(text).expanduser()
+    if path.is_dir():
+        keys.add(str(path.resolve()))
+    return keys
+
+
+def _module_key(raw: str | None) -> str | None:
+    """What `add` stores: an existing directory's resolved path, else the text as given."""
+    text = (raw or "").strip()
+    if not text:
+        return None
+    path = Path(text).expanduser()
+    return str(path.resolve()) if path.is_dir() else (text.rstrip("/") or text)
 
 
 def register_memory(mcp: FastMCP, settings: Settings) -> None:
@@ -212,7 +240,7 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
             if not body:
                 raise ToolError("`add` needs `text`.")
             record = localstore.update(
-                lambda state: localstore.add_todo(state, body, (module or "").strip() or None)
+                lambda state: localstore.add_todo(state, body, _module_key(module))
             )
             message = f"Added #{record.id}."
         elif action in ("done", "reopen"):
@@ -232,15 +260,17 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
             message = f"#{target_id} {'closed' if action == 'done' else 'reopened'}."
 
         state = localstore.load()
-        wanted = (module or "").strip() or None
+        wanted = _module_keys(module)
+
+        def _matches(stored: str | None) -> bool:
+            # F219: compared as strings, a trailing slash or a relative spelling of the same
+            # spec directory listed nothing, which a resuming agent reads as nothing pending.
+            return not wanted or bool(wanted & _module_keys(stored))
+
         records = [
-            r
-            for r in state.todos
-            if (wanted is None or r.module == wanted) and (include_done or r.done_at is None)
+            r for r in state.todos if _matches(r.module) and (include_done or r.done_at is None)
         ]
-        open_count = sum(
-            1 for r in state.todos if r.done_at is None and (wanted is None or r.module == wanted)
-        )
+        open_count = sum(1 for r in state.todos if r.done_at is None and _matches(r.module))
         return TodoResult(
             message=message,
             todos=_todo_views(records),

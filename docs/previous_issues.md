@@ -6,6 +6,19 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F219 — `todo(list, module=…)` compares the string: the same spec directory with a trailing slash, or relative, lists nothing
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** medium · **Status:** open; ours
+(`tools/memory.py`, `r.module == wanted` on the raw string, to the lead). Asset `assets/todo_module_spelling`.
+
+**Resolved here 2026-12-12:** `todo` matches a module under every spelling of it: a value naming an existing directory also answers to its resolved path, a trailing slash is ignored, and `add` stores an existing directory resolved. A `namespace/name` or bare name still matches as written. Test: `tests/test_localstore.py::test_a_spec_directory_lists_under_any_spelling_of_it`.
+
+The description: *"`module` (`namespace/name` or a spec directory)"*, and *"read the list for a module before
+resuming it"*. The person's store holds `longevity_sirt6` as a bare name, which is neither form, and as a run directory. `list(module=<run dir>)` returned records 6-8; the same path with a trailing slash returned
+none, `open_count: 0`; `assets/htt_cag_repeats`, relative, missed records 2 and 3 stored absolute. `add` stores what
+it is given (`assets/lint_blank_defaulted_htt/` became record 13, which the absolute path then does not list). An
+agent resuming a module reads an empty list as nothing pending.
+
 ## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·
