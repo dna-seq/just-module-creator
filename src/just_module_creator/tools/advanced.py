@@ -165,9 +165,9 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
         one must match. That fixed point is what the format guarantees.
 
         **The content round-trips; the attestation does not.** When the artifact's
-        manifest records a closure or check records, the reversed spec carries
-        neither, and `data.lost` says which: re-attest with `enrich_module`, then
-        `close_module` once you are satisfied.
+        manifest records a closure or check records, the reversed spec does not carry
+        them: `data.lost` says which, and `data.lost_checks` names each check and the
+        producer that recorded it, which is what to re-run before `close_module`.
         """
         source = resolve_dir(parquet_dir, settings)
         out = resolve_dir(output_dir, settings, must_exist=False)
@@ -180,28 +180,44 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
             read_manifest(manifest_path).verification if manifest_path.is_file() else None
         )
         lost: list[str] = []
+        lost_checks: list[str] = []
         if verification is not None:
             if verification.checks:
                 lost.append(f"{len(verification.checks)} check record(s)")
+                lost_checks = sorted(
+                    {
+                        f"{c.check} ({c.producer or 'producer not recorded'})"
+                        for c in verification.checks
+                    }
+                )
             if verification.closure is not None:
                 lost.append("the closure")
         message = f"Spec written to {written}."
         next_step = "Compare `module_signature` on this and on the original spec."
         if lost:
             message += (
-                f" The source artifact recorded {' and '.join(lost)}; the reversed spec carries "
-                "neither, because they were put against sources and a sign-off this step cannot "
-                "repeat. Its recompile will say the module records no closure."
+                f" The source artifact recorded {' and '.join(lost)}; the reversed spec does not "
+                "carry them, because they were put against sources and a sign-off this step "
+                "cannot repeat."
             )
-            next_step += (
-                " That match is the content only. To restore the attestation, run "
-                "`enrich_module` on the reversed spec to re-attest its checks, then "
-                "`close_module` once you are satisfied with it."
-            )
+            next_step += " That match is the content only."
+            if lost_checks:
+                next_step += (
+                    " To restore the check records, re-run what produced them on the reversed "
+                    "spec (`lost_checks` names each check and its producer: an enricher's are "
+                    "its enrich passes, the check tools record their own)."
+                )
+            if verification is not None and verification.closure is not None:
+                next_step += " Then `close_module` once you are satisfied with it."
         return OpResult(
             success=True,
             message=message,
-            data={"spec_dir": str(written), "lost": lost, "next": next_step},
+            data={
+                "spec_dir": str(written),
+                "lost": lost,
+                "lost_checks": lost_checks,
+                "next": next_step,
+            },
         )
 
     # ----------------------------------------------------------------- #

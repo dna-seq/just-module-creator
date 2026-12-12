@@ -26,6 +26,7 @@ from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import AccountsResult, AccountView, TodoResult, TodoView
 from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import client_for, describe
+from just_module_creator.tools._shared import resolve_dir
 
 log = get_logger()
 
@@ -60,31 +61,44 @@ def _todo_views(records: list[localstore.TodoRecord]) -> list[TodoView]:
     return [TodoView(**r.model_dump()) for r in sorted(records, key=lambda r: r.id)]
 
 
-def _module_keys(raw: str | None) -> set[str]:
+def _spec_path(text: str, settings: Settings) -> Path | None:
+    """The spec directory `text` names, resolved, or None (F219).
+
+    Through `resolve_dir`, so `JMC_WORKSPACE` holds: a directory outside it is not
+    resolved and its value matches as written.
+    """
+    if not Path(text).expanduser().is_dir():
+        return None
+    try:
+        return resolve_dir(text, settings)
+    except ToolError:
+        return None
+
+
+def _module_keys(raw: str | None, settings: Settings) -> set[str]:
     """The spellings one `module` value matches under (F219).
 
     A spec directory is the same module with a trailing slash, relative or absolute, so
     a value naming an existing directory also answers to its resolved path. A
-    `namespace/name` or a bare name names no directory here and matches as written. Only
-    a comparison: nothing at the path is read or written, so no containment applies.
+    `namespace/name` or a bare name names no directory here and matches as written.
     """
     text = (raw or "").strip()
     if not text:
         return set()
     keys = {text.rstrip("/") or text}
-    path = Path(text).expanduser()
-    if path.is_dir():
-        keys.add(str(path.resolve()))
+    path = _spec_path(text, settings)
+    if path is not None:
+        keys.add(str(path))
     return keys
 
 
-def _module_key(raw: str | None) -> str | None:
+def _module_key(raw: str | None, settings: Settings) -> str | None:
     """What `add` stores: an existing directory's resolved path, else the text as given."""
     text = (raw or "").strip()
     if not text:
         return None
-    path = Path(text).expanduser()
-    return str(path.resolve()) if path.is_dir() else (text.rstrip("/") or text)
+    path = _spec_path(text, settings)
+    return str(path) if path is not None else (text.rstrip("/") or text)
 
 
 def register_memory(mcp: FastMCP, settings: Settings) -> None:
@@ -240,7 +254,7 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
             if not body:
                 raise ToolError("`add` needs `text`.")
             record = localstore.update(
-                lambda state: localstore.add_todo(state, body, _module_key(module))
+                lambda state: localstore.add_todo(state, body, _module_key(module, settings))
             )
             message = f"Added #{record.id}."
         elif action in ("done", "reopen"):
@@ -260,12 +274,12 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
             message = f"#{target_id} {'closed' if action == 'done' else 'reopened'}."
 
         state = localstore.load()
-        wanted = _module_keys(module)
+        wanted = _module_keys(module, settings)
 
         def _matches(stored: str | None) -> bool:
             # F219: compared as strings, a trailing slash or a relative spelling of the same
             # spec directory listed nothing, which a resuming agent reads as nothing pending.
-            return not wanted or bool(wanted & _module_keys(stored))
+            return not wanted or bool(wanted & _module_keys(stored, settings))
 
         records = [
             r for r in state.todos if _matches(r.module) and (include_done or r.done_at is None)

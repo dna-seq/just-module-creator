@@ -11,7 +11,7 @@ are not copied.
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** medium · **Status:** open; ours
 (`tools/memory.py`, `r.module == wanted` on the raw string, to the lead). Asset `assets/todo_module_spelling`.
 
-**Resolved here 2026-12-12:** `todo` matches a module under every spelling of it: a value naming an existing directory also answers to its resolved path, a trailing slash is ignored, and `add` stores an existing directory resolved. A `namespace/name` or bare name still matches as written. Test: `tests/test_localstore.py::test_a_spec_directory_lists_under_any_spelling_of_it`.
+**Resolved here 2026-12-12:** `todo` matches a module under every spelling of it: a value naming an existing directory also answers to its resolved path (through `resolve_dir`, so a directory outside `JMC_WORKSPACE` matches as written), a trailing slash is ignored, and `add` stores an existing directory resolved. A `namespace/name` or bare name still matches as written. Test: `tests/test_localstore.py::test_a_spec_directory_lists_under_any_spelling_of_it`.
 
 The description: *"`module` (`namespace/name` or a spec directory)"*, and *"read the list for a module before
 resuming it"*. The person's store holds `longevity_sirt6` as a bare name, which is neither form, and as a run directory. `list(module=<run dir>)` returned records 6-8; the same path with a trailing slash returned
@@ -26,7 +26,7 @@ agent resuming a module reads an empty list as nothing pending.
 verbatim, to the lead); the per-row lines are upstream's (`clinvar_draft.py`, a CLI sub-list under a count line).
 Asset `assets/clinvar_draft_result_size_brca`.
 
-**Resolved here 2026-12-12:** a draft answer keeps the first five indented lines of each upstream worklist under its count line and replaces the rest with one line saying how many were cut (`tools/passes.py::_cap_sublists`, applied in `_draft_result` so every drafter gets it). The count line is untouched; the per-row lines remain upstream's CLI shape. Test: `tests/test_passes.py::test_a_drafts_per_row_worklist_is_cut_under_its_count_line`.
+**Resolved here 2026-12-12:** an upstream worklist of up to fifty indented lines passes whole; a longer one is aggregated by reason (the text after " — ", allele values masked), one example line per reason with a count of the rest (`tools/passes.py::_cap_sublists`, applied in `_draft_result` so every drafter gets it). A rarer instruction such as upstream's chrY line is kept wherever it falls; the count line is untouched. module-draft and SYMPTOMS say each row's own `ref` and `alts` name its pair. Tests: `tests/test_passes.py::test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line`, `::test_a_short_worklist_passes_whole`.
 
 CLAUDE.md §5: *"Aggregate repeated warnings by reason, with a count."* `draft_from_clinvar(genes=["BRCA1","BRCA2"],
 use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer carried 6,584 warnings, 6,579 of them
@@ -41,7 +41,7 @@ characters of genotype lines inline, then a file whose one JSON line Read cannot
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
 (`tools/passes.py`, `rows[name] = len(result.rows)`, to the lead). Asset `assets/enrich_facts_rerun_hfe`.
 
-**Resolved here 2026-12-12:** `enrich_facts` reports `rows_before` per pass, counted from the sidecar it merges into just before it runs, beside `rows_written` (whose description now says it is the table's length after the merge). A pass whose table holds what it held before is named in a warning, which says upstream does not report whether present rows were asked again. Test: `tests/test_passes.py::test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table`.
+**Resolved here 2026-12-12:** `enrich_facts` reports `rows_before` per pass, counted from the sidecar it merges into just before it runs, beside `rows_written` (whose description now says it is the table's length after the merge). A pass whose table's row count did not change is named in a warning (rows counted, not compared), which says upstream does not report whether present rows were asked again. Test: `tests/test_passes.py::test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table`.
 
 The second run of F215's probe answered `rows_written: {frequencies: 156, gene_metrics: 2, dosage: 2}` beside
 sidecars byte-identical to the first run's, with `covered` and `missing` empty for all three passes. `rows` on
@@ -109,7 +109,7 @@ ours. Asked of the green: could "every stated value agrees" have failed with zer
 **Status:** open; ours (`tools/advanced.py`, `reverse_module`, to the lead). Asset
 `assets/reverse_drops_attestation_hfe`.
 
-**Resolved here 2026-12-12:** `reverse_module` reads the source artifact's public manifest and, when it records a closure or check records, says in its message that the reversed spec carries neither, lists them in `data.lost`, and names the remedy in `data.next` (`enrich_module` to re-attest, then `close_module`). Upstream's half (its notice is a log line only) is format S190, answered by compiler triage. Test: `tests/test_pipeline.py::test_reverse_says_the_attestation_it_cannot_carry`.
+**Resolved here 2026-12-12:** `reverse_module` reads the source artifact's public manifest and, when it records a closure or check records, says in its message that the reversed spec does not carry them, lists them in `data.lost`, names each lost check and its producer in `data.lost_checks`, and says in `data.next` to re-run what produced them (then `close_module` where a closure was lost). The remedy names no single tool: records come from the enricher's passes and from the check tools. Upstream's half (its notice is a log line only) is format S190, answered by compiler triage. Test: `tests/test_pipeline.py::test_reverse_says_the_attestation_it_cannot_carry`.
 
 The docstring: *"Use it to recover a spec from a compiled-only module, or to prove a round-trip"*; the answer:
 *"Spec written to …"* and *"Compare `module_signature` on this and on the original spec."* On a compile of the HFE

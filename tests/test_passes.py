@@ -2551,32 +2551,49 @@ async def test_a_pubmind_draft_under_a_commercial_declaration_says_it_cannot_shi
     assert "306 of 41" not in findings and "could be mapped" not in findings
 
 
-def test_a_drafts_per_row_worklist_is_cut_under_its_count_line() -> None:
+def test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line() -> None:
     """F217: BRCA1/2 drafted 6,579 rows and the answer carried one indented line per row.
 
-    The count line carries the total, so the cut keeps it whole, keeps a few examples, and
-    says how many were cut. A second list after it starts its own count.
+    Aggregated by reason with a count, so a rarer instruction late in the list (upstream's
+    chrY wording) is kept, and the count line above it stays whole.
     """
+    from just_module_creator.tools import passes as module
+
+    pair_ag = [
+        f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
+        for n in range(60)
+    ]
+    pair_ct = [
+        f"  genotype for rs{80358000 + n}: ClinVar publishes C>T — an allele pair from {{C, T}}"
+        for n in range(30)
+    ]
+    chr_y = (
+        "  genotype for rs2032652: ClinVar publishes C>T — chrY, so a single allele ('T') "
+        "outside the pseudoautosomal regions and a pair inside them; this build has no PAR "
+        "table, so which one is yours to establish"
+    )
+    header = (
+        "91 row(s) carry an unreplaced genotype placeholder and will not compile until you "
+        "decide the zygosity each finding is about."
+    )
+
+    capped = module._cap_sublists([header, *pair_ag, *pair_ct, chr_y])
+
+    assert capped[0] == header
+    assert chr_y in capped, "the rarer instruction must survive the cut"
+    assert pair_ag[0] in capped and pair_ag[1] not in capped
+    assert "    (and 89 more row(s) with this reason)" in capped, capped
+    assert len(capped) == 4
+
+
+def test_a_short_worklist_passes_whole() -> None:
+    """Thirty hints for thirty rows are not a size problem; nothing is cut."""
     from just_module_creator.tools import passes as module
 
     worklist = [
         f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
-        for n in range(40)
+        for n in range(30)
     ]
-    warnings = [
-        "40 row(s) carry an unreplaced genotype placeholder and will not compile until you "
-        "decide the zygosity each finding is about.",
-        *worklist,
-        "2 row(s) carry an unreplaced state placeholder.",
-        "  state for rs80357906",
-        "  state for rs80357713",
-    ]
+    warnings = ["30 row(s) carry an unreplaced genotype placeholder.", *worklist, "done."]
 
-    capped = module._cap_sublists(warnings)
-
-    assert capped[0] == warnings[0]
-    assert capped[1 : 1 + module._SUBLIST_KEPT] == worklist[: module._SUBLIST_KEPT]
-    cut = capped[1 + module._SUBLIST_KEPT]
-    assert f"{40 - module._SUBLIST_KEPT} more line(s)" in cut
-    assert capped[-3:] == warnings[-3:], "a short list after it is kept whole"
-    assert len(capped) == 1 + module._SUBLIST_KEPT + 1 + 3
+    assert module._cap_sublists(warnings) == warnings

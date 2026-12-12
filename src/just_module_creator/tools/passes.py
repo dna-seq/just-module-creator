@@ -37,6 +37,7 @@ whole task on it, which is what the flag did.
 from __future__ import annotations
 
 import csv
+import re
 import time
 from collections import Counter
 from collections.abc import Sequence
@@ -501,43 +502,56 @@ def _tables(result: Any, *, written: bool) -> list[DraftedTable]:
     return out
 
 
-#: How many indented lines of one upstream worklist a draft answer keeps (F217).
-_SUBLIST_KEPT = 5
+#: An upstream worklist up to this many indented lines is passed whole (F217).
+_SUBLIST_WHOLE = 50
+
+#: The parts of a worklist line that vary by row inside one reason: an allele set, a
+#: quoted allele. Masked only to group; the example line shown keeps them.
+_ROW_PARTS = re.compile(r"\{[^}]*\}|'[^']*'")
 
 
 def _cap_sublists(warnings: list[str]) -> list[str]:
-    """Keep a few lines of each indented worklist under its count line (CLAUDE.md §5).
+    """Aggregate a long indented worklist by reason, with a count (CLAUDE.md §5).
 
     Upstream's drafters print a CLI-shaped list: a count line, then one indented line per
     row. A whole-gene ClinVar draft of BRCA1/2 answered 6,579 such lines, 560 KB, which a
     host saves to a file the agent cannot page, pushing `tables` and `next_step` past it.
-    The count line already carries the total; the rows themselves are in the drafted table.
+    A list of up to `_SUBLIST_WHOLE` lines passes whole. A longer one keeps one example
+    per distinct reason (the text after " — ", row values masked) with how many share it,
+    so a rarer instruction (upstream's chrY line) is never cut for being late in the list.
     """
     out: list[str] = []
-    hidden = 0
-    kept = 0
+    group: list[str] = []
+
+    def flush() -> None:
+        out.extend(group if len(group) <= _SUBLIST_WHOLE else _by_reason(group))
+        group.clear()
+
     for line in warnings:
         if line[:1].isspace():
-            if kept < _SUBLIST_KEPT:
-                out.append(line)
-                kept += 1
-            else:
-                hidden += 1
+            group.append(line)
             continue
-        if hidden:
-            out.append(_hidden_line(hidden))
-        hidden = kept = 0
+        flush()
         out.append(line)
-    if hidden:
-        out.append(_hidden_line(hidden))
+    flush()
     return out
 
 
-def _hidden_line(hidden: int) -> str:
-    return (
-        f"  … and {hidden} more line(s) like these, cut so the answer stays readable; the "
-        "count above is complete, and the rows they name are in the tables this draft wrote."
-    )
+def _by_reason(lines: list[str]) -> list[str]:
+    reasons: dict[str, list[str]] = {}
+    for line in lines:
+        _, sep, reason = line.partition(" — ")
+        reasons.setdefault(_ROW_PARTS.sub("…", reason) if sep else line, []).append(line)
+    out: list[str] = []
+    for shown, same in enumerate(reasons.values()):
+        if shown == _SUBLIST_WHOLE:
+            rest = sum(len(v) for v in list(reasons.values())[shown:])
+            out.append(f"  … and {rest} more line(s) under other reasons, not listed")
+            break
+        out.append(same[0])
+        if len(same) > 1:
+            out.append(f"    (and {len(same) - 1} more row(s) with this reason)")
+    return out
 
 
 def _draft_result(
@@ -1550,9 +1564,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         unchanged = [n for n in ran if n not in skipped and before.get(n) == rows[n]]
         if unchanged:
             warnings.append(
-                f"No row was added by: {', '.join(unchanged)}; each table holds what it held "
-                "before. An existing sidecar is merged, never clobbered, and upstream does not "
-                "report whether rows already present were asked again: that is unchecked. "
+                f"No row was added by: {', '.join(unchanged)}; the table's row count is what "
+                "it was before (rows were counted, not compared). An existing sidecar is merged, "
+                "never clobbered, and upstream does not report whether rows already present were "
+                "asked again: that is unchecked. "
                 "`refresh_sidecar` re-derives one with a verified capture."
             )
         if skipped:

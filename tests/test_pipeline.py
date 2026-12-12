@@ -257,8 +257,10 @@ async def test_reverse_says_the_attestation_it_cannot_carry(client, tmp_path):
 
     data = reversed_.data
     assert data.data["lost"] == [f"{len(records['records'])} check record(s)", "the closure"]
-    assert "carries neither" in data.message
-    assert "enrich_module" in data.data["next"] and "close_module" in data.data["next"]
+    assert "does not carry them" in data.message
+    named = {line.split(" (", 1)[0] for line in data.data["lost_checks"]}
+    assert named == {r["check"] for r in records["records"]}
+    assert "close_module" in data.data["next"]
 
 
 # --------------------------------------------------------------------------- #

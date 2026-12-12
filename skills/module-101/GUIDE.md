@@ -275,12 +275,12 @@ match.
 | what published modules say about a variant, a gene or a PGS score | `registry_claims`, `registry_search(pgs_id=…)` | — |
 | **get a published module onto disk, verified** | `registry_download` | — |
 | turn a compiled artifact back into a spec | `reverse_module` | — |
-| re-derive a sidecar without losing curation | `refresh_sidecar` | two names cost more — see below |
+| re-derive a sidecar without losing curation | `refresh_sidecar` | one name costs more — see below |
 | get an account and a token | `registry_register` | **no token needed — it mints one** |
 | draft the PGx tables | `draft_from_cpic`, `draft_from_clinpgx` | a corpus sizes it |
 | has this finding been replicated | `paper_citations` | a corpus sizes it |
 | fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects` | a corpus sizes it |
-| refresh `literature.csv` or `gwas_effects.csv` | `refresh_sidecar` on one of those two names | a corpus sizes it |
+| refresh `gwas_effects.csv` | `refresh_sidecar` on that name | a corpus sizes it |
 | ask whether it would publish, cost-free | `registry_check`, `registry_validate` | gated |
 | publish, or rehearse a publish | `authenticate` → `registry_whoami` → `registry_claim_namespace` → `registry_publish` | gated |
 

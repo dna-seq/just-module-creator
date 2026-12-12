@@ -137,8 +137,9 @@ A drafted row leaves `<<REPLACE>>` in the cells only a pilot can decide, and tha
 **every** loader refuse the file, `enrich_module` included. That is deliberate: forward resolution is
 allele-aware, and a placeholder genotype would silently skip the allele filter on exactly the
 one-to-many rsIDs that need it. **So you cannot "enrich first to see the alleles" — and you do not need
-to: the draft report prints the allele pair for each stubbed row**, and `lookup_variant` gives you the
-same for a row you are writing by hand.
+to: the draft report prints the allele pair for the stubbed rows** (past fifty, one example per
+reason with a count; each row's own `ref` and `alts` name its pair), and `lookup_variant` gives you
+the same for a row you are writing by hand.
 
 ## The release you drafted from is recorded for you
 

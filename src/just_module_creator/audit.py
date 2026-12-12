@@ -872,8 +872,9 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
         reasons = rederive_reasons(enriched_with, installed, table)
         # F208: a release with no record stays reported beside a known change. The verdict
         # is already `decide` then (Kleene), but the unrecorded release may have moved the
-        # table too, and dropping it hid that.
-        if reasons.unknown_releases and answer is not False:
+        # table too, and dropping it hid that. Upstream's `needs_rederive` is `None` exactly
+        # when there are unknown releases and no change, so this also covers every `None`.
+        if reasons.unknown_releases:
             unknown[table] = reasons.unknown_releases
         if answer:
             tables.add(table)
