@@ -43,6 +43,22 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F220 — `enrich_facts` re-run on a later day adds a second, identical ClinGen dosage row per gene; the strict compile ships both
+
+**Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·
+**Severity:** low · **Status:** open; upstream's (`just_dna_enricher.clingen.enrich_dosage_sensitivity`: rows keyed
+`(gene, dataset)`, the dataset being the curation file's date line; to the liaison). Asset
+`assets/clingen_dosage_daily_rows`.
+
+A third `enrich_facts` on the HFE copy F215/F216 used, 16 hours after the first, wrote `dosage` 2 → 3: a second HFE
+row with the same ratings, `dataset` `clingen_dosage_12 Dec,2026` beside the first's `11 Dec,2026`. The pass skips a
+gene only when a row carries this run's dataset, and the dataset is the date line of ClinGen's file, which upstream
+reads as its release (*"ClinGen publishes no numbered release"*). On tonight's two downloads that line moved with the
+day, so the per-release key behaved as a per-day key. `compile_module(strict=true)` succeeds with
+`gene_metrics.parquet` at 3 rows and no warning. Keeping each release's row is upstream's stated design; a date line
+that moves without the ratings changing is the question to put. Our half is small: the F216 warning names passes that
+added nothing and is silent on one that added a row for a gene already present.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
