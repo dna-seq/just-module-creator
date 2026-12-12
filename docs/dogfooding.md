@@ -273,6 +273,21 @@ on a successful run say nothing about the 16 variants and one gene the file hold
 already present or asked again is not in the answer (unchecked), and an agent cannot tell this run from one that
 consulted nobody.
 
+## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·
+**Severity:** medium · **Status:** open; ours (`tools/passes.py`, `draft_from_clinvar` passes upstream's `warnings`
+verbatim, to the lead); the per-row lines are upstream's (`clinvar_draft.py`, a CLI sub-list under a count line).
+Asset `assets/clinvar_draft_result_size_brca`.
+
+CLAUDE.md §5: *"Aggregate repeated warnings by reason, with a count."* `draft_from_clinvar(genes=["BRCA1","BRCA2"],
+use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer carried 6,584 warnings, 6,579 of them
+*"  genotype for rs…: ClinVar publishes A>G — an allele pair from {A, G}"*, under the count line that already says
+*"6579 row(s) carry an unreplaced genotype placeholder"*. The answer was 560,646 characters. Claude Code 2.1.346 saves
+a background result over 50,000 characters to a file (the liaison's hosts note, f3fa1f2): the agent got ~50,000
+characters of genotype lines inline, then a file whose one JSON line Read cannot page, with `tables`, `next_step` and
+`panel_provenance_status` after the half-megabyte list.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
