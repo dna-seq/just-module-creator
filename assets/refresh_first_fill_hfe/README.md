@@ -48,3 +48,15 @@ both indels. Whether that is the intended key is upstream's to say.
 
 Copy the reference example, delete the sidecar under test, call `refresh_sidecar(spec_dir=<copy>,
 sidecar=<name>[, use=...])`. The copies were `data/interim/r34_hfe_*` (not committed).
+
+## Recheck on 0.48.32 (2026-12-12 ~20:56-21:00Z, installed copy, host MCP, unattended)
+
+Fresh copies of the reference (`data/interim/r43_hfe_gm`, `r43_hfe_lit`), the sidecar under test deleted.
+
+- **F201.** `refresh_sidecar("gene_metrics.csv")` without `use` is still refused, now as *"`use` is required for
+  gene_metrics.csv: enrich_dosage_sensitivity writes it as the declared_use of its source's licence row, which
+  publishes with the module ... 'unstated' records that you declare none and the pass still runs."* Holds fixed.
+- **F202.** `refresh_sidecar("literature.csv")`, a first fill: `capture: null`, `rows_rederived: 19`,
+  `only_in_rederived: []`, no warning; `next_step` says there was nothing to capture. Holds fixed.
+- **F203.** No corpus-sized warning before the literature pass; `answer_usage` `db=pubmed live=19` for the 19 PMIDs
+  `studies.csv` cites, which is what the docstring now says. Holds fixed.
