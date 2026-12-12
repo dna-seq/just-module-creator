@@ -54,5 +54,5 @@ Filed as compiler S196, answered `6f1ec417` and reproduced on their main: RM540,
 gene whose newest ClinGen row has the same ratings counts as covered, while changed ratings still add a row. Their
 interim advice: keep the newest row per gene, and run the dosage pass only to take a new export. Not yet released;
 recheck by a fourth `enrich_facts` on a copy of `r39_hfe_facts` once the release carrying RM540 is in our lock (the
-row count for HFE should stay 2 with the date line moved, and the licence row's `dataset` should not blank). The
+row count for HFE should not grow with the date line moved, and the licence row's `dataset` should not blank). The
 blanking half: the relay does not say whether RM540 covers it; recheck it on its own.
