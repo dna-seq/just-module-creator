@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Never-probed surfaces on HFE, 2026-12-12 ~04:45-05:00Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
+on `r34_hfe_gwas`: F206 (sends ancestry to `population`, not 0.10's coded `ancestry`), F207 (`not_found` rows
+counted as a study; zero join unsaid), asset `assets/study_facts_hfe`. `draft_from_pubmind(HFE, use=commercial)` on
+`r36_hfe_pm`: F204 (does not skip; wrote 15 rows and a NonCommercial licence row), F205 ("306 of 41"), asset
+`assets/pubmind_hfe_draft`. `compare_modules` reference vs `r34_hfe_gwas`: held (licence `dataset` change, derived
+`gwas_effects.csv` moved 195→200), no finding. All four to the lead (649498276). Owed: at the fix, recheck all four;
+for F204, also whether a compile under `commercial` refuses the PubMind row once a genotype is decided (unchecked).
+Never probed still, per a grep of the tester docs: `audit_module(enriched_with=…)`'s `needs_rederive`.
+
 **First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-04:40Z, 0.48.31, host MCP, unattended**
 (the "Next probe candidate" below, done; `assets/refresh_first_fill_hfe`, dbc389a). On copies of the HFE reference:
 frequencies, resolution, gene_metrics (needs `use`) and literature all fill from nothing. Findings F201 (the `use`
