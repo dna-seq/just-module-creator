@@ -1,6 +1,6 @@
 # `lint_rows` passes blank defaulted cells that `validate_module` refuses (F218)
 
-A tester probe of 2026-12-12 05:30-05:45Z, plugin 0.48.31 (just-dna-compiler 0.10.0), host MCP, run unattended.
+A tester probe of 2026-12-12 05:17-05:20Z, plugin 0.48.31 (just-dna-compiler 0.10.0), host MCP, run unattended.
 `table_requirements` had one mention in the notes and no probe; its description makes a claim this example tests:
 
 > `defaulted` columns are the trap: not required, and yet an empty cell arrives as None rather than as the field's
