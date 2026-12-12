@@ -22,8 +22,8 @@ The spec around them is `assets/htt_cag_repeats` (its `module_spec.yaml`); the p
 
 | | `lint_rows` (text of the file) | `validate_module(strict=true)` (the copy) |
 |---|---|---|
-| as authored | 0 errors | `valid: true` |
-| blank defaulted | **0 errors**, 1 warning (`unresolved` sentinel, on a one-row paste) | **`valid: false`**, 9 errors: `[measure_kind]: Input should be a valid string` on lines 2-6, `[unresolved]: Input should be a valid boolean` on lines 2-5 |
+| as authored | 0 errors, 0 warnings | `valid: true` |
+| blank defaulted | **0 errors**, 0 warnings (the five rows of the file) | **`valid: false`**, 9 errors: `[measure_kind]: Input should be a valid string` on lines 2-6, `[unresolved]: Input should be a valid boolean` on lines 2-5 |
 | `unresolved=maybe` (one row) | 1 error, `Input should be a valid boolean` | not run |
 
 So the lint does type-check the column (`maybe` is refused) and passes only the empty cell, which the compile then

@@ -6,9 +6,8 @@ keeps the calls and answers, not the file. Record ids are that store's.
 
 ## What it answered
 
-The store held twelve records; the same module appears under three spellings: `longevity_sirt6` (records 4, 5),
-`/data/sources/just-module-creator/data/interim/repro-bench-4/run-sirt6-b/longevity_sirt6` (6-8), and two other
-run directories (9-12).
+The store held twelve records, among them `longevity_sirt6` as a bare name (records 4, 5) and
+`/data/sources/just-module-creator/data/interim/repro-bench-4/run-sirt6-b/longevity_sirt6` (6-8).
 
 | `list(module=…)` | records returned |
 |---|---|
@@ -27,6 +26,6 @@ Then `add(text=…, module="assets/lint_blank_defaulted_htt/")` stored the strin
   *"read the list for a module before resuming it"*. A spec directory is compared as a raw string
   (`tools/memory.py`, `r.module == wanted`), never resolved, so the same directory written with a trailing slash or
   relative to the project misses every record, and the answer is an empty list with `open_count: 0`: the shape of
-  "nothing pending". The bare name `longevity_sirt6`, which is neither form, is accepted on `add`.
+  "nothing pending". The bare name `longevity_sirt6` (records 4, 5), which is neither form, was accepted by an earlier `add`.
 
-The rest held: `add` refuses empty text, `include_done` shows closed records, `state_file` names the file.
+The rest held: `include_done` shows closed records, `state_file` names the file.

@@ -221,8 +221,7 @@ drops empty cells (`if v != ""`) and the model's default fills them, while `_loa
 (`tools/memory.py`, `r.module == wanted` on the raw string, to the lead). Asset `assets/todo_module_spelling`.
 
 The description: *"`module` (`namespace/name` or a spec directory)"*, and *"read the list for a module before
-resuming it"*. The person's store holds `longevity_sirt6` under three spellings (a bare name, which is neither form,
-and two run directories). `list(module=<run dir>)` returned records 6-8; the same path with a trailing slash returned
+resuming it"*. The person's store holds `longevity_sirt6` as a bare name, which is neither form, and as a run directory. `list(module=<run dir>)` returned records 6-8; the same path with a trailing slash returned
 none, `open_count: 0`; `assets/htt_cag_repeats`, relative, missed records 2 and 3 stored absolute. `add` stores what
 it is given (`assets/lint_blank_defaulted_htt/` became record 13, which the absolute path then does not list). An
 agent resuming a module reads an empty list as nothing pending.
