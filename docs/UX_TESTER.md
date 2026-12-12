@@ -124,7 +124,8 @@ mentions in these notes, `dogfooding.md`, `previous_issues.md` and `assets/*/REA
 and one mention each for `check_acmg`, `draft_from_clinpgx`, `draft_from_mitomap`, `enrich_facts`,
 `lookup_old_assembly`, `module_signature`, `reverse_module`, `table_requirements`, `todo`. `describe_spec_file`
 holds. `registry_upgrade_status(test, test-sheep)`: **F209** (wording; asset `assets/upgrade_status_wording`), to the
-lead. Not unattended: `delete_version` (asks to confirm); `remember_setting` writes the person's user config.
+lead. Not unattended: `delete_version` (asks to confirm); `remember_setting` writes the person's user config. `check_acmg` on HFE copies (blank, all `true`, all `false`): **F210** (vacuous `next_step`; asset
+`assets/acmg_blank_hfe`), to the lead. Next from the list: `draft_from_mitomap` on a gene MITOMAP rates, `reverse_module`, `lookup_old_assembly`.
 
 **Never-probed surfaces on HFE, 2026-12-12 ~04:45-05:00Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
 on `r34_hfe_gwas`: F206 (sends ancestry to `population`, not 0.10's coded `ancestry`), F207 (`not_found` rows
