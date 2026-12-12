@@ -127,7 +127,7 @@ and one mention each for `check_acmg`, `draft_from_clinpgx`, `draft_from_mitomap
 `lookup_old_assembly`, `module_signature`, `reverse_module`, `table_requirements`, `todo`. `describe_spec_file`
 holds. `registry_upgrade_status(test, test-sheep)`: **F209** (wording; asset `assets/upgrade_status_wording`), to the
 lead. Not unattended: `delete_version` (asks to confirm); `remember_setting` writes the person's user config. `check_acmg` on HFE copies (blank, all `true`, all `false`): **F210** (vacuous `next_step`; asset
-`assets/acmg_blank_hfe`), to the lead. `draft_from_mitomap` on MT-ND1/4/6 beside `draft_from_clinvar`: **F211** (asset `assets/mitomap_lhon_draft`). `reverse_module` round trip on HFE: holds (signature and digest), **F212** (upstream's verification-loss notice dropped; asset `assets/reverse_drops_attestation_hfe`). Both to the lead (649500762); F212's upstream half to the liaison (649501085, taken asked by 05:40Z). Next: `lookup_old_assembly` on an SNV, `draft_from_clinpgx`, `enrich_facts`.
+`assets/acmg_blank_hfe`), to the lead. `draft_from_mitomap` on MT-ND1/4/6 beside `draft_from_clinvar`: **F211** (asset `assets/mitomap_lhon_draft`). `reverse_module` round trip on HFE: holds (signature and digest), **F212** (upstream's verification-loss notice dropped; asset `assets/reverse_drops_attestation_hfe`). Both to the lead (649500762); F212's upstream half to the liaison (649501085; taken 649501193, the liaison names the S id there). Next: `lookup_old_assembly` on an SNV, `draft_from_clinpgx`, `enrich_facts`.
 
 **Never-probed surfaces on HFE, 2026-12-12 ~04:35-04:42Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
 on `r34_hfe_gwas`: F206 (sends ancestry to `population`, not 0.10's coded `ancestry`), F207 (`not_found` rows
@@ -220,7 +220,8 @@ shell-submitted patches: does the trace ledger record one edit twice? Why it wai
 broken (truncated fastmcp-slim files), so (1) and (2) would measure the disk. How: a throwaway `CODEX_HOME` as
 `tests/test_codex_install.py` builds it, never the person's own install (it is disabled there at 0.48.24, their
 setting). Needs the person once: Codex auth in that home and the plugin's hooks trusted in `/hooks` for (3); ask
-while they are present. RECORD-hash the venv before reading a failure.
+while they are present. **The sweep is done (liaison notes: 2026-12-11 02:50Z); now `blocked: desk #720`** (filed
+2026-12-12 ~05:05Z, its Your move posted: `codex login` into `data/interim/codex-probe-home`; default on silence: waits). RECORD-hash the venv before reading a failure.
 
 **Recipe change, 2026-11-29 (CLAUDE.md §11):** sessions in this repo now install the plugin from GitHub like every
 consumer. A plain `claude -p` here therefore tests the pushed and tagged release, which is the right check for a
