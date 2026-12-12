@@ -66,39 +66,6 @@ PMID (plus DOI and full-text checks per PMID). A literature refresh is therefore
 citations, which the five-of-seven split puts on the wrong side, and the corpus-cost notice the tool sends before
 it runs overstates the bill.
 
-## F204 — `draft_from_pubmind` says it "always skips" and "writes nothing whatever you pass"; under `use="commercial"` it wrote 15 rows and a NonCommercial licence row
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; ours (`tools/passes.py` docstring, `skills/module-draft/GUIDE.md`, to the lead). Asset
-`assets/pubmind_hfe_draft`.
-
-The docstring: *"**Its licence is unknown, so today this always skips.** Measured 2026-09-12 ... this returns
-`skipped=true` and writes nothing whatever you pass."* `module-draft` repeats it: *"`draft_from_pubmind` always skips
-today, and that is upstream's gate rather than your mistake."* On a copy of the HFE reference,
-`draft_from_pubmind(genes=["HFE"], use="commercial")` answered `skipped: false` and wrote 15 `variants.csv` rows
-(`written: true`, each with `genotype=<<REPLACE>>` and a PubMind `clin_sig`) and a `pubmind` licence row:
-`CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial`. Its own warning says the terms now: *"It may not
-be sold, so a module carrying these values compiles only under a non-commercial declaration"*. The skip was never
-upstream's: `S99`'s answer (format `CONSUMER_SUGGESTIONS_HISTORY.md`) is *"does not reproduce on the drafter"*, since
-the drafter never calls `check_declared_use`, which gates a fetch (RM320, *"acquisition-gate-is-not-a-read-gate"*);
-the terms were stated by WGLab on 2026-09-28 and are now reported (`pubmind_draft.py`: *"So the terms are *reported*
-and the draft proceeds"*). Our docstring and the guide kept the measurement S99 corrected. An agent reading the docstring will not call the tool, or will read a written draft
-as impossible; one that does call it under `commercial` gets rows its declaration cannot ship, told only in a
-warning. Checked: with the 15 placeholders filled by hand on a second copy, `compile_module(strict=false)` refuses: *"licensing: ['pubmind'] contribute annotation-layer content under terms that forbid sale, and this module records no non-commercial declaration for them. Re-run the enricher with a declared use (`--use non-commercial`)"*. So the gate holds and the cost is a draft the author must redo; that refusal's remedy names a CLI flag, and its `on_this_surface` maps only `close`, not the `use` argument of the tool that wrote the row.
-
-## F205 — `draft_from_pubmind` says "306 of 41 position(s) the corpus speaks about could be mapped to a coordinate"
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** low ·
-**Status:** open; ours (`tools/passes.py`, `draft_from_pubmind`, to the lead). Asset `assets/pubmind_hfe_draft`.
-
-`draft_from_pubmind(genes=["HFE"])` on a copy of the HFE reference answers in `source_findings`: *"306 of 41
-position(s) the corpus speaks about could be mapped to a coordinate; the rest name a variant this pass could not
-place."* Upstream's own warning in the same answer reads the same two fields correctly: *"PubMind states nothing at
-265 of the 306 position(s) ClinVar attributes to HFE."* In `PubMindDraftResult`, `mapped_positions` is the positions
-ClinVar attributes to the genes asked (306) and `spoken_positions` the ones PubMind has a record at (41). Our
-sentence reads them as numerator and denominator of a mapping rate, so it prints a fraction above one and says some
-variants could not be placed, which nothing measured. The arithmetic is upstream's warning already.
-
 ## F206 — `study_facts` says the Catalog's ancestry belongs in `population`; 0.10's `studies.csv` has an `ancestry` column for it
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
@@ -177,25 +144,6 @@ the line an agent acts on says there is none. The check itself can fail (`false`
 and upstream's attestation is honest (*"13 row(s) leave acmg_sf blank for a listed gene"*); the vacuous sentence is
 ours. Asked of the green: could "every stated value agrees" have failed with zero stated? No.
 
-## F211 — `draft_from_mitomap` calls itself "the only source here for mtDNA"; on the LHON genes it drafts nothing and `draft_from_clinvar` drafts 23 rows
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; ours (`tools/passes.py`, the docstring and the empty-run `next_step`, to the lead). Asset
-`assets/mitomap_lhon_draft`.
-
-The docstring: *"MITOMAP is **CC-BY-3.0** and the only source here for mtDNA."* On a fresh scaffold,
-`draft_from_mitomap(genes=["MT-ND4","MT-ND1","MT-ND6"])` answered `candidates: 151`, `tables: []`, `withheld`
-`photocopy 97` (*"publish an allele ClinVar already carries and were not drafted"*) and `unrated_miss 54`, and
-`next_step` *"Nothing was drafted ... it may simply have nothing for what you asked."* The source had 151 rows. The same
-three genes through `draft_from_clinvar(dry_run=true)` would add 23 `variants.csv` rows. Upstream's drafter is built
-as *"the MITOMAP-miss increment (RM171). **Only the rated misses are written**"*, an increment over ClinVar. An agent
-building an mtDNA module reads our docstring, calls this tool, gets nothing and is told the source may have nothing;
-neither the docstring nor the answer names `draft_from_clinvar`. MT-TL1 gave the same empty draft
-(`assets/mt3243_heteroplasmy`): two runs over four genes. Over all 37 MT genes (`dry_run=true`) the lane would
-draft 2 of 1,052 candidates (one `[LB]` in MT-RNR1, one `[VUS]` in MT-TL2), 679 withheld as ClinVar's, so the lane
-works and is what upstream says, an increment. `skills/module-draft/GUIDE.md` repeats the claim: *"draft_from_mitomap(...)
-# mtDNA, and the only source for it"*.
-
 ## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
@@ -211,23 +159,6 @@ neither: ... Re-run the enricher on %s to re-attest, and close it yourself"*, em
 comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper returns none of it, so over MCP the loss
 is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
 warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
-
-## F214 — `draft_from_clinpgx` says F508del is recovered; it drafts only the non-carrier genotype and skips every carrier row as a "structural allele"
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, snapshot `clinpgx_2026-08-05`), host MCP, unattended
-· **Severity:** high · **Status:** open; the skip and its warning are upstream's (`just_dna_enricher.clinpgx_draft`,
-`skipped_symbolic`, to the liaison); the docstring's claim is ours (`tools/passes.py`, `draft_from_clinpgx`, to the
-lead). Asset `assets/clinpgx_f508del_carriers`.
-
-The docstring: *"`CTT/CTT` ... [was] declined, costing CFTR F508del and every MT-RNR1 annotation ... a plain re-run
-is the whole repair."* `draft_from_clinpgx(genes=["CFTR","MT-RNR1"], use="non-commercial")` on a fresh scaffold drafts
-7 rows for rs113993960, all `CTT/CTT`. The snapshot holds 21: 7 each of `CTT/CTT`, `CTT/del`, `del/del`. The 14
-carrier rows are the whole of *"14 annotation(s) skipped: naming a structural allele (del/ins/dup) ... only with a
-length, and ClinPGx publishes none ... Add the length by hand if you know it."* The length is in the genotype string:
-`del` is the deletion of the record's `CTT`, a 3-base indel, not a symbolic SV. The warning names no rsID, so an agent
-cannot tell it lost F508del; the rows it kept say *"as compared to patients with the CTT/del or del/del genotypes"*.
-A CF pharmacogenomics module drafted this way holds the drug-response rows for people without the variant only.
-MT-RNR1's haploid rows, the other half of the claim, hold.
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
@@ -269,6 +200,20 @@ use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer 
 a background result over 50,000 characters to a file (the liaison's hosts note, f3fa1f2): the agent got ~50,000
 characters of genotype lines inline, then a file whose one JSON line Read cannot page, with `tables`, `next_step` and
 `panel_provenance_status` after the half-megabyte list.
+
+## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; upstream's (`just_dna_compiler.hints._validate_row`, to the liaison). Ours to carry nothing: a check
+here beside it would be a workaround for the producer's lint. Asset `assets/lint_blank_defaulted_htt`.
+
+`lint_rows` promises *"`error` blocks a compile"*, to be used *"before writing anything to disk"*, and
+`table_requirements` warns that a `defaulted` column's empty cell *"arrives as None rather than as the field's default
+and fails on type"*. On `assets/htt_cag_repeats`' five `repeat_alleles.csv` rows with `measure_kind` blank and
+`unresolved` blank where it was `false` (the sentinel's `true` kept), the lint answered 0 errors; `validate_module`
+on the same files answered `valid: false` with 9 errors (`Input should be a valid string` / `valid boolean`). The
+lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
+drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
