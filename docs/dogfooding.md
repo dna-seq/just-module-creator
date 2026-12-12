@@ -34,7 +34,9 @@ Why: upstream's gate (`licensing` fetch gate) skips under `unstated` only a sour
 all; it only records the declaration. Our `SidecarPass("enrich_dosage_sensitivity", reads_licence_bearing_source=True)`
 is a hand-written fact about a source's terms, which the enricher's `*_TERMS` constants already state. The same flag
 sits on `enrich_gwas` for `gwas_effects.csv`; `GWAS_CATALOG_TERMS.commercial_use` is `None`, where upstream's gate
-says *"no declared use changes that"* (read from code; the run's result is in the asset README). The same sentence
+says *"no declared use changes that"*. Run: a first fill of `gwas_effects.csv` on a third copy with
+`use="unstated"` wrote 200 rows from the Catalog (`declared_use_applied_to: [enrich_gwas]`), so it skips nothing
+there either; `enrich_gwas` does not consult the gate, and only the declaration is recorded. The same sentence
 is in `_shared.normalize_declared_use`'s docstring, where it is true only of a source that forbids sale.
 
 ## F202 — a first fill tells the author "The source added these" about a copy that did not exist

@@ -18,7 +18,7 @@ frequencies.csv, gene_metrics.csv, gene_validity.csv, gwas_effects.csv, literatu
 | `resolution.csv` (file removed) | nothing | 12 rows, the same subjects as the shipped file |
 | `gene_metrics.csv` | `use`, refused without it | 2 rows: gnomAD v4.1.2 constraint and ClinGen dosage for HFE |
 | `literature.csv` | nothing | 19 rows, one per PMID `studies.csv` cites; `answer_usage` `db=pubmed live=19` |
-| `gwas_effects.csv` (file removed) | `use` | see below |
+| `gwas_effects.csv` (file removed) | `use` (by the tool's own rule; the refusal was not rerun here) | 200 rows under `use="unstated"`: 191 Catalog associations, all for rs1800562, and 9 `not_found` rows for the other rsIDs |
 
 `compile_module(strict=false)` on the frequencies copy passes, and its BA1 check reads the new table: *"rs1800562
 genotype A/A: clin_sig 'pathogenic' but the faf95 of ALT 'A' in 'nfe' is 0.07062, above the ACMG BA1 threshold"*.
@@ -29,7 +29,7 @@ genotype A/A: clin_sig 'pathogenic' but the faf95 of ALT 'A' in 'nfe' is 0.07062
   `use="unstated"` the ClinGen dosage row was written anyway (`gene_metrics.unstated.csv` here), and
   `use="commercial"` gave the same `fact_signature_after` (`sha256:5e2017a4…`). The only difference is the
   ClinGen licence row's `declared_use` cell (`licensing_unstated_vs_commercial.diff`; the copy spells the table
-  `sources.csv`).
+  `sources.csv`). The same holds for `gwas_effects.csv`: `use="unstated"` wrote 200 rows.
 - **F202.** Every first fill above says *"N row(s) are on subjects your copy did not have. The source added
   these."* beside `capture: null` and *"There was no sidecar to capture"*.
 - **F203.** The tool says literature.csv's pass is *"sized by how much has been published rather than by the rows
