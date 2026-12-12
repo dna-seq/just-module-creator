@@ -104,7 +104,9 @@ characters of genotype lines inline, then a file whose one JSON line Read cannot
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; upstream's (`just_dna_compiler.hints._validate_row`, to the liaison). Ours to carry nothing: a check
+**Status:** open; upstream's (`just_dna_compiler.hints._validate_row`), filed as compiler S195 (liaison,
+e20c8f5), answered 2026-12-12 as RM535, a patch proposed (one cell normaliser for lint and loader); not released,
+not in our lock. Ours to carry nothing: a check
 here beside it would be a workaround for the producer's lint. Asset `assets/lint_blank_defaulted_htt`.
 
 `lint_rows` promises *"`error` blocks a compile"*, to be used *"before writing anything to disk"*, and
