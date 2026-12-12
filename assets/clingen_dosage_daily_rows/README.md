@@ -47,3 +47,12 @@ layer row (F215's) keeps `11 Dec`.
   or whether any gene's ratings differ between the two exports.
 - Our half, small: the warning names the passes that added nothing, but says nothing of a pass that added a row for
   a gene it had a row for already. `refresh_sidecar("gene_metrics.csv")` would drop the stale row (not run here).
+
+## Upstream answer (2026-12-12, relayed by the liaison, e99833c)
+
+Filed as compiler S196, answered `6f1ec417` and reproduced on their main: RM540, a proposed patch, takes candidate (a), a
+gene whose newest ClinGen row has the same ratings counts as covered, while changed ratings still add a row. Their
+interim advice: keep the newest row per gene, and run the dosage pass only to take a new export. Not yet released;
+recheck by a fourth `enrich_facts` on a copy of `r39_hfe_facts` once the release carrying RM540 is in our lock (the
+row count for HFE should stay 2 with the date line moved, and the licence row's `dataset` should not blank). The
+blanking half: the relay does not say whether RM540 covers it; recheck it on its own.
