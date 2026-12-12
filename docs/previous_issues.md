@@ -6,6 +6,23 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·
+**Severity:** medium · **Status:** open; ours (`tools/passes.py`, `draft_from_clinvar` passes upstream's `warnings`
+verbatim, to the lead); the per-row lines are upstream's (`clinvar_draft.py`, a CLI sub-list under a count line).
+Asset `assets/clinvar_draft_result_size_brca`.
+
+**Resolved here 2026-12-12:** a draft answer keeps the first five indented lines of each upstream worklist under its count line and replaces the rest with one line saying how many were cut (`tools/passes.py::_cap_sublists`, applied in `_draft_result` so every drafter gets it). The count line is untouched; the per-row lines remain upstream's CLI shape. Test: `tests/test_passes.py::test_a_drafts_per_row_worklist_is_cut_under_its_count_line`.
+
+CLAUDE.md §5: *"Aggregate repeated warnings by reason, with a count."* `draft_from_clinvar(genes=["BRCA1","BRCA2"],
+use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer carried 6,584 warnings, 6,579 of them
+*"  genotype for rs…: ClinVar publishes A>G — an allele pair from {A, G}"*, under the count line that already says
+*"6579 row(s) carry an unreplaced genotype placeholder"*. The answer was 560,646 characters. Claude Code 2.1.346 saves
+a background result over 50,000 characters to a file (the liaison's hosts note, f3fa1f2): the agent got ~50,000
+characters of genotype lines inline, then a file whose one JSON line Read cannot page, with `tables`, `next_step` and
+`panel_provenance_status` after the half-megabyte list.
+
 ## F216 — `enrich_facts` reports `rows_written` as the table's length: a run that changes nothing says 156 rows written
 
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours

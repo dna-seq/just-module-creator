@@ -501,6 +501,45 @@ def _tables(result: Any, *, written: bool) -> list[DraftedTable]:
     return out
 
 
+#: How many indented lines of one upstream worklist a draft answer keeps (F217).
+_SUBLIST_KEPT = 5
+
+
+def _cap_sublists(warnings: list[str]) -> list[str]:
+    """Keep a few lines of each indented worklist under its count line (CLAUDE.md §5).
+
+    Upstream's drafters print a CLI-shaped list: a count line, then one indented line per
+    row. A whole-gene ClinVar draft of BRCA1/2 answered 6,579 such lines, 560 KB, which a
+    host saves to a file the agent cannot page, pushing `tables` and `next_step` past it.
+    The count line already carries the total; the rows themselves are in the drafted table.
+    """
+    out: list[str] = []
+    hidden = 0
+    kept = 0
+    for line in warnings:
+        if line[:1].isspace():
+            if kept < _SUBLIST_KEPT:
+                out.append(line)
+                kept += 1
+            else:
+                hidden += 1
+            continue
+        if hidden:
+            out.append(_hidden_line(hidden))
+        hidden = kept = 0
+        out.append(line)
+    if hidden:
+        out.append(_hidden_line(hidden))
+    return out
+
+
+def _hidden_line(hidden: int) -> str:
+    return (
+        f"  … and {hidden} more line(s) like these, cut so the answer stays readable; the "
+        "count above is complete, and the rows they name are in the tables this draft wrote."
+    )
+
+
 def _draft_result(
     result: Any,
     *,
@@ -582,7 +621,7 @@ def _draft_result(
         declared_use=use,
         skipped=skipped,
         tables=tables,
-        warnings=list(getattr(result, "warnings", []) or []),
+        warnings=_cap_sublists(list(getattr(result, "warnings", []) or [])),
         dry_run=dry_run,
         # `None` rather than 0 where the drafter does not report one: a source that counted
         # nothing and a source that does not count are different answers.

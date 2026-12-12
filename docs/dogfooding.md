@@ -27,21 +27,6 @@ and on the second run those include the ClinGen rows the dosage pass merged in. 
 for itself (*"`covered` rather than `out` is the predicate because `out` carries the rows a previous run merged
 in"*); the sibling pass does not. The published `licensing.csv` then depends on how many times the tool ran.
 
-## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·
-**Severity:** medium · **Status:** open; ours (`tools/passes.py`, `draft_from_clinvar` passes upstream's `warnings`
-verbatim, to the lead); the per-row lines are upstream's (`clinvar_draft.py`, a CLI sub-list under a count line).
-Asset `assets/clinvar_draft_result_size_brca`.
-
-CLAUDE.md §5: *"Aggregate repeated warnings by reason, with a count."* `draft_from_clinvar(genes=["BRCA1","BRCA2"],
-use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer carried 6,584 warnings, 6,579 of them
-*"  genotype for rs…: ClinVar publishes A>G — an allele pair from {A, G}"*, under the count line that already says
-*"6579 row(s) carry an unreplaced genotype placeholder"*. The answer was 560,646 characters. Claude Code 2.1.346 saves
-a background result over 50,000 characters to a file (the liaison's hosts note, f3fa1f2): the agent got ~50,000
-characters of genotype lines inline, then a file whose one JSON line Read cannot page, with `tables`, `next_step` and
-`panel_provenance_status` after the half-megabyte list.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
