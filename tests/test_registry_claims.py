@@ -428,6 +428,9 @@ async def test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author(
             state="would_upgrade",
             gap="patch",
             compiled_under="0.10.0",
+            last_sweep=None,
+            kept=False,
+            kept_stale=None,
         )
         for n in range(3)
     ]
