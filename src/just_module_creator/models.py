@@ -2448,7 +2448,15 @@ class FactPassReport(BaseModel):
     spec_dir: str = Field(description="The spec directory.")
     passes_run: list[str] = Field(description="Which passes actually ran.")
     rows_written: dict[str, int] = Field(
-        default_factory=dict, description="pass -> rows in its sidecar after the merge."
+        default_factory=dict,
+        description=(
+            "pass -> rows in its sidecar after the merge: the table's length, not what this run "
+            "wrote. Compare `rows_before`."
+        ),
+    )
+    rows_before: dict[str, int | None] = Field(
+        default_factory=dict,
+        description="pass -> rows in its sidecar just before it ran; null when there was no file.",
     )
     covered: dict[str, list[str]] = Field(
         default_factory=dict, description="pass -> what it found."

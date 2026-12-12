@@ -109,6 +109,7 @@ from just_dna_enricher.pubmind_draft import (
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
+from just_dna_format import layout
 from just_dna_format.snapshot import read_release
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
@@ -169,6 +170,22 @@ _REGENERATE = (
 )
 
 _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
+
+#: The sidecar each fact pass merges into; `dosage` writes onto `gene_metrics.csv`.
+_FACT_SIDECAR = {
+    "frequencies": "frequencies.csv",
+    "gene_metrics": "gene_metrics.csv",
+    "dosage": "gene_metrics.csv",
+}
+
+
+def _sidecar_rows(target: Path, csv_name: str) -> int | None:
+    """Rows in the sidecar the pass will merge into, or None when there is no file yet."""
+    path = layout.sidecar_write_path(target, csv_name)
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", newline="") as handle:
+        return sum(1 for _ in csv.DictReader(handle))
 
 #: `gwas_effects.csv` is the one sidecar an author is actively tempted to mine for an
 #: authored cell, so the regeneration rule travels with the refusal rather than only in
@@ -1448,6 +1465,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         declared = _check_use(use) if "dosage" in wanted else use
 
         rows: dict[str, int] = {}
+        before: dict[str, int | None] = {}
         covered: dict[str, list[str]] = {}
         missing: dict[str, list[str]] = {}
         skipped: list[str] = []
@@ -1468,6 +1486,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             # The `*Unavailable` arm MUST come first: since 0.6.2 it is a subclass of
             # the arm below it, so parent-first would catch every outage as a data
             # error and this field would read `{}` on a run where gnomAD was down.
+            # F216: upstream's `rows` is the merged table, so a re-run that changed nothing
+            # reported the whole table as written. Counted before each pass, since two
+            # passes share `gene_metrics.csv`.
+            rows_before = _sidecar_rows(target, _FACT_SIDECAR[name])
             try:
                 result = await run_sync(
                     lambda n=name: _run_pass(n, target, mode, eff_offline, declared)
@@ -1479,12 +1501,21 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 failed[name] = str(exc)
                 continue
             ran.append(name)
+            before[name] = rows_before
             rows[name] = len(getattr(result, "rows", []) or [])
             covered[name] = [str(c) for c in (getattr(result, "covered", []) or [])]
             missing[name] = [str(m) for m in (getattr(result, "missing", []) or [])]
             if getattr(result, "skipped_offline", False):
                 skipped.append(name)
 
+        unchanged = [n for n in ran if n not in skipped and before.get(n) == rows[n]]
+        if unchanged:
+            warnings.append(
+                f"No row was added by: {', '.join(unchanged)}; each table holds what it held "
+                "before. An existing sidecar is merged, never clobbered, and upstream does not "
+                "report whether rows already present were asked again: that is unchecked. "
+                "`refresh_sidecar` re-derives one with a verified capture."
+            )
         if skipped:
             warnings.append(
                 f"Offline, so these did nothing: {', '.join(skipped)}. Their sidecars are "
@@ -1510,6 +1541,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             spec_dir=str(target),
             passes_run=ran,
             rows_written=rows,
+            rows_before=before,
             covered=covered,
             missing=missing,
             declared_use_applied_to=["dosage"] if "dosage" in ran else [],

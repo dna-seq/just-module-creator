@@ -562,6 +562,41 @@ async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, clie
     assert data.passes_run == []
 
 
+async def test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table(
+    monkeypatch, client, spec_dir
+):
+    """F216: `rows_written` was the merged table's length, so a re-run that changed nothing
+    reported 156 rows written. `rows_before` is counted from the file the pass merges into."""
+    from just_module_creator.tools import passes as module
+
+    (spec_dir / "frequencies.csv").write_text(
+        "variant_key,source\nrs4988235,gnomad\nrs182549,gnomad\n", encoding="utf-8"
+    )
+
+    class Unchanged:
+        rows, covered, missing, skipped_offline = [object(), object()], [], [], False
+
+    class Grown:
+        rows, covered, missing, skipped_offline = [object()], ["LCT"], [], False
+
+    def fake_run_pass(name, target, mode, offline, use):
+        return Unchanged() if name == "frequencies" else Grown()
+
+    monkeypatch.setattr(module, "_run_pass", fake_run_pass)
+
+    data = (
+        await client.call_tool(
+            "enrich_facts",
+            {"spec_dir": str(spec_dir), "passes": ["frequencies", "gene_metrics"]},
+        )
+    ).data
+
+    assert data.rows_before == {"frequencies": 2, "gene_metrics": None}
+    assert data.rows_written == {"frequencies": 2, "gene_metrics": 1}
+    added = [w for w in data.warnings if w.startswith("No row was added by")]
+    assert added == [added[0]] and "frequencies" in added[0] and "gene_metrics" not in added[0]
+
+
 # ── the GWAS Catalog pass (RM12) ─────────────────────────────────────────────────────
 #
 # The payload shape is the real one REST API v2 returns, taken from upstream's own

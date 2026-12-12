@@ -27,19 +27,6 @@ and on the second run those include the ClinGen rows the dosage pass merged in. 
 for itself (*"`covered` rather than `out` is the predicate because `out` carries the rows a previous run merged
 in"*); the sibling pass does not. The published `licensing.csv` then depends on how many times the tool ran.
 
-## F216 — `enrich_facts` reports `rows_written` as the table's length: a run that changes nothing says 156 rows written
-
-**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
-(`tools/passes.py`, `rows[name] = len(result.rows)`, to the lead). Asset `assets/enrich_facts_rerun_hfe`.
-
-The second run of F215's probe answered `rows_written: {frequencies: 156, gene_metrics: 2, dosage: 2}` beside
-sidecars byte-identical to the first run's, with `covered` and `missing` empty for all three passes. `rows` on
-upstream's result is the merged table, so the field counts what the file holds, not what was written, and on a
-re-run it even rises (gene_metrics 1 → 2: the ClinGen row is now in the table). Empty `covered` and empty `missing`
-on a successful run say nothing about the 16 variants and one gene the file holds; whether the passes skipped them as
-already present or asked again is not in the answer (unchecked), and an agent cannot tell this run from one that
-consulted nobody.
-
 ## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·

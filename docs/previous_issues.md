@@ -6,6 +6,21 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F216 — `enrich_facts` reports `rows_written` as the table's length: a run that changes nothing says 156 rows written
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/passes.py`, `rows[name] = len(result.rows)`, to the lead). Asset `assets/enrich_facts_rerun_hfe`.
+
+**Resolved here 2026-12-12:** `enrich_facts` reports `rows_before` per pass, counted from the sidecar it merges into just before it runs, beside `rows_written` (whose description now says it is the table's length after the merge). A pass whose table holds what it held before is named in a warning, which says upstream does not report whether present rows were asked again. Test: `tests/test_passes.py::test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table`.
+
+The second run of F215's probe answered `rows_written: {frequencies: 156, gene_metrics: 2, dosage: 2}` beside
+sidecars byte-identical to the first run's, with `covered` and `missing` empty for all three passes. `rows` on
+upstream's result is the merged table, so the field counts what the file holds, not what was written, and on a
+re-run it even rises (gene_metrics 1 → 2: the ClinGen row is now in the table). Empty `covered` and empty `missing`
+on a successful run say nothing about the 16 variants and one gene the file holds; whether the passes skipped them as
+already present or asked again is not in the answer (unchecked), and an agent cannot tell this run from one that
+consulted nobody.
+
 ## F208 — `audit_module`'s derivation signal drops a release upstream cannot speak for once another release changed the table, and calls that release a change
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** low ·

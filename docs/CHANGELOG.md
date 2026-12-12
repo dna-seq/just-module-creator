@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_facts` says when a run added nothing** (F216): `rows_written` was the merged table's length, so a re-run that changed nothing reported 156 rows written. `rows_before` sits beside it, and a warning names the passes that added no row.
 - **`audit_module` keeps an unrecorded enricher release beside a known change** (F208): a table with a known change dropped the release upstream has no record for, and without `enriched_with` that release was called the table's last change.
 - **`registry_upgrade_status` says what each state asks of you** (F209): it answered "21 current version(s) match ..., 21 not current" and explained `held` and `behind` to modules that were all `would_upgrade`. The message now tallies by state and explains the states present; `would_upgrade` asks nothing of the author yet.
 - **`check_acmg` says when nothing was stated, and names the blank cells to decide** (F210): with every `acmg_sf` blank it answered "Every stated acmg_sf agrees with the list". It now counts `stated`, says nothing was compared when that is zero, and puts a listed gene's blank cell in `next_step` as the author's call.
