@@ -6,6 +6,42 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F206 — `study_facts` says the Catalog's ancestry belongs in `population`; 0.10's `studies.csv` has an `ancestry` column for it
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/authoring.py` `study_facts`, `skills/find-evidence/SKILL.md`, to the lead).
+Asset `assets/study_facts_hfe`.
+
+**Resolved here 2026-12-12:** `study_facts` names `studies.csv`'s coded `ancestry` beside the free-text `population`, quoting the column's description from the installed `StudyRow`, and says the Catalog's prose is not those codes and translating it is the author's. `find-evidence` says the same and no longer sends a Catalog accession to identifier columns `studies.csv` lacks. Test: `tests/test_study_facts.py::test_the_note_names_the_coded_ancestry_column_from_the_live_model`.
+
+The docstring: *"**Answers `population` without leaving the module.** `studies.csv`'s `population` is the studied
+cohort's ancestry"*; `find-evidence` says the same (*"`population` rarely needs to be reconstructed from the paper by
+hand"*). The installed `StudyRow` has both fields, and upstream's description of `ancestry` is *"The 1000 Genomes
+superpopulation(s) this estimate was measured in (AFR, AMR, EAS, EUR, SAS; multi-valued ...). `population` beside it
+stays free text for the cohort."* `ld_pairs.md` says `ancestry` is the panel an LD pair is asked in. So the tool
+points an agent with the Catalog's ancestry at the free-text column and never names the coded one that a later pass
+reads; the Catalog's strings (*"African American or Afro-Caribbean, East Asian, European, Hispanic or Latin
+American"*) are not those codes either, and nothing says the mapping is the author's. `find-evidence` also says *"The
+accession belongs in `studies.csv`'s own identifier columns"*, while `module-tables/references/studies.md` says
+studies.csv has no `study_accession`. A floor bump that was not adopted (`ancestry` arrived upstream; the tool's text
+stayed on `population`).
+
+## F207 — `study_facts` counts the GWAS pass's `not_found` rows as a study with no ancestry, and does not say none of the module's studies joined
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/authoring.py` `study_facts`, to the lead). Asset `assets/study_facts_hfe`.
+
+**Resolved here 2026-12-12:** `not_found` rows are counted in `not_found_rows`, never as a study; `studies_csv_pmids` and `joined_pmids` say how many of `studies.csv`'s PMIDs the GWAS studies cover, and the note says when none do. Tests: `tests/test_study_facts.py::test_not_found_rows_are_counted_apart_and_are_no_study`, `::test_it_says_how_many_cited_pmids_the_gwas_studies_cover`.
+
+On the HFE copy whose `gwas_effects.csv` the probe of `assets/refresh_first_fill_hfe` filled (200 rows), the answer
+is *"181 distinct studies in gwas_effects.csv, 180 carrying an ancestry. Join to studies.csv on pmid."* The 181st
+"study" is `pmid: null, study_accession: null, rows: 9`: the nine `status=not_found` rows for rsIDs the Catalog has no
+association for. The docstring explains a null ancestry as *"the pass ran with `study_facts` off or the Catalog
+published none"*; here it is neither, and it is not a study. Then the join it tells the author to make finds nothing:
+none of the 58 GWAS PMIDs is among the 19 that `studies.csv` cites (clinical papers on HFE), so the tool that
+*"Answers `population` without leaving the module"* answers it for zero of this module's study rows. The tool reads
+both files' directory and could say how many of `studies.csv`'s rows it covers.
+
 ## F202 — a first fill tells the author "The source added these" about a copy that did not exist
 
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours

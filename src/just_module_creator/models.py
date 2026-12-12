@@ -3134,8 +3134,10 @@ class StudyFact(BaseModel):
         default=None,
         description=(
             "The studied cohort's ancestry, free text exactly as the GWAS Catalog records it "
-            "('European', 'East Asian', 'Hispanic or Latin American'). This is what "
-            "`studies.csv`'s `population` is asking for. Null means the pass ran with "
+            "('European', 'East Asian', 'Hispanic or Latin American'). It answers `studies.csv`'s "
+            "free-text `population`; its coded `ancestry` wants a translation that is the "
+            "author's (the tool's `note` quotes that column's description). Null means the pass "
+            "ran with "
             "`study_facts` off, or the Catalog published none — NOT that the cohort is unknown "
             "to anyone, and never a reason to write a citation label into the column instead."
         ),
@@ -3159,6 +3161,24 @@ class StudyFacts(BaseModel):
         default_factory=list, description="One entry per distinct study."
     )
     with_ancestry: int = Field(description="How many of them carry an ancestry.")
+    not_found_rows: int = Field(
+        default=0,
+        description=(
+            "`gwas_effects.csv` rows the Catalog answered `not_found` (no association for that "
+            "variant). They name no study and are not in `studies`."
+        ),
+    )
+    studies_csv_pmids: int | None = Field(
+        default=None,
+        description="Distinct PMIDs `studies.csv` cites; null when there is no `studies.csv`.",
+    )
+    joined_pmids: int | None = Field(
+        default=None,
+        description=(
+            "How many of those PMIDs are among `studies`. Zero means the GWAS studies are not "
+            "the papers the module cites; null means no join was attempted."
+        ),
+    )
     note: str = Field(description="What was read, and what it does and does not settle.")
 
 

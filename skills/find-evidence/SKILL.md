@@ -148,17 +148,24 @@ for most of the world's genomes, and nothing in the compile gate will catch it.
 
 Write the population the study measured. Hedge the `conclusion` to match.
 
-**If a GWAS pass has run, the answer is already in the module.** `gwas_effects.csv` carries the
-Catalog's own `ancestry` per study, and `study_facts(spec_dir)` reports it joined by `pmid` — so
-`population` rarely needs to be reconstructed from the paper by hand. It is surfaced and never
-written for you, because the Catalog frequently answers with several cohorts at once
-(*"African American or Afro-Caribbean, European, Hispanic or Latin American"*) and which of them
-applies to a given row is yours to decide.
+`studies.csv` also has a coded `ancestry` column beside the free-text `population`; read its
+vocabulary with `describe_table("studies.csv")`. Filling it from a paper's cohort description is a
+translation, and it is yours.
+
+**If a GWAS pass has run, the Catalog's cohort may already be in the module.** `gwas_effects.csv`
+carries the Catalog's own `ancestry` per study, and `study_facts(spec_dir)` reports it with
+`joined_pmids`: how many of the PMIDs `studies.csv` cites are among those studies. Often none are,
+because a module citing clinical papers is not citing the GWAS the pass found; then the paper is
+still the source. Where they join, the cohort is surfaced and never written for you: the Catalog
+frequently answers with several cohorts at once (*"African American or Afro-Caribbean, European,
+Hispanic or Latin American"*), which of them applies to a row is yours, and its prose is not the
+coded column's vocabulary.
 
 **What must not go in the column is a citation.** A published module carries
 `"Nagel M et al. — GWAS Catalog GCST006941"` in every `population` cell — a provenance breadcrumb
 written where an ancestry belongs, by an author who had the ancestry in the next file over. The
-accession belongs in `studies.csv`'s own identifier columns; `population` is the cohort.
+paper is identified by `pmid` (and `doi`); a Catalog accession has no column in `studies.csv` and
+stays in `gwas_effects.csv`. `population` is the cohort.
 
 ---
 
