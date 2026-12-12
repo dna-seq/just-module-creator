@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.32] — 2026-12-12
+
 - **`todo` finds a module's records however its directory is spelled** (F219): a trailing slash or a relative path listed nothing for a spec directory with open records, which a resuming agent reads as nothing pending.
 - **A large draft's answer stays readable** (F217): a whole-gene `draft_from_clinvar` of BRCA1/2 carried 6,579 per-row genotype lines (560 KB), so the host saved it to a file and `tables` and `next_step` came after half a megabyte. A per-row list longer than fifty lines is now aggregated by reason under its count, one example and a count per reason.
 - **`enrich_facts` says when a run added nothing** (F216): `rows_written` was the merged table's length, so a re-run that changed nothing reported 156 rows written. `rows_before` sits beside it, and a warning names the passes that added no row.
