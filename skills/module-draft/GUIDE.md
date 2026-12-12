@@ -27,7 +27,7 @@ draft_from_clinvar(spec_dir="spec", genes=["HFE"], use="non_commercial", dry_run
 draft_from_cpic(...)        # a corpus sizes it: a whole-source draft
 draft_from_clinpgx(...)     # a corpus sizes it, and inject-only: build the snapshot first
 draft_from_civic(...)       # CC0 curated clinical evidence — and it records REFUTATIONS
-draft_from_mitomap(...)     # mtDNA, and the only source for it
+draft_from_mitomap(...)     # mtDNA: only what ClinVar lacks, so draft_from_clinvar first
 draft_from_pubmind(...)     # machine-extracted literature calls — see the warning below
 draft_from_strchive(...)    # repeat loci → repeat_alleles.csv, NOT variants.csv; bands are yours
 ```
@@ -37,7 +37,7 @@ user-side exposure of the toolchain, so a source with no tool reaches nobody. If
 missing, it is a bug rather than a boundary — `tests/test_surface_and_auth.py` fails on an
 unwrapped provider.
 
-Three of them carry a caveat you should read before the row counts:
+Four of them carry a caveat you should read before the row counts:
 
 - **`draft_from_strchive` writes a BINNING table, and only its loci.** A repeat locus is a count with
   thresholds, not a variant with a genotype. Drafting HTT or FMR1 into `variants.csv` is the mistake it
@@ -48,11 +48,15 @@ Three of them carry a caveat you should read before the row counts:
   gene and motif several catalogue loci claim, left undrafted.
 - **`draft_from_civic` records refutations beside the claims they refute.** A variant whose accepted
   claim sits next to a refuting one is what `direction=contested` is for. Nothing is auto-resolved.
-- **`draft_from_pubmind` always skips today, and that is upstream's gate rather than your mistake.**
-  PubMind's terms are recorded as null, and an unestablished source is refused under *every*
-  declared use — measured 2026-09-12 on all three values, asked upstream as `S99`. Beyond that: its
-  calls are a model's reading of papers, and the check that verifies a clinical call reads PubMind
-  too, so a row drafted from it is not independently checked by anything. Use it to find candidates.
+- **`draft_from_pubmind` drafts under any `use`, and its terms forbid sale.** PubMind is
+  CC-BY-NC-ND-4.0: upstream reports the terms and writes the rows, so a module carrying them compiles
+  only with a non-commercial declaration. Under `use="commercial"` the draft is rows you cannot ship.
+  Its calls are also a model's reading of papers, and the check that verifies a clinical call reads
+  PubMind too, so a row drafted from it is not independently checked by anything. Use it to find
+  candidates.
+- **`draft_from_mitomap` is an increment over ClinVar.** Upstream writes only MITOMAP's rated
+  variants ClinVar does not carry and withholds the rest as ClinVar's, so on most mtDNA genes it
+  drafts nothing. Run `draft_from_clinvar` on the genes first.
 
 The two PGx drafters are the expensive ones — a whole-source draft is sized by how much has been
 published rather than by what you named — which is worth knowing before you fire one at a large
@@ -66,8 +70,10 @@ you pass a FASTA: online it replaces the remote reference on every contig, so a 
 costs its indels (`warnings` names those contigs). CIViC's snapshot is germline-only; a gene CIViC curates
 somatically drafts nothing, and `warnings` says so.
 
-**`use` is required on all seven and has no default.** `unstated` silently skips licence-bearing
-sources; anything else asserts a licence position you may not hold. If a draft returns
+**`use` is required on all seven and has no default.** Where a drafter asks upstream's gate, `unstated`
+skips a source whose terms forbid sale, and a source whose terms are unknown is skipped under every
+value (PubMind's drafter asks no gate: it drafts and reports its terms). Anything other than
+`unstated` asserts a licence position you may not hold. If a draft returns
 `skipped=true`, **nothing was fetched — but read `next_step` for WHY before touching `use`.** Two
 different things set that flag and only one is about your licence declaration: the other is an
 unprovisioned cache lane, which is a snapshot to build and has nothing to do with terms. The tool
@@ -131,8 +137,9 @@ A drafted row leaves `<<REPLACE>>` in the cells only a pilot can decide, and tha
 **every** loader refuse the file, `enrich_module` included. That is deliberate: forward resolution is
 allele-aware, and a placeholder genotype would silently skip the allele filter on exactly the
 one-to-many rsIDs that need it. **So you cannot "enrich first to see the alleles" — and you do not need
-to: the draft report prints the allele pair for each stubbed row**, and `lookup_variant` gives you the
-same for a row you are writing by hand.
+to: the draft report prints the allele pair for the stubbed rows** (past fifty, one example per
+reason with a count; each row's own `ref` and `alts` name its pair), and `lookup_variant` gives you
+the same for a row you are writing by hand.
 
 ## The release you drafted from is recorded for you
 

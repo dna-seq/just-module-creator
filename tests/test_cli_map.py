@@ -138,3 +138,14 @@ async def test_the_closure_warning_names_close_module(client, spec_dir: Path) ->
     assert "`just-dna-compiler close` is `close_module` on this surface." in (
         out.data.on_this_surface
     )
+
+
+def test_the_compilers_no_sale_refusal_names_the_use_argument_here() -> None:
+    """F204: the refusal's remedy named only the CLI flag, and `on_this_surface` mapped
+    `close` alone. The text is the compiler's own (`just_dna_compiler.manifest`)."""
+    line = cli_map.on_this_surface(
+        "licensing: ['pubmind'] contribute annotation-layer content under terms that forbid "
+        "sale, and this module records no non-commercial declaration for them. Re-run the "
+        "enricher with a declared use (`--use non-commercial`) to record one"
+    )
+    assert line is not None and "`use` argument" in line and "draft_from_" in line

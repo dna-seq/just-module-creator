@@ -115,9 +115,44 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`module_signature`, `table_requirements`, `todo`, 2026-12-12 05:17-05:21Z, 0.48.31, host MCP, unattended** (the last three one-mention tools). `module_signature` on HFE copies (`data/interim/r41_sig`): `defaults:` folding holds (block vs model default vs per-row equal; a changed default moves it; a row's own value beats the block), no finding. `table_requirements`: the defaulted trap is real, and **F218** (upstream, to the liaison 649505102): `lint_rows` reports 0 errors on blank defaulted `repeat_alleles.csv` cells that `validate_module` refuses 9 times (`hints._validate_row` drops empty cells); asset `assets/lint_blank_defaulted_htt`, copy `data/interim/r42_htt_defaulted`. `todo`: **F219** (ours, to the lead 649505261): the module filter is a raw string compare, so a trailing slash or a relative path lists nothing; asset `assets/todo_module_spelling`; record 13 in the person's store is that probe's, a real recheck of F218. My F218 commit (4f7361d, `commit --only`) swept the lead's uncommitted removal of F204/F205/F211/F214 from `dogfooding.md`; restored in the next commit through the index, the lead told (649505044). **Lesson: `--only` takes the whole file; where a peer edits the same file, stage a blob built from HEAD plus my hunk.** All three commits sit on the lead's unpushed 8e9ef82; the lead's push carries them. Next: recheck F213 once 8e9ef82 is released; F218 at the compiler's answer, F219 at the lead's fix. Benchmark runs and the person's store, checked 06:5xZ: five run sessions (5c763a6a, f942a3ca, 8c9ae3c7, 80a22c8e, 393693cd; `repro-bench-4`, `-5b`) called `todo(add)` and wrote records 4-12 into the person's `state.json`, the file that also holds the saved registry accounts; parsed from every session's `tool_use` blocks in this project, none of them called `todo(list)`, so no run has yet read an earlier run's notes. `docs/BENCHMARKING.md` says nothing of it; handed to the lead (a per-run `JMC_CONFIG_FILE` is the obvious isolation). Parser: the scratchpad's `todo_calls.py`, re-derivable from BENCHMARKING's own recipe. The pushes: the lead's push carried all five of this session's commits.
+
+**Literature first fill beyond studies.csv, 2026-12-12 ~04:45Z, 0.48.31, host MCP, unattended** (the handoff's candidate). `assets/htt_cag_repeats` has no `studies.csv`; its one PMID, 27335115, is in `repeat_alleles.csv`, and upstream's `load_citing_rows`/`table_citations` on a copy (`data/interim/r37_htt_lit`) return it. `refresh_sidecar(literature.csv)` twice: a Europe PMC read timeout, then HTTP 503 on `search?query=EXT_ID:27335115`, so the pass does ask for the non-studies site; both refused honestly, wrote nothing. **Rerun 04:50Z, Europe PMC answering: holds.** One row, `pmid=27335115`, DOI and `PMC4955276`, `status=resolved`, `source=pubmed`; the warning is F202's again. Observed, not filed: on an outage `next_step` says *"Fix what the refusal names (`on_this_surface` says which tool here does a CLI step it names)"* beside an empty `on_this_surface` and a refusal that names no CLI step.
+
+Times on 2026-12-12 before 04:57Z were first written as local CET marked Z, an hour late; corrected from the commits' times.
+
+**Never-probed tools, 2026-12-12 04:50-04:56Z, 0.48.31, host MCP, unattended.** A count of each registered tool's
+mentions in these notes, `dogfooding.md`, `previous_issues.md` and `assets/*/README.md` (the scratchpad's
+`tools.txt` lists 101) gave eight at zero: `describe_spec_file`, `registry_upgrade_status`, `remember_setting`,
+`registry_create_org`, `registry_create_org_namespace`, `registry_yank`, `registry_unyank`, `registry_delete_version`;
+and one mention each for `check_acmg`, `draft_from_clinpgx`, `draft_from_mitomap`, `enrich_facts`,
+`lookup_old_assembly`, `module_signature`, `reverse_module`, `table_requirements`, `todo`. `describe_spec_file`
+holds. `registry_upgrade_status(test, test-sheep)`: **F209** (wording; asset `assets/upgrade_status_wording`), to the
+lead. Not unattended: `delete_version` (asks to confirm); `remember_setting` writes the person's user config. `check_acmg` on HFE copies (blank, all `true`, all `false`): **F210** (vacuous `next_step`; asset
+`assets/acmg_blank_hfe`), to the lead. `draft_from_mitomap` on MT-ND1/4/6 beside `draft_from_clinvar`: **F211** (asset `assets/mitomap_lhon_draft`). `reverse_module` round trip on HFE: holds (signature and digest), **F212** (upstream's verification-loss notice dropped; asset `assets/reverse_drops_attestation_hfe`). Both to the lead (649500762); F212's upstream half to the liaison (649501085; taken 649501193, the liaison names the S id there). `lookup_old_assembly` on two HFE SNVs, ~05:00Z: **F213** (a strand-flipped SNV gets indel advice, and the base it names recovers rs1177377262, a different variant; asset `assets/old_assembly_strand_flip_hfe`), ours to the lead, upstream's half to the liaison. `draft_from_clinpgx` on CFTR + MT-RNR1 (`data/interim/r38_clinpgx`), ~05:10Z: **F214** (F508del's 14 carrier rows skipped as a "structural allele"; asset `assets/clinpgx_f508del_carriers`); MT-RNR1 haploid rows and the commercial refusal hold. `enrich_facts` twice on HFE (`data/interim/r39_hfe_facts`), ~05:12Z: **F215** (re-run declares ClinGen at a second licence layer; upstream, to the liaison), **F216** (`rows_written` is the table's length; ours, to the lead); asset `assets/enrich_facts_rerun_hfe`. F213's upstream half filed as compiler S192 (liaison, 2860975). F214's upstream half filed as compiler S193 (liaison, b93df80). The liaison's queue item (649503046), `draft_from_clinvar(BRCA1, BRCA2)` on `data/interim/r40_brca_big`, ~05:20Z: **F217** (560,646-character answer, 96 % per-row genotype warnings, saved to a file by Claude Code 2.1.346; ours, to the lead); asset `assets/clinvar_draft_result_size_brca`. Next: `todo`, `module_signature`, `table_requirements` (each one mention); then recheck F213-F217 at the lead's fixes.
+
+**Never-probed surfaces on HFE, 2026-12-12 ~04:35-04:42Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
+on `r34_hfe_gwas`: F206 (sends ancestry to `population`, not 0.10's coded `ancestry`), F207 (`not_found` rows
+counted as a study; zero join unsaid), asset `assets/study_facts_hfe`. `draft_from_pubmind(HFE, use=commercial)` on
+`r36_hfe_pm`: F204 (does not skip; wrote 15 rows and a NonCommercial licence row), F205 ("306 of 41"), asset
+`assets/pubmind_hfe_draft`. `compare_modules` reference vs `r34_hfe_gwas`: held (licence `dataset` change, derived
+`gwas_effects.csv` moved 195→200), no finding. All four to the lead (649498276). Owed: at the fix, recheck all four;
+for F204, also whether a compile under `commercial` refuses the PubMind row once a genotype is decided (unchecked).
+`audit_module(enriched_with="0.8.3")` on the HFE reference, same morning: F208 (upstream's unknown 0.8.8 dropped where a known change exists), asset `assets/audit_enriched_with_hfe`, to the lead. That grep was 20 hand-picked tool names, not the roster: the next candidates come from diffing the registered tools against these docs and `assets/*/README.md`. F204's compile half checked the same morning (the gate refuses; PubMind-derived rows were removed from the asset in 9ba7d99, the blob stays in 8ae46fb; whether to rewrite history is desk #719, default: leave it).
+
+**First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-04:40Z, 0.48.31, host MCP, unattended**
+(the "Next probe candidate" below, done; `assets/refresh_first_fill_hfe`, dbc389a). On copies of the HFE reference:
+frequencies, resolution, gene_metrics (needs `use`) and literature all fill from nothing. Findings F201 (the `use`
+refusal's "unstated silently skips" is false for ClinGen), F202 ("The source added these" on a first fill), F203
+(literature is sized by cited PMIDs), to the lead (649497041); the frequencies indel-key question to the liaison
+(649497056). `gwas_effects.csv` from nothing under `use="unstated"` wrote 200 rows (81ca4f0), so F201 holds for both
+passes. All seven now probed (gene_validity and clinical_assertions on 2026-12-10). Recheck F201-F203 at the
+lead's fix; the liaison's answer on the indel key decides whether that becomes a finding.
+
 **F198's own half (aa38e4e) and F200 (4828816) hold on main, 2026-12-10 ~22:25Z, stdio** (asset READMEs of
-`clinvar_shifted_indel_miss` and `gene_validity_first_fill`). Recheck both at 0.48.31 (the lead cuts it after these,
-not before 2026-12-11), on the installed copy after a RECORD walk.
+`clinvar_shifted_indel_miss` and `gene_validity_first_fill`). **At 0.48.31 (installed copy, 2026-12-11 ~00:20Z):
+F198's half and F200 hold** (F200 on 2026-12-12 ~04:24Z, once ClinGen's export answered again). The 0.48.31
+copy's first `uv sync` built the same four packages broken again; repaired as for 0.48.30.
 
 **Release 0.48.30 (tag v0.48.30, aeeaa25), rechecked 2026-12-10 ~20:00-20:15Z on the installed copy: F192-F197 and
 F199 all hold.** F192-F195: stdio, registry route (`assets/lookup_route_divergence`, "Recheck at the release").
@@ -168,7 +203,7 @@ S189 answered as compiler RM518: `EnrichmentResult.clin_sig_comparison` already 
 recheck it at the lead's fix on `assets/clinvar_shifted_indel_miss/shifted`, expecting the CFTR miss counted as
 not compared. **F199 holds fixed on main 7ffb5b0** (stdio, `data/interim/r32_norez`): `on_this_surface` maps the
 step to `enrich_module`, and `next_step` says there is no copy. Recheck both at the release that carries them.
-**Next probe candidate:** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
+**Next probe candidate (done 2026-12-12, above):** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
 nothing, and what each needs first), on a copy of a real module rather than a probe.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
@@ -187,7 +222,8 @@ shell-submitted patches: does the trace ledger record one edit twice? Why it wai
 broken (truncated fastmcp-slim files), so (1) and (2) would measure the disk. How: a throwaway `CODEX_HOME` as
 `tests/test_codex_install.py` builds it, never the person's own install (it is disabled there at 0.48.24, their
 setting). Needs the person once: Codex auth in that home and the plugin's hooks trusted in `/hooks` for (3); ask
-while they are present. RECORD-hash the venv before reading a failure.
+while they are present. **The sweep is done (liaison notes: 2026-12-11 02:50Z); now `blocked: desk #720`** (filed
+2026-12-12 ~05:05Z, its Your move posted: `codex login` into `data/interim/codex-probe-home`; default on silence: waits). RECORD-hash the venv before reading a failure.
 
 **Recipe change, 2026-11-29 (CLAUDE.md §11):** sessions in this repo now install the plugin from GitHub like every
 consumer. A plain `claude -p` here therefore tests the pushed and tagged release, which is the right check for a

@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings
+from just_dna_format.spec import StudyRow, extract_pmids
 
 REFERENCE = REFERENCE_EXAMPLES / "hfe_hemochromatosis"
 
@@ -40,12 +41,13 @@ async def test_it_collapses_associations_to_studies(make_client, spec: Path) -> 
     expectation with it rather than failing on a pasted number.
     """
     rows = list(csv.DictReader((spec / "gwas_effects.csv").open(encoding="utf-8")))
-    expected = {(r.get("pmid") or None, r.get("study_accession") or None) for r in rows}
+    studied = [r for r in rows if r.get("status") != "not_found"]
+    expected = {(r.get("pmid") or None, r.get("study_accession") or None) for r in studied}
 
     data = await _facts(make_client, spec)
 
     assert {(s.pmid, s.study_accession) for s in data.studies} == expected
-    assert sum(s.rows for s in data.studies) == len(rows)
+    assert sum(s.rows for s in data.studies) == len(studied)
     # Collapsing has to be doing something, or this test proves nothing.
     assert len(data.studies) < len(rows)
 
@@ -114,3 +116,62 @@ async def test_a_module_with_no_gwas_pass_is_told_so_rather_than_reported_empty(
     assert data.studies == []
     assert data.with_ancestry == 0
     assert "not a defect" in data.note
+
+
+async def test_not_found_rows_are_counted_apart_and_are_no_study(make_client, spec: Path) -> None:
+    """F207: a `not_found` row says the Catalog has no association for a variant.
+
+    It names no study, so reporting it as one (`pmid: null`, no ancestry) made "N studies,
+    N-1 carrying an ancestry" read as a study the Catalog left blank.
+    """
+    rows = list(csv.DictReader((spec / "gwas_effects.csv").open(encoding="utf-8")))
+    not_found = sum(1 for r in rows if r.get("status") == "not_found")
+    assert not_found > 0, "the fixture must carry not_found rows, or this proves nothing"
+
+    data = await _facts(make_client, spec)
+
+    assert data.not_found_rows == not_found
+    assert all(s.pmid or s.study_accession for s in data.studies)
+
+
+async def test_it_says_how_many_cited_pmids_the_gwas_studies_cover(
+    make_client, spec: Path
+) -> None:
+    """F207: the tool reads both files, so it says how far the join reaches.
+
+    On the HFE example the GWAS studies and the clinical papers `studies.csv` cites barely
+    meet; telling the author to "join on pmid" promised an answer the join does not give.
+    """
+    cited = {
+        pmid
+        for r in csv.DictReader((spec / "studies.csv").open(encoding="utf-8"))
+        for pmid in extract_pmids(r.get("pmid") or "")
+    }
+    gwas = {
+        pmid
+        for r in csv.DictReader((spec / "gwas_effects.csv").open(encoding="utf-8"))
+        for pmid in extract_pmids(r.get("pmid") or "")
+    }
+    assert cited and gwas, "both sides must be non-empty, or the count is vacuous"
+
+    data = await _facts(make_client, spec)
+
+    assert data.studies_csv_pmids == len(cited)
+    assert data.joined_pmids == len(cited & gwas)
+    assert f"{len(cited & gwas)} of the {len(cited)} PMIDs" in data.note
+
+
+async def test_the_note_names_the_coded_ancestry_column_from_the_live_model(
+    make_client, spec: Path
+) -> None:
+    """F206: 0.10's `studies.csv` has a coded `ancestry`; the note quotes its description.
+
+    Read from the installed `StudyRow`, so a change upstream moves the sentence with it.
+    """
+    description = StudyRow.model_fields["ancestry"].description
+    assert description
+
+    data = await _facts(make_client, spec)
+
+    assert description in data.note
+    assert "`population` is free text" in data.note

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import inspect
 import json
 import shutil
 from dataclasses import replace
@@ -331,7 +332,7 @@ def test_gene_metrics_runs_both_of_its_producers() -> None:
     """
     names = [p.name for p in ROSTER["gene_metrics.csv"].passes]
     assert names == ["enrich_gene_metrics", "enrich_dosage_sensitivity"]
-    licensed = [p.name for p in ROSTER["gene_metrics.csv"].passes if p.reads_licence_bearing_source]
+    licensed = [p.name for p in ROSTER["gene_metrics.csv"].passes if p.records_declared_use]
     assert licensed == ["enrich_dosage_sensitivity"]
 
 
@@ -382,7 +383,7 @@ def test_an_unknown_sidecar_names_the_refreshable_ones() -> None:
 
 
 def test_use_is_required_exactly_where_a_pass_reads_a_licence() -> None:
-    """Never defaulted: 'unstated' silently skips, anything else asserts a position."""
+    """Never defaulted: the value is the author's licence position, recorded in the row."""
     with pytest.raises(ToolError) as excinfo:
         check_use(ROSTER["gene_metrics.csv"], None)
     assert "enrich_dosage_sensitivity" in str(excinfo.value)
@@ -938,6 +939,29 @@ async def test_a_module_with_no_sidecar_yet_is_a_plain_derivation(
     assert "nothing was at risk" in data.next_step
 
 
+async def test_a_first_fill_lists_no_row_as_added_by_the_source(
+    make_client, online, spec_dir, tmp_path, monkeypatch
+) -> None:
+    """F202: with no copy there is nothing the source could have added to.
+
+    The tester's HFE first fills answered `capture: null` and, in the same answer, "156
+    row(s) are on subjects your copy did not have. The source added these." Read as
+    drift, that is the one signal the tool teaches to look for.
+    """
+    patch_resolution_pass(monkeypatch, fake_pass([ENSEMBL_ROW, MANUAL_ROW]))
+
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "resolution.csv"}
+        )
+    data = result.data
+
+    assert data.success is True and data.capture is None
+    assert data.rows_rederived == 2, "the fill wrote rows, so an empty listing means something"
+    assert data.only_in_rederived == []
+    assert not any("source added" in w.lower() for w in data.warnings), data.warnings
+
+
 # --------------------------------------------------------------------------- #
 # Tiering, stamping, and the structural guard
 # --------------------------------------------------------------------------- #
@@ -972,7 +996,9 @@ async def test_the_corpus_sized_sidecars_are_the_ones_the_tool_warns_about(make_
     from just_module_creator.tools.refresh import ROSTER
 
     marked = {csv for csv, sidecar in ROSTER.items() if sidecar.corpus_sized}
-    assert marked == {"literature.csv", "gwas_effects.csv"}
+    # F203: `literature.csv`'s pass checks the PMIDs the module cites; it is bounded by
+    # the author's rows, not by how much has been published.
+    assert marked == {"gwas_effects.csv"}
 
     async with make_client(offline_settings()) as client:
         described = {t.name: t.description or "" for t in await client.list_tools()}
@@ -1161,3 +1187,24 @@ async def test_a_refresh_says_which_answers_came_from_the_hosts_store(
         "Answer store https://eutils.ncbi.nlm.nih.gov/snp release=157 stored=2 live=0",
         "Answer store https://rest.ensembl.org release=ensembl_116 stored=1 live=3",
     ]
+
+
+def test_use_is_asked_of_exactly_the_passes_whose_upstream_records_it() -> None:
+    """F201: the flag was a hand-written fact about a source's terms, and the refusal said
+    `unstated` skipped a source neither pass gates. It now means the upstream pass takes
+    `declared_use`, held here to each upstream function's own signature."""
+    flagged = {p.name for s in ROSTER.values() for p in s.passes if p.records_declared_use}
+    assert "enrich_dosage_sensitivity" in flagged, "the anchor: ClinGen's pass records it"
+    for sidecar in ROSTER.values():
+        for one in sidecar.passes:
+            upstream = getattr(module, one.name)
+            takes = "declared_use" in inspect.signature(upstream).parameters
+            assert one.records_declared_use is takes, one.name
+
+
+def test_the_use_refusal_does_not_say_unstated_skips() -> None:
+    with pytest.raises(ToolError) as excinfo:
+        check_use(ROSTER["gene_metrics.csv"], None)
+    text = str(excinfo.value)
+    assert "licence row" in text and "'unstated' records that you declare none" in text
+    assert "skips" not in text

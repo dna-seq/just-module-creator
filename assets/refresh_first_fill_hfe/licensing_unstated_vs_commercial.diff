@@ -1,0 +1,8 @@
+2c2
+< clingen,annotation,CC0-1.0,https://clinicalgenome.org/docs/terms-of-use/,,"ClinGen (https://clinicalgenome.org), accessed via the gene-curation list",CC0 public-domain dedication; attribution requested but not required.,false,true,true,unstated,"clingen_dosage_11 Dec,2026",2026-12-12T04:28:28Z,
+---
+> clingen,annotation,CC0-1.0,https://clinicalgenome.org/docs/terms-of-use/,,"ClinGen (https://clinicalgenome.org), accessed via the gene-curation list",CC0 public-domain dedication; attribution requested but not required.,false,true,true,commercial,"clingen_dosage_11 Dec,2026",2026-12-12T04:31:58Z,
+7c7
+< gnomad,gene_metrics,CC0-1.0,https://gnomad.broadinstitute.org/policies,,"gnomAD, Broad Institute (https://gnomad.broadinstitute.org)","CC0 public-domain dedication for the primary exome/genome data; attribution requested but not required. Users agree not to attempt to reidentify participants. Some layered annotations carry their own terms (SpliceAI is CC BY-NC 4.0, academic/non-commercial).",false,true,true,unstated,gnomad_v4.1.2_constraint,2026-12-12T04:28:27Z,
+---
+> gnomad,gene_metrics,CC0-1.0,https://gnomad.broadinstitute.org/policies,,"gnomAD, Broad Institute (https://gnomad.broadinstitute.org)","CC0 public-domain dedication for the primary exome/genome data; attribution requested but not required. Users agree not to attempt to reidentify participants. Some layered annotations carry their own terms (SpliceAI is CC BY-NC 4.0, academic/non-commercial).",false,true,true,unstated,gnomad_v4.1.2_constraint,2026-12-12T04:31:50Z,

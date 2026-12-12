@@ -14,6 +14,35 @@ is usable, and what is missing.
 
 ---
 
+## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
+"gene_metrics", …)`, to the liaison). Asset `assets/enrich_facts_rerun_hfe`.
+
+On a copy of the HFE reference, the first `enrich_facts` wrote one ClinGen licence row, layer `annotation` (the dosage
+pass's own). A second run with nothing changed left both sidecars byte-identical and added a second, layer
+`gene_metrics`, same dataset. The gnomAD gene_metrics pass records a row for every source in the rows it rewrites,
+and on the second run those include the ClinGen rows the dosage pass merged in. `clingen.py` guards this exact case
+for itself (*"`covered` rather than `out` is the predicate because `out` carries the rows a previous run merged
+in"*); the sibling pass does not. The published `licensing.csv` then depends on how many times the tool ran.
+
+## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; upstream's (`just_dna_compiler.hints._validate_row`), filed as compiler S195 (liaison,
+e20c8f5), answered 2026-12-12 as RM535, a patch proposed (one cell normaliser for lint and loader); not released,
+not in our lock. Ours to carry nothing: a check
+here beside it would be a workaround for the producer's lint. Asset `assets/lint_blank_defaulted_htt`.
+
+`lint_rows` promises *"`error` blocks a compile"*, to be used *"before writing anything to disk"*, and
+`table_requirements` warns that a `defaulted` column's empty cell *"arrives as None rather than as the field's default
+and fails on type"*. On `assets/htt_cag_repeats`' five `repeat_alleles.csv` rows with `measure_kind` blank and
+`unresolved` blank where it was `false` (the sentinel's `true` kept), the lint answered 0 errors; `validate_module`
+on the same files answered `valid: false` with 9 errors (`Input should be a valid string` / `valid boolean`). The
+lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
+drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),

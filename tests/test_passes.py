@@ -19,14 +19,22 @@ from pathlib import Path
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
-from just_dna_compiler.draft import DraftError, append_rows, stub_template
+from just_dna_compiler.draft import (
+    DraftError,
+    DraftReport,
+    RowOutcome,
+    append_rows,
+    stub_template,
+)
 from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.mitomap_draft import MitomapDraftResult
 from just_dna_enricher.pgx_draft import PgxDraftResult
+from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
 from just_dna_enricher.vrs import MintResult
@@ -552,6 +560,41 @@ async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, clie
     assert data.failed == {"gene_metrics": "gene_metrics.csv will not parse"}
     assert data.unreachable == {}
     assert data.passes_run == []
+
+
+async def test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table(
+    monkeypatch, client, spec_dir
+):
+    """F216: `rows_written` was the merged table's length, so a re-run that changed nothing
+    reported 156 rows written. `rows_before` is counted from the file the pass merges into."""
+    from just_module_creator.tools import passes as module
+
+    (spec_dir / "frequencies.csv").write_text(
+        "variant_key,source\nrs4988235,gnomad\nrs182549,gnomad\n", encoding="utf-8"
+    )
+
+    class Unchanged:
+        rows, covered, missing, skipped_offline = [object(), object()], [], [], False
+
+    class Grown:
+        rows, covered, missing, skipped_offline = [object()], ["LCT"], [], False
+
+    def fake_run_pass(name, target, mode, offline, use):
+        return Unchanged() if name == "frequencies" else Grown()
+
+    monkeypatch.setattr(module, "_run_pass", fake_run_pass)
+
+    data = (
+        await client.call_tool(
+            "enrich_facts",
+            {"spec_dir": str(spec_dir), "passes": ["frequencies", "gene_metrics"]},
+        )
+    ).data
+
+    assert data.rows_before == {"frequencies": 2, "gene_metrics": None}
+    assert data.rows_written == {"frequencies": 2, "gene_metrics": 1}
+    added = [w for w in data.warnings if w.startswith("No row was added by")]
+    assert added == [added[0]] and "frequencies" in added[0] and "gene_metrics" not in added[0]
 
 
 # ── the GWAS Catalog pass (RM12) ─────────────────────────────────────────────────────
@@ -2506,3 +2549,106 @@ async def test_the_drafts_read_bases_from_a_host_fasta(
     for proxy in seen[:2]:
         assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
         assert proxy.uri == f"fasta+file://{fasta}"
+
+
+def _bare_spec(tmp_path: Path) -> Path:
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    return spec
+
+
+async def test_an_empty_mitomap_draft_names_clinvar_for_what_it_withheld(
+    make_client, tmp_path, monkeypatch
+):
+    """F211: MT-ND1/4/6 drafted 0 of 151, 97 withheld as ClinVar's, and next_step said the
+    source "may simply have nothing". Upstream's drafter is an increment over ClinVar, so the
+    answer names the tool that writes the withheld rows."""
+    spec = _bare_spec(tmp_path)
+    empty = MitomapDraftResult(
+        candidates=151, withheld={"photocopy": 97, "unrated_miss": 54}, dataset="mitomap_miss"
+    )
+    monkeypatch.setattr(passes, "draft_panel_from_mitomap_miss", lambda *_a, **_k: empty)
+    call = {"spec_dir": str(spec), "genes": ["MT-ND4", "MT-ND1", "MT-ND6"], "use": "commercial"}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_mitomap", call)).data
+    assert report.next_step.startswith("Nothing was drafted")
+    assert "draft_from_clinvar" in report.next_step
+
+
+def _pubmind_wrote(tmp_path: Path) -> PubMindDraftResult:
+    rows = [RowOutcome(key=("6", 26093141, "G", "A"), status="added")]
+    report = DraftReport(
+        csv_name="variants.csv", path=tmp_path / "variants.csv", outcomes=rows, written=True
+    )
+    return PubMindDraftResult(
+        reports=[report], candidates=1, drafted=1, mapped_positions=306, spoken_positions=41
+    )
+
+
+@pytest.mark.parametrize(("use", "told"), [("commercial", True), ("non-commercial", False)])
+async def test_a_pubmind_draft_under_a_commercial_declaration_says_it_cannot_ship(
+    make_client, tmp_path, monkeypatch, use, told
+):
+    """F204: under `use="commercial"` PubMind wrote 15 rows its CC-BY-NC-ND terms forbid
+    selling, said only in upstream's warning. F205: our line read ClinVar's 306 positions over
+    PubMind's 41 as a mapping rate ("306 of 41 ... could be mapped") and is gone."""
+    spec = _bare_spec(tmp_path)
+    monkeypatch.setattr(
+        passes, "draft_gene_panel_from_pubmind", lambda *_a, **_k: _pubmind_wrote(tmp_path)
+    )
+    call = {"spec_dir": str(spec), "genes": ["HFE"], "use": use}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_pubmind", call)).data
+    findings = " ".join(report.source_findings)
+    assert "model" in findings, "the anchor: the extraction finding is always there"
+    assert ("compile_module refuses" in findings) is told
+    assert "306 of 41" not in findings and "could be mapped" not in findings
+
+
+def test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line() -> None:
+    """F217: BRCA1/2 drafted 6,579 rows and the answer carried one indented line per row.
+
+    Aggregated by reason with a count, so a rarer instruction late in the list (upstream's
+    chrY wording) is kept, and the count line above it stays whole.
+    """
+    from just_module_creator.tools import passes as module
+
+    pair_ag = [
+        f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
+        for n in range(60)
+    ]
+    pair_ct = [
+        f"  genotype for rs{80358000 + n}: ClinVar publishes C>T — an allele pair from {{C, T}}"
+        for n in range(30)
+    ]
+    chr_y = (
+        "  genotype for rs2032652: ClinVar publishes C>T — chrY, so a single allele ('T') "
+        "outside the pseudoautosomal regions and a pair inside them; this build has no PAR "
+        "table, so which one is yours to establish"
+    )
+    header = (
+        "91 row(s) carry an unreplaced genotype placeholder and will not compile until you "
+        "decide the zygosity each finding is about."
+    )
+
+    capped = module._cap_sublists([header, *pair_ag, *pair_ct, chr_y])
+
+    assert capped[0] == header
+    assert chr_y in capped, "the rarer instruction must survive the cut"
+    assert pair_ag[0] in capped and pair_ag[1] not in capped
+    assert "    (and 89 more row(s) with this reason)" in capped, capped
+    assert len(capped) == 4
+
+
+def test_a_short_worklist_passes_whole() -> None:
+    """Thirty hints for thirty rows are not a size problem; nothing is cut."""
+    from just_module_creator.tools import passes as module
+
+    worklist = [
+        f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
+        for n in range(30)
+    ]
+    warnings = ["30 row(s) carry an unreplaced genotype placeholder.", *worklist, "done."]
+
+    assert module._cap_sublists(warnings) == warnings

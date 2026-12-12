@@ -34,7 +34,7 @@ from just_dna_enricher.derivation_records import rederive_reasons
 from just_dna_format import layout, reference
 from just_dna_format.integrity import IntegrityError, verify_manifest
 from just_dna_format.manifest import read_manifest
-from just_dna_format.spec import ModuleSpecConfig
+from just_dna_format.spec import ModuleSpecConfig, StudyRow, extract_pmids
 from mcp.shared.exceptions import MCPError
 from mcp.types import ClientCapabilities, ElicitationCapability, ToolAnnotations
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult
@@ -437,6 +437,15 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     # ----------------------------------------------------------------- #
     # What the module already knows about its own studies (RM22)
     # ----------------------------------------------------------------- #
+    # Why it exists: before it, nothing surfaced the Catalog's cohort, and a published
+    # module carried "Nagel M et al. — GWAS Catalog GCST006941" in every `population`
+    # cell, a citation label where the cohort belonged, written by an author who had the
+    # answer in the next file over. Why it never writes: `population` is not
+    # redundancy-bearing, so filling it would make no check vacuous; the reason is that a
+    # study's cohorts arrive as one joined string and which applies to a row is judged.
+    # Since 0.10 `studies.csv` also has a coded `ancestry` (F206): its description is read
+    # from the live `StudyRow`, never restated here, and no mapping from the Catalog's
+    # prose to its codes is ours to hold.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Study facts already in this module", read_only_hint=True, idempotent_hint=True
@@ -445,25 +454,18 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     def study_facts(spec_dir: str) -> StudyFacts:
         """Per-study facts the GWAS pass already wrote into this module's `gwas_effects.csv`.
 
-        **Answers `population` without leaving the module.** `studies.csv`'s
-        `population` is the studied cohort's ancestry, and when a GWAS pass has
-        run with study facts on, the Catalog's own answer is already sitting in
-        `gwas_effects.csv` under `ancestry` — joined by `pmid` or
-        `study_accession`. Until this tool existed nothing surfaced it, and the
-        measured consequence is a published module carrying
-        `"Nagel M et al. — GWAS Catalog GCST006941"` in every `population` cell:
-        a citation label written into a column that wanted an ancestry, by an
-        author who had the ancestry in the next file over.
+        **The Catalog's cohort, for the studies your rows cite.** `studies.csv` has two
+        columns for it: `population`, free text for the cohort, and `ancestry`, coded
+        (the `note` quotes its live description). The Catalog's `ancestry` is free text,
+        not those codes: translating it is yours. `joined_pmids` says how many of
+        `studies.csv`'s PMIDs the GWAS studies cover — often none, when the module cites
+        clinical papers rather than GWAS. Rows the Catalog answered `not_found` are no
+        study, and are counted in `not_found_rows`.
 
-        **Surfaced, never written.** `population` is not redundancy-bearing, so
-        filling it from here would make no check vacuous — that is not the
-        reason. The reason is that a study carries several ancestries and
-        `ancestry` is a joined string, so *which* of them belongs in a given row
-        is a judgement. Take the value, or take part of it, or disagree with it.
-
-        A null `ancestry` means the pass ran with `study_facts` off or the
-        Catalog published none. It is not a statement that the cohort is unknown,
-        and it is never a reason to put something else in the column.
+        **Surfaced, never written**: a study often carries several cohorts in one joined
+        string, and which belongs to a given row is a judgement. A null `ancestry` means
+        the pass ran with `study_facts` off or the Catalog published none, never that the
+        cohort is unknown, and never a reason to write a citation label into the column.
         """
         target = resolve_dir(spec_dir, settings)
         path = target / "gwas_effects.csv"
@@ -483,8 +485,14 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         # per (paper, variant) and the ancestry is a property of the study, so
         # collapsing here is what makes the answer usable at the grain it is wanted.
         seen: dict[tuple[str | None, str | None], dict] = {}
+        not_found = 0
         with path.open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
+                # F207: a `not_found` row records that the Catalog has no association for
+                # the variant. It names no study, so it is counted apart, never as one.
+                if (row.get("status") or "").strip() == "not_found":
+                    not_found += 1
+                    continue
                 key = (row.get("pmid") or None, row.get("study_accession") or None)
                 entry = seen.setdefault(
                     key,
@@ -510,16 +518,55 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             for _, entry in sorted(seen.items(), key=lambda kv: (kv[0][0] or "", kv[0][1] or ""))
         ]
         with_ancestry = sum(1 for s in studies if s.ancestry)
+
+        # F207: say how far the join reaches, rather than tell the author to make it.
+        cited: set[str] | None = None
+        studies_csv = target / "studies.csv"
+        if studies_csv.is_file():
+            with studies_csv.open(encoding="utf-8", newline="") as handle:
+                cited = {
+                    pmid
+                    for row in csv.DictReader(handle)
+                    for pmid in extract_pmids(row.get("pmid") or "")
+                }
+        gwas_pmids = {pmid for s in studies for pmid in extract_pmids(s.pmid or "")}
+        joined = None if cited is None else len(cited & gwas_pmids)
+
+        parts = [
+            f"{len(studies)} distinct studies in gwas_effects.csv, {with_ancestry} carrying an "
+            "ancestry."
+        ]
+        if not_found:
+            parts.append(
+                f"{not_found} row(s) are the Catalog's `not_found` answers: no association for "
+                "that variant, and no study."
+            )
+        if cited is None:
+            parts.append("No studies.csv here, so no join was attempted.")
+        else:
+            parts.append(
+                f"{joined} of the {len(cited)} PMIDs studies.csv cites are among these studies"
+                + (
+                    ": the GWAS studies are not the papers this module cites, so nothing here "
+                    "answers its rows."
+                    if joined == 0
+                    else "; those rows can take the Catalog's cohort, the rest need the paper."
+                )
+            )
+        parts.append(
+            "For a joined row, `population` is free text for the cohort, and `ancestry` is "
+            f"coded: {StudyRow.model_fields['ancestry'].description} The Catalog's strings are "
+            "not those codes; translating them, and picking which of several cohorts applies, "
+            "is yours."
+        )
         return StudyFacts(
             spec_dir=str(target),
             studies=studies,
             with_ancestry=with_ancestry,
-            note=(
-                f"{len(studies)} distinct studies in gwas_effects.csv, {with_ancestry} carrying an "
-                "ancestry. Join to studies.csv on pmid. These are the Catalog's answers, not "
-                "verdicts: a study spanning several cohorts arrives as one joined string, and "
-                "which part applies to a given row is yours to decide."
-            ),
+            not_found_rows=not_found,
+            studies_csv_pmids=None if cited is None else len(cited),
+            joined_pmids=joined,
+            note=" ".join(parts),
         )
 
     # ----------------------------------------------------------------- #

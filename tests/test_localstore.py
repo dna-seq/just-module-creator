@@ -536,6 +536,33 @@ async def test_todos_carry_a_module_close_and_stay(make_client):
     assert len(everything.structured_content["todos"]) == 3, "a closed record is kept"
 
 
+async def test_a_spec_directory_lists_under_any_spelling_of_it(make_client, tmp_path, monkeypatch):
+    """F219: a trailing slash, or a relative path, listed nothing for a module with records.
+
+    A resuming agent reads an empty list as nothing pending.
+    """
+    spec = tmp_path / "htt_cag_repeats"
+    spec.mkdir()
+    monkeypatch.chdir(tmp_path)
+    async with make_client(settings=offline_settings()) as client:
+        await client.call_tool(
+            "todo", {"action": "add", "text": "split the bands", "module": str(spec)}
+        )
+        await client.call_tool(
+            "todo",
+            {"action": "add", "text": "run check_repeat_bands", "module": "htt_cag_repeats/"},
+        )
+        answers = {
+            spelling: (await client.call_tool("todo", {"module": spelling})).structured_content
+            for spelling in (str(spec), f"{spec}/", "htt_cag_repeats", "./htt_cag_repeats/")
+        }
+        other = (await client.call_tool("todo", {"module": "eric-mods/lct"})).structured_content
+
+    for spelling, answer in answers.items():
+        assert answer["open_count"] == 2, spelling
+    assert other["open_count"] == 0, "a different module still lists nothing"
+
+
 async def test_importing_the_env_token_brings_the_env_install_id(make_client, monkeypatch):
     monkeypatch.setattr(
         accountcheck, "client_for", _RegistryStub(whoami={"account": "sheep", "namespaces": []})
@@ -685,9 +712,7 @@ async def test_a_rotated_key_saved_nowhere_is_handed_over_once(make_client, monk
     assert localstore.load().accounts == []
 
 
-async def test_revoking_the_others_marks_this_machines_other_keys_invalid(
-    make_client, monkeypatch
-):
+async def test_revoking_the_others_marks_this_machines_other_keys_invalid(make_client, monkeypatch):
     _seed(
         ("test", "sheep", "mk_sheep_aaaa", ["test-sheep"]),
         ("test", "goat", "mk_goat_cccc", ["test-goat"]),

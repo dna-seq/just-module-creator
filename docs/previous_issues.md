@@ -6,6 +6,312 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F219 — `todo(list, module=…)` compares the string: the same spec directory with a trailing slash, or relative, lists nothing
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** medium · **Status:** open; ours
+(`tools/memory.py`, `r.module == wanted` on the raw string, to the lead). Asset `assets/todo_module_spelling`.
+
+**Resolved here 2026-12-12:** `todo` matches a module under every spelling of it: a value naming an existing directory also answers to its resolved path (through `resolve_dir`, so a directory outside `JMC_WORKSPACE` matches as written), a trailing slash is ignored, and `add` stores an existing directory resolved. A `namespace/name` or bare name still matches as written. Test: `tests/test_localstore.py::test_a_spec_directory_lists_under_any_spelling_of_it`.
+
+The description: *"`module` (`namespace/name` or a spec directory)"*, and *"read the list for a module before
+resuming it"*. The person's store holds `longevity_sirt6` as a bare name, which is neither form, and as a run directory. `list(module=<run dir>)` returned records 6-8; the same path with a trailing slash returned
+none, `open_count: 0`; `assets/htt_cag_repeats`, relative, missed records 2 and 3 stored absolute. `add` stores what
+it is given (`assets/lint_blank_defaulted_htt/` became record 13, which the absolute path then does not list). An
+agent resuming a module reads an empty list as nothing pending.
+
+## F217 — a whole-gene `draft_from_clinvar` answers 560,646 characters, 96 % of it one per-row warning; the host saves it to a file
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), Claude Code 2.1.346, host MCP, unattended ·
+**Severity:** medium · **Status:** open; ours (`tools/passes.py`, `draft_from_clinvar` passes upstream's `warnings`
+verbatim, to the lead); the per-row lines are upstream's (`clinvar_draft.py`, a CLI sub-list under a count line).
+Asset `assets/clinvar_draft_result_size_brca`.
+
+**Resolved here 2026-12-12:** an upstream worklist of up to fifty indented lines passes whole; a longer one is aggregated by reason (the text after " — ", allele values masked), one example line per reason with a count of the rest (`tools/passes.py::_cap_sublists`, applied in `_draft_result` so every drafter gets it). A rarer instruction such as upstream's chrY line is kept wherever it falls; the count line is untouched. module-draft and SYMPTOMS say each row's own `ref` and `alts` name its pair. Tests: `tests/test_passes.py::test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line`, `::test_a_short_worklist_passes_whole`.
+
+CLAUDE.md §5: *"Aggregate repeated warnings by reason, with a count."* `draft_from_clinvar(genes=["BRCA1","BRCA2"],
+use="unstated")` on a fresh scaffold drafted 6,579 variant rows, and its answer carried 6,584 warnings, 6,579 of them
+*"  genotype for rs…: ClinVar publishes A>G — an allele pair from {A, G}"*, under the count line that already says
+*"6579 row(s) carry an unreplaced genotype placeholder"*. The answer was 560,646 characters. Claude Code 2.1.346 saves
+a background result over 50,000 characters to a file (the liaison's hosts note, f3fa1f2): the agent got ~50,000
+characters of genotype lines inline, then a file whose one JSON line Read cannot page, with `tables`, `next_step` and
+`panel_provenance_status` after the half-megabyte list.
+
+## F216 — `enrich_facts` reports `rows_written` as the table's length: a run that changes nothing says 156 rows written
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/passes.py`, `rows[name] = len(result.rows)`, to the lead). Asset `assets/enrich_facts_rerun_hfe`.
+
+**Resolved here 2026-12-12:** `enrich_facts` reports `rows_before` per pass, counted from the sidecar it merges into just before it runs, beside `rows_written` (whose description now says it is the table's length after the merge). A pass whose table's row count did not change is named in a warning (rows counted, not compared), which says upstream does not report whether present rows were asked again. Test: `tests/test_passes.py::test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table`.
+
+The second run of F215's probe answered `rows_written: {frequencies: 156, gene_metrics: 2, dosage: 2}` beside
+sidecars byte-identical to the first run's, with `covered` and `missing` empty for all three passes. `rows` on
+upstream's result is the merged table, so the field counts what the file holds, not what was written, and on a
+re-run it even rises (gene_metrics 1 → 2: the ClinGen row is now in the table). Empty `covered` and empty `missing`
+on a successful run say nothing about the 16 variants and one gene the file holds; whether the passes skipped them as
+already present or asked again is not in the answer (unchecked), and an agent cannot tell this run from one that
+consulted nobody.
+
+## F208 — `audit_module`'s derivation signal drops a release upstream cannot speak for once another release changed the table, and calls that release a change
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`audit.derivations_changed_since`, to the lead). Asset `assets/audit_enriched_with_hfe`.
+
+**Resolved here 2026-12-12:** `audit.derivations_changed_since` keeps a release with no derivation record beside the known changes ("gwas_effects.csv: also enricher 0.8.8 has no derivation record, so whether it changed this table is unknown"), and without `enriched_with` it names each table's "newest enricher release that changed it or has no record to say otherwise" instead of "last changed by". Tests: `tests/test_audit.py::test_an_unrecorded_release_stays_beside_a_known_change` and the two `enriched_with=None` tests.
+
+On `assets/reference_examples/hfe_hemochromatosis`, `audit_module(enriched_with="0.8.3")` lists *"gwas_effects.csv:
+0.8.4 derivation_corrected, RM428"* and, for the two clin_sig tables, *"cannot say, enricher 0.8.8 has no derivation
+record"*. Upstream's `rederive_reasons("0.8.3", "0.10.0", "gwas_effects.csv")` gives changes `[0.8.4]` and
+`unknown_releases ("0.8.8",)`; `resolution.csv` the same, with 0.8.8 unknown beside two known changes. Our code reads
+`unknown_releases` only when `needs_rederive` is `None`, so where a known change makes it `True` the unknown release
+disappears from the detail. The verdict (decide) is still right, Kleene-wise; what is lost is that 0.8.8 may also have
+moved these tables, unrecorded. Without `enriched_with`, the same signal says *"gwas_effects.csv: last changed by
+enricher 0.8.8"*, from `newest_rederive_release`, about the release the other answer calls one with *"no derivation
+record"*: one says a change happened, the other that nothing says whether it did.
+
+## F209 — `registry_upgrade_status` says "21 current version(s) match ..., 21 not current", and explains `held` and `behind` to an answer that is all `would_upgrade`
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (registry client 0.36.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`tools/research.py`, the message of `registry_upgrade_status`, to the lead). Asset
+`assets/upgrade_status_wording`.
+
+**Resolved here 2026-12-12:** the message tallies the matched modules by state ("21 module(s) match ..., each read at its latest version: 21 would_upgrade") and explains only the states present, in our words: `would_upgrade` says the registry's sweep would re-publish it and nothing is asked of the author yet. Tests: `tests/test_registry_claims.py::test_upgrade_status_filters_one_namespace_over_every_page`, `::test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author`.
+
+`registry_upgrade_status(target="test", namespace="test-sheep")` answered *"21 current version(s) match on the
+polygon ..., 21 not current. `held` names a sweep verdict to read; `behind` may be a hold from before sweeps were
+recorded. Republishing is the author's call, and never needed for a version that reads `current`."* The first
+"current" is upstream's `version` field (*"current (non-yanked) latest version"*), the second the state `current`;
+read aloud, the sentence says 21 current versions are not current. All 21 items, and 47 of 48 in the catalog, are
+`would_upgrade`, which upstream defines as *"the newest recorded sweep was a dry run that would re-publish it"*; the
+message names neither that state nor what it asks of the author (here: nothing yet, the registry's sweep would
+re-publish them), and spends its guidance on `held` and `behind`, which number zero. An author told "21 not current"
+and "republishing is the author's call" reads it as 21 republishes owed. The docstring lists the five states; the
+message is what a lay author reads.
+
+## F210 — `check_acmg` with no `acmg_sf` stated says "Every stated acmg_sf agrees with the list", and leaves its own note's decision out of `next_step`
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, ACMG SF v3.3), host MCP, unattended · **Severity:**
+low · **Status:** open; ours (`tools/checks.py`, `_acmg_next_step`, to the lead). Asset `assets/acmg_blank_hfe`.
+
+**Resolved here 2026-12-12:** `check_acmg` reports `stated` (rows that state true or false) beside upstream's `checked`, whose description no longer claims it counts compared values. With nothing stated, `next_step` says nothing was compared instead of "Every stated acmg_sf agrees", and a listed gene with a blank cell is named in `next_step` as the author's decision. Tests: `tests/test_checks.py::test_acmg_with_nothing_stated_does_not_say_every_stated_value_agrees`, `::test_acmg_with_values_stated_counts_them_and_asks_nothing`.
+
+On a copy of the HFE reference, whose 13 rows leave `acmg_sf` blank, `check_acmg` answered `checked: 13`,
+`clean: true` and `next_step` *"Every stated acmg_sf agrees with the list, and verification.json records it."* No row
+states a value. The same copy with `acmg_sf=true` on every row gets the identical `checked`, `clean` and `next_step`;
+only `notes` tells them apart, where the blank copy carries *"HFE is on ACMG SF v3.3 ... set it to true if the module
+means to carry the flag"*. That is a decision for the pilot (CLAUDE.md §10: a revisit outputs a decision list), and
+the line an agent acts on says there is none. The check itself can fail (`false` on every row gives an HFE mismatch),
+and upstream's attestation is honest (*"13 row(s) leave acmg_sf blank for a listed gene"*); the vacuous sentence is
+ours. Asked of the green: could "every stated value agrees" have failed with zero stated? No.
+
+## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/advanced.py`, `reverse_module`, to the lead). Asset
+`assets/reverse_drops_attestation_hfe`.
+
+**Resolved here 2026-12-12:** `reverse_module` reads the source artifact's public manifest and, when it records a closure or check records, says in its message that the reversed spec does not carry them, lists them in `data.lost`, names each lost check and its producer in `data.lost_checks`, and says in `data.next` to re-run what produced them (then `close_module` where a closure was lost). The remedy names no single tool: records come from the enricher's passes and from the check tools. Upstream's half (its notice is a log line only) is format S190, answered by compiler triage. Test: `tests/test_pipeline.py::test_reverse_says_the_attestation_it_cannot_carry`.
+
+The docstring: *"Use it to recover a spec from a compiled-only module, or to prove a round-trip"*; the answer:
+*"Spec written to …"* and *"Compare `module_signature` on this and on the original spec."* On a compile of the HFE
+reference, whose manifest carries a closure and nine check records, the reversed spec's signature matches, and its
+recompile has the same `artifact_digest`, but `verification: null` and a new warning, *"This module records no
+closure"*. Upstream says so at the reverse itself: `_verification_loss_notice`, *"the reversed spec will carry
+neither: ... Re-run the enricher on %s to re-attest, and close it yourself"*, emitted as `logger.warning`, with the
+comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper returns none of it, so over MCP the loss
+is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
+warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
+
+## F206 — `study_facts` says the Catalog's ancestry belongs in `population`; 0.10's `studies.csv` has an `ancestry` column for it
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/authoring.py` `study_facts`, `skills/find-evidence/SKILL.md`, to the lead).
+Asset `assets/study_facts_hfe`.
+
+**Resolved here 2026-12-12:** `study_facts` names `studies.csv`'s coded `ancestry` beside the free-text `population`, quoting the column's description from the installed `StudyRow`, and says the Catalog's prose is not those codes and translating it is the author's. `find-evidence` says the same and no longer sends a Catalog accession to identifier columns `studies.csv` lacks. Test: `tests/test_study_facts.py::test_the_note_names_the_coded_ancestry_column_from_the_live_model`.
+
+The docstring: *"**Answers `population` without leaving the module.** `studies.csv`'s `population` is the studied
+cohort's ancestry"*; `find-evidence` says the same (*"`population` rarely needs to be reconstructed from the paper by
+hand"*). The installed `StudyRow` has both fields, and upstream's description of `ancestry` is *"The 1000 Genomes
+superpopulation(s) this estimate was measured in (AFR, AMR, EAS, EUR, SAS; multi-valued ...). `population` beside it
+stays free text for the cohort."* `ld_pairs.md` says `ancestry` is the panel an LD pair is asked in. So the tool
+points an agent with the Catalog's ancestry at the free-text column and never names the coded one that a later pass
+reads; the Catalog's strings (*"African American or Afro-Caribbean, East Asian, European, Hispanic or Latin
+American"*) are not those codes either, and nothing says the mapping is the author's. `find-evidence` also says *"The
+accession belongs in `studies.csv`'s own identifier columns"*, while `module-tables/references/studies.md` says
+studies.csv has no `study_accession`. A floor bump that was not adopted (`ancestry` arrived upstream; the tool's text
+stayed on `population`).
+
+## F207 — `study_facts` counts the GWAS pass's `not_found` rows as a study with no ancestry, and does not say none of the module's studies joined
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/authoring.py` `study_facts`, to the lead). Asset `assets/study_facts_hfe`.
+
+**Resolved here 2026-12-12:** `not_found` rows are counted in `not_found_rows`, never as a study; `studies_csv_pmids` and `joined_pmids` say how many of `studies.csv`'s PMIDs the GWAS studies cover, and the note says when none do. Tests: `tests/test_study_facts.py::test_not_found_rows_are_counted_apart_and_are_no_study`, `::test_it_says_how_many_cited_pmids_the_gwas_studies_cover`.
+
+On the HFE copy whose `gwas_effects.csv` the probe of `assets/refresh_first_fill_hfe` filled (200 rows), the answer
+is *"181 distinct studies in gwas_effects.csv, 180 carrying an ancestry. Join to studies.csv on pmid."* The 181st
+"study" is `pmid: null, study_accession: null, rows: 9`: the nine `status=not_found` rows for rsIDs the Catalog has no
+association for. The docstring explains a null ancestry as *"the pass ran with `study_facts` off or the Catalog
+published none"*; here it is neither, and it is not a study. Then the join it tells the author to make finds nothing:
+none of the 58 GWAS PMIDs is among the 19 that `studies.csv` cites (clinical papers on HFE), so the tool that
+*"Answers `population` without leaving the module"* answers it for zero of this module's study rows. The tool reads
+both files' directory and could say how many of `studies.csv`'s rows it covers.
+
+## F202 — a first fill tells the author "The source added these" about a copy that did not exist
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours
+(`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
+
+**Resolved here 2026-12-12:** a first fill (no copy captured) lists no row in `only_in_rederived` and no longer warns "The source added these"; `rows_rederived` carries the count. Test: `tests/test_refresh.py::test_a_first_fill_lists_no_row_as_added_by_the_source`.
+
+Every first fill this probe ran (frequencies, resolution, gene_metrics, literature on the HFE copy) answers
+`capture: null` and `next_step` *"There was no sidecar to capture, so this was a plain derivation and nothing was at
+risk"*, and in the same answer the warning *"156 row(s) are on subjects your copy did not have. The source added
+these."* There was no copy. Read as drift, it says the source changed its answer, which is what `refresh_sidecar`
+teaches as the one signal to look for (*"Read `signature_moved` first. It is the canary"*). `signature_moved` is
+`null` there, rightly. On a first fill `only_in_rederived` also lists up to 40 rows with every cell (about 45 KB of
+answer for `frequencies.csv`), nothing to compare them against.
+
+## F203 — `refresh_sidecar` says literature.csv's pass is "sized by how much has been published"; it is sized by the module's citations
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours
+(`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
+
+**Resolved here 2026-12-12:** `literature.csv` is no longer marked `corpus_sized`: its pass checks the PMIDs the module cites. `refresh_sidecar`'s docstring, the module docstring and SYMPTOMS.md name `gwas_effects.csv` alone as sized by what has been published, and the pre-run warning fires for it only. Test: `tests/test_refresh.py::test_the_corpus_sized_sidecars_are_the_ones_the_tool_warns_about`.
+
+The docstring: *"`literature.csv` and `gwas_effects.csv` run passes sized by how much has been published rather than by
+the rows you wrote"*; the code comment above `corpus_sized=True`: *"`enrich_literature` searches per variant across
+the whole corpus."* A first fill on the HFE copy wrote 19 rows, one per PMID its `studies.csv` cites (19 distinct
+over 33 rows, set-equal), and `answer_usage` reads `db=pubmed ... live=19`. Upstream's `enrich_literature`
+docstring: *"Fill `literature.csv` from the citations a module makes."* It searches nothing; it checks each cited
+PMID (plus DOI and full-text checks per PMID). A literature refresh is therefore bounded by the author's own
+citations, which the five-of-seven split puts on the wrong side, and the corpus-cost notice the tool sends before
+it runs overstates the bill.
+
+## F201 — `refresh_sidecar` refuses gene_metrics.csv without `use` because "'unstated' silently skips the source", and it does not
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
+
+**Resolved here 2026-12-12:** `use` stays required for gene_metrics.csv and gwas_effects.csv, but the refusal now says what it is: the declared_use cell of the source's licence row, published with the module; `unstated` is accepted and skips nothing (neither pass asks upstream's gate). The flag is renamed `records_declared_use` and held to each upstream pass's signature. `_shared.normalize_declared_use` and the module-draft guide state the gate's real rule. Tests: `tests/test_refresh.py::test_use_is_asked_of_exactly_the_passes_whose_upstream_records_it`, `::test_the_use_refusal_does_not_say_unstated_skips`.
+
+Asked for `gene_metrics.csv` with no `use`, the tool refuses: *"`use` is required for gene_metrics.csv:
+enrich_dosage_sensitivity reads a licence-bearing source ... There is no default because both possible defaults are
+wrong — 'unstated' silently skips the source, and anything else asserts a position you may not hold."* On a copy of
+the HFE reference example, `use="unstated"` ran both passes and wrote ClinGen's HFE dosage row
+(`haploinsufficiency: autosomal_recessive`) with `declared_use_applied_to: [enrich_dosage_sensitivity]`, and a ClinGen
+licence row reading `declared_use=unstated`. `use="commercial"` on a second copy wrote the same facts
+(`fact_signature_after` equal, `sha256:5e2017a4…`); the one difference is that licence cell. So the refusal makes an
+author state a licence position to get data whose terms allow every use, and the reason it gives describes a skip
+that does not happen.
+
+Why: upstream's gate (`licensing` fetch gate) skips under `unstated` only a source whose terms forbid sale.
+`CLINGEN_TERMS.commercial_use` is `True` (CC0-1.0), and `enrich_dosage_sensitivity` does not consult the gate at
+all; it only records the declaration. Our `SidecarPass("enrich_dosage_sensitivity", reads_licence_bearing_source=True)`
+is a hand-written fact about a source's terms, which the enricher's `*_TERMS` constants already state. The same flag
+sits on `enrich_gwas` for `gwas_effects.csv`; `GWAS_CATALOG_TERMS.commercial_use` is `None`, where upstream's gate
+says *"no declared use changes that"*. Run: a first fill of `gwas_effects.csv` on a third copy with
+`use="unstated"` wrote 200 rows from the Catalog (`declared_use_applied_to: [enrich_gwas]`), so it skips nothing
+there either; `enrich_gwas` does not consult the gate, and only the declaration is recorded. The same sentence
+is in `_shared.normalize_declared_use`'s docstring, where it is true only of a source that forbids sale.
+
+## F204 — `draft_from_pubmind` says it "always skips" and "writes nothing whatever you pass"; under `use="commercial"` it wrote 15 rows and a NonCommercial licence row
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/passes.py` docstring, `skills/module-draft/GUIDE.md`, to the lead). Asset
+`assets/pubmind_hfe_draft`.
+
+**Resolved here 2026-12-12:** the docstring and the module-draft guide say PubMind is CC-BY-NC-ND-4.0 and drafts under any `use`; under `use="commercial"` a draft that wrote rows leads `source_findings` with a line saying compile will refuse them until the module declares non-commercial use. The compiler's no-sale refusal now maps `--use` in `on_this_surface` to the `use` argument of the tool that wrote the rows (`cli_map.FLAGS`). Tests: `tests/test_passes.py::test_a_pubmind_draft_under_a_commercial_declaration_says_it_cannot_ship` (fails on the old code), `tests/test_cli_map.py::test_the_compilers_no_sale_refusal_names_the_use_argument_here`.
+
+The docstring: *"**Its licence is unknown, so today this always skips.** Measured 2026-09-12 ... this returns
+`skipped=true` and writes nothing whatever you pass."* `module-draft` repeats it: *"`draft_from_pubmind` always skips
+today, and that is upstream's gate rather than your mistake."* On a copy of the HFE reference,
+`draft_from_pubmind(genes=["HFE"], use="commercial")` answered `skipped: false` and wrote 15 `variants.csv` rows
+(`written: true`, each with `genotype=<<REPLACE>>` and a PubMind `clin_sig`) and a `pubmind` licence row:
+`CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial`. Its own warning says the terms now: *"It may not
+be sold, so a module carrying these values compiles only under a non-commercial declaration"*. The skip was never
+upstream's: `S99`'s answer (format `CONSUMER_SUGGESTIONS_HISTORY.md`) is *"does not reproduce on the drafter"*, since
+the drafter never calls `check_declared_use`, which gates a fetch (RM320, *"acquisition-gate-is-not-a-read-gate"*);
+the terms were stated by WGLab on 2026-09-28 and are now reported (`pubmind_draft.py`: *"So the terms are *reported*
+and the draft proceeds"*). Our docstring and the guide kept the measurement S99 corrected. An agent reading the docstring will not call the tool, or will read a written draft
+as impossible; one that does call it under `commercial` gets rows its declaration cannot ship, told only in a
+warning. Checked: with the 15 placeholders filled by hand on a second copy, `compile_module(strict=false)` refuses: *"licensing: ['pubmind'] contribute annotation-layer content under terms that forbid sale, and this module records no non-commercial declaration for them. Re-run the enricher with a declared use (`--use non-commercial`)"*. So the gate holds and the cost is a draft the author must redo; that refusal's remedy names a CLI flag, and its `on_this_surface` maps only `close`, not the `use` argument of the tool that wrote the row.
+
+## F205 — `draft_from_pubmind` says "306 of 41 position(s) the corpus speaks about could be mapped to a coordinate"
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`tools/passes.py`, `draft_from_pubmind`, to the lead). Asset `assets/pubmind_hfe_draft`.
+
+**Resolved here 2026-12-12:** our sentence is gone: `mapped_positions` (ClinVar's positions in the genes) and `spoken_positions` (where PubMind has a record) are read correctly by upstream's own warning. Test: `tests/test_passes.py::test_a_pubmind_draft_under_a_commercial_declaration_says_it_cannot_ship` asserts the line is absent (fails on the old code).
+
+`draft_from_pubmind(genes=["HFE"])` on a copy of the HFE reference answers in `source_findings`: *"306 of 41
+position(s) the corpus speaks about could be mapped to a coordinate; the rest name a variant this pass could not
+place."* Upstream's own warning in the same answer reads the same two fields correctly: *"PubMind states nothing at
+265 of the 306 position(s) ClinVar attributes to HFE."* In `PubMindDraftResult`, `mapped_positions` is the positions
+ClinVar attributes to the genes asked (306) and `spoken_positions` the ones PubMind has a record at (41). Our
+sentence reads them as numerator and denominator of a mapping rate, so it prints a fraction above one and says some
+variants could not be placed, which nothing measured. The arithmetic is upstream's warning already.
+
+## F211 — `draft_from_mitomap` calls itself "the only source here for mtDNA"; on the LHON genes it drafts nothing and `draft_from_clinvar` drafts 23 rows
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/passes.py`, the docstring and the empty-run `next_step`, to the lead). Asset
+`assets/mitomap_lhon_draft`.
+
+**Resolved here 2026-12-12:** `draft_from_mitomap`'s docstring calls it an increment over ClinVar and says to draft with `draft_from_clinvar` first; an empty draft's `next_step` names `draft_from_clinvar` for the rows withheld as ClinVar's; the module-draft guide says the same. Test: `tests/test_passes.py::test_an_empty_mitomap_draft_names_clinvar_for_what_it_withheld` (fails on the old code).
+
+The docstring: *"MITOMAP is **CC-BY-3.0** and the only source here for mtDNA."* On a fresh scaffold,
+`draft_from_mitomap(genes=["MT-ND4","MT-ND1","MT-ND6"])` answered `candidates: 151`, `tables: []`, `withheld`
+`photocopy 97` (*"publish an allele ClinVar already carries and were not drafted"*) and `unrated_miss 54`, and
+`next_step` *"Nothing was drafted ... it may simply have nothing for what you asked."* The source had 151 rows. The same
+three genes through `draft_from_clinvar(dry_run=true)` would add 23 `variants.csv` rows. Upstream's drafter is built
+as *"the MITOMAP-miss increment (RM171). **Only the rated misses are written**"*, an increment over ClinVar. An agent
+building an mtDNA module reads our docstring, calls this tool, gets nothing and is told the source may have nothing;
+neither the docstring nor the answer names `draft_from_clinvar`. MT-TL1 gave the same empty draft
+(`assets/mt3243_heteroplasmy`): two runs over four genes. Over all 37 MT genes (`dry_run=true`) the lane would
+draft 2 of 1,052 candidates (one `[LB]` in MT-RNR1, one `[VUS]` in MT-TL2), 679 withheld as ClinVar's, so the lane
+works and is what upstream says, an increment. `skills/module-draft/GUIDE.md` repeats the claim: *"draft_from_mitomap(...)
+# mtDNA, and the only source for it"*.
+
+## F214 — `draft_from_clinpgx` says F508del is recovered; it drafts only the non-carrier genotype and skips every carrier row as a "structural allele"
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, snapshot `clinpgx_2026-08-05`), host MCP, unattended
+· **Severity:** high · **Status:** open; the skip and its warning are upstream's (`just_dna_enricher.clinpgx_draft`,
+`skipped_symbolic`, to the liaison); the docstring's claim is ours (`tools/passes.py`, `draft_from_clinpgx`, to the
+lead). Asset `assets/clinpgx_f508del_carriers`.
+
+**Resolved here 2026-12-12:** our half. `draft_from_clinpgx`'s docstring no longer says a re-run recovers F508del: it says the carrier genotypes `CTT/del` and `del/del` are still skipped (upstream S193) and to author them, and the pharm_variants dossier says the same. Its scrambled paragraph (the budget line had landed mid-sentence) is rewritten. Upstream's skip is format S193 (the liaison's).
+
+The docstring: *"`CTT/CTT` ... [was] declined, costing CFTR F508del and every MT-RNR1 annotation ... a plain re-run
+is the whole repair."* `draft_from_clinpgx(genes=["CFTR","MT-RNR1"], use="non-commercial")` on a fresh scaffold drafts
+7 rows for rs113993960, all `CTT/CTT`. The snapshot holds 21: 7 each of `CTT/CTT`, `CTT/del`, `del/del`. The 14
+carrier rows are the whole of *"14 annotation(s) skipped: naming a structural allele (del/ins/dup) ... only with a
+length, and ClinPGx publishes none ... Add the length by hand if you know it."* The length is in the genotype string:
+`del` is the deletion of the record's `CTT`, a 3-base indel, not a symbolic SV. The warning names no rsID, so an agent
+cannot tell it lost F508del; the rows it kept say *"as compared to patients with the CTT/del or del/del genotypes"*.
+A CF pharmacogenomics module drafted this way holds the drug-response rows for people without the variant only.
+MT-RNR1's haploid rows, the other half of the claim, hold.
+
+## F213 — `lookup_old_assembly` reads a strand-flipped SNV as an indel, and the base its `next_step` names recovers a different variant
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, Ensembl GRCh37 release 116), host MCP, unattended ·
+**Severity:** high · **Status:** open; the `next_step` is ours (`tools/research.py`, `_old_assembly_next_step`, to
+the lead); the message's indel-only reading and the overlapping record's alleles left unsaid are upstream's
+(`just_dna_enricher.grch37`, to the liaison). Asset `assets/old_assembly_strand_flip_hfe`.
+
+**Resolved here 2026-12-12:** our half. `next_step` reads the alleles' shape: an indel still gets the neighbouring anchor; a substitution is told a neighbour's record is a different variant and to ask at the same position on the other strand (complemented), or without alleles. One side given says the neighbour is for an indel only. Tests: `tests/test_old_assembly.py::test_a_substitution_on_the_other_strand_is_never_sent_to_a_neighbouring_base` and `::test_alleles_given_on_one_side_only_say_the_neighbour_is_for_an_indel_only` (both fail on the old helper). Run live from the checkout: C>T at 6:26093141 now names G>A at the same position, which recovers rs1800562. Upstream's message half is format S192 (the liaison's).
+
+The docstring: *"`ref` and `alts` (comma-separated) narrow it. An indel is matched only where Ensembl anchors its own
+record ... there `none` is not absence."* HFE p.C282Y asked as `6:26093141 G>A` recovers rs1800562. Asked on the other
+strand, `C>T`, as an old array or paper may print it, the answer is `none` with *"1 dbSNP record(s) overlap the
+position ... An indel is recorded at one anchor only: retry at a neighbouring anchor"* and our `next_step` *"for an
+indel ... Ask again one base right with the alleles padded from there."* Both alleles are single bases; there is
+nothing to pad. Following it, `6:26093142 C>T`, returns `recovered`, rs1177377262, *"author that rs-number instead of
+the coordinate"*: a different variant, under the tool's instruction to author it. p.H63D (rs1799945) asked as the
+complement `G>A` gets the same advice. Our `next_step` fires on every `none` with alleles given, whatever their length;
+the answer never says the overlapping record starts at the position with alleles `G/A`, the exact complement, which is
+the reading upstream's `enrich` already gives a strand flip (RM382, F-list in `just-dna-format-pending-fixes.md`).
+
 ## F200 — `refresh_sidecar`'s first fill says "commit the file" when one of its two passes did not run
 
 **Found:** 2026-12-10, tester, plugin 0.48.30 (installed copy, just-dna 0.10.0), stdio · **Severity:** low (half a

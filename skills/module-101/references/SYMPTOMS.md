@@ -31,8 +31,9 @@ rather than working around it.
 **`unreplaced template placeholder '<<REPLACE>>' in VariantRow row: genotype`**
 A scaffolded stub or a drafted partial row still needs a human. This blocks **every** loader, including
 `enrich` — deliberately, since forward resolution is allele-aware and a placeholder genotype would skip
-that filter. Do not try to enrich first: the draft report already printed the allele pair for each
-stubbed row (`genotype for rs…: ClinVar publishes C>T — an allele pair from {C, T}`). Curate from that.
+that filter. Do not try to enrich first: the draft report already printed the allele pair for the
+stubbed rows (`genotype for rs…: ClinVar publishes C>T — an allele pair from {C, T}`; past fifty, one
+example per reason with a count), and each row's own `ref` and `alts` name its pair. Curate from that.
 
 **…`in VariantRow row: genotype, state`** — the same message naming **two** columns
 The row is an `uncertain_significance` (or otherwise undecided) ClinVar record, so `state` is stubbed as
@@ -830,9 +831,9 @@ so nobody reads it as still doing something.
 
 **`refresh_sidecar` refused the sidecar you named, and told you to set `JMC_MODE=extended`.**
 That refusal is from a server older than 0.21.0, where two sidecars needed the extended tier. On a
-current one the same call warns and runs: `literature.csv` and `gwas_effects.csv` re-derive through
-passes sized by how much the world has published, so the budget is real, and it is now yours to
-weigh rather than the server's to refuse.
+current one the same call runs: `gwas_effects.csv` re-derives through a pass sized by how much the
+world has published (it warns first), and `literature.csv` through one sized by the PMIDs your module
+cites. The budget is real, and it is now yours to weigh rather than the server's to refuse.
 
 **`No module named '<package>…'` (a `ModuleNotFoundError`) from a tool that has nothing to do with
 that package.** The running server's environment changed under it — usually a `uv sync` or a plugin

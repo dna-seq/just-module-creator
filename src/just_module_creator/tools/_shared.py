@@ -114,8 +114,9 @@ def normalize_declared_use(use: str) -> str:
     format's `VALID_DECLARED_USE`, never a list written here.
 
     Raises `ToolError` on anything outside it. There is deliberately no default:
-    `unstated` silently skips licence-bearing sources and anything else asserts a
-    position the caller may not hold.
+    the value is the caller's licence position. Where a source's gate is asked,
+    `unstated` skips a source whose terms forbid sale (and unknown terms skip under
+    every value); a pass that only records the value skips nothing (F201).
     """
     normalized = use.strip().replace("-", "_").lower()
     if normalized not in VALID_DECLARED_USE:

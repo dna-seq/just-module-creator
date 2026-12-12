@@ -50,3 +50,6 @@ Copy one directory without `observed/`, run `enrich_module(spec_dir)` online, th
 (GBA1), `clin_sig_no_record: 1` (the right-shifted CFTR row), and a warning that the row's clin_sig *"was not
 compared ... unchecked, not agreed"*, naming right-shifted indels as one cause. The miss no longer reads as checked.
 Holds; recheck at the release that carries it. ClinVar's miss itself is upstream's (compiler S189 / RM518).
+
+**Release 0.48.31 (installed copy, stdio), 2026-12-11 ~00:20Z:** the same run answers `clin_sig_compared: 1`,
+`clin_sig_no_record: 1` and the no-record warning. Holds in the release.

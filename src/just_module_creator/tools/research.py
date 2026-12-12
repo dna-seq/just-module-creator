@@ -354,23 +354,82 @@ def _collapse_pubmind(withheld: list[LintAlteration]) -> list[LintAlteration]:
     return out
 
 
-def _old_assembly_next_step(outcome: str, *, start: int, alleles: bool) -> str | None:
-    """Our reading beside upstream's message (F152): the base to ask next after a `none`.
+_COMPLEMENT = str.maketrans("ACGT", "TGCA")
+
+
+def _allele_shape(ref: str | None, alts: str | None) -> str:
+    """`snv`, `same_length` (an MNV), `indel`, or `unknown` when one side was not given.
+
+    Only an indel can sit at an anchor Ensembl chose: a substitution has one position, so the
+    record a base away is a different variant (F213)."""
+    alt_list = [a.strip().upper() for a in (alts or "").split(",") if a.strip()]
+    wanted = ref.strip().upper() if ref else ""
+    if not wanted or not alt_list:
+        return "unknown"
+    if any(len(a) != len(wanted) for a in alt_list):
+        return "indel"
+    return "snv" if len(wanted) == 1 else "same_length"
+
+
+def _old_assembly_next_step(
+    outcome: str, *, start: int, ref: str | None, alts: str | None
+) -> str | None:
+    """Our reading beside upstream's message (F152, F213): the base to ask next after a `none`.
 
     Since enricher 0.8.7 (RM444) upstream's text says a `none` beside overlapping records is not
     absence, and names this tool's `ref`/`alts` for an ambiguity, so neither is repeated here.
-    What stays ours is the concrete neighbour for alleles given in VCF's padded spelling.
-    Asking again without alleles is not offered: at a padded position that returns the anchor
-    base's own record, a different variant.
+    What stays ours is the concrete next ask. For an indel that is the neighbour, for alleles in
+    VCF's padded spelling. For a substitution it is never the neighbour, whose record is another
+    variant (F213: HFE C282Y asked as C>T at 26093141 sent the agent to 26093142, rs1177377262);
+    it is the same position on the other strand, which an old array or paper may have printed.
+    Asking again without alleles is not offered for an indel: at a padded position that returns
+    the anchor base's own record, a different variant. For a substitution it is safe.
     """
-    if outcome == "none" and alleles:
+    if outcome != "none" or not (ref or alts):
+        return None
+    shape = _allele_shape(ref, alts)
+    indel = (
+        "Not evidence that dbSNP lacks the variant: for an indel, Ensembl anchors its padded "
+        f"record where it chooses, which can be {start + 1} rather than a VCF's {start}. Ask "
+        "again one base right with the alleles padded from there."
+    )
+    if shape == "indel":
+        return indel
+    if shape == "unknown":
         return (
-            "Not evidence that dbSNP lacks the variant: for an indel, Ensembl anchors its padded "
-            f"record where it chooses, which can be {start + 1} rather than a VCF's {start}. Ask "
-            "again one base right with the alleles padded from there."
+            f"{indel} Only for an indel: if this is a substitution (one base each side), the "
+            f"record at {start + 1} is a different variant. Give both `ref` and `alts` to tell."
         )
-    return None
+    wanted = (ref or "").strip().upper()
+    alt_list = [a.strip().upper() for a in (alts or "").split(",") if a.strip()]
+    other_alts = ",".join(a.translate(_COMPLEMENT) for a in alt_list)
+    flipped = f"{wanted.translate(_COMPLEMENT)}>{other_alts}"
+    return (
+        f"This is a substitution, so Ensembl's indel anchoring does not apply and the retry at a "
+        f"neighbouring anchor the message names is not for it: a record at {start - 1} or "
+        f"{start + 1} is a different variant, never author it. No record at {start} carries "
+        f"{wanted}>{','.join(alt_list)}. Ask again at {start} as {flipped}, the other strand's "
+        "spelling, which an old array or paper may have printed; a record there is your variant "
+        f"only if your source used that strand. Or ask at {start} without alleles to see which "
+        "alleles the record starting there carries."
+    )
 
+
+
+#: What each `registry_upgrade_status` state asks of the author, in our words (F209).
+#: The states are upstream's (`UpgradeStatusItem.state`); a state not named here is
+#: shown in the tally and explained by the docstring's pointer to `items[].state`.
+_UPGRADE_MEANS = {
+    "held": "the newest sweep stopped on that version; read its `last_sweep` code, since "
+    "what unblocks it may be the author's.",
+    "would_upgrade": "the newest sweep was a dry run that would re-publish it itself; "
+    "nothing is asked of the author yet.",
+    "behind": "compiled under an older contract and no sweep has a verdict on it (or one "
+    "held it before sweeps were recorded); a republish is the author's call.",
+    "unknown": "the compiler that built it cannot be identified.",
+    "current": "nothing found to bring up to date.",
+}
+_UPGRADE_ORDER = {s: n for n, s in enumerate(_UPGRADE_MEANS)}
 
 def register_research(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
     """Register the always-on read-only lookup tools.
@@ -1025,15 +1084,24 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             if (namespace is None or i.get("namespace") == namespace)
             and (name is None or i.get("name") == name)
         ]
-        behind = [i for i in mine if i.get("state") not in ("current", None)]
+        # F209: count by state and explain only the states present. "N current version(s)
+        # ..., N not current" used upstream's `version` ("current latest") and the state
+        # `current` in one sentence, and spent its guidance on states that numbered zero.
+        by_state = Counter(i.get("state") or "unknown" for i in mine)
+        tally = ", ".join(
+            f"{by_state[s]} {s}"
+            for s in sorted(by_state, key=lambda s: (_UPGRADE_ORDER.get(s, 9), s))
+        )
+        message = (
+            f"{len(mine)} module(s) match on {describe(target, settings)}, each read at its "
+            f"latest version: {tally or 'none'}."
+        )
+        for s in sorted(by_state, key=lambda s: (_UPGRADE_ORDER.get(s, 9), s)):
+            if s in _UPGRADE_MEANS:
+                message += f" `{s}`: {_UPGRADE_MEANS[s]}"
         return OpResult(
             success=True,
-            message=(
-                f"{len(mine)} current version(s) match on {describe(target, settings)}, "
-                f"{len(behind)} not current. `held` names a sweep verdict to read; `behind` "
-                "may be a hold from before sweeps were recorded. Republishing is the author's "
-                "call, and never needed for a version that reads `current`."
-            ),
+            message=message,
             data={
                 # `model_dump`, not `jsonable`: the report has a field named `items`, which
                 # shadows the mapping method `jsonable` would call.
@@ -1504,9 +1572,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsids=list(found.rsids),
             candidates=jsonable(found.candidates),
             message=str(found),
-            next_step=_old_assembly_next_step(
-                found.outcome, start=start, alleles=bool(ref or alts)
-            ),
+            next_step=_old_assembly_next_step(found.outcome, start=start, ref=ref, alts=alts),
             answer_usage=usage,
         )
 

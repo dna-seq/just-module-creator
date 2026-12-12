@@ -8,8 +8,10 @@ cheap check that our compile wrapper is not quietly dropping authored content.
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
+from conftest import REFERENCE_EXAMPLES
 from fastmcp.exceptions import ToolError
 
 
@@ -230,6 +232,35 @@ async def test_reverse_round_trip_preserves_the_content_signature(
         "module_signature", {"spec_dir": reversed_.data.data["spec_dir"]}
     )
     assert original.data.content_signature == recovered.data.content_signature
+
+
+async def test_reverse_says_the_attestation_it_cannot_carry(client, tmp_path):
+    """F212: a closed, attested module reverses into a spec with neither.
+
+    Upstream says so only as a log line, which an MCP caller never reads, and the
+    signature comparison the tool points at passes. Measured on the HFE reference,
+    whose `verification.json` holds a closure and real check records.
+    """
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    records = json.loads((spec / "verification.json").read_text(encoding="utf-8"))
+    assert records["records"] and records["closure"], "the fixture must be attested and closed"
+
+    out, rev = tmp_path / "out", tmp_path / "rev"
+    compiled = await client.call_tool(
+        "compile_module", {"spec_dir": str(spec), "output_dir": str(out), "strict": False}
+    )
+    assert compiled.data.success, compiled.data
+    reversed_ = await client.call_tool(
+        "reverse_module", {"parquet_dir": str(out), "output_dir": str(rev)}
+    )
+
+    data = reversed_.data
+    assert data.data["lost"] == [f"{len(records['records'])} check record(s)", "the closure"]
+    assert "does not carry them" in data.message
+    named = {line.split(" (", 1)[0] for line in data.data["lost_checks"]}
+    assert named == {r["check"] for r in records["records"]}
+    assert "close_module" in data.data["next"]
 
 
 # --------------------------------------------------------------------------- #

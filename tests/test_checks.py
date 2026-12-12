@@ -17,6 +17,7 @@ import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher import pgx as upstream_pgx
+from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
@@ -519,6 +520,43 @@ async def test_the_offline_ceiling_reaches_the_two_catalogue_checks_that_leave(
         assert report.checked is None, "null is not zero rows checked"
         assert report.skipped, "a check that did not run must say why"
         assert report.next_step and "not a pass" in report.next_step
+
+
+def _hfe_acmg_report(authored: bool | None, verdict: str) -> AcmgReport:
+    """The HFE reference's 13 rows as upstream's own types report them (HFE is on SF v3.3)."""
+    return AcmgReport(
+        version="3.3",
+        verdicts=[
+            AcmgVerdict(row=i, gene="HFE", authored=authored, verdict=verdict) for i in range(13)
+        ],
+    )
+
+
+def test_acmg_with_nothing_stated_does_not_say_every_stated_value_agrees() -> None:
+    """F210: blank on every row read "Every stated acmg_sf agrees with the list".
+
+    Could that have failed with zero stated? No. The blank cells on a listed gene are the
+    decision the run surfaced, and `next_step` is the line an agent acts on.
+    """
+    report = _hfe_acmg_report(None, "unstated")
+    notes = checks._by_gene(report.notes)
+    assert notes, "a blank cell on a listed gene must arrive as a note, or this proves nothing"
+
+    blank = checks._acmg_next_step(report, [], [], notes)
+
+    assert "every stated" not in blank.lower()
+    assert "No row states an acmg_sf" in blank
+    assert "HFE" in blank and "acmg_sf=true" in blank
+
+
+def test_acmg_with_values_stated_counts_them_and_asks_nothing() -> None:
+    """The other arm: thirteen `true` on a listed gene agree, and nothing is left to decide."""
+    report = _hfe_acmg_report(True, "agree")
+
+    stated = checks._acmg_next_step(report, [], [], checks._by_gene(report.notes))
+
+    assert stated.startswith("All 13 stated acmg_sf value(s) agree")
+    assert "Decide" not in stated
 
 
 def test_every_enricher_check_command_has_a_tool_or_a_written_reason() -> None:

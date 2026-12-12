@@ -645,7 +645,10 @@ def test_the_licence_table_is_named_as_the_file_on_disk(tmp_path: Path, on_0_10)
     # a release that re-derives the table again moves it without moving this test.
     newest = newest_rederive_release("sources.csv")
     assert newest is not None
-    assert bare.why_not and f"licensing.csv: last changed by enricher {newest}" in bare.why_not
+    assert bare.why_not and (
+        f"licensing.csv: newest enricher release that changed it or has no record to say "
+        f"otherwise, {newest}"
+    ) in bare.why_not
     assert "sources.csv" not in bare.why_not
 
 
@@ -663,6 +666,21 @@ def test_a_span_over_an_unrecorded_release_cannot_say(tmp_path: Path, on_0_10):
     assert signal.why_not and "0.8.8" in signal.why_not
 
 
+def test_an_unrecorded_release_stays_beside_a_known_change(tmp_path: Path, on_0_10):
+    """F208: from 0.8.3, gwas_effects.csv changed in 0.8.4 and 0.8.8 has no record.
+
+    The verdict is `decide` either way; what was lost is that 0.8.8 may also have moved it.
+    """
+    spec = _derived(tmp_path / "m", "gwas_effects.csv")
+    signal = audit.derivations_changed_since(spec, "0.8.3")
+    assert signal.state == "decide"
+    assert "gwas_effects.csv: 0.8.4 derivation_corrected, RM428" in signal.detail
+    assert any(
+        line.startswith("gwas_effects.csv: also enricher 0.8.8 has no derivation record")
+        for line in signal.detail
+    ), signal.detail
+
+
 def test_without_the_release_it_is_not_computed_and_names_each_tables_newest_change(
     tmp_path: Path, on_0_10
 ):
@@ -671,7 +689,11 @@ def test_without_the_release_it_is_not_computed_and_names_each_tables_newest_cha
     assert signal.state == "not_computed"
     newest = newest_rederive_release("literature.csv")
     assert newest is not None
-    assert signal.why_not and f"literature.csv: last changed by enricher {newest}" in signal.why_not
+    assert signal.why_not and (
+        f"literature.csv: newest enricher release that changed it or has no record to say "
+        f"otherwise, {newest}"
+    ) in signal.why_not
+    assert "last changed by" not in signal.why_not, "F208: a release with no record is no change"
     assert "enriched_with" in signal.why_not
 
 

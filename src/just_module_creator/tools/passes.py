@@ -37,6 +37,7 @@ whole task on it, which is what the flag did.
 from __future__ import annotations
 
 import csv
+import re
 import time
 from collections import Counter
 from collections.abc import Sequence
@@ -109,6 +110,7 @@ from just_dna_enricher.pubmind_draft import (
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
+from just_dna_format import layout
 from just_dna_format.snapshot import read_release
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
@@ -169,6 +171,22 @@ _REGENERATE = (
 )
 
 _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
+
+#: The sidecar each fact pass merges into; `dosage` writes onto `gene_metrics.csv`.
+_FACT_SIDECAR = {
+    "frequencies": "frequencies.csv",
+    "gene_metrics": "gene_metrics.csv",
+    "dosage": "gene_metrics.csv",
+}
+
+
+def _sidecar_rows(target: Path, csv_name: str) -> int | None:
+    """Rows in the sidecar the pass will merge into, or None when there is no file yet."""
+    path = layout.sidecar_write_path(target, csv_name)
+    if not path.is_file():
+        return None
+    with path.open(encoding="utf-8", newline="") as handle:
+        return sum(1 for _ in csv.DictReader(handle))
 
 #: `gwas_effects.csv` is the one sidecar an author is actively tempted to mine for an
 #: authored cell, so the regeneration rule travels with the refusal rather than only in
@@ -484,6 +502,58 @@ def _tables(result: Any, *, written: bool) -> list[DraftedTable]:
     return out
 
 
+#: An upstream worklist up to this many indented lines is passed whole (F217).
+_SUBLIST_WHOLE = 50
+
+#: The parts of a worklist line that vary by row inside one reason: an allele set, a
+#: quoted allele. Masked only to group; the example line shown keeps them.
+_ROW_PARTS = re.compile(r"\{[^}]*\}|'[^']*'")
+
+
+def _cap_sublists(warnings: list[str]) -> list[str]:
+    """Aggregate a long indented worklist by reason, with a count (CLAUDE.md §5).
+
+    Upstream's drafters print a CLI-shaped list: a count line, then one indented line per
+    row. A whole-gene ClinVar draft of BRCA1/2 answered 6,579 such lines, 560 KB, which a
+    host saves to a file the agent cannot page, pushing `tables` and `next_step` past it.
+    A list of up to `_SUBLIST_WHOLE` lines passes whole. A longer one keeps one example
+    per distinct reason (the text after " — ", row values masked) with how many share it,
+    so a rarer instruction (upstream's chrY line) is never cut for being late in the list.
+    """
+    out: list[str] = []
+    group: list[str] = []
+
+    def flush() -> None:
+        out.extend(group if len(group) <= _SUBLIST_WHOLE else _by_reason(group))
+        group.clear()
+
+    for line in warnings:
+        if line[:1].isspace():
+            group.append(line)
+            continue
+        flush()
+        out.append(line)
+    flush()
+    return out
+
+
+def _by_reason(lines: list[str]) -> list[str]:
+    reasons: dict[str, list[str]] = {}
+    for line in lines:
+        _, sep, reason = line.partition(" — ")
+        reasons.setdefault(_ROW_PARTS.sub("…", reason) if sep else line, []).append(line)
+    out: list[str] = []
+    for shown, same in enumerate(reasons.values()):
+        if shown == _SUBLIST_WHOLE:
+            rest = sum(len(v) for v in list(reasons.values())[shown:])
+            out.append(f"  … and {rest} more line(s) under other reasons, not listed")
+            break
+        out.append(same[0])
+        if len(same) > 1:
+            out.append(f"    (and {len(same) - 1} more row(s) with this reason)")
+    return out
+
+
 def _draft_result(
     result: Any,
     *,
@@ -536,6 +606,13 @@ def _draft_result(
             "source had and why none of it was written, and `warnings` says what the source "
             "holds; it may simply have nothing for what you asked."
         )
+        if source == "mitomap":
+            # F211: MITOMAP's draft is upstream's increment over ClinVar, so on most mtDNA
+            # genes every candidate is withheld as ClinVar's and this lane writes nothing.
+            next_step += (
+                " MITOMAP drafts only what ClinVar does not carry: the rows withheld as "
+                "ClinVar's are draft_from_clinvar's to write, so run it on these genes."
+            )
     elif source == "strchive":
         # A binning table has no genotype or weight, and its drafter leaves the bands out
         # by design (F134), so the variant tables' next step names cells it does not have.
@@ -558,7 +635,7 @@ def _draft_result(
         declared_use=use,
         skipped=skipped,
         tables=tables,
-        warnings=list(getattr(result, "warnings", []) or []),
+        warnings=_cap_sublists(list(getattr(result, "warnings", []) or [])),
         dry_run=dry_run,
         # `None` rather than 0 where the drafter does not report one: a source that counted
         # nothing and a source that does not count are different answers.
@@ -1252,21 +1329,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `chrom`/`start` in the artifact even when `resolution.csv` covers the
         variant, and a consumer joins them on `rsid` + `genotype`.
 
-        **A module drafted before enricher 0.6.3 is missing rows here too, and
-        unlike `draft_from_clinvar` a plain re-run is the whole repair.** Below
-        0.6.3 the genotype gate was narrower than the schema it writes into: it
-        took only the doubled single-base form, so `CTT/CTT` — already separated
-        by the source — and the bare haploid spelling ClinPGx uses for mtDNA were
-        declined, costing CFTR F508del and every MT-RNR1 annotation (upstream
-        S44). Those rows were **skipped**, not written under a wrong identity, so
+        **CFTR F508del's carrier rows are not drafted.** `CTT/CTT` and MT-RNR1's
+        haploid spelling are kept since enricher 0.6.3 (a module drafted before
+        that gains them on a plain re-run, which converges: 0 stale, 0 missing).
+        `CTT/del` and `del/del` are still skipped as structural alleles of unknown
+        length (upstream S193), so a CFTR draft holds only the drug responses of
+        people without the variant; `warnings` counts the skip without naming the
+        rsID. Author the carrier rows yourself.
+
         **Budget: a whole-source draft.** Every pharmacogenomic variant the
         snapshot holds for the gene, sized by what has been published rather than
         by anything you named — and building the snapshot itself is the larger
         cost, paid once, outside this tool.
-
-        nothing stale is left to retract and re-running converges on exactly what
-        a fresh draft produces — measured at 0 stale and 0 missing keys. That is
-        the difference from the ClinVar case, where the identity itself moved.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1474,6 +1548,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         declared = _check_use(use) if "dosage" in wanted else use
 
         rows: dict[str, int] = {}
+        before: dict[str, int | None] = {}
         covered: dict[str, list[str]] = {}
         missing: dict[str, list[str]] = {}
         skipped: list[str] = []
@@ -1494,6 +1569,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             # The `*Unavailable` arm MUST come first: since 0.6.2 it is a subclass of
             # the arm below it, so parent-first would catch every outage as a data
             # error and this field would read `{}` on a run where gnomAD was down.
+            # F216: upstream's `rows` is the merged table, so a re-run that changed nothing
+            # reported the whole table as written. Counted before each pass, since two
+            # passes share `gene_metrics.csv`.
+            rows_before = _sidecar_rows(target, _FACT_SIDECAR[name])
             try:
                 result = await run_sync(
                     lambda n=name: _run_pass(n, target, mode, eff_offline, declared)
@@ -1505,12 +1584,22 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 failed[name] = str(exc)
                 continue
             ran.append(name)
+            before[name] = rows_before
             rows[name] = len(getattr(result, "rows", []) or [])
             covered[name] = [str(c) for c in (getattr(result, "covered", []) or [])]
             missing[name] = [str(m) for m in (getattr(result, "missing", []) or [])]
             if getattr(result, "skipped_offline", False):
                 skipped.append(name)
 
+        unchanged = [n for n in ran if n not in skipped and before.get(n) == rows[n]]
+        if unchanged:
+            warnings.append(
+                f"No row was added by: {', '.join(unchanged)}; the table's row count is what "
+                "it was before (rows were counted, not compared). An existing sidecar is merged, "
+                "never clobbered, and upstream does not report whether rows already present were "
+                "asked again: that is unchecked. "
+                "`refresh_sidecar` re-derives one with a verified capture."
+            )
         if skipped:
             warnings.append(
                 f"Offline, so these did nothing: {', '.join(skipped)}. Their sidecars are "
@@ -1536,6 +1625,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             spec_dir=str(target),
             passes_run=ran,
             rows_written=rows,
+            rows_before=before,
             covered=covered,
             missing=missing,
             declared_use_applied_to=["dosage"] if "dosage" in ran else [],
@@ -1859,7 +1949,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
     ) -> DraftResult:
         """Draft mitochondrial variant rows from MITOMAP's confirmed disease list.
 
-        MITOMAP is **CC-BY-3.0** and the only source here for mtDNA. Positions come back
+        **An increment over ClinVar, not mtDNA's whole source.** Upstream writes only
+        MITOMAP's rated variants ClinVar does not carry; the rest are `withheld` as
+        ClinVar's, so draft an mtDNA gene with `draft_from_clinvar` first and this
+        after. MITOMAP is **CC-BY-3.0**. Positions come back
         on `MT` — the format folds `MT`, `chrMT`, `M` and `chrM` to `MT`, so a consumer
         VCF spelling it `chrM` still joins.
 
@@ -1953,12 +2046,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         checked — it was written by one of the things that would check it. Use it to find
         candidates; author the call yourself.
 
-        **Its licence is unknown, so today this always skips.** Measured 2026-09-12:
-        PubMind's terms record commercial use, share-alike and redistribution all as null,
-        and upstream refuses an unestablished source under **every** declared use, so this
-        returns `skipped=true` and writes nothing whatever you pass. That is their gate
-        being conservative, and unknown is not permission. Wrapped anyway because the
-        refusal is the useful answer, and it starts working the day terms are recorded.
+        **Its terms are CC-BY-NC-ND-4.0: no sale.** Upstream reports them and drafts under
+        any `use`, writing a licence row that says so. A module carrying these rows compiles
+        only with a non-commercial declaration, so under `use="commercial"` you get rows
+        your module cannot ship: draft with `use="non_commercial"`, or not at all.
 
         `genes` is required: this source is too large to draft unfiltered.
         """
@@ -1992,12 +2083,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             "that verifies clin_sig reads PubMind too, so a drafted call is not an independently "
             "verified one. Author the call yourself and use these rows as candidates.",
         ]
-        mapped = getattr(result, "mapped_positions", 0)
-        spoken = getattr(result, "spoken_positions", 0)
-        if spoken:
-            findings.append(
-                f"{mapped} of {spoken} position(s) the corpus speaks about could be mapped to a "
-                "coordinate; the rest name a variant this pass could not place."
+        # F205: `mapped_positions` counts what ClinVar places in the genes and
+        # `spoken_positions` where PubMind has a record; upstream's own warning reads the
+        # pair, so ours does not. F204: under a commercial declaration the rows are ones
+        # the module cannot ship, which upstream says only as a warning.
+        if declared == "commercial" and any(
+            t.added and t.written for t in _tables(result, written=not dry_run)
+        ):
+            findings.insert(
+                0,
+                "Your declared use is commercial and PubMind's terms forbid sale: "
+                "compile_module refuses a module carrying these rows until it declares "
+                'non_commercial use. Re-draft with use="non_commercial", or remove the rows.',
             )
         if ctx:
             await ctx.report_progress(progress=2, total=2)

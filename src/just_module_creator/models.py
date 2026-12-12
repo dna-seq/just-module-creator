@@ -2454,7 +2454,15 @@ class FactPassReport(BaseModel):
     spec_dir: str = Field(description="The spec directory.")
     passes_run: list[str] = Field(description="Which passes actually ran.")
     rows_written: dict[str, int] = Field(
-        default_factory=dict, description="pass -> rows in its sidecar after the merge."
+        default_factory=dict,
+        description=(
+            "pass -> rows in its sidecar after the merge: the table's length, not what this run "
+            "wrote. Compare `rows_before`."
+        ),
+    )
+    rows_before: dict[str, int | None] = Field(
+        default_factory=dict,
+        description="pass -> rows in its sidecar just before it ran; null when there was no file.",
     )
     covered: dict[str, list[str]] = Field(
         default_factory=dict, description="pass -> what it found."
@@ -2845,7 +2853,10 @@ class SidecarRefreshReport(BaseModel):
     )
     only_in_rederived: list[SidecarRow] = Field(
         default_factory=list,
-        description="Rows on subjects the captured copy did not have. The source added these.",
+        description=(
+            "Rows on subjects the captured copy did not have. The source added these. Empty on "
+            "a first fill: with no copy there is nothing to compare; `rows_rederived` counts."
+        ),
     )
     conflicts: list[SidecarConflict] = Field(
         default_factory=list,
@@ -3137,8 +3148,10 @@ class StudyFact(BaseModel):
         default=None,
         description=(
             "The studied cohort's ancestry, free text exactly as the GWAS Catalog records it "
-            "('European', 'East Asian', 'Hispanic or Latin American'). This is what "
-            "`studies.csv`'s `population` is asking for. Null means the pass ran with "
+            "('European', 'East Asian', 'Hispanic or Latin American'). It answers `studies.csv`'s "
+            "free-text `population`; its coded `ancestry` wants a translation that is the "
+            "author's (the tool's `note` quotes that column's description). Null means the pass "
+            "ran with "
             "`study_facts` off, or the Catalog published none — NOT that the cohort is unknown "
             "to anyone, and never a reason to write a citation label into the column instead."
         ),
@@ -3162,6 +3175,24 @@ class StudyFacts(BaseModel):
         default_factory=list, description="One entry per distinct study."
     )
     with_ancestry: int = Field(description="How many of them carry an ancestry.")
+    not_found_rows: int = Field(
+        default=0,
+        description=(
+            "`gwas_effects.csv` rows the Catalog answered `not_found` (no association for that "
+            "variant). They name no study and are not in `studies`."
+        ),
+    )
+    studies_csv_pmids: int | None = Field(
+        default=None,
+        description="Distinct PMIDs `studies.csv` cites; null when there is no `studies.csv`.",
+    )
+    joined_pmids: int | None = Field(
+        default=None,
+        description=(
+            "How many of those PMIDs are among `studies`. Zero means the GWAS studies are not "
+            "the papers the module cites; null means no join was attempted."
+        ),
+    )
     note: str = Field(description="What was read, and what it does and does not settle.")
 
 
@@ -4047,8 +4078,14 @@ class AcmgReportModel(BaseModel):
     )
     checked: int | None = Field(
         default=None,
-        description="Rows whose `acmg_sf` was compared. **Null means the check did not "
-        "run**; zero means it ran and the module states none.",
+        description="Rows the question could be asked about (upstream's `checked`: a gene "
+        "the list could be read for, blank cells included). **Null means the check did not "
+        "run.** How many rows state a value is `stated`.",
+    )
+    stated: int | None = Field(
+        default=None,
+        description="Rows that state an `acmg_sf` (true or false). Zero means every cell is "
+        "blank, so `clean` compared nothing. Null when no list was read.",
     )
     clean: bool | None = Field(
         default=None,
