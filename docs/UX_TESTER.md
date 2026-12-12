@@ -120,8 +120,9 @@ claims that were plausibly wrong, and it found more than solo probing.
 frequencies, resolution, gene_metrics (needs `use`) and literature all fill from nothing. Findings F201 (the `use`
 refusal's "unstated silently skips" is false for ClinGen), F202 ("The source added these" on a first fill), F203
 (literature is sized by cited PMIDs), to the lead (649497041); the frequencies indel-key question to the liaison
-(649497056). `gwas_effects.csv` from nothing under `use="unstated"` (`data/interim/r34_hfe_gwas`) was still running
-at the commit: its result decides F201's gwas half. Recheck all three at the lead's fix.
+(649497056). `gwas_effects.csv` from nothing under `use="unstated"` wrote 200 rows (81ca4f0), so F201 holds for both
+passes. All seven now probed (gene_validity and clinical_assertions on 2026-12-10). Recheck F201-F203 at the
+lead's fix; the liaison's answer on the indel key decides whether that becomes a finding.
 
 **F198's own half (aa38e4e) and F200 (4828816) hold on main, 2026-12-10 ~22:25Z, stdio** (asset READMEs of
 `clinvar_shifted_indel_miss` and `gene_validity_first_fill`). **At 0.48.31 (installed copy, 2026-12-11 ~00:20Z):
