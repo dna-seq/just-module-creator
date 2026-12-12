@@ -4,7 +4,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-12 ~04:40 CET:**
+**State at 2026-12-12 ~07:30 CET (usage limit hit mid-batch):**
+
+- **Tester's F201–F219 batch (2026-12-12), unreleased on main:** done F213 (8e9ef82), F204/F205/F211/F214 (4d08849), F201 (this commit). **Left, in order:** F202, F203 (refresh.py: first-fill "source added these"; literature is sized by citations, flip `corpus_sized` and its docstring/test), F206, F207 (study_facts: name StudyRow's `ancestry`, count joined studies, drop the not_found pseudo-study), F212 (reverse_module: state the closure/check-record loss ourselves; upstream S190), F210 (check_acmg blank vs stated), F209 (upgrade_status wording, `would_upgrade`), F208 (audit keeps unknown releases beside known changes), then F215–F219 (read dogfooding.md). Then one release for the batch, tell the tester, merge main into adopt-0.11. F200 confirmed by the tester (0927ebe). Kit pin v0.1.367; `watchdog.sh reload` not yet run.
 
 - **Released 0.48.31** (tag `v0.48.31`, `a35e7c5`): F198's own half and F200; polygon `release_check` verdict true; 1183 pass (the 2 `test_codex_install` failures are the /data/uv cache); reinstalled at project scope; announced in `#just-module-creator>releases` (649072218). Tester's recheck on the installed copy (da274e9): F198's half holds; F200 owed until ClinGen's export answers (the tester's).
 - **F198's upstream half**: RM518 is on compiler main (3243c03a), ships in 0.11.1, the liaison's to track; it reaches us with adopt-0.11.

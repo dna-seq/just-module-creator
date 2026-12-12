@@ -202,7 +202,11 @@ class SidecarPass:
     run: Callable[..., Any]
     unavailable: tuple[type[BaseException], ...] = ()
     error: tuple[type[BaseException], ...] = ()
-    reads_licence_bearing_source: bool = False
+    #: The upstream pass takes ``declared_use`` and writes it into the licence row it adds
+    #: for its source (F201: not whether the source's terms gate anything; neither ClinGen's
+    #: pass nor the GWAS Catalog's consults upstream's fetch gate). Generated facts would be
+    #: better; `tests/test_refresh.py` holds this to the upstream signature instead.
+    records_declared_use: bool = False
     #: The rows this pass writes, as ``(column, value)``, when it shares a table with
     #: another pass. Its outage then stops the refresh only if the captured table holds
     #: such a row; otherwise nothing it owns could read as withdrawn, and the outage is
@@ -342,7 +346,7 @@ ROSTER: dict[str, Sidecar] = {
                 _run_dosage,
                 unavailable=(ClinGenUnavailable,),
                 error=(ClinGenError,),
-                reads_licence_bearing_source=True,
+                records_declared_use=True,
             ),
         ),
     ),
@@ -412,7 +416,7 @@ ROSTER: dict[str, Sidecar] = {
                 "enrich_gwas",
                 _run_gwas,
                 error=(GwasError,),
-                reads_licence_bearing_source=True,
+                records_declared_use=True,
             ),
         ),
     ),
@@ -830,23 +834,25 @@ def check_sidecar(name: str) -> Sidecar:
 
 
 def check_use(sidecar: Sidecar, use: str | None) -> str:
-    """Validate the licence declaration where a pass reads one. Never defaulted.
+    """Validate the licence declaration where a pass records one. Never defaulted.
 
-    Same rule the drafters hold: upstream defaults ``declared_use="unstated"``, and
-    inheriting that would silently skip a licence-bearing source, while defaulting
-    to anything else asserts a position the caller never took. The vocabulary is
-    the format's own ``VALID_DECLARED_USE``, not a list written here.
+    The value becomes the `declared_use` cell of the licence row the pass writes,
+    which publishes with the module, so it is the author's position to state, and
+    `unstated` is a position too. It does not skip anything here: neither pass that
+    records it asks upstream's fetch gate (F201: the old text said `unstated`
+    silently skipped the source; it wrote ClinGen's rows and 200 GWAS ones). The
+    vocabulary is the format's own ``VALID_DECLARED_USE``, not a list written here.
     """
-    needed = [p.name for p in sidecar.passes if p.reads_licence_bearing_source]
+    needed = [p.name for p in sidecar.passes if p.records_declared_use]
     if not needed:
         return "unstated"
     if use is None:
         raise ToolError(
-            f"`use` is required for {sidecar.csv}: {', '.join(needed)} reads a licence-bearing "
-            f"source, and taking the data is what accepts the terms. Pass one of "
-            f"{', '.join(sorted(VALID_DECLARED_USE))}. There is no default because both possible "
-            f"defaults are wrong — 'unstated' silently skips the source, and anything else "
-            f"asserts a position you may not hold."
+            f"`use` is required for {sidecar.csv}: {', '.join(needed)} writes it as the "
+            f"declared_use of its source's licence row, which publishes with the module. Pass "
+            f"one of {', '.join(sorted(VALID_DECLARED_USE))}; 'unstated' records that you "
+            f"declare none and the pass still runs. There is no default because the cell is "
+            f"your licence position."
         )
     return normalize_declared_use(use)
 
@@ -918,7 +924,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         bytes verbatim and `restored` says so, since a table that was never filled would
         report every real row as one the source withdrew. `offline` refuses up front for
         the same reason. `use` is required for `gene_metrics.csv` and
-        `gwas_effects.csv`, whose passes read a licence-bearing source, and
+        `gwas_effects.csv`, whose passes write it into their source's licence row
+        (`unstated` is accepted and skips nothing), and
         `licensing.csv` cannot be refreshed at all because no pass derives it.
 
         **Two entries are expensive and nothing stops you.** `literature.csv` and
@@ -953,7 +960,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 "fact_fields": list(chosen.fact_fields),
                 "subject_fields": list(subjects),
                 "declared_use_applied_to": [
-                    p.name for p in chosen.passes if p.reads_licence_bearing_source
+                    p.name for p in chosen.passes if p.records_declared_use
                 ],
                 "note": _NOTE,
                 "produced_by": schema_versions(),

@@ -14,31 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F201 — `refresh_sidecar` refuses gene_metrics.csv without `use` because "'unstated' silently skips the source", and it does not
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; ours (`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
-
-Asked for `gene_metrics.csv` with no `use`, the tool refuses: *"`use` is required for gene_metrics.csv:
-enrich_dosage_sensitivity reads a licence-bearing source ... There is no default because both possible defaults are
-wrong — 'unstated' silently skips the source, and anything else asserts a position you may not hold."* On a copy of
-the HFE reference example, `use="unstated"` ran both passes and wrote ClinGen's HFE dosage row
-(`haploinsufficiency: autosomal_recessive`) with `declared_use_applied_to: [enrich_dosage_sensitivity]`, and a ClinGen
-licence row reading `declared_use=unstated`. `use="commercial"` on a second copy wrote the same facts
-(`fact_signature_after` equal, `sha256:5e2017a4…`); the one difference is that licence cell. So the refusal makes an
-author state a licence position to get data whose terms allow every use, and the reason it gives describes a skip
-that does not happen.
-
-Why: upstream's gate (`licensing` fetch gate) skips under `unstated` only a source whose terms forbid sale.
-`CLINGEN_TERMS.commercial_use` is `True` (CC0-1.0), and `enrich_dosage_sensitivity` does not consult the gate at
-all; it only records the declaration. Our `SidecarPass("enrich_dosage_sensitivity", reads_licence_bearing_source=True)`
-is a hand-written fact about a source's terms, which the enricher's `*_TERMS` constants already state. The same flag
-sits on `enrich_gwas` for `gwas_effects.csv`; `GWAS_CATALOG_TERMS.commercial_use` is `None`, where upstream's gate
-says *"no declared use changes that"*. Run: a first fill of `gwas_effects.csv` on a third copy with
-`use="unstated"` wrote 200 rows from the Catalog (`declared_use_applied_to: [enrich_gwas]`), so it skips nothing
-there either; `enrich_gwas` does not consult the gate, and only the declaration is recorded. The same sentence
-is in `_shared.normalize_declared_use`'s docstring, where it is true only of a source that forbids sale.
-
 ## F202 — a first fill tells the author "The source added these" about a copy that did not exist
 
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours

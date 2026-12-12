@@ -70,8 +70,10 @@ you pass a FASTA: online it replaces the remote reference on every contig, so a 
 costs its indels (`warnings` names those contigs). CIViC's snapshot is germline-only; a gene CIViC curates
 somatically drafts nothing, and `warnings` says so.
 
-**`use` is required on all seven and has no default.** `unstated` silently skips licence-bearing
-sources; anything else asserts a licence position you may not hold. If a draft returns
+**`use` is required on all seven and has no default.** Where a drafter asks upstream's gate, `unstated`
+skips a source whose terms forbid sale, and a source whose terms are unknown is skipped under every
+value (PubMind's drafter asks no gate: it drafts and reports its terms). Anything other than
+`unstated` asserts a licence position you may not hold. If a draft returns
 `skipped=true`, **nothing was fetched — but read `next_step` for WHY before touching `use`.** Two
 different things set that flag and only one is about your licence declaration: the other is an
 unprovisioned cache lane, which is a snapshot to build and has nothing to do with terms. The tool
