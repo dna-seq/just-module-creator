@@ -115,6 +115,14 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-05:40Z, 0.48.31, host MCP, unattended**
+(the "Next probe candidate" below, done; `assets/refresh_first_fill_hfe`, dbc389a). On copies of the HFE reference:
+frequencies, resolution, gene_metrics (needs `use`) and literature all fill from nothing. Findings F201 (the `use`
+refusal's "unstated silently skips" is false for ClinGen), F202 ("The source added these" on a first fill), F203
+(literature is sized by cited PMIDs), to the lead (649497041); the frequencies indel-key question to the liaison
+(649497056). `gwas_effects.csv` from nothing under `use="unstated"` (`data/interim/r34_hfe_gwas`) was still running
+at the commit: its result decides F201's gwas half. Recheck all three at the lead's fix.
+
 **F198's own half (aa38e4e) and F200 (4828816) hold on main, 2026-12-10 ~22:25Z, stdio** (asset READMEs of
 `clinvar_shifted_indel_miss` and `gene_validity_first_fill`). **At 0.48.31 (installed copy, 2026-12-11 ~00:20Z):
 F198's half and F200 hold** (F200 on 2026-12-12 ~04:24Z, once ClinGen's export answered again). The 0.48.31
@@ -169,7 +177,7 @@ S189 answered as compiler RM518: `EnrichmentResult.clin_sig_comparison` already 
 recheck it at the lead's fix on `assets/clinvar_shifted_indel_miss/shifted`, expecting the CFTR miss counted as
 not compared. **F199 holds fixed on main 7ffb5b0** (stdio, `data/interim/r32_norez`): `on_this_surface` maps the
 step to `enrich_module`, and `next_step` says there is no copy. Recheck both at the release that carries them.
-**Next probe candidate:** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
+**Next probe candidate (done 2026-12-12, above):** the other first-fill sidecars `refresh_sidecar` lists (which of the seven fill from
 nothing, and what each needs first), on a copy of a real module rather than a probe.
 **Paralogous probe, 2026-12-10 ~17:30Z, main 3d8a1d5, unattended:** the last unrun half of `lookup_variant`'s
 multi-locus claim. Holds end to end, no finding: `assets/paralogous_rsid` (chr2 IGK against chr22, two rsIDs).
