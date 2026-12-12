@@ -12,11 +12,13 @@ and a version past the mark is read from the host's release notes against the li
 ## Read mark
 
 - **Claude Code 2.1.346** (read 2026-12-12 from the public `CHANGELOG.md` of `anthropics/claude-code`).
-  - *Breaks us, watch (unmeasured):* "results of background MCP tools over 50,000 characters" are now saved to a
+  - *Breaks us, measured 2026-12-12 (the tester's F217, `c48fe77`):* "results of background MCP tools over 50,000 characters" are now saved to a
     file, unless a tool raises the cap with `anthropic/maxResultSizeChars` (none of ours declares it). Our `task=True`
     tools (the drafters, the enrich passes, `refresh_sidecar`, `remote_draft`, `remote_derive`) run in the background
     on the 2026-07-28 wire; no result of theirs is measured against the cap, so one that crosses it reaches the model
     as a file to read. `fetch_fulltext` and `read_supplementary` are not task tools: a whole article still comes inline.
+    Measured: `draft_from_clinvar(BRCA1, BRCA2)` answered 560,646 characters, almost all per-row upstream warnings;
+    the host inlined about 50,000 and saved the rest as one JSON line `Read` cannot page. F217 is ours (the lead's).
   - *Touches our recipe:* `claude plugin uninstall` now warns when a plugin's saved options or secrets may be left
     behind. Our manifest declares no saved options, so §10's reinstall recipe should see no warning; a warning there
     is a finding.
