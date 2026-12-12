@@ -847,9 +847,11 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
     # author reads the file they have, `licensing.csv` where that is the spelling on disk (F187).
     shown = {table: path.name for table, path in present.items()}
     if enriched_with is None:
+        # F208: upstream's newest release counts one with no derivation record as one that
+        # could have changed the table, so "last changed by" overstated what it says.
         newest = [
-            f"{shown[table]}: last changed by enricher "
-            f"{newest_rederive_release(table) or 'no release'}"
+            f"{shown[table]}: newest enricher release that changed it or has no record to say "
+            f"otherwise, {newest_rederive_release(table) or 'none'}"
             for table in present
         ]
         return _blocked(
@@ -867,17 +869,24 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
     unknown: dict[str, tuple[str, ...]] = {}
     for table in present:
         answer = needs_rederive(enriched_with, installed, table)
-        if answer is None:
-            unknown[table] = rederive_reasons(enriched_with, installed, table).unknown_releases
-        elif answer:
+        reasons = rederive_reasons(enriched_with, installed, table)
+        # F208: a release with no record stays reported beside a known change. The verdict
+        # is already `decide` then (Kleene), but the unrecorded release may have moved the
+        # table too, and dropping it hid that.
+        if reasons.unknown_releases and answer is not False:
+            unknown[table] = reasons.unknown_releases
+        if answer:
             tables.add(table)
-            for release, change in rederive_reasons(enriched_with, installed, table).changes:
+            for release, change in reasons.changes:
                 lane = f" ({change.lane} -> {change.new_release})" if change.lane else ""
                 moved.append(
                     f"{shown[table]}: {release} {change.cause}{lane}, {', '.join(change.items)}"
                 )
     cannot_say = [
-        f"{shown[table]}: cannot say, enricher {', '.join(releases)} has no derivation record"
+        f"{shown[table]}: "
+        + ("also " if table in tables else "cannot say, ")
+        + f"enricher {', '.join(releases)} has no derivation record, so whether it changed "
+        "this table is unknown"
         for table, releases in unknown.items()
     ]
     if moved:

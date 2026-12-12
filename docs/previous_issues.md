@@ -6,6 +6,23 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F208 — `audit_module`'s derivation signal drops a release upstream cannot speak for once another release changed the table, and calls that release a change
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`audit.derivations_changed_since`, to the lead). Asset `assets/audit_enriched_with_hfe`.
+
+**Resolved here 2026-12-12:** `audit.derivations_changed_since` keeps a release with no derivation record beside the known changes ("gwas_effects.csv: also enricher 0.8.8 has no derivation record, so whether it changed this table is unknown"), and without `enriched_with` it names each table's "newest enricher release that changed it or has no record to say otherwise" instead of "last changed by". Tests: `tests/test_audit.py::test_an_unrecorded_release_stays_beside_a_known_change` and the two `enriched_with=None` tests.
+
+On `assets/reference_examples/hfe_hemochromatosis`, `audit_module(enriched_with="0.8.3")` lists *"gwas_effects.csv:
+0.8.4 derivation_corrected, RM428"* and, for the two clin_sig tables, *"cannot say, enricher 0.8.8 has no derivation
+record"*. Upstream's `rederive_reasons("0.8.3", "0.10.0", "gwas_effects.csv")` gives changes `[0.8.4]` and
+`unknown_releases ("0.8.8",)`; `resolution.csv` the same, with 0.8.8 unknown beside two known changes. Our code reads
+`unknown_releases` only when `needs_rederive` is `None`, so where a known change makes it `True` the unknown release
+disappears from the detail. The verdict (decide) is still right, Kleene-wise; what is lost is that 0.8.8 may also have
+moved these tables, unrecorded. Without `enriched_with`, the same signal says *"gwas_effects.csv: last changed by
+enricher 0.8.8"*, from `newest_rederive_release`, about the release the other answer calls one with *"no derivation
+record"*: one says a change happened, the other that nothing says whether it did.
+
 ## F209 — `registry_upgrade_status` says "21 current version(s) match ..., 21 not current", and explains `held` and `behind` to an answer that is all `would_upgrade`
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (registry client 0.36.0), host MCP, unattended · **Severity:** low ·

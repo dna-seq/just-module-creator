@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`audit_module` keeps an unrecorded enricher release beside a known change** (F208): a table with a known change dropped the release upstream has no record for, and without `enriched_with` that release was called the table's last change.
 - **`registry_upgrade_status` says what each state asks of you** (F209): it answered "21 current version(s) match ..., 21 not current" and explained `held` and `behind` to modules that were all `would_upgrade`. The message now tallies by state and explains the states present; `would_upgrade` asks nothing of the author yet.
 - **`check_acmg` says when nothing was stated, and names the blank cells to decide** (F210): with every `acmg_sf` blank it answered "Every stated acmg_sf agrees with the list". It now counts `stated`, says nothing was compared when that is zero, and puts a listed gene's blank cell in `next_step` as the author's call.
 - **`reverse_module` says the attestation it cannot carry** (F212): reversing a closed, checked module answered "Spec written" and pointed at a signature comparison that passes, while the reversed spec had lost its closure and check records. `data.lost` names them and `data.next` says how to restore them.
