@@ -191,7 +191,10 @@ three genes through `draft_from_clinvar(dry_run=true)` would add 23 `variants.cs
 as *"the MITOMAP-miss increment (RM171). **Only the rated misses are written**"*, an increment over ClinVar. An agent
 building an mtDNA module reads our docstring, calls this tool, gets nothing and is told the source may have nothing;
 neither the docstring nor the answer names `draft_from_clinvar`. MT-TL1 gave the same empty draft
-(`assets/mt3243_heteroplasmy`), so this is two of two genes tried, not one case.
+(`assets/mt3243_heteroplasmy`): two runs over four genes. Over all 37 MT genes (`dry_run=true`) the lane would
+draft 2 of 1,052 candidates (one `[LB]` in MT-RNR1, one `[VUS]` in MT-TL2), 679 withheld as ClinVar's, so the lane
+works and is what upstream says, an increment. `skills/module-draft/GUIDE.md` repeats the claim: *"draft_from_mitomap(...)
+# mtDNA, and the only source for it"*.
 
 ## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
 

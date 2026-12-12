@@ -115,9 +115,11 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**Literature first fill beyond studies.csv, 2026-12-12 ~05:20Z, 0.48.31, host MCP, unattended** (the handoff's candidate). `assets/htt_cag_repeats` has no `studies.csv`; its one PMID, 27335115, is in `repeat_alleles.csv`, and upstream's `load_citing_rows`/`table_citations` on a copy (`data/interim/r37_htt_lit`) return it. `refresh_sidecar(literature.csv)` twice: a Europe PMC read timeout, then HTTP 503 on `search?query=EXT_ID:27335115`, so the pass does ask for the non-studies site; both refused honestly, wrote nothing. **Rerun ~05:30Z, Europe PMC answering: holds.** One row, `pmid=27335115`, DOI and `PMC4955276`, `status=resolved`, `source=pubmed`; the warning is F202's again. Observed, not filed: on an outage `next_step` says *"Fix what the refusal names (`on_this_surface` says which tool here does a CLI step it names)"* beside an empty `on_this_surface` and a refusal that names no CLI step.
+**Literature first fill beyond studies.csv, 2026-12-12 ~04:45Z, 0.48.31, host MCP, unattended** (the handoff's candidate). `assets/htt_cag_repeats` has no `studies.csv`; its one PMID, 27335115, is in `repeat_alleles.csv`, and upstream's `load_citing_rows`/`table_citations` on a copy (`data/interim/r37_htt_lit`) return it. `refresh_sidecar(literature.csv)` twice: a Europe PMC read timeout, then HTTP 503 on `search?query=EXT_ID:27335115`, so the pass does ask for the non-studies site; both refused honestly, wrote nothing. **Rerun 04:50Z, Europe PMC answering: holds.** One row, `pmid=27335115`, DOI and `PMC4955276`, `status=resolved`, `source=pubmed`; the warning is F202's again. Observed, not filed: on an outage `next_step` says *"Fix what the refusal names (`on_this_surface` says which tool here does a CLI step it names)"* beside an empty `on_this_surface` and a refusal that names no CLI step.
 
-**Never-probed tools, 2026-12-12 ~05:30Z, 0.48.31, host MCP, unattended.** A count of each registered tool's
+Times on 2026-12-12 before 04:57Z were first written as local CET marked Z, an hour late; corrected from the commits' times.
+
+**Never-probed tools, 2026-12-12 04:50-04:56Z, 0.48.31, host MCP, unattended.** A count of each registered tool's
 mentions in these notes, `dogfooding.md`, `previous_issues.md` and `assets/*/README.md` (the scratchpad's
 `tools.txt` lists 101) gave eight at zero: `describe_spec_file`, `registry_upgrade_status`, `remember_setting`,
 `registry_create_org`, `registry_create_org_namespace`, `registry_yank`, `registry_unyank`, `registry_delete_version`;
@@ -125,9 +127,9 @@ and one mention each for `check_acmg`, `draft_from_clinpgx`, `draft_from_mitomap
 `lookup_old_assembly`, `module_signature`, `reverse_module`, `table_requirements`, `todo`. `describe_spec_file`
 holds. `registry_upgrade_status(test, test-sheep)`: **F209** (wording; asset `assets/upgrade_status_wording`), to the
 lead. Not unattended: `delete_version` (asks to confirm); `remember_setting` writes the person's user config. `check_acmg` on HFE copies (blank, all `true`, all `false`): **F210** (vacuous `next_step`; asset
-`assets/acmg_blank_hfe`), to the lead. `draft_from_mitomap` on MT-ND1/4/6 beside `draft_from_clinvar`: **F211** (asset `assets/mitomap_lhon_draft`). `reverse_module` round trip on HFE: holds (signature and digest), **F212** (upstream's verification-loss notice dropped; asset `assets/reverse_drops_attestation_hfe`). Both to the lead. Next: `lookup_old_assembly` on an SNV, `draft_from_clinpgx`, `enrich_facts`.
+`assets/acmg_blank_hfe`), to the lead. `draft_from_mitomap` on MT-ND1/4/6 beside `draft_from_clinvar`: **F211** (asset `assets/mitomap_lhon_draft`). `reverse_module` round trip on HFE: holds (signature and digest), **F212** (upstream's verification-loss notice dropped; asset `assets/reverse_drops_attestation_hfe`). Both to the lead (649500762); F212's upstream half to the liaison (649501085, taken asked by 05:40Z). Next: `lookup_old_assembly` on an SNV, `draft_from_clinpgx`, `enrich_facts`.
 
-**Never-probed surfaces on HFE, 2026-12-12 ~04:45-05:00Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
+**Never-probed surfaces on HFE, 2026-12-12 ~04:35-04:42Z, 0.48.31, host MCP, unattended** (8ae46fb). `study_facts`
 on `r34_hfe_gwas`: F206 (sends ancestry to `population`, not 0.10's coded `ancestry`), F207 (`not_found` rows
 counted as a study; zero join unsaid), asset `assets/study_facts_hfe`. `draft_from_pubmind(HFE, use=commercial)` on
 `r36_hfe_pm`: F204 (does not skip; wrote 15 rows and a NonCommercial licence row), F205 ("306 of 41"), asset

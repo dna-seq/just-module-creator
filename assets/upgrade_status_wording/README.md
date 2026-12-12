@@ -1,6 +1,6 @@
 # `registry_upgrade_status` on the polygon (`test-sheep`)
 
-A tester probe of 2026-12-12 ~05:30Z, plugin 0.48.31 (just-dna-registry client 0.36.0, polygon on compiler 0.10.0),
+A tester probe of 2026-12-12 ~04:51Z, plugin 0.48.31 (just-dna-registry client 0.36.0, polygon on compiler 0.10.0),
 host MCP, run unattended. The tool had never been probed. Read only, no token.
 
 ## The call

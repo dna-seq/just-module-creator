@@ -1,6 +1,6 @@
 # `check_acmg` on a real module whose `acmg_sf` is blank (HFE)
 
-A tester probe of 2026-12-12 ~05:40Z, plugin 0.48.31 (just-dna-enricher 0.10.0, ACMG SF v3.3 from the `acmg` lane),
+A tester probe of 2026-12-12 04:52Z (the attestation's `checked_at`), plugin 0.48.31 (just-dna-enricher 0.10.0, ACMG SF v3.3 from the `acmg` lane),
 host MCP, run unattended. `check_acmg` had been probed only as part of a rule sweep. Module:
 `assets/reference_examples/hfe_hemochromatosis` (13 `variants.csv` rows, `acmg_sf` blank on all), on three copies
 under `data/interim/` that differ only in that column.

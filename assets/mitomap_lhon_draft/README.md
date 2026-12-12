@@ -1,6 +1,6 @@
 # `draft_from_mitomap` on the LHON genes, beside `draft_from_clinvar`
 
-A tester probe of 2026-12-12 ~05:45Z, plugin 0.48.31 (just-dna-enricher 0.10.0, the `mitomap_miss` lane on this
+A tester probe of 2026-12-12 ~04:53Z, plugin 0.48.31 (just-dna-enricher 0.10.0, the `mitomap_miss` lane on this
 machine), host MCP, run unattended. The earlier MT-TL1 run (`assets/mt3243_heteroplasmy`) drafted nothing; this asks
 whether that generalises to the genes MITOMAP is best known for. Spec: `scaffold_module(kinds=["variants.csv"],
 rows=0)` into `data/interim/r39_lhon_mitomap`.
@@ -14,6 +14,9 @@ rows=0)` into `data/interim/r39_lhon_mitomap`.
 
 Upstream (`just_dna_enricher.mitomap_draft`, module docstring): *"Draft ... rows from the MITOMAP-miss increment
 (RM171). **Only the rated misses are written**"*; a photocopy *"is an allele ClinVar already publishes"*.
+
+Over all 37 MT genes, `dry_run=true`: `candidates: 1052`, `variants.csv added: 2` (MT:961 T>CC `[LB]`, MT:12324
+CC>C `[VUS]`), `withheld` `photocopy 679`, `unrated_miss 364`, `unmintable 7`.
 
 ## What it broke on
 

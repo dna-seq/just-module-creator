@@ -1,6 +1,6 @@
 # `reverse_module` round trip on a real module (HFE)
 
-A tester probe of 2026-12-12 ~05:50Z, plugin 0.48.31 (just-dna-compiler 0.10.0), host MCP, run unattended. Module: a
+A tester probe of 2026-12-12 ~04:54Z, plugin 0.48.31 (just-dna-compiler 0.10.0), host MCP, run unattended. Module: a
 copy of `assets/reference_examples/hfe_hemochromatosis`, which carries a `verification.json` with a closure and nine
 check records.
 
