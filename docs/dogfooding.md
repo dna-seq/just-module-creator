@@ -29,23 +29,6 @@ moved these tables, unrecorded. Without `enriched_with`, the same signal says *"
 enricher 0.8.8"*, from `newest_rederive_release`, about the release the other answer calls one with *"no derivation
 record"*: one says a change happened, the other that nothing says whether it did.
 
-## F209 — `registry_upgrade_status` says "21 current version(s) match ..., 21 not current", and explains `held` and `behind` to an answer that is all `would_upgrade`
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (registry client 0.36.0), host MCP, unattended · **Severity:** low ·
-**Status:** open; ours (`tools/research.py`, the message of `registry_upgrade_status`, to the lead). Asset
-`assets/upgrade_status_wording`.
-
-`registry_upgrade_status(target="test", namespace="test-sheep")` answered *"21 current version(s) match on the
-polygon ..., 21 not current. `held` names a sweep verdict to read; `behind` may be a hold from before sweeps were
-recorded. Republishing is the author's call, and never needed for a version that reads `current`."* The first
-"current" is upstream's `version` field (*"current (non-yanked) latest version"*), the second the state `current`;
-read aloud, the sentence says 21 current versions are not current. All 21 items, and 47 of 48 in the catalog, are
-`would_upgrade`, which upstream defines as *"the newest recorded sweep was a dry run that would re-publish it"*; the
-message names neither that state nor what it asks of the author (here: nothing yet, the registry's sweep would
-re-publish them), and spends its guidance on `held` and `behind`, which number zero. An author told "21 not current"
-and "republishing is the author's call" reads it as 21 republishes owed. The docstring lists the five states; the
-message is what a lay author reads.
-
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·

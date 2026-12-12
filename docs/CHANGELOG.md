@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`registry_upgrade_status` says what each state asks of you** (F209): it answered "21 current version(s) match ..., 21 not current" and explained `held` and `behind` to modules that were all `would_upgrade`. The message now tallies by state and explains the states present; `would_upgrade` asks nothing of the author yet.
 - **`check_acmg` says when nothing was stated, and names the blank cells to decide** (F210): with every `acmg_sf` blank it answered "Every stated acmg_sf agrees with the list". It now counts `stated`, says nothing was compared when that is zero, and puts a listed gene's blank cell in `next_step` as the author's call.
 - **`reverse_module` says the attestation it cannot carry** (F212): reversing a closed, checked module answered "Spec written" and pointed at a signature comparison that passes, while the reversed spec had lost its closure and check records. `data.lost` names them and `data.next` says how to restore them.
 - **`study_facts` names the coded `ancestry` column and says how far its join reaches** (F206, F207): it pointed the Catalog's cohort at `population` only, counted the Catalog's `not_found` rows as a study, and told the author to join on pmid without saying the join found nothing. It now reports `not_found_rows`, `studies_csv_pmids` and `joined_pmids`.

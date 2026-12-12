@@ -6,6 +6,25 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F209 — `registry_upgrade_status` says "21 current version(s) match ..., 21 not current", and explains `held` and `behind` to an answer that is all `would_upgrade`
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (registry client 0.36.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`tools/research.py`, the message of `registry_upgrade_status`, to the lead). Asset
+`assets/upgrade_status_wording`.
+
+**Resolved here 2026-12-12:** the message tallies the matched modules by state ("21 module(s) match ..., each read at its latest version: 21 would_upgrade") and explains only the states present, in our words: `would_upgrade` says the registry's sweep would re-publish it and nothing is asked of the author yet. Tests: `tests/test_registry_claims.py::test_upgrade_status_filters_one_namespace_over_every_page`, `::test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author`.
+
+`registry_upgrade_status(target="test", namespace="test-sheep")` answered *"21 current version(s) match on the
+polygon ..., 21 not current. `held` names a sweep verdict to read; `behind` may be a hold from before sweeps were
+recorded. Republishing is the author's call, and never needed for a version that reads `current`."* The first
+"current" is upstream's `version` field (*"current (non-yanked) latest version"*), the second the state `current`;
+read aloud, the sentence says 21 current versions are not current. All 21 items, and 47 of 48 in the catalog, are
+`would_upgrade`, which upstream defines as *"the newest recorded sweep was a dry run that would re-publish it"*; the
+message names neither that state nor what it asks of the author (here: nothing yet, the registry's sweep would
+re-publish them), and spends its guidance on `held` and `behind`, which number zero. An author told "21 not current"
+and "republishing is the author's call" reads it as 21 republishes owed. The docstring lists the five states; the
+message is what a lay author reads.
+
 ## F210 — `check_acmg` with no `acmg_sf` stated says "Every stated acmg_sf agrees with the list", and leaves its own note's decision out of `next_step`
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, ACMG SF v3.3), host MCP, unattended · **Severity:**

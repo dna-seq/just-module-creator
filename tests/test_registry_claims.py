@@ -404,4 +404,62 @@ async def test_upgrade_status_filters_one_namespace_over_every_page(make_client,
     assert stub.asked == [1, 2]
     assert [i["name"] for i in found["data"]["items"]] == ["test_fto_trace", "test_kunkle"]
     assert found["data"]["counts"] == {"current": 99, "held": 1, "behind": 1}
-    assert "2 not current" in found["message"]
+    # F209: a tally by state, and guidance only for the states present.
+    assert "2 module(s) match" in found["message"]
+    assert "1 held, 1 behind" in found["message"]
+    assert "not current" not in found["message"]
+    assert "would_upgrade" not in found["message"]
+
+
+async def test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author(
+    make_client, monkeypatch
+):
+    """F209: 21 `would_upgrade` read as "21 not current" and "republishing is the author's call".
+
+    The registry's own dry run would re-publish them; the message must say nothing is owed yet.
+    """
+    from just_dna_registry.models.api import UpgradeStatusItem, UpgradeStatusReport
+
+    items = [
+        UpgradeStatusItem(
+            namespace="test-sheep",
+            name=f"test_m{n}",
+            version="1.0.0",
+            state="would_upgrade",
+            gap="patch",
+            compiled_under="0.10.0",
+        )
+        for n in range(3)
+    ]
+
+    class _Upgrade:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def upgrade_status(self, *, state=None, page=1, per_page=100):
+            return UpgradeStatusReport(
+                items=items,
+                total=3,
+                page=1,
+                per_page=per_page,
+                counts={"would_upgrade": 3},
+                compiler="0.10.0",
+                swept=1,
+                sweeps_on_record=1,
+                sweeps_since=None,
+            )
+
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: _Upgrade())
+    async with make_client(settings=_online()) as client:
+        found = (
+            await client.call_tool(
+                "registry_upgrade_status", {"target": "test", "namespace": "test-sheep"}
+            )
+        ).structured_content
+    message = found["message"]
+    assert "3 would_upgrade" in message
+    assert "nothing is asked of the author" in message
+    assert "`held`" not in message and "`behind`" not in message

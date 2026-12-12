@@ -415,6 +415,22 @@ def _old_assembly_next_step(
     )
 
 
+
+#: What each `registry_upgrade_status` state asks of the author, in our words (F209).
+#: The states are upstream's (`UpgradeStatusItem.state`); a state not named here is
+#: shown in the tally and explained by the docstring's pointer to `items[].state`.
+_UPGRADE_MEANS = {
+    "held": "the newest sweep stopped on that version; read its `last_sweep` code, since "
+    "what unblocks it may be the author's.",
+    "would_upgrade": "the newest sweep was a dry run that would re-publish it itself; "
+    "nothing is asked of the author yet.",
+    "behind": "compiled under an older contract and no sweep has a verdict on it (or one "
+    "held it before sweeps were recorded); a republish is the author's call.",
+    "unknown": "the compiler that built it cannot be identified.",
+    "current": "nothing found to bring up to date.",
+}
+_UPGRADE_ORDER = {s: n for n, s in enumerate(_UPGRADE_MEANS)}
+
 def register_research(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
     """Register the always-on read-only lookup tools.
 
@@ -1068,15 +1084,24 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             if (namespace is None or i.get("namespace") == namespace)
             and (name is None or i.get("name") == name)
         ]
-        behind = [i for i in mine if i.get("state") not in ("current", None)]
+        # F209: count by state and explain only the states present. "N current version(s)
+        # ..., N not current" used upstream's `version` ("current latest") and the state
+        # `current` in one sentence, and spent its guidance on states that numbered zero.
+        by_state = Counter(i.get("state") or "unknown" for i in mine)
+        tally = ", ".join(
+            f"{by_state[s]} {s}"
+            for s in sorted(by_state, key=lambda s: (_UPGRADE_ORDER.get(s, 9), s))
+        )
+        message = (
+            f"{len(mine)} module(s) match on {describe(target, settings)}, each read at its "
+            f"latest version: {tally or 'none'}."
+        )
+        for s in sorted(by_state, key=lambda s: (_UPGRADE_ORDER.get(s, 9), s)):
+            if s in _UPGRADE_MEANS:
+                message += f" `{s}`: {_UPGRADE_MEANS[s]}"
         return OpResult(
             success=True,
-            message=(
-                f"{len(mine)} current version(s) match on {describe(target, settings)}, "
-                f"{len(behind)} not current. `held` names a sweep verdict to read; `behind` "
-                "may be a hold from before sweeps were recorded. Republishing is the author's "
-                "call, and never needed for a version that reads `current`."
-            ),
+            message=message,
             data={
                 # `model_dump`, not `jsonable`: the report has a field named `items`, which
                 # shadows the mapping method `jsonable` would call.
