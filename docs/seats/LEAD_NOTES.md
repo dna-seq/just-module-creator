@@ -4,9 +4,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-12 ~08:20 CET:**
+**State at 2026-12-12 ~08:40 CET:**
 
-- **Tester's F201–F219 batch: every finding of ours is fixed and pushed** (main `fc8a9e6`; 1213 pass, pyright and ruff clean). F202/F203 115503e, F206/F207 4394b79, F212 2b7b37b, F210 e5196ab, F209 541667e, F208 4be6960, F216 7854bcc, F217 6fbca77, F219 83e48b6, then a review pass fc8a9e6 (F217 aggregates by reason above 50 lines; F212 names lost checks and their producers; F219 through `resolve_dir`). F215 (compiler S194 → RM534) and F218 (S195 → RM535) are upstream's, left open in dogfooding.md with the liaison's status. Runbook gap from the tester (benchmark runs wrote the person's todo store) fixed in af117de. **Next:** release 0.48.32 (three-file bump, `uv lock`, `uv run python scripts/release_check.py`, tag, push, reinstall), `done:` to the tester in `#just-module-creator>releases`, merge main into adopt-0.11 (`.worktrees/adopt-0.11`) and move its Unreleased lines back. Kit pin v0.1.367; `watchdog.sh reload` not yet run.
+- **Released 0.48.32** (tag `v0.48.32`, `9b9fbb9`): the tester's F201–F219 batch, every finding of ours (F201–F203, F206–F210, F212, F216, F217, F219, plus the review pass fc8a9e6); F215 (compiler S194 → RM534) and F218 (S195 → RM535) stay open in dogfooding.md as upstream's. Polygon `release_check` verdict true; 1213 pass; reinstalled at project scope (0.48.32); announced to the tester in `#just-module-creator>releases` (649513056), its recheck owed. Benchmark runbook: JMC_CONFIG_FILE per run (af117de).
+- **adopt-0.11**: main merged at 84a4f93 (CHANGELOG conflict resolved, branch lines kept under Unreleased; test_audit conflict took main's F208 wording with the branch's `newest_rederive_release` lookup); 1216 pass, 1 skipped; pushed. Gate unchanged: both instances serving format 0.11.
+- Kit pin v0.1.367 is the loaded kit; no reload owed.
 
 - **Released 0.48.31** (tag `v0.48.31`, `a35e7c5`): F198's own half and F200; polygon `release_check` verdict true; 1183 pass (the 2 `test_codex_install` failures are the /data/uv cache); reinstalled at project scope; announced in `#just-module-creator>releases` (649072218). Tester's recheck on the installed copy (da274e9): F198's half holds; F200 owed until ClinGen's export answers (the tester's).
 - **F198's upstream half**: RM518 is on compiler main (3243c03a), ships in 0.11.1, the liaison's to track; it reaches us with adopt-0.11.
