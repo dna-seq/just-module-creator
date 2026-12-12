@@ -85,6 +85,8 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F212 | S190 | — | filed 2026-12-12, unanswered: `reverse_module` returns a bare `Path` and its verification-loss notice is only `logger.warning`; asked for it as data (a report return). Our half, passing it through, is the lead's (F212 in dogfooding.md) |
+| — | S191 | — | filed 2026-12-12, unanswered, a question from the tester's HFE probe (`assets/refresh_first_fill_hfe`): `FrequencyRow.variant_key` claims to match the weights key; 2 of 16 do, both indels' keys match no weights column. Nothing of ours depends on the answer |
 | F191 | S186 | RM515 (a minor, placed in 0.12 by their pm, `2e0dbc21`) | answered 2026-12-10 (`f6050328`); RM515 reads a placement-less eutils record in `dbsnp_history`: listed unsupported gives withdrawn, otherwise live plus a coded warning naming both readings; wider than the lookup: eutils serves the id with `merged_sort` 0 but empty `chrpos`/`spdi`/`snp_class`, `classify_rsid` reads only the first two, so online `enrich` keeps the row live and it compiles too; RM515 reads the empty placement and the lane. Filed: `lookup._check_rsid_currency` asks eutils alone, which answers a dbSNP-unsupported rsID `live`, while 0.11's offline `enrich` writes it `withdrawn` from the `dbsnp_history` lane; asks the lookup to read the lane. Nothing of ours to mitigate (a merge would make us a second producer) |
 | F192 | registry S38, S39 | — | S38 answered 2026-12-10 (`14e05da`, docs only, released in registry 0.37.0; currency from `dbsnp_history` waits on S186, the lane arriving with their 0.11 adoption in 0.38). S39 filed 2026-12-10, fixed the same day (`6d538d5`) and released in registry 0.37.0 (PyPI 17:34 UTC), not in our lock: the client stays at 0.36.0 until an instance serves 0.37. The defect: `RegistryClient.hint_variant` sends unset `chrom`/`start` as empty strings (httpx encodes `None` as `''`), so an rsID-only call is a 422 and our frequencies path always falls back. S38 was a doc gap: `hint_variants`' three docstrings say a batch goes online for misses, without saying that needs `offline=False` and a token, while the client defaults offline. Our half (`research.py` never passes `offline=False`) is the lead's F192 |
 | F196 | S188 | RM517 (a minor, placed in 0.12 by their pm, `833223d4`) | answered 2026-12-10 (`bc000bdb`, text only, on their main): today the block means "no row of any source or significance", and the field description, SCHEMAS.md and ENRICHER.md say so; our wording now gives that (the lead's `fe42287`). Counting only rows whose `clin_sig` is under `significance` is RM517, `panel_unmatched_has_rows` narrowed with it; by-source has nothing per row to read. Filed: `panel_provenance.genes_unmatched` counts any `variants.csv` row of a gene (the field's description and `_record_unmatched`), while their design record of 2026-11-28 says the genes that drafted no row; a hand-authored FTO row hid a ClinVar draft that gave FTO nothing under the block's predicate. Asked which the published block means. Our wording half is the lead's (F196 in `docs/dogfooding.md`) |
@@ -129,6 +131,14 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F212 — `reverse_module` drops the notice that the reversed spec loses its attestation and closure (format `S190`)
+
+Filed 2026-12-12 on the tester's probe (`assets/reverse_drops_attestation_hfe`, `f8559bb`). Upstream's `reverse_module`
+knows it drops `verification` (closure and checks) and says so in the private `_verification_loss_notice`, but only to
+`logger.warning`; it returns a bare `Path`, the same on their `main`. Asked: the notice as data, preferably a report
+return. Ours meanwhile: nothing in place; passing it through once it is data is the lead's. Closes when a release
+carrying it is in our lock and our tool's answer carries the notice.
 
 ## F191 — `lookup_variant` says `live` for an rsID 0.11's `enrich` writes `withdrawn` (format `S186`)
 
