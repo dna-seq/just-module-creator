@@ -1,0 +1,50 @@
+# First fills by `refresh_sidecar` on a real module (HFE)
+
+A tester probe of 2026-12-12, plugin 0.48.31 (just-dna 0.10.0), host MCP, run unattended. The question, from
+`docs/UX_TESTER.md`: of the seven sidecars `refresh_sidecar` lists, which fill from nothing, and what each needs
+first. Each run was on its own copy of `assets/reference_examples/hfe_hemochromatosis` (upstream's reference
+example, v0.8.3), with the sidecar under test absent.
+
+The roster, from the tool's own refusal of an unknown name: *"Refreshable: clinical_assertions.csv,
+frequencies.csv, gene_metrics.csv, gene_validity.csv, gwas_effects.csv, literature.csv, resolution.csv."*
+`gene_validity.csv` (F197, `assets/gene_validity_first_fill`) and `clinical_assertions.csv` (F199, needs
+`resolution.csv` first) were probed on 2026-12-10 and are not rerun here.
+
+## What filled
+
+| Sidecar | Needs first | Result |
+|---|---|---|
+| `frequencies.csv` | nothing beyond `resolution.csv` | 156 rows, 16 alleles x 11 gnomAD groups (two alleles have a global row only) |
+| `resolution.csv` (file removed) | nothing | 12 rows, the same subjects as the shipped file |
+| `gene_metrics.csv` | `use`, refused without it | 2 rows: gnomAD v4.1.2 constraint and ClinGen dosage for HFE |
+| `literature.csv` | nothing | 19 rows, one per PMID `studies.csv` cites; `answer_usage` `db=pubmed live=19` |
+| `gwas_effects.csv` (file removed) | `use` | see below |
+
+`compile_module(strict=false)` on the frequencies copy passes, and its BA1 check reads the new table: *"rs1800562
+genotype A/A: clin_sig 'pathogenic' but the faf95 of ALT 'A' in 'nfe' is 0.07062, above the ACMG BA1 threshold"*.
+
+## What it broke on
+
+- **F201.** Without `use`, gene_metrics is refused: *"'unstated' silently skips the source"*. With
+  `use="unstated"` the ClinGen dosage row was written anyway (`gene_metrics.unstated.csv` here), and
+  `use="commercial"` gave the same `fact_signature_after` (`sha256:5e2017a4…`). The only difference is the
+  ClinGen licence row's `declared_use` cell (`licensing_unstated_vs_commercial.diff`; the copy spells the table
+  `sources.csv`).
+- **F202.** Every first fill above says *"N row(s) are on subjects your copy did not have. The source added
+  these."* beside `capture: null` and *"There was no sidecar to capture"*.
+- **F203.** The tool says literature.csv's pass is *"sized by how much has been published rather than by the rows
+  you wrote"*. It made 19 PubMed requests for the module's 19 cited PMIDs.
+
+## Handed to the liaison, not a finding of ours
+
+`frequencies.csv` keys 14 of its 16 alleles by their VRS id, which equals a `vrs_id` in the compiled
+`weights.parquet`. The two indels (`6:26091518:ACC:A`, rs765804978; `6:26094198:GGCACTACGTCTTA:G`, rs1199530060)
+are keyed by coordinate, though each row carries the minted VRS id in `vrs_id`, the same id `weights.parquet`
+holds. `describe_machine_table("frequencies.csv")` gives `variant_key` as *"Coordinate-derived identity of the
+allele (matches the post-expansion weights key)"*. A consumer joining `variant_key` to the weights' VRS ids misses
+both indels. Whether that is the intended key is upstream's to say.
+
+## Reproduce
+
+Copy the reference example, delete the sidecar under test, call `refresh_sidecar(spec_dir=<copy>,
+sidecar=<name>[, use=...])`. The copies were `data/interim/r34_hfe_*` (not committed).
