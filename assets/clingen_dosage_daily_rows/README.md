@@ -1,4 +1,4 @@
-# ClinGen dosage rows accumulate by day: `enrich_facts` re-run on HFE a day's export later
+# ClinGen dosage rows accumulate as the export's date line moves: `enrich_facts` re-run on HFE 16 hours later
 
 A tester probe of 2026-12-12 20:57-21:00Z, plugin 0.48.32 (just-dna-enricher 0.10.0), host MCP, run unattended, while
 rechecking F216. Module: the copy `data/interim/r39_hfe_facts` of `assets/reference_examples/hfe_hemochromatosis` that
@@ -27,16 +27,23 @@ Rows are keyed `(gene, dataset)` (`GeneMetricsRow._KEY_FIELDS`), and the dosage 
 row with **this** run's dataset (`done = {... if row.dataset == dataset}`). The dataset is
 `release_dataset(DOSAGE_LANE, released)`, where `released` is the curation file's date line (`parse_curation_list`:
 *"The release line (`#01 Aug,2026`) is the only version this file carries — ClinGen publishes no numbered release"*).
-On the two downloads tonight that line read 11 Dec and 12 Dec, so it moves with the download day, not with a change
-in ClinGen's curation. The per-release key then works as a per-day key: every re-run on a new day adds one more
-identical row per curated gene. The licence table (`sources.csv` in this copy) gained no row: its ClinGen rows stay layer `annotation` (dataset blank) and layer `gene_metrics` (`11 Dec`, F215's).
+On the two downloads, 05:09Z and 20:58Z on 12 Dec UTC, that line read 11 Dec and 12 Dec. HFE's ratings did not change
+between them; whether any other gene's did is not checked, and is the fact the question turns on. If the line moves
+without the curation moving, every re-run after it moves adds one more identical row per curated gene.
+
+The licence table (`sources.csv` in this copy) gained no row, but the run rewrote one: the ClinGen `annotation` row,
+which read `dataset` `clingen_dosage_11 Dec,2026` after the first run (`assets/enrich_facts_rerun_hfe`), now has a
+blank `dataset` (its `fetched_at` unchanged, 05:09:51Z). The pass labels it by `stated_release` over every ClinGen
+row in the table (`record_table_sources`, RM373), and with two releases present it names none. The `gene_metrics`
+layer row (F215's) keeps `11 Dec`.
 
 ## What it broke on
 
-- **F220** (upstream, to the liaison). A module re-enriched on N days carries N ClinGen dosage rows per gene with
-  identical ratings, each naming a "release" that is a download date; the strict compile accepts them silently, and
+- **F220** (upstream, to the liaison). A module re-enriched across N moves of the date line carries N ClinGen dosage rows per gene with
+  identical ratings (if the ratings did not move), each naming a "release" that may be only a file date; the strict compile accepts them silently, and
   a consumer reading `gene_metrics` gets several rows from one authority for one gene. Whether a new date line with
   unchanged ratings should be a new row is upstream's call: it is their stated design that each release keeps its
-  own row. Not checked: whether ClinGen's date line moves daily always, or only some days.
+  own row. The licence row's release label goes blank at the same time. Not checked: whether ClinGen's date line moves daily,
+  or whether any gene's ratings differ between the two exports.
 - Our half, small: the warning names the passes that added nothing, but says nothing of a pass that added a row for
   a gene it had a row for already. `refresh_sidecar("gene_metrics.csv")` would drop the stale row (not run here).

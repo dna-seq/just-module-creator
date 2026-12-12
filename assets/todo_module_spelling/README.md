@@ -34,4 +34,5 @@ The rest held: `include_done` shows closed records, `state_file` names the file.
 
 `todo(list)` with the absolute path, `assets/lint_blank_defaulted_htt/` and `./assets/lint_blank_defaulted_htt`
 each list record 13 (stored under the old trailing-slash spelling); `assets/htt_cag_repeats` lists nothing.
-**F219 holds fixed.**
+**F219 holds fixed** for listing one stored record by three spellings. Not probed: the `namespace/name` form of
+`module`, and an `add` under one spelling listed under another.

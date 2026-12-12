@@ -28,9 +28,11 @@ offset/limit — slice by character range via Bash"*: the whole answer is one li
 ## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
 
 The same call on a fresh scaffold (`data/interim/r43_brca_big`): the same 6,579 + 12,132 rows, and an answer of
-about 2,600 characters. The genotype sub-list is one example line, *"genotype for rs397507254: ClinVar publishes
+2,362 characters as the host delivered it (counted from the task notification in this session's transcript; 7
+warnings, 1,390 characters). The genotype sub-list is one example line, *"genotype for rs397507254: ClinVar publishes
 TG>T — an allele pair from {T, TG}"*, then *"(and 6578 more row(s) with this reason)"*, under the unchanged count
-line; `tables`, `panel_provenance_status` and `next_step` came back inline. **F217 holds fixed.** The host's
+line; `tables`, `panel_provenance_status` and `next_step` came back inline. **F217 holds fixed** for the long list; the other half, a worklist of fifty lines or fewer passed
+whole, was not probed live (its test covers it). The host's
 task notification showed `>` as `&gt;` in this result and in `check_acmg`'s (the two background results tonight that carried one), where the
 foreground results show `>`; our server writes no entity (checked: no `html.escape` in `src/`), so that is
 the host's wrapping, not ours.
