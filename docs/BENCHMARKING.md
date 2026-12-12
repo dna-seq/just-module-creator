@@ -62,6 +62,18 @@ Beyond the task itself:
 - **No git commands.**
 - Name the scratchpad explicitly, and forbid reading any other.
 
+And one the prompt cannot carry, because it is the launch's, not the agent's:
+
+- **Each run's server gets its own config file.** Start each run with
+  `JMC_CONFIG_FILE=<run dir>/.jmc/.env` in its environment, so its `todo` records and any account it
+  saves land in `<run dir>/.jmc/state.json` beside it. Without it, five sessions of rounds 4 and 5b
+  called `todo(add)` and wrote records into the person's own `state.json`, the file that also holds
+  their saved registry accounts; none called `todo(list)`, so no run read another's notes, but the
+  next one could (the tester, 3717ee9). A run that needs a registry account gets that one account
+  copied into its own store, never the person's file. Whether the variable reached the plugin's
+  server is checked after the run, not assumed: the person's `state.json` must hold the same todo
+  ids as before the round, and the run's own store the records it added.
+
 ## Verifying a run did not cheat
 
 **Ask the agent, and also check independently.** Its recollection is weak evidence; its transcript
