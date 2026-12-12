@@ -324,8 +324,16 @@ def _by_gene(verdicts: object) -> list[AcmgVerdictRow]:
     ]
 
 
+def _acmg_stated(report: AcmgReport) -> int:
+    """Rows that state an `acmg_sf` (true or false); blank is not a statement."""
+    return sum(1 for v in report.verdicts if v.authored is not None)
+
+
 def _acmg_next_step(
-    report: object, mismatches: list[AcmgVerdictRow], unverifiable: list[AcmgVerdictRow]
+    report: AcmgReport,
+    mismatches: list[AcmgVerdictRow],
+    unverifiable: list[AcmgVerdictRow],
+    notes: list[AcmgVerdictRow] | None = None,
 ) -> str:
     """What the author has to decide, with the stale-list case named first."""
     if unverifiable:
@@ -342,12 +350,32 @@ def _acmg_next_step(
             "was written: check both sides, because the row may be right and the archive "
             "behind. A change here is a decision, not a repair."
         )
-    if not getattr(report, "version", None):
+    if not report.version:
         return (
             "No list version was recorded, so nothing was actually compared — that is not "
             "a pass. Read `skipped` and `warnings`."
         )
-    return "Every stated acmg_sf agrees with the list, and verification.json records it."
+    # F210: with nothing stated, "every stated value agrees" could not have failed, and
+    # the blank cells on listed genes are the one decision this run surfaced.
+    stated = _acmg_stated(report)
+    if stated:
+        head = (
+            f"All {stated} stated acmg_sf value(s) agree with the list, and verification.json "
+            "records it."
+        )
+    else:
+        head = (
+            "No row states an acmg_sf, so nothing was compared against the list; "
+            "verification.json records the question as put."
+        )
+    if notes:
+        genes = ", ".join(n.gene or "?" for n in notes)
+        head += (
+            f" Decide for {genes}: on the list, and the cell is blank. Set acmg_sf=true if the "
+            "module means to carry the flag; leaving it blank states nothing. That choice is "
+            "the author's, never the list's to fill."
+        )
+    return head
 
 
 def register_checks(mcp: FastMCP, settings: Settings) -> None:
@@ -635,6 +663,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         attested, note = _attest([acmg_record(report)], target)
         mismatches = _by_gene(report.mismatches)
         unverifiable = _by_gene(report.unverifiable)
+        notes = _by_gene(report.notes)
         # `AcmgReport.clean` is a `Verdict` since enricher 0.7.1 (our `S100`): falsy when
         # it carries a code, and `offline` is a code, so a run that read no list is a
         # `no` upstream — a gate has to pick an exit status. This is not a gate, so the
@@ -657,11 +686,12 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             ),
             mismatches=mismatches,
             unverifiable=unverifiable,
-            notes=_by_gene(report.notes),
+            stated=_acmg_stated(report) if read_a_list else None,
+            notes=notes,
             warnings=list(report.warnings),
             attested=attested,
             attestation_note=note,
-            next_step=_acmg_next_step(report, mismatches, unverifiable),
+            next_step=_acmg_next_step(report, mismatches, unverifiable, notes),
         )
 
     # ----------------------------------------------------------------------- #

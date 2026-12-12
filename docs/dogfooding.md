@@ -46,20 +46,6 @@ re-publish them), and spends its guidance on `held` and `behind`, which number z
 and "republishing is the author's call" reads it as 21 republishes owed. The docstring lists the five states; the
 message is what a lay author reads.
 
-## F210 — `check_acmg` with no `acmg_sf` stated says "Every stated acmg_sf agrees with the list", and leaves its own note's decision out of `next_step`
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, ACMG SF v3.3), host MCP, unattended · **Severity:**
-low · **Status:** open; ours (`tools/checks.py`, `_acmg_next_step`, to the lead). Asset `assets/acmg_blank_hfe`.
-
-On a copy of the HFE reference, whose 13 rows leave `acmg_sf` blank, `check_acmg` answered `checked: 13`,
-`clean: true` and `next_step` *"Every stated acmg_sf agrees with the list, and verification.json records it."* No row
-states a value. The same copy with `acmg_sf=true` on every row gets the identical `checked`, `clean` and `next_step`;
-only `notes` tells them apart, where the blank copy carries *"HFE is on ACMG SF v3.3 ... set it to true if the module
-means to carry the flag"*. That is a decision for the pilot (CLAUDE.md §10: a revisit outputs a decision list), and
-the line an agent acts on says there is none. The check itself can fail (`false` on every row gives an HFE mismatch),
-and upstream's attestation is honest (*"13 row(s) leave acmg_sf blank for a listed gene"*); the vacuous sentence is
-ours. Asked of the green: could "every stated value agrees" have failed with zero stated? No.
-
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·

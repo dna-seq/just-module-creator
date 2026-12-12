@@ -4056,8 +4056,14 @@ class AcmgReportModel(BaseModel):
     )
     checked: int | None = Field(
         default=None,
-        description="Rows whose `acmg_sf` was compared. **Null means the check did not "
-        "run**; zero means it ran and the module states none.",
+        description="Rows the question could be asked about (upstream's `checked`: a gene "
+        "the list could be read for, blank cells included). **Null means the check did not "
+        "run.** How many rows state a value is `stated`.",
+    )
+    stated: int | None = Field(
+        default=None,
+        description="Rows that state an `acmg_sf` (true or false). Zero means every cell is "
+        "blank, so `clean` compared nothing. Null when no list was read.",
     )
     clean: bool | None = Field(
         default=None,
