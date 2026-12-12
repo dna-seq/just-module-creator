@@ -11,20 +11,20 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
-- **Claude Code 2.1.345** (read 2026-12-11 from the public `CHANGELOG.md` of `anthropics/claude-code`, the local
-  cache stopping at 2.1.341; no 2.1.342 to 2.1.344 sections).
-  - *Fixed what hit us:* a conversation stuck on "Prompt is too long" when the MCP tools are too large for one
-    request (claude-code#102389); long calls to a local
-    MCP server timing out after the computer wakes from sleep (our corpus-sized tools); an MCP server skipped for up
-    to 15 minutes after its settings are corrected; a plugin uninstalled after a rename when its marketplace cannot
-    be read, or no longer loading after a marketplace update brought a bad `marketplace.json`.
-  - *Outside the plugin:* subagents' worktrees no longer stay locked after their background work ends
-    (the person's global rule on unlocking worktrees was written against that behaviour).
-  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, MCP
-    elicitation beyond screen-reader wording, skills served by a server, or `engines`. *Nothing for us:* workflows,
-    fullscreen and screen reader, providers and sign-in, managed settings and sandbox, auto mode, hooks' new fields,
-    OpenTelemetry, Remote Control and the web, the self-hosted runner, VS Code, Windows-only fixes.
-  - The 2.1.341 read's *Breaks us, watch* items still stand (under Earlier marks).
+- **Claude Code 2.1.346** (read 2026-12-12 from the public `CHANGELOG.md` of `anthropics/claude-code`).
+  - *Breaks us, watch (unmeasured):* "results of background MCP tools over 50,000 characters" are now saved to a
+    file, unless a tool raises the cap with `anthropic/maxResultSizeChars` (none of ours declares it). Our `task=True`
+    tools (the drafters, the enrich passes, `refresh_sidecar`, `remote_draft`, `remote_derive`) run in the background
+    on the 2026-07-28 wire; no result of theirs is measured against the cap, so one that crosses it reaches the model
+    as a file to read. `fetch_fulltext` and `read_supplementary` are not task tools: a whole article still comes inline.
+  - *Touches our recipe:* `claude plugin uninstall` now warns when a plugin's saved options or secrets may be left
+    behind. Our manifest declares no saved options, so §10's reinstall recipe should see no warning; a warning there
+    is a finding.
+  - *Nothing for us:* tool-list changes now seen from a server that does not declare `tools.listChanged` (fastmcp
+    advertises it on the 2026-07-28 wire Claude Code negotiates, `subscriptions/listen` being on by default); the `AGENTS.md` load after `/cd`; the
+    MCP form's cursor; `claude mcp get` redacting secret headers; the sandbox, OpenTelemetry, Remote Control,
+    self-hosted runner, VS Code, Windows and macOS items. Nothing names the 2026-07-28 wire, input-required,
+    `${CLAUDE_PLUGIN_ROOT}` or tool annotations. The 2.1.341 read's *Breaks us, watch* items still stand.
 
 - **Codex `codex-cli` 0.175.0** (read 2026-12-10 from the release notes, `rust-v0.168.0` to `rust-v0.175.0` with
   0.169.1 and the 0.167.x patches; PR bodies read where they could change a verdict).
@@ -51,6 +51,21 @@ and a version past the mark is read from the host's release notes against the li
     HTTP-only MCP fixes, the `-c` deprecation, hook `onFailure: block`, Claude home-skill migration.
 
 Earlier marks:
+
+- **Claude Code 2.1.345** (read 2026-12-11 from the public `CHANGELOG.md` of `anthropics/claude-code`, the local
+  cache stopping at 2.1.341; no 2.1.342 to 2.1.344 sections).
+  - *Fixed what hit us:* a conversation stuck on "Prompt is too long" when the MCP tools are too large for one
+    request (claude-code#102389); long calls to a local
+    MCP server timing out after the computer wakes from sleep (our corpus-sized tools); an MCP server skipped for up
+    to 15 minutes after its settings are corrected; a plugin uninstalled after a rename when its marketplace cannot
+    be read, or no longer loading after a marketplace update brought a bad `marketplace.json`.
+  - *Outside the plugin:* subagents' worktrees no longer stay locked after their background work ends
+    (the person's global rule on unlocking worktrees was written against that behaviour).
+  - Nothing in the range names the 2026-07-28 wire, input-required, `${CLAUDE_PLUGIN_ROOT}`, tool annotations, MCP
+    elicitation beyond screen-reader wording, skills served by a server, or `engines`. *Nothing for us:* workflows,
+    fullscreen and screen reader, providers and sign-in, managed settings and sandbox, auto mode, hooks' new fields,
+    OpenTelemetry, Remote Control and the web, the self-hosted runner, VS Code, Windows-only fixes.
+  - The 2.1.341 read's *Breaks us, watch* items still stand (under Earlier marks).
 
 - **Claude Code 2.1.341** (read 2026-12-10 from `~/.claude/cache/changelog.md`, 2.1.321 to 2.1.341; no 2.1.324 or
   2.1.338 sections). Read by a subagent against the list below, each claim it made that bears on us checked here.
