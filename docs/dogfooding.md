@@ -247,6 +247,32 @@ cannot tell it lost F508del; the rows it kept say *"as compared to patients with
 A CF pharmacogenomics module drafted this way holds the drug-response rows for people without the variant only.
 MT-RNR1's haploid rows, the other half of the claim, hold.
 
+## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
+"gene_metrics", …)`, to the liaison). Asset `assets/enrich_facts_rerun_hfe`.
+
+On a copy of the HFE reference, the first `enrich_facts` wrote one ClinGen licence row, layer `annotation` (the dosage
+pass's own). A second run with nothing changed left both sidecars byte-identical and added a second, layer
+`gene_metrics`, same dataset. The gnomAD gene_metrics pass records a row for every source in the rows it rewrites,
+and on the second run those include the ClinGen rows the dosage pass merged in. `clingen.py` guards this exact case
+for itself (*"`covered` rather than `out` is the predicate because `out` carries the rows a previous run merged
+in"*); the sibling pass does not. The published `licensing.csv` then depends on how many times the tool ran.
+
+## F216 — `enrich_facts` reports `rows_written` as the table's length: a run that changes nothing says 156 rows written
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/passes.py`, `rows[name] = len(result.rows)`, to the lead). Asset `assets/enrich_facts_rerun_hfe`.
+
+The second run of F215's probe answered `rows_written: {frequencies: 156, gene_metrics: 2, dosage: 2}` beside
+sidecars byte-identical to the first run's, with `covered` and `missing` empty for all three passes. `rows` on
+upstream's result is the merged table, so the field counts what the file holds, not what was written, and on a
+re-run it even rises (gene_metrics 1 → 2: the ClinGen row is now in the table). Empty `covered` and empty `missing`
+on a successful run say nothing about the 16 variants and one gene the file holds; whether the passes skipped them as
+already present or asked again is not in the answer (unchecked), and an agent cannot tell this run from one that
+consulted nobody.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
