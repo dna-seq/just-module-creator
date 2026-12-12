@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`reverse_module` says the attestation it cannot carry** (F212): reversing a closed, checked module answered "Spec written" and pointed at a signature comparison that passes, while the reversed spec had lost its closure and check records. `data.lost` names them and `data.next` says how to restore them.
 - **`study_facts` names the coded `ancestry` column and says how far its join reaches** (F206, F207): it pointed the Catalog's cohort at `population` only, counted the Catalog's `not_found` rows as a study, and told the author to join on pmid without saying the join found nothing. It now reports `not_found_rows`, `studies_csv_pmids` and `joined_pmids`.
 - **`refresh_sidecar` on a first fill and on literature.csv** (F202, F203): a first fill no longer lists every row as one "the source added", and literature.csv is no longer warned about as sized by how much has been published; its pass checks the PMIDs your module cites.
 - **`refresh_sidecar` says why it asks for `use`** (F201): the refusal said `unstated` silently skipped ClinGen or the GWAS Catalog; neither pass skips. `use` is the declared_use of the licence row the pass writes, and `unstated` is accepted.

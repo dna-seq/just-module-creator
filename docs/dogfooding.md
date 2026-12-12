@@ -60,22 +60,6 @@ the line an agent acts on says there is none. The check itself can fail (`false`
 and upstream's attestation is honest (*"13 row(s) leave acmg_sf blank for a listed gene"*); the vacuous sentence is
 ours. Asked of the green: could "every stated value agrees" have failed with zero stated? No.
 
-## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; ours (`tools/advanced.py`, `reverse_module`, to the lead). Asset
-`assets/reverse_drops_attestation_hfe`.
-
-The docstring: *"Use it to recover a spec from a compiled-only module, or to prove a round-trip"*; the answer:
-*"Spec written to …"* and *"Compare `module_signature` on this and on the original spec."* On a compile of the HFE
-reference, whose manifest carries a closure and nine check records, the reversed spec's signature matches, and its
-recompile has the same `artifact_digest`, but `verification: null` and a new warning, *"This module records no
-closure"*. Upstream says so at the reverse itself: `_verification_loss_notice`, *"the reversed spec will carry
-neither: ... Re-run the enricher on %s to re-attest, and close it yourself"*, emitted as `logger.warning`, with the
-comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper returns none of it, so over MCP the loss
-is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
-warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
-
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·

@@ -6,6 +6,24 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/advanced.py`, `reverse_module`, to the lead). Asset
+`assets/reverse_drops_attestation_hfe`.
+
+**Resolved here 2026-12-12:** `reverse_module` reads the source artifact's public manifest and, when it records a closure or check records, says in its message that the reversed spec carries neither, lists them in `data.lost`, and names the remedy in `data.next` (`enrich_module` to re-attest, then `close_module`). Upstream's half (its notice is a log line only) is format S190, answered by compiler triage. Test: `tests/test_pipeline.py::test_reverse_says_the_attestation_it_cannot_carry`.
+
+The docstring: *"Use it to recover a spec from a compiled-only module, or to prove a round-trip"*; the answer:
+*"Spec written to …"* and *"Compare `module_signature` on this and on the original spec."* On a compile of the HFE
+reference, whose manifest carries a closure and nine check records, the reversed spec's signature matches, and its
+recompile has the same `artifact_digest`, but `verification: null` and a new warning, *"This module records no
+closure"*. Upstream says so at the reverse itself: `_verification_loss_notice`, *"the reversed spec will carry
+neither: ... Re-run the enricher on %s to re-attest, and close it yourself"*, emitted as `logger.warning`, with the
+comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper returns none of it, so over MCP the loss
+is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
+warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
+
 ## F206 — `study_facts` says the Catalog's ancestry belongs in `population`; 0.10's `studies.csv` has an `ancestry` column for it
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·

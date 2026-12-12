@@ -29,6 +29,7 @@ from anyio.to_thread import run_sync
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
+from just_dna_format.manifest import read_manifest
 from just_dna_registry import RegistryError
 from mcp.types import ToolAnnotations
 
@@ -162,17 +163,45 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
         Use it to recover a spec from a compiled-only module, or to prove a
         round-trip: `module_signature` on the original spec and on the reversed
         one must match. That fixed point is what the format guarantees.
+
+        **The content round-trips; the attestation does not.** When the artifact's
+        manifest records a closure or check records, the reversed spec carries
+        neither, and `data.lost` says which: re-attest with `enrich_module`, then
+        `close_module` once you are satisfied.
         """
         source = resolve_dir(parquet_dir, settings)
         out = resolve_dir(output_dir, settings, must_exist=False)
         written = await run_sync(lambda: compiler.reverse_module(source, out))
+        # F212: upstream says this at the reverse only as a log line on stderr, which
+        # no MCP caller reads, and the signature comparison we point at passes. So we
+        # say it ourselves, from the public manifest (never upstream's private notice).
+        manifest_path = source / "manifest.json"
+        verification = (
+            read_manifest(manifest_path).verification if manifest_path.is_file() else None
+        )
+        lost: list[str] = []
+        if verification is not None:
+            if verification.checks:
+                lost.append(f"{len(verification.checks)} check record(s)")
+            if verification.closure is not None:
+                lost.append("the closure")
+        message = f"Spec written to {written}."
+        next_step = "Compare `module_signature` on this and on the original spec."
+        if lost:
+            message += (
+                f" The source artifact recorded {' and '.join(lost)}; the reversed spec carries "
+                "neither, because they were put against sources and a sign-off this step cannot "
+                "repeat. Its recompile will say the module records no closure."
+            )
+            next_step += (
+                " That match is the content only. To restore the attestation, run "
+                "`enrich_module` on the reversed spec to re-attest its checks, then "
+                "`close_module` once you are satisfied with it."
+            )
         return OpResult(
             success=True,
-            message=f"Spec written to {written}.",
-            data={
-                "spec_dir": str(written),
-                "next": "Compare `module_signature` on this and on the original spec.",
-            },
+            message=message,
+            data={"spec_dir": str(written), "lost": lost, "next": next_step},
         )
 
     # ----------------------------------------------------------------- #
