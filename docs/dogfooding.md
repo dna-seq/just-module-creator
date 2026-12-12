@@ -177,6 +177,38 @@ the line an agent acts on says there is none. The check itself can fail (`false`
 and upstream's attestation is honest (*"13 row(s) leave acmg_sf blank for a listed gene"*); the vacuous sentence is
 ours. Asked of the green: could "every stated value agrees" have failed with zero stated? No.
 
+## F211 — `draft_from_mitomap` calls itself "the only source here for mtDNA"; on the LHON genes it drafts nothing and `draft_from_clinvar` drafts 23 rows
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/passes.py`, the docstring and the empty-run `next_step`, to the lead). Asset
+`assets/mitomap_lhon_draft`.
+
+The docstring: *"MITOMAP is **CC-BY-3.0** and the only source here for mtDNA."* On a fresh scaffold,
+`draft_from_mitomap(genes=["MT-ND4","MT-ND1","MT-ND6"])` answered `candidates: 151`, `tables: []`, `withheld`
+`photocopy 97` (*"publish an allele ClinVar already carries and were not drafted"*) and `unrated_miss 54`, and
+`next_step` *"Nothing was drafted ... it may simply have nothing for what you asked."* The source had 151 rows. The same
+three genes through `draft_from_clinvar(dry_run=true)` would add 23 `variants.csv` rows. Upstream's drafter is built
+as *"the MITOMAP-miss increment (RM171). **Only the rated misses are written**"*, an increment over ClinVar. An agent
+building an mtDNA module reads our docstring, calls this tool, gets nothing and is told the source may have nothing;
+neither the docstring nor the answer names `draft_from_clinvar`. MT-TL1 gave the same empty draft
+(`assets/mt3243_heteroplasmy`), so this is two of two genes tried, not one case.
+
+## F212 — `reverse_module` drops upstream's notice that the reversed spec loses its attestation and closure
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/advanced.py`, `reverse_module`, to the lead). Asset
+`assets/reverse_drops_attestation_hfe`.
+
+The docstring: *"Use it to recover a spec from a compiled-only module, or to prove a round-trip"*; the answer:
+*"Spec written to …"* and *"Compare `module_signature` on this and on the original spec."* On a compile of the HFE
+reference, whose manifest carries a closure and nine check records, the reversed spec's signature matches, and its
+recompile has the same `artifact_digest`, but `verification: null` and a new warning, *"This module records no
+closure"*. Upstream says so at the reverse itself: `_verification_loss_notice`, *"the reversed spec will carry
+neither: ... Re-run the enricher on %s to re-attest, and close it yourself"*, emitted as `logger.warning`, with the
+comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper returns none of it, so over MCP the loss
+is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
+warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
