@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_old_assembly` no longer sends a substitution to a neighbouring base** (F213): a strand-flipped SNV (HFE C282Y asked as C>T) was told, as for an indel, to ask one base right, where another variant answers. `next_step` now reads the alleles: a substitution is asked again at the same position on the other strand, or without alleles. Upstream's message still reads every miss as an indel (format S192).
+
 ## [0.48.31] — 2026-12-11
 
 - **`refresh_sidecar` says when a fill is half a table** (F200): a pass that did not run (STRchive's lane unreadable, a source down) is named in `next_step`, which no longer tells a first fill to commit the file as if it were whole; run it again once the source answers.

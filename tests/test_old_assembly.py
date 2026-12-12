@@ -19,6 +19,7 @@ from just_dna_enricher.locations import ANSWER_STORE_VAR
 
 from just_module_creator import net
 from just_module_creator.settings import Settings
+from just_module_creator.tools.research import _allele_shape
 
 REPLIES = Path(__file__).resolve().parent.parent / "assets" / "grch37_replies"
 APOE_E4 = json.loads((REPLIES / "overlap_19_45411941.json").read_text())
@@ -204,3 +205,54 @@ async def test_a_second_ask_says_it_came_from_the_hosts_stored_answers(
     assert [u.split(" release=")[1] for u in second["answer_usage"]] == [
         "ensembl_75 stored=1 live=0"
     ]
+
+
+# HFE p.C282Y as GRCh37's overlap endpoint records it (assets/old_assembly_strand_flip_hfe).
+C282Y = [{"id": "rs1800562", "start": 26093141, "end": 26093141, "alleles": ["G", "A"]}]
+
+
+async def test_a_substitution_on_the_other_strand_is_never_sent_to_a_neighbouring_base(
+    make_client, monkeypatch
+):
+    """F213: C>T is the record's G>A on the other strand. The old next_step read every `none`
+    with alleles as an indel and named 26093142, whose record is another variant
+    (rs1177377262). For a substitution it now names the same position, complemented."""
+    _serving(monkeypatch, C282Y)
+    async with make_client(settings=_online()) as client:
+        result = await client.call_tool(
+            "lookup_old_assembly", {"chrom": "6", "start": 26093141, "ref": "C", "alts": "T"}
+        )
+    payload = result.structured_content or {}
+    assert payload["outcome"] == "none"
+    step = payload["next_step"]
+    assert "substitution" in step and "as G>A" in step
+    assert "different variant, never author it" in step
+    assert "one base right" not in step
+
+
+@pytest.mark.parametrize(
+    ("ref", "alts", "shape"),
+    [
+        ("C", "T", "snv"),
+        ("c", "T, G", "snv"),
+        ("AG", "TC", "same_length"),
+        ("ATCT", "A", "indel"),
+        ("A", "T,AT", "indel"),
+        ("C", None, "unknown"),
+        (None, "T", "unknown"),
+    ],
+)
+def test_the_allele_shape_decides_whether_an_anchor_can_move(ref, alts, shape) -> None:
+    assert _allele_shape(ref, alts) == shape
+
+
+async def test_alleles_given_on_one_side_only_say_the_neighbour_is_for_an_indel_only(
+    make_client, monkeypatch
+):
+    _serving(monkeypatch, C282Y)
+    async with make_client(settings=_online()) as client:
+        result = await client.call_tool(
+            "lookup_old_assembly", {"chrom": "6", "start": 26093141, "ref": "C"}
+        )
+    step = (result.structured_content or {})["next_step"]
+    assert "26093142" in step and "Only for an indel" in step

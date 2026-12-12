@@ -212,24 +212,6 @@ comment *"losing it invisibly is the S16 silent-success shape."* Our wrapper ret
 is invisible at the step where it happens, and the agent is pointed at the one comparison that passes. The later compile
 warning names closure only; the lost check records and the re-attest remedy appear nowhere in what the agent reads.
 
-## F213 — `lookup_old_assembly` reads a strand-flipped SNV as an indel, and the base its `next_step` names recovers a different variant
-
-**Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, Ensembl GRCh37 release 116), host MCP, unattended ·
-**Severity:** high · **Status:** open; the `next_step` is ours (`tools/research.py`, `_old_assembly_next_step`, to
-the lead); the message's indel-only reading and the overlapping record's alleles left unsaid are upstream's
-(`just_dna_enricher.grch37`, to the liaison). Asset `assets/old_assembly_strand_flip_hfe`.
-
-The docstring: *"`ref` and `alts` (comma-separated) narrow it. An indel is matched only where Ensembl anchors its own
-record ... there `none` is not absence."* HFE p.C282Y asked as `6:26093141 G>A` recovers rs1800562. Asked on the other
-strand, `C>T`, as an old array or paper may print it, the answer is `none` with *"1 dbSNP record(s) overlap the
-position ... An indel is recorded at one anchor only: retry at a neighbouring anchor"* and our `next_step` *"for an
-indel ... Ask again one base right with the alleles padded from there."* Both alleles are single bases; there is
-nothing to pad. Following it, `6:26093142 C>T`, returns `recovered`, rs1177377262, *"author that rs-number instead of
-the coordinate"*: a different variant, under the tool's instruction to author it. p.H63D (rs1799945) asked as the
-complement `G>A` gets the same advice. Our `next_step` fires on every `none` with alleles given, whatever their length;
-the answer never says the overlapping record starts at the position with alleles `G/A`, the exact complement, which is
-the reading upstream's `enrich` already gives a strand flip (RM382, F-list in `just-dna-format-pending-fixes.md`).
-
 ## F214 — `draft_from_clinpgx` says F508del is recovered; it drafts only the non-carrier genotype and skips every carrier row as a "structural allele"
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0, snapshot `clinpgx_2026-08-05`), host MCP, unattended

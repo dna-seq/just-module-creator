@@ -354,22 +354,65 @@ def _collapse_pubmind(withheld: list[LintAlteration]) -> list[LintAlteration]:
     return out
 
 
-def _old_assembly_next_step(outcome: str, *, start: int, alleles: bool) -> str | None:
-    """Our reading beside upstream's message (F152): the base to ask next after a `none`.
+_COMPLEMENT = str.maketrans("ACGT", "TGCA")
+
+
+def _allele_shape(ref: str | None, alts: str | None) -> str:
+    """`snv`, `same_length` (an MNV), `indel`, or `unknown` when one side was not given.
+
+    Only an indel can sit at an anchor Ensembl chose: a substitution has one position, so the
+    record a base away is a different variant (F213)."""
+    alt_list = [a.strip().upper() for a in (alts or "").split(",") if a.strip()]
+    wanted = ref.strip().upper() if ref else ""
+    if not wanted or not alt_list:
+        return "unknown"
+    if any(len(a) != len(wanted) for a in alt_list):
+        return "indel"
+    return "snv" if len(wanted) == 1 else "same_length"
+
+
+def _old_assembly_next_step(
+    outcome: str, *, start: int, ref: str | None, alts: str | None
+) -> str | None:
+    """Our reading beside upstream's message (F152, F213): the base to ask next after a `none`.
 
     Since enricher 0.8.7 (RM444) upstream's text says a `none` beside overlapping records is not
     absence, and names this tool's `ref`/`alts` for an ambiguity, so neither is repeated here.
-    What stays ours is the concrete neighbour for alleles given in VCF's padded spelling.
-    Asking again without alleles is not offered: at a padded position that returns the anchor
-    base's own record, a different variant.
+    What stays ours is the concrete next ask. For an indel that is the neighbour, for alleles in
+    VCF's padded spelling. For a substitution it is never the neighbour, whose record is another
+    variant (F213: HFE C282Y asked as C>T at 26093141 sent the agent to 26093142, rs1177377262);
+    it is the same position on the other strand, which an old array or paper may have printed.
+    Asking again without alleles is not offered for an indel: at a padded position that returns
+    the anchor base's own record, a different variant. For a substitution it is safe.
     """
-    if outcome == "none" and alleles:
+    if outcome != "none" or not (ref or alts):
+        return None
+    shape = _allele_shape(ref, alts)
+    indel = (
+        "Not evidence that dbSNP lacks the variant: for an indel, Ensembl anchors its padded "
+        f"record where it chooses, which can be {start + 1} rather than a VCF's {start}. Ask "
+        "again one base right with the alleles padded from there."
+    )
+    if shape == "indel":
+        return indel
+    if shape == "unknown":
         return (
-            "Not evidence that dbSNP lacks the variant: for an indel, Ensembl anchors its padded "
-            f"record where it chooses, which can be {start + 1} rather than a VCF's {start}. Ask "
-            "again one base right with the alleles padded from there."
+            f"{indel} Only for an indel: if this is a substitution (one base each side), the "
+            f"record at {start + 1} is a different variant. Give both `ref` and `alts` to tell."
         )
-    return None
+    wanted = (ref or "").strip().upper()
+    alt_list = [a.strip().upper() for a in (alts or "").split(",") if a.strip()]
+    other_alts = ",".join(a.translate(_COMPLEMENT) for a in alt_list)
+    flipped = f"{wanted.translate(_COMPLEMENT)}>{other_alts}"
+    return (
+        f"This is a substitution, so Ensembl's indel anchoring does not apply and the retry at a "
+        f"neighbouring anchor the message names is not for it: a record at {start - 1} or "
+        f"{start + 1} is a different variant, never author it. No record at {start} carries "
+        f"{wanted}>{','.join(alt_list)}. Ask again at {start} as {flipped}, the other strand's "
+        "spelling, which an old array or paper may have printed; a record there is your variant "
+        f"only if your source used that strand. Or ask at {start} without alleles to see which "
+        "alleles the record starting there carries."
+    )
 
 
 def register_research(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
@@ -1504,9 +1547,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsids=list(found.rsids),
             candidates=jsonable(found.candidates),
             message=str(found),
-            next_step=_old_assembly_next_step(
-                found.outcome, start=start, alleles=bool(ref or alts)
-            ),
+            next_step=_old_assembly_next_step(found.outcome, start=start, ref=ref, alts=alts),
             answer_usage=usage,
         )
 
