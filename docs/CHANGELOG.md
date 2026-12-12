@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`sequence_uri` takes a seqrepo service** (`enrich_module`, `draft_from_cpic`, `draft_from_civic`): `seqrepo+https://…` names a seqrepo REST service read in place of the default remote one, online only; the registry serves GRCh38 at `/api/v1/seqrepo` from 0.37.0 on both instances. The tool asks the service for chromosome 1 before the run, so a URL that does not answer refuses instead of reading no bases, and offline refuses. Before, every URI but a FASTA's was refused.
+
 ## [0.48.32] — 2026-12-12
 
 - **`todo` finds a module's records however its directory is spelled** (F219): a trailing slash or a relative path listed nothing for a spec directory with open records, which a resuming agent reads as nothing pending.
