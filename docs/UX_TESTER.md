@@ -115,7 +115,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-05:40Z, 0.48.31, host MCP, unattended**
+**First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-04:40Z, 0.48.31, host MCP, unattended**
 (the "Next probe candidate" below, done; `assets/refresh_first_fill_hfe`, dbc389a). On copies of the HFE reference:
 frequencies, resolution, gene_metrics (needs `use`) and literature all fill from nothing. Findings F201 (the `use`
 refusal's "unstated silently skips" is false for ClinGen), F202 ("The source added these" on a first fill), F203
