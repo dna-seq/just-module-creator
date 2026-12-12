@@ -122,7 +122,7 @@ counted as a study; zero join unsaid), asset `assets/study_facts_hfe`. `draft_fr
 `assets/pubmind_hfe_draft`. `compare_modules` reference vs `r34_hfe_gwas`: held (licence `dataset` change, derived
 `gwas_effects.csv` moved 195→200), no finding. All four to the lead (649498276). Owed: at the fix, recheck all four;
 for F204, also whether a compile under `commercial` refuses the PubMind row once a genotype is decided (unchecked).
-`audit_module(enriched_with="0.8.3")` on the HFE reference, same morning: F208 (upstream's unknown 0.8.8 dropped where a known change exists), asset `assets/audit_enriched_with_hfe`, to the lead. That grep was 20 hand-picked tool names, not the roster: the next candidates come from diffing the registered tools against these docs and `assets/*/README.md`. F204's compile half checked the same morning (the gate refuses; PubMind-derived rows were removed from the asset in 9ba7d99, the blob stays in 8ae46fb, on the desk).
+`audit_module(enriched_with="0.8.3")` on the HFE reference, same morning: F208 (upstream's unknown 0.8.8 dropped where a known change exists), asset `assets/audit_enriched_with_hfe`, to the lead. That grep was 20 hand-picked tool names, not the roster: the next candidates come from diffing the registered tools against these docs and `assets/*/README.md`. F204's compile half checked the same morning (the gate refuses; PubMind-derived rows were removed from the asset in 9ba7d99, the blob stays in 8ae46fb; whether to rewrite history is desk #719, default: leave it).
 
 **First fills of the seven `refresh_sidecar` sidecars, 2026-12-12 ~04:25-04:40Z, 0.48.31, host MCP, unattended**
 (the "Next probe candidate" below, done; `assets/refresh_first_fill_hfe`, dbc389a). On copies of the HFE reference:
