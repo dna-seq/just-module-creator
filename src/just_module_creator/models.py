@@ -2839,7 +2839,10 @@ class SidecarRefreshReport(BaseModel):
     )
     only_in_rederived: list[SidecarRow] = Field(
         default_factory=list,
-        description="Rows on subjects the captured copy did not have. The source added these.",
+        description=(
+            "Rows on subjects the captured copy did not have. The source added these. Empty on a "
+            "first fill: with no copy there is nothing to compare, and `rows_rederived` is the count."
+        ),
     )
     conflicts: list[SidecarConflict] = Field(
         default_factory=list,

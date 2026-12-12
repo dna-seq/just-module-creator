@@ -64,7 +64,7 @@ exact false negative this tool exists to prevent.
 **Nothing here is gated, and the cost is said out loud instead.** The measurement
 behind the old gate stands — a refresh runs whichever pass owns the sidecar, and
 `gwas_effects.csv`'s is measured at 382 requests for one real module — but that
-is true of the two sidecars marked `corpus_sized` and not of the other five. The
+is true of the one sidecar marked `corpus_sized` and not of the other six. The
 gate moved from the tool to its argument on 2026-08-22 and left entirely with the
 mode axis in 0.21.0; what replaces it is a `ctx.info` warning and a paragraph in
 the tool's own docstring. Re-deriving `resolution.csv` was the highest-value
@@ -224,9 +224,11 @@ class Sidecar:
     signature: Callable[[Sequence[BaseModel]], str]
     passes: tuple[SidecarPass, ...]
     #: Its pass is sized by how much has been published rather than by what you
-    #: named — two of the seven. Nothing refuses it any more: the tier that did is
+    #: named — one of the seven, `gwas_effects.csv`. (`literature.csv` is not: its
+    #: pass checks the PMIDs the module cites, so it is bounded by your own rows;
+    #: F203.) Nothing refuses it any more: the tier that did is
     #: gone (0.21.0), and hiding the tool never made the pass cheaper, it only made
-    #: the five bounded entries unreachable through the same door. What the marker
+    #: the bounded entries unreachable through the same door. What the marker
     #: does now is make the cost visible *before* the call — `refresh_sidecar` says
     #: it in `ctx.info` and names both in its own docstring, and
     #: `tests/test_refresh.py` pins the docstring against this set so the warning
@@ -351,8 +353,8 @@ ROSTER: dict[str, Sidecar] = {
         ),
     ),
     "literature.csv": Sidecar(
-        # `enrich_literature` searches per variant across the whole corpus.
-        corpus_sized=True,
+        # `enrich_literature` checks each PMID the module cites (PubMed, plus a DOI and a
+        # full-text check per PMID): sized by the author's citations, not by a corpus.
         csv="literature.csv",
         model=LiteratureRow,
         fact_fields=LITERATURE_FACT_FIELDS,
@@ -928,11 +930,11 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         (`unstated` is accepted and skips nothing), and
         `licensing.csv` cannot be refreshed at all because no pass derives it.
 
-        **Two entries are expensive and nothing stops you.** `literature.csv` and
-        `gwas_effects.csv` run passes sized by how much has been published rather than
-        by the rows you wrote — the GWAS one measured at 382 requests for one real
-        module. The other five are bounded by your own rows. A budget to weigh, not a
-        refusal.
+        **One entry is expensive and nothing stops you.** `gwas_effects.csv` runs a pass
+        sized by how much has been published rather than by the rows you wrote, measured
+        at 382 requests for one real module. The other six are bounded by your own rows;
+        `literature.csv`'s spends a few requests per PMID your module cites. A budget to
+        weigh, not a refusal.
         """
         target = resolve_dir(spec_dir, settings)
         chosen = check_sidecar(sidecar)
@@ -1229,7 +1231,14 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     unresolvable=_UNRESOLVABLE,
                 )
             )
-        only_fresh = [row for row in fresh_rows if row.subject not in captured_by_subject]
+        # F202: with no copy (a first fill) there is nothing to compare against, so no
+        # row is "added by the source"; listing them all would read as drift and cost
+        # tens of KB of answer. `rows_rederived` carries the count.
+        only_fresh = (
+            []
+            if captured is None
+            else [row for row in fresh_rows if row.subject not in captured_by_subject]
+        )
 
         reapplied = [row for row in only_capture if row.source_proves_authored]
         withheld = [row for row in only_capture if not row.source_proves_authored]

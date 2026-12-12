@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`refresh_sidecar` on a first fill and on literature.csv** (F202, F203): a first fill no longer lists every row as one "the source added", and literature.csv is no longer warned about as sized by how much has been published; its pass checks the PMIDs your module cites.
 - **`refresh_sidecar` says why it asks for `use`** (F201): the refusal said `unstated` silently skipped ClinGen or the GWAS Catalog; neither pass skips. `use` is the declared_use of the licence row the pass writes, and `unstated` is accepted.
 - **`draft_from_mitomap` is described as the increment over ClinVar it is** (F211): it called itself the only mtDNA source, and an empty draft said the source might have nothing when every candidate was withheld as ClinVar's. Both now name `draft_from_clinvar`. **`draft_from_clinpgx` no longer says a re-run recovers F508del** (F214): the carrier genotypes are still skipped upstream (S193).
 - **`draft_from_pubmind` says what it does, and what a commercial draft costs** (F204, F205): it was described as always skipping; it drafts under any `use`, and PubMind's terms forbid sale. A commercial draft that wrote rows now says compile will refuse them, and the compiler's no-sale refusal maps `--use` to the `use` argument here. A line that read 306 ClinVar positions over 41 PubMind ones as "306 of 41 could be mapped" is gone.

@@ -6,6 +6,37 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F202 — a first fill tells the author "The source added these" about a copy that did not exist
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours
+(`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
+
+**Resolved here 2026-12-12:** a first fill (no copy captured) lists no row in `only_in_rederived` and no longer warns "The source added these"; `rows_rederived` carries the count. Test: `tests/test_refresh.py::test_a_first_fill_lists_no_row_as_added_by_the_source`.
+
+Every first fill this probe ran (frequencies, resolution, gene_metrics, literature on the HFE copy) answers
+`capture: null` and `next_step` *"There was no sidecar to capture, so this was a plain derivation and nothing was at
+risk"*, and in the same answer the warning *"156 row(s) are on subjects your copy did not have. The source added
+these."* There was no copy. Read as drift, it says the source changed its answer, which is what `refresh_sidecar`
+teaches as the one signal to look for (*"Read `signature_moved` first. It is the canary"*). `signature_moved` is
+`null` there, rightly. On a first fill `only_in_rederived` also lists up to 40 rows with every cell (about 45 KB of
+answer for `frequencies.csv`), nothing to compare them against.
+
+## F203 — `refresh_sidecar` says literature.csv's pass is "sized by how much has been published"; it is sized by the module's citations
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP · **Severity:** low · **Status:** open; ours
+(`tools/refresh.py`, to the lead). Asset `assets/refresh_first_fill_hfe`.
+
+**Resolved here 2026-12-12:** `literature.csv` is no longer marked `corpus_sized`: its pass checks the PMIDs the module cites. `refresh_sidecar`'s docstring, the module docstring and SYMPTOMS.md name `gwas_effects.csv` alone as sized by what has been published, and the pre-run warning fires for it only. Test: `tests/test_refresh.py::test_the_corpus_sized_sidecars_are_the_ones_the_tool_warns_about`.
+
+The docstring: *"`literature.csv` and `gwas_effects.csv` run passes sized by how much has been published rather than by
+the rows you wrote"*; the code comment above `corpus_sized=True`: *"`enrich_literature` searches per variant across
+the whole corpus."* A first fill on the HFE copy wrote 19 rows, one per PMID its `studies.csv` cites (19 distinct
+over 33 rows, set-equal), and `answer_usage` reads `db=pubmed ... live=19`. Upstream's `enrich_literature`
+docstring: *"Fill `literature.csv` from the citations a module makes."* It searches nothing; it checks each cited
+PMID (plus DOI and full-text checks per PMID). A literature refresh is therefore bounded by the author's own
+citations, which the five-of-seven split puts on the wrong side, and the corpus-cost notice the tool sends before
+it runs overstates the bill.
+
 ## F201 — `refresh_sidecar` refuses gene_metrics.csv without `use` because "'unstated' silently skips the source", and it does not
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
