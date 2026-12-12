@@ -66,6 +66,70 @@ PMID (plus DOI and full-text checks per PMID). A literature refresh is therefore
 citations, which the five-of-seven split puts on the wrong side, and the corpus-cost notice the tool sends before
 it runs overstates the bill.
 
+## F204 — `draft_from_pubmind` says it "always skips" and "writes nothing whatever you pass"; under `use="commercial"` it wrote 15 rows and a NonCommercial licence row
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/passes.py` docstring, `skills/module-draft/GUIDE.md`, to the lead). Asset
+`assets/pubmind_hfe_draft`.
+
+The docstring: *"**Its licence is unknown, so today this always skips.** Measured 2026-09-12 ... this returns
+`skipped=true` and writes nothing whatever you pass."* `module-draft` repeats it: *"`draft_from_pubmind` always skips
+today, and that is upstream's gate rather than your mistake."* On a copy of the HFE reference,
+`draft_from_pubmind(genes=["HFE"], use="commercial")` answered `skipped: false` and wrote 15 `variants.csv` rows
+(`written: true`, each with `genotype=<<REPLACE>>` and a PubMind `clin_sig`) and a `pubmind` licence row:
+`CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial`. Its own warning says the terms now: *"It may not
+be sold, so a module carrying these values compiles only under a non-commercial declaration"*. Upstream moved
+(`pubmind_draft.py`: *"So the terms are *reported* and the draft proceeds"*, terms stated by WGLab 2026-09-28, the
+`S99` answer); our text did not. An agent reading the docstring will not call the tool, or will read a written draft
+as impossible; one that does call it under `commercial` gets rows its declaration cannot ship, told only in a
+warning. Not checked here: the compile refusal upstream promises (the drafted rows' genotype placeholders stop any
+compile first).
+
+## F205 — `draft_from_pubmind` says "306 of 41 position(s) the corpus speaks about could be mapped to a coordinate"
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** low ·
+**Status:** open; ours (`tools/passes.py`, `draft_from_pubmind`, to the lead). Asset `assets/pubmind_hfe_draft`.
+
+`draft_from_pubmind(genes=["HFE"])` on a copy of the HFE reference answers in `source_findings`: *"306 of 41
+position(s) the corpus speaks about could be mapped to a coordinate; the rest name a variant this pass could not
+place."* Upstream's own warning in the same answer reads the same two fields correctly: *"PubMind states nothing at
+265 of the 306 position(s) ClinVar attributes to HFE."* In `PubMindDraftResult`, `mapped_positions` is the positions
+ClinVar attributes to the genes asked (306) and `spoken_positions` the ones PubMind has a record at (41). Our
+sentence reads them as numerator and denominator of a mapping rate, so it prints a fraction above one and says some
+variants could not be placed, which nothing measured. The arithmetic is upstream's warning already.
+
+## F206 — `study_facts` says the Catalog's ancestry belongs in `population`; 0.10's `studies.csv` has an `ancestry` column for it
+
+**Found:** 2026-12-12, tester, plugin 0.48.31 (just-dna 0.10.0), host MCP, unattended · **Severity:** medium ·
+**Status:** open; ours (`tools/authoring.py` `study_facts`, `skills/find-evidence/SKILL.md`, to the lead).
+Asset `assets/study_facts_hfe`.
+
+The docstring: *"**Answers `population` without leaving the module.** `studies.csv`'s `population` is the studied
+cohort's ancestry"*; `find-evidence` says the same (*"`population` rarely needs to be reconstructed from the paper by
+hand"*). The installed `StudyRow` has both fields, and upstream's description of `ancestry` is *"The 1000 Genomes
+superpopulation(s) this estimate was measured in (AFR, AMR, EAS, EUR, SAS; multi-valued ...). `population` beside it
+stays free text for the cohort."* `ld_pairs.md` says `ancestry` is the panel an LD pair is asked in. So the tool
+points an agent with the Catalog's ancestry at the free-text column and never names the coded one that a later pass
+reads; the Catalog's strings (*"African American or Afro-Caribbean, East Asian, European, Hispanic or Latin
+American"*) are not those codes either, and nothing says the mapping is the author's. `find-evidence` also says *"The
+accession belongs in `studies.csv`'s own identifier columns"*, while `module-tables/references/studies.md` says
+studies.csv has no `study_accession`. A floor bump that was not adopted (`ancestry` arrived upstream; the tool's text
+stayed on `population`).
+
+## F207 — `study_facts` counts the GWAS pass's `not_found` rows as a study with no ancestry, and does not say none of the module's studies joined
+
+**Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** low · **Status:** open; ours
+(`tools/authoring.py` `study_facts`, to the lead). Asset `assets/study_facts_hfe`.
+
+On the HFE copy whose `gwas_effects.csv` the probe of `assets/refresh_first_fill_hfe` filled (200 rows), the answer
+is *"181 distinct studies in gwas_effects.csv, 180 carrying an ancestry. Join to studies.csv on pmid."* The 181st
+"study" is `pmid: null, study_accession: null, rows: 9`: the nine `status=not_found` rows for rsIDs the Catalog has no
+association for. The docstring explains a null ancestry as *"the pass ran with `study_facts` off or the Catalog
+published none"*; here it is neither, and it is not a study. Then the join it tells the author to make finds nothing:
+none of the 58 GWAS PMIDs is among the 19 that `studies.csv` cites (clinical papers on HFE), so the tool that
+*"Answers `population` without leaving the module"* answers it for zero of this module's study rows. The tool reads
+both files' directory and could say how many of `studies.csv`'s rows it covers.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
