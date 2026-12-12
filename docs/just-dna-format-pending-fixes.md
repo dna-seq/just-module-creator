@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F214 | S193 | — | filed 2026-12-12, unanswered: `clinpgx_draft` skips F508del's `CTT/del` and `del/del` (14 of 21 rs113993960 annotations) as structural alleles of unknown length, though the deleted allele is the record's own `CTT`; the warning names no rsID. Asked: read `del` against a stated allele, name the skipped rsIDs. Our docstring half is the lead's (F214 in dogfooding.md) |
 | F213 | S192 | — | filed 2026-12-12, unanswered: `recover_rsid`'s `none` note reads every allele miss as an indel anchor miss and never names the overlapping record's alleles, so a strand-flipped SNV (HFE C282Y as C>T) is sent one base right, where rs1177377262 answers. Asked: name the record and its alleles, a possible strand flip, keep the indel advice to indels. Our `next_step` half is the lead's (F213 in dogfooding.md) |
 | F212 | S190 | — | filed 2026-12-12, unanswered: `reverse_module` returns a bare `Path` and its verification-loss notice is only `logger.warning`; asked for it as data (a report return). Our half, passing it through, is the lead's (F212 in dogfooding.md) |
 | — | S191 | — | filed 2026-12-12, unanswered, a question from the tester's HFE probe (`assets/refresh_first_fill_hfe`): `FrequencyRow.variant_key` claims to match the weights key; 2 of 16 do, both indels' keys match no weights column. Nothing of ours depends on the answer |
@@ -132,6 +133,15 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F214 — `clinpgx_draft` skips F508del's carrier genotypes as lengthless structural alleles (format `S193`)
+
+Filed 2026-12-12 on the tester's probe (`assets/clinpgx_f508del_carriers`, `c275dc1`). `_symbolic_types` matches the
+token `del` whatever stands beside it, so `CTT/del` and `del/del` (a 3-base deletion) skip as an SV whose length
+ClinPGx does not publish; `PharmVariantRow` accepts `<DEL:3>/CTT` on 0.10.0 (whether the compiler applies it is
+theirs). The warning counts and names no rsID. The same on their `main`. Ours meanwhile: nothing added by hand; the
+docstring's "recovered F508del" is the lead's to narrow. Closes when a release drafting the carrier rows, or
+naming them in the skip, is in our lock.
 
 ## F213 — `recover_rsid` reads a strand-flipped SNV as an indel anchor miss (format `S192`)
 
