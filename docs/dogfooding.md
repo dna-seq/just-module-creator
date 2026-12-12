@@ -78,12 +78,13 @@ today, and that is upstream's gate rather than your mistake."* On a copy of the 
 `draft_from_pubmind(genes=["HFE"], use="commercial")` answered `skipped: false` and wrote 15 `variants.csv` rows
 (`written: true`, each with `genotype=<<REPLACE>>` and a PubMind `clin_sig`) and a `pubmind` licence row:
 `CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial`. Its own warning says the terms now: *"It may not
-be sold, so a module carrying these values compiles only under a non-commercial declaration"*. Upstream moved
-(`pubmind_draft.py`: *"So the terms are *reported* and the draft proceeds"*, terms stated by WGLab 2026-09-28, the
-`S99` answer); our text did not. An agent reading the docstring will not call the tool, or will read a written draft
+be sold, so a module carrying these values compiles only under a non-commercial declaration"*. The skip was never
+upstream's: `S99`'s answer (format `CONSUMER_SUGGESTIONS_HISTORY.md`) is *"does not reproduce on the drafter"*, since
+the drafter never calls `check_declared_use`, which gates a fetch (RM320, *"acquisition-gate-is-not-a-read-gate"*);
+the terms were stated by WGLab on 2026-09-28 and are now reported (`pubmind_draft.py`: *"So the terms are *reported*
+and the draft proceeds"*). Our docstring and the guide kept the measurement S99 corrected. An agent reading the docstring will not call the tool, or will read a written draft
 as impossible; one that does call it under `commercial` gets rows its declaration cannot ship, told only in a
-warning. Not checked here: the compile refusal upstream promises (the drafted rows' genotype placeholders stop any
-compile first).
+warning. Checked: with the 15 placeholders filled by hand on a second copy, `compile_module(strict=false)` refuses: *"licensing: ['pubmind'] contribute annotation-layer content under terms that forbid sale, and this module records no non-commercial declaration for them. Re-run the enricher with a declared use (`--use non-commercial`)"*. So the gate holds and the cost is a draft the author must redo; that refusal's remedy names a CLI flag, and its `on_this_surface` maps only `close`, not the `use` argument of the tool that wrote the row.
 
 ## F205 — `draft_from_pubmind` says "306 of 41 position(s) the corpus speaks about could be mapped to a coordinate"
 

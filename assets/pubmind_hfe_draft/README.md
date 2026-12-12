@@ -20,14 +20,16 @@ attributes to HFE."*
 ## What it broke on
 
 - **F204.** It does not skip; it wrote 15 rows under a `commercial` declaration from a source whose terms forbid sale,
-  said only in a warning. Our docstring and `skills/module-draft/GUIDE.md` still say it always skips. Upstream changed
-  in `pubmind_draft.py` once WGLab stated the terms (2026-09-28): the terms are reported and the draft goes ahead.
+  said only in a warning. Our docstring and `skills/module-draft/GUIDE.md` still say it always skips. Upstream's
+  drafter never skipped (`S99`: *"does not reproduce on the drafter"*); since WGLab stated the terms (2026-09-28)
+  they are reported and the draft goes ahead.
 - **F205.** `source_findings` says *"306 of 41 position(s) the corpus speaks about could be mapped to a coordinate;
   the rest name a variant this pass could not place."* `mapped_positions` (306) is ClinVar's HFE positions and
   `spoken_positions` (41) is where PubMind has a record; they are not a numerator and a denominator.
 
-Not checked: that a compile under `commercial` refuses the PubMind licence row, as upstream says. The placeholder
-genotypes stop any compile first.
+Checked on a second copy (`data/interim/r36_hfe_pm_c`), the 15 placeholder genotypes filled by hand as ref/alt
+heterozygotes: `compile_module(strict=false)` refuses with *"licensing: ['pubmind'] contribute annotation-layer content
+under terms that forbid sale, and this module records no non-commercial declaration for them."* The gate holds.
 
 ## Reproduce
 
