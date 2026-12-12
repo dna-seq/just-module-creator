@@ -11,7 +11,7 @@ never been probed. Its docstring: *"**Its licence is unknown, so today this alwa
 | Call | `skipped` | Result |
 |---|---|---|
 | `dry_run=true` | `false` | 55 candidates; 15 rows would be added; 7 withheld as contested, 33 outside `clin_sig` |
-| `dry_run=false` | `false` | the same 15 rows written (`variants_added.diff`) and a `pubmind` licence row (`licensing_row.diff`): `CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial` |
+| `dry_run=false` | `false` | the same 15 rows written (not kept here: PubMind's table is CC-BY-NC-ND, so the rows stay in the uncommitted copy) and a `pubmind` licence row (`licensing_row.diff`): `CC-BY-NC-ND-4.0`, `commercial_use=false`, `declared_use=commercial` |
 
 Each row carries `genotype=<<REPLACE>>` and a `clin_sig` PubMind's model extracted; the warnings name the 15 allele
 pairs to decide. Upstream's warning in the same answer: *"PubMind states nothing at 265 of the 306 position(s) ClinVar
