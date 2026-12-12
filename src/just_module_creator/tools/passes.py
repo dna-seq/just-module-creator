@@ -536,6 +536,13 @@ def _draft_result(
             "source had and why none of it was written, and `warnings` says what the source "
             "holds; it may simply have nothing for what you asked."
         )
+        if source == "mitomap":
+            # F211: MITOMAP's draft is upstream's increment over ClinVar, so on most mtDNA
+            # genes every candidate is withheld as ClinVar's and this lane writes nothing.
+            next_step += (
+                " MITOMAP drafts only what ClinVar does not carry: the rows withheld as "
+                "ClinVar's are draft_from_clinvar's to write, so run it on these genes."
+            )
     elif source == "strchive":
         # A binning table has no genotype or weight, and its drafter leaves the bands out
         # by design (F134), so the variant tables' next step names cells it does not have.
@@ -1222,21 +1229,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `chrom`/`start` in the artifact even when `resolution.csv` covers the
         variant, and a consumer joins them on `rsid` + `genotype`.
 
-        **A module drafted before enricher 0.6.3 is missing rows here too, and
-        unlike `draft_from_clinvar` a plain re-run is the whole repair.** Below
-        0.6.3 the genotype gate was narrower than the schema it writes into: it
-        took only the doubled single-base form, so `CTT/CTT` — already separated
-        by the source — and the bare haploid spelling ClinPGx uses for mtDNA were
-        declined, costing CFTR F508del and every MT-RNR1 annotation (upstream
-        S44). Those rows were **skipped**, not written under a wrong identity, so
+        **CFTR F508del's carrier rows are not drafted.** `CTT/CTT` and MT-RNR1's
+        haploid spelling are kept since enricher 0.6.3 (a module drafted before
+        that gains them on a plain re-run, which converges: 0 stale, 0 missing).
+        `CTT/del` and `del/del` are still skipped as structural alleles of unknown
+        length (upstream S193), so a CFTR draft holds only the drug responses of
+        people without the variant; `warnings` counts the skip without naming the
+        rsID. Author the carrier rows yourself.
+
         **Budget: a whole-source draft.** Every pharmacogenomic variant the
         snapshot holds for the gene, sized by what has been published rather than
         by anything you named — and building the snapshot itself is the larger
         cost, paid once, outside this tool.
-
-        nothing stale is left to retract and re-running converges on exactly what
-        a fresh draft produces — measured at 0 stale and 0 missing keys. That is
-        the difference from the ClinVar case, where the identity itself moved.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1829,7 +1833,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
     ) -> DraftResult:
         """Draft mitochondrial variant rows from MITOMAP's confirmed disease list.
 
-        MITOMAP is **CC-BY-3.0** and the only source here for mtDNA. Positions come back
+        **An increment over ClinVar, not mtDNA's whole source.** Upstream writes only
+        MITOMAP's rated variants ClinVar does not carry; the rest are `withheld` as
+        ClinVar's, so draft an mtDNA gene with `draft_from_clinvar` first and this
+        after. MITOMAP is **CC-BY-3.0**. Positions come back
         on `MT` — the format folds `MT`, `chrMT`, `M` and `chrM` to `MT`, so a consumer
         VCF spelling it `chrM` still joins.
 
@@ -1923,12 +1930,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         checked — it was written by one of the things that would check it. Use it to find
         candidates; author the call yourself.
 
-        **Its licence is unknown, so today this always skips.** Measured 2026-09-12:
-        PubMind's terms record commercial use, share-alike and redistribution all as null,
-        and upstream refuses an unestablished source under **every** declared use, so this
-        returns `skipped=true` and writes nothing whatever you pass. That is their gate
-        being conservative, and unknown is not permission. Wrapped anyway because the
-        refusal is the useful answer, and it starts working the day terms are recorded.
+        **Its terms are CC-BY-NC-ND-4.0: no sale.** Upstream reports them and drafts under
+        any `use`, writing a licence row that says so. A module carrying these rows compiles
+        only with a non-commercial declaration, so under `use="commercial"` you get rows
+        your module cannot ship: draft with `use="non_commercial"`, or not at all.
 
         `genes` is required: this source is too large to draft unfiltered.
         """
@@ -1962,12 +1967,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             "that verifies clin_sig reads PubMind too, so a drafted call is not an independently "
             "verified one. Author the call yourself and use these rows as candidates.",
         ]
-        mapped = getattr(result, "mapped_positions", 0)
-        spoken = getattr(result, "spoken_positions", 0)
-        if spoken:
-            findings.append(
-                f"{mapped} of {spoken} position(s) the corpus speaks about could be mapped to a "
-                "coordinate; the rest name a variant this pass could not place."
+        # F205: `mapped_positions` counts what ClinVar places in the genes and
+        # `spoken_positions` where PubMind has a record; upstream's own warning reads the
+        # pair, so ours does not. F204: under a commercial declaration the rows are ones
+        # the module cannot ship, which upstream says only as a warning.
+        if declared == "commercial" and any(
+            t.added and t.written for t in _tables(result, written=not dry_run)
+        ):
+            findings.insert(
+                0,
+                "Your declared use is commercial and PubMind's terms forbid sale: "
+                "compile_module refuses a module carrying these rows until it declares "
+                'non_commercial use. Re-draft with use="non_commercial", or remove the rows.',
             )
         if ctx:
             await ctx.report_progress(progress=2, total=2)

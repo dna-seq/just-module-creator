@@ -19,14 +19,22 @@ from pathlib import Path
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
-from just_dna_compiler.draft import DraftError, append_rows, stub_template
+from just_dna_compiler.draft import (
+    DraftError,
+    DraftReport,
+    RowOutcome,
+    append_rows,
+    stub_template,
+)
 from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.mitomap_draft import MitomapDraftResult
 from just_dna_enricher.pgx_draft import PgxDraftResult
+from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
 from just_dna_enricher.vrs import MintResult
@@ -2451,3 +2459,58 @@ async def test_the_drafts_read_bases_from_a_host_fasta(
     for proxy in seen[:2]:
         assert isinstance(proxy, SequenceProxy) and proxy.local_fasta and proxy.offline
         assert proxy.uri == f"fasta+file://{fasta}"
+
+
+def _bare_spec(tmp_path: Path) -> Path:
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    return spec
+
+
+async def test_an_empty_mitomap_draft_names_clinvar_for_what_it_withheld(
+    make_client, tmp_path, monkeypatch
+):
+    """F211: MT-ND1/4/6 drafted 0 of 151, 97 withheld as ClinVar's, and next_step said the
+    source "may simply have nothing". Upstream's drafter is an increment over ClinVar, so the
+    answer names the tool that writes the withheld rows."""
+    spec = _bare_spec(tmp_path)
+    empty = MitomapDraftResult(
+        candidates=151, withheld={"photocopy": 97, "unrated_miss": 54}, dataset="mitomap_miss"
+    )
+    monkeypatch.setattr(passes, "draft_panel_from_mitomap_miss", lambda *_a, **_k: empty)
+    call = {"spec_dir": str(spec), "genes": ["MT-ND4", "MT-ND1", "MT-ND6"], "use": "commercial"}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_mitomap", call)).data
+    assert report.next_step.startswith("Nothing was drafted")
+    assert "draft_from_clinvar" in report.next_step
+
+
+def _pubmind_wrote(tmp_path: Path) -> PubMindDraftResult:
+    rows = [RowOutcome(key=("6", 26093141, "G", "A"), status="added")]
+    report = DraftReport(
+        csv_name="variants.csv", path=tmp_path / "variants.csv", outcomes=rows, written=True
+    )
+    return PubMindDraftResult(
+        reports=[report], candidates=1, drafted=1, mapped_positions=306, spoken_positions=41
+    )
+
+
+@pytest.mark.parametrize(("use", "told"), [("commercial", True), ("non-commercial", False)])
+async def test_a_pubmind_draft_under_a_commercial_declaration_says_it_cannot_ship(
+    make_client, tmp_path, monkeypatch, use, told
+):
+    """F204: under `use="commercial"` PubMind wrote 15 rows its CC-BY-NC-ND terms forbid
+    selling, said only in upstream's warning. F205: our line read ClinVar's 306 positions over
+    PubMind's 41 as a mapping rate ("306 of 41 ... could be mapped") and is gone."""
+    spec = _bare_spec(tmp_path)
+    monkeypatch.setattr(
+        passes, "draft_gene_panel_from_pubmind", lambda *_a, **_k: _pubmind_wrote(tmp_path)
+    )
+    call = {"spec_dir": str(spec), "genes": ["HFE"], "use": use}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_pubmind", call)).data
+    findings = " ".join(report.source_findings)
+    assert "model" in findings, "the anchor: the extraction finding is always there"
+    assert ("compile_module refuses" in findings) is told
+    assert "306 of 41" not in findings and "could be mapped" not in findings

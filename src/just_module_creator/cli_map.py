@@ -169,6 +169,14 @@ FLAGS: dict[str, tuple[str, str]] = {
         "`enrich_module`'s `keep_par_twin` argument: true records both spellings of a "
         "pseudoautosomal locus, and the default, false, the X spelling alone",
     ),
+    # F204: the compiler's no-sale refusal says "Re-run the enricher with a declared use
+    # (`--use non-commercial`)", naming no command; a draft wrote those rows here.
+    "--use": (
+        f"{ENRICHER} draft-panel",
+        "the `use` argument of the tool that wrote the rows (a `draft_from_*` tool, "
+        "`refresh_sidecar`, `enrich_facts` or `enrich_gwas_effects`), spelled `non_commercial` "
+        "or `non-commercial`",
+    ),
     "--sequence-uri": (
         f"{ENRICHER} enrich",
         "the `sequence_uri` argument of `enrich_module` (which also mints what `vrs mint` "

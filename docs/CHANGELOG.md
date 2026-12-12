@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`draft_from_mitomap` is described as the increment over ClinVar it is** (F211): it called itself the only mtDNA source, and an empty draft said the source might have nothing when every candidate was withheld as ClinVar's. Both now name `draft_from_clinvar`. **`draft_from_clinpgx` no longer says a re-run recovers F508del** (F214): the carrier genotypes are still skipped upstream (S193).
+- **`draft_from_pubmind` says what it does, and what a commercial draft costs** (F204, F205): it was described as always skipping; it drafts under any `use`, and PubMind's terms forbid sale. A commercial draft that wrote rows now says compile will refuse them, and the compiler's no-sale refusal maps `--use` to the `use` argument here. A line that read 306 ClinVar positions over 41 PubMind ones as "306 of 41 could be mapped" is gone.
 - **`lookup_old_assembly` no longer sends a substitution to a neighbouring base** (F213): a strand-flipped SNV (HFE C282Y asked as C>T) was told, as for an indel, to ask one base right, where another variant answers. `next_step` now reads the alleles: a substitution is asked again at the same position on the other strand, or without alleles. Upstream's message still reads every miss as an indel (format S192).
 
 ## [0.48.31] — 2026-12-11
