@@ -32,3 +32,11 @@ which they are.
 
 The rest held: the right spelling recovers the right rsID on both variants, `chr6` and `6` both work, and a GRCh38
 position asked as GRCh37 comes back `none`, not a near neighbour.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+`6:26093141 C>T` still answers `none` with upstream's indel sentence (compiler S192, RM532, not released), but our
+`next_step` now says a substitution is not an indel, that a record at 26093140 or 26093142 is a different variant,
+and to ask at 26093141 as `G>A`. Following it recovers `rs1800562`. Asked with `ref` only, the `next_step`
+keeps the neighbour advice and says it is for an indel only and that both alleles tell which. **F213 (our half)
+holds fixed.**

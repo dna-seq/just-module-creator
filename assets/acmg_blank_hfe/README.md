@@ -25,3 +25,9 @@ finding"*: upstream's record says what happened.
 The rest held: the check fails on a stated `false` for a listed gene, and the attestation is honest. Observed, not a
 finding: `true` on all 13 rows, including variants other than p.C282Y, is `clean`, because upstream treats the
 column as gene-level list membership (its `false` message says so).
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+On the blank copy (`data/interim/r38_hfe_acmg`): `checked: 13`, `stated: 0`, and `next_step` *"No row states an
+acmg_sf, so nothing was compared against the list ... Decide for HFE: on the list, and the cell is blank"*. **F210
+holds fixed.**

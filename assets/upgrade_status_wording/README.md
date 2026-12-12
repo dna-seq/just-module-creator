@@ -29,3 +29,11 @@ the newest recorded sweep was a dry run that would re-publish it"*, and `version
 
 The rest held: the narrowing by namespace matches the items, `counts` covers the whole catalog as the docstring
 says, and `swept`/`sweeps_on_record` are present.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+The same call now answers *"21 module(s) match on the polygon ..., each read at its latest version: 21 current.
+`current`: nothing found to bring up to date."*: a sweep since has re-published every `test-sheep` module
+(`counts`: 48 current). The tally by state and the explanation of only the states present hold; the
+`would_upgrade` sentence could not be exercised live (no such module tonight), so that half rests on its test.
+**F209 holds fixed as far as the polygon can show.**

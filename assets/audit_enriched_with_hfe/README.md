@@ -26,3 +26,10 @@ Upstream's record read directly (`just_dna_enricher.derivation_records`, install
 
 The rest held: the signal is `not_computed` without the argument and says why, the licence table's note names the
 file on disk, and the verdict for each table matches upstream's.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+`enriched_with="0.8.3"`: the known changes as before, and now also *"gwas_effects.csv: also enricher 0.8.8 has no
+derivation record, so whether it changed this table is unknown"* (likewise sources.csv and resolution.csv). Without it:
+`not_computed`, each table's *"newest enricher release that changed it or has no record to say otherwise"* (0.8.8,
+0.8.8, 0.8.8, sources.csv 0.10.0, resolution.csv 0.8.9). **F208 holds fixed.**

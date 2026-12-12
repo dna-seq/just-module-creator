@@ -29,3 +29,9 @@ Then `add(text=…, module="assets/lint_blank_defaulted_htt/")` stored the strin
   "nothing pending". The bare name `longevity_sirt6` (records 4, 5), which is neither form, was accepted by an earlier `add`.
 
 The rest held: `include_done` shows closed records, `state_file` names the file.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+`todo(list)` with the absolute path, `assets/lint_blank_defaulted_htt/` and `./assets/lint_blank_defaulted_htt`
+each list record 13 (stored under the old trailing-slash spelling); `assets/htt_cag_repeats` lists nothing.
+**F219 holds fixed.**
