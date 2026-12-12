@@ -53,6 +53,7 @@ and `next_step` now says the pass did not run, that the file is *"part of the ta
 refresh again once that source answers. The field's description says a local copy that could not be opened counts
 too. Holds; recheck at the release that carries it.
 
-**Release 0.48.31, 2026-12-11 ~00:20Z: not yet rerun.** Three fresh copies, three refusals from ClinGen's export
-(*"Server disconnected"*), each before STRchive's pass; the installed copy carries the new `next_step` text. Rerun
-when ClinGen answers.
+**Release 0.48.31, installed copy, F200 holds (2026-12-12 ~04:24Z).** ClinGen's export refused every try from
+2026-12-11 ~00:20Z to ~03:45Z (disconnects; `curl` on the export cut off too) and answered again by 2026-12-12. With
+the cache variable at a regular file: `passes_not_asked` names STRchive's ENOTDIR, `rows_after: 1`, and `next_step`
+says the file is *"part of the table, not all of it"* and to run the refresh again.
