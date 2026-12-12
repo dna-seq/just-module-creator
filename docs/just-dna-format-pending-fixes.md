@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F213 | S192 | — | filed 2026-12-12, unanswered: `recover_rsid`'s `none` note reads every allele miss as an indel anchor miss and never names the overlapping record's alleles, so a strand-flipped SNV (HFE C282Y as C>T) is sent one base right, where rs1177377262 answers. Asked: name the record and its alleles, a possible strand flip, keep the indel advice to indels. Our `next_step` half is the lead's (F213 in dogfooding.md) |
 | F212 | S190 | — | filed 2026-12-12, unanswered: `reverse_module` returns a bare `Path` and its verification-loss notice is only `logger.warning`; asked for it as data (a report return). Our half, passing it through, is the lead's (F212 in dogfooding.md) |
 | — | S191 | — | filed 2026-12-12, unanswered, a question from the tester's HFE probe (`assets/refresh_first_fill_hfe`): `FrequencyRow.variant_key` claims to match the weights key; 2 of 16 do, both indels' keys match no weights column. Nothing of ours depends on the answer |
 | F191 | S186 | RM515 (a minor, placed in 0.12 by their pm, `2e0dbc21`) | answered 2026-12-10 (`f6050328`); RM515 reads a placement-less eutils record in `dbsnp_history`: listed unsupported gives withdrawn, otherwise live plus a coded warning naming both readings; wider than the lookup: eutils serves the id with `merged_sort` 0 but empty `chrpos`/`spdi`/`snp_class`, `classify_rsid` reads only the first two, so online `enrich` keeps the row live and it compiles too; RM515 reads the empty placement and the lane. Filed: `lookup._check_rsid_currency` asks eutils alone, which answers a dbSNP-unsupported rsID `live`, while 0.11's offline `enrich` writes it `withdrawn` from the `dbsnp_history` lane; asks the lookup to read the lane. Nothing of ours to mitigate (a merge would make us a second producer) |
@@ -131,6 +132,17 @@ its history.
 | F67 | S74 | shipped `load_spec` | CLOSED 2026-11-18: our `yaml.safe_load` kept on purpose, since `load_spec` raises on an incomplete spec that audit and compare must read; a test pins both sides (`e0ea8d4`) |
 | F99 | S101 | doc fixed | upstream docs, nothing to install |
 | F54 | S58 | RM122 | open upstream, parked |
+
+## F213 — `recover_rsid` reads a strand-flipped SNV as an indel anchor miss (format `S192`)
+
+Filed 2026-12-12 on the tester's probe (`assets/old_assembly_strand_flip_hfe`, `afe9cf2`). Asked at its position
+with complemented alleles, an SNV whose record starts there answers `none` with *"none starting at it with the
+alleles given. An indel is recorded at one anchor only: retry at a neighbouring anchor"*; the record's alleles are
+never named, and the base one right recovers a different variant. The same on their `main`. Asked: name the
+skipped record and its alleles, say a complement as a possible strand flip, keep the indel sentence to indels, and
+optionally carry those records as data. Not asked: complementing and recovering by itself. Ours meanwhile: our
+`next_step` repeats the indel advice with a base to try, which is the lead's to fix. Closes when a release carrying
+the note is in our lock and the asset's complement rows read as a strand flip.
 
 ## F212 — `reverse_module` drops the notice that the reversed spec loses its attestation and closure (format `S190`)
 
