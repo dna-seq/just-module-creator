@@ -5,6 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The README tells a Codex user how to bring skill descriptions back**: from Codex 0.176 the model sees each skill's name and not its description (`features.omit_skill_descriptions`, on by default), so our commands' trigger phrases never reach it. The README names the setting; a plugin cannot ship it (the liaison's hosts ledger, 0.177.3).
 - **`sequence_uri` takes a seqrepo service** (`enrich_module`, `draft_from_cpic`, `draft_from_civic`): `seqrepo+https://…` names a seqrepo REST service read in place of the default remote one, online only; the registry serves GRCh38 at `/api/v1/seqrepo` from 0.37.0 on both instances. The tool asks the service for chromosome 1 before the run, so a URL that does not answer refuses instead of reading no bases, and offline refuses. Before, every URI but a FASTA's was refused.
 
 ## [0.48.32] — 2026-12-12
