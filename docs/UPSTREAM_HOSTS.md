@@ -42,7 +42,9 @@ and a version past the mark is read from the host's release notes against the li
     have some papers", "is this PMID real", "HGVS") no longer reach the model, so routing to our seven commands rests
     on their names and on the server instructions' "Load `create-module` to route". Guides are loaded by path and are
     unaffected. The lever is the author's `features.omit_skill_descriptions = false`, a setting in their own Codex
-    config, not one a plugin can ship. Handed to the lead (its skills, its call).
+    config, not one a plugin can ship. Handed to the lead, who answered the same day (`127a12b`): the README's Codex
+    section names the change and gives the `config.toml` lines that bring descriptions back; the seven names (the
+    person's pinned menu) and the server instructions stay.
   - *Nothing for us:* 0.176 #65734 and its three siblings (a legacy stdio server that answers the `server/discover`
     probe with an error result now falls back to `initialize`; fastmcp 4 answers discovery); #65775 (an explicit
     `enabled` override for a plugin's MCP server; ours ships enabled); #65791 and #66369 (opt-in skill path
