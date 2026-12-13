@@ -286,3 +286,5 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 2026-12-10 (cluster lead): the D267 overlap noted 2026-12-09 is settled by 3219e1f (the other lead): CLAUDE.md §10 keeps how-to-work preferences, `docs/DECISIONS.md` keeps calls on the work, numbered Dn. No question for the person.
 
 2026-12-12 (cluster lead): **sync to main** (Anton, 2026-12-11) posted for this clone in `#just-module-creator>sync to main` (649454830): five fully merged remote branches listed for Anton to delete; the other lead adds its own clone there. **human decisions**: desk #109 re-posted with `keep` as `hd-109` (649454792), the old 647977611 marked superseded; edit hd-109 to ✅/↩️ with `keep lead hd-109 ...` when #109 closes.
+
+- 2026-12-13: Anton deleted the five redundant branches (adopt-0.6, adopt-0.8, rm31-build, rm31-trial, seat/writer) after the classifier refused the lead twice (kit issue 1211). Remaining: adopt-0.11 (format 0.11 move; registries still on 0.10.0) and anonymous. Lock refreshed in 2dcd6cb.
