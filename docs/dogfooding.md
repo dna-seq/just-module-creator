@@ -43,6 +43,21 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F221 — `SYMPTOMS.md`'s `conclusion_names_other_genotype` entry describes the compile's wording only; `lint_rows` says it another way
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, rechecking the 0.11 items ·
+**Severity:** low · **Status:** open; ours (`skills/module-101/references/SYMPTOMS.md`, to the lead). Asset
+`assets/conclusion_register_lint_vs_validate`.
+
+Two rs1800562 rows whose conclusions each name the other's genotype. `validate_module` gives one warning for the pair,
+coded `conclusion_names_other_genotype`, ending `Register: conclusion.` (`compiler.variant_checks`). `lint_rows` on
+the same slip, carried into `conclusion` and `conclusion_lay`, gives four uncoded warnings, one per row per register,
+worded *"conclusion_lay names genotype A/G (on line 3) at this locus and never this row's A/A …"* (`hints`). The
+SYMPTOMS entry quotes only the compile's phrase, says the message *"ends `Register: <field>.`"*, and warns that *"a
+count of warnings is not a count of rows"*; none of that matches the lint form, so an agent decoding a `lint_rows`
+warning by its text, the step `module-symptom` teaches, does not reach the entry. The advice under it fits both. Not
+checked: whether any other entry quotes a compile message whose `hints` twin is worded differently.
+
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
 **Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·

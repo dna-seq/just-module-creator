@@ -1,0 +1,3 @@
+rsid,genotype,state,conclusion,conclusion_lay,gene
+rs1800562,A/A,risk,"A/G: one pathogenic HFE allele, a carrier; not expected to cause iron overload on its own.","A/G: you carry one copy of the C282Y change; on its own it is not expected to raise iron.",HFE
+rs1800562,A/G,neutral,"A/A: two pathogenic HFE alleles, the genotype haemochromatosis type 1 is described for.","A/A: two copies of the C282Y change; iron overload is common, clinical disease less so.",HFE
