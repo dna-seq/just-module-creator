@@ -43,6 +43,24 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
+
+**Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·
+**Severity:** low · **Status:** open; upstream's (`just_dna_enricher.clingen.enrich_dosage_sensitivity`: rows keyed
+`(gene, dataset)`, the dataset being the curation file's date line; to the liaison). Asset
+`assets/clingen_dosage_daily_rows`.
+
+A third `enrich_facts` on the HFE copy F215/F216 used, 16 hours after the first, wrote `dosage` 2 → 3: a second HFE
+row with the same ratings, `dataset` `clingen_dosage_12 Dec,2026` beside the first's `11 Dec,2026`. The pass skips a
+gene only when a row carries this run's dataset, and the dataset is the date line of ClinGen's file, which upstream
+reads as its release (*"ClinGen publishes no numbered release"*). Between the two downloads (05:09Z and 20:58Z, both 12
+Dec UTC) that line moved from 11 Dec to 12 Dec, and the per-release key added a row for a release whose HFE ratings
+are the same (checked for HFE only). The same run rewrote the ClinGen licence row (layer `annotation`) with a blank
+`dataset`, where it had read `11 Dec`: it is labelled by the release every ClinGen row states, and two now coexist. `compile_module(strict=true)` succeeds with
+`gene_metrics.parquet` at 3 rows and no warning. Keeping each release's row is upstream's stated design; a date line
+that moves without the ratings changing is the question to put. Our half is small: the F216 warning names passes that
+added nothing and is silent on one that added a row for a gene already present.
+
 ## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),

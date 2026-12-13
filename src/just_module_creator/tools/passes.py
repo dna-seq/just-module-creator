@@ -44,7 +44,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, cast
 
 import anyio
 from anyio.to_thread import run_sync
@@ -187,6 +187,7 @@ def _sidecar_rows(target: Path, csv_name: str) -> int | None:
         return None
     with path.open(encoding="utf-8", newline="") as handle:
         return sum(1 for _ in csv.DictReader(handle))
+
 
 #: `gwas_effects.csv` is the one sidecar an author is actively tempted to mine for an
 #: authored cell, so the regeneration rule travels with the refusal rather than only in
@@ -334,6 +335,63 @@ async def _guard(call):
         raise ToolError(_translate(str(exc))) from exc
 
 
+# A seqrepo REST service, read by upstream's own `SequenceProxy` (which reads any
+# `seqrepo+http(s)://` URI online, through its answer store). The registry serves one on both
+# instances from 0.37.0 (`/api/v1/seqrepo`, GRCh38 from the box's bound FASTA; 20 kb a request,
+# 36,000 requests an hour), so an author can read reference bases from the deployment they
+# publish to instead of the public default. The registry's lead pointed us at it (2026-12-12).
+_REMOTE_SEQREPO = ("seqrepo+https://", "seqrepo+http://")
+# A GRCh38 contig every seqrepo holding GRCh38 names, asked once before the run so a mistyped
+# service URL refuses instead of reading no bases for every row in silence.
+_SEQREPO_PROBE = "refseq:NC_000001.11"
+
+
+class _SeqrepoMetadata(Protocol):
+    def get_metadata(self, identifier: str) -> dict[str, Any]: ...
+
+
+async def _remote_sequences(uri: str, *, offline: bool, ctx: Context | None) -> SequenceProxy:
+    """A `seqrepo+https://` reader, asked for one contig's metadata before the run starts.
+
+    Offline refuses: upstream reads such a service only online (RM385), and `offline` outranks
+    every route, so accepting it would hand back a run that read no bases. The probe goes
+    through upstream's data proxy, as every read of the run will.
+    """
+    if offline:
+        raise ToolError(
+            "sequence_uri: a seqrepo service is read online only; offline, only an indexed "
+            f"local FASTA ({FASTA_SCHEME}///abs/path.fa) supplies bases."
+        )
+    sequences = SequenceProxy(uri=uri.rstrip("/"), offline=False)
+    if ctx:
+        await narrate(ctx, f"Asking {uri} for GRCh38's chromosome 1")
+    problem = await run_sync(_seqrepo_problem, sequences)
+    if problem:
+        raise ToolError(
+            f"sequence_uri: {uri} did not answer for {_SEQREPO_PROBE} ({problem}); check the "
+            "URL (the registry's is seqrepo+https://<registry>/api/v1/seqrepo)."
+        )
+    return sequences
+
+
+def _seqrepo_problem(sequences: SequenceProxy) -> str | None:
+    """Why a seqrepo service cannot serve the run, or None when it named GRCh38's chr1.
+
+    The read is the one every row of the run makes, through upstream's own data proxy, so it
+    spends nothing a run would not. `proxy()` answers None rather than raising when it cannot
+    build (upstream logs why); a built proxy raises what its HTTP client raised.
+    """
+    proxy = sequences.proxy()
+    if proxy is None:
+        return "no data proxy could be built for it"
+    try:
+        # Upstream types `proxy()` loosely; for a seqrepo URI it is ga4gh's REST data proxy.
+        cast("_SeqrepoMetadata", proxy).get_metadata(_SEQREPO_PROBE)
+    except Exception as exc:  # the HTTP client's own errors, a KeyError for an unknown name
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
 async def _host_sequences(
     sequence_uri: str | None, *, offline: bool, settings: Settings, ctx: Context | None
 ) -> SequenceProxy | None:
@@ -341,18 +399,21 @@ async def _host_sequences(
 
     None for an omitted URI, which leaves upstream's own default (the remote reference, or
     nothing offline). Upstream RM385 (0.10): only a local FASTA supplies bases offline. A
-    seqrepo directory needs `biocommons.seqrepo`, which is no dependency here, and the remote
-    default is what an omitted URI already reads, so a FASTA is the one source this takes.
+    seqrepo directory needs `biocommons.seqrepo`, which is no dependency here, so the sources
+    this takes are a FASTA and a seqrepo REST service (`_remote_sequences`), the latter online.
     One helper for every tool that takes the argument (`enrich_module`, `draft_from_cpic`,
     `draft_from_civic`), so the three accept and refuse the same strings.
     """
     if sequence_uri is None:
         return None
     raw = sequence_uri.strip()
+    if raw.startswith(_REMOTE_SEQREPO):
+        return await _remote_sequences(raw, offline=offline, ctx=ctx)
     if "://" in raw and not raw.startswith(FASTA_SCHEME):
         raise ToolError(
             f"sequence_uri takes an indexed local FASTA ({FASTA_SCHEME}///abs/path.fa or "
-            "the path); without it the run reads the remote reference already."
+            "the path) or a seqrepo REST service (seqrepo+https://…); without it the run "
+            "reads the default remote reference."
         )
     fasta = resolve_source(raw.removeprefix(FASTA_SCHEME).removeprefix("//"), settings)
     sequences = SequenceProxy(uri=f"{FASTA_SCHEME}//{fasta}", offline=offline)
@@ -795,7 +856,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         Online the FASTA replaces the remote reference rather than adding to it, so a contig
         it does not bind gets no bases: online, pass one that binds all of GRCh38. The
         first use digests the file (minutes for a whole genome) and writes
-        `<fasta>.refget.json` beside it.
+        `<fasta>.refget.json` beside it. A `seqrepo+https://` URI instead names a seqrepo
+        service read in place of the default remote one, online only; the registry serves
+        one (`seqrepo+https://<registry>/api/v1/seqrepo`).
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -1259,7 +1322,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `sequence_uri` (as `enrich_module` takes it: an indexed GRCh38 FASTA on this
         host) supplies the bases a DEL, INS or repeat-count allele is spelled with.
         Offline, it is the only source of them; without it those rows are withheld
-        with the reason. Online it replaces the remote reference on every contig.
+        with the reason. Online it replaces the remote reference on every contig. A
+        `seqrepo+https://` service, as `enrich_module` takes it, is read online only.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1882,7 +1946,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         local snapshot. `sequence_uri` (as
         `enrich_module` takes it: an indexed GRCh38 FASTA on this host) supplies the bases
         that anchor and left-align a one-sided indel; offline, it is the only source of them,
-        and online it replaces the remote reference on every contig.
+        and online it replaces the remote reference on every contig. A `seqrepo+https://`
+        service, as `enrich_module` takes it, is read online only.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)

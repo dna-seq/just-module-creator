@@ -27,3 +27,10 @@ the two sets do not meet. The nine rows with no PMID are the nine `status=not_fo
 
 Copy the HFE reference example, delete `gwas_effects.csv`, `refresh_sidecar(sidecar="gwas_effects.csv",
 use="unstated")`, then `study_facts(spec_dir=<copy>)`.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+On the same copy (`data/interim/r34_hfe_gwas`): 180 studies, `with_ancestry: 180`, `not_found_rows: 9` (no
+longer counted as a study), `studies_csv_pmids: 19`, `joined_pmids: 0`, and the note says none of the 19 cited
+PMIDs is among the GWAS studies. It quotes `ancestry`'s live description (the five 1000 Genomes codes) beside free-text
+`population` and says translating the Catalog's strings is the author's. **F206 and F207 hold fixed.**

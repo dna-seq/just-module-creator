@@ -28,6 +28,34 @@ and a version past the mark is read from the host's release notes against the li
     self-hosted runner, VS Code, Windows and macOS items. Nothing names the 2026-07-28 wire, input-required,
     `${CLAUDE_PLUGIN_ROOT}` or tool annotations. The 2.1.341 read's *Breaks us, watch* items still stand.
 
+- **Codex `codex-cli` 0.177.3** (read 2026-12-13 from the release notes, `rust-v0.176.0` to `rust-v0.177.3` with
+  0.176.1 and 0.177.1, both empty; PR bodies read where they could change a verdict). 0.177.4 (2026-12-12, notes
+  empty) is out but not installed here.
+  - *Breaks us, measured 2026-12-13:* 0.176 #65812 makes `omit_skill_descriptions` stable and **on by default**: the
+    model-facing skills catalog keeps each skill's name and file path and drops its description. Measured on 0.177.3
+    with two `codex exec` runs in a scratch folder, the same prompt, the rollouts read: by default every plugin skill
+    is listed as `- seats:kit-tools: (file: r2/kit-tools/SKILL.md)`; with `-c features.omit_skill_descriptions=false`
+    the description comes back (`- seats:kit-tools: Find and use the installed kit's ... (file: ...)`). `codex features
+    list` on this machine says `omit_skill_descriptions stable true`. Our own skills were not in either catalog: the
+    plugin is installed here at 0.48.24 and `enabled = false` in `~/.codex/config.toml`, so the measurement is on the
+    kit's skills, and ours follow the same renderer. What it moves for us: in Codex, a command's trigger phrases ("I
+    have some papers", "is this PMID real", "HGVS") no longer reach the model, so routing to our seven commands rests
+    on their names and on the server instructions' "Load `create-module` to route". Guides are loaded by path and are
+    unaffected. The lever is the author's `features.omit_skill_descriptions = false`, a setting in their own Codex
+    config, not one a plugin can ship. Handed to the lead, who answered the same day (`127a12b`): the README's Codex
+    section names the change and gives the `config.toml` lines that bring descriptions back; the seven names (the
+    person's pinned menu) and the server instructions stay.
+  - *Nothing for us:* 0.176 #65734 and its three siblings (a legacy stdio server that answers the `server/discover`
+    probe with an error result now falls back to `initialize`; fastmcp 4 answers discovery); #65775 (an explicit
+    `enabled` override for a plugin's MCP server; ours ships enabled); #65791 and #66369 (opt-in skill path
+    compression, off here); #66550 (no MCP lookup for skills without MCP dependencies; ours declare none); #65814
+    (`UserPromptSubmit` hook messages; our Codex hooks are `PreToolUse` and `PostToolUse` only); 0.177 #66517
+    (hook-controlled shell and patch arguments kept out of model metadata); #66604 (project instructions get five
+    minutes to load instead of ten seconds); approvals going to the person by default (#66480); the Cloud, TUI,
+    Vim, Dot, OpenTelemetry, Windows and model-catalog items. Nothing names `${PLUGIN_ROOT}`, the plugin's `cwd`,
+    `startup_timeout_sec`, `tool_timeout_sec`, elicitation on the 2026-07-28 wire or tool annotations. The 0.175.0
+    read's *Breaks us, watch* items still stand.
+
 - **Codex `codex-cli` 0.175.0** (read 2026-12-10 from the release notes, `rust-v0.168.0` to `rust-v0.175.0` with
   0.169.1 and the 0.167.x patches; PR bodies read where they could change a verdict).
   - *Breaks us, watch (unmeasured):* 0.172 #62366, "Optional stdio MCP servers with cached tool lists now start on

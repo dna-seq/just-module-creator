@@ -2551,6 +2551,65 @@ async def test_the_drafts_read_bases_from_a_host_fasta(
         assert proxy.uri == f"fasta+file://{fasta}"
 
 
+class _Seqrepo:
+    """A seqrepo data proxy that knows GRCh38's chr1 by its RefSeq name, or knows nothing."""
+
+    def __init__(self, knows: bool):
+        self.knows = knows
+        self.asked: list[str] = []
+
+    def get_metadata(self, name: str):
+        self.asked.append(name)
+        if not self.knows:
+            raise KeyError(name)
+        return {"aliases": [f"{name}"]}
+
+
+async def test_a_seqrepo_service_is_read_online_and_refused_offline(
+    make_client, tmp_path, monkeypatch
+):
+    """The registry serves GRCh38 over seqrepo REST from 0.37.0, and upstream's `SequenceProxy`
+    reads any `seqrepo+https://` URI online. `sequence_uri` takes one: the service is asked for
+    chr1 before the run, so a URL that does not answer refuses instead of reading no bases, and
+    offline refuses, since upstream reads a service online only. Before this, every `://` other
+    than a FASTA's was refused."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    service = "seqrepo+https://module-registry.just-dna.life/api/v1/seqrepo"
+    seen: list[SequenceProxy | None] = []
+    answering = _Seqrepo(knows=True)
+    built: list[str] = []
+
+    def _proxy(self):
+        built.append(self.uri)
+        return answering
+
+    def _draft(*_a, sequences=None, **_k):
+        seen.append(sequences)
+        return PgxDraftResult()
+
+    monkeypatch.setattr(SequenceProxy, "proxy", _proxy)
+    monkeypatch.setattr(passes, "draft_gene", _draft)
+    call = {"spec_dir": str(spec), "use": "non-commercial", "gene": "CYP2C19"}
+    async with make_client(routed_settings()) as client:
+        await client.call_tool("draft_from_cpic", {**call, "sequence_uri": service + "/"})
+        with pytest.raises(ToolError, match="read online only"):
+            await client.call_tool(
+                "draft_from_cpic", {**call, "offline": True, "sequence_uri": service}
+            )
+        answering.knows = False
+        with pytest.raises(ToolError, match=r"did not answer for refseq:NC_000001\.11 \(KeyError"):
+            await client.call_tool("draft_from_cpic", {**call, "sequence_uri": service})
+
+    assert answering.asked == ["refseq:NC_000001.11", "refseq:NC_000001.11"]
+    assert built == [service, service], "the offline call never built a proxy"
+    assert len(seen) == 1, "neither refusal reached upstream"
+    proxy = seen[0]
+    assert isinstance(proxy, SequenceProxy)
+    assert proxy.uri == service and not proxy.local_fasta and not proxy.offline
+
+
 def _bare_spec(tmp_path: Path) -> Path:
     spec = tmp_path / "spec"
     spec.mkdir()

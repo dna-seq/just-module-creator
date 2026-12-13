@@ -33,3 +33,11 @@ The row the second run added to `sources.csv`:
 
 The rest held: the sidecars merge without duplication, `declared_use_applied_to` names dosage only, and the merge
 note is accurate.
+
+## Recheck on 0.48.32 (2026-12-12 20:57-21:00Z, installed copy, host MCP, unattended)
+
+A third run on the same copy: `rows_before {frequencies: 156, gene_metrics: 2, dosage: 2}` beside `rows_written
+{156, 2, 3}`, and the warning *"No row was added by: frequencies, gene_metrics; the table's row count is what it was
+before (rows were counted, not compared) ... upstream does not report whether rows already present were asked again:
+that is unchecked."* **F216 holds fixed.** The dosage pass's 2 → 3 is a second ClinGen row for HFE, from the next
+day's export: F220, `assets/clingen_dosage_daily_rows`. F215 is unchanged (RM534 not released).

@@ -42,7 +42,10 @@ some contigs and not others (Ensembl's primary assembly fails GRCh38's digest on
 `warnings` names the contigs it did not read, and the VRS coverage line names the alleles left without an id.
 **Online, a FASTA replaces the remote reference instead of adding to it**: a contig it does not bind gets no
 bases at all, where leaving `sequence_uri` out would have read the remote reference. On a networked run pass
-only a FASTA that binds every contig (NCBI's `GCF_000001405.40` does), or none.
+only a FASTA that binds every contig (NCBI's `GCF_000001405.40` does), or none. Online, `sequence_uri` may
+instead name another seqrepo service than the default one: the registry serves GRCh38 at
+`seqrepo+https://module-registry.just-dna.life/api/v1/seqrepo` (the polygon at `module-polygon.just-dna.life`).
+The tool asks it for chromosome 1 before the run and refuses a URL that does not answer; offline it refuses.
 
 ### If this machine has no snapshots: `remote_derive`
 

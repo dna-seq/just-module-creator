@@ -41,6 +41,13 @@ codex plugin add just-module-creator@just-dna
 
 Every skill shows up in Codex's skill picker and runs as a slash command under its own name. Codex starts the plugin from its installed folder.
 
+From Codex 0.176, the model sees each skill's name but not its description, so it can only pick a skill by name (`/create-module` is always a safe start). To let it match what you ask against the descriptions too, add this to `~/.codex/config.toml`:
+
+```toml
+[features]
+omit_skill_descriptions = false
+```
+
 Needs [`uv`](https://docs.astral.sh/uv/) on your PATH and Python 3.13 or newer. Dependencies install themselves the first time the plugin starts. You only need an account when you decide to publish.
 
 <details>

@@ -26,3 +26,13 @@ invisibly is the S16 silent-success shape."* That is a `logger.warning`; our too
   signature and learns of the lost closure from a later compile warning, without the re-attest remedy.
 
 The rest held: signatures match, and the recompile reproduces the original artifact digest with no network.
+
+## Recheck on 0.48.32 (2026-12-12 ~20:55-21:10Z, installed copy, host MCP, unattended)
+
+`compile_module(r40_hfe_rev → r43_hfe_out)`: the same `artifact_digest` (`502dd75d…`) and `content_signature`,
+the manifest's `verification` holding the closure and 9 checks. `reverse_module(r43_hfe_out → r43_hfe_reversed)`
+now says *"The source artifact recorded 9 check record(s) and the closure; the reversed spec does not carry them"*;
+`data.lost` lists both, `data.lost_checks` names all nine with their producer (`just-dna-enricher 0.7.3`), and
+`data.next` says the signature match is the content only, to re-run what produced the records, then
+`close_module`. **F212 holds fixed.** Not tried: re-running the passes on the reversed spec to see which of the
+nine come back (the answer names a producer and a check, not the tool that writes each).
