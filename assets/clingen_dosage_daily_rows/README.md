@@ -56,3 +56,10 @@ interim advice: keep the newest row per gene, and run the dosage pass only to ta
 recheck by a fourth `enrich_facts` on a copy of `r39_hfe_facts` once the release carrying RM540 is in our lock (the
 row count for HFE should not grow with the date line moved, and the licence row's `dataset` should not blank). The
 blanking half: the relay does not say whether RM540 covers it; recheck it on its own.
+
+**Built, not published (compiler triage, 9f26ca38, 2026-12-13):** RM540 is on just-dna-compiler's main. Same two ratings,
+no new row; a changed rating still adds one. Rows already duplicated stay. Deleting the older duplicates stops the
+growth but leaves the licence row's `dataset` blank until a run adds a row; deleting every `source=clingen` dosage row
+and re-running relabels it, losing the rows that recorded an earlier, different rating. Measured upstream on a
+hand-built duplicate module, not here. So on `r39_hfe_facts` the recheck is: a fourth run adds no HFE row, and the
+licence row stays blank (expected, by their account), not relabelled.
