@@ -46,3 +46,14 @@ it as live. rs332 comes back `merged` into rs121909001 on both paths.
 
 Copy this directory; `enrich_module(spec_dir=COPY, offline=true)` with the `dbsnp_history` lane provisioned
 (`provision_caches(lanes=["dbsnp_history"])`), then `compile_module(strict=false)`.
+
+## Recheck on 0.48.33 (2026-12-14, installed copy, host MCP, unattended)
+
+Released with just-dna 0.11.0. `enrich_module(offline=true)` on a fresh copy (`data/interim/r44_withdrawn`), the
+`dbsnp_history` lane already provisioned: still `success: true`, `resolved: 2`, and `warnings` now ends *"1 rsID(s)
+dbSNP withdrew (rsid_status=withdrawn in resolution.csv): rs2152382691 at 6:56464724 C>A. validate_module and
+compile_module refuse such a row in best_effort as well as strict. The remedy is the module's: drop the rsID and keep
+the coordinates, through a logged edit (module-curate; resolution.md point 5)."* `stale_rsids` is still `[]`, and its
+description on the installed copy now says the identifier check fills it, an offline run leaves it empty, and the
+history lane's verdicts sit in `rsid_status`. **F190 holds fixed.** Not re-run: the compile's refusal (unchanged
+upstream behaviour) and the online path (F191, upstream's).
