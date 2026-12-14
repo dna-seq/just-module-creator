@@ -43,6 +43,22 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F223 — after `reverse_module`, re-running `enrich_module` restores `placement_agreement` by name with nothing compared; only `refresh_sidecar` brings it back whole
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F212's re-attest
+probe · **Severity:** low · **Status:** open; ours (`reverse_module`'s `next`, `verification.md`; to the lead).
+Asset `assets/reverse_reattest_placement_hfe`.
+
+`reverse_module` says *"re-run what produced them on the reversed spec ... Then `close_module`"*, naming each lost
+check with its producer but no tool. `enrich_module` on the reversed HFE copy writes all nine names back; eight match
+the original's scope, but `placement_agreement` comes back `skipped: nothing_to_check` with 0 subjects where the
+original compared 10, because the reversed `resolution.csv` is kept (`source=reversed`) and upstream compares
+recorded rows only under `--rederive`. `refresh_sidecar("resolution.csv")` on a second copy re-derives the file
+(fact signature unmoved) and the check returns at 10. A record with the right name and an empty scope is easy to
+read as restored. Separately, `verification.md`'s producer table (the 0.6.4 walk) lists five members for
+`enrich_module`; on 0.11.0 it wrote all nine of these. Not checked: closing either copy, and whether the registry's
+server-side rebuild re-derives on its own.
+
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
 **Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·
