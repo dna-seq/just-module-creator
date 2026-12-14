@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`module-symptom` finds the genotype-swap warning from `lint_rows` too** (F221): the `conclusion_names_other_genotype` entry quoted only the compile's wording, so the uncoded lint form (one warning per row per register) did not lead to it.
+
 ## [0.48.33] — 2026-12-13
 
 - **just-dna 0.11 adopted** (format, compiler and enricher `>=0.11.0,<0.12`, registry client `>=0.38.0`): both registry instances serve format 0.11 since 2026-12-13, so a 0.10 plugin's `registry_check`, validate, publish and download answered `HTTP 409: just-dna-format contract mismatch` ([#8](https://github.com/dna-seq/just-module-creator/issues/8)). `answer_usage` documents the `Live lookups (answer store off)` line that replaces the store's when it is off. The cache plan carries the new `unreadable` lane state with its reason, names it in the note, and gives it no route and no offer, as `prepare_lane` answers a failed inspection. `dbsnp-history` is in `CLI.md`, its `publish` abstained as the publisher's. The skills teach the `withdrawn` remedy (drop the rsID, keep the coordinates; an offline enrich now emits it from dbSNP's unsupported list), the `overrides.csv` overlay for an ambiguous rsID, `rsid_ambiguous_one_variant`, and `conclusion_names_other_genotype` firing once per register.

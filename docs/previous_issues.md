@@ -6,6 +6,23 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F221 — `SYMPTOMS.md`'s `conclusion_names_other_genotype` entry describes the compile's wording only; `lint_rows` says it another way
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, rechecking the 0.11 items ·
+**Severity:** low · **Status:** open; ours (`skills/module-101/references/SYMPTOMS.md`, to the lead). Asset
+`assets/conclusion_register_lint_vs_validate`.
+
+Two rs1800562 rows whose conclusions each name the other's genotype. `validate_module` gives one warning for the pair,
+coded `conclusion_names_other_genotype`, ending `Register: conclusion.` (`compiler.variant_checks`). `lint_rows` on
+the same slip, carried into `conclusion` and `conclusion_lay`, gives four uncoded warnings, one per row per register,
+worded *"conclusion_lay names genotype A/G (on line 3) at this locus and never this row's A/A …"* (`hints`). The
+SYMPTOMS entry quotes only the compile's phrase, says the message *"ends `Register: <field>.`"*, and warns that *"a
+count of warnings is not a count of rows"*; none of that matches the lint form, so an agent decoding a `lint_rows`
+warning by its text, the step `module-symptom` teaches, does not reach the entry. The advice under it fits both. Not
+checked: whether any other entry quotes a compile message whose `hints` twin is worded differently.
+
+**Resolved here 2026-12-14:** the SYMPTOMS entry quotes the `lint_rows` wording beside the compile's (uncoded, `<register> names genotype … never this row's …`) and says the lint counts one warning per row per register, so a swapped pair in two registers is four. The question left open, whether another entry quotes a compile message whose `hints` twin is worded differently, is not swept. Pointer: `skills/module-101/references/SYMPTOMS.md`, `conclusion_names_other_genotype`.
+
 ## F219 — `todo(list, module=…)` compares the string: the same spec directory with a trailing slash, or relative, lists nothing
 
 **Found:** 2026-12-12, tester, plugin 0.48.31, host MCP, unattended · **Severity:** medium · **Status:** open; ours

@@ -352,7 +352,10 @@ points to, from the source; an unassigned one is a typo or a name newer than the
 A row's conclusion names a different genotype at its locus and never its own. When two rows point at
 each other the conclusions look swapped; otherwise one looks copied. Since 0.11 it reads each register,
 `conclusion`, `conclusion_lay` and `conclusion_concise`, and ends `Register: <field>.`, so one slip
-copied into two registers is two warnings, and a count of warnings is not a count of rows. **What to
+copied into two registers is two warnings, and a count of warnings is not a count of rows. `lint_rows`
+runs the same check before the compile and says it another way, uncoded: *"`<register>` names genotype
+`A/G` (on line 3) at this locus and never this row's `A/A` — check that the text belongs to this
+genotype"*, one warning per row per register, so a swapped pair in two registers is four. **What to
 do:** read both rows against the source, then exchange or rewrite the text in every register the
 warnings name, through a logged edit (`module-voice` owns how it reads). Nothing is changed for you.
 
