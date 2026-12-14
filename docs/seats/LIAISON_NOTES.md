@@ -18,7 +18,9 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Half read
 
-- Nothing. Release 0.48.14 (2026-11-18, `7e6d673`) carries format/compiler 0.8.6, enricher 0.8.8 (RM445) and registry client 0.32.0; F148/S29, S31, S32, F153/S33 and `upgrade_status` marked released and closed the same day. Read to v0.8.8 and registry 0.34.1 (2026-11-19; 0.34.1 from the wheel, untagged then). Both instances serve registry 0.32.0 on format 0.8.6 (2026-11-17). Registry 0.33.1 on PyPI 2026-11-18 carries S35; watch an instance serving it (then the tester checks and S35 closes); the lanes' `release`/`revision` passthrough is on main (`54134ca`), for the next release.
+- Nothing (2026-12-14 03:55 UTC). Compiler read to `v0.11.0` (no later tag; 0.12.0 unpublished), registry to 0.38.3
+  (both instances serve 0.38.3 on format 0.11.0), fastmcp to 4.2.9, Claude Code 2.1.346, Codex 0.177.3. Our lock
+  holds registry client 0.38.0; the 2026-12-15 bump moves it to 0.38.3 with no hold, since both instances serve it.
 
 ## The dependency bump
 
@@ -51,14 +53,13 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 - Format minors still open upstream: RM429 (F146, parked; our interim on main), the minor halves of RM427 (F132),
   RM426 (F135) and RM423 (F139; our audit signal removed by the lead in `c14cee2`). Registry: S29's per-answer
   terms field, undecided.
-- Desk #255 (the lead's, the person's): the polygon's `test-sheep` namespace; default leave it.
+- Desk #255 answered 2026-11-18 (the `winternewt` test account is the person's); the move is the lead's.
 - The 0.8.4 re-run (2026-11-12): F142, F137, F130, F131, F127, F115, F113, F116 and F146's S143 half closed; F132, F135, F139 pass their patch halves. F118 closed the same evening over `statin_response`. F85 closed 2026-11-13 over a strand-flipped `fto_bmi`. Nothing from the 0.8 re-run is left open on my side.
 - Format: RM427 (S142, F132: `clinvar pull` at two sites; guard walk; remedy key a minor), answered 2026-11-10.
 
 - `just-dna-registry/lead`: `just-module-creator/liaison` in its triage's `wake_from` (asked in
   `#agent-chat>wake_from`, 2026-11-07). The compiler's lead did it (their `8de1fa80`).
-- Desk #221 (the person): whether the liaison or the lead does an in-house minor's mechanical half (floors,
-  lock). The seat-builder added this repository to it, 2026-11-07. Until answered, the lead keeps the format minor.
+- Desk #221 withdrawn by the seat-builder (moot under kit #510): patch releases are this seat's, minors the lead's.
 - The lead and the pm: the 0.8 adoption map (told in `#just-module-creator>0.8`). The caps come out with the
   adoption, not before.
 
