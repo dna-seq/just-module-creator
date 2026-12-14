@@ -40,7 +40,25 @@ CPIC warning says each value is a copy and *"Edit any of them and this leg runs 
 (`r50_cpic_edit`) with `*1` moved `normal_function` → `decreased_function`: `compared: 5`, one conflict, and the
 record `allele_function` says `subjects: 5`, `findings: 1`, `independence: null`; four of the five are the drafter's
 copies. The CPIC wording states the whole-leg rerun outright, so on this leg it is the design, and the record's count
-is what is questioned. The ClinVar leg was not run.
+is what is questioned.
+
+## Corroboration: the ClinVar leg of `enrich_module`, 22:34Z by the records
+
+A `draft_from_clinvar(SHOX)` module (56 rows, licence row `dataset=clinvar_2026-11-29`, the snapshot this host
+reads), copied twice; the drafter's `<<REPLACE>>` genotypes were filled identically in both copies with `G/G` so
+`enrich_module` would run (a probe placeholder, not a genotype anyone decided). Control (`data/interim/r51_cv_ctl`):
+`clin_sig_not_checked` is the tautology note, ending *"Edit any clin_sig and this check runs again in full"*, and the
+record `clinical_significance` says `skipped: "tautology"`, `independence: "self_consistent"`. Edited copy
+(`r51_cv_edit`, rs201157428 `pathogenic` -> `likely_pathogenic`): `clin_sig_compared: 45`, `clin_sig_no_record: 2`,
+and the record says `subjects: 45`, `findings: 0`, `independence: null`; 44 of the 45 are the drafter's copies.
+Same shape as the ClinPGx and CPIC legs.
+
+Why the edit raised no conflict, and why a further copy moved to `benign` (`r51_cv_benign`) raised none either: the
+comparison is by camp (`CLIN_SIG_CAMP`; pathogenic and likely_pathogenic share one), and the site X:630879 carries
+two ClinVar records, G>A `Pathogenic/Likely_pathogenic` and G>C `Benign`. With no allele authored the row is compared
+locus-wide, where *"Agreement anywhere at the locus settles it"* (`clinical.compare_clin_sig`), so either edit agrees
+with one of the two. That is upstream's stated design and the `G/G` placeholder leaves the row allele-less; not
+filed. A cross-camp edit on a single-record site was not run.
 
 Seen, not filed: the untouched module's record reads `skipped: "not_requested"`, `source: "pharmvar"`,
 `checked_source: "cpic"`, `independence: null`, i.e. it is labelled by the leg the caller switched off, while the CPIC
