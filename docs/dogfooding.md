@@ -43,6 +43,19 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F228 — after one edited `evidence_level`, `check_clinpgx` compares all 309 rows and records the 308 drafter copies as checked
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (enricher 0.11.0), host MCP, unattended, first probe of `check_clinpgx`
+· **Severity:** medium · **Status:** open; upstream (enricher, `clinpgx.py`'s tautology skip over `drafted_unchanged`;
+to the liaison). Asset `assets/clinpgx_one_edit_reopens_all`.
+
+On a module `draft_from_clinpgx` wrote, `check_clinpgx` rightly answers `not_checked: "tautology"`. Edit one row's
+`evidence_level` and it answers `compared: 309` with one conflict, and `verification.json` records
+`pgx_evidence_level` with `subjects: 309`, `findings: 1`: the other 308 are counted as agreeing with the snapshot they
+were copied from, and nothing says how many were copies. Reproduced on a second copy with a different row edited.
+
+---
+
 ## F227 — `review_logs` reprints a short credential line whole in `detail`, and its `sk-` shape misses Anthropic and OpenAI keys
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, first probe of `review_logs` ·
