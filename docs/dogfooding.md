@@ -54,7 +54,8 @@ On a module `draft_from_clinpgx` wrote, `check_clinpgx` rightly answers `not_che
 `pgx_evidence_level` with `subjects: 309`, `findings: 1`: the other 308 are counted as agreeing with the snapshot they
 were copied from, nothing says how many were copies, and `independence` drops from `self_consistent` (untouched) to
 `null`. Upstream calls running the whole leg "the conservative direction"; for the 308 unmoved cells it is the
-opposite. Reproduced on a second copy with a different row edited.
+opposite. Reproduced on a second copy with a different row edited, and on `check_pgx`'s CPIC leg (TPMT, 5 alleles: one
+edit, `subjects: 5`, four copies), whose warning says the leg "runs again in full".
 
 ---
 

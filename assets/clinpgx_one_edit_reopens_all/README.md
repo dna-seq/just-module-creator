@@ -32,5 +32,19 @@ self-consistent to one that counts them as compared. `clinical.py`'s
 `tautology_reason` docstring says the same conjunction is applied per authority, so the ClinVar and CPIC legs are
 likely the same; only ClinPGx was run here.
 
+## Corroboration: the CPIC leg of `check_pgx`, 22:27Z by the records
+
+`draft_from_cpic(TPMT, alleles=[*1, *2, *3A, *3B, *3C], use=non_commercial)` into a fresh scaffold
+(`data/interim/r50_cpic_tpmt`): 5 `allele_function.csv` rows. `check_pgx(pharmvar=false)` on it: `compared: 0`, the
+CPIC warning says each value is a copy and *"Edit any of them and this leg runs again in full"*. On a copy
+(`r50_cpic_edit`) with `*1` moved `normal_function` → `decreased_function`: `compared: 5`, one conflict, and the
+record `allele_function` says `subjects: 5`, `findings: 1`, `independence: null`; four of the five are the drafter's
+copies. The CPIC wording states the whole-leg rerun outright, so on this leg it is the design, and the record's count
+is what is questioned. The ClinVar leg was not run.
+
+Seen, not filed: the untouched module's record reads `skipped: "not_requested"`, `source: "pharmvar"`,
+`checked_source: "cpic"`, `independence: null`, i.e. it is labelled by the leg the caller switched off, while the CPIC
+leg's tautology sits only in `detail`.
+
 The fix would land upstream (the enricher), so it goes to the liaison. Our wrapper passes `compared` through as
 upstream counts it.
