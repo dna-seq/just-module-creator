@@ -4,7 +4,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-13 ~20:40 CET:**
+**State at 2026-12-14 ~08:30 CET:**
+
+- **Unreleased on main:** F221 (42f904b, sweep ef37d6a: SYMPTOMS quotes lint_rows wordings) and F222 (1bb0b95: `enrich_module(answer_store=false)`). Ship with the next batch; the tester rechecks then.
+- **Backup of `data/interim` + `data/output`, `blocked: the person`**: script `~/.local/state/agent-seat-blueprints/just-module-creator-lead/backup.sh` (forced add, pathspec excluding the transcript digests, which hold a registry key) to `fogbank-isles/agent-seat-blueprints`, branch `just-module-creator/lead/local`. Claude Code's classifier refused the run twice; the person left before approving. Told the bosun (649863540). Kit pin v0.1.378; v0.1.379 held for the next batch.
 
 - **Released 0.48.33** (tag `v0.48.33`, `ffdd136`, 2026-12-13): **just-dna 0.11 adopted** (`adopt-0.11` merged, bf730d7) with registry client 0.38.0, because both instances moved to format 0.11 that afternoon and 0.48.32's guarded calls answered 409 (issue #8 from Anton, answered and closed). Also carries c494990 (`sequence_uri` takes a seqrepo service) and the Codex README note. 1217 passed, 1 skipped; live polygon `registry_check` `valid: true`, no 409; prod unchecked (no token saved here). Reinstalled here at project scope (0.48.33). Tester's recheck owed. Worktree `.worktrees/adopt-0.11` unlocked; branch `adopt-0.11` merged, left with it.
 - **The tester rechecked 0.48.32** (8445201): every finding of ours holds fixed. **F220, our half, `unattended`**: the F216 warning is silent when a pass adds a row for a gene already present (ClinGen's dosage keyed `(gene, dataset)`, the dataset its file's date line; `assets/clingen_dosage_daily_rows`). Upstream answered (S196 → compiler RM540, a proposed patch, candidate (a): a gene whose newest row has the same ratings counts as covered), so once RM540 is in our lock a re-run adds no such row and our half is moot: `waits until` RM540 ships, then close it with the tester's recheck.
