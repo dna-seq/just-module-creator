@@ -43,6 +43,19 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F225 — `registry_yank` says "new installs land on the previous good version" when it yanked the only version, and the registry then answers "no published version"
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of
+`registry_yank`/`registry_unyank` · **Severity:** low · **Status:** open; ours (`tools/registry.py`, the yank's
+success message; to the lead). Asset `assets/yank_only_version_hfe`.
+
+Yanking `test-sheep/test_hfe_hemochromatosis@0.1.0`, the module's only version, on the polygon returned *"until you
+do, new installs land on the previous good version"*. There is none: `registry_get_module` then shows
+`latest_version: null`, and `registry_download(version="latest")` answers *"HTTP 404 ... has no published
+version"*. Every other claim held (out of listings and `latest`, pinned download verifies, the content claim still
+blocks, unyank restores both). The sentence is unconditional; a yank of a first release on the catalog would tell
+its author consumers are still served.
+
 ## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·

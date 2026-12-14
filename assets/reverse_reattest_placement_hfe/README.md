@@ -62,3 +62,9 @@ The README above left closing unchecked. Both copies again (`r46_close_enrich` f
 Not checked still: the registry's server-side rebuild. The reversed copy's content signature is the one
 `test-sheep/test_hfe_hemochromatosis@0.1.0` already holds on the polygon, so a publish of it meets the
 duplicate-content claim; freeing that claim (`registry_delete_version`) asks to confirm and was not done unattended.
+
+**The server-side half, read rather than published (22:35Z).** The polygon's own rebuild of
+`test-sheep/test_hfe_hemochromatosis@0.1.0` (enricher 0.11.0 on the server, from `r44_hfe_check`, whose
+`resolution.csv` rows were `source=cache`) records `placement_agreement: 0, skipped: nothing_to_check` with the same
+"only under --rederive" detail. So the registry's rebuild does not re-derive either: a reversed spec published as is
+would ship the empty record too.
