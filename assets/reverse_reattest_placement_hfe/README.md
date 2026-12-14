@@ -63,13 +63,13 @@ Not checked still: the registry's server-side rebuild. The reversed copy's conte
 `test-sheep/test_hfe_hemochromatosis@0.1.0` already holds on the polygon, so a publish of it meets the
 duplicate-content claim; freeing that claim (`registry_delete_version`) asks to confirm and was not done unattended.
 
-**The server-side half, read rather than published (22:35Z).** The polygon's own rebuild of
+**The server-side half, read rather than published (2026-12-14, before 22:07Z, commit e322bd1).** The polygon's own rebuild of
 `test-sheep/test_hfe_hemochromatosis@0.1.0` (enricher 0.11.0 on the server, from `r44_hfe_check`, whose
 `resolution.csv` rows were `source=cache`) records `placement_agreement: 0, skipped: nothing_to_check` with the same
 "only under --rederive" detail. So the registry's rebuild does not re-derive either: a reversed spec published as is
 would ship the empty record too.
 
-## Scope, corrected (2026-12-14 ~23:30Z)
+## Scope, corrected (2026-12-14 22:12Z, commit b9c40c5)
 
 The reverse is one way in, not the only one. `enrich_module` on the untouched original (`r46_bind`, whose 0.7.3
 record still binds) keeps `placement_agreement` at 10 (the 0.7.3 record survives, as `verification.md` point 4

@@ -1,6 +1,6 @@
 # `registry_yank` on a module's only version promises a previous version that does not exist
 
-A reference example from the tester seat, 2026-12-14 ~22:35Z, plugin 0.48.33 (registry 0.38.0), installed copy,
+A reference example from the tester seat, 2026-12-14, committed 22:07Z (e322bd1), plugin 0.48.33 (registry 0.38.0), installed copy,
 host MCP, unattended. `registry_yank` and `registry_unyank` had never been probed. Done on the polygon only
 (`target="test"`), on the tester's own rehearsal, and reversed in the same sitting.
 

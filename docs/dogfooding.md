@@ -52,7 +52,8 @@ tools · **Severity:** low · **Status:** open; ours (`tools/research.py`, `_mod
 `registry_set_subtitle` says the subtitle "overrides what the card renders". After setting one on
 `test-sheep/test_hfe_hemochromatosis`, `registry_search` (by `namespace` and `query`, and again by `group` and `gene`)
 returned the card with the authored `description` and no subtitle, though the polygon's own listing carried the new
-`short_description` in the same answer. `_module_card` has no field for it. The registry refused an over-long and a
+`short_description` in the same answer. `_module_card` has no field for it. `registry_get_module`, the read-back
+`module-publish` teaches, does show it, so this misleads someone reading a listing, not an author following the skill. The registry refused an over-long and a
 two-line subtitle as promised, `clear=true` restored `null`, and the changelog and readme amends held (digest
 unchanged, the manifest's readme hash follows, the download verifies).
 
@@ -110,7 +111,7 @@ warning. `audit_module`'s `checks_that_never_ran` does name it (*"recorded rows 
 --rederive"*): findable, but the route, `refresh_sidecar("resolution.csv")`, is named nowhere. `compare_modules`
 from the original says nothing of it (F224).
 
-**Scope, corrected 2026-12-14 ~23:30Z (wider than `reverse_module`, narrower than every re-run).** Three re-enriches on
+**Scope, corrected 2026-12-14 22:12Z (commit b9c40c5) (wider than `reverse_module`, narrower than every re-run).** Three re-enriches on
 0.48.33: the untouched original (`r46_bind`, its 0.7.3 record still binding the authored bytes) keeps
 `placement_agreement` at 10, as `verification.md` point 4 says `merge_records` does. A copy whose authored bytes moved
 by one `module.name` edit (`r46_store_on`, `r46_store_off`, from `r44_hfe_check`) records it at 0,
