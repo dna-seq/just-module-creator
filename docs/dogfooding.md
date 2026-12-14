@@ -43,6 +43,21 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·
+**Severity:** low · **Status:** open; ours (`tools/comparison.py`, `compare.compare_derived`; to the lead). Asset
+`assets/compare_modules_unread_files_hfe`.
+
+The answer's note says *"`unknown[]` says what this report is not telling you"*. From the HFE original
+(`r40_hfe_rev`) to its reversed, re-enriched, closed copy (`r46_close_enrich`) it returned `content: same`, two
+derived sidecars `same`, and `unknown: []`, while `verification.json` differs on both sides (`placement_agreement`
+10 → 0 subjects, `skipped: nothing_to_check`; producer 0.7.3 → 0.11.0) and `clin_sig_authority_calls.csv` moved
+its ClinVar release label. `derived[]` is `refresh.ROSTER`'s seven sidecars; upstream's `hints.DERIVED_TABLE_MODELS`
+names sixteen, including both `clin_sig_*` tables, whose manifest block carries a fact signature. The cheap repair is
+an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
+source's answer), so it is the lead's to decide, not to infer.
+
 ## F223 — after `reverse_module`, re-running `enrich_module` restores `placement_agreement` by name with nothing compared; only `refresh_sidecar` brings it back whole
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F212's re-attest
@@ -56,8 +71,12 @@ original compared 10, because the reversed `resolution.csv` is kept (`source=rev
 recorded rows only under `--rederive`. `refresh_sidecar("resolution.csv")` on a second copy re-derives the file
 (fact signature unmoved) and the check returns at 10. A record with the right name and an empty scope is easy to
 read as restored. Separately, `verification.md`'s producer table (the 0.6.4 walk) lists five members for
-`enrich_module`; on 0.11.0 it wrote all nine of these. Not checked: closing either copy, and whether the registry's
-server-side rebuild re-derives on its own.
+`enrich_module`; on 0.11.0 it wrote all nine of these. Closed and compiled later the same day: both copies close and compile strict green with the same six
+warnings and content signature, and the manifest ships `placement_agreement` at 0 from the enrich-only copy with no
+warning. `audit_module`'s `checks_that_never_ran` does name it (*"recorded rows are compared only under
+--rederive"*): findable, but the route, `refresh_sidecar("resolution.csv")`, is named nowhere. `compare_modules`
+from the original says nothing of it (F224). Not checked: the registry's server-side rebuild (the polygon already
+holds this content signature; freeing it asks to confirm).
 
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 

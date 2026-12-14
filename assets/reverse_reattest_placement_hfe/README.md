@@ -39,3 +39,26 @@ The route that restores the dropped records whole is `refresh_sidecar(resolution
 says so: `reverse_module`'s `next` says "re-run what produced them", and the obvious re-run gives back the name
 without the comparison. Our `skills/module-tables/references/verification.md` producer table, *"the 0.6.4 walk"*,
 lists five members for `enrich_module`; on 0.11.0 it wrote all nine of these.
+
+## Closing and compiling both copies (2026-12-14, later, same release)
+
+The README above left closing unchecked. Both copies again (`r46_close_enrich` from `r45_reattest`,
+`r46_close_rederive` from `r45_reattest_rederive`):
+
+- `close_module` closes both, same `module_hash`, `dropped_checks: []`, no warning. Expected: it never refuses on
+  warnings, and `resolution.csv` is derived, so it is outside the hash.
+- `compile_module(strict)` passes both with the same six warnings word for word and the same `content_signature`
+  (44ad4449) and `resolution_signature`. The manifests differ in `verification.checks`: `placement_agreement` ships
+  as `0, nothing_to_check` from the enrich-only copy and `10` from the re-derived one; `sources.parquet` has 6 rows
+  against 7 (the re-derive adds `clinvar_gkm` at `resolution` and moves ClinVar's resolution release 2026-06-27 →
+  2026-11-29). No compile warning mentions the skipped check.
+- `audit_module` on the enrich-only copy does name it: `checks_that_never_ran` decides *"placement_agreement: did not
+  run — nothing_to_check (... recorded rows are compared only under --rederive)"*. So the empty record is
+  findable by the audit; what is still missing is the route: `--rederive` is upstream's CLI flag, and neither the
+  audit nor `reverse_module`'s `next` says that on this surface it is `refresh_sidecar("resolution.csv")`.
+- `compare_modules` from the original to the enrich-only copy says nothing of the drop: F224,
+  `assets/compare_modules_unread_files_hfe`.
+
+Not checked still: the registry's server-side rebuild. The reversed copy's content signature is the one
+`test-sheep/test_hfe_hemochromatosis@0.1.0` already holds on the polygon, so a publish of it meets the
+duplicate-content claim; freeing that claim (`registry_delete_version`) asks to confirm and was not done unattended.
