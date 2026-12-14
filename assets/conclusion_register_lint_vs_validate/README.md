@@ -38,3 +38,9 @@ genotype at the locus"*, *"ends `Register: <field>.`"*, *"a count of warnings is
 wording shares none of those phrases, carries no code, and counts one warning per row per register, so an agent
 decoding a `lint_rows` warning by its text does not land on that entry, and the counting sentence reads wrong for it.
 The advice itself (read both rows, rewrite every register named, through a logged edit) fits both.
+
+## Recheck on main e322bd1 (2026-12-14 ~23:15Z, read)
+
+`skills/module-101/references/SYMPTOMS.md`'s `conclusion_names_other_genotype` entry now quotes the lint form,
+*"`<register>` names genotype `A/G` (on line 3) at this locus and never this row's `A/A`"*, which is the wording
+`lint_rows` gave above. Holds fixed on main; recheck on the installed copy at the release that carries 42f904b.

@@ -34,3 +34,10 @@ ship tells them. Not checked: whether a `JUST_DNA_ANSWER_STORE=` line in the pro
 The surface names a state it cannot reach (CLAUDE.md §5: *"the surface names a thing it cannot do"*), and
 the CLI flag that reaches it is unwrapped with no reason written. Whether to wrap it (a per-call argument, a savable
 setting) or to write the reason down is the lead's call.
+
+## Recheck on main e322bd1 (2026-12-14 ~23:15Z, in-process driver, not the host wire)
+
+`enrich_module(spec_dir=<copy of r44_hfe_check>, answer_store=false)`: `answer_usage` reads *"Live lookups (answer
+store off) https://eutils.ncbi.nlm.nih.gov/entrez/eutils?db=snp live=11"* and the same for seqrepo. The control, the
+same call on a second copy with the default, reads *"Answer store ... release=... stored=0 live=11"*. Holds fixed on
+main; recheck from the installed copy at the release that carries 1bb0b95.
