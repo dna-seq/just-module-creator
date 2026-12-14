@@ -43,6 +43,20 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F227 — `review_logs` reprints a short credential line whole in `detail`, and its `sk-` shape misses Anthropic and OpenAI keys
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, first probe of `review_logs` ·
+**Severity:** medium · **Status:** open; ours (`logscan.py`, `_redact` and `_CREDENTIAL`; to the lead). Asset
+`assets/review_logs_credential_echo`.
+
+`_redact` says a flag that reprints a credential "has copied it somewhere new", yet it shortens only lines over 120
+characters: a planted `api_key = ...` line and a `password: ...` line came back whole in `detail`, on two copies.
+`\bsk-[A-Za-z0-9]{16,}` matches neither `sk-ant-api03-...` nor `sk-proj-...`, the hyphenated prefixes current
+Anthropic and OpenAI keys carry, so neither was flagged; nor were Hugging Face, fine-grained GitHub, AWS key-id or
+zuliprc `key=` shapes. Listing what ships (through upstream's `discover_logs`) held.
+
+---
+
 ## F226 — `registry_search` drops the subtitle `registry_set_subtitle` sets, so reading the card back shows the change as not taken
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of the no-bump edit
