@@ -39,3 +39,7 @@ A file the comparator does not read is skipped with no line anywhere in the answ
 
 The one difference an author re-attesting after `reverse_module` needs to see (a check that compared ten placements
 now compares none, F223) lives in `verification.json`, and the comparator's answer reads as complete: `unknown: []`.
+
+**Count, corrected (2026-12-14 ~23:30Z).** Of the sixteen, `licensing.csv`/`sources.csv` are compared as authored
+tables, so seven derived tables go unread, not nine: the two `clin_sig_*` shown above and five read off the code
+(`colocalisations`, `consequences`, `expression_effects`, `ld_pairs`, `locus_to_gene`).

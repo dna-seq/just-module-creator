@@ -68,3 +68,11 @@ duplicate-content claim; freeing that claim (`registry_delete_version`) asks to 
 `resolution.csv` rows were `source=cache`) records `placement_agreement: 0, skipped: nothing_to_check` with the same
 "only under --rederive" detail. So the registry's rebuild does not re-derive either: a reversed spec published as is
 would ship the empty record too.
+
+## Scope, corrected (2026-12-14 ~23:30Z)
+
+The reverse is one way in, not the only one. `enrich_module` on the untouched original (`r46_bind`, whose 0.7.3
+record still binds) keeps `placement_agreement` at 10 (the 0.7.3 record survives, as `verification.md` point 4
+says). On copies whose authored bytes moved by a `module.name` edit (`r46_store_on`, `r46_store_off`) it comes back
+0, `nothing_to_check`. Any edit to the authored bytes followed by a re-enrich gives the empty record; the server-side
+sentence above was read off a copy of that kind, not a reversed one.

@@ -67,7 +67,12 @@ The answer's note says *"`unknown[]` says what this report is not telling you"*.
 derived sidecars `same`, and `unknown: []`, while `verification.json` differs on both sides (`placement_agreement`
 10 → 0 subjects, `skipped: nothing_to_check`; producer 0.7.3 → 0.11.0) and `clin_sig_authority_calls.csv` moved
 its ClinVar release label. `derived[]` is `refresh.ROSTER`'s seven sidecars; upstream's `hints.DERIVED_TABLE_MODELS`
-names sixteen, including both `clin_sig_*` tables, whose manifest block carries a fact signature. The cheap repair is
+names sixteen; `licensing.csv`/`sources.csv` are compared as authored tables, which leaves seven derived tables
+unread (`clin_sig_authority_calls`, `clin_sig_concordance`, `colocalisations`, `consequences`,
+`expression_effects`, `ld_pairs`, `locus_to_gene`); the two `clin_sig_*` are shown here, the other five are read
+off the code. `clin_sig_concordance`'s manifest block carries a fact signature. Taking `DERIVED_TABLE_MODELS` whole
+as the roster would report the licence table twice. RM19 and the 0.12.0 changelog record no decision to leave
+`verification.json` out. The cheap repair is
 an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
 source's answer), so it is the lead's to decide, not to infer.
 
@@ -88,8 +93,17 @@ read as restored. Separately, `verification.md`'s producer table (the 0.6.4 walk
 warnings and content signature, and the manifest ships `placement_agreement` at 0 from the enrich-only copy with no
 warning. `audit_module`'s `checks_that_never_ran` does name it (*"recorded rows are compared only under
 --rederive"*): findable, but the route, `refresh_sidecar("resolution.csv")`, is named nowhere. `compare_modules`
-from the original says nothing of it (F224). Not checked: the registry's server-side rebuild (the polygon already
-holds this content signature; freeing it asks to confirm).
+from the original says nothing of it (F224).
+
+**Scope, corrected 2026-12-14 ~23:30Z (wider than `reverse_module`, narrower than every re-run).** Three re-enriches on
+0.48.33: the untouched original (`r46_bind`, its 0.7.3 record still binding the authored bytes) keeps
+`placement_agreement` at 10, as `verification.md` point 4 says `merge_records` does. A copy whose authored bytes moved
+by one `module.name` edit (`r46_store_on`, `r46_store_off`, from `r44_hfe_check`) records it at 0,
+`nothing_to_check`, like the reversed copy. So the trigger is a record that no longer binds, which any authored
+edit followed by `enrich_module` produces, not only `reverse_module`; `module-refresh`'s *"a re-run does not
+refresh anything already recorded"* is about sidecars and says nothing of this. The registry's own rebuild of
+`test-sheep/test_hfe_hemochromatosis@0.1.0` (from `r44_hfe_check`, the renamed copy) also records 0, so the
+server does not re-derive either (observed on that copy; a reversed spec was not published).
 
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
