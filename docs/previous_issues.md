@@ -21,7 +21,7 @@ count of warnings is not a count of rows"*; none of that matches the lint form, 
 warning by its text, the step `module-symptom` teaches, does not reach the entry. The advice under it fits both. Not
 checked: whether any other entry quotes a compile message whose `hints` twin is worded differently.
 
-**Resolved here 2026-12-14:** the SYMPTOMS entry quotes the `lint_rows` wording beside the compile's (uncoded, `<register> names genotype … never this row's …`) and says the lint counts one warning per row per register, so a swapped pair in two registers is four. The question left open, whether another entry quotes a compile message whose `hints` twin is worded differently, is not swept. Pointer: `skills/module-101/references/SYMPTOMS.md`, `conclusion_names_other_genotype`.
+**Resolved here 2026-12-14:** the SYMPTOMS entry quotes the `lint_rows` wording beside the compile's (uncoded, `<register> names genotype … never this row's …`) and says the lint counts one warning per row per register, so a swapped pair in two registers is four. The question left open, whether another entry quotes a compile message whose `hints` twin is worded differently, was swept the same night over the eleven `hints` findings: three more entries (the template stub, the ragged row, the PAR twin's duplicate key) now quote their lint form too; the binning sentinel warning has no compile twin to match. Pointer: `skills/module-101/references/SYMPTOMS.md`, `conclusion_names_other_genotype`.
 
 ## F219 — `todo(list, module=…)` compares the string: the same spec directory with a trailing slash, or relative, lists nothing
 

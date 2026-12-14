@@ -5,7 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
-- **`module-symptom` finds the genotype-swap warning from `lint_rows` too** (F221): the `conclusion_names_other_genotype` entry quoted only the compile's wording, so the uncoded lint form (one warning per row per register) did not lead to it.
+- **`module-symptom` finds the genotype-swap warning from `lint_rows` too** (F221): the `conclusion_names_other_genotype` entry quoted only the compile's wording, so the uncoded lint form (one warning per row per register) did not lead to it. The template-stub, ragged-row and PAR-twin entries now quote their `lint_rows` wording as well.
 
 ## [0.48.33] — 2026-12-13
 

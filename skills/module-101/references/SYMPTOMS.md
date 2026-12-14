@@ -29,6 +29,7 @@ rather than working around it.
 ## Authoring and loading
 
 **`unreplaced template placeholder '<<REPLACE>>' in VariantRow row: genotype`**
+`lint_rows` says it per cell: *"`genotype` is still a template stub — replace it"*.
 A scaffolded stub or a drafted partial row still needs a human. This blocks **every** loader, including
 `enrich` — deliberately, since forward resolution is allele-aware and a placeholder genotype would skip
 that filter. Do not try to enrich first: the draft report already printed the allele pair for the
@@ -48,7 +49,8 @@ a `state` to make the compile pass.
 An unquoted comma inside a free-text cell — `conclusion` and `phenotype` invite one — split the row and
 shifted every later column left by one, so the error names the wrong column. The ragged row is reported
 **first**, ahead of the error it causes, so read the findings in order
-rather than jumping to the last one. Quote every free-text cell.
+rather than jumping to the last one: from `lint_rows` it reads *"8 field(s) where the header declares
+7"*. Quote every free-text cell.
 
 **A finding whose `row` and `line` disagree about the same CSV**
 Both are correct and they count differently: `row` is a 0-based index into the *data* rows, `line` is the
@@ -168,6 +170,8 @@ surprise. The named Y loci are the same places as the X ones kept. `keep_par_twi
 
 **`Y:… is the pseudoautosomal twin of X:…, one place spelled on two contigs … author X:…`** (the strict
 compile's reference disagreement, and a line of `enrich_module`'s `different_events`, 0.10)
+`lint_rows` meets the same pair earlier, as two rows with one key: *"the two rows differ only as Y:…
+and X:…, one pseudoautosomal place spelled on two contigs (GRCh38): keep the X:… row"*.
 The row authors the Y spelling of a pseudoautosomal place whose X spelling is what `resolution.csv`
 records. Not a different variant and not a wrong coordinate: `resolution.csv` says `authored_event:
 different_event` for it by design, because a GRCh38 analysis set calls the region on X only. **What to
