@@ -14,7 +14,7 @@ is usable, and what is missing.
 
 ---
 
-## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other
+## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other; a stored name is resolved against the reader's cwd
 
 **Found:** 2026-12-14 (records 14 and 15 of the person's store, 22:42-22:44Z), tester, plugin 0.48.33, host MCP,
 unattended · **Severity:** medium · **Status:** open; ours (`tools/memory.py`'s `todo` description and
@@ -29,10 +29,21 @@ nothing bridges the two: record 14, added under `test-sheep/test_hfe_hemochromat
 `data/interim/r44_hfe_check`), lists under that string and not under the spec directory, nor under the bare
 `test_hfe_hemochromatosis`; each miss answers `todos: []`, `open_count: 0`, the shape of "nothing pending". The
 person's store already holds the case: records 4 and 5 were filed (2026-11-18, before F219's fix, by a benchmark run
-whose cwd was `repro-bench-4/run-sirt6-a`) under `longevity_sirt6`, which named that run's spec directory relative to
-it; listing `.../run-sirt6-a/longevity_sirt6` today answers `open_count: 0` beside two open records. That half is a
+whose cwd was `repro-bench-4/run-sirt6-a`, plugin 0.48.15) under `longevity_sirt6`, which is also the name of a
+spec directory under that cwd; listing `.../run-sirt6-a/longevity_sirt6` today, from a server whose cwd is the repo
+root, answers `open_count: 0` beside two open records (the stored value is resolved against the reader's cwd). That half is a
 legacy record's, not 0.48.33's `add`: record 15, added as `data/interim/r44_hfe_check/`, was stored resolved and
 listed under the absolute path.
+
+The same resolution reads a stored value against the **reader's** cwd, so it can also attach another directory's
+records. Through the in-process driver (read-only `list`, no host wire), a server started in
+`repro-bench-4/run-sirt6-b` lists records **4, 5**, 6, 7, 8 under `.../run-sirt6-b/longevity_sirt6`, `open_count: 5`;
+started at the repo root, the same call lists 6, 7, 8. Records 4 and 5 are run-sirt6-a's (*"Settle rs117385980's
+consequence with VEP"*), so a session resuming run-sirt6-b reads a sibling run's pending items as its own. F219's
+resolution promises a match *"under every spelling of it"*; here the match is under a different module's directory.
+0.48.33's `add` stores an existing directory resolved, so a new record does this only when its value named no
+directory when it was added (a bare name before `scaffold_module` ran, or a `namespace/name` that a reader's cwd
+happens to hold).
 
 Why each obvious repair is a decision: the spec carries no namespace (`r44_hfe_check/module_spec.yaml` has `name`
 only; the namespace is the publish call's argument), so nothing on disk maps a directory to its `namespace/name`;

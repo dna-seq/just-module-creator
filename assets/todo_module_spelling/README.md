@@ -52,10 +52,19 @@ the store is deleted, so they stay.
 | `list(module=<that absolute path>, include_done=true)` | 15 |
 | `list(module="/data/sources/just-module-creator/data/interim/repro-bench-4/run-sirt6-a/longevity_sirt6", include_done=true)` | **none**, `open_count: 0`, while records 4 and 5 are open |
 
-Records 4 and 5 were added on 2026-11-18 (0.48.x, before F219's fix) by a benchmark session whose cwd was
-`repro-bench-4/run-sirt6-a`, as `longevity_sirt6`: a relative spelling of that run's spec directory, stored as
-written. Read from that session's `tool_use` blocks (transcript `5c763a6a`).
+Records 4 and 5 were added on 2026-11-18 (plugin 0.48.15, before F219's fix) by a benchmark session whose cwd was
+`repro-bench-4/run-sirt6-a`, as `longevity_sirt6`, which is also the name of a spec directory under that cwd; stored
+as written. This probe's server ran with its cwd at the repo root, and a stored value is resolved against the
+reader's cwd, so the miss above is that cwd's. Read from that session's `tool_use` blocks (transcript `5c763a6a`).
 
 **F219 holds fixed** for a directory added under one spelling and listed under another. **F229** (new): a
 `namespace/name` and the spec directory of the same module are two separate lists, while the description and
 `module-status` offer either as the key for "this module", and a miss reads as nothing pending.
+
+### The reader's cwd (2026-12-14 ~22:55Z, in-process driver, read-only)
+
+`todo(list, module=".../repro-bench-4/run-sirt6-b/longevity_sirt6", include_done=true)` through
+`fastmcp.client.Client(build_server())` on the installed 0.48.33 copy, so not the host wire: started with its cwd in
+`repro-bench-4/run-sirt6-b` it lists **4, 5**, 6, 7, 8 (`open_count: 5`); started at the repo root, 6, 7, 8. Records 4
+and 5 belong to run-sirt6-a; stored as `longevity_sirt6`, they resolve against whichever directory the reader stands
+in. Part of F229.
