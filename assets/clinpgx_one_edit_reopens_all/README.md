@@ -1,6 +1,6 @@
 # One edited `evidence_level` turns 308 drafter copies into "compared" rows in `check_clinpgx`'s record
 
-A reference example from the tester seat, 2026-12-14 ~22:20-22:45Z, plugin 0.48.33 (enricher 0.11.0, ClinPGx snapshot
+A reference example from the tester seat, 2026-12-14 22:22-22:26Z (the records' `checked_at`), plugin 0.48.33 (enricher 0.11.0, ClinPGx snapshot
 `clinpgx_2026-08-05`), installed copy, host MCP, unattended. `check_clinpgx` had two mentions in the tester's notes.
 Subject: the 309-row `pharm_variants.csv` that `draft_from_clinpgx` wrote for CFTR and MT-RNR1 on 2026-12-12
 (`data/interim/r38_clinpgx`, F214's probe), untouched since.
@@ -9,9 +9,10 @@ Subject: the 309-row `pharm_variants.csv` that `draft_from_clinpgx` wrote for CF
 
 | copy | change | `check_clinpgx(use="non_commercial")` | `verification.json` record |
 |---|---|---|---|
-| `r49_cpgx` | none | `compared: 0`, `not_checked: "tautology"`, the warning says each value is a copy of what it would be compared against, "Edit any of them and it runs again" | (replaced by the next run) |
-| `r49_cpgx` | row 1 (rs121908755, ivacaftor, `A/A`) `1A` → `3` | `compared: 309`, one conflict, that row | `pgx_evidence_level`, `subjects: 309`, `findings: 1`, `independence: null` |
-| `r49_cpgx2` (fresh copy) | row 28 (rs267606617, aminoglycosides, `A`) `1A` → `4` | `compared: 309`, one conflict, that row | as above |
+| `r49_cpgx` | none | `compared: 0`, `not_checked: "tautology"`, the warning says each value is a copy of what it would be compared against, "Edit any of them and it runs again" | (replaced by the next run; see `r49_cpgx0`) |
+| `r49_cpgx0` (fresh copy) | none | as the first row | `subjects: 0`, `skipped: "tautology"`, `checked_source: "clinpgx"`, `independence: "self_consistent"` |
+| `r49_cpgx` | row 1 (rs121908755, ivacaftor, `A/A`) `1A` → `3` | `compared: 309`, one conflict, that row | `subjects: 309`, `findings: 1`, `skipped: null`, `checked_source: null`, `independence: null` |
+| `r49_cpgx2` (fresh copy) | row 28 (rs267606617, aminoglycosides, `A`) `1A` → `4` | `compared: 309`, one conflict, that row | read: the same five values (`checked_at` 22:22:48Z) |
 
 `use="noncommercial"` (no underscore) is refused, naming the three accepted values; that holds.
 
@@ -21,7 +22,13 @@ The tautology skip is all or nothing. `clinpgx.py` skips when the licence row na
 `drafted_unchanged` says the drafter's digest over the column still matches; one moved cell breaks the digest, and
 then all 309 rows are compared against the snapshot they were copied from. The record says 309 subjects and one
 finding, so 308 rows read as agreeing with ClinPGx when each is ClinPGx's own value: the "apparently verified" state
-`CLAUDE.md` §2 names. Nothing in the result or the record says how many of the 309 were copies. `clinical.py`'s
+`CLAUDE.md` §2 names. Nothing in the result or the record says how many of the 309 were copies, and the record loses the
+`independence: "self_consistent"` label the untouched module carried: it goes to `null`.
+
+The claims this attacks, upstream's own words: the warning's *"Edit any of them and it runs again"* (true, and it then
+runs over every row, the 308 unmoved ones too), and `clinical.py`'s *"Either half missing runs the leg, which is the
+conservative direction"*. For the 308 unmoved cells it is the other direction: they go from a record that says
+self-consistent to one that counts them as compared. `clinical.py`'s
 `tautology_reason` docstring says the same conjunction is applied per authority, so the ClinVar and CPIC legs are
 likely the same; only ClinPGx was run here.
 

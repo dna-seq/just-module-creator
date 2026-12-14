@@ -52,7 +52,9 @@ to the liaison). Asset `assets/clinpgx_one_edit_reopens_all`.
 On a module `draft_from_clinpgx` wrote, `check_clinpgx` rightly answers `not_checked: "tautology"`. Edit one row's
 `evidence_level` and it answers `compared: 309` with one conflict, and `verification.json` records
 `pgx_evidence_level` with `subjects: 309`, `findings: 1`: the other 308 are counted as agreeing with the snapshot they
-were copied from, and nothing says how many were copies. Reproduced on a second copy with a different row edited.
+were copied from, nothing says how many were copies, and `independence` drops from `self_consistent` (untouched) to
+`null`. Upstream calls running the whole leg "the conservative direction"; for the 308 unmoved cells it is the
+opposite. Reproduced on a second copy with a different row edited.
 
 ---
 
@@ -63,7 +65,8 @@ were copied from, and nothing says how many were copies. Reproduced on a second 
 `assets/review_logs_credential_echo`.
 
 `_redact` says a flag that reprints a credential "has copied it somewhere new", yet it shortens only lines over 120
-characters: a planted `api_key = ...` line and a `password: ...` line came back whole in `detail`, on two copies.
+characters, by position: a planted `api_key = ...` line and a `password: ...` line came back whole in `detail`, on
+two copies, and a password at the head of a 177-character line came back too.
 `\bsk-[A-Za-z0-9]{16,}` matches neither `sk-ant-api03-...` nor `sk-proj-...`, the hyphenated prefixes current
 Anthropic and OpenAI keys carry, so neither was flagged; nor were Hugging Face, fine-grained GitHub, AWS key-id or
 zuliprc `key=` shapes. Listing what ships (through upstream's `discover_logs`) held.
