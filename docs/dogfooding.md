@@ -43,6 +43,21 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
+## F226 — `registry_search` drops the subtitle `registry_set_subtitle` sets, so reading the card back shows the change as not taken
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of the no-bump edit
+tools · **Severity:** low · **Status:** open; ours (`tools/research.py`, `_module_card`; to the lead). Asset
+`assets/subtitle_unseen_in_search_hfe`.
+
+`registry_set_subtitle` says the subtitle "overrides what the card renders". After setting one on
+`test-sheep/test_hfe_hemochromatosis`, `registry_search` (by `namespace` and `query`, and again by `group` and `gene`)
+returned the card with the authored `description` and no subtitle, though the polygon's own listing carried the new
+`short_description` in the same answer. `_module_card` has no field for it. The registry refused an over-long and a
+two-line subtitle as promised, `clear=true` restored `null`, and the changelog and readme amends held (digest
+unchanged, the manifest's readme hash follows, the download verifies).
+
+---
+
 ## F225 — `registry_yank` says "new installs land on the previous good version" when it yanked the only version, and the registry then answers "no published version"
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of
