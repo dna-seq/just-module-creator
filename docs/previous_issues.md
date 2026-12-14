@@ -6,6 +6,22 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F222 — the `answer_usage` description names a "store off" state that no documented route on this surface reaches
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (enricher 0.11.0), installed copy, read only, unattended, probing the
+0.48.33 changelog's `Live lookups (answer store off)` line · **Severity:** low · **Status:** open; ours (to the lead).
+Asset `assets/answer_store_off_unreachable`.
+
+Every `answer_usage` field says how its line reads *"with the store off"*, and the changelog announces that wording.
+Upstream turns the store off with `enrich --no-answer-store`, `LookupClients(answer_store=False)` or
+`JUST_DNA_ANSWER_STORE` exported empty. We build `LookupClients` with the default, take no store argument on any tool,
+keep `JUST_DNA_ANSWER_STORE` off `remember_setting`'s list and out of `.env.template`, the README and every skill, and
+record no reason for leaving `--no-answer-store` unwrapped (§5 parity). So an author, or an agent asked "ask it all
+live", has no way in that we document, and the off line appears only if someone exports the variable unprompted. Not
+checked: whether a project `.env` line reaches the enricher (needs a server restart).
+
+**Resolved here 2026-12-14:** `enrich_module(answer_store=false)` runs upstream's `enrich` inside `answer_run(False)`, as `enrich --no-answer-store` does, so every lookup nested in the run asks its source live. `.env.template`, `module-enrich` and `cli_map.FLAGS` (`--no-answer-store`) name `JUST_DNA_ANSWER_STORE` set empty for every tool; `remember_setting` stays ours-only (the variable is upstream's, read, never forwarded). Test: `tests/test_passes.py::test_enrich_module_answer_store_false_runs_upstream_with_the_store_off`, which fails with the switch ignored.
+
 ## F221 — `SYMPTOMS.md`'s `conclusion_names_other_genotype` entry describes the compile's wording only; `lint_rows` says it another way
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, rechecking the 0.11 items ·

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_module(answer_store=false)` asks every source live** (F222): `answer_usage` described a "store off" line that nothing on our surface could reach. The argument is `enrich --no-answer-store` (an answer run with no store); `.env.template`, `module-enrich` and the CLI flag map name `JUST_DNA_ANSWER_STORE` set empty for every tool.
+
 - **`module-symptom` finds the genotype-swap warning from `lint_rows` too** (F221): the `conclusion_names_other_genotype` entry quoted only the compile's wording, so the uncoded lint form (one warning per row per register) did not lead to it. The template-stub, ragged-row and PAR-twin entries now quote their `lint_rows` wording as well.
 
 ## [0.48.33] — 2026-12-13

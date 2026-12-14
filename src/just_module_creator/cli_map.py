@@ -170,6 +170,12 @@ FLAGS: dict[str, tuple[str, str]] = {
         "`enrich_module`'s `keep_par_twin` argument: true records both spellings of a "
         "pseudoautosomal locus, and the default, false, the X spelling alone",
     ),
+    # F222: the answer-usage wording ("answer store off") names no command either.
+    "--no-answer-store": (
+        f"{ENRICHER} enrich",
+        "`enrich_module`'s `answer_store` argument: false asks every source live, past the "
+        "host's stored answers; `JUST_DNA_ANSWER_STORE` set empty does it for every tool",
+    ),
     # F204: the compiler's no-sale refusal says "Re-run the enricher with a declared use
     # (`--use non-commercial`)", naming no command; a draft wrote those rows here.
     "--use": (

@@ -53,6 +53,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DraftError
 from just_dna_compiler.resolution import pseudoautosomal_twin
 from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
+from just_dna_enricher.answer_store import answer_run
 from just_dna_enricher.civic_draft import (
     CivicDraftError,
     draft_panel_from_civic,
@@ -340,6 +341,18 @@ async def _guard(call):
 # instances from 0.37.0 (`/api/v1/seqrepo`, GRCh38 from the box's bound FASTA; 20 kb a request,
 # 36,000 requests an hour), so an author can read reference bases from the deployment they
 # publish to instead of the public default. The registry's lead pointed us at it (2026-12-12).
+def _enrich_with_store(answer_store: bool, *args: Any, **kwargs: Any) -> Any:
+    """Upstream's `enrich`, inside an answer run that is off when `answer_store` is false.
+
+    `enrich --no-answer-store` does the same: it opens `answer_run(False)` around the command,
+    and an enclosing run owns the store for every lookup nested in it (F222). `None` leaves the
+    host's setting (`JUST_DNA_ANSWER_STORE`, empty for off) to upstream. Called inside the worker
+    thread, since the run lives in a context variable.
+    """
+    with answer_run(None if answer_store else False):
+        return enrich(*args, **kwargs)
+
+
 _REMOTE_SEQREPO = ("seqrepo+https://", "seqrepo+http://")
 # A GRCh38 contig every seqrepo holding GRCh38 names, asked once before the run so a mistyped
 # service URL refuses instead of reading no bases for every row in silence.
@@ -827,6 +840,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         offline: bool = False,
         keep_par_twin: bool = False,
         sequence_uri: str | None = None,
+        answer_store: bool = True,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -859,6 +873,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         `<fasta>.refget.json` beside it. A `seqrepo+https://` URI instead names a seqrepo
         service read in place of the default remote one, online only; the registry serves
         one (`seqrepo+https://<registry>/api/v1/seqrepo`).
+        `answer_store=false` asks every source live, past the host's stored answers
+        (`answer_usage` then reads `Live lookups (answer store off)`).
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -960,7 +976,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 async with anyio.create_task_group() as beat:
                     beat.start_soon(_heartbeat)
                     result = await run_sync(
-                        lambda: enrich(
+                        lambda: _enrich_with_store(
+                            answer_store,
                             target,
                             mode=mode,
                             offline=eff_offline,

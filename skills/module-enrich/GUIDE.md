@@ -47,6 +47,11 @@ instead name another seqrepo service than the default one: the registry serves G
 `seqrepo+https://module-registry.just-dna.life/api/v1/seqrepo` (the polygon at `module-polygon.just-dna.life`).
 The tool asks it for chromosome 1 before the run and refuses a URL that does not answer; offline it refuses.
 
+A networked run answers some subjects from the host's stored live answers, and `answer_usage` says how many per
+source. To ask every source afresh (a stored answer you suspect is stale, a release you want read now), pass
+`answer_store=false`; its lines then read `Live lookups (answer store off)`. `JUST_DNA_ANSWER_STORE` set empty
+in the server's environment (or a `.env` it reads at start) does the same for every tool.
+
 ### If this machine has no snapshots: `remote_derive`
 
 `enrich_module` reads snapshot lanes, and **the Ensembl one is about 14 GB**. Without it nothing

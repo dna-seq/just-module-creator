@@ -43,20 +43,6 @@ on the same files answered `valid: false` with 9 errors (`Input should be a vali
 lint does type the column (`unresolved=maybe` is an error); it passes only the empty cell, because `_validate_row`
 drops empty cells (`if v != ""`) and the model's default fills them, while `_load_csv_rows` keeps them as `None`.
 
-## F222 — the `answer_usage` description names a "store off" state that no documented route on this surface reaches
-
-**Found:** 2026-12-14, tester, plugin 0.48.33 (enricher 0.11.0), installed copy, read only, unattended, probing the
-0.48.33 changelog's `Live lookups (answer store off)` line · **Severity:** low · **Status:** open; ours (to the lead).
-Asset `assets/answer_store_off_unreachable`.
-
-Every `answer_usage` field says how its line reads *"with the store off"*, and the changelog announces that wording.
-Upstream turns the store off with `enrich --no-answer-store`, `LookupClients(answer_store=False)` or
-`JUST_DNA_ANSWER_STORE` exported empty. We build `LookupClients` with the default, take no store argument on any tool,
-keep `JUST_DNA_ANSWER_STORE` off `remember_setting`'s list and out of `.env.template`, the README and every skill, and
-record no reason for leaving `--no-answer-store` unwrapped (§5 parity). So an author, or an agent asked "ask it all
-live", has no way in that we document, and the off line appears only if someone exports the variable unprompted. Not
-checked: whether a project `.env` line reaches the enricher (needs a server restart).
-
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
 **Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·

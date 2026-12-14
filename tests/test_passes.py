@@ -2711,3 +2711,52 @@ def test_a_short_worklist_passes_whole() -> None:
     warnings = ["30 row(s) carry an unreplaced genotype placeholder.", *worklist, "done."]
 
     assert module._cap_sublists(warnings) == warnings
+
+
+async def test_enrich_module_answer_store_false_runs_upstream_with_the_store_off(
+    make_client, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F222: `answer_store=false` is `enrich --no-answer-store`, an answer run with no store.
+
+    The default leaves the host's setting to upstream, here a store file named by
+    `JUST_DNA_ANSWER_STORE`, so the stub sees a store; the switch takes it away. Read from
+    upstream's own current run, not from our argument, so a switch that never reached the run
+    fails.
+    """
+    from just_dna_enricher.answer_store import AnswerRun
+
+    from just_module_creator.tools import passes
+
+    monkeypatch.setenv("JUST_DNA_ANSWER_STORE", str(tmp_path / "answers.sqlite3"))
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    class _Result:
+        rows: list = []
+        unresolved: list[str] = []
+        sources: list[str] = []
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    stores: list = []
+
+    def _fake_enrich(*_a, **_k):
+        stores.append(AnswerRun.current().store)
+        return _Result()
+
+    monkeypatch.setattr(passes, "enrich", _fake_enrich)
+
+    async with make_client(offline_settings()) as client:
+        on = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+        off = (
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "answer_store": False})
+        ).data
+
+    assert on.success and off.success
+    assert len(stores) == 2
+    assert stores[0] is not None, "the default run should see the host's store"
+    assert stores[1] is None, "answer_store=false must reach upstream as a run with no store"
