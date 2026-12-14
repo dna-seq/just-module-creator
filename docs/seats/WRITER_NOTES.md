@@ -87,6 +87,15 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Catalog split** (2026-11-25): 31 August's eight modules were 5 antonkulaga, 2 ksuha-dna, 1 eric-mods; the text
   says 3 of 8 from outside; the authors still confirm which namespaces are outside (record outside-namespaces).
 
+- **Unattended pass 2026-12-14** (the person away from 03:52Z): desk in line (five open, #553 #369 #484 #485 #524,
+  none answered in chat, nothing to relay or withdraw; `watch-answers --once` silent). D7 still waits: paper 1 has
+  no preprint (its v0.7 round, improve run 2026-12-13, no DOI). `.manuscript-skills.yaml` now reads paper 1 at
+  v0.7 (f7ade3e). Paper 1 v0.7 read against ours where it names the plugin (its 1, 2.x, 3.2.1, 3.4): no
+  contradiction; it counts 24 registry modules on 26 October from five accounts (20 the first author's, four from
+  three others), ours 24 in five namespaces on 25 November. The paper's `curator` sentences still hold on format
+  0.11 (checked by symbol). The master's version pins (0.27.0, compiler 0.6.6, 0.48.20) are of the runs, so the
+  0.48.21-0.48.33 releases owe the paper nothing. Nothing else is unblocked: every open item waits on the desk.
+
 ## Blind spots
 
 - (Closed 2026-11-30.) The improvement run's 17 decisions are read item by item in the record's
