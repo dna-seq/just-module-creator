@@ -36,3 +36,26 @@ The rest held: `include_done` shows closed records, `state_file` names the file.
 each list record 13 (stored under the old trailing-slash spelling); `assets/htt_cag_repeats` lists nothing.
 **F219 holds fixed** for listing one stored record by three spellings. Not probed: the `namespace/name` form of
 `module`, and an `add` under one spelling listed under another.
+
+## Recheck on 0.48.33 (2026-12-14 22:42-22:44Z, installed copy, host MCP, unattended)
+
+The two cases the 0.48.32 recheck left untried. Records 14 and 15 are this probe's, both closed at once; nothing in
+the store is deleted, so they stay.
+
+| call | answer |
+|---|---|
+| `add(module="test-sheep/test_hfe_hemochromatosis")` (the polygon rehearsal of `data/interim/r44_hfe_check`) | record 14, stored as written |
+| `list(module="test-sheep/test_hfe_hemochromatosis", include_done=true)` | 14 (the control) |
+| `list(module="/data/sources/just-module-creator/data/interim/r44_hfe_check", include_done=true)` | **none**, `open_count: 0` |
+| `list(module="test_hfe_hemochromatosis", include_done=true)` | **none**, `open_count: 0` |
+| `add(module="data/interim/r44_hfe_check/")` | record 15, stored as the resolved absolute path |
+| `list(module=<that absolute path>, include_done=true)` | 15 |
+| `list(module="/data/sources/just-module-creator/data/interim/repro-bench-4/run-sirt6-a/longevity_sirt6", include_done=true)` | **none**, `open_count: 0`, while records 4 and 5 are open |
+
+Records 4 and 5 were added on 2026-11-18 (0.48.x, before F219's fix) by a benchmark session whose cwd was
+`repro-bench-4/run-sirt6-a`, as `longevity_sirt6`: a relative spelling of that run's spec directory, stored as
+written. Read from that session's `tool_use` blocks (transcript `5c763a6a`).
+
+**F219 holds fixed** for a directory added under one spelling and listed under another. **F229** (new): a
+`namespace/name` and the spec directory of the same module are two separate lists, while the description and
+`module-status` offer either as the key for "this module", and a miss reads as nothing pending.
