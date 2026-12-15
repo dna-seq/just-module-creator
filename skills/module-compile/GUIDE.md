@@ -27,6 +27,12 @@ compile_module(spec_dir="spec", output_dir="out", strict=True)
 verify_artifact(module_dir="out")
 ```
 
+`verify_artifact` re-hashes what the manifest records and is on disk, and lists the rest in
+`not_checked`: on `out/` the authored inputs are not there (they stay in `spec/`), so it says they
+were not checked. Run it on a `registry_download` directory to check inputs, readme and sidecars too.
+The manifest's identity is in no hash, and no artifact today carries a signature, so a `public_key`
+answers `signature_checked: false`.
+
 `validate_module` is the compile's own pre-flight, resolution step included, so the expansion and
 hosting findings that read resolved rows refuse on both paths: a green pre-flight in the mode you will
 compile in means a green compile. **Pass it the same `strict` as the compile you intend to run** —

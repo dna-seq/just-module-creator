@@ -226,7 +226,7 @@ GROUPS: tuple[Group, ...] = (
             "verify_artifact",
             "reverse_module",
         ),
-        4677,
+        5957,
     ),
     Group(
         "catalog",

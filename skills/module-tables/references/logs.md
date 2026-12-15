@@ -225,10 +225,9 @@ too — that is the `logs` rule, deliberately unlike the `inputs` rule, which ra
 on disk` (`integrity.py`). Consequence: **anyone can strip every log from a downloaded module
 and it still verifies.**
 
-**3. Nothing in this plugin turns `check_logs` on.** `verify_artifact` calls `verify_manifest` with
-only `require_marketplace` and `public_key` (`src/just_module_creator/tools/authoring.py`).
-So through our surface a tampered log is undetectable. `just-dna-compiler verify --check-logs` is the
-only shipped route (`compiler/src/just_dna_compiler/cli.py`).
+**3. `verify_artifact` turns `check_logs` on** (since 0.48.37, F244), with every other optional check:
+a log present on disk is re-hashed, and a tampered one fails. A deleted one is still skipped, as
+upstream decides, and `not_checked` says how many of the recorded logs were absent.
 
 **4. A log can contradict the module it ships with, and one did.** `just-dna-pipelines`' v1_port
 writes `v1_port.log` before resolution, then prunes unmatchable rows — so the log attested counts that
@@ -288,8 +287,8 @@ does not sort against the ISO-8601 UTC every other timestamp in the ecosystem us
   against the whole option list at `compiler/src/just_dna_compiler/cli.py`.
 - **No log surface in this plugin at all.** `scaffold_module` creates no `logs/` directory,
   `compile_module` never passes `log_files`, `CompileReport` has no `logs` field
-  (`src/just_module_creator/models.py`), and `verify_artifact` never sets `check_logs`. An
-  author driven by this plugin has no way to know a log was shipped.
+  (`src/just_module_creator/models.py`). `verify_artifact` re-hashes a log that is present and
+  names absent ones in `not_checked`, which is the only place this surface mentions them.
 - **No schema, no version field, no declared format.** Grepping every repo for `v0.1` finds only
   manuscript filenames; there is no "v0.1 log schema" anywhere in `just-dna-lite`,
   `just-dna-format` or the registry. What exists are **two mutually unintelligible plain-text

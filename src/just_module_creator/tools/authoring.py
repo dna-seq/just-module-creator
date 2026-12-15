@@ -19,6 +19,7 @@ import os
 from collections import Counter
 from dataclasses import asdict
 from importlib.metadata import version
+from pathlib import Path
 from typing import get_args, get_origin
 
 from anyio.to_thread import run_sync
@@ -141,6 +142,52 @@ _SUBJECTS: dict[str, str] = {
         "reaches no weight"
     ),
 }
+
+
+def _verify_coverage(target: Path, manifest: object) -> tuple[list[str], dict[str, str], bool]:
+    """What `verify_artifact` can hash in `target`, what the manifest records that is absent,
+    and whether any authored input is on disk (F244). Read off the manifest, never a list here."""
+    checked: list[str] = []
+    not_checked: dict[str, str] = {}
+    files = list(getattr(getattr(manifest, "artifact", None), "files", None) or [])
+    checked.append(f"artifact files ({len(files)}) and artifact.digest")
+    for part in ("inputs", "derived", "logs"):
+        entries = list(getattr(manifest, part, None) or [])
+        if not entries:
+            continue
+        present = [e for e in entries if (target / e.name).is_file()]
+        if present:
+            checked.append(f"{part} ({len(present)} of {len(entries)} on disk)")
+        missing = len(entries) - len(present)
+        if missing and part != "inputs":
+            not_checked[part] = f"{missing} of {len(entries)} not in this directory, so not hashed"
+        elif missing and not present:
+            not_checked[part] = (
+                f"none of the {len(entries)} is in this directory: a local compile's output "
+                "holds none (they stay in the spec directory); registry_download fetches them"
+            )
+    for part in ("readme", "logo"):
+        entry = getattr(manifest, part, None)
+        if entry is None:
+            continue
+        if (target / entry.name).is_file():
+            checked.append(part)
+        else:
+            not_checked[part] = f"{entry.name} is recorded and not in this directory"
+    provenance = getattr(manifest, "provenance", None)
+    if provenance is not None and getattr(provenance, "file", None):
+        if (target / provenance.file).is_file():
+            checked.append("provenance")
+        else:
+            not_checked["provenance"] = f"{provenance.file} is recorded and not in this directory"
+    not_checked["identity"] = (
+        "canonical_id, curator, authors and the rest of the manifest are in no hash; a "
+        "signature covers artifact.digest only"
+    )
+    inputs_present = any(
+        (target / e.name).is_file() for e in (getattr(manifest, "inputs", None) or [])
+    )
+    return checked, not_checked, inputs_present
 
 
 def _subject_for(name: str) -> str:
@@ -1601,6 +1648,12 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             ),
         )
 
+    # F244: upstream's `verify_manifest` re-hashes only `artifact.files[]` unless told to;
+    # inputs, readme, derived sidecars, logs, logo and provenance each have a switch, all off
+    # by default, so a rewritten variants.csv or README verified. Every switch is on here.
+    # Inputs are checked only when some are on disk: a local compile's output holds none
+    # (they stay in the spec directory), and upstream raises on a missing one. F245: the
+    # signature counts as checked only when one was compared against the key.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Verify an artifact", read_only_hint=True, idempotent_hint=True
@@ -1609,10 +1662,18 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     async def verify_artifact(
         module_dir: str, public_key: str | None = None, require_marketplace: bool = False
     ) -> VerifyResult:
-        """Re-hash every file in a compiled artifact and recompute the digest.
+        """Re-hash a compiled artifact against its manifest and recompute the digest.
 
-        Without `public_key` the signature is NOT checked — `signature_checked`
-        says so, and an unchecked signature is not a valid one.
+        Hashes the parquet files and the artifact digest, and every other file the
+        manifest records that is on disk: authored inputs, README, logo, provenance,
+        derived sidecars and logs. `checked` lists what was hashed and `not_checked`
+        what the manifest records but the directory lacks, with why. The manifest's
+        identity (`canonical_id`, curator, authors) is in no hash, so a verified
+        artifact can still carry a rewritten identity.
+
+        `signature_checked` is true only when a signature was compared with
+        `public_key`. Without a key, or on a manifest carrying no signature (none
+        this plugin compiles or the registry serves carries one today), it is false.
         """
         target = resolve_dir(module_dir, settings)
         manifest_path = target / "manifest.json"
@@ -1622,37 +1683,64 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         manifest = await run_sync(lambda: read_manifest(manifest_path))
         identity = getattr(manifest, "identity", None)
         artifact = getattr(manifest, "artifact", None)
+        key = public_key or None
+        checked, not_checked, inputs_present = _verify_coverage(target, manifest)
 
-        try:
-            await run_sync(
-                lambda: verify_manifest(
+        def run(with_key: str | None) -> str | None:
+            try:
+                verify_manifest(
                     target,
                     manifest,
                     require_marketplace=require_marketplace,
-                    public_key=public_key,
+                    check_inputs=inputs_present,
+                    check_logs=True,
+                    check_provenance=True,
+                    check_logo=True,
+                    check_readme=True,
+                    check_derived=True,
+                    public_key=with_key,
                 )
-            )
-        except IntegrityError as exc:
+            except IntegrityError as exc:
+                return str(exc)
+            return None
+
+        def result(verified: bool, signature_checked: bool, message: str) -> VerifyResult:
             return VerifyResult(
-                verified=False,
+                verified=verified,
                 module_dir=str(target),
                 artifact_digest=getattr(artifact, "digest", None),
                 canonical_id=getattr(identity, "canonical_id", None),
-                signature_checked=public_key is not None,
-                message=str(exc),
+                signature_checked=signature_checked,
+                checked=checked,
+                not_checked=not_checked,
+                message=message,
             )
-        return VerifyResult(
-            verified=True,
-            module_dir=str(target),
-            artifact_digest=getattr(artifact, "digest", None),
-            canonical_id=getattr(identity, "canonical_id", None),
-            signature_checked=public_key is not None,
-            message=(
-                "Every file re-hashed and the digest recomputed."
-                if public_key
-                else "Digests verified. The SIGNATURE was not checked — pass "
-                "public_key to check it."
-            ),
+
+        failure = await run_sync(lambda: run(None))
+        if failure:
+            return result(False, False, failure)
+        if key is None:
+            return result(
+                True,
+                False,
+                "Every file listed in `checked` re-hashed and the digest recomputed. The "
+                "SIGNATURE was not checked — pass public_key to check it.",
+            )
+        if getattr(manifest, "signature", None) is None:
+            return result(
+                False,
+                False,
+                "A public_key was given but the manifest carries no signature, so nothing "
+                "was compared. The hashes in `checked` matched.",
+            )
+        failure = await run_sync(lambda: run(key))
+        if failure:
+            return result(False, True, failure)
+        return result(
+            True,
+            True,
+            "Every file listed in `checked` re-hashed, the digest recomputed, and the "
+            "signature over it verified with the key given.",
         )
 
     # ----------------------------------------------------------------- #

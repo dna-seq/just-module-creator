@@ -1065,12 +1065,23 @@ class SignatureResult(BaseModel):
 class VerifyResult(BaseModel):
     """Integrity verification of a compiled artifact."""
 
-    verified: bool = Field(description="Whether every digest re-computed correctly.")
+    verified: bool = Field(description="Whether every file in `checked` hashed as recorded.")
     module_dir: str = Field(description="The artifact directory.")
     artifact_digest: str | None = Field(default=None, description="The recomputed digest.")
-    canonical_id: str | None = Field(default=None, description="namespace/name@version.")
+    canonical_id: str | None = Field(
+        default=None,
+        description="namespace/name@version, as the manifest says; in no hash, so not verified.",
+    )
     signature_checked: bool = Field(
-        description="Whether a public key was supplied. False means the signature was NOT checked."
+        description="True only when a signature was compared with the key given. False means "
+        "the signature was NOT checked: no key, no signature, or a failure before that step."
+    )
+    checked: list[str] = Field(
+        default_factory=list, description="What was re-hashed, each part with its count."
+    )
+    not_checked: dict[str, str] = Field(
+        default_factory=dict,
+        description="What the manifest records that was not hashed here, part → why.",
     )
     message: str = Field(description="Verdict or the first failure.")
 
