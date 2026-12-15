@@ -121,9 +121,7 @@ moved by killing its own child and `watchdog.sh reload` (twice: `/mcp reconnect`
 0.48.32); RECORD walk 5,333 files, clean. **F231 holds; F232 holds with one residual, F235** (ours, to the lead:
 `orphaned_study_keys` cut at 50 of 4,457 distinct with no count or flag); **F233 holds** (Bell plus four other cached
 workbooks); **F234 holds for ours**, the record's `subjects: 10, skipped: null` unchanged (upstream's half, the
-liaison). Copies `data/interim/r58_*`, `r59_*`; each asset README has "Recheck on 0.48.36". **Next: F230**, a polygon
-rehearsal of one `test_`-named module carrying `clinical_assertions` and `gene_validity` (two of the six pairings no
-compile has run), with controls: one derived cell moved locally, one `overrides.csv` row, one check re-run. Liaison
+liaison). Copies `data/interim/r58_*`, `r59_*`; each asset README has "Recheck on 0.48.36". **F230 holds** (02:33-02:40Z): a polygon rehearsal `test-sheep/test_hfe_hemochromatosis@0.1.1` (spec `data/interim/r60_f230`: first-filled `gene_validity`, `clinical_assertions`, one `overrides.csv` row on `gwas_effects`) compares `same` on all three against the registry's compile; an edited derived cell moves only its fact (`r60_f230_ctl`). **F236** (`next_step` "Nothing to chase" beside moved facts) and **F237** (a stale local `verification.json` empties `checks[]`, published records included), both ours, to the lead; asset `assets/compare_to_published_hfe_rehearsal`. 0.1.1 left on the polygon for the purge. Next: rechecks at the lead's fixes (F235-F237). Liaison
 owes F234's S id (asked 650172718, reply-by 03:30Z).
 
 **Supplementary chain and `check_literature_coverage`, 2026-12-15 01:45-01:51Z, 0.48.34, host MCP, unattended**
