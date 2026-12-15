@@ -36,7 +36,7 @@ code (the probe above) and `same` now, for a correction in each of the three ove
 and compared each with its own manifest: no fact read `moved`, adding `expression_effects`, `frequencies`,
 `gene_metrics` and `literature` to the five hfe carries. Six pairings have run through no compile (`clinical_assertions`,
 `gene_validity`, `colocalisations`, `consequences`, `ld_pairs`, `locus_to_gene`); the pairing test holds their names
-only. The tool itself was not called against a registry. Upstream offers no call returning a spec directory's fact signatures as a
+only. Called live on the polygon against `test-sheep/test_hfe_hemochromatosis@0.1.0` and its local spec: `content: same`, with `clin_sig_authority_calls.csv` and `licensing.csv` `moved`, a real move (the published copy carries ClinVar `clinvar_2026-11-29`, the local `clinvar_2026-06-27`; read from `registry_download`). Upstream offers no call returning a spec directory's fact signatures as a
 compile would publish them; handed to the liaison.
 
 ## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other; a stored name is resolved against the reader's cwd
