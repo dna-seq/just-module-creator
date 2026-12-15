@@ -4,23 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 20:15 CET:**
+**State at 2026-12-15 20:20 CET (session 778ab005):**
 
-- **Released 0.48.38** (tag `v0.48.38`, `f971230`): F250 (d04054f), F251 (2767a63), F252 (552cef6, its text shortened
-  for the drafting group's size), F253 (c2bb1d8, `refresh.REWRITTEN_WHOLE`), plus F86's half and F111. 1298 pass,
-  polygon `release_check` true, reinstalled at project scope (installed_plugins says 0.48.38), announced in
-  `#just-module-creator>releases` (650459885); the tester's recheck is owed. **None of F250-F253, F86, F111 is moved
-  in the docs yet**: they wait for that recheck, then go to previous_issues with the rest below. F252 and F253 keep
-  upstream halves (compiler S207 → RM562, S208), so their entries stay or are noted as such when moved.
-- **Moved 2026-12-15 (0bb7b30):** F128, F29, F25, F180, F185 to previous_issues.
-- **F22 fixed on main, unreleased (ee9ce8a):** the receipt takes `ModuleManifest.owner` (format 0.11 has it; the old
-  code read `identity.owner`), one `get_module` read only when null. Moved to previous_issues. Not run with a live
-  publish: the tester's recheck of the next release can rehearse one.
-- **Next, in order:** F179's two residuals (read RM490, then file through the liaison or say nothing is owed: `loci:
-  []`/`rsid` null on a coordinate key, `clinvar` missing from `checked` on an rsID key); F34 to pending-fixes with the
-  liaison (`gather_spec_files` still uploads `published.json`; registry client's `_SKIP_UPLOAD_NAMES`); then decide
-  F66, F45 (roadmap-sized), F44, F121 (kit #300), F169, F107. F184 stays open (RM495, 0.12). Also: whether
-  `compare_to_published` moves to S201's answer (below).
+- **On main, unreleased:** F22 (ee9ce8a), F179's descriptions (f950c77), F66 (16b8f32: `lint_rows` returns
+  `normalized_csv: null` when every cell reads as sent). Next release carries all three; told the tester (650469192).
+- **Decided today:** F45 → RM149 (`write_provenance_quote`, unattended); F44 → a probe for the tester (does the
+  server-side `registry_check` report title-quotes on format 0.11?); RM150 (`compare_to_published` reads a scratch
+  compile, replay as named substitute; S201's answer), unattended. Closed: F179, F66, F169 (BENCHMARKING step 1 pins
+  the install's `gitCommitSha`), F121 (kit L62), F107.
+- **Waiting:** the tester's recheck of 0.48.38, then move F250-F253, F86, F111 (paragraphs per the old handoff:
+  commits F250 d04054f, F251 2767a63, F252 552cef6 + 48bdeb2, F253 c2bb1d8; F252/F253 keep upstream halves S207 →
+  RM562, S208). The liaison (650466851, reply-by 21:30 CET): close the F179 pending-fixes row, file F34 on the
+  registry (`gather_spec_files` uploads `published.json`); F34's dogfooding entry moves once filed.
+- **Handed to -lite's lead (650469577):** its three sessions run this plugin at 0.43.0 from a local-scope install.
+- **Next build, in order:** RM150, RM149. F184 stays open (RM495, 0.12).
+- **Released 0.48.38** (tag `v0.48.38`, `f971230`), installed at project scope, announced (650459885).
 - **S201 answered (liaison 650450137):** "compile into a scratch dir and read manifest.json" (1.2 s on HFE). Ours to
   decide whether `compare_to_published` moves to it. S200 → their RM556 (minor). The liaison filed S205-S207 (c463124).
 - **Liaison running again** since the 17:59 restart (seen working in pane `w9:pA`); desk #823 withdrawn as moot.
