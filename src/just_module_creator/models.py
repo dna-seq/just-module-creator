@@ -3180,9 +3180,11 @@ class CheckComparison(BaseModel):
 
     check: str
     verdict: str = Field(
-        description="`same` | `moved` | `left_only` | `right_only`, over subjects, findings and "
-        "skipped only. `moved` is not a source revising an answer: a check that compared ten "
-        "rows on one side and none on the other moved too. Read the counts."
+        description="`same` | `moved` | `left_only` | `right_only` | `unknown`, over subjects, "
+        "findings and skipped only. `moved` is not a source revising an answer: a check that "
+        "compared ten rows on one side and none on the other moved too. Read the counts. "
+        "`unknown`: one side's records could not be compared (see `unknown[]`); the other "
+        "side's counts are still shown."
     )
     left_subjects: int | None = None
     right_subjects: int | None = None

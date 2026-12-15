@@ -14,30 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F236 — `compare_to_published` says "Nothing to chase" beside moved fact signatures
-
-**Found:** 2026-12-15 ~02:38Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** medium · **Status:** open;
-ours (`compare_to_published`'s `next_step`; to the lead). Asset `assets/compare_to_published_hfe_rehearsal`.
-
-The docstring: *"A moved fact signature under unchanged content is the interesting case, and it is the only way this
-format reports that an upstream source revised an answer beneath you."* Against `test-sheep/test_hfe_hemochromatosis@0.1.1`
-the answer has `content: same` and `clin_sig_authority_calls`, `licensing` (and, on a copy with one derived cell
-edited, `clinical_assertions`) `moved`, and `next_step` reads *"Nothing to chase: every authored row matches what was
-published."* The sentence is true of authored rows and is the only instruction in the answer, so a reader who acts on
-`next_step` passes over the case the tool exists to surface.
-
-## F237 — a stale local `verification.json` empties `checks[]`, hiding the published version's records too
-
-**Found:** 2026-12-15 ~02:38Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** medium · **Status:** open;
-ours (`compare_to_published`'s `checks`; to the lead). Asset `assets/compare_to_published_hfe_rehearsal`.
-
-F230's fix: *"A new `checks[]` compares this spec's records with the published ones."* On the spec as published
-(its `verification.json` inherited from 0.1.0 and stale), `checks` is `[]` and `unknown` says the local records
-*"describe other bytes, so none is compared"*. The published version's nine records (`clinical_significance` over 13
-subjects, `reference_allele` over 12, …) are not listed either, though they describe the published bytes; the same
-version shows all nine as `right_only` once one fresh local record exists. An empty list reads as "the published
-version carries no checks".
-
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·

@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`compare_to_published` no longer says "Nothing to chase" beside moved facts** (F236): `next_step` read only `content`, so a published version whose fact signatures moved under unchanged authored rows, the case the tool exists to surface, ended "Nothing to chase". It now names each moved fact and each differing check record, points at each fact's `reading`, and names the download-and-compare pair whenever a fact moved.
+
+- **A stale local `verification.json` no longer hides the other side's check records** (F237): when one side's records describe other bytes, `checks[]` was empty, which read as "the published version carries no checks". The usable side's records are now listed with their counts, each `unknown`, in `compare_to_published` and `compare_modules` alike.
+
 - **`prune_rows` says how many variants a trim's orphaned studies cite** (F235): `orphaned_study_keys` stopped at 50 with no count, so on the BRCA1/2 draft its 50 chromosome-13 keys read as the whole of 4,457. `orphaned_study_keys_distinct` and `orphaned_study_keys_truncated` now sit beside it, as `dropped_distinct` and `dropped_keys_truncated` sit beside `dropped_keys`, and `next_step` names the count.
 
 ## [0.48.36] — 2026-12-15

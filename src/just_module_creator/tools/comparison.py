@@ -551,13 +551,7 @@ def _compare_published(
         checks=checks,
         metadata=metadata,
         unknown=unknown,
-        next_step=(
-            f"For row-level detail: `registry_download` {canonical} (it fetches the authored "
-            "inputs, and verifies every digest as it goes), then `compare_modules` against "
-            "this directory. This tool deliberately does not download."
-            if content != "same"
-            else "Nothing to chase: every authored row matches what was published."
-        ),
+        next_step=_published_next_step(canonical, content, facts, checks),
         note=(
             "`content` is the verdict; the per-file digests are only a pointer to where to "
             "look, because byte inequality moves on formatting that content_signature ignores. "
@@ -567,6 +561,45 @@ def _compare_published(
             "`toolchain` line) it differs for a reason nobody asked about."
         ),
     )
+
+
+def _published_next_step(
+    canonical: str,
+    content: str,
+    facts: list[DerivedComparison],
+    checks: list[CheckComparison],
+) -> str:
+    """What to do next, the moved facts and checks included (F236).
+
+    "Nothing to chase" was said whenever the authored content matched, beside moved fact
+    signatures: the case the docstring calls the interesting one.
+    """
+    download = (
+        f"For row-level detail: `registry_download` {canonical} (it fetches the authored "
+        "inputs, and verifies every digest as it goes), then `compare_modules` against this "
+        "directory. This tool deliberately does not download."
+    )
+    moved_facts = [f.csv for f in facts if f.verdict == "moved"]
+    moved_checks = [c.check for c in checks if c.verdict in ("moved", "left_only", "right_only")]
+    said: list[str] = []
+    if content == "same":
+        said.append("Every authored row matches what was published.")
+    if moved_facts:
+        said.append(
+            f"{len(moved_facts)} fact signature(s) moved ({', '.join(moved_facts)}). Under "
+            "unchanged authored content that is a source that answered differently, unless "
+            "the fact's `reading` names what else moves it; read each `reading`."
+        )
+    if moved_checks:
+        said.append(
+            f"{len(moved_checks)} check record(s) differ ({', '.join(moved_checks)}): read "
+            "their counts in `checks`."
+        )
+    if content != "same" or moved_facts:
+        said.append(download)
+    elif not moved_checks:
+        said.append("Nothing to chase.")
+    return " ".join(said)
 
 
 def _check_rows(diffs: list[compare.CheckDiff]) -> list[CheckComparison]:

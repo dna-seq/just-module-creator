@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import shutil
 from pathlib import Path
 
@@ -374,10 +375,17 @@ def test_a_check_that_compared_nothing_on_one_side_is_moved(pair, cheap_proof_of
 
 def test_records_over_other_bytes_are_named_and_not_compared(pair):
     """F138's rule: a side whose attestation no longer binds its bytes describes another
-    module, so none of its records is set against the other side's."""
+    module, so none of its records is set against the other side's. F237: the usable
+    side's records are still listed, each `unknown`, so an empty list cannot read as
+    "the other side carries no checks"."""
     left, right = pair
     _rewrite(right / "variants.csv", lambda rs: rs[0].update(weight="0.5"))
     report = _compare(left, right, 12, 2)
-    assert report.checks == []
+    records = json.loads((left / "verification.json").read_text())["records"]
+    left_checks = {r["check"] for r in records}
+    assert left_checks  # the instrument: the left side holds records
+    assert {c.check for c in report.checks} == left_checks
+    assert {c.verdict for c in report.checks} == {"unknown"}
+    assert all(c.right_subjects is None and c.left_subjects is not None for c in report.checks)
     [line] = [u for u in report.unknown if u.subject == "verification.json (right)"]
     assert "describe other bytes" in line.reason

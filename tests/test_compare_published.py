@@ -413,6 +413,29 @@ async def test_a_moved_fact_cell_moves_its_signature_and_a_fetched_at_does_not(
     result = compare(spec, published)
     assert result.content == "same"
     assert _facts(result)["gwas_effects.csv"] == "moved"
+    # F236: the next step names the moved fact, never "Nothing to chase" beside it.
+    assert "Nothing to chase" not in result.next_step
+    assert "gwas_effects.csv" in result.next_step and "registry_download" in result.next_step
+
+
+async def test_a_stale_local_record_still_lists_the_published_records(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """F237: the spec's own records went stale (an authored edit after they were taken), so
+    none is compared; the published version's records are still listed, each `unknown`."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.verification is not None and published.verification.checks
+    path = spec / "variants.csv"
+    text = path.read_text(encoding="utf-8")
+    assert ",risk" in text
+    path.write_text(text.replace(",risk", ",neutral", 1), encoding="utf-8")
+
+    result = compare(spec, published)
+    assert any("describe other bytes" in u.reason for u in result.unknown)
+    assert {c.check: c.right_subjects for c in result.checks} == {
+        r.check: r.subjects for r in published.verification.checks
+    }
+    assert {c.verdict for c in result.checks} == {"unknown"}
 
 
 async def test_a_licence_edit_moves_its_signature_and_says_an_author_can_move_it(

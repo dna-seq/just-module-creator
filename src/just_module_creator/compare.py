@@ -504,9 +504,30 @@ def compare_checks(
         for side, why in (("left", left_why), ("right", right_why))
         if why
     ]
-    if left is None or right is None:
+    if left is None and right is None:
         return [], unknown
+    if left is None or right is None:
+        return one_sided(left, right), unknown
     return diff_records(left, right), unknown
+
+
+def one_sided(
+    left: Mapping[str, VerificationRecord] | None, right: Mapping[str, VerificationRecord] | None
+) -> list[CheckDiff]:
+    """The usable side's records, each `unknown`, when the other side's cannot be compared (F237).
+
+    Listing none read as "the other version carries no checks"; these records describe their
+    own bytes and are shown with their counts, and the verdict says nothing was compared.
+    """
+    return [
+        CheckDiff(
+            check=check,
+            verdict="unknown",
+            left=(left or {}).get(check),
+            right=(right or {}).get(check),
+        )
+        for check in sorted(set(left or {}) | set(right or {}))
+    ]
 
 
 def diff_records(
@@ -829,8 +850,8 @@ def published_records(
             "compared: unknown, not 'none ran'",
         ))
         return [], unknown
-    if local is None:
-        return [], unknown
     records = cast(list[VerificationRecord], _attr(verification, "checks") or [])
     published = {r.check: r for r in records}
+    if local is None:
+        return one_sided(None, published), unknown
     return diff_records(local, published), unknown

@@ -6,6 +6,42 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F237 — a stale local `verification.json` empties `checks[]`, hiding the published version's records too
+
+**Found:** 2026-12-15 ~02:38Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** medium · **Status:**
+resolved here. Asset `assets/compare_to_published_hfe_rehearsal`.
+
+F230's fix: *"A new `checks[]` compares this spec's records with the published ones."* On the spec as published
+(its `verification.json` inherited from 0.1.0 and stale), `checks` is `[]` and `unknown` says the local records
+*"describe other bytes, so none is compared"*. The published version's nine records (`clinical_significance` over 13
+subjects, `reference_allele` over 12, …) are not listed either, though they describe the published bytes; the same
+version shows all nine as `right_only` once one fresh local record exists. An empty list reads as "the published
+version carries no checks".
+
+**Fixed (lead, 2026-12-15):** `compare.one_sided` lists the usable side's records, each `unknown` with its counts, when
+the other side's describe other bytes; `published_records` and `compare_checks` both use it, and `CheckComparison.verdict`
+names `unknown`. `tests/test_compare_published.py::test_a_stale_local_record_still_lists_the_published_records` (fails
+on the old code); `tests/test_compare.py::test_records_over_other_bytes_are_named_and_not_compared`, which pinned the
+empty list, now pins the listing.
+
+## F236 — `compare_to_published` says "Nothing to chase" beside moved fact signatures
+
+**Found:** 2026-12-15 ~02:38Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** medium · **Status:**
+resolved here. Asset `assets/compare_to_published_hfe_rehearsal`.
+
+The docstring: *"A moved fact signature under unchanged content is the interesting case, and it is the only way this
+format reports that an upstream source revised an answer beneath you."* Against `test-sheep/test_hfe_hemochromatosis@0.1.1`
+the answer has `content: same` and `clin_sig_authority_calls`, `licensing` (and, on a copy with one derived cell
+edited, `clinical_assertions`) `moved`, and `next_step` reads *"Nothing to chase: every authored row matches what was
+published."* The sentence is true of authored rows and is the only instruction in the answer, so a reader who acts on
+`next_step` passes over the case the tool exists to surface.
+
+**Fixed (lead, 2026-12-15):** `next_step` is built by `comparison._published_next_step` from `content`, `facts` and
+`checks`: it says the authored rows match, then names each moved fact (with "read each `reading`") and each differing
+check, and names `registry_download` + `compare_modules` whenever content or a fact moved; "Nothing to chase" only when
+nothing moved. `tests/test_compare_published.py::test_a_moved_fact_cell_moves_its_signature_and_a_fetched_at_does_not`
+now asserts it, failing on the old code.
+
 ## F235 — `prune_rows`' `orphaned_study_keys` stops at 50 with no count and no flag, the shape F232 fixed in `dropped_keys`
 
 **Found:** 2026-12-15 02:31Z (the dry run on `r59_prune_brca`), tester, plugin 0.48.36, host MCP, unattended ·
