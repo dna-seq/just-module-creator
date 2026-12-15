@@ -453,6 +453,19 @@ _APPROVE_TITLE = "Approve this wording"
 _YES_NO = parse_elicit_response_type(bool, response_title=_APPROVE_TITLE).schema
 
 
+def _echo_if_it_differs(csv_text: str, csv_out: list[str]) -> str | None:
+    """The loader's rows, or None when they hold exactly the caller's cells (F66).
+
+    Compared cell by cell, row lengths included, so needless quoting alone withholds the
+    echo while a repair upstream does not report (a short row padded) still returns it.
+    A parse of ours that disagrees with the loader errs toward echoing.
+    """
+    echoed = "\n".join(csv_out)
+    if list(csv.reader(csv_text.splitlines())) == list(csv.reader(echoed.splitlines())):
+        return None
+    return echoed
+
+
 def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     """Register the always-on authoring tools, a resource, and a prompt."""
 
@@ -1098,7 +1111,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             warnings=sum(1 for f in findings if f.level == "warning"),
             findings=findings,
             alterations=to_alterations(report.alterations),
-            normalized_csv="\n".join(report.csv_out),
+            normalized_csv=_echo_if_it_differs(csv_text, report.csv_out),
         )
 
     # ----------------------------------------------------------------- #

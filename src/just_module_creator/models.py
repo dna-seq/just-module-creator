@@ -713,15 +713,14 @@ class LintResult(BaseModel):
             "Refusals with `applied=false` come from the lookup tools."
         )
     )
-    normalized_csv: str = Field(
+    normalized_csv: str | None = Field(
+        default=None,
         description=(
-            "The rows as the loader reads them. Never invents a value — but it is NOT the input "
-            "plus the `alterations` above, and reconstructing it from them loses repairs: a row "
-            "with fewer cells than the header comes back padded, and a needlessly quoted cell "
-            "comes back unquoted, neither of them reported as an alteration. Measured on a valid "
-            "`variants.csv` slice with zero alterations and bytes that still differ, which is why "
-            "this is returned whole rather than left to a caller to rebuild."
-        )
+            "The rows as the loader reads them, or null when they hold exactly your cells "
+            "(only quoting differed): write your own text then. Never invents a value. Not "
+            "your input plus `alterations`: a short row comes back padded with no alteration "
+            "saying so, so when this is returned, write it rather than rebuilding it."
+        ),
     )
 
 

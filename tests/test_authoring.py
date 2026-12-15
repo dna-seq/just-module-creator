@@ -329,11 +329,46 @@ async def test_lint_normalized_csv_never_invents_a_value(client):
     result = await client.call_tool(
         "lint_rows", {"csv_name": "variants.csv", "csv_text": text}
     )
-    assert "<<REPLACE>>" not in result.data.normalized_csv
+    assert "<<REPLACE>>" not in (result.data.normalized_csv or "")
     for alteration in result.data.alterations:
         # Anything not applied must say why. A bare refusal is unactionable.
         if not alteration.applied:
             assert alteration.refusal
+
+
+# F66: the echo doubled a large response; it is withheld only when it carries nothing
+# the caller lacks, read cell by cell, so an unreported repair still comes back whole.
+async def test_lint_withholds_the_echo_when_every_cell_reads_the_same(client):
+    # Needless quoting is the one byte difference the loader makes on its own.
+    text = 'rsid,genotype,state,conclusion\n"rs4988235",A/A,protective,x\n'
+    result = await client.call_tool(
+        "lint_rows", {"csv_name": "variants.csv", "csv_text": text}
+    )
+    assert result.data.rows_in == 1
+    assert result.data.alterations == []
+    assert result.data.normalized_csv is None
+
+
+async def test_lint_returns_the_echo_for_a_repair_it_does_not_report(client):
+    # A short row comes back padded and no alteration says so: the echo is the only
+    # place the repair is visible.
+    text = "rsid,genotype,state,conclusion\nrs4988235,A/A,protective\n"
+    result = await client.call_tool(
+        "lint_rows", {"csv_name": "variants.csv", "csv_text": text}
+    )
+    assert result.data.alterations == []
+    assert result.data.normalized_csv.splitlines()[1] == "rs4988235,A/A,protective,"
+
+
+async def test_lint_returns_the_echo_beside_an_alteration(client):
+    text = "rsid,genotype,weight,state,conclusion\nrs4988235,A/A,-2.0,protective,x\n"
+    result = await client.call_tool(
+        "lint_rows", {"csv_name": "variants.csv", "csv_text": text}
+    )
+    assert [(a.column, a.before, a.after) for a in result.data.alterations] == [
+        ("weight", "-2.0", "-2")
+    ]
+    assert result.data.normalized_csv.splitlines()[1] == "rs4988235,A/A,-2,protective,x"
 
 
 # --------------------------------------------------------------------------- #
