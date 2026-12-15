@@ -121,9 +121,12 @@ nothing written). Scaffold `data/interim/r65_mt_mm_only` (variants, rows=0; no C
 genes (ND1, ND4, ND5, ND6, ATP6, TK, CYB, RNR1): 467 candidates, 290 photocopy, 172 unrated, 4 unmintable, **one** row
 (MT:961 T>CC, RNR1, "Reported [LB]", indefinite in the source; `source_findings` says so, a genotype placeholder named)
 plus 21 studies. Holds: the ClinVar withholding works with no ClinVar rows in the spec, so "draft ClinVar first" is
-coverage advice, not a mechanism. **Open, not filed**: a warning says "rebuild the mitomap-miss lane if yours predates
-2026-09-27" while the answer states no lane build date; check whether `registry_caches`/`provision_caches` names it
-before calling it a finding. Lead's 650187402: F238-F247 taken, building in order F244, F239, F246, F245, F241, F247,
+coverage advice, not a mechanism. **The lane-date warning, checked 03:24-03:26Z: upstream's, to the liaison
+650188357 (reply-by 06:00Z).** The indel note ("rebuild the mitomap-miss lane if yours predates 2026-09-27") is
+`mitomap_draft.py`'s; the lane's `release.json` has `built_at` (2026-12-14T20:48:25Z) but no `dataset`, so
+`lane_status`'s release is null and `provision_caches` shows `mitomap_miss release: null` (`registry_caches` names no
+date either), against caches.py's own "since RM303 every lane writes dataset". No half of ours: we pass the status
+through. Lead's 650187402: F238-F247 taken, building in order F244, F239, F246, F245, F241, F247,
 F240, F242, F243, F238, one release.
 
 **`describe_spec_file` and `module_signature`, 2026-12-15 03:13-03:16Z, 0.48.36, host MCP, unattended** (after a
