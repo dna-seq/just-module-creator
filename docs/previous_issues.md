@@ -6,6 +6,55 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
+heteroplasmy probe · **Severity:** high · **Status:** resolved: upstream's half fixed as RM490 (format S169), the residuals settled, our descriptions reworded.
+
+`lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
+says `start` is the number ClinVar shows. Keyed by that coordinate, it returns no ClinVar call and no locus,
+while `checked` lists `clinvar`:
+
+| key | `clin_sig` | `loci` | `checked` | `rsid_candidates` |
+|---|---|---|---|---|
+| `rsid=rs1800562` (HFE C282Y) | pathogenic, 2★ | 6:26092913 G>A,T | `ensembl` | — |
+| `chrom=6, start=26092913, ref=G, alts=A` | **none** | **none** | `clinvar`, `ensembl` | rs1800562 |
+| `rsid=rs199474657` (m.3243A>G) | pathogenic, 3★ expert panel; likely_pathogenic, 3★ | MT:3243 A>G,T | `ensembl` | — |
+| `chrom=MT` (or `chrM`), `start=3243, ref=A, alts=G` | **none** | **none** | `clinvar`, `ensembl` | rs199474657 |
+
+Both answered `route.answered_by: local`. On the coordinate key the only clinical advisories left are
+PubMind's: for C282Y, *conflicting (6), benign (2), uncertain_significance (4)*; for m.3243A>G,
+*uncertain_significance*. So an author working from a position, which is how mtDNA and a VCF-first author
+work, reads "ClinVar checked, nothing" beside an LLM's "benign/conflicting" for a well-known pathogenic
+variant. The `rsid_candidates` field names the rsID that would have answered, and nothing says to pivot to it.
+A second oddity in the same calls: the rsID key, which did get ClinVar's call, leaves `clinvar` out of `checked`.
+
+**Layer.** Our tool passes the enricher's answer through unchanged on the local route. Reproduced in-process
+on the installed `just_dna_enricher.lookup.lookup_variant` 0.9.0, offline and online, with and without
+`ref`/`alts`: same four answers. With `rsid` and the coordinate together, the call returns the ClinVar call.
+
+**Reproduce:** `lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` against
+`lookup_variant(rsid="rs1800562")`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM490): the ClinVar call holds.** By coordinate,
+`lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` returns `pathogenic`, 2★ (VCV 9), and `chrom="MT",
+start=3243, ref="A", alts="G"` returns `pathogenic`, 3★ expert panel (VCV 9589); our interim warning is gone.
+Two smaller things stand: on a coordinate key `loci` is still `[]` and `rsid` null (the rsID is only in
+`rsid_candidates`), and the rsID key still leaves `clinvar` out of `checked` while returning ClinVar's calls
+(`rs137852556`: `checked: ["ensembl"]`, two ClinVar calls).
+
+**Not decided here** (the lead's): whether our side owes anything before upstream answers, such as a pivot on
+a single `rsid_candidates` entry or a `next_step`. The tester only records.
+
+**Fixed (lead, 2026-12-15):** the ClinVar call was upstream's, fixed as RM490 (enricher 0.10.0, in our lock since
+0.48.27; our interim warning came out then). Both residuals are settled, re-run on enricher 0.11 offline with the same
+four answers. `loci: []` and `rsid` null on a position key are RM125, by design: a position answers with rsID
+candidates, and one position can carry several, so no pivot here. `checked` per question was declined by their pm
+(RM490's residual): `checked` names the lanes that answered the coordinate question, and the clinical leg now says in
+`findings` whether it asked (an rsID with no ClinVar record, rs9939609, gets "ClinVar holds no record at
+16:53786615 T>A"), so nothing is owed upstream. Ours was the description: `checked` ("tiers consulted"),
+`rsid_candidates` ("alternate rsIDs") and the tool's docstring now say what a position key returns.
+
 ## F22 — `published.json`, the receipt we tell the author to commit, records `owner: null`
 
 **Found:** 2026-08-11, rehearsing `test-sheep/fto_bmi@1.0.0` · **Severity:** low · **Status:** resolved here (`registry_publish`, `_record_receipt`).

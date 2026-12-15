@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_variant` says what a position key returns, and what `checked` lists** (F179's residuals): `checked` was described as the tiers consulted, while upstream fills it with the lanes that answered the coordinate question, so an rsID key returning ClinVar's calls lists only `ensembl`, and `clinvar` on a position key means ClinVar placed the position; whether `clin_sig` was asked is a finding (RM490). `rsid_candidates` was "alternate rsIDs", while on a position key it is the whole answer, `loci` and `rsid` staying empty by upstream's design (RM125). Descriptions only. Upstream declined a per-question `checked`; re-run on enricher 0.11 offline, an rsID ClinVar holds nothing on (rs9939609) gets "ClinVar holds no record at 16:53786615 T>A", so nothing is owed.
+
 - **`published.json` records the module's owner** (F22): the receipt read `owner` from the manifest's `identity`, a model with no such field, so every receipt since 0.5 said `owner: null`. It now takes `ModuleManifest.owner`, the namespace's owner as the server stamps it (an org's, for an org namespace); an answer naming none costs one `get_module` read, and a failed read leaves the owner null with a sentence saying why, never failing the publish. Not run live: no publish was made for it; the polygon's card for `test-sheep/test_longevitymap` was read to confirm the field.
 
 ## [0.48.38] — 2026-12-15

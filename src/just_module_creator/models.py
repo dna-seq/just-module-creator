@@ -1191,7 +1191,12 @@ class VariantLookup(BaseModel):
         "position — paste it, never convert it. More than one locus means the rsID is "
         "paralogous or pseudoautosomal."
     )
-    rsid_candidates: list[str] = Field(default_factory=list, description="Alternate rsIDs.")
+    rsid_candidates: list[str] = Field(
+        default_factory=list,
+        description="The rsIDs at a position key. Keyed by a position, this is the answer: "
+        "`rsid` stays null and `loci` empty, by upstream's design; re-ask by one as `rsid=` "
+        "for its loci. More than one means the position is shared.",
+    )
     clin_sig: list[dict] = Field(default_factory=list, description="ClinVar significance records.")
     populations: list[dict] = Field(default_factory=list, description="gnomAD frequencies.")
     vrs_id: str | None = Field(default=None, description="ga4gh:VA.… when mintable.")
@@ -1201,7 +1206,13 @@ class VariantLookup(BaseModel):
         description="Values deliberately NOT written for you, each with its reason. "
         "Read the allele pair here to decide a genotype yourself.",
     )
-    checked: list[str] = Field(default_factory=list, description="Which tiers were consulted.")
+    checked: list[str] = Field(
+        default_factory=list,
+        description="Lanes or live sources that answered the coordinate question, by name. "
+        "Not per question: an rsID key can return ClinVar calls with only `ensembl` here, and "
+        "`clinvar` on a position key means ClinVar placed the position. Whether `clin_sig` was "
+        "asked is in `findings`.",
+    )
     offline: bool = Field(description="Whether this ran cache-only.")
     rsid_current: str | None = Field(
         default=None,

@@ -202,47 +202,6 @@ the classification method a submitter used than a study of the variant: 25741868
 `success`, `missing: []`, `warnings: []`, as on 0.9.0. Upstream's follow-up is RM495 (ClinVar's XML marks an
 assertion-method citation per occurrence; a minor, placed at 0.12).
 
-## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
-
-**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
-heteroplasmy probe · **Severity:** high · **Status:** upstream's (enricher `lookup`), filed by the liaison as format S169; **stated here** 2026-11-30 (unreleased): a coordinate key with no `rsid`, an empty `clin_sig` and an `rsid_candidates` entry gets a warning naming the rsID to re-ask by. No pivot: re-asking inside the tool would be a workaround in their layer, and a pick among several candidates ours to get wrong. The warning comes out when the fix is in what we install.
-as format `S169` (2026-11-30)
-
-`lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
-says `start` is the number ClinVar shows. Keyed by that coordinate, it returns no ClinVar call and no locus,
-while `checked` lists `clinvar`:
-
-| key | `clin_sig` | `loci` | `checked` | `rsid_candidates` |
-|---|---|---|---|---|
-| `rsid=rs1800562` (HFE C282Y) | pathogenic, 2★ | 6:26092913 G>A,T | `ensembl` | — |
-| `chrom=6, start=26092913, ref=G, alts=A` | **none** | **none** | `clinvar`, `ensembl` | rs1800562 |
-| `rsid=rs199474657` (m.3243A>G) | pathogenic, 3★ expert panel; likely_pathogenic, 3★ | MT:3243 A>G,T | `ensembl` | — |
-| `chrom=MT` (or `chrM`), `start=3243, ref=A, alts=G` | **none** | **none** | `clinvar`, `ensembl` | rs199474657 |
-
-Both answered `route.answered_by: local`. On the coordinate key the only clinical advisories left are
-PubMind's: for C282Y, *conflicting (6), benign (2), uncertain_significance (4)*; for m.3243A>G,
-*uncertain_significance*. So an author working from a position, which is how mtDNA and a VCF-first author
-work, reads "ClinVar checked, nothing" beside an LLM's "benign/conflicting" for a well-known pathogenic
-variant. The `rsid_candidates` field names the rsID that would have answered, and nothing says to pivot to it.
-A second oddity in the same calls: the rsID key, which did get ClinVar's call, leaves `clinvar` out of `checked`.
-
-**Layer.** Our tool passes the enricher's answer through unchanged on the local route. Reproduced in-process
-on the installed `just_dna_enricher.lookup.lookup_variant` 0.9.0, offline and online, with and without
-`ref`/`alts`: same four answers. With `rsid` and the coordinate together, the call returns the ClinVar call.
-
-**Reproduce:** `lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` against
-`lookup_variant(rsid="rs1800562")`.
-
-**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM490): the ClinVar call holds.** By coordinate,
-`lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` returns `pathogenic`, 2★ (VCV 9), and `chrom="MT",
-start=3243, ref="A", alts="G"` returns `pathogenic`, 3★ expert panel (VCV 9589); our interim warning is gone.
-Two smaller things stand: on a coordinate key `loci` is still `[]` and `rsid` null (the rsID is only in
-`rsid_candidates`), and the rsID key still leaves `clinvar` out of `checked` while returning ClinVar's calls
-(`rs137852556`: `checked: ["ensembl"]`, two ClinVar calls).
-
-**Not decided here** (the lead's): whether our side owes anything before upstream answers, such as a pivot on
-a single `rsid_candidates` entry or a `next_step`. The tester only records.
-
 ## F169 — a round's version pin can't see a commit landed between its runs, so "one build" doesn't hold
 
 **Found:** 2026-11-19, benchmark round 4 · **Severity:** medium for the benchmark · **Status:** mitigated (the round now notices), isolation still open, the lead's

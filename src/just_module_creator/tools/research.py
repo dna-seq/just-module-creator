@@ -512,7 +512,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         VCF position**, the number Ensembl, dbSNP, ClinVar and gnomAD all show: copy it
         as printed, never subtract one. More than one locus means the rsID is paralogous
         (several genuinely distinct places) or pseudoautosomal (one place spelled
-        twice). Pass `ambiguity=true` to be warned when the answer is not unique,
+        twice). Keyed by a position, it answers with `rsid_candidates` and no locus.
+        Pass `ambiguity=true` to be warned when the answer is not unique,
         `frequencies=true` for gnomAD populations, and note that under `offline=true` an
         empty result means unchecked, not absent. **`route` says who answered** — a
         missing snapshot lane sends the question to a registry that holds one, which
