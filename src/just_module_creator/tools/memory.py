@@ -21,7 +21,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
 from mcp.types import ToolAnnotations
 
-from just_module_creator import accountcheck, localstore
+from just_module_creator import accountcheck, compare, localstore
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import AccountsResult, AccountView, TodoResult, TodoView
 from just_module_creator.settings import RegistryTarget, Settings
@@ -75,21 +75,63 @@ def _spec_path(text: str, settings: Settings) -> Path | None:
         return None
 
 
-def _module_keys(raw: str | None, settings: Settings) -> set[str]:
-    """The spellings one `module` value matches under (F219).
+def _stored(raw: str | None) -> str | None:
+    """A stored `module` value as compared: as written, a trailing slash aside, never resolved.
 
-    A spec directory is the same module with a trailing slash, relative or absolute, so
-    a value naming an existing directory also answers to its resolved path. A
-    `namespace/name` or a bare name names no directory here and matches as written.
+    F229: resolving a stored relative value read it against the READER's cwd, so a session
+    standing in one benchmark run listed a sibling run's records as its own. `add` stores an
+    existing directory resolved, so only a value that named no directory when written is
+    relative, and it matches only as written.
     """
     text = (raw or "").strip()
-    if not text:
+    return (text.rstrip("/") or text) if text else None
+
+
+def _module_keys(raw: str | None, settings: Settings) -> set[str]:
+    """The stored values one queried `module` value matches (F219, F229).
+
+    A spec directory is the same module with a trailing slash, relative or absolute, and
+    `add` stores it resolved, so a query naming an existing directory matches its resolved
+    path alone: a stored value that only spells it alike is another directory's, a hint.
+    A `namespace/name` or a bare name names no directory here and matches as written.
+    """
+    text = _stored(raw)
+    if text is None:
         return set()
-    keys = {text.rstrip("/") or text}
     path = _spec_path(text, settings)
-    if path is not None:
-        keys.add(str(path))
-    return keys
+    return {str(path)} if path is not None else {text}
+
+
+def _spec_name(path: Path) -> str | None:
+    """`module.name` from a spec directory's `module_spec.yaml`, as declared."""
+    name = compare.read_build(path)[1].get("name")
+    return str(name) if name else None
+
+
+def _query_names(raw: str | None, settings: Settings) -> set[str]:
+    """The bare module names a queried value may stand for: a hint, never a match (F229).
+
+    A directory answers to its folder name and its `module.name`, which is what ties
+    `r44_hfe_check` to `test-sheep/test_hfe_hemochromatosis`; anything else to its last
+    `/` segment.
+    """
+    text = _stored(raw)
+    if text is None:
+        return set()
+    path = _spec_path(text, settings)
+    if path is None:
+        return {text.rsplit("/", 1)[-1]}
+    return {path.name} | ({name} if (name := _spec_name(path)) else set())
+
+
+def _stored_names(stored: str) -> set[str]:
+    """The same for a stored value, read without the reader's cwd: an absolute directory that
+    still exists adds its `module.name`; one that is gone answers to its folder name only."""
+    names = {stored.rsplit("/", 1)[-1]}
+    path = Path(stored)
+    if path.is_absolute() and path.is_dir() and (name := _spec_name(path)):
+        names.add(name)
+    return names
 
 
 def _module_key(raw: str | None, settings: Settings) -> str | None:
@@ -244,9 +286,11 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
 
         `add` takes `text` and optionally `module` (`namespace/name` or a spec directory);
         `done` / `reopen` take the `id`; `list` filters by `module` and shows closed records
-        with `include_done`. Leave a record whenever work stops with something undone or a
-        decision pending, and read the list for a module before resuming it. Nothing is
-        deleted; every change backs the file up.
+        with `include_done`. The two spellings are two keys: `same_name_elsewhere` lists
+        open records filed under another key of the same module name, so an empty list is
+        not nothing pending until it is read. Leave a record whenever work stops with
+        something undone or a decision pending, and read the list for a module before
+        resuming it. Nothing is deleted; every change backs the file up.
         """
         message = "Todo list."
         if action == "add":
@@ -279,15 +323,37 @@ def register_memory(mcp: FastMCP, settings: Settings) -> None:
         def _matches(stored: str | None) -> bool:
             # F219: compared as strings, a trailing slash or a relative spelling of the same
             # spec directory listed nothing, which a resuming agent reads as nothing pending.
-            return not wanted or bool(wanted & _module_keys(stored, settings))
+            # F229: the stored side is never resolved, so the reader's cwd cannot attach it.
+            return not wanted or _stored(stored) in wanted
 
         records = [
             r for r in state.todos if _matches(r.module) and (include_done or r.done_at is None)
         ]
         open_count = sum(1 for r in state.todos if r.done_at is None and _matches(r.module))
+        # F229: a `namespace/name` and the spec directory of one module are two keys, and
+        # nothing on disk maps one to the other (the spec carries no namespace). Joining
+        # them would also merge benchmark runs that share a name, so open records filed
+        # under another key of the same name are shown apart, never counted.
+        names = _query_names(module, settings) if wanted else set()
+        elsewhere = [
+            r
+            for r in state.todos
+            if names
+            and r.done_at is None
+            and r.module
+            and not _matches(r.module)
+            and names & _stored_names(_stored(r.module) or "")
+        ]
+        if elsewhere and open_count == 0:
+            message += (
+                f" Nothing is filed under this key, but {len(elsewhere)} open record(s) are filed "
+                "under another key of the same module name (`same_name_elsewhere`): read them "
+                "before taking this as nothing pending."
+            )
         return TodoResult(
             message=message,
             todos=_todo_views(records),
             open_count=open_count,
+            same_name_elsewhere=_todo_views(elsewhere),
             state_file=str(localstore.state_file()),
         )

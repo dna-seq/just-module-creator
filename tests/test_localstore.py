@@ -563,6 +563,79 @@ async def test_a_spec_directory_lists_under_any_spelling_of_it(make_client, tmp_
     assert other["open_count"] == 0, "a different module still lists nothing"
 
 
+def _spec(path: Path, name: str) -> Path:
+    path.mkdir(parents=True)
+    (path / "module_spec.yaml").write_text(f"module:\n  name: {name}\n", encoding="utf-8")
+    return path
+
+
+async def test_a_namespace_name_and_its_spec_directory_point_at_each_other(
+    make_client, tmp_path, monkeypatch
+):
+    """F229, the asset's "Recheck on 0.48.33" table: a record under
+    `test-sheep/test_hfe_hemochromatosis` listed nothing under its spec directory
+    (`r44_hfe_check`, `module.name: test_hfe_hemochromatosis`) or the bare name, answering
+    `todos: []`, `open_count: 0`. The keys stay apart; each now shows the other's records."""
+    spec = _spec(tmp_path / "r44_hfe_check", "test_hfe_hemochromatosis")
+    monkeypatch.chdir(tmp_path)
+    key = "test-sheep/test_hfe_hemochromatosis"
+    async with make_client(settings=offline_settings()) as client:
+        await client.call_tool("todo", {"action": "add", "text": "free the claim", "module": key})
+        by_key = (await client.call_tool("todo", {"module": key})).structured_content
+        by_dir = (await client.call_tool("todo", {"module": str(spec)})).structured_content
+        by_name = (
+            await client.call_tool("todo", {"module": "test_hfe_hemochromatosis"})
+        ).structured_content
+        await client.call_tool(
+            "todo", {"action": "add", "text": "re-derive", "module": "r44_hfe_check/"}
+        )
+        by_key_again = (await client.call_tool("todo", {"module": key})).structured_content
+
+    assert [t["text"] for t in by_key["todos"]] == ["free the claim"], "the control"
+    assert by_key["same_name_elsewhere"] == []
+    for answer in (by_dir, by_name):
+        assert (answer["todos"], answer["open_count"]) == ([], 0), "two keys, not merged"
+        assert [t["module"] for t in answer["same_name_elsewhere"]] == [key]
+        assert "same_name_elsewhere" in answer["message"], "an empty list is not nothing pending"
+    assert [t["module"] for t in by_key_again["same_name_elsewhere"]] == [str(spec)], (
+        "the directory's record, by its module.name"
+    )
+
+
+async def test_a_stored_name_is_not_read_against_the_readers_directory(
+    make_client, tmp_path, monkeypatch
+):
+    """F229: records filed before F219's fix as `longevity_sirt6` from run-a's cwd resolved
+    against whichever directory the reader stood in, so a session in run-b listed run-a's
+    pending items as its own. The legacy record is written as the old `add` stored it."""
+    run_a = _spec(tmp_path / "run-a" / "longevity_sirt6", "longevity_sirt6")
+    run_b = _spec(tmp_path / "run-b" / "longevity_sirt6", "longevity_sirt6")
+    localstore.update(
+        lambda state: localstore.add_todo(state, "settle rs117385980 with VEP", "longevity_sirt6")
+    )
+    monkeypatch.chdir(run_b.parent)
+    async with make_client(settings=offline_settings()) as client:
+        await client.call_tool(
+            "todo", {"action": "add", "text": "score run b", "module": "longevity_sirt6"}
+        )
+        answers = [
+            (await client.call_tool("todo", {"module": spelling})).structured_content
+            for spelling in ("longevity_sirt6", str(run_b))
+        ]
+        in_a = (await client.call_tool("todo", {"module": str(run_a)})).structured_content
+
+    for answer in answers:
+        assert [t["text"] for t in answer["todos"]] == ["score run b"]
+        assert [t["text"] for t in answer["same_name_elsewhere"]] == [
+            "settle rs117385980 with VEP"
+        ], "another run's record is a hint, never this run's"
+    assert in_a["open_count"] == 0
+    assert {t["text"] for t in in_a["same_name_elsewhere"]} == {
+        "settle rs117385980 with VEP",
+        "score run b",
+    }
+
+
 async def test_importing_the_env_token_brings_the_env_install_id(make_client, monkeypatch):
     monkeypatch.setattr(
         accountcheck, "client_for", _RegistryStub(whoami={"account": "sheep", "namespaces": []})

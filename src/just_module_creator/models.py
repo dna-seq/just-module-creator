@@ -102,6 +102,14 @@ class TodoResult(BaseModel):
     message: str = Field(description="What happened.")
     todos: list[TodoView] = Field(description="The matching records, oldest first.")
     open_count: int = Field(description="Open records matching the filter.")
+    same_name_elsewhere: list[TodoView] = Field(
+        default_factory=list,
+        description="With a `module` filter: open records filed under another key whose module "
+        "name matches, such as a `namespace/name` beside the spec directory, or another directory "
+        "of the same name (benchmark runs share one). Possibly this module, possibly another; "
+        "never in `todos` or `open_count`. A stored directory that is gone is compared by its "
+        "folder name only.",
+    )
     state_file: str = Field(description="Where accounts and todos are kept on this machine.")
 
 

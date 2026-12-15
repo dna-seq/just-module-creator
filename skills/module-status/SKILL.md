@@ -35,8 +35,11 @@ disk and nothing else, for the reason in the next paragraph.
 
 ## Read what the last session left first
 
-`todo(module="<namespace/name or the spec directory>")` returns what an earlier session recorded as
-still to do or decide for this module, and `todo()` the author's open items across all of them. It is
+`todo(module="<the spec directory>")` returns what an earlier session recorded as still to do or decide
+for this module, and `todo()` the author's open items across all of them. A `namespace/name` is a second
+key with a list of its own: read `same_name_elsewhere` too, the open records filed under another key of
+the same module name (possibly another module, such as a sibling benchmark run), before taking an empty
+list as nothing pending. It is
 the one record that survives a restart, so read it before the disk: a pending decision written down
 there is cheaper than one re-derived from files. Treat it as a claim about the past, not the present —
 check each item against the disk before repeating it, and close with `todo(action="done", id=…)` what

@@ -6,6 +6,51 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other; a stored name is resolved against the reader's cwd
+
+**Found:** 2026-12-14 (records 14 and 15 of the person's store, 22:42-22:44Z), tester, plugin 0.48.33, host MCP,
+unattended · **Severity:** medium · **Status:** open; ours (`tools/memory.py`'s `todo` description and
+`skills/module-status/SKILL.md`, to the lead); surface, not fix. Asset `assets/todo_module_spelling`, section
+"Recheck on 0.48.33".
+
+The description offers two keys for one module, *"optionally `module` (`namespace/name` or a spec directory)"*, and
+says *"read the list for a module before resuming it"*; `module-status` teaches
+*"`todo(module="<namespace/name or the spec directory>")` returns what an earlier session recorded as still to do or
+decide for this module"*. F219's fix decided that *"a `namespace/name` or bare name still matches as written"*, and
+nothing bridges the two: record 14, added under `test-sheep/test_hfe_hemochromatosis` (the polygon rehearsal of
+`data/interim/r44_hfe_check`), lists under that string and not under the spec directory, nor under the bare
+`test_hfe_hemochromatosis`; each miss answers `todos: []`, `open_count: 0`, the shape of "nothing pending". The
+person's store already holds the case: records 4 and 5 were filed (2026-11-18, before F219's fix, by a benchmark run
+whose cwd was `repro-bench-4/run-sirt6-a`, plugin 0.48.15) under `longevity_sirt6`, which is also the name of a
+spec directory under that cwd; listing `.../run-sirt6-a/longevity_sirt6` today, from a server whose cwd is the repo
+root, answers `open_count: 0` beside two open records (the stored value is resolved against the reader's cwd). That half is a
+legacy record's, not 0.48.33's `add`: record 15, added as `data/interim/r44_hfe_check/`, was stored resolved and
+listed under the absolute path.
+
+The same resolution reads a stored value against the **reader's** cwd, so it can also attach another directory's
+records. Through the in-process driver (read-only `list`, no host wire), a server started in
+`repro-bench-4/run-sirt6-b` lists records **4, 5**, 6, 7, 8 under `.../run-sirt6-b/longevity_sirt6`, `open_count: 5`;
+started at the repo root, the same call lists 6, 7, 8. Records 4 and 5 are run-sirt6-a's (*"Settle rs117385980's
+consequence with VEP"*), so a session resuming run-sirt6-b reads a sibling run's pending items as its own. F219's
+resolution promises a match *"under every spelling of it"*; here the match is under a different module's directory.
+0.48.33's `add` stores an existing directory resolved, so a new record does this only when its value named no
+directory when it was added (a bare name before `scaffold_module` ran, or a `namespace/name` that a reader's cwd
+happens to hold).
+
+Why each obvious repair is a decision: the spec carries no namespace (`r44_hfe_check/module_spec.yaml` has `name`
+only; the namespace is the publish call's argument), so nothing on disk maps a directory to its `namespace/name`;
+joining on the bare name would merge records 6-10, which keep three benchmark runs' directories of one
+`longevity_sirt6` apart; and a stored relative key carries no record of the cwd it was written from. The cheap part
+is the wording: the description and the skill could say the two keys are separate lists, and that an empty answer
+under one does not mean nothing is pending under the other.
+
+Read, not exercised: `_spec_path` tests `is_dir()` against the server's own cwd, and Codex starts the server in the
+plugin's copy (CLAUDE.md §4), so there a relative spec directory would never resolve and would be stored as written.
+
+---
+
+**Resolved here 2026-12-15:** a stored `module` value is compared as written and never resolved against the reader's cwd, and a query naming an existing directory matches its resolved path alone, so a session in run-b no longer lists run-a's `longevity_sirt6` records as its own. The two keys stay apart (nothing on disk maps a directory to its `namespace/name`, and a join on the bare name merges benchmark runs); instead `same_name_elsewhere` lists open records filed under another key of the same module name (a directory answers to its folder name and its `module.name`), never counted in `open_count`, and `message` says so when the list is otherwise empty. The `todo` description and `module-status` say the keys are two lists. Tests: `tests/test_localstore.py::test_a_namespace_name_and_its_spec_directory_point_at_each_other`, `::test_a_stored_name_is_not_read_against_the_readers_directory`, both failing on the old code. Not changed: a relative directory under Codex, whose server starts in the plugin's copy, still resolves against that cwd.
+
 ## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·
