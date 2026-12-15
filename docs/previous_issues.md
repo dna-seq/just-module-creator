@@ -6,6 +6,21 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F227 — `review_logs` reprints a short credential line whole in `detail`, and its `sk-` shape misses Anthropic and OpenAI keys
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, first probe of `review_logs` ·
+**Severity:** medium · **Status:** open; ours (`logscan.py`, `_redact` and `_CREDENTIAL`; to the lead). Asset
+`assets/review_logs_credential_echo`.
+
+`_redact` says a flag that reprints a credential "has copied it somewhere new", yet it shortens only lines over 120
+characters, by position: a planted `api_key = ...` line and a `password: ...` line came back whole in `detail`, on
+two copies, and a password at the head of a 177-character line came back too.
+`\bsk-[A-Za-z0-9]{16,}` matches neither `sk-ant-api03-...` nor `sk-proj-...`, the hyphenated prefixes current
+Anthropic and OpenAI keys carry, so neither was flagged; nor were Hugging Face, fine-grained GitHub, AWS key-id or
+zuliprc `key=` shapes. Listing what ships (through upstream's `discover_logs`) held.
+
+**Resolved here 2026-12-15:** `logscan` withholds every matched value (`‹withheld›`, the key name or prefix kept so the line stays recognisable) before a flag is shown, wherever on the line it sits, and knows the shapes this finding listed: `sk-` keys with a hyphenated prefix (`sk-ant-api03-`, `sk-proj-`), GitHub (`ghp_`…, `github_pat_`), Hugging Face (`hf_`), AWS key ids (`AKIA`/`ASIA`) and a zuliprc `key=` line. Tests: `tests/test_logscan.py::test_each_credential_shape_is_flagged_and_its_value_withheld` and `test_a_credential_at_the_head_of_a_long_line_is_withheld`, 11 of which fail on the old scanner.
+
 ## F222 — the `answer_usage` description names a "store off" state that no documented route on this surface reaches
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (enricher 0.11.0), installed copy, read only, unattended, probing the

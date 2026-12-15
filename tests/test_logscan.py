@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 from conftest import offline_settings
 
-from just_module_creator.logscan import LONG_LINE, logs_in, scan_file, scan_text
+from just_module_creator.logscan import LONG_LINE, WITHHELD, logs_in, scan_file, scan_text
 
 FIXTURE = Path(__file__).resolve().parent.parent / "assets" / "logs" / "quote-remediation.log"
 
@@ -65,7 +65,50 @@ def test_a_flag_does_not_reprint_the_whole_line() -> None:
     secret = "B" * 400
     flags = scan_text(f"authorization: {secret}")
     assert flags and secret not in flags[0].detail
+    assert WITHHELD in flags[0].detail
+
+
+#: One line per shape, each value a run of one character: the shape is the subject.
+#: The prefixed keys are the ones the first pattern missed (F227).
+_SHAPES = {
+    "assignment": "api_key = probe" + "Q" * 32,
+    "password": "password: hunter2probeonly",
+    "sk- key (Anthropic)": "sk-ant-api03-" + "x" * 40,
+    "sk- key (OpenAI project)": "sk-proj-" + "x" * 40,
+    "GitHub token (fine-grained)": "github_pat_11" + "x" * 40,
+    "GitHub token (classic)": "ghp_" + "x" * 36,
+    "Hugging Face token": "hf_" + "Z" * 36,
+    "AWS key id": "AKIA" + "Q" * 16,
+    "zuliprc key": "key=" + "Q" * 32,
+}
+
+
+@pytest.mark.parametrize("line", list(_SHAPES.values()), ids=list(_SHAPES))
+def test_each_credential_shape_is_flagged_and_its_value_withheld(line: str) -> None:
+    """F227: a short line came back whole, and the hyphenated `sk-` keys matched nothing.
+
+    The value is whatever follows the recognisable prefix or the assignment; it must
+    not survive into `detail` on a short line, where cutting by length never helped.
+    """
+    flags = scan_text(f"run 3 started\n{line}\nrun 3 ended")
+    assert [f.kind for f in flags] == ["credential_shaped"]
+    assert WITHHELD in flags[0].detail
+    tail = line[-12:]
+    assert tail not in flags[0].detail
+
+
+def test_a_credential_at_the_head_of_a_long_line_is_withheld() -> None:
+    """F227's third copy: cutting at 120 characters kept the head, where the password was."""
+    flags = scan_text("password: hunter2probeonly " + "y" * 150)
+    assert [f.kind for f in flags] == ["credential_shaped"]
+    assert "hunter2probeonly" not in flags[0].detail
     assert flags[0].detail.endswith("…")
+
+
+def test_the_word_key_in_prose_is_not_a_zuliprc_line() -> None:
+    """`key=` counts only as a whole line holding a long value, a zuliprc's shape."""
+    assert scan_text("the key = rs4988235 row was kept") == []
+    assert scan_text("sorted by key=" + "Q" * 32 + " then by gene") == []
 
 
 def test_an_absolute_path_is_flagged_and_a_url_path_is_not() -> None:

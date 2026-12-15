@@ -52,15 +52,36 @@ _ABSOLUTE_PATH = re.compile(
 
 #: Credential SHAPES, never a wordlist. `token` alone is a false positive waiting to
 #: happen — the fixture says "every rsID token" — so a name only counts when an
-#: assignment and a value of real length follow it.
-_CREDENTIAL = re.compile(
-    r"(?:(?:api[_\-]?key|secret|password|passwd|auth_token|access_token|bearer_token"
-    r"|authorization)\s*[:=]\s*\S{8,})"
-    r"|(?:Bearer\s+[\w.\-]{10,})"
-    r"|(?:\bsk-[A-Za-z0-9]{16,})"
-    r"|(?:\bghp_[A-Za-z0-9]{20,})",
-    re.IGNORECASE,
+#: assignment and a value of real length follow it. Each shape names a `keep` group,
+#: shown so the line stays recognisable, and a `value` group, which is never shown.
+#: The prefixed ones are the keys an agent's log most plausibly holds: Anthropic's
+#: `sk-ant-api03-` and OpenAI's `sk-proj-` put hyphens after `sk-`, which the first
+#: version of this pattern did not allow (F227).
+_CREDENTIAL_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "assignment",
+        re.compile(
+            r"(?P<keep>(?:api[_\-]?key|secret|password|passwd|auth_token|access_token"
+            r"|bearer_token|authorization)\s*[:=]\s*)(?P<value>\S{8,})",
+            re.IGNORECASE,
+        ),
+    ),
+    ("bearer", re.compile(r"(?P<keep>Bearer\s+)(?P<value>[\w.\-]{10,})", re.IGNORECASE)),
+    ("sk- key", re.compile(r"(?P<keep>\bsk-)(?P<value>[A-Za-z0-9_\-]{16,})")),
+    (
+        "GitHub token",
+        re.compile(r"(?P<keep>\b(?:gh[pousr]_|github_pat_))(?P<value>[A-Za-z0-9_]{20,})"),
+    ),
+    ("Hugging Face token", re.compile(r"(?P<keep>\bhf_)(?P<value>[A-Za-z0-9]{20,})")),
+    ("AWS key id", re.compile(r"(?P<keep>\b(?:AKIA|ASIA))(?P<value>[A-Z0-9]{16})\b")),
+    (
+        "zuliprc key",
+        re.compile(r"^(?P<keep>\s*key\s*=\s*)(?P<value>[A-Za-z0-9]{24,})\s*$", re.IGNORECASE),
+    ),
 )
+
+#: What stands in a flag's `detail` where a credential's value was.
+WITHHELD = "‹withheld›"
 
 
 @dataclass(frozen=True)
@@ -73,13 +94,26 @@ class Flag:
 
 
 def _redact(text: str, limit: int = 120) -> str:
-    """Enough of the line to recognise it, never the whole of a long one.
-
-    A flag that reprints a credential in full has copied it somewhere new, and this
-    output is read by an agent whose transcript is itself kept.
-    """
+    """Enough of the line to recognise it, never the whole of a long one."""
     flat = " ".join(text.split())
     return flat if len(flat) <= limit else flat[:limit] + "…"
+
+
+def _mask_credentials(line: str) -> tuple[list[str], str]:
+    """The credential shapes on one line, and the line with each value withheld.
+
+    A flag that reprints a credential has copied it somewhere new, and this output is
+    read by an agent whose transcript is itself kept. So every matched value is
+    replaced before anything is shown, wherever it sits on the line; cutting the line
+    by length never did that, since a short line came back whole (F227).
+    """
+    names: list[str] = []
+    masked = line
+    for name, pattern in _CREDENTIAL_SHAPES:
+        masked, count = pattern.subn(lambda m: m.group("keep") + WITHHELD, masked)
+        if count:
+            names.append(name)
+    return names, masked
 
 
 def scan_text(text: str) -> list[Flag]:
@@ -105,12 +139,16 @@ def scan_text(text: str) -> list[Flag]:
                     detail=f"{match.group(1)} — names this machine, not the module",
                 )
             )
-        if _CREDENTIAL.search(line):
+        names, masked = _mask_credentials(line)
+        if names:
             flags.append(
                 Flag(
                     kind="credential_shaped",
                     line=number,
-                    detail=f"credential-shaped assignment: {_redact(line)}",
+                    detail=(
+                        f"credential-shaped ({', '.join(names)}), value withheld: "
+                        f"{_redact(masked)}"
+                    ),
                 )
             )
     return sorted(flags, key=lambda f: (f.line or 0, f.kind))

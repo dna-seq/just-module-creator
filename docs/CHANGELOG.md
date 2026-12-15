@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`review_logs` withholds a credential's value and knows the current key shapes** (F227): a flag reprinted a short credential line whole, and the `sk-` pattern missed Anthropic's and OpenAI's hyphenated keys. Every matched value is now replaced by `‹withheld›` before the line is shown; GitHub, Hugging Face, AWS key-id and zuliprc `key=` shapes are recognised too.
+
 - **`enrich_module(answer_store=false)` asks every source live** (F222): `answer_usage` described a "store off" line that nothing on our surface could reach. The argument is `enrich --no-answer-store` (an answer run with no store); `.env.template`, `module-enrich` and the CLI flag map name `JUST_DNA_ANSWER_STORE` set empty for every tool.
 
 - **`module-symptom` finds the genotype-swap warning from `lint_rows` too** (F221): the `conclusion_names_other_genotype` entry quoted only the compile's wording, so the uncoded lint form (one warning per row per register) did not lead to it. The template-stub, ragged-row and PAR-twin entries now quote their `lint_rows` wording as well.
