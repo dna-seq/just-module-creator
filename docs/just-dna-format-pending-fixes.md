@@ -85,6 +85,7 @@ its history.
 
 | Entry | Upstream | Fix | Where it is |
 |---|---|---|---|
+| F252 | S207 | — | filed 2026-12-15 by the liaison as a question: `append_partial_rows` counts a batch's own repeated key as `already_present` without comparing cells (CIViC VHL into an empty spec: 218 of 338); asks whether repeats can differ, and to count them apart if so. Our half (the descriptions and skills) is the lead's |
 | F228 | S205 | — | filed 2026-12-15 by the liaison: after one edited cell on a drafted module, `drafted_unchanged`'s whole-table digest reruns the leg over every row and the record counts the drafter's copies as compared (ClinPGx 309/1, CPIC 5/1, ClinVar 45/0); asks a per-row skip or a `drafted_copies` count. Our half (the `next_step` sentence) released in 0.48.34 (`3632756`) |
 | — | S206 | — | filed 2026-12-15 by the liaison: `mitomap_draft`'s note dates the `mitomap_miss` lane ("predates 2026-09-27"), no status surface shows its `built_at` (blank release, no top-level `dataset`; `acmg` the same). Nothing of ours to mitigate |
 | F249 | S203 | RM558 (a minor proposed, with a patch half: the text names the `consider` candidates) | filed 2026-12-15 by the lead in the liaison's stead, answered the same day (`3b0fd055`), reproduced live. Our interim (field description and `next_step` send the author to the record) released in 0.48.37; it stays until a half is in our lock |
