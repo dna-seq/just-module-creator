@@ -846,6 +846,9 @@ answers a question over a number written here.*
   `~/.cache/just-dna-pipelines` is a deliberate read-only *file* so `mkdir` fails loudly; if a tool
   raises `NotADirectoryError`, set the variable, never delete the guard. The V2 GraphQL endpoint 404ing
   and falling back to REST is expected.
+- **The cache moved to `/just-dna-cache` on 2026-12-14** (the person, in the registry lead's notes: "recreate one
+  (full) in /just-dna-cache (msi disk) and repoint to it"), and this repo's `.env` was repointed in place. The bullet
+  above names the old `/data/just-dna-cache`; read the variable, not either line, before pointing a tool at a path.
 - **Tectonic**: `~/.local/bin/tectonic` 0.17.0 renders the paper on this box (checked 2026-11-19)
   and is named by `MANUSCRIPT_TECTONIC` in `.env`; the pip wheel needs a newer glibc than this box
   has. Set `TECTONIC_CACHE_DIR` too. Without it the command writes Markdown, fails, and leaves a
