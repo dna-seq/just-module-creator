@@ -8,11 +8,14 @@ tool that does not exist fails too.
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
 
 import typer
 from just_dna_compiler import cli as compiler_cli
+from just_dna_compiler.compiler import validate_spec
 from just_dna_enricher import cli as enricher_cli
+from just_dna_format.normalize import IDENTITY_AUTHORITY_KEYS
 
 from just_module_creator import cli_map, routing, toolbox
 from just_module_creator.models import LintFinding
@@ -130,6 +133,24 @@ def test_the_pseudoautosomal_line_names_the_argument_here() -> None:
         "nothing there. Re-run the enricher without --keep-par-twin to record the X spelling alone."
     )
     assert line is not None and "keep_par_twin" in line and "enrich_module" in line
+
+
+def test_the_stamped_key_refusal_says_the_flag_is_the_registrys_and_to_omit_the_key(
+    tmp_path: Path,
+) -> None:
+    """F247: upstream's own refusal of an authored `namespace` offers "the compiler CLI's
+    --strip-identity"; here no tool strips, so the line says whose step it is and names
+    every key upstream stamps, read from upstream's set."""
+    spec = tmp_path / "hfe"
+    examples = Path(__file__).parent.parent / "assets/reference_examples"
+    shutil.copytree(examples / "hfe_hemochromatosis", spec)
+    yaml = spec / "module_spec.yaml"
+    yaml.write_text(yaml.read_text().replace("module:\n", "module:\n  namespace: test-sheep\n", 1))
+    refusals = [e for e in validate_spec(spec).errors if "--strip-identity" in e]
+    assert len(refusals) == 1, "the instrument: upstream's refusal names the flag"
+    line = cli_map.on_this_surface(refusals[0])
+    assert line is not None and "`--strip-identity` is the publishing consumer's step" in line
+    assert IDENTITY_AUTHORITY_KEYS and all(f"`{key}`" in line for key in IDENTITY_AUTHORITY_KEYS)
 
 
 def test_an_upstream_finding_keeps_its_message_and_gains_the_mapping() -> None:

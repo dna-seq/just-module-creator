@@ -6,6 +6,26 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F247 — the registry-stamped-key refusal offers `--strip-identity`, and `on_this_surface` says nothing of it
+
+**Found:** 2026-12-15 03:14-03:18Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (an upstream
+remedy that names a flag no tool here takes; the first remedy, omit the key, is the right one) · **Status:** resolved
+here (`cli_map.FLAGS`). Asset `assets/module_signature_scope` (its F247 section).
+
+`validate_module` on a spec with `module: {namespace: test-sheep}` (`data/interim/r64_spec_ns`) is refused by name:
+*"Omit them from module_spec.yaml, or have the publishing consumer strip them before validation (... threaded as
+validate_spec(..., authority_keys=...) or the compiler CLI's --strip-identity)"*. The result's `on_this_surface`
+carries one line, for `close`. `cli_map.FLAGS` maps flags upstream messages name (F204's `--use`, F222's
+`--no-answer-store`, F223's `--rederive`) and has no entry for `--strip-identity`; no argument of `validate_module` or
+`compile_module` strips, and `docs/just-dna-format-pending-fixes.md` gives no reason for not wrapping it. The
+dossier `skills/module-tables/references/module_spec.md` documents the refusal and the registry's on-disk rewrite.
+
+**Fixed (lead, 2026-12-15):** `cli_map.FLAGS` maps `--strip-identity`. It is not wrapped, on §5's deployment ground:
+stripping is the publishing consumer's step, and an author's remedy is the refusal's first, leaving the keys out. The
+line says so and names every key from upstream's `IDENTITY_AUTHORITY_KEYS`. Test
+`test_the_stamped_key_refusal_says_the_flag_is_the_registrys_and_to_omit_the_key` runs upstream's own refusal on the
+HFE reference example; it failed on the old map.
+
 ## F241 — `get_template` and `enrich_module` say a `<<REPLACE>>` anywhere makes enrich refuse; one in `studies.csv` enriches green
 
 **Found:** 2026-12-15 02:54-02:55Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (lint, validate

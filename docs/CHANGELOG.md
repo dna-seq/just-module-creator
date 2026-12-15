@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The registry-stamped-key refusal's `--strip-identity` is translated** (F247): upstream's refusal of an authored `namespace`, `owner` or `canonical_id` offers the compiler CLI's `--strip-identity`, which no tool here takes, and `on_this_surface` said nothing of it. It now says the flag is the publishing consumer's step and to delete the keys from `module_spec.yaml`, naming them from upstream's set.
+
 - **`enrich_module` refuses a `<<REPLACE>>` in any authored table, as it says** (F241): upstream stops only on one in `variants.csv`, so a stub in `studies.csv` or `allele_function.csv` enriched green and wrote sidecars over the half-filled spec, while this tool and `get_template` promised a refusal. The tool now scans every authored table first and refuses, naming each cell as `table:row:column`, before anything is written.
 
 - **`module_signature` names what it hashes and what it leaves out** (F246): its note said it covered "the authored content", while a licence, title or `weighting:` edit leaves it unmoved. New `covers` lists the tables the signature reads (upstream's `spec_tables`) and `outside` the spec files present that it does not, and the description and note say so.

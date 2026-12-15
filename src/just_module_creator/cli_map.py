@@ -22,6 +22,7 @@ import re
 from collections.abc import Iterable
 
 from just_dna_enricher.caches import CACHE_LANES
+from just_dna_format.normalize import IDENTITY_AUTHORITY_KEYS
 
 ENRICHER = "just-dna-enricher"
 COMPILER = "just-dna-compiler"
@@ -194,6 +195,17 @@ FLAGS: dict[str, tuple[str, str]] = {
         "if the answer comes back partial; for what `enrich_module` writes, "
         "`refresh_sidecar(sidecar='resolution.csv')`. A plain `enrich_module` re-run keeps "
         "every recorded row and compares none of them",
+    ),
+    # F247: the registry-stamped-key refusal offers "the compiler CLI's --strip-identity". Not
+    # wrapped, on §5's deployment ground: stripping is the publishing consumer's step (the
+    # registry strips the keys when it publishes), and an author's remedy is the refusal's
+    # first one, leaving them out. The keys are upstream's set, never a list of ours.
+    "--strip-identity": (
+        f"{COMPILER} validate",
+        "the publishing consumer's step, which no tool here takes: the registry strips "
+        + ", ".join(f"`{key}`" for key in sorted(IDENTITY_AUTHORITY_KEYS))
+        + " when it publishes. Delete them from `module_spec.yaml`, and `validate_module` "
+        "and `compile_module` take the spec",
     ),
     "--sequence-uri": (
         f"{ENRICHER} enrich",

@@ -50,20 +50,6 @@ added the rCRS to hg19 as `chrMT` in 2020 (hgdownload's `goldenPath/hg19/bigZips
 `MT` would be wrong too. Holds: `chr1` accepted, the
 F508del anchor retry, the two-record `ambiguous`, an SNV with no alleles.
 
-## F247 — the registry-stamped-key refusal offers `--strip-identity`, and `on_this_surface` says nothing of it
-
-**Found:** 2026-12-15 03:14-03:18Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (an upstream
-remedy that names a flag no tool here takes; the first remedy, omit the key, is the right one) · **Status:** open; ours
-(`cli_map.FLAGS`; to the lead). Asset `assets/module_signature_scope` (its F247 section).
-
-`validate_module` on a spec with `module: {namespace: test-sheep}` (`data/interim/r64_spec_ns`) is refused by name:
-*"Omit them from module_spec.yaml, or have the publishing consumer strip them before validation (... threaded as
-validate_spec(..., authority_keys=...) or the compiler CLI's --strip-identity)"*. The result's `on_this_surface`
-carries one line, for `close`. `cli_map.FLAGS` maps flags upstream messages name (F204's `--use`, F222's
-`--no-answer-store`, F223's `--rederive`) and has no entry for `--strip-identity`; no argument of `validate_module` or
-`compile_module` strips, and `docs/just-dna-format-pending-fixes.md` gives no reason for not wrapping it. The
-dossier `skills/module-tables/references/module_spec.md` documents the refusal and the registry's on-disk rewrite.
-
 ## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
 
 **Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
