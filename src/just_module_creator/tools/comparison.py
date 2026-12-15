@@ -170,8 +170,10 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
 
         Reads the published version's **manifest** and compares what a manifest
         carries for free: `content_signature`, each authored file's recorded
-        digest, every fact-signature block, and the metadata that sits outside
-        every hash. `namespace` and `name` default from `module_spec.yaml`.
+        digest, every fact signature (recomputed here over the rows a compile
+        hashes, after `overrides.csv`), the check records (`checks`), and the
+        metadata that sits outside every hash. `namespace` and `name` default
+        from `module_spec.yaml`.
 
         **Read `content` first and let it govern.** It is the exact verdict on
         whether anything an author typed has changed. The per-file byte
@@ -183,7 +185,8 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
 
         **A moved fact signature under unchanged content is the interesting
         case**, and it is the only way this format reports that an upstream
-        source revised an answer beneath you.
+        source revised an answer beneath you; a fact's `reading` names what
+        else moves it (an authored licence edit, a hand-placed resolution row).
 
         **It does not download and it does not judge.** There is no staleness
         verdict and no "you are behind the catalog": versions carry no implicit
@@ -280,19 +283,7 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
     unknown += [Unknown(subject=s, reason=r) for s, r in compare.unread_derived(left, right, read)]
     check_diffs, check_notes = compare.compare_checks(left, right)
     unknown += [Unknown(subject=s, reason=r) for s, r in check_notes]
-    checks = [
-        CheckComparison(
-            check=c.check,
-            verdict=c.verdict,
-            left_subjects=c.left.subjects if c.left else None,
-            right_subjects=c.right.subjects if c.right else None,
-            left_findings=c.left.findings if c.left else None,
-            right_findings=c.right.findings if c.right else None,
-            left_skipped=c.left.skipped if c.left else None,
-            right_skipped=c.right.skipped if c.right else None,
-        )
-        for c in check_diffs
-    ]
+    checks = _check_rows(check_diffs)
     derived = [
         DerivedComparison(
             csv=d.csv,
@@ -357,20 +348,6 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
             "across two compiler versions it differs for a reason nobody asked about."
         ),
     )
-
-
-#: The manifest's fact-signature blocks, and the local sidecar each is computed from.
-#: Hand-kept because nothing public enumerates the pairing, and pinned by
-#: `test_every_manifest_fact_block_is_a_live_field` so a rename fails here rather
-#: than silently dropping a canary.
-_FACT_BLOCKS = {
-    "frequency": "frequencies.csv",
-    "gwas_effects": "gwas_effects.csv",
-    "gene_metrics": "gene_metrics.csv",
-    "gene_validity": "gene_validity.csv",
-    "clinical_assertions": "clinical_assertions.csv",
-    "literature": "literature.csv",
-}
 
 
 def _compare_published(
@@ -489,33 +466,29 @@ def _compare_published(
             )
         )
 
-    # The canary. A moved fact signature under unchanged content is a source that
-    # revised an answer, and nothing else in this format reports it.
-    facts: list[DerivedComparison] = []
-    for block, csv_name in sorted(_FACT_BLOCKS.items()):
-        published_block = getattr(manifest, block, None)
-        published_fact = _text(getattr(published_block, "signature", None))
-        sidecar = ROSTER.get(csv_name)
-        local_fact, rows_local, why = (
-            compare._read_sidecar(local / csv_name, sidecar, csv_name)
-            if sidecar is not None
-            else (None, None, f"{csv_name} has no signature function here")
+    # The canary. A moved fact signature under unchanged content is a source that revised
+    # an answer, unless the table's `reading` says what else moves it. Every signature the
+    # manifest carries is read (F230's twin of F224), over the rows a compile hashes.
+    fact_diffs, fact_notes = compare.published_facts(
+        local, manifest, {**ROSTER, **compare.SIGNED_ONLY}
+    )
+    unknown += [Unknown(subject=s, reason=r) for s, r in fact_notes]
+    facts = [
+        DerivedComparison(
+            csv=f.block.csv,
+            verdict=f.verdict,
+            left_signature=f.local,
+            right_signature=f.published,
+            signature_source="recomputed" if f.local else "unavailable",
+            rows_left=f.rows_local,
+            rows_right=f.rows_published,
+            reading=f.block.reading,
         )
-        if published_fact is None and local_fact is None:
-            continue
-        if why:
-            unknown.append(Unknown(subject=f"{csv_name} (local)", reason=why))
-        facts.append(
-            DerivedComparison(
-                csv=csv_name,
-                verdict=_verdict(local_fact, published_fact),
-                left_signature=local_fact,
-                right_signature=published_fact,
-                signature_source="recomputed" if local_fact else "unavailable",
-                rows_left=rows_local,
-                rows_right=getattr(published_block, "row_count", None),
-            )
-        )
+        for f in fact_diffs
+    ]
+    check_diffs, check_notes = compare.published_records(local, manifest)
+    unknown += [Unknown(subject=s, reason=r) for s, r in check_notes]
+    checks = _check_rows(check_diffs)
 
     # What moved with no identity behind it.
     metadata: list[MetadataDelta] = []
@@ -575,6 +548,7 @@ def _compare_published(
         frame=frame,
         files=files,
         facts=facts,
+        checks=checks,
         metadata=metadata,
         unknown=unknown,
         next_step=(
@@ -593,6 +567,22 @@ def _compare_published(
             "`toolchain` line) it differs for a reason nobody asked about."
         ),
     )
+
+
+def _check_rows(diffs: list[compare.CheckDiff]) -> list[CheckComparison]:
+    return [
+        CheckComparison(
+            check=c.check,
+            verdict=c.verdict,
+            left_subjects=c.left.subjects if c.left else None,
+            right_subjects=c.right.subjects if c.right else None,
+            left_findings=c.left.findings if c.left else None,
+            right_findings=c.right.findings if c.right else None,
+            left_skipped=c.left.skipped if c.left else None,
+            right_skipped=c.right.skipped if c.right else None,
+        )
+        for c in diffs
+    ]
 
 
 def _text(value: object) -> str | None:

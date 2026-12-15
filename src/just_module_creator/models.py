@@ -3109,6 +3109,11 @@ class DerivedComparison(BaseModel):
     signature_source: str = Field(description="`recomputed` here — read from the files on disk.")
     rows_left: int | None = None
     rows_right: int | None = None
+    reading: str | None = Field(
+        default=None,
+        description="What else moves this signature, where 'a source revised an answer' would "
+        "overclaim (an authored licence edit, a hand-placed resolution row).",
+    )
 
 
 class CheckComparison(BaseModel):
@@ -3285,9 +3290,18 @@ class PublishedComparison(BaseModel):
     facts: list[DerivedComparison] = Field(
         default_factory=list,
         description=(
-            "Each fact-signature block the published manifest carries, against this spec's own. "
-            "A moved fact signature with unchanged content is the canary: a source revised an "
-            "answer under you."
+            "Every fact signature the published manifest carries (right) against this spec's "
+            "own (left), recomputed over the rows a compile hashes. A moved fact signature with "
+            "unchanged content is the canary: a source revised an answer under you, unless the "
+            "row's `reading` names what else moves it."
+        ),
+    )
+    checks: list[CheckComparison] = Field(
+        default_factory=list,
+        description=(
+            "This spec's `verification.json` records (left) against the ones the published "
+            "manifest carries (right): what each check compared and found. When `content` is "
+            "not `same` the two sets describe different bytes, so `moved` is expected there."
         ),
     )
     metadata: list[MetadataDelta] = Field(

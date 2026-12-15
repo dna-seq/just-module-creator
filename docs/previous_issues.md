@@ -6,6 +6,35 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F230 — `compare_to_published` hashed derived files raw, while a compile hashes them after `overrides.csv`; it read six of the manifest's fifteen fact signatures and no check records
+
+**Found:** 2026-12-15, lead, plugin 0.48.34, while building the remote twin of F224 · **Severity:** high (a false
+canary) · **Status:** resolved here.
+
+The tool recomputed each local fact signature over the CSV as it sits on disk. A compile hashes a derived table as
+the module asserts it: after `overrides.csv` is laid over it (`apply_overrides`, before the parquet and the manifest
+block are built), and for `literature.csv` only the rows something cites (`split_cited_literature`). Reproduced on
+0.48.34: `hfe_hemochromatosis` plus one `overrides.csv` row correcting one `effect_size`, compiled, then compared
+against its own manifest, read `content: same` with `gwas_effects.csv: moved`, the exact words the tool gives for an
+upstream source revising its answer. Every module carrying an author's correction would read that way. Beside it,
+`_FACT_BLOCKS` named six of the manifest's fifteen fact signatures (no `expression_effects`, the three Open Targets
+tables, `ld_pairs`, either `clin_sig_concordance` hash, `sources`, `compilation.resolution_signature`), compared no
+`verification.checks`, and cited a guard test that did not exist, while the docstring said "every fact-signature
+block".
+
+**Resolved here 2026-12-15:** `compare.FACT_BLOCKS` pairs every fact signature `ModuleManifest` carries with the
+table it hashes, held against the manifest model's own fields and `hints.DERIVED_TABLE_MODELS` both ways by
+`tests/test_compare_published.py::test_every_manifest_fact_signature_is_paired_with_a_table`. Each local signature is
+recomputed over the compile's view with upstream's public functions and the compile's own arguments; where the view
+cannot be rebuilt (literature rows no study cites, an `overrides.csv` that does not load or apply) the fact is
+`unknown` with the reason, never `moved`. A header-only table counts as no signature, as a compile publishes none. A
+fact whose move is not only a source's carries a `reading` (an authored licence edit; a hand-placed resolution row).
+A new `checks[]` compares this spec's records with the published ones, as F224's does locally. Tests compile the
+reference example and compare against the manifest that compile wrote: the overlay case read `moved` on the 0.48.34
+code (the probe above) and `same` now. The other ten pairings are covered by the pairing test, not by a compiled
+fixture: hfe carries five of the tables. Upstream offers no call returning a spec directory's fact signatures as a
+compile would publish them; handed to the liaison.
+
 ## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other; a stored name is resolved against the reader's cwd
 
 **Found:** 2026-12-14 (records 14 and 15 of the person's store, 22:42-22:44Z), tester, plugin 0.48.33, host MCP,

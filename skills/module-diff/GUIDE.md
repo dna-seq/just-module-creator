@@ -2,7 +2,7 @@
 name: module-diff
 description: >-
   Work out what moved in a module and what it means. Covers the identity ledger, the decision tree over
-  content-signature versus the eight fact signatures versus artifact.digest, the canary that is the only
+  content-signature versus the fact signatures versus artifact.digest, the canary that is the only
   way to detect an upstream source revising an answer, how to find what exactly changed when nothing
   computes it, and the honest fact that nothing on the surface compares two versions. Triggers: "what changed", "why
   did the digest move", "diff two versions", "canary", "did the source change", "content_signature",
@@ -30,15 +30,14 @@ different modules.
 | a **fact signature** | one per derived table, in that table's own manifest block | that table's *facts*, not its bytes |
 | `artifact.digest` | `manifest.artifact.digest` | the compiled **parquet bytes**, as a Merkle root |
 
-**There are eight fact-signature families**, one per derived table:
-`compilation.resolution_signature`, and `signature` inside `frequency`, `gene_metrics`, `literature`,
-`gene_validity`, `clinical_assertions`, `gwas_effects` and `sources`. **An absent block means the
-module carries no such table** — it does not mean the signature is missing.
+**One fact signature per derived table**, each in that table's manifest block: `signature` inside
+`frequency`, `gwas_effects`, `literature`, `sources` and the rest, plus `compilation.resolution_signature`;
+`clin_sig_concordance` carries two (`signature` and `calls_signature`, for its two tables). **An absent
+block means the module carries no such table, or an empty one** — it does not mean the signature is missing.
 
-> **Count the ones your module actually publishes and watch those.** A module carries between one and
-> eight. Do not take a number from any prose, including this file: `reference_examples/hfe_hemochromatosis`
-> was famously "three numbers to watch" and today publishes **four** — it gained a `gwas_effects.csv`
-> since that was written. Read the manifest.
+> **Count the ones your module actually publishes and watch those.** Do not take a number from any prose,
+> including this file: `reference_examples/hfe_hemochromatosis` was famously "three numbers to watch" and
+> has gained tables since. Read the manifest; `compare_to_published` reads every one it carries.
 
 ## The decision tree
 
@@ -205,8 +204,11 @@ sidecar and re-deriving it, and only `refresh_sidecar` knows which side it just 
 sees two recorded files. What it adds is the case refresh cannot serve: two states no single refresh
 run produced — two versions, or a local spec against a downloaded one.
 
-*(`compare_to_published` — "am I ahead of the catalog", manifest-only, no download — is specified in
-`docs/DESIGN-version-compare.md` and is **not built**. `RM19`.)*
+**`compare_to_published` asks "am I ahead of the catalog" from the published manifest alone**, with no
+download: `content`, each authored file's digest, every fact signature (recomputed here over the rows a
+compile hashes, after `overrides.csv`), and the check records. A fact it cannot rebuild that way (literature
+rows no study cites) is `unknown` with the reason, never `moved`; a fact's `reading` names what besides a
+source moves it. For which rows, `registry_download` the version and run `compare_modules`.
 
 ## What needs a pilot, and what you may simply fix
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import platform
 import shutil
+import typing
 from importlib.metadata import version
 from pathlib import Path
 
@@ -22,9 +23,13 @@ import polars as pl
 import pytest
 from conftest import REFERENCE_EXAMPLES
 from just_dna_compiler import compiler
+from just_dna_compiler.hints import DERIVED_TABLE_MODELS
 from just_dna_format.manifest import Compilation, ModuleManifest
+from pydantic import BaseModel
 
+from just_module_creator import compare as compare_mod
 from just_module_creator.tools.comparison import _compare_published
+from just_module_creator.tools.refresh import ROSTER
 
 REFERENCE = REFERENCE_EXAMPLES / "hfe_hemochromatosis"
 
@@ -251,3 +256,178 @@ def test_a_pre_0_8_compile_says_its_toolchain_was_not_recorded(spec: Path) -> No
 
     line = next(m for m in result.metadata if m.what == "toolchain")
     assert line.right is not None and "not recorded" in line.right
+
+
+# --------------------------------------------------------------------------- #
+# Fact signatures and check records against a manifest a real compile wrote (F230)
+# --------------------------------------------------------------------------- #
+#: The two `*signature` fields that hash no derived table: the attestation's own and the
+#: cryptographic signature block.
+_NOT_A_FACT = {"verification.signature", "signature.signature"}
+
+
+def _manifest_signature_fields() -> set[str]:
+    """Every `block.field` ending in `signature`, one level into `ModuleManifest`."""
+    out: set[str] = set()
+    for name, f in ModuleManifest.model_fields.items():
+        for t in typing.get_args(f.annotation) or (f.annotation,):
+            if isinstance(t, type) and issubclass(t, BaseModel):
+                out |= {f"{name}.{k}" for k in t.model_fields if k.endswith("signature")}
+    return out
+
+
+def test_every_manifest_fact_signature_is_paired_with_a_table() -> None:
+    """Two independent producers: the manifest model's fields and the hand-kept pairing."""
+    fields = _manifest_signature_fields()
+    # The instrument first: if the walk found nothing, the subject was never measured.
+    assert "gwas_effects.signature" in fields and "compilation.resolution_signature" in fields
+    assert len(fields) >= 12, sorted(fields)
+    assert fields >= _NOT_A_FACT, "an exclusion names a field that no longer exists"
+
+    paired = {f"{b.block}.{b.field}" for b in compare_mod.FACT_BLOCKS}
+    assert paired == fields - _NOT_A_FACT
+
+    # And the other way: every derived table upstream names is hashed by one of them, under
+    # one of its spellings, and each paired table has a signature function here.
+    tables = {b.csv for b in compare_mod.FACT_BLOCKS}
+    assert tables <= set(DERIVED_TABLE_MODELS)
+    assert set(DERIVED_TABLE_MODELS) - tables == {"sources.csv"}, "only the licence twin"
+    assert tables <= set(ROSTER) | set(compare_mod.SIGNED_ONLY) | {"licensing.csv"}
+
+
+async def _compiled(client, spec_dir: Path, out: Path) -> ModuleManifest:
+    result = await client.call_tool(
+        "compile_module", {"spec_dir": str(spec_dir), "output_dir": str(out), "strict": False}
+    )
+    assert result.data.success, result.data
+    return ModuleManifest.model_validate_json((out / "manifest.json").read_text())
+
+
+def _facts(result) -> dict[str, str]:
+    return {f.csv: f.verdict for f in result.facts}
+
+
+async def test_a_spec_against_its_own_compile_is_same_on_every_fact_and_check(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """The round trip, on the producer's own manifest: nothing typed here could agree by luck."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    result = compare(spec, published)
+
+    assert result.content == "same"
+    # hfe carries these five; the published manifest names each, so each is compared.
+    assert _facts(result) == {
+        "clin_sig_authority_calls.csv": "same",
+        "clin_sig_concordance.csv": "same",
+        "gwas_effects.csv": "same",
+        "licensing.csv": "same",
+        "resolution.csv": "same",
+    }
+    assert result.checks and {c.verdict for c in result.checks} == {"same"}
+    assert not [u for u in result.unknown if u.subject.endswith(".csv")], result.unknown
+
+
+async def test_a_correction_in_overrides_is_not_a_source_revising_its_answer(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """F230: a compile hashes the table after `overrides.csv`; hashing the file read `moved`.
+
+    Run against 0.48.34's raw-file hash, this spec read `gwas_effects.csv: moved` with
+    `content: same`, the canary's exact words for an upstream source changing its answer.
+    """
+    (spec / "overrides.csv").write_text(
+        "table,subject,member,field,operation,value,reason,decided_by,decided_at\n"
+        "gwas_effects.csv,163386233,,effect_size,update,0.2,"
+        "Test: an author's correction to one effect size.,test,2026-12-15\n",
+        encoding="utf-8",
+    )
+    published = await _compiled(client, spec, tmp_path / "out")
+    # The overlay must have reached the published hash, or this test measures nothing.
+    raw = compare_mod._read_sidecar(spec / "gwas_effects.csv", ROSTER["gwas_effects.csv"], "g")[0]
+    assert published.gwas_effects is not None and published.gwas_effects.signature != raw
+
+    assert _facts(compare(spec, published))["gwas_effects.csv"] == "same"
+
+
+async def test_a_moved_fact_cell_moves_its_signature_and_a_fetched_at_does_not(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    published = await _compiled(client, spec, tmp_path / "out")
+    path = spec / "gwas_effects.csv"
+    text = path.read_text(encoding="utf-8")
+
+    # `fetched_at` is outside every fact signature: a re-run on the same answer.
+    assert "2026-08-17T19:02:51Z" in text
+    path.write_text(text.replace("2026-08-17T19:02:51Z", "2026-12-15T00:00:00Z"), encoding="utf-8")
+    assert _facts(compare(spec, published))["gwas_effects.csv"] == "same"
+
+    # An effect size is inside it.
+    assert ",0.1253,beta," in text
+    path.write_text(text.replace(",0.1253,beta,", ",0.2,beta,", 1), encoding="utf-8")
+    result = compare(spec, published)
+    assert result.content == "same"
+    assert _facts(result)["gwas_effects.csv"] == "moved"
+
+
+async def test_a_licence_edit_moves_its_signature_and_says_an_author_can_move_it(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    published = await _compiled(client, spec, tmp_path / "out")
+    path = spec / "sources.csv"
+    rows = path.read_text(encoding="utf-8").splitlines()
+    assert len(rows) > 2, "need a row to drop and one to keep"
+    path.write_text("\n".join(rows[:-1]) + "\n", encoding="utf-8")
+
+    result = compare(spec, published)
+    licence = next(f for f in result.facts if f.csv == "licensing.csv")
+    assert result.content == "same" and licence.verdict == "moved"
+    assert licence.reading and "authored licence edit" in licence.reading
+
+
+async def test_a_check_that_compared_nothing_on_one_side_has_moved(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """F223's shape across the wire: the published record compared rows, this one none."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.verification is not None
+    first = published.verification.checks[0]
+    assert first.subjects > 0, "the fixture's first check should compare something"
+    emptied = first.model_copy(update={"subjects": 0})
+    doctored = published.model_copy(
+        update={
+            "verification": published.verification.model_copy(
+                update={"checks": [emptied, *published.verification.checks[1:]]}
+            )
+        }
+    )
+    verdicts = {c.check: c.verdict for c in compare(spec, doctored).checks}
+    assert verdicts[first.check] == "moved"
+    assert {v for c, v in verdicts.items() if c != first.check} == {"same"}
+
+
+async def test_uncited_literature_is_unknown_never_moved(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """A compile hashes only the cited rows; the subset is not rebuilt here, so say so.
+
+    One row for a PMID hfe's studies cite (every other cell unchecked), and one real row
+    from the sirt6 reference that nothing in hfe cites.
+    """
+    sirt6 = (REFERENCE.parents[1] / "benchmarks/sirt6/reference/literature.csv").read_text(
+        encoding="utf-8"
+    ).splitlines()
+    header, uncited = sirt6[0], sirt6[1]
+    cited = "10348824" + "," * header.count(",")
+    assert "10348824" in (spec / "studies.csv").read_text(encoding="utf-8")
+    (spec / "literature.csv").write_text("\n".join([header, cited, uncited]) + "\n")
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.literature is not None and published.literature.row_count == 1
+
+    result = compare(spec, published)
+    assert _facts(result)["literature.csv"] == "unknown"
+    notes = [u.reason for u in result.unknown if u.subject == "literature.csv (local)"]
+    assert notes and "cited" in notes[0]
+
+    # And with the uncited row gone, the comparison is made.
+    (spec / "literature.csv").write_text("\n".join([header, cited]) + "\n")
+    assert _facts(compare(spec, published))["literature.csv"] == "same"

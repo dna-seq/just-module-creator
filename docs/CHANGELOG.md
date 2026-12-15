@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`compare_to_published` no longer calls an author's correction a source changing its answer, and reads every fact signature and check record** (F230): it hashed each derived file as it sits on disk, while a compile hashes it after `overrides.csv` (and literature over the cited rows only), so a module with one correction read `gwas_effects.csv: moved` against its own published manifest. Each signature is now recomputed over the compile's view, `unknown` with the reason where that view is not rebuilt here; all fifteen of the manifest's fact signatures are compared, each that an author can move too says so in `reading`, and a new `checks[]` sets the published check records beside this spec's.
+
 ## [0.48.34] — 2026-12-15
 
 - **`check_clinpgx` and `check_pgx` say when a count includes the drafter's copies** (F228, our half): after one edited cell on a drafted module, the leg runs over every row and the unmoved rows agree with the release they were copied from, while nothing records how many there are. `next_step` now says so; the per-row count is upstream's to add.

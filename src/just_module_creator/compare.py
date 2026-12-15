@@ -32,7 +32,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 from just_dna_compiler import compiler, draft
@@ -40,7 +40,16 @@ from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.hints import DERIVED_TABLE_MODELS
 from just_dna_enricher.verification import read_verification
 from just_dna_format import integrity, layout
+from just_dna_format.literature import LiteratureRow
 from just_dna_format.manifest import VerificationRecord
+from just_dna_format.overrides import (
+    LOSSY_OVERLAY_TABLES,
+    OVERRIDABLE_TABLES,
+    VINDICATING_OVERLAY_TABLES,
+    OverrideRow,
+    apply_overrides,
+)
+from just_dna_format.spec import StudyRow
 from just_dna_format.verification import attestation_failure, module_binding
 from pydantic import BaseModel
 
@@ -497,6 +506,13 @@ def compare_checks(
     ]
     if left is None or right is None:
         return [], unknown
+    return diff_records(left, right), unknown
+
+
+def diff_records(
+    left: Mapping[str, VerificationRecord], right: Mapping[str, VerificationRecord]
+) -> list[CheckDiff]:
+    """Two record sets, check by check, on `subjects`, `findings` and `skipped` only."""
     out: list[CheckDiff] = []
     for check in sorted(set(left) | set(right)):
         a, b = left.get(check), right.get(check)
@@ -507,7 +523,7 @@ def compare_checks(
         else:
             verdict = "same" if _outcome(a) == _outcome(b) else "moved"
         out.append(CheckDiff(check=check, verdict=verdict, left=a, right=b))
-    return out, unknown
+    return out
 
 
 def compare_derived(
@@ -572,3 +588,237 @@ def compare_derived(
             )
         )
     return out, unknown
+
+
+# --------------------------------------------------------------------------- #
+# A spec directory against a published manifest's fact signatures
+# --------------------------------------------------------------------------- #
+@dataclass(frozen=True)
+class FactBlock:
+    """One fact signature a manifest publishes, and the derived table it hashes."""
+
+    csv: str
+    block: str
+    field: str
+    rows_field: str | None
+    #: What a move means where "a source revised an answer" would overclaim.
+    reading: str | None = None
+
+
+_LICENCE_READING = (
+    "an authored licence edit moves this too, and licensing.csv sits outside "
+    "content_signature, so `content: same` does not mean nobody edited it"
+)
+_RESOLUTION_READING = (
+    "carries rows an author placed by hand (`source=\"manual\"`) beside a source's, so a move "
+    "is a source's answer or a hand placement"
+)
+
+#: Every fact signature `ModuleManifest` carries, with the table each is computed over.
+#: Hand-kept because the compiler pairs them inside its manifest builder and enumerates the
+#: pairing nowhere public. `test_every_manifest_fact_signature_is_paired_with_a_table` holds
+#: it against the manifest model's own fields and `hints.DERIVED_TABLE_MODELS`, both ways.
+FACT_BLOCKS: tuple[FactBlock, ...] = (
+    FactBlock(
+        "clin_sig_authority_calls.csv", "clin_sig_concordance", "calls_signature", "call_count"
+    ),
+    FactBlock("clin_sig_concordance.csv", "clin_sig_concordance", "signature", "row_count"),
+    FactBlock("clinical_assertions.csv", "clinical_assertions", "signature", "row_count"),
+    FactBlock("colocalisations.csv", "colocalisations", "signature", "row_count"),
+    FactBlock("consequences.csv", "consequences", "signature", "row_count"),
+    FactBlock("expression_effects.csv", "expression_effects", "signature", "row_count"),
+    FactBlock("frequencies.csv", "frequency", "signature", "row_count"),
+    FactBlock("gene_metrics.csv", "gene_metrics", "signature", "row_count"),
+    FactBlock("gene_validity.csv", "gene_validity", "signature", "row_count"),
+    FactBlock("gwas_effects.csv", "gwas_effects", "signature", "row_count"),
+    FactBlock("ld_pairs.csv", "ld_pairs", "signature", "row_count"),
+    FactBlock("licensing.csv", "sources", "signature", "row_count", _LICENCE_READING),
+    FactBlock("literature.csv", "literature", "signature", "row_count"),
+    FactBlock("locus_to_gene.csv", "locus_to_gene", "signature", "row_count"),
+    FactBlock("resolution.csv", "compilation", "resolution_signature", None, _RESOLUTION_READING),
+)
+
+#: Each table's other spelling: one table, read under either name (CLAUDE.md §2).
+_SPELLINGS = {"licensing.csv": ("licensing.csv", "sources.csv")}
+
+_LICENCE_TABLE = SignedTable(DERIVED_TABLE_MODELS["licensing.csv"], integrity.source_signature)
+
+
+@dataclass
+class PublishedFact:
+    """One fact signature: this directory's, recomputed as a compile would, and the manifest's."""
+
+    block: FactBlock
+    verdict: str
+    local: str | None
+    published: str | None
+    rows_local: int | None
+    rows_published: int | None
+
+
+def _attr(obj: object, name: str) -> object:
+    return getattr(obj, name, None) if obj is not None else None
+
+
+def _locate(spec_dir: Path, csv: str) -> tuple[Path | None, str | None]:
+    """The table's file under whichever spelling is present; both present is an error."""
+    names = _SPELLINGS.get(csv, (csv,))
+    present = [spec_dir / n for n in names if (spec_dir / n).is_file()]
+    if len(present) > 1:
+        return None, (
+            f"both {' and '.join(names)} are present; they are one table, and a compile refuses "
+            "the pair, so neither is compared"
+        )
+    return (present[0] if present else None), None
+
+
+def _load_overrides(spec_dir: Path) -> tuple[list[Any], str | None]:
+    path = spec_dir / "overrides.csv"
+    if not path.is_file():
+        return [], None
+    rows, errors, _ = compiler.load_csv_rows(path, OverrideRow, path.name)
+    return rows, (f"overrides.csv could not be read: {errors[0]}" if errors else None)
+
+
+def _as_compiled(
+    spec_dir: Path,
+    csv: str,
+    path: Path,
+    table: Any,
+    overrides: list[Any],
+    overrides_why: str | None,
+) -> tuple[str | None, int | None, str | None]:
+    """A table's signature over the rows a compile hashes, or why that view is not rebuilt here.
+
+    A compile hashes the table as the module asserts it: after `overrides.csv` is laid over it,
+    and for `literature.csv` only the rows something cites (`split_cited_literature`). Hashing
+    the file instead reads every corrected module as a source that changed its answer, which is
+    what this did through 0.48.34 (F230). Both steps use upstream's public functions with the
+    compile's own arguments; where one cannot be rebuilt, the answer is a reason, never a
+    signature that could read as `moved`.
+    """
+    rows, errors, _ = compiler.load_csv_rows(path, table.model, path.name)
+    if errors:
+        return None, None, f"could not be read: {errors[0]}"
+    if csv in OVERRIDABLE_TABLES and overrides:
+        if overrides_why:
+            return None, None, f"{overrides_why}, so the corrected view a compile hashes is unknown"
+        # The compile's own argument: `resolution.csv` is in the lossy set too.
+        lossy = csv in LOSSY_OVERLAY_TABLES or csv in VINDICATING_OVERLAY_TABLES
+        rows, apply_errors, _ = apply_overrides(
+            csv, rows, overrides, defer_unmatched=lossy
+        )
+        if apply_errors:
+            return None, None, f"overrides.csv does not apply cleanly: {apply_errors[0]}"
+    if csv == "literature.csv":
+        studies_path = spec_dir / "studies.csv"
+        studies, study_errors, _ = (
+            compiler.load_csv_rows(studies_path, StudyRow, studies_path.name)
+            if studies_path.is_file()
+            else ([], [], [])
+        )
+        if study_errors:
+            return None, None, f"studies.csv could not be read: {study_errors[0]}"
+        # Without the citing tables `kept` is a subset of what a compile keeps, so the two are
+        # equal exactly when nothing is dropped; anything dropped is not rebuilt here.
+        _kept, dropped = compiler.split_cited_literature(
+            cast(list[LiteratureRow], rows), studies
+        )
+        if dropped:
+            return None, len(rows), (
+                f"{len(dropped)} row(s) are cited by no study, and a compile hashes only the rows "
+                "something cites; rows a citing table names are not rebuilt here, so the "
+                "published view is unknown"
+            )
+    if not rows:
+        # A compile publishes no block for an empty table; a header-only file is that case.
+        return None, 0, "header only, and a compile publishes no signature for an empty table"
+    return table.signature(rows), len(rows), None
+
+
+def published_facts(
+    spec_dir: Path, manifest: object, roster: Mapping[str, Any]
+) -> tuple[list[PublishedFact], list[tuple[str, str]]]:
+    """Each fact signature the manifest carries or this directory would, side by side.
+
+    `roster` maps a table to its row model and signature function (the tool passes
+    `refresh.ROSTER` with `SIGNED_ONLY`); the licence table is added here.
+    """
+    tables = {**roster, "licensing.csv": _LICENCE_TABLE}
+    overrides, overrides_why = _load_overrides(spec_dir)
+    out: list[PublishedFact] = []
+    unknown: list[tuple[str, str]] = []
+    for fb in FACT_BLOCKS:
+        published_block = _attr(manifest, fb.block)
+        published = _attr(published_block, fb.field)
+        published = None if published is None else str(published)
+        rows_published = _attr(published_block, fb.rows_field) if fb.rows_field else None
+        path, why = _locate(spec_dir, fb.csv)
+        local: str | None = None
+        rows_local: int | None = None
+        if path is not None and why is None:
+            table = tables.get(fb.csv)
+            if table is None:
+                why = "no signature function is paired with it here"
+            else:
+                local, rows_local, why = _as_compiled(
+                    spec_dir, fb.csv, path, table, overrides, overrides_why
+                )
+        if local is None and published is None and why is None:
+            continue
+        if local is not None and published is not None:
+            verdict = "same" if local == published else "moved"
+        else:
+            verdict = "unknown"
+            if path is not None and why is not None:
+                if published is None and rows_local == 0:
+                    continue  # empty here, absent there: one fact, nothing to report
+                unknown.append((f"{fb.csv} (local)", why))
+            elif path is None and why is not None:
+                unknown.append((fb.csv, why))
+            elif published is None:
+                unknown.append((
+                    fb.csv,
+                    "present here and absent from the published manifest: added or filled "
+                    "since, or empty then, so there is nothing to compare",
+                ))
+            else:
+                unknown.append((
+                    fb.csv,
+                    "published, and absent from this directory: removed or emptied since, so "
+                    "there is nothing to compare",
+                ))
+        out.append(
+            PublishedFact(
+                block=fb,
+                verdict=verdict,
+                local=local,
+                published=published,
+                rows_local=rows_local,
+                rows_published=rows_published if isinstance(rows_published, int) else None,
+            )
+        )
+    return out, unknown
+
+
+def published_records(
+    spec_dir: Path, manifest: object
+) -> tuple[list[CheckDiff], list[tuple[str, str]]]:
+    """This directory's `verification.json` records against the ones the manifest published."""
+    local, why = _records(spec_dir)
+    unknown: list[tuple[str, str]] = []
+    if why:
+        unknown.append((f"{layout.VERIFICATION_JSON} (local)", why))
+    verification = _attr(manifest, "verification")
+    if verification is None:
+        unknown.append((
+            "verification (published)",
+            "the published manifest carries no verification block, so no check record is "
+            "compared: unknown, not 'none ran'",
+        ))
+        return [], unknown
+    if local is None:
+        return [], unknown
+    records = cast(list[VerificationRecord], _attr(verification, "checks") or [])
+    published = {r.check: r for r in records}
+    return diff_records(local, published), unknown
