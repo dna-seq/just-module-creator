@@ -348,7 +348,7 @@ action. The three you will actually meet on a second pass:
   after any authored edit, including an `authorship` append. Re-run the checks and close again.
 - *"Studies reference variants not in variants.csv"* after a re-draft — usually a stale rsid-only study
   row beside its coordinate-keyed replacement, not a bad citation.
-- `already_present` / `differs` from a drafter — the first is inert, the second is a decision.
+- `already_present` / `differs` from a drafter — the first is inert for a key you had and a dropped repeat otherwise (`module-draft`), the second is a decision.
 
 ## Where to go next
 

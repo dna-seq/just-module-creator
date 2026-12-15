@@ -106,7 +106,7 @@ worse than one that declares where it drew the line; put the floor in the README
 
 | | Means | What to do |
 |---|---|---|
-| `already_present` | nothing happened and nothing needed to | **inert.** Ignore it |
+| `already_present` | the key was taken: by a row you already had, **or by an earlier row of this same draft** | a key you had: inert. A repeat was **dropped without comparing it**, and it can carry other evidence (CIViC: another evidence item on the same variant); into an empty table every one counted is a repeat. If the dropped items matter to the conclusion, read them at the source |
 | `differs` | **the source disagrees with something you already authored** | a decision — see below |
 | a **partial** row | matched on *identity* columns rather than the natural key | nothing; a re-draft after a human filled a stubbed `genotype` adds no duplicate |
 

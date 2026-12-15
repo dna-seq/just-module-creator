@@ -2365,7 +2365,14 @@ class DraftedTable(BaseModel):
 
     csv: str = Field(description="The table kind written.")
     added: int = Field(description="Rows newly written.")
-    already_present: int = Field(description="Rows the source proposed that you already had.")
+    already_present: int = Field(
+        description=(
+            "Rows whose key was already taken, left as they were: by a row the spec carried, "
+            "or by an earlier row of this same draft. A repeat is dropped without comparing "
+            "its cells and can carry other evidence (CIViC: another evidence item on the "
+            "same variant), so into an empty table every one counted here is a dropped repeat."
+        )
+    )
     differs: int = Field(
         description=(
             "Rows where the source DISAGREES with what you authored — **left unchanged and "
@@ -3722,8 +3729,9 @@ class DraftArchiveReport(BaseModel):
         "carried no per-table counts: not counted, never zero."
     )
     already_present: int | None = Field(
-        description="Rows the spec already carried, left exactly as they were. Null as for "
-        "`added`."
+        description="Rows whose key was already taken, by a row the spec carried or by an "
+        "earlier row of this same draft; a repeat is dropped without comparing its cells. "
+        "Null as for `added`."
     )
     differs: int | None = Field(
         description="Rows where the source disagrees with something you authored, **left "

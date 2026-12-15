@@ -127,7 +127,8 @@ over rows a change still reaches. `sources.csv` cannot be refreshed: re-run the 
 **A re-draft appends and reports; it never rewrites.** A row whose key already exists comes back
 `already_present` or `differs`.
 
-- `already_present` is **inert**. Nothing happened and nothing needed to.
+- `already_present` is inert for a key you already had; it also counts the draft's own repeats, dropped
+  unread, which are not ([`module-draft`](../module-draft/GUIDE.md), *Reading the report*).
 - `differs` is the interesting one: **the source disagrees with something you already authored.** It is
   left unchanged deliberately, because only you know which side is right. This is a decision, not a
   warning to clear.
@@ -231,7 +232,7 @@ meet here:
 
 - *"Studies reference variants not in variants.csv"* after a re-draft — usually the stale rsid-only
   study row above, not a bad citation.
-- `already_present` / `differs` — inert, and a decision, respectively.
+- `already_present` / `differs` — inert unless it counts a draft's own dropped repeats (`module-draft`), and a decision.
 - `UnboundLocalError` out of a gene-metrics re-run — an enricher older than 0.6.6, not your module.
 
 ## Where to go next
