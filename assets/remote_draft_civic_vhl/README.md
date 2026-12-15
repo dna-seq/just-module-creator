@@ -49,6 +49,12 @@ if it gave one, never reaches the caller.
 - `installed` and `needs_curation` match the files.
 - The dry run writes nothing.
 
+## PubMind on the same path, 02:46Z
+
+`remote_draft(r61_param, pubmind, [HFE], use=commercial, dry_run=false)` into a fresh scaffold: 15 `variants.csv`
+rows and a `CC-BY-NC-ND-4.0` `licensing.csv` row, `added: 0`, and nothing about the licence. The local
+`draft_from_pubmind` warns in `source_findings` under the same `use` (F204's fix, `assets/pubmind_hfe_draft`).
+
 ## Rerun
 
 Fresh scaffolds as above, then both calls. Compare with a short `csv.DictReader` over each `variants.csv` keyed as

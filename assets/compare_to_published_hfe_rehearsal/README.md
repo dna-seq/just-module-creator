@@ -1,6 +1,6 @@
 # `compare_to_published` against a rehearsal that carries an override, `gene_validity` and `clinical_assertions`
 
-A reference example from the tester seat, 2026-12-15 02:33-02:40Z (the publish's `published_at` is 02:36:06Z), plugin
+A reference example from the tester seat, 2026-12-15 02:33-02:37Z (by the commit, 96ee5e6) (the publish's `published_at` is 02:36:06Z), plugin
 0.48.36 installed copy (compiler 0.11.0), host MCP, unattended. It is the independent recheck of **F230** the lead
 asked for: a module carrying derived tables no compile had exercised through `compare_to_published`, compared with a
 version the registry compiled itself. It found **F236** and **F237** (`docs/dogfooding.md`).

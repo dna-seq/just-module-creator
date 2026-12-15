@@ -115,13 +115,25 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`remote_draft`, 2026-12-15 02:38-02:46Z, 0.48.36, host MCP, polygon, unattended** (four mentions, none a run; picked
+from the tool recount). Twin fresh VHL scaffolds (`data/interim/r61_vhl_local`, `r61_vhl_remote`), civic, commercial:
+**F239** (ours, to the lead): local 204 rows, remote 120 on the same snapshot, counters 0 on dry and real runs (the
+proxy reads top-level `added`, the registry nests counts under `tables[]`), the report's `warnings` dropped; pubmind
+on `r61_param` corroborates (15 NC rows, no licence word). **F238** (ours): the docstring and `module-101` say four
+local drafters do not exist. **F240** (ours, low): `remote_reason` "why the instance lacks it" carries the registry's
+`route_reason` on five held lanes. Stray-parameter refusal (clinvar + `min_evidence_level`) holds. Asset
+`assets/remote_draft_civic_vhl`; committed 5e54be9 and pushed; lead told (650181774). The lead fixed F235-F237
+(feee3fe, b4fdbe7) and releases with F238. Whether the 84 missing rows are the registry's (a live Allele Registry
+leg?) is for the liaison once F239 makes the report readable. Next: recheck F235-F240 at that release; liaison's
+F234 S id (reply-by 03:30Z, 650172718).
+
 **Release 0.48.36 (6f40710, tag v0.48.36), rechecked 2026-12-15 02:29-02:36Z on the installed copy, host MCP,
 unattended** (0.48.35's recheck folded in: 0.48.36 shipped before it ran, and carries F230-F232 too). Session server
 moved by killing its own child and `watchdog.sh reload` (twice: `/mcp reconnect` alone respawned the old copy, as on
 0.48.32); RECORD walk 5,333 files, clean. **F231 holds; F232 holds with one residual, F235** (ours, to the lead:
 `orphaned_study_keys` cut at 50 of 4,457 distinct with no count or flag); **F233 holds** (Bell plus four other cached
 workbooks); **F234 holds for ours**, the record's `subjects: 10, skipped: null` unchanged (upstream's half, the
-liaison). Copies `data/interim/r58_*`, `r59_*`; each asset README has "Recheck on 0.48.36". **F230 holds** (02:33-02:40Z): a polygon rehearsal `test-sheep/test_hfe_hemochromatosis@0.1.1` (spec `data/interim/r60_f230`: first-filled `gene_validity`, `clinical_assertions`, one `overrides.csv` row on `gwas_effects`) compares `same` on all three against the registry's compile; an edited derived cell moves only its fact (`r60_f230_ctl`). **F236** (`next_step` "Nothing to chase" beside moved facts) and **F237** (a stale local `verification.json` empties `checks[]`, published records included), both ours, to the lead; asset `assets/compare_to_published_hfe_rehearsal`. 0.1.1 left on the polygon for the purge. Next: rechecks at the lead's fixes (F235-F237). Liaison
+liaison). Copies `data/interim/r58_*`, `r59_*`; each asset README has "Recheck on 0.48.36". **F230 holds** (02:33-02:37Z, by the commit; "02:40Z" first written had no clock): a polygon rehearsal `test-sheep/test_hfe_hemochromatosis@0.1.1` (spec `data/interim/r60_f230`: first-filled `gene_validity`, `clinical_assertions`, one `overrides.csv` row on `gwas_effects`) compares `same` on all three against the registry's compile; an edited derived cell moves only its fact (`r60_f230_ctl`). **F236** (`next_step` "Nothing to chase" beside moved facts) and **F237** (a stale local `verification.json` empties `checks[]`, published records included), both ours, to the lead; asset `assets/compare_to_published_hfe_rehearsal`. 0.1.1 left on the polygon for the purge. Next: rechecks at the lead's fixes (F235-F237). Liaison
 owes F234's S id (asked 650172718, reply-by 03:30Z).
 
 **Supplementary chain and `check_literature_coverage`, 2026-12-15 01:45-01:51Z, 0.48.34, host MCP, unattended**

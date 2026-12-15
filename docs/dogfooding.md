@@ -60,6 +60,12 @@ Seen beside it, not filed: for rs869025636 CIViC has two variant records; the lo
 (evidence 5139), the remote one variant 1857 (evidence 5305), so each tree drops a different evidence item under one
 rsID key.
 
+Corroborated 02:46Z, `remote_draft(source="pubmind", genes=["HFE"], use="commercial", dry_run=false)` into a fresh
+scaffold (`data/interim/r61_param`): 15 `variants.csv` rows and a `CC-BY-NC-ND-4.0` licence row, counters 0, and no
+word of the licence. The local `draft_from_pubmind` leads `source_findings` with that warning under the same `use`
+(F204's fix); on this path nothing carries it. It also shows the polygon drafts from the `pubmind` lane that
+`registry_caches` lists with a "refused:" reason (F240).
+
 ## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
 
 **Found:** 2026-12-15 02:41Z, tester, plugin 0.48.36, read on main 96ee5e6 · **Severity:** medium (it teaches an
