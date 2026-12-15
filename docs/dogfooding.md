@@ -14,6 +14,16 @@ is usable, and what is missing.
 
 ---
 
+## F262 — `describe_table` says ClinVar checks `clin_sig` on a bin table, and in the same answer that nothing does; two dossiers teach the first
+
+**Found:** 2026-12-15 18:52Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** medium (a green run reads as agreement with ClinVar on a cell nothing compared) · **Status:** open, the lead's (`describe_table` in `tools/authoring.py`, and the dossiers). Asset `assets/describe_table_two_answers_clin_sig`.
+
+`describe_table("heteroplasmy.csv")` answers `clin_sig` twice. The top-level `redundancy_bearing` is scoped: *"… but that checker does not read heteroplasmy.csv: it loads variants.csv only. Nothing cross-examines this column here"*. The column's own entry in `columns[]` is upstream's bare string: *"enricher.clinical.verify_clin_sig (authored call vs ClinVar's)"*. The comment above the scoping calls the bare one *"Right advice, false reason, and a false reason implies a green run was an agreement"*; it is still delivered, beside the column, where an agent filling the row reads it. Thirteen table and column pairs are affected (`clin_sig`, `doi`, `evidence_level`; the asset lists them).
+
+The scoped answer is the true one: `enrich_module` on a module with a `pathogenic` bin at MT:3243 A>G compares 0 calls.
+
+The dossiers split the same way. `heteroplasmy.md` quotes the bare reason as what `describe_table` prints and adds that filling the cell *"from the source that later checks it"* makes the check vacuous; `repeat_alleles.md` says the same in its column table. Neither says that nothing checks it. `activity_phenotype.md`, `copynumbers.md` and `diplotypes.md` do say so, though `activity_phenotype.md`'s column table still carries the bare reason above its own warning.
+
 ## F261 — `compare_to_published` says a sidecar was "removed or emptied since" when the directory it was published from never had it
 
 **Found:** 2026-12-15 18:48Z, tester, plugin 0.48.38, polygon, host MCP, unattended · **Severity:** low (a false history, no wrong verdict) · **Status:** open, the lead's (`compare.py`, the published-only arm of the fact loop, and the check count in `next_step`). Asset `assets/compare_published_server_made_sidecars`.
