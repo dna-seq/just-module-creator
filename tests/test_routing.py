@@ -1351,7 +1351,9 @@ async def test_remote_draft_names_the_lane_a_deployment_lacks(monkeypatch, make_
     assert "build_command" in text
 
 
-def _producer_report(tables: list[dict], needs: list[str], warnings: list[str] = ()) -> dict:
+def _producer_report(
+    tables: list[dict], needs: list[str], warnings: tuple[str, ...] = ()
+) -> dict:
     """`draft-report.json` in the shape the registry writes it (0.38, `services/drafting.py`,
     `_tables` and the report beside it): counts per table under `tables[]`, never at the top
     level. F239: our old fixture put them at the top level, so the tests agreed with a reader
@@ -1436,7 +1438,7 @@ async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warning
     report_json = _producer_report(
         [{"csv": "variants.csv", "added": 120}, {"csv": "studies.csv", "added": 309}],
         needs=["variants.csv"],
-        warnings=[warning],
+        warnings=(warning,),
     )
 
     class _Stub:
