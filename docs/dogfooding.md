@@ -14,6 +14,28 @@ is usable, and what is missing.
 
 ---
 
+## F260 — an indel row reads `gene_not_at_locus`, "predictions at that position for other genes only", when the sidecar holds the row's own gene
+
+**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** medium (a false reason, and advice that loops) · **Status:** open, the lead's (`expression.report_rows`). Asset `assets/atlas_dry_run_queries_hfe`.
+
+`enrich_expression_effects(rows=true)` on the HFE reference scores 11 of 13 rows and puts rs765804978 (ACC>A) and rs1199530060 (GGCACTACGTCTTA>G) under `gene_not_at_locus`. `top_expression_effects(module_rows_only=true)` then says *"the sidecar holds predictions at that position for other genes only … the row's own gene, which may never have been asked; enrich_expression_effects with rows=true asks each row's own gene"*. The sidecar's 990 rows are all HFE, three of them at each of those two positions, and `rows=true` is the call that had just run.
+
+What is missing is the allele: every row the Atlas returned is a single-base change, so a deletion matches none. The status is given whenever the position is present and the exact key is not, with no look at which genes are there. An author reads "ask again", and nothing says this pass returned no score for a deletion. F140's fix wrote this wording for the case it does describe.
+
+## F259 — `enrich_expression_effects(dry_run=true)` runs the whole Atlas query in the interval form, up to 47 minutes of it, and stopping the task does not stop it
+
+**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** high (the call made to learn the cost spends it, and the server's memory grows until it is killed) · **Status:** open, the lead's. Asset `assets/atlas_dry_run_queries_hfe`.
+
+The description: *"`dry_run=true` reports the cost and writes nothing"*, for a pass it prices at about 47 minutes a gene. With `rows=true` that holds. With `gene` it passes `write=not dry_run` to upstream's `enrich_expression`, which skips only the write.
+
+1. **It queries, and reports no cost.** A 21 bp window came back with `candidates: 63`, **`written: 63`**, `rows: null`, and *"Cost only; nothing was written."* No field holds a duration or an SNV count: upstream's estimate goes to the log, which the host does not show.
+2. **A whole gene is the expensive case and the natural one to price first.** `gene="HFE", dry_run=true` was still running when I stopped it two minutes in.
+3. **A forgotten `end` becomes the whole gene, silently.** `chrom` and `start` without `end` is not refused: upstream uses the interval only when all three are given, and otherwise widens the gene's span by 512 kb each side. Nothing in the answer could say so, since it was still running too.
+4. **Stopping the task does not stop the query.** After both were stopped, the server's resident memory went from 5.3 GB to 8.9 GB in about 95 seconds, roughly 35 MB a second and still climbing. It ignored SIGTERM for 6 seconds and needed SIGKILL, which took the plugin's tools out of the session. How far it would have grown is not known.
+5. **A failed dry run says it was not one.** With `start` above `end` the Atlas refused the query and the result reads `dry_run: false`, with a warning that a data table may have been left on disk.
+
+What holds: `use="commercial"` is refused before any fetch; the rows form's plan asks nothing; the live rows run took 8 s for 6 windows and accounts for every candidate.
+
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
 **Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), to the liaison. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
