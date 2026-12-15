@@ -4,17 +4,28 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 evening, after the four fixes that followed 0.48.39 (session 66e0d006):**
+**State at 2026-12-15 night, after RM152 (session e889b05b):**
 
-- **On main, unreleased:** F262 (fc87859), F263 and F264 (1231830), RM150 with F261 (5159e7c). One release
-  a day: cut 0.48.40 on or after 2026-12-16 unless something urgent lands.
-- **0.48.39 rechecked** by the tester on the installed copy (c46db79): all nine fixes hold, F257's live publish too.
-- **Next, in order:** RM152 (the F44 finding), RM149, RM153 (read compiler S210's answer first), RM151. Each is a
-  fresh design: the advisor or a critic before writing.
-- **For the tester to probe:** `compare_to_published` on `data/interim/longevitymap` against its polygon 1.0.0 reads
-  `resolution.csv: moved` with `content: same`; 0.48.39 reads the same. The local file predates the publish by two
-  minutes, so either the registry re-enriched while publishing or a fact field changed since format 0.7; not settled.
-  If the registry did it, the fact's `reading` lacks that cause.
+- **On main, unreleased:** F262 (fc87859), F263 and F264 (1231830), RM150 with F261 (5159e7c), RM152 with F44 (327bc3a). One
+  release a day: cut 0.48.40 on or after 2026-12-16 unless something urgent lands.
+- **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
+  five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
+  always-run tier still unread.
+- **Next, in order:**
+  1. **F265** (high, ours: a first install cut short stays broken). uv's cause, reproduced by the liaison: a package
+     whose `.dist-info` landed before its files reads as installed for good; `uv sync` and `--check` exit 0,
+     `--reinstall-package` repairs it (astral-sh/uv#21968, a comment waits at desk #837). Plan: a stdlib-only launcher
+     both manifests start, trusting the venv only when a completion marker is there, written after a sync that exited 0
+     and keyed to the lock; without it, rebuild, then exec the server, all of uv's output on stderr. First break a
+     complete venv by hand (delete `_duckdb*.so`) and see which uv command repairs it. The test kills after a
+     `dist-info` exists and then calls `compile_module`, not the tool list. Check first that `test_codex_install` runs
+     on this machine's `/data/uv` cache. Claude Code starts the same way: cover it, or say it was not run.
+  2. **F266** (high): the README and the hooks file's description say an update cancels the `/hooks` approval and
+     nothing is recorded until it is given again; buildable now. Which ref Codex installs from is the desk question
+     [desk #838](https://github.com/fogbank-isles/desk/issues/838); default: no branch, the README warning alone.
+  3. **F267** (low, `compare.py`): `resolution.csv: moved` from a leftover local row; name that cause in the fact's
+     `reading` and fill `rows_right`. **F268** is compiler S212, but `enrich_module`'s `note` ("never clobbered") is ours.
+  4. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
 - **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
   it is in our lock.
 - **Upstream, the liaison's:** compiler S207 → RM562, S208, S209 (F258, fixed on their main as RM564), S210 (Atlas
