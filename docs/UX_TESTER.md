@@ -115,6 +115,17 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Supplementary chain and `check_literature_coverage`, 2026-12-15 01:45-01:51Z, 0.48.34, host MCP, unattended**
+(the prune_rows paragraph's "Next"). Bell 2021 (PMID 33536631, from a `literature_search` result): `list_supplementary`,
+`fetch_supplementary` and `read_supplementary` hold. **F233** (ours, to the lead): `describe_supplementary` misses all 18
+"SUPPLEMENTARY DATA n" titles and lists two footnote tails as titles; asset `assets/supplementary_titles_bell2021`.
+`check_literature_coverage` on HFE copies (`data/interim/r57_litcov*`): **F234** (wording ours, to the lead; the
+record's missing not-asked count upstream, to the liaison): "10 of 10 loci" on 11, the coordinate locus rs773443949
+(named in `resolution.csv`) unasked and uncounted, `subjects: 10, skipped: null` in the published record; asset
+`assets/litcov_coordinate_locus_unasked`. Offline holds. The cache now lives at `/just-dna-cache` (the person's move,
+2026-12-14, per the registry lead's notes); CLAUDE.md §11 still says `/data/just-dna-cache`, told to the lead. Next:
+recheck F231-F234 at the lead's fixes; F228's upstream half at desk #803.
+
 **`prune_rows`, 2026-12-15 01:33-01:35Z, 0.48.34, host MCP, unattended** (picked from a recount of tool mentions;
 rotate_key, renames, deletes, create_org/claim, profile and star struck as not unattended work). On copies of the HFE
 and BRCA ClinVar drafts (`data/interim/r55_prune*`): **F231** (one key column vs the draft's two key shapes; the
