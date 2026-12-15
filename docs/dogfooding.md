@@ -14,21 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F249 — `search_trait_terms` says an obsolete term's record "names none" when it names a term to consider
-
-**Found:** 2026-12-15 03:36-03:37Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
-medium (a dead end where the ontology's own record points the way out) · **Status:** open; ours (`TraitTerm.replaced_by`'s
-description, `next_step`; to the lead) and upstream's (`TraitStatus` reads `term_replaced_by` only; to the liaison).
-Asset `assets/trait_search_consider`.
-
-`TraitTerm.replaced_by`: *"Null with `replacement_checked: obsolete` means the record names none"*. On
-`search_trait_terms(query="diabetes", ontologies=["mondo","hp"], limit=30)`, ten obsolete hits come back null; four of
-their OLS4 records carry `consider`: MONDO_0001445 "obsolete neurogenic bladder" → HP_0000011 "Neurogenic bladder"
-(current), MONDO_0023045 → MONDO_0019287, MONDO_0006748 → HP_0002133, MONDO_0034028 → MONDO_0021001. The answer shows
-those four exactly like the six whose records name nothing, and `lookup_identifier(kind="trait")` on MONDO_0034028
-says `current: null` too. A `consider` is a candidate, not a successor (OBO allows several), so folding it into
-`replaced_by` would overclaim; the honest shape keeps it apart, for the author to choose.
-
 ## F248 — `lookup_old_assembly` says "GRCh37 dbSNP records nothing here" for a contig GRCh37 does not have, `chrM` included
 
 **Found:** 2026-12-15 03:27-03:33Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
@@ -49,19 +34,6 @@ that 400 as `[]` on purpose (RM361), so the result keeps nothing that tells the 
 added the rCRS to hg19 as `chrMT` in 2020 (hgdownload's `goldenPath/hg19/bigZips/README.txt`). So folding `chrM` to
 `MT` would be wrong too. Holds: `chr1` accepted, the
 F508del anchor retry, the two-record `ambiguous`, an SNV with no alleles.
-
-## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
-
-**Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
-reads as the opposite of what it carries; the tester misread it) · **Status:** open; ours (`TermHit`,
-`traitsearch.search_terms`; to the lead). Asset `assets/trait_search_replacement_checked`.
-
-On "hereditary hemochromatosis", EFO_0006513 comes back `replaced_by: MONDO_0021001, replacement_checked: "obsolete"`
-while MONDO_0021001 sits in the same answer's `current` (and `lookup_identifier` says `current`); likewise
-MONDO_0016363 → MONDO_0006507. The field's description makes the value the obsolete term's own state, the same on
-every row, so it says only that the question was put; beside `replaced_by` it reads as "the successor is obsolete",
-against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state (`traitsearch.search_terms` calls `successor()` on the obsolete curie only). The
-description is accurate: this is naming friction, not a broken promise, save `next_step`'s unchecked "current".
 
 ## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
 

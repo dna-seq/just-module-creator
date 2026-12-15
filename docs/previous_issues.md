@@ -6,6 +6,45 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F249 — `search_trait_terms` says an obsolete term's record "names none" when it names a term to consider
+
+**Found:** 2026-12-15 03:36-03:37Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
+medium (a dead end where the ontology's own record points the way out) · **Status:** ours resolved here (`TraitTerm.replaced_by`'s
+description, `next_step`); upstream's open (`TraitStatus` reads `term_replaced_by` only; format S203).
+Asset `assets/trait_search_consider`.
+
+`TraitTerm.replaced_by`: *"Null with `replacement_checked: obsolete` means the record names none"*. On
+`search_trait_terms(query="diabetes", ontologies=["mondo","hp"], limit=30)`, ten obsolete hits come back null; four of
+their OLS4 records carry `consider`: MONDO_0001445 "obsolete neurogenic bladder" → HP_0000011 "Neurogenic bladder"
+(current), MONDO_0023045 → MONDO_0019287, MONDO_0006748 → HP_0002133, MONDO_0034028 → MONDO_0021001. The answer shows
+those four exactly like the six whose records name nothing, and `lookup_identifier(kind="trait")` on MONDO_0034028
+says `current: null` too. A `consider` is a candidate, not a successor (OBO allows several), so folding it into
+`replaced_by` would overclaim; the honest shape keeps it apart, for the author to choose.
+
+**Fixed (lead, 2026-12-15), our half, with F243:** `replaced_by`'s description says it reads replaced-by only and that an
+empty one is not a dead end (the record may list terms to consider, which this answer does not carry); `next_step`
+counts such terms and says to read the record on OLS4. Nothing is folded into `replaced_by`. Test as for F243, on
+MONDO_0001445. Upstream's half (carry `consider` as its own field) filed as format S203 (see the pending-fixes entry).
+
+## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
+
+**Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
+reads as the opposite of what it carries; the tester misread it) · **Status:** resolved here (`TermHit`,
+`traitsearch.search_terms`). Asset `assets/trait_search_replacement_checked`.
+
+On "hereditary hemochromatosis", EFO_0006513 comes back `replaced_by: MONDO_0021001, replacement_checked: "obsolete"`
+while MONDO_0021001 sits in the same answer's `current` (and `lookup_identifier` says `current`); likewise
+MONDO_0016363 → MONDO_0006507. The field's description makes the value the obsolete term's own state, the same on
+every row, so it says only that the question was put; beside `replaced_by` it reads as "the successor is obsolete",
+against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state (`traitsearch.search_terms` calls `successor()` on the obsolete curie only). The
+description is accurate: this is naming friction, not a broken promise, save `next_step`'s unchecked "current".
+
+**Fixed (lead, 2026-12-15, with F249):** `replacement_checked`'s description says it is the obsolete term's own state and
+nothing of the successor's; `next_step` no longer says "current successor", and names a successor known current only
+when the same answer lists it under `current` (no extra request). Test
+`test_the_next_step_claims_no_successor_state_and_names_an_empty_replaced_by`, on EFO_0006513 → MONDO_0021001; it
+failed on the old code.
+
 ## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
 
 **Found:** 2026-12-15 02:55-02:57Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·

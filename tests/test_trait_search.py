@@ -21,6 +21,7 @@ from just_dna_format.spec import StudyRow
 from just_module_creator import traitsearch
 from just_module_creator.net import HttpService, ServiceGate
 from just_module_creator.settings import Settings
+from just_module_creator.tools import research
 
 
 def _docs(*docs: dict, found: int | None = None) -> dict:
@@ -174,8 +175,6 @@ def test_the_default_ontologies_are_the_ones_the_format_names() -> None:
 async def test_the_tool_returns_both_halves_and_says_how_to_choose(
     make_client, monkeypatch
 ) -> None:
-    from just_module_creator.tools import research
-
     asked: list[httpx.Request] = []
     service = _service(_ols(_CURRENT, _OBSOLETE, asked))
     monkeypatch.setattr(research, "_ols_service", lambda _services: service)
@@ -196,9 +195,45 @@ async def test_the_tool_returns_both_halves_and_says_how_to_choose(
     assert "not by position" in report.next_step
 
 
+def test_the_next_step_claims_no_successor_state_and_names_an_empty_replaced_by() -> None:
+    """F243 and F249, on the tester's real terms: EFO_0006513's successor MONDO_0021001 is
+    listed current in the same answer, so that much is known at no cost; nothing else about a
+    successor's state is. MONDO_0001445 names no replaced-by, while its record lists HP_0000011
+    to consider, which upstream does not read: the answer must not read as a dead end."""
+    term = traitsearch.TermHit
+    result = traitsearch.TermSearch(
+        current=[term("MONDO_0021001", "hereditary hemochromatosis", "MONDO", "current")],
+        obsolete=[
+            term(
+                "EFO_0006513",
+                "obsolete_hereditary hemochromatosis",
+                "EFO",
+                "obsolete",
+                replaced_by="MONDO_0021001",
+                replacement_checked="obsolete",
+            ),
+            term(
+                "MONDO_0001445",
+                "obsolete neurogenic bladder",
+                "MONDO",
+                "obsolete",
+                replacement_checked="obsolete",
+            ),
+        ],
+        current_found=1,
+        obsolete_found=2,
+        failures=[],
+        refused=False,
+    )
+    step = research._trait_term_search("hemochromatosis", ("mondo", "efo"), result).next_step
+    assert "current successor" not in step
+    assert "MONDO_0021001 also listed under `current`" in step
+    assert "1 obsolete term(s) name no replaced-by" in step and "consider" in step
+    assert "lookup_identifier" in step
+
+
 async def test_a_refused_request_is_named_as_the_arguments_fault(make_client, monkeypatch) -> None:
     """F157: a 4xx is the request's fault, and "try again later" would send the reader round."""
-    from just_module_creator.tools import research
 
     asked: list[httpx.Request] = []
     service = _service(_ols(400, 400, asked))
@@ -218,7 +253,6 @@ def test_an_outage_says_nothing_about_existence() -> None:
 
     Built on the formatter rather than through the tool, because a real 5xx is retried with
     backoff and would only slow the suite."""
-    from just_module_creator.tools import research
 
     gone = traitsearch.TermSearch(
         current=None,
@@ -237,7 +271,6 @@ async def test_a_misspelt_ontology_is_refused_not_read_as_no_match(
 ) -> None:
     """F157: OLS4's search ignores an ontology it does not hold, so `ebo` would read as the trait
     having no term. Only names outside the default four are checked."""
-    from just_module_creator.tools import research
 
     asked: list[httpx.Request] = []
 
@@ -282,7 +315,6 @@ async def test_the_tool_refuses_offline(make_client) -> None:
 
 
 def test_the_service_is_built_once_on_its_own_gate() -> None:
-    from just_module_creator.tools import research
 
     class _Services:
         def __init__(self) -> None:

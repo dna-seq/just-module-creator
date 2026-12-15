@@ -1491,8 +1491,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
 
         Searches OLS4 for current and obsolete terms separately and returns both, each with
         its label and defining ontology; an obsolete term carries the successor its record
-        names. `ontologies` defaults to EFO, MONDO, OBA and HP; any other is checked
-        to exist first. `limit` caps each half, at most 100.
+        names as replaced-by (not its terms to consider). `ontologies` defaults to EFO,
+        MONDO, OBA and HP; any other is checked to exist first. `limit` caps each half, at
+        most 100.
 
         Costs two requests, plus one per obsolete hit to read its successor. The order is
         OLS4's relevance, not a judgement: choosing the term is yours, and
@@ -1928,11 +1929,30 @@ def _trait_term_search(
             f"worded name, or another ontology.{unasked}"
         )
     else:
-        next_step = (
-            "Pick by label and definition, not by position: the order is OLS4's relevance. "
-            "An obsolete term's `replaced_by` names its current successor, often the term "
-            'you want. Confirm the one you choose with lookup_identifier(kind="trait").'
-        )
+        next_step = "Pick by label and definition, not by position: the order is OLS4's relevance."
+        # F243: the successor's own state is never asked, so "current successor" was a claim.
+        # A successor this answer also lists as current is known current at no cost.
+        hits = obsolete or []
+        listed = {t.curie for t in current or []}
+        named = [t for t in hits if t.replaced_by]
+        if named:
+            seen = sorted({t.replaced_by for t in named if t.replaced_by in listed})
+            known = f" ({', '.join(seen)} also listed under `current` here)" if seen else ""
+            next_step += (
+                " An obsolete term's `replaced_by` is the successor its record names, often the "
+                f"term you want; its own state is not asked{known}."
+            )
+        # F249: upstream reads replaced-by only, so an empty one can hide a record's
+        # `consider` (MONDO_0001445 -> HP_0000011). Never folded into replaced_by: a term to
+        # consider is a candidate, and OBO allows several.
+        empty = [t.curie for t in hits if not t.replaced_by and t.replacement_checked == "obsolete"]
+        if empty:
+            next_step += (
+                f" {len(empty)} obsolete term(s) name no replaced-by, which is not a dead end: "
+                "the ontology's record may list terms to consider, which this answer does not "
+                "carry; read it on OLS4 before ruling them out."
+            )
+        next_step += ' Confirm the one you choose with lookup_identifier(kind="trait").'
         if result.failures:
             next_step += " One half could not be asked; see `failures`."
     return TraitTermSearch(

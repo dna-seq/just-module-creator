@@ -1315,14 +1315,17 @@ class TraitTerm(BaseModel):
     description: str | None = Field(default=None, description="The ontology's definition, if any.")
     replaced_by: str | None = Field(
         default=None,
-        description="For an obsolete term, the successor its record names. Null with "
-        "`replacement_checked: obsolete` means the record names none; with `unchecked`, that "
-        "the question could not be put.",
+        description="For an obsolete term, the successor its record names as replaced-by, "
+        "the one field upstream reads; the successor's own state is not asked. Null with "
+        "`replacement_checked: obsolete` means that field is empty, not that the record is a "
+        "dead end: it may still name terms to consider, candidates this answer does not "
+        "carry. With `unchecked`, the question could not be put.",
     )
     replacement_checked: str | None = Field(
         default=None,
-        description="Upstream's answer when asked for an obsolete term's successor (`obsolete`, "
-        "or `unchecked` when it could not be asked). Null on a current term.",
+        description="The obsolete term's own state, as upstream answered when asked for its "
+        "successor (`obsolete`, or `unchecked` when it could not be asked): it says the "
+        "question was put, and nothing of the successor's state. Null on a current term.",
     )
 
 

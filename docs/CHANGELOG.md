@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`search_trait_terms` stops calling an obsolete term's successor current, or a missing one a dead end** (F243, F249): `next_step` said `replaced_by` "names its current successor" while nothing asks the successor's state, and `replacement_checked: obsolete` beside it read as the successor's state. It now names a successor known current only when the same answer lists it under `current`, and `replacement_checked` says it is the obsolete term's own state. An empty `replaced_by` is no longer described as "the record names none": upstream reads replaced-by only, and four of ten such MONDO records on "diabetes" list a term to consider (MONDO_0001445 → HP_0000011), so the next step counts them and sends the author to the record. Upstream's half is format S203.
+
 - **`toolbox`'s description stops listing groups by hand** (F242): it named nine of thirteen groups and a layered size of 40,800 tokens that neither listing has (about 27,000 measured). It now leaves the roster and each group's cost to the call, naming only `publish`, which needs a token.
 
 - **`registry_caches` says what a lane's `remote_reason` is about** (F240): it called the sentence "why the instance lacks it", while upstream's `route_reason` says why nobody can pull or build the lane, so five lanes the polygon holds carried one and read as missing. Each row now carries `remote_route` (`pullable`, `buildable`, `none`), the subject of that sentence, and the description says it is about acquiring the lane. The docstring no longer counts the lanes.
