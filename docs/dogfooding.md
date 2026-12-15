@@ -36,7 +36,7 @@ In the same result `next_step` says *"9 check record(s) differ … read their co
 
 ## F260 — an indel row reads `gene_not_at_locus`, "predictions at that position for other genes only", when the sidecar holds the row's own gene
 
-**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** medium (a false reason, and advice that loops) · **Status:** open, the lead's (`expression.report_rows`). Asset `assets/atlas_dry_run_queries_hfe`.
+**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** medium (a false reason, and advice that loops) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: `allele_not_scored`); the tester's recheck owed. Asset `assets/atlas_dry_run_queries_hfe`.
 
 `enrich_expression_effects(rows=true)` on the HFE reference scores 11 of 13 rows and puts rs765804978 (ACC>A) and rs1199530060 (GGCACTACGTCTTA>G) under `gene_not_at_locus`. `top_expression_effects(module_rows_only=true)` then says *"the sidecar holds predictions at that position for other genes only … the row's own gene, which may never have been asked; enrich_expression_effects with rows=true asks each row's own gene"*. The sidecar's 990 rows are all HFE, three of them at each of those two positions, and `rows=true` is the call that had just run.
 
@@ -44,7 +44,7 @@ What is missing is the allele: every row the Atlas returned is a single-base cha
 
 ## F259 — `enrich_expression_effects(dry_run=true)` runs the whole Atlas query in the interval form, up to 47 minutes of it, and stopping the task does not stop it
 
-**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** high (the call made to learn the cost spends it, and the server's memory grows until it is killed) · **Status:** open, the lead's. Asset `assets/atlas_dry_run_queries_hfe`.
+**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** high (the call made to learn the cost spends it, and the server's memory grows until it is killed) · **Status:** points 1, 2, 3 and 5 fixed in 0.48.39 (lead, 2026-12-15), the tester's recheck owed; point 4, stopping a sent query, is only documented here and needs a hook upstream (the liaison's). Asset `assets/atlas_dry_run_queries_hfe`.
 
 The description: *"`dry_run=true` reports the cost and writes nothing"*, for a pass it prices at about 47 minutes a gene. With `rows=true` that holds. With `gene` it passes `write=not dry_run` to upstream's `enrich_expression`, which skips only the write.
 
@@ -64,7 +64,7 @@ With `state` set to `harmful` on rs776994377's only row, `validate_module` repor
 
 ## F257 — `registry_publish` refuses a new version of the same module when its rows did not change, so the review pass `module-revise` teaches cannot be published
 
-**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38, polygon 0.38.3, host MCP, unattended · **Severity:** high (a taught route is closed, on both targets: the guard does not look at `target`) · **Status:** fixed on main, unreleased (lead, 2026-12-15); the tester's recheck owed, a live review-pass publish on the polygon above all. Asset `assets/publish_review_pass_refused`.
+**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38, polygon 0.38.3, host MCP, unattended · **Severity:** high (a taught route is closed, on both targets: the guard does not look at `target`) · **Status:** fixed in 0.48.39 (lead, 2026-12-15); the tester's recheck owed, a live review-pass publish on the polygon above all. Asset `assets/publish_review_pass_refused`.
 
 `module-revise` says the duplicate gate *"exempts a later version of the same module — which is what makes a pure review pass publishable at all"*. On a copy of the spec published as `test-sheep/test_hfe_hemochromatosis@0.1.1`, with one `authorship` entry appended and every CSV byte-identical, `registry_publish(version="0.1.2")` answers *"Not published: … already holds this exact authored data as … version='0.1.1' … Change the rows, or publish a new version of the module that already has them."* Publishing a new version of that module is the call it just refused, and changing a row to get past it would be worse than the refusal.
 
@@ -80,7 +80,7 @@ What holds: the same rows under another name are blocked, and rightly; a name mi
 
 ## F256 — two dossiers tell you to call `describe_spec_file("overrides.csv")`, which takes no argument; `module_spec.md` says no such tool exists
 
-**Found:** 2026-12-15 18:30-18:33Z, tester, plugin 0.48.38, unattended · **Severity:** medium (a taught call that always fails, and a one-call answer hidden behind a 260k-character one) · **Status:** fixed on main, unreleased (lead, 2026-12-15); the tester's recheck owed.
+**Found:** 2026-12-15 18:30-18:33Z, tester, plugin 0.48.38, unattended · **Severity:** medium (a taught call that always fails, and a one-call answer hidden behind a 260k-character one) · **Status:** fixed in 0.48.39 (lead, 2026-12-15); the tester's recheck owed.
 
 Probing `authoring_reference`. Its content holds: on the installed copy, every column of every table in `list_tables` matches `describe_table` / `describe_machine_table` with no difference in a shared field. What fails is who points where.
 
@@ -92,13 +92,13 @@ Not a pointer fault, so separate: `verification.json` has no other route. `descr
 
 ## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
 
-**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed on main, unreleased (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
+**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
 
 F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide stop saying every sidecar merges"*. The router's row for *"re-running something that already ran"* still reads *"every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly"*. A plain `enrich_module` re-run rewrites `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` whole (F253's asset), so for those two a re-run refreshes everything, and a row typed there is gone.
 
 ## F254 — `verify_artifact` names only the first bad file of each part, and `checked` says the whole part was hashed
 
-**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed on main, unreleased (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
+**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
 
 The description: *"Past the artifact, every bad file is named."* On copies of `r66_va_oneinput` (`studies.csv` deleted, otherwise intact): with three derived sidecars tampered (`resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv`, a CRLF appended to each), the message names `studies.csv` missing and `resolution.csv` only, and `checked` lists `"derived (6 of 6 on disk)"`. With `variants.csv` tampered beside the missing `studies.csv`, the message names `variants.csv`, `resolution.csv` and `README.md`, and drops `studies.csv`, which on its own copy fails by name (*"input file missing on disk: studies.csv"*). Upstream's check stops at the first mismatch, and each part is now one call. Copies `data/interim/r68_va_*`.
 

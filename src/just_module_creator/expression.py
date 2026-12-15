@@ -33,6 +33,7 @@ from just_dna_format.vrs import normalize_chrom
 ROW_STATUSES = (
     "scored",
     "gene_not_at_locus",
+    "allele_not_scored",
     "not_scored",
     "reference_only",
     "no_reference",
@@ -158,10 +159,12 @@ def effect_key(row: dict) -> tuple[str, int, str, str] | None:
     return chrom, start, (row.get("alt") or "").upper(), (row.get("gene") or "").upper()
 
 
-def _effect_index(path: Path) -> tuple[set[tuple[str, int, str, str]], set[tuple[str, int]]]:
-    """Keys present in the sidecar, and the positions it answers at for ANY gene."""
+def _effect_index(
+    path: Path,
+) -> tuple[set[tuple[str, int, str, str]], dict[tuple[str, int], set[str]]]:
+    """Keys present in the sidecar, and the genes it answers for at each position."""
     keys: set[tuple[str, int, str, str]] = set()
-    positions: set[tuple[str, int]] = set()
+    positions: dict[tuple[str, int], set[str]] = {}
     if not path.is_file():
         return keys, positions
     with path.open(newline="") as handle:
@@ -169,7 +172,7 @@ def _effect_index(path: Path) -> tuple[set[tuple[str, int, str, str]], set[tuple
             key = effect_key(row)
             if key is not None:
                 keys.add(key)
-                positions.add(key[:2])
+                positions.setdefault(key[:2], set()).add(key[3])
     return keys, positions
 
 
@@ -181,6 +184,9 @@ def report_rows(spec_dir: Path, *, example_cap: int = 10) -> RowReport:
     may never have been asked (an interval query names one gene), or it was asked and
     the Atlas scores no such gene there (a `LOC…` symbol, an antisense transcript).
     Nothing records which genes were asked, so the two cannot be told apart here.
+    `allele_not_scored` means the row's own gene is there, for other alleles only (F260):
+    a window query returns single-base changes, so an indel lands here however often it
+    is asked.
     `not_scored` means nothing in the sidecar at the position at all: never queried,
     outside the window, or withheld upstream.
     """
@@ -210,10 +216,14 @@ def report_rows(spec_dir: Path, *, example_cap: int = 10) -> RowReport:
             if hits:
                 status = "scored"
                 report.matched_keys |= hits
-            elif (site.chrom, site.start) in positions:
-                status = "gene_not_at_locus"
             else:
-                status = "not_scored"
+                genes = positions.get((site.chrom, site.start))
+                if genes is None:
+                    status = "not_scored"
+                elif site.gene.upper() in genes:
+                    status = "allele_not_scored"
+                else:
+                    status = "gene_not_at_locus"
         report.status[status] += 1
         if status != "scored":
             bucket = report.examples.setdefault(status, [])

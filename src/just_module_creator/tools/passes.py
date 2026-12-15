@@ -70,6 +70,8 @@ from just_dna_enricher.clinvar_draft import ClinVarDraftError, draft_gene_panel
 from just_dna_enricher.cpic import CpicError
 from just_dna_enricher.enrich import EnrichmentError, enrich
 from just_dna_enricher.expression import (
+    MEASURED_SNVS_PER_SECOND,
+    SNVS_PER_BASE,
     ExpressionError,
     ExpressionUnavailable,
     enrich_expression,
@@ -2413,7 +2415,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `gene`, `chrom`, `start`, `end` are ignored, and only each row's own `gene` is
         asked: a distal target takes the interval form. `row_status` then says per row
         whether it was scored; rows with no `gene` are reported, never given one.
-        `dry_run` returns the plan and asks nothing.
+        `dry_run` returns the plan and asks nothing, in either form: for an interval,
+        `interval`, `estimated_snvs` and `estimated_minutes`. Give all of `chrom`,
+        `start` and `end` or none; with none, the whole gene is the interval.
+        **Stopping this task does not stop a query already sent**: it runs on, holding
+        memory, so price a whole gene before starting one.
 
         **This makes the module non-commercial and there is no way to run it otherwise.**
         AlphaGenome **Atlas** output is non-commercial-only, so `use` defaults to
@@ -2433,9 +2439,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         Needs `ALPHAGENOME_API_KEY` and the `atlas` extra. `offline=true` is a refusal
         rather than a no-op: this pass reads a live service and there is no snapshot lane.
-        `dry_run=true` reports the cost and writes nothing. The sidecar is
-        merge-not-clobber, so re-running never removes a row — delete the file to
-        re-derive. Rank what it wrote with `top_expression_effects`.
+        The sidecar is merge-not-clobber, so re-running never removes a row — delete
+        the file to re-derive. Rank what it wrote with `top_expression_effects`.
         """
         target = resolve_dir(spec_dir, settings)
         declared = _check_use(use)
@@ -2460,6 +2465,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     "network. There is no snapshot lane for it, so the question was not asked "
                     "rather than answered from a cache."
                 ],
+                dry_run=dry_run,
                 next_step="Re-run without offline, or drop JMC_OFFLINE, if you meant to ask.",
             )
 
@@ -2474,6 +2480,21 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             )
         if not gene:
             raise ToolError("Provide a gene, or rows=true to plan windows from the module's rows.")
+        # F259: upstream uses an interval only when all three are given, and otherwise widens
+        # the gene's span, so a forgotten `end` silently became the 47-minute query.
+        given = [n for n, v in (("chrom", chrom), ("start", start), ("end", end)) if v is not None]
+        if 0 < len(given) < 3:
+            raise ToolError(
+                f"Only {' and '.join(given)} given. An interval needs chrom, start and end; with "
+                "none of them the whole gene and its 512 kb flanks are queried, about 47 minutes."
+            )
+        if start is not None and end is not None and start > end:
+            raise ToolError(f"start ({start}) is after end ({end}).")
+
+        if dry_run:
+            return await _expression_interval_plan(
+                target, gene, chrom, start, end, declared=declared, max_rows=max_rows
+            )
 
         if ctx:
             await narrate(ctx, f"Querying the AlphaGenome Atlas for {gene} in {target.name}")
@@ -2493,7 +2514,6 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     min_score=min_score,
                     max_rows=max_rows,
                     declared_use=declared,
-                    write=not dry_run,
                 )
             )
         except ExpressionUnavailable as exc:
@@ -2545,23 +2565,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows=row_count,
             withheld=dict(result.withheld),
             accounts_for_every_candidate=result.accounts_for_every_candidate(),
-            dry_run=dry_run,
             licence_note=(
-                None
-                if dry_run
-                else (
-                    "This module is now NON-COMMERCIAL. alphagenome_atlas is written into "
-                    "licensing.csv with commercial_use=false, and the most restrictive term "
-                    "binds the whole artifact regardless of what module_spec.yaml's `license:` "
-                    "says. validate_module will report the disagreement and decline to "
-                    "adjudicate it, which is correct — say which you meant in README.md."
-                )
+                "This module is now NON-COMMERCIAL. alphagenome_atlas is written into "
+                "licensing.csv with commercial_use=false, and the most restrictive term "
+                "binds the whole artifact regardless of what module_spec.yaml's `license:` "
+                "says. validate_module will report the disagreement and decline to "
+                "adjudicate it, which is correct — say which you meant in README.md."
             ),
             warnings=list(result.warnings),
             next_step=(
-                "Cost only; nothing was written. Drop dry_run to run it."
-                if dry_run
-                else "Rank these with top_expression_effects before authoring anything from them. "
+                "Rank these with top_expression_effects before authoring anything from them. "
                 "A predicted direction is not a clinical direction: any variants.csv row you "
                 "write from one is an authored judgement that needs record_override and a "
                 "conclusion saying no study grounds it."
@@ -2700,6 +2713,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             effects=returned,
             next_step=(
                 _gene_not_at_locus(rows)
+                + _allele_not_scored(rows)
                 + _sign_disagreement(returned)
                 + "A large predicted effect is a reason to READ the variant, not a role to assign "
                 "it. Check whether an rsID already describes it with lookup_variant, and if you "
@@ -2727,6 +2741,20 @@ def _gene_not_at_locus(rows: RowReport | None) -> str:
     )
 
 
+def _allele_not_scored(rows: RowReport | None) -> str:
+    """F260: the row's own gene was asked there, and no prediction is for the row's allele."""
+    count = rows.status.get("allele_not_scored", 0) if rows is not None else 0
+    if not count or rows is None:
+        return ""
+    return (
+        f"{count} authored row(s) read allele_not_scored "
+        f"({', '.join(rows.examples.get('allele_not_scored', []))}): the sidecar holds the "
+        "row's own gene at that position for other alleles only. A window query returns "
+        "single-base changes, so an insertion or deletion has no prediction, and asking "
+        "again will not give it one. "
+    )
+
+
 def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
     """F142: say why a returned row's size and direction point opposite ways, when one does.
 
@@ -2749,6 +2777,99 @@ def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
         "effect_direction: the size is the single strongest tissue track and the direction is "
         "the majority across tracks, so both are as the enricher means them. Quote the "
         "direction with tracks_agreeing/tracks_total. "
+    )
+
+
+class _NothingAsked(tuple):
+    """An empty answer upstream does not read as "the Atlas scored nothing here".
+
+    `enrich_expression` tests `if not scores` and then warns that the interval lies past the
+    attribution horizon. Nothing was asked, so that warning would be false: this is empty
+    when iterated and true when tested.
+    """
+
+    def __bool__(self) -> bool:
+        return True
+
+
+class _PlanClient:
+    """Stands in for the Atlas client on a dry run: no connection, no key, no query."""
+
+    def score_interval(self, *_args: object, **_kwargs: object) -> _NothingAsked:
+        return _NothingAsked()
+
+
+async def _expression_interval_plan(
+    target: Path,
+    gene: str,
+    chrom: str | None,
+    start: int | None,
+    end: int | None,
+    *,
+    declared: str,
+    max_rows: int,
+) -> ExpressionReport:
+    """What an interval query would cost, with nothing asked (F259).
+
+    Upstream's own pass runs up to the query, through its public `client` argument, so the
+    licence refusal, the build warning and the gene's widened span are the ones a real run
+    meets. Its `write=False` alone skips only the write, after the whole query.
+    """
+    try:
+        result = await run_sync(
+            lambda: enrich_expression(
+                target,
+                gene,
+                chrom=chrom,
+                start=start,
+                end=end,
+                client=_PlanClient(),
+                declared_use=declared,
+                write=False,
+            )
+        )
+    except ExpressionError as exc:
+        return ExpressionReport(
+            success=False,
+            spec_dir=str(target),
+            gene=gene,
+            dry_run=True,
+            warnings=[str(exc)],
+            next_step="Nothing was asked and nothing was written.",
+        )
+    if result.interval is None:
+        return ExpressionReport(
+            success=not result.skipped,
+            spec_dir=str(target),
+            gene=gene,
+            dry_run=True,
+            warnings=list(result.warnings),
+            next_step="Nothing was asked: `warnings` says why a run would not query either.",
+        )
+    contig, first, last = result.interval
+    snvs = (last - first + 1) * SNVS_PER_BASE
+    minutes = snvs / MEASURED_SNVS_PER_SECOND / 60
+    return ExpressionReport(
+        success=True,
+        spec_dir=str(target),
+        gene=gene,
+        interval=f"{contig}:{first}-{last}",
+        dry_run=True,
+        estimated_snvs=snvs,
+        estimated_minutes=round(minutes, 1),
+        warnings=list(result.warnings),
+        next_step=(
+            f"Plan only, nothing asked: about {snvs:,} SNVs, {minutes:.1f} minute(s) at "
+            f"upstream's measured {MEASURED_SNVS_PER_SECOND:,} SNVs/s; a small window has also "
+            "taken minutes. "
+            + (
+                f"That is over max_rows ({max_rows:,}), which is tested only after the query has "
+                "been paid for: narrow the interval or set min_score first. "
+                if snvs > max_rows
+                else ""
+            )
+            + "Drop dry_run to run it."
+        ),
     )
 
 

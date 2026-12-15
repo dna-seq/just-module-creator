@@ -4099,7 +4099,15 @@ class ExpressionReport(BaseModel):
         ),
     )
     dry_run: bool = Field(
-        default=False, description="True when nothing was written and only the cost was reported."
+        default=False, description="True when nothing was asked or written: a plan, with its cost."
+    )
+    estimated_snvs: int | None = Field(
+        default=None,
+        description="On an interval dry run: single-base changes the query would score. Else null.",
+    )
+    estimated_minutes: float | None = Field(
+        default=None,
+        description="On an interval dry run: minutes at upstream's measured rate. Not a bound.",
     )
     licence_note: str | None = Field(
         default=None,
@@ -4239,7 +4247,9 @@ class ExpressionRanking(BaseModel):
             "`scored` — a prediction for the row's own gene and effect allele; "
             "`gene_not_at_locus` — the sidecar holds other genes there only, which is not a "
             "fact about the model: the row's gene may never have been asked (an interval query "
-            "names one gene; rows=true asks it); `not_scored` — nothing at that position (not "
+            "names one gene; rows=true asks it); `allele_not_scored` — the row's own gene is there "
+            "for other alleles only, as for any indel, since a window query returns single-base "
+            "changes; `not_scored` — nothing at that position (not "
             "queried, or withheld); `reference_only` — the genotype "
             "has no non-reference allele to score; `no_reference` — placed, but no reference "
             "allele is known, so the effect allele is unknown; `no_gene` / `unresolved` — no "

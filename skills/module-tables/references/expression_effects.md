@@ -173,7 +173,9 @@ audit_module(spec_dir)                              # directional_claims_without
 non-reference allele. Read `row_status` before the effects: `gene_not_at_locus` means the sidecar holds
 other genes at that position and not the row's own. That says what was asked, not what the Atlas scores: after
 an interval query for one gene, every other gene's rows read this way. Run `rows=True` to ask the row's own gene
-before concluding the Atlas has nothing for it. `no_gene` means the row has none, and supplying one from a
+before concluding the Atlas has nothing for it. `allele_not_scored` means the row's own gene is there for
+other alleles only: a window query returns single-base changes, so an insertion or deletion reads this way
+and asking again changes nothing. `no_gene` means the row has none, and supplying one from a
 reference is an authored value, so it is a decision to surface, not a gap the tool fills. `rows=True`
 lists, in `no_gene_candidates`, one entry per such position with the MANE genes whose 512 kb horizon
 covers it, each with its span and `distance_bp` (0 inside the gene): genes worth *asking about* (the

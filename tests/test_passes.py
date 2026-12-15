@@ -1615,6 +1615,7 @@ def test_every_authored_row_lands_in_exactly_one_status(rows_spec: Path) -> None
     assert report.rows_read == 7
     assert {s: report.status[s] for s in ROW_STATUSES} == {
         **dict.fromkeys(ROW_STATUSES, 1),
+        "allele_not_scored": 0,  # its own test adds the deletion
         "unreadable": 0,
     }
     assert report.matched_keys == {("19", 44919171, "T", "APOC1")}
@@ -2923,3 +2924,69 @@ async def test_a_placeholder_in_the_spec_stops_enrich_and_writes_nothing(
 
     after = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
     assert after == before, "a refusal writes nothing"
+
+
+async def test_a_deletion_is_not_told_its_gene_was_never_asked(make_client, rows_spec):
+    """F260: the sidecar held TOMM40 at the deletion's position, and it read "other genes only"."""
+    with (rows_spec / "variants.csv").open("a") as handle:
+        handle.write(",19,44890500,AC,A,A/AC,TOMM40,0.5,risk,predicted only\n")
+    async with make_client(offline_settings()) as client:
+        out = await client.call_tool(
+            "top_expression_effects", {"spec_dir": str(rows_spec), "module_rows_only": True}
+        )
+    body = json.loads(out.content[0].text)
+    example = body["row_examples"]["allele_not_scored"][0]
+    assert example not in body["row_examples"]["gene_not_at_locus"]
+    assert f"1 authored row(s) read allele_not_scored ({example})" in body["next_step"]
+
+
+async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path, monkeypatch):
+    """F259: upstream's `write=False` skipped only the write, after the whole query."""
+    import just_dna_enricher.expression as upstream
+
+    def _no_egress(*_a, **_k):
+        raise AssertionError("a dry run reached the Atlas")
+
+    monkeypatch.setattr(upstream, "_connect", _no_egress)
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    assert not (spec / "expression_effects.csv").exists()
+    async with make_client(_online_settings()) as client:
+        out = await client.call_tool(
+            "enrich_expression_effects",
+            {
+                "spec_dir": str(spec),
+                "gene": "HFE",
+                "chrom": "6",
+                "start": 26092903,
+                "end": 26092923,
+                "dry_run": True,
+                "max_rows": 10,
+            },
+        )
+    body = json.loads(out.content[0].text)
+    assert body["success"] is True and body["dry_run"] is True, body
+    assert body["interval"] == "6:26092903-26092923"
+    # What the live query of this window returned (assets/atlas_dry_run_queries_hfe).
+    assert body["estimated_snvs"] == 63
+    assert body["candidates"] is None and body["written"] is None
+    assert not any("attributed no scored variant" in w for w in body["warnings"])
+    assert "over max_rows (10)" in body["next_step"]
+    assert not (spec / "expression_effects.csv").exists()
+
+
+@pytest.mark.parametrize(
+    "interval",
+    [{"chrom": "6", "start": 26092900}, {"end": 5}, {"chrom": "6", "start": 9, "end": 5}],
+)
+async def test_a_partial_or_reversed_interval_is_refused(
+    make_client, rows_spec, monkeypatch, interval
+):
+    """F259: without `end`, upstream widened to the whole gene, about 47 minutes."""
+    monkeypatch.setattr(passes, "enrich_expression", lambda *_a, **_k: 1 / 0)
+    async with make_client(_online_settings()) as client:
+        with pytest.raises(ToolError, match="interval needs|is after end"):
+            await client.call_tool(
+                "enrich_expression_effects",
+                {"spec_dir": str(rows_spec), "gene": "HFE", **interval},
+            )
