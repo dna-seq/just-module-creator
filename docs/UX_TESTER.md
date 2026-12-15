@@ -115,6 +115,16 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Owed now: recheck release 0.48.35 (294c4e5, tag v0.48.35) on the installed copy** (lead 650174201): F230
+(`compare_to_published` hashes derived tables after `overrides.csv` as a compile does, literature over cited rows only,
+reads all 15 fact signatures and check records; the lead asks for a module carrying clinical_assertions, gene_validity,
+ld_pairs or an Open Targets table, and notes it is unprobed by anyone independent), F231 (`prune_rows` keep values by
+variant identity, rsID or `chrom:start:ref:alts`; a position reaching two alleles refused: rerun the BRCA founders on
+`r55_prune_brca` and the mixed HFE panel on `r55_prune`), F232 (orphaned studies counted with a pointer; dry run
+answers the real refusal; `dropped_distinct`/`dropped_keys_truncated`). Move the session server first: kill its own
+0.48.34 child and `watchdog.sh reload`, then RECORD-walk the installed `.venv`. Liaison owes F234's S id (asked
+650172718, reply-by 03:30Z); check its card if nothing came.
+
 **Supplementary chain and `check_literature_coverage`, 2026-12-15 01:45-01:51Z, 0.48.34, host MCP, unattended**
 (the prune_rows paragraph's "Next"). Bell 2021 (PMID 33536631, from a `literature_search` result): `list_supplementary`,
 `fetch_supplementary` and `read_supplementary` hold. **F233** (ours, to the lead): `describe_supplementary` misses all 18
