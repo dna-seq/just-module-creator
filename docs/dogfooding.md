@@ -14,6 +14,21 @@ is usable, and what is missing.
 
 ---
 
+## F249 — `search_trait_terms` says an obsolete term's record "names none" when it names a term to consider
+
+**Found:** 2026-12-15 03:36-03:37Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
+medium (a dead end where the ontology's own record points the way out) · **Status:** open; ours (`TraitTerm.replaced_by`'s
+description, `next_step`; to the lead) and upstream's (`TraitStatus` reads `term_replaced_by` only; to the liaison).
+Asset `assets/trait_search_consider`.
+
+`TraitTerm.replaced_by`: *"Null with `replacement_checked: obsolete` means the record names none"*. On
+`search_trait_terms(query="diabetes", ontologies=["mondo","hp"], limit=30)`, ten obsolete hits come back null; four of
+their OLS4 records carry `consider`: MONDO_0001445 "obsolete neurogenic bladder" → HP_0000011 "Neurogenic bladder"
+(current), MONDO_0023045 → MONDO_0019287, MONDO_0006748 → HP_0002133, MONDO_0034028 → MONDO_0021001. The answer shows
+those four exactly like the six whose records name nothing, and `lookup_identifier(kind="trait")` on MONDO_0034028
+says `current: null` too. A `consider` is a candidate, not a successor (OBO allows several), so folding it into
+`replaced_by` would overclaim; the honest shape keeps it apart, for the author to choose.
+
 ## F248 — `lookup_old_assembly` says "GRCh37 dbSNP records nothing here" for a contig GRCh37 does not have, `chrM` included
 
 **Found:** 2026-12-15 03:27-03:33Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**

@@ -115,7 +115,9 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**`lookup_allele_identity`, 2026-12-15 03:34-03:37Z, 0.48.36, host MCP, unattended: holds, no finding.** MTHFR
+**`search_trait_terms`, 2026-12-15 03:36-03:37Z, 0.48.36, host MCP, unattended (after a /clear).** **F249**: an obsolete term's `replaced_by: null` is described as "the record names none", while 4 of 10 such records on "diabetes" (mondo, hp) carry `consider` (MONDO_0001445 → HP_0000011, current); `lookup_identifier` has the same gap. Asset `assets/trait_search_consider`. Holds: F156's duplicates gone ("longevity", "cancer" limit 40, one MONDO_0004992), F157's guards (`ebo` refused by name, blank query, `limit` 0 and -5 refused). Next: `registry_validate`, `authoring_reference`, `enrich_expression_effects`; the release recheck of F235-F249 when it fires.
+
+**`lookup_allele_identity`, 2026-12-15, ended by 03:33Z (its commit 90b6cef; the earlier "03:34-03:37Z" was a slip), 0.48.36, host MCP, unattended: holds, no finding.** MTHFR
 `c.665C>T` → CA170990 and the inverted `c.665T>C` → `reference_mismatch` naming C; F508del's two readings collapse
 (CA118639, `collapsed: true`); VHL's legacy `c.204insG` `malformed` ("not a negative") while both of its readings give
 CA913189244, collapsed; `c.448delA` with no transcript `malformed`; `NC_012920.1:m.3243A>G` and GRCh37
