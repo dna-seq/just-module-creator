@@ -19,6 +19,7 @@ from pathlib import Path
 
 import just_dna_format.verification as upstream_verification
 import pytest
+import yaml
 from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.compiler import authored_input_entries
@@ -2887,7 +2888,34 @@ async def test_a_placeholder_outside_variants_stops_enrich_and_writes_nothing(
     before = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
 
     async with make_client(offline_settings()) as client:
-        with pytest.raises(ToolError, match=rf"{re.escape(table)}:1:{column}"):
+        # F251: the first data row is the file's line 2, the number validate_module gives.
+        with pytest.raises(ToolError, match=rf"{re.escape(table)} line 2: {column}"):
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "offline": True})
+        if table == "studies.csv":
+            validated = await client.call_tool("validate_module", {"spec_dir": str(spec)})
+            said = " ".join(validated.data.errors)
+            assert "<<REPLACE>>" in said and "line 2" in said, said
+
+    after = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
+    assert after == before, "a refusal writes nothing"
+
+
+async def test_a_placeholder_in_the_spec_stops_enrich_and_writes_nothing(
+    make_client, tmp_path: Path
+) -> None:
+    """F251: `module.title: '<<REPLACE>>'`, the stub scaffold_module writes, enriched green
+    on 0.48.37 and rewrote five files, while validate_module refused it by name."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    yaml_path = spec / "module_spec.yaml"
+    doc = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+    assert doc["module"]["title"]  # the instrument: the key exists to stub
+    doc["module"]["title"] = "<<REPLACE>>"
+    yaml_path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
+
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError, match=r"module_spec\.yaml.*module\.title"):
             await client.call_tool("enrich_module", {"spec_dir": str(spec), "offline": True})
 
     after = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}

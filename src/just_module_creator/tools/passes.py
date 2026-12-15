@@ -47,6 +47,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 
 import anyio
+import yaml
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
@@ -114,7 +115,11 @@ from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_lo
 from just_dna_enricher.verification import read_verification
 from just_dna_format import layout
 from just_dna_format.snapshot import read_release
-from just_dna_format.vocab import TEMPLATE_PLACEHOLDER, VALID_DECLARED_USE
+from just_dna_format.vocab import (
+    TEMPLATE_PLACEHOLDER,
+    VALID_DECLARED_USE,
+    reject_template_placeholders,
+)
 from mcp.types import ToolAnnotations
 
 from just_module_creator import cli_map, panelspec
@@ -249,12 +254,14 @@ _FLAG_TO_ARG = {
 # placeholder plus "cannot be keyed", which both wordings share (F125), and the test feeds
 # `_translate` the compiler's own refusal rather than a copy of it.
 def placeholder_cells(spec_dir: Path) -> list[str]:
-    """Every authored cell still holding the template placeholder, as `table:row:column` (F241).
+    """Every authored cell still holding the template placeholder (F241, F251).
 
     Upstream's enrich stops on one only in `variants.csv`; a stub in `studies.csv` or
     `allele_function.csv` enriched green and wrote sidecars over a half-filled spec, while
     this tool's description promised a refusal. The authored roster is upstream's
-    `DRAFTABLE`; rows count from 1 after the header.
+    `DRAFTABLE`, each cell named `table line N: column` with N the file's line, the number
+    `validate_module` gives. `module_spec.yaml` is read too, through upstream's own
+    `reject_template_placeholders`, whose sentence names each stubbed key.
     """
     found: list[str] = []
     for name in sorted(DRAFTABLE):
@@ -262,12 +269,22 @@ def placeholder_cells(spec_dir: Path) -> list[str]:
         if not path.is_file():
             continue
         with path.open(newline="", encoding="utf-8", errors="replace") as handle:
-            for number, row in enumerate(csv.DictReader(handle), start=1):
+            reader = csv.DictReader(handle)
+            for row in reader:
                 found.extend(
-                    f"{name}:{number}:{column}"
+                    f"{name} line {reader.line_num}: {column}"
                     for column, value in row.items()
                     if value and TEMPLATE_PLACEHOLDER in value
                 )
+    spec_yaml = spec_dir / "module_spec.yaml"
+    if spec_yaml.is_file():
+        try:
+            doc = yaml.safe_load(spec_yaml.read_text(encoding="utf-8", errors="replace"))
+            reject_template_placeholders(doc, what="module_spec.yaml")
+        except (ValueError, yaml.YAMLError) as exc:
+            # An unparseable spec is validate's to name; only a placeholder refuses here.
+            if TEMPLATE_PLACEHOLDER in str(exc):
+                found.insert(0, str(exc).split(". Replace the value")[0])
     return found
 
 
@@ -909,8 +926,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             shown = "; ".join(stubs[:5]) + more
             raise ToolError(
                 f"{len(stubs)} authored cell(s) still hold {TEMPLATE_PLACEHOLDER}: {shown}. "
-                "Enrich runs on a curated spec: decide those cells (`lint_rows` names each), "
-                "then run it again. Nothing was written."
+                "Enrich runs on a curated spec: decide those cells (validate_module names the "
+                "same lines), then run it again. Nothing was written."
             )
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
