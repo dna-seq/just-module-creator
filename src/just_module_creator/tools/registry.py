@@ -1178,9 +1178,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         **This is not a repair, and it fixes nothing on its own.** It stops the
         version being handed out. The corrected module is a separate publish that
-        still has to happen, and a yank with no replacement leaves consumers on
-        whatever the previous good version was. Say that out loud rather than
-        reporting a yank as though the mistake were undone.
+        still has to happen. Until it does, new installs get the newest version not
+        yanked, and a module's only version yanked leaves nothing to install at all
+        (`latest` then answers "no published version"). Say that out loud rather
+        than reporting a yank as though the mistake were undone.
 
         **It does not release the content claim.** The authored data stays claimed
         by its name-independent content hash, so the same rows cannot be published
@@ -1214,8 +1215,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 f"Yanked {namespace}/{name}@{version} on {describe(target, settings)}. It is "
                 "out of default listings and out of `latest`, and still fetchable for anyone "
                 "pinned to it. Nothing is corrected by this — publish the fixed version "
-                "separately, and until you do, new installs land on the previous good version. "
-                "The content claim is NOT released. Reverse with `registry_unyank`."
+                "separately. Until you do, new installs get the newest version not yanked; if "
+                "this was the module's only one, there is none, and `latest` answers that it "
+                "has no published version. The content claim is NOT released. Reverse with "
+                "`registry_unyank`."
             ),
             data={"target": target, "yanked": f"{namespace}/{name}@{version}"},
         )

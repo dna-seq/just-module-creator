@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`registry_yank` no longer promises a previous version** (F225): yanking a module's only version said new installs "land on the previous good version" when there was none. The message now says new installs get the newest version not yanked, and that a module's only version yanked leaves `latest` with no published version.
+
 - **`review_logs` withholds a credential's value and knows the current key shapes** (F227): a flag reprinted a short credential line whole, and the `sk-` pattern missed Anthropic's and OpenAI's hyphenated keys. Every matched value is now replaced by `‹withheld›` before the line is shown; GitHub, Hugging Face, AWS key-id and zuliprc `key=` shapes are recognised too.
 
 - **`enrich_module(answer_store=false)` asks every source live** (F222): `answer_usage` described a "store off" line that nothing on our surface could reach. The argument is `enrich --no-answer-store` (an answer run with no store); `.env.template`, `module-enrich` and the CLI flag map name `JUST_DNA_ANSWER_STORE` set empty for every tool.

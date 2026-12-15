@@ -997,6 +997,37 @@ async def test_yank_is_gated_and_reversible_and_says_it_repairs_nothing(make_cli
         assert "content claim" in described
 
 
+class _YankStub:
+    def __init__(self) -> None:
+        self.yanked: list[tuple[str, str, str]] = []
+
+    def yank(self, namespace: str, name: str, version: str) -> None:
+        self.yanked.append((namespace, name, version))
+
+
+async def test_a_yank_does_not_promise_a_previous_version(make_client, monkeypatch, tmp_path):
+    """F225: yanking a module's only version said new installs "land on the previous good version".
+
+    There was none: `latest` answered "no published version". The message cannot know which
+    case it is without another request, so it names both.
+    """
+    from just_module_creator.tools import registry
+
+    stub = _YankStub()
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
+    settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
+    args = {"namespace": "test-sheep", "name": "test_hfe_hemochromatosis", "version": "0.1.0"}
+    async with make_client(settings=settings) as client:
+        result = await client.call_tool("registry_yank", {**args, "target": "test"})
+
+    assert stub.yanked == [("test-sheep", "test_hfe_hemochromatosis", "0.1.0")]
+    assert result.data.success is True
+    message = result.data.message
+    assert "previous good version" not in message
+    assert "only one" in message and "no published version" in message
+    assert "content claim is NOT released" in message
+
+
 async def test_yank_defaults_to_the_polygon_like_every_other_write(make_client):
     """Production is where a yank matters and still not where it points by default.
 

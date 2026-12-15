@@ -6,6 +6,285 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F225 — `registry_yank` says "new installs land on the previous good version" when it yanked the only version, and the registry then answers "no published version"
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of
+`registry_yank`/`registry_unyank` · **Severity:** low · **Status:** open; ours (`tools/registry.py`, the yank's
+success message; to the lead). Asset `assets/yank_only_version_hfe`.
+
+Yanking `test-sheep/test_hfe_hemochromatosis@0.1.0`, the module's only version, on the polygon returned *"until you
+do, new installs land on the previous good version"*. There is none: `registry_get_module` then shows
+`latest_version: null`, and `registry_download(version="latest")` answers *"HTTP 404 ... has no published
+version"*. Every other claim held (out of listings and `latest`, pinned download verifies, the content claim still
+blocks, unyank restores both). The sentence is unconditional; a yank of a first release on the catalog would tell
+its author consumers are still served.
+
+## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·
+**Severity:** low · **Status:** open; ours (`tools/comparison.py`, `compare.compare_derived`; to the lead). Asset
+`assets/compare_modules_unread_files_hfe`.
+
+The answer's note says *"`unknown[]` says what this report is not telling you"*. From the HFE original
+(`r40_hfe_rev`) to its reversed, re-enriched, closed copy (`r46_close_enrich`) it returned `content: same`, two
+derived sidecars `same`, and `unknown: []`, while `verification.json` differs on both sides (`placement_agreement`
+10 → 0 subjects, `skipped: nothing_to_check`; producer 0.7.3 → 0.11.0) and `clin_sig_authority_calls.csv` moved
+its ClinVar release label. `derived[]` is `refresh.ROSTER`'s seven sidecars; upstream's `hints.DERIVED_TABLE_MODELS`
+names sixteen; `licensing.csv`/`sources.csv` are compared as authored tables, which leaves seven derived tables
+unread (`clin_sig_authority_calls`, `clin_sig_concordance`, `colocalisations`, `consequences`,
+`expression_effects`, `ld_pairs`, `locus_to_gene`); the two `clin_sig_*` are shown here, the other five are read
+off the code. `clin_sig_concordance`'s manifest block carries a fact signature. Taking `DERIVED_TABLE_MODELS` whole
+as the roster would report the licence table twice. RM19 and the 0.12.0 changelog record no decision to leave
+`verification.json` out. The cheap repair is
+an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
+source's answer), so it is the lead's to decide, not to infer.
+
+## F223 — after `reverse_module`, re-running `enrich_module` restores `placement_agreement` by name with nothing compared; only `refresh_sidecar` brings it back whole
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F212's re-attest
+probe · **Severity:** low · **Status:** open; ours (`reverse_module`'s `next`, `verification.md`; to the lead).
+Asset `assets/reverse_reattest_placement_hfe`.
+
+`reverse_module` says *"re-run what produced them on the reversed spec ... Then `close_module`"*, naming each lost
+check with its producer but no tool. `enrich_module` on the reversed HFE copy writes all nine names back; eight match
+the original's scope, but `placement_agreement` comes back `skipped: nothing_to_check` with 0 subjects where the
+original compared 10, because the reversed `resolution.csv` is kept (`source=reversed`) and upstream compares
+recorded rows only under `--rederive`. `refresh_sidecar("resolution.csv")` on a second copy re-derives the file
+(fact signature unmoved) and the check returns at 10. A record with the right name and an empty scope is easy to
+read as restored. Separately, `verification.md`'s producer table (the 0.6.4 walk) lists five members for
+`enrich_module`; on 0.11.0 it wrote all nine of these. Closed and compiled later the same day: both copies close and compile strict green with the same six
+warnings and content signature, and the manifest ships `placement_agreement` at 0 from the enrich-only copy with no
+warning. `audit_module`'s `checks_that_never_ran` does name it (*"recorded rows are compared only under
+--rederive"*): findable, but the route, `refresh_sidecar("resolution.csv")`, is named nowhere. `compare_modules`
+from the original says nothing of it (F224).
+
+**Scope, corrected 2026-12-14 22:12Z (commit b9c40c5) (wider than `reverse_module`, narrower than every re-run).** Three re-enriches on
+0.48.33: the untouched original (`r46_bind`, its 0.7.3 record still binding the authored bytes) keeps
+`placement_agreement` at 10, as `verification.md` point 4 says `merge_records` does. A copy whose authored bytes moved
+by one `module.name` edit (`r46_store_on`, `r46_store_off`, from `r44_hfe_check`) records it at 0,
+`nothing_to_check`, like the reversed copy. So the trigger is a record that no longer binds, which any authored
+edit followed by `enrich_module` produces, not only `reverse_module`; `module-refresh`'s *"a re-run does not
+refresh anything already recorded"* is about sidecars and says nothing of this. The registry's own rebuild of
+`test-sheep/test_hfe_hemochromatosis@0.1.0` (from `r44_hfe_check`, the renamed copy) also records 0, so the
+server does not re-derive either (observed on that copy; a reversed spec was not published).
+
+## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
+
+**Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·
+**Severity:** low · **Status:** open; upstream's (`just_dna_enricher.clingen.enrich_dosage_sensitivity`: rows keyed
+`(gene, dataset)`, the dataset being the curation file's date line; to the liaison). Asset
+`assets/clingen_dosage_daily_rows`.
+
+A third `enrich_facts` on the HFE copy F215/F216 used, 16 hours after the first, wrote `dosage` 2 → 3: a second HFE
+row with the same ratings, `dataset` `clingen_dosage_12 Dec,2026` beside the first's `11 Dec,2026`. The pass skips a
+gene only when a row carries this run's dataset, and the dataset is the date line of ClinGen's file, which upstream
+reads as its release (*"ClinGen publishes no numbered release"*). Between the two downloads (05:09Z and 20:58Z, both 12
+Dec UTC) that line moved from 11 Dec to 12 Dec, and the per-release key added a row for a release whose HFE ratings
+are the same (checked for HFE only). The same run rewrote the ClinGen licence row (layer `annotation`) with a blank
+`dataset`, where it had read `11 Dec`: it is labelled by the release every ClinGen row states, and two now coexist. `compile_module(strict=true)` succeeds with
+`gene_metrics.parquet` at 3 rows and no warning. Keeping each release's row is upstream's stated design; a date line
+that moves without the ratings changing is the question to put. Our half is small: the F216 warning names passes that
+added nothing and is silent on one that added a row for a gene already present.
+
+## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
+stdio · **Severity:** medium · **Status:** open; upstream's (enricher), filed as format S186 (2026-12-10),
+answered the same day as compiler RM515 (a proposed minor; not in our lock).
+
+The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
+`rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
+dbSNP's own record (`variation/v0/refsnp/2152382691`, read the same day) holds it as `unsupported_snapshot_data`,
+build 157. On 0.11 the same server's `enrich_module` writes it `rsid_status=withdrawn`, `authority=dbsnp`, and
+validate and compile refuse the row (F190). So one install answers "live" to the lookup an agent uses to decide a
+row and "withdrawn" at enrich; an agent that checked first is told the rsID is fine.
+
+`rsid_state` is the enricher's `RsidStatus.state` from its currency leg, passed through by `routing.variant_fields`;
+the 0.11 `dbsnp_history` lane that knows the classification is not consulted by `lookup.lookup_variant`. Ours to
+carry nothing: a merge of the two answers here would be a second producer of upstream's value.
+
+**Wider than the lookup: one row, online kept and compiled, offline refused** (upstream's S186 answer, reproduced
+here 2026-12-10 on `adopt-0.11` 6f939a5, stdio). `enrich_module(offline=false)` on a copy of
+`assets/dbsnp_withdrawn_rsid` answers `success: true` with no warning and writes rs2152382691 at `6:56464724 C>A`
+with `authority=ensembl`, `rsid_status=live`, `source_release=ensembl_116`; `compile_module(strict=false)` then
+stops only on the probe's missing `studies.csv`. Offline, the same row is written `withdrawn` and refused in both
+modes (F190). So whether a module carrying this row compiles depends on the author's network flag, and the online
+path is the default. Upstream's cause: eutils returns the id with empty `chrpos`/`spdi`, and `classify_rsid` reads
+neither; RM515 proposes reading the empty placement.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`); the enrich half from
+`assets/dbsnp_withdrawn_rsid` (its README, "Online").
+
+## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), host wire, SHOX probe · **Severity:** medium ·
+**Status:** open; upstream's. The lead's call (2026-12-01): filed, not filtered here. Which citations a ClinVar submission's assertion method contributes is the drafter's knowledge, and a filter of ours would be a workaround for its defect; the liaison files it.
+
+`draft_from_clinvar(genes=["SHOX"], min_review_stars=1)` wrote 60 `studies.csv` rows for 54 variants. 29 cite
+PMID 25741868 (Richards et al. 2015, *"Standards and guidelines for the interpretation of sequence variants"*)
+and 5 cite 26467025 (Karbassi et al. 2016, *"A Standardized DNA Variant Scoring System for Pathogenicity
+Assessments in Mendelian Disorders"*). Both are methods papers a ClinVar submitter cites as its assertion
+method. Neither names a SHOX variant: `fetch_fulltext(pmid="25741868")` returns 98,087 characters
+(`pmc_bioc`) and `fetch_fulltext(pmid="26467025")` 49,325 (`fulltext`), with no occurrence of `SHOX`,
+`rs137852` or `Leri` in either. Upstream's own reference example `hfe_hemochromatosis/studies.csv` carries
+25741868 on 7 rows.
+
+Such a row reads as cited while witnessing nothing about the variant, the same shape as title-as-quote (F42).
+Nothing on our surface notices: on a copy of the reference example with a third study row,
+`rs137852556,25741868`, `enrich_literature_pass` answers `success`, `missing: []`, `warnings: []`
+(`data/interim/test_shox_par_acmg`), and a reviewer counts the row as evidence. The drafter
+says *"25 further ClinVar citation(s) not drafted (--max-citations 3)"*, so the guideline also takes one of the
+three slots a real paper could have had.
+
+**Reproduce:** `data/interim/test_shox_par_draft/studies.csv`; `cut -d, -f5 studies.csv | sort | uniq -c`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM494): the drafter's half holds, the literature pass is
+unchanged.** `draft_from_clinvar(genes=["SHOX"], min_review_stars=1, use="non_commercial")` on a fresh
+`data/interim/r27_draft` still writes 25741868 on 30 rows and 26467025 on 5 (28 of 40 variants have only those two),
+but now says so: *"35 drafted studies.csv row(s) cite a PMID ClinVar links to 10,000 or more variations, more likely
+the classification method a submitter used than a study of the variant: 25741868 (901,090 variations, 30 row(s)),
+26467025 (45,041 variations, 5 row(s)). Each was kept only because its variation has fewer narrower citations than
+--max-citations; review them before keeping."* A row kept past that warning is silent afterwards:
+`enrich_literature_pass` on `data/interim/r27_acmg` (the three-row copy with `rs137852556,25741868`) answers
+`success`, `missing: []`, `warnings: []`, as on 0.9.0. Upstream's follow-up is RM495 (ClinVar's XML marks an
+assertion-method citation per occurrence; a minor, placed at 0.12).
+
+## F185 — the placement witness answers `unplaced` when ClinVar holds only some of a row's alts, the authored one included
+
+**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), reading `resolution.csv` in the SHOX probe ·
+**Severity:** low · **Status:** open; upstream's (enricher RM267 witness), for the liaison to file. Neighbour:
+upstream RM448 (the witness reading another alt of a multi-allelic indel site as a disagreement).
+
+`placement_verdict` is documented as *"`unplaced` means the witness holds no placement of this allele, so the
+row has one witness only"*. Measured on enricher 0.9.0:
+
+| rsID | row's `alts` | ClinVar holds | verdict |
+|---|---|---|---|
+| rs137852556 (SHOX) | C>A,G,T | C>T, the authored allele (VCV 9878, 2★), and C>G (no rsID); not C>A | `unplaced` |
+| rs137852552 (SHOX) | C>A,T | C>T, the authored allele (VCV 9872, 2★) | `unplaced` |
+| rs421016 (GBA1), control | A>C,G | A>C and A>G | `same_event` |
+| rs2395029 (HCP5), control | T>G | T>G | `same_event` |
+
+So a multi-allelic row is not the trigger; a row with an alt ClinVar lacks is, even when ClinVar holds the
+allele the row authors. Upstream's own `hfe_hemochromatosis/resolution.csv` (their v0.8.3 tag) shows the same
+split: rs1800562 at 6:26092913 G>A,T, which ClinVar holds as G>A only, reads `unplaced`. Nothing gates on it
+today; upstream's RM449 answer proposes `same_event` as the tie-breaker for an indel genotype two spellings
+host, which such a row would then never win.
+
+**Reproduce:** `data/interim/test_shox_par/resolution.csv` and `data/interim/test_witness_ctl/resolution.csv`
+(the control, enriched 2026-12-01); ClinVar's rows from `clinvar-*.parquet` by `rsid`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM493): resolved as upstream scoped it.** On fresh copies
+(`data/interim/r27_honest`, `r27_ctl`) the values do not move, by design: both SHOX rows still read `unplaced`, and
+rs421016 and rs2395029 read `same_event`. What moved is the wording, read through `describe_machine_table`:
+`placement_verdict` is now *"What `placement_witness` answered about every ALT this row lists … `unplaced` when some
+ALT has no placement by the witness (it may hold the others) … A multi-allelic row whose witness holds only the
+allele a module is about reads `unplaced` (RM493)."* The per-ALT verdict, the finding's option (a), is recorded and
+not placed upstream.
+
+## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
+**Severity:** medium · **Status:** open; upstream's (format's `HeteroplasmyRow` and the compiler's warning),
+filed by the liaison as format `S170` (2026-11-30). **Our half, weighed by the lead 2026-11-30: no change here, the whole fix is S170.** `on_this_surface` translates upstream's remedy faithfully, so when S170 corrects the warning the translation follows; making it context-aware would special-case a wrong message we filed. A lint of our own for identity-less rows would hold format's policy (whether a variant-less heteroplasmy row may exist, which S170 asks them). `next_step` stays null because no tool here repairs a row that names no variant: authoring its identity is module-curate's. Reopen if S170 is refused. The finding as recorded:  the compile's
+`on_this_surface` translates the inapplicable remedy into ours (`just-dna-enricher enrich` is `enrich_module`),
+so our surface repeats the wrong advice, and `next_step` stays null with 0 of 3 rows placed.
+
+`table_requirements("heteroplasmy.csv")` has `any_of: []`, where `variants.csv` carries "rsid OR chrom+start".
+So three bins with `gene=MT-TL1`, `reference_sequence=NC_012920.1`, `tissue=blood` and no `rsid`, `chrom`,
+`start`, `ref` or `alts` lint clean (no warning), and `compile_module(strict=True)` succeeds with
+`positional_rows: 3, positional_rows_placed: 0, fully_resolved: true, next_step: null`. The one warning,
+`positional_rows_unjoinable`, says:
+
+> heteroplasmy.csv: 3 of 3 row(s) have no chrom+start, so this table joins by rsID only — a VCF whose ID
+> column is empty matches none of them. no resolution.csv row places them — run `just-dna-enricher enrich` first.
+
+Neither half fits: there is no rsID to join by, and enrich has nothing to resolve. The artifact holds bins that
+no VCF record can select, built under strict. Whether a variant-less heteroplasmy row is meant to exist (a
+large deletion has no single position) is format's call; the warning's text is wrong either way.
+
+**Reproduce:** `data/interim/test_mt3243_noid` is the reference example's `heteroplasmy.csv` with the five
+identity cells emptied; `compile_module(spec_dir=..., strict=True)`.
+
+**Recheck 2026-12-07, release 0.48.27 (compiler 0.10.0, S170): the warning is fixed.** `data/interim/r27_noid`
+still compiles strict (`positional_rows_placed: 0`, `next_step: null`), and the warning now reads *"heteroplasmy.csv:
+3 of 3 row(s) have no chrom+start and no rsid either, so they name no variant: no VCF record selects them by either
+key and no pass can place them; give each row the variant it is about (rsid, or chrom+start)."* `on_this_surface`
+no longer carries a translated `just-dna-enricher enrich`, so the wrong advice is gone from our surface too.
+
+## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
+
+**Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
+heteroplasmy probe · **Severity:** high · **Status:** upstream's (enricher `lookup`), filed by the liaison as format S169; **stated here** 2026-11-30 (unreleased): a coordinate key with no `rsid`, an empty `clin_sig` and an `rsid_candidates` entry gets a warning naming the rsID to re-ask by. No pivot: re-asking inside the tool would be a workaround in their layer, and a pick among several candidates ours to get wrong. The warning comes out when the fix is in what we install.
+as format `S169` (2026-11-30)
+
+`lookup_variant` promises *"Look up one variant: its loci, alleles, ClinVar calls and rsID currency"*, and
+says `start` is the number ClinVar shows. Keyed by that coordinate, it returns no ClinVar call and no locus,
+while `checked` lists `clinvar`:
+
+| key | `clin_sig` | `loci` | `checked` | `rsid_candidates` |
+|---|---|---|---|---|
+| `rsid=rs1800562` (HFE C282Y) | pathogenic, 2★ | 6:26092913 G>A,T | `ensembl` | — |
+| `chrom=6, start=26092913, ref=G, alts=A` | **none** | **none** | `clinvar`, `ensembl` | rs1800562 |
+| `rsid=rs199474657` (m.3243A>G) | pathogenic, 3★ expert panel; likely_pathogenic, 3★ | MT:3243 A>G,T | `ensembl` | — |
+| `chrom=MT` (or `chrM`), `start=3243, ref=A, alts=G` | **none** | **none** | `clinvar`, `ensembl` | rs199474657 |
+
+Both answered `route.answered_by: local`. On the coordinate key the only clinical advisories left are
+PubMind's: for C282Y, *conflicting (6), benign (2), uncertain_significance (4)*; for m.3243A>G,
+*uncertain_significance*. So an author working from a position, which is how mtDNA and a VCF-first author
+work, reads "ClinVar checked, nothing" beside an LLM's "benign/conflicting" for a well-known pathogenic
+variant. The `rsid_candidates` field names the rsID that would have answered, and nothing says to pivot to it.
+A second oddity in the same calls: the rsID key, which did get ClinVar's call, leaves `clinvar` out of `checked`.
+
+**Layer.** Our tool passes the enricher's answer through unchanged on the local route. Reproduced in-process
+on the installed `just_dna_enricher.lookup.lookup_variant` 0.9.0, offline and online, with and without
+`ref`/`alts`: same four answers. With `rsid` and the coordinate together, the call returns the ClinVar call.
+
+**Reproduce:** `lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` against
+`lookup_variant(rsid="rs1800562")`.
+
+**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM490): the ClinVar call holds.** By coordinate,
+`lookup_variant(chrom="6", start=26092913, ref="G", alts="A")` returns `pathogenic`, 2★ (VCV 9), and `chrom="MT",
+start=3243, ref="A", alts="G"` returns `pathogenic`, 3★ expert panel (VCV 9589); our interim warning is gone.
+Two smaller things stand: on a coordinate key `loci` is still `[]` and `rsid` null (the rsID is only in
+`rsid_candidates`), and the rsID key still leaves `clinvar` out of `checked` while returning ClinVar's calls
+(`rs137852556`: `checked: ["ensembl"]`, two ClinVar calls).
+
+**Not decided here** (the lead's): whether our side owes anything before upstream answers, such as a pivot on
+a single `rsid_candidates` entry or a `next_step`. The tester only records.
+
+## F169 — a round's version pin can't see a commit landed between its runs, so "one build" doesn't hold
+
+**Found:** 2026-11-19, benchmark round 4 · **Severity:** medium for the benchmark · **Status:** mitigated (the round now notices), isolation still open, the lead's
+(`docs/BENCHMARKING.md` is the runbook)
+
+`docs/BENCHMARKING.md` step 1: *"Pin the version. Every run in a table must be one build … Put the expected version
+in the prompt and have the agent stop if the MCP server reports another."* Round 4's runs ran `claude -p` from this
+shared checkout, one after another. Each session started a fresh server from the working copy, so each picked up
+whatever was on `main` when it started. Run c started at 00:09Z, nine minutes after 59e11d5 (F167's text changes in
+`provision_caches` and the `module-start` guide). It read that guide and called that tool. It still reported
+"plugin v0.48.15", as a and b did, because the version string only moves at a bump. Run d started from 5a5a031, with
+54134ca also in. The pin caught nothing because there was nothing it could catch.
+
+Pitfall 2 covers the opposite case, a fix that doesn't reach a running server. This one is a commit that does reach
+the next run while the version string stays the same. In this round the extra commits touch nothing that feeds a
+module cell, so the scores stand, but nothing in the procedure would have noticed if they had. A run that starts from
+a tree held at the tag (a worktree, or the installed release) would close it.
+
+
+**Mitigated 2026-11-19, not fixed.** `docs/BENCHMARKING.md` step 1 now records the main checkout's commit at the
+round's start, asks the repository's seats to hold plugin commits, and checks after each run what landed under
+`src`, `skills`, `hooks` and both manifests, naming the runs it reached. Isolation was measured and is still open:
+a session started in a worktree at `v0.48.15` saw main's `provision_caches` text, because the tracked settings load
+the plugin from the main checkout; `--plugin-dir <worktree>` with `--setting-sources user`, and from a directory
+outside the repository, showed no plugin tools at all (the debug log lists the plugin's hooks but starts no server
+for it), cause not found. The tester's `--plugin-dir` sessions this week, all from outside the repository, did get a
+server every time; from inside the repository or a worktree the tracked `./` marketplace enables the same plugin
+name, which may be what blocked mine. A round's cwd must stay the repository, so that is no fix for the benchmark.
+Next: find why my outside-the-repository probe started no server where the tester's did.
+
+**Resolved here 2026-12-15:** the yank's success message and docstring no longer promise a previous version: new installs get the newest version not yanked, and when the yanked one was the module's only one there is none and `latest` answers "no published version". The message names both cases because telling them apart would cost another request. Test: `tests/test_registry_targets.py::test_a_yank_does_not_promise_a_previous_version`, which fails on the old message.
+
 ## F227 — `review_logs` reprints a short credential line whole in `detail`, and its `sk-` shape misses Anthropic and OpenAI keys
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (compiler 0.11.0), host MCP, unattended, first probe of `review_logs` ·
