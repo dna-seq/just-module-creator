@@ -1,4 +1,4 @@
-**Where it stands (2026-11-29).** 0.48.24 runs on just-dna 0.9.0, registry client 0.35.0 and fastmcp 4.2.5, the versions both registries serve. Held by the lead, acting for the pm.
+**Where it stands (2026-12-15).** 0.48.37 runs on just-dna 0.11.0 and registry client 0.38.0; both registries serve format 0.11.0 (registry 0.38.3). The plugin's own findings from the latest test round (F235-F249) are fixed and being rechecked; older ones, ours and upstream's, stay open in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md). Held by the lead, acting for the pm.
 
 **Results**
 - ✅ just-dna 0.8 shipped (0.48.7). Both registries accept it; a test-registry dry run of a real module passes.
@@ -23,7 +23,14 @@
 - ✅ The identifier check now covers modules with no variant table (drug-response and animal-evidence modules) and says which tables it read; recording an edit to a whole table keeps every edit; six new table guides (0.48.24).
 - ✅ The authoring benchmark reproduces on 0.48.15: clean runs find the SIRT6 variant with no decoys; genotype coverage on Opus 5 matches the paper's Table 3 (three runs each, no difference found); one Opus 5.5 run is a single observation. The skills no longer name any benchmark answer.
 - ✅ Each module now keeps a record of how its rows came to be (searches, articles read, rows written, decisions no edit shows), and `trace_module` reads every row back against it; registry 0.32 adopted; publishing refuses a module name that differs from its spec (0.48.14).
+- ✅ just-dna 0.11: both registries moved to it on 2026-12-13 and the plugin followed the same day; 0.10 had shipped on 2026-12-07 (0.48.27, 0.48.33).
+- ✅ Enrichment can read reference bases from a genome file on your own machine, and says which chromosomes that file could not supply; answers say whether they came live or from the stored copy (0.48.27, 0.48.28).
+- ✅ Checking a download now re-hashes every file its manifest records, so a rewritten or missing input no longer passes as verified (0.48.37).
+- ✅ Comparing with the published version now reads every derived table and every check record, and no longer says "nothing to chase" when facts moved (0.48.34, 0.48.35, 0.48.37).
+- ✅ Trimming a large panel takes variants named by rs-number or by position in one list, and counts the studies left without a variant (0.48.35, 0.48.37).
+- ✅ Answers that read as "all clear" when something was never asked now say what was not asked: literature coverage, old-genome lookups, ClinVar comparisons (0.48.31, 0.48.36, 0.48.37).
 
 **Next**
-1. Adopt just-dna 0.10: eleven items found in two upstream previews, queued. Lead; ⏸ waits until 0.10 is on PyPI.
-2. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
+1. Recheck 0.48.37 on the installed copy. Tester; asked again 2026-12-15 18:05 CET.
+2. Adopt just-dna 0.12. Lead; ⏸ waits until it is released and both registries serve it. It brings the region reader that searching variants by gene or region needs ([#7](https://github.com/dna-seq/just-module-creator/issues/7)).
+3. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.

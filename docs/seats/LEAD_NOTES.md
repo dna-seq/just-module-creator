@@ -4,20 +4,27 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 05:05 CET:**
+**State at 2026-12-15 18:10 CET:**
 
 - **Released 0.48.37** (`29a3af3`, tag `v0.48.37`, pushed): F235-F249, every finding of ours from the tester's batch
   (F248/F249 our halves). 1289 passed (`-n 4`), pyright clean (a test helper's annotation fixed, `aefd72b`), polygon
   `release_check` verdict true; reinstalled here at project scope (0.48.37; the install's settings key reorder
-  restored). Announced to the tester (650192998); **its recheck is owed**.
-- **Open findings of ours: none.** dogfooding.md holds only upstream-blocked and long-standing items.
+  restored). Announced to the tester (650192998); **its recheck is owed**: its session
+  reloaded onto 0.48.37 at 06:29 and went idle before starting, so it was asked again at 18:05 (650447572).
+- **Open findings of ours: none from F235-F249; older ones remain** (the 05:05 line said "none", which was wrong).
+  **The old-findings sweep, mine, `unattended`, after the tester's 0.48.37 recheck lands** (it writes the same file):
+  move what is done (F128 says so itself; F29 since `search_trait_terms`, 0.48.13), re-read against the installed 0.11
+  those whose upstream fix may have shipped (F179, F180, F184, F185, F86, F111; the liaison's where the status is
+  upstream's), and decide F22, F25, F34, F44, F45, F66, F107, F121, F169: built, or a written reason to leave it.
 - **Upstream, filed by me in the liaison's stead** (uncommitted in their tree): format **S203** (F249, `TraitStatus`
   drops `consider`), **S204** (F248, a 400 for an unknown contig reads as nothing there). Answered: S200 → their RM556
   (minor), S201 (nothing filed: compile into a scratch dir and read `manifest.json`), registry S40 → `withheld` and
   offline+next_step for their next minor. All handed to the liaison (650193043, 650193073) for
   `docs/just-dna-format-pending-fixes.md`.
-- **Liaison stopped** on a Claude Code login prompt ("This session belongs to another account"), herdr pane `w9:pA`;
-  desk [#823](https://github.com/winternewt/desk/issues/823), default: leave it.
+- **S203/S204 answered** (compiler triage 3b0fd055, 650192731): RM558 (`consider`) and RM559 (the GRCh37 400), both
+  proposed minors, each with a patch half their pm may take first. No release carries either; our interim texts stay.
+  Relayed to the liaison (650447637).
+- **Liaison running again** since the 17:59 restart (seen working in pane `w9:pA`); desk #823 withdrawn as moot.
 - **Helpers** live only in the scratchpad: the handoff of 2026-12-15 04:40 carries `move_finding.py` and `cut.py`
   (desk #809 asks to make them `scripts/`). Stage `docs/dogfooding.md` by blob when the tester may be editing.
 - **Kit pin v0.1.383** (moved 04:27, automode check exit 0).
