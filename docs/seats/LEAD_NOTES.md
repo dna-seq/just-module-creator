@@ -4,16 +4,35 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 ~03:30 CET:**
+**State at 2026-12-15 02:50 CET:**
 
-- **Built since the handoff, all on main and pushed:** F223 (bbfa475, wording 4bd4748: `--rederive` mapped to `refresh_sidecar`; `enrich_module` warns on a check skipped for want of a re-derive), F224 (409a391: `compare_modules` reads all fourteen derived tables, `checks[]` compares verification records), F229 (058266f: stored todo keys never resolved against the reader's cwd; `same_name_elsewhere`), F228's ours half (3632756; liaison told, 650166648; upstream half theirs to file).
-- **Released 0.48.34** (tag `v0.48.34`, c970c86, 2026-12-15 ~03:20 CET): F221, F222, F223, F224, F225, F226, F227, F228 (ours), F229. Suite 1243 passed (`-n 4`), whole-tree pyright and ruff clean, polygon `release_check` verdict true; reinstalled at project scope (installed_plugins.json reads 0.48.34; the install's `.claude/settings.json` key reorder restored). **Owed: the announcement in `#just-module-creator>releases` for the tester** (Zulip answered "Server temporarily unavailable" twice at ~03:25 CET); the tester's recheck of all nine follows it.
-- **New, mine, `unattended`:** `compare_to_published` reads six manifest fact blocks (`_FACT_BLOCKS`) of the fourteen derived tables and no `verification.checks`: the remote twin of F224. Extend the blocks from the manifest's own fields (a test against `ModuleManifest.model_fields`) and compare the published check records.
-- **Retro of 2026-12-12 and 2026-12-14 filed**: epic desk #806, seven questions #807-#813 (six process items go ahead after their 3-day term unless refused; #808, the held-release habit, waits for a yes). Mark moved to 2026-12-14.
-- **Worktrees:** told the sysadmin (650158373) all seven of mine are DROP; their final pass is 2026-12-15 20:00 CET.
-- **Backup of `data/interim` + `data/output`, `blocked: the person`** (classifier refused the forced add twice; script `~/.local/state/agent-seat-blueprints/just-module-creator-lead/backup.sh`).
-- **Kit pin v0.1.378**; v0.1.382 held for the batch due 2026-12-15 04:27 CET (the watchdog says when; then `move-to-tag.py --take`, then `automode.py --check`).
-- **The finding-move helper** is `move_finding.py` in this session's scratchpad (cuts at the next `## `); desk #809 asks to make it `scripts/move_finding.py`. Check `grep -c '^## F'` moves by one.
+- **Unreleased on main:** F230 (a1ce330, 41be051, 024d659), mine, found while building the remote twin of F224:
+  `compare_to_published` hashed derived files raw while a compile hashes them after `overrides.csv` (literature over
+  cited rows only), so one correction read as a moved fact under `content: same`; it read 6 of 15 fact signatures and
+  no check records. Now `compare.FACT_BLOCKS` (pairing test against `ModuleManifest`), overlay rebuilt with public
+  `apply_overrides`, uncited literature `unknown`, `reading` per fact, `checks[]`. Suite 1250 passed. Sweep of every
+  `assets/` spec against its own compile: no `moved`; six tables run through no compile (clinical_assertions,
+  gene_validity, colocalisations, consequences, ld_pairs, locus_to_gene). Live polygon call worked and named a real
+  move. Tester told (650171115); its independent probe follows the release.
+- **Owed to the liaison, reply-by 04:15 CET:** the upstream note "no public call returns a spec directory's fact
+  signatures as a compile publishes them" (650169854, `wait:`). Check it was taken; if not, look at the liaison's pane.
+- **Next, `unattended`, ours:** F231 (`prune_rows` keys on one column; `draft_from_clinvar` writes rsID-only and
+  positional-only rows, so a mixed panel cannot be applied and the BRCA founders keep 10 rows by `start`) and F232
+  (a trim orphans `studies.csv` rows with nothing said; the dry run cuts `dropped_keys` at 50 unmarked and says
+  `refused: null` where the real run refuses). Both in `docs/dogfooding.md`, asset `assets/prune_rows_one_key_column`.
+  F231 is a design: a keep value matched against the row's natural key (rsID or `chrom:start:ref[:alt]`, the
+  identity `validate_module` already prints) rather than one column; keep "making a decision != executing it".
+- **0.48.34 released and rechecked** by the tester on the installed copy (8ffb895): all nine hold. Announced
+  (650167276).
+- **Retro of 2026-12-12/14 filed**: epic desk #806, questions #807-#813 (#808, the held-release habit, waits for a yes).
+- **Worktrees:** the sysadmin was told all seven of mine are DROP (650158373); their pass is 2026-12-15 20:00 CET.
+- **Backup of `data/interim` + `data/output`, `blocked: the person`** (script
+  `~/.local/state/agent-seat-blueprints/just-module-creator-lead/backup.sh`).
+- **Kit pin v0.1.378**; v0.1.382 held for the batch due 2026-12-15 04:27 CET (the watchdog says when; then
+  `move-to-tag.py --take`, then `automode.py --check`, its own exit code).
+- **The finding-move helper** is gone with the scratchpad; desk #809 asks to make it `scripts/move_finding.py`. Cut
+  from `## F<n> — ` to the next `## ` heading, insert above the first `## F` of `previous_issues.md`, check
+  `grep -c '^## F'` moves by one.
 
 - **Released 0.48.33** (tag `v0.48.33`, `ffdd136`, 2026-12-13): **just-dna 0.11 adopted** (`adopt-0.11` merged, bf730d7) with registry client 0.38.0, because both instances moved to format 0.11 that afternoon and 0.48.32's guarded calls answered 409 (issue #8 from Anton, answered and closed). Also carries c494990 (`sequence_uri` takes a seqrepo service) and the Codex README note. 1217 passed, 1 skipped; live polygon `registry_check` `valid: true`, no 409; prod unchecked (no token saved here). Reinstalled here at project scope (0.48.33). Tester's recheck owed. Worktree `.worktrees/adopt-0.11` unlocked; branch `adopt-0.11` merged, left with it.
 - **The tester rechecked 0.48.32** (8445201): every finding of ours holds fixed. **F220, our half, `unattended`**: the F216 warning is silent when a pass adds a row for a gene already present (ClinGen's dosage keyed `(gene, dataset)`, the dataset its file's date line; `assets/clingen_dosage_daily_rows`). Upstream answered (S196 → compiler RM540, a proposed patch, candidate (a): a gene whose newest row has the same ratings counts as covered), so once RM540 is in our lock a re-run adds no such row and our half is moot: `waits until` RM540 ships, then close it with the tester's recheck.
