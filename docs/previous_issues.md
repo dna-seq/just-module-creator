@@ -173,6 +173,10 @@ placeholder before anything runs (`passes.placeholder_cells`) and refuses naming
 so the two descriptions are true. `tests/test_passes.py::test_a_placeholder_outside_variants_stops_enrich_and_writes_nothing`
 (the studies.csv and allele_function.csv cases, both failing on the old code; the directory's bytes unchanged).
 
+**Rechecked on 0.48.37 (tester, 2026-12-15 17:02-17:05Z):** the three table placements refuse and write nothing.
+Residuals, filed as F251: a stub in `module_spec.yaml` still enriches green, and the refusal's row number differs from
+`validate_module`'s and `lint_rows`'.
+
 ## F246 — `module_signature` says it covers "the authored content"; a licence, title or `weighting:` edit leaves it unmoved
 
 **Found:** 2026-12-15 03:13-03:16Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (wording; the

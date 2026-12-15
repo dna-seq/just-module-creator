@@ -14,6 +14,44 @@ is usable, and what is missing.
 
 ---
 
+## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
+
+**Found:** 2026-12-15 17:03-17:05Z, tester, plugin 0.48.37 (compiler 0.11.0), host MCP, polygon · **Severity:** low
+(a counter read as "your spec already had these", which the skills say to ignore) · **Status:** open; ours (the
+descriptions and skills; to the lead), with a question for upstream on whether a repeat's cells are compared (to the
+liaison). Asset `assets/remote_draft_civic_vhl`, section "Recheck on 0.48.37".
+
+Into header-only `variants.csv` and `studies.csv`, `remote_draft(civic, VHL)` and `draft_from_civic(offline)` both
+answer `already_present`: variants 218, studies 11. Upstream's `append_partial_rows` counts a candidate whose key an
+earlier candidate of the same draft took, and puts it there without comparing cells. Our words for the field:
+*"Rows the spec already carried, left exactly as they were"* (`DraftArchiveReport`), *"Rows the source proposed that
+you already had"* (the drafter), *"inert … Ignore it"* (`module-draft`, `module-refresh`), and `remote_draft`'s
+"drafting twice … `already_present` and `differs` are how that shows up". Not checked: whether the 218 carry cells
+that differ from the row kept.
+
+## F251 — F241's fix: a `<<REPLACE>>` in `module_spec.yaml` still enriches green, and the refusal's row number matches no other tool
+
+**Found:** 2026-12-15 17:02-17:05Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (validate and
+compile still refuse) · **Status:** open; ours (`passes.placeholder_cells`, `enrich_module`'s description; to the
+lead). Asset `assets/enrich_passes_placeholder_in_studies`, section "Recheck on 0.48.37".
+
+The description still says *"a `<<REPLACE>>` anywhere makes this refuse"*. The scan reads upstream's `DRAFTABLE`
+tables only, so the HFE reference with `module.title: '<<REPLACE>>'` (the stub `scaffold_module` writes) answers
+`success: true` and rewrites five files; `validate_module` refuses it by name. On a `studies.csv` stub the refusal
+says `studies.csv:19:pmid`: line 19 is another row; `validate_module` says line 20, `lint_rows` `row: 1, line: 3`
+on two rows (0-based row). The refusal points at `lint_rows` for the cell, which numbers it differently.
+
+## F250 — `verify_artifact`'s `checked` lists the README, inputs and sidecars when it stopped at the parquet
+
+**Found:** 2026-12-15 17:04Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (an early failure
+names one file; the list beside it says the rest were hashed) · **Status:** open; ours (`_verify_coverage`,
+`VerifyResult.checked`; to the lead). Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.37".
+
+`checked`: *"What was re-hashed"*. A copy with `weights.parquet` and `README.md` both tampered answers `verified:
+false`, names `weights.parquet`, and lists `inputs (3 of 3 on disk)`, `derived (6 of 6 on disk)` and `readme` in
+`checked`. Upstream's `verify_manifest` raises at the first mismatch, the parquet, before any of them; `checked` is
+computed from the directory before the call.
+
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·

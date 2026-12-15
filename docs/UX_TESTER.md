@@ -115,6 +115,8 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Release recheck, 0.48.37, 2026-12-15 17:02-17:06Z, host MCP (server child from the 0.48.37 install, its files equal to tag 29a3af3), unattended.** F235-F240, F242-F249 hold on the installed copy (F238, F242 by description; F248, F249, F243 by the same calls as found). Three filed: **F250** (`verify_artifact`'s `checked` lists parts an early failure never reached), **F251** (F241's fix skips `module_spec.yaml`; its row number is a third convention), **F252** (`already_present` counts repeats within one draft, 218 into an empty VHL spec; whether their cells differ not checked). Copies `data/interim/r66_*`. Next: `registry_validate`, `authoring_reference`, `enrich_expression_effects`.
+
 **`search_trait_terms`, 2026-12-15 03:36-03:37Z, 0.48.36, host MCP, unattended (after a /clear).** **F249**: an obsolete term's `replaced_by: null` is described as "the record names none", while 4 of 10 such records on "diabetes" (mondo, hp) carry `consider` (MONDO_0001445 → HP_0000011, current); `lookup_identifier` has the same gap. Asset `assets/trait_search_consider`. Holds: F156's duplicates gone ("longevity", "cancer" limit 40, one MONDO_0004992), F157's guards (`ebo` refused by name, blank query, `limit` 0 and -5 refused). Next: `registry_validate`, `authoring_reference`, `enrich_expression_effects`; the release recheck of F235-F249 when it fires.
 
 **`lookup_allele_identity`, 2026-12-15, ended by 03:33Z (its commit 90b6cef; the earlier "03:34-03:37Z" was a slip), 0.48.36, host MCP, unattended: holds, no finding.** MTHFR

@@ -38,3 +38,21 @@ A copy of `assets/reference_examples/cyp2c19_star_alleles` (`r62_stub_af`) with 
 `resolved: 35`, no word of the stub. So the gap is not one table: of the three placements tried, only
 `variants.csv` stops enrich. No upstream document was found making the promise (`../just-dna-format/docs`, the
 enricher's `--help`): the claim is ours.
+
+## Recheck on 0.48.37 (2026-12-15 17:02-17:05Z, host MCP, installed copy)
+
+Fresh copies `r66_stub_s`, `r66_stub_v`, `r66_stub_af`: `enrich_module(offline=true)` refuses each, "Nothing was
+written", and every file's hash is unchanged. F241 holds for the tables.
+
+**F251, two residuals of the fix (`passes.placeholder_cells`):**
+
+1. **`module_spec.yaml` is not scanned.** `r66_stub_title`, the HFE reference (30080cf) with `module.title` set to
+   `'<<REPLACE>>'`, the stub `scaffold_module` itself writes: `enrich_module(offline=true)` answers `success: true`,
+   `resolved: 12`, no word of the stub, and rewrites `resolution.csv`, both ClinVar sidecars, `sources.csv` and
+   `verification.json` (5 of the copy's files changed by hash). `validate_module` refuses the same copy
+   (*"unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.title"*). The description still says
+   *"a `<<REPLACE>>` anywhere makes this refuse"*.
+2. **Its row number is the third convention.** On `r66_stub_s` the refusal says `studies.csv:19:pmid`. Line 19 of
+   the file is `rs1256311452,…,28492532`; the stub is on line 20, which `validate_module` names (*"studies.csv line
+   20"*). `lint_rows` on the same two rows names it `row: 1, line: 3` (0-based row, 1-based line). The refusal says
+   "`lint_rows` names each", and `table:N:column` reads as a file and line.

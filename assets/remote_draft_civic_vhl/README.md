@@ -71,3 +71,20 @@ means held and not pullable.
 
 Fresh scaffolds as above, then the three drafts. Compare with a short `csv.DictReader` over each `variants.csv` keyed as
 above. The polygon must hold the `civic` lane (`registry_caches(target="test")`).
+
+## Recheck on 0.48.37 (2026-12-15 17:03-17:05Z, host MCP, installed copy, polygon)
+
+`r66_vhl`, a fresh scaffold (header-only `variants.csv` and `studies.csv`, `r61_vhl_remote`'s `module_spec.yaml`):
+`remote_draft(civic, genes=[VHL], use=commercial, target=test)`, dry run then `dry_run=false`, answer `added: 429`,
+`tables`: variants 120 added, studies 309 added; the "138 CIViC row(s) … not consulted" warning; `lanes_read:
+[civic]`; `next_step` says a "re-run online" remedy means the local drafter. The written tables are byte-identical
+to `r61_vhl_remote`'s. F239 (ours) holds.
+
+**F252.** The same answers say `already_present: 229` (variants **218**, studies 11) into tables that held no row.
+`draft_from_civic(offline=true, dry_run=true)` into another fresh copy (`r66_vhl_local`) gives the same 218 and 11
+beside `candidates: 476`. Upstream's `append_partial_rows` counts a candidate whose key an *earlier candidate of the
+same draft* already took (`covered.append(signature)`; a match goes to `already_present` without comparing cells).
+Our descriptions: `DraftArchiveReport.already_present` *"Rows the spec already carried, left exactly as they were"*,
+the drafter's *"Rows the source proposed that you already had"*, and `module-draft`/`module-refresh` *"inert …
+Ignore it"*; `remote_draft`'s *"`already_present` and `differs` are how that shows up"* (drafting twice into one
+tree). Whether the 218 repeats carry cells that differ from the row kept was not checked.

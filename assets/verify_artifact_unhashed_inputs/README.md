@@ -37,3 +37,16 @@ in a compiled artifact"; only `artifact.files[]` (the parquets) is re-hashed. Up
 Recheck at the lead's fix on fresh copies of the same download, expecting the input, readme, derived, noinput and logs
 rows to fail (or the description to say what is not checked), and `signature_checked` to be false where no signature
 was compared.
+
+## Recheck on 0.48.37 (2026-12-15 17:02-17:04Z, host MCP, installed copy)
+
+The same copies: `input`, `readme`, `derived`, `logs` and a new one with `studies.csv` alone deleted now answer
+`verified: false` naming the file; `ctl` true; `noinput` true with `not_checked.inputs` saying none is on disk;
+`manifest` true with `not_checked.identity`. Signature legs: a key on `ctl` gives `verified: false,
+signature_checked: false`, "nothing was compared"; `""` is no key. F244 and F245 hold.
+
+**F250.** `r66_va_two` is the `parquet` copy with the README line appended too. It answers `verified: false`, the
+message names `weights.parquet` only, and `checked` lists `"inputs (3 of 3 on disk)"`, `"derived (6 of 6 on
+disk)"` and `"readme"`. Upstream's `verify_manifest` raises at the first mismatch, the parquet, before any of those
+is hashed; `checked` is computed from what is on disk (`_verify_coverage`), before the call. Its description: *"What
+was re-hashed"*. A reader who repairs the parquet takes the README as verified.
