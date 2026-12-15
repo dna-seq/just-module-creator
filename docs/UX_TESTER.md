@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`lookup_allele_identity`, 2026-12-15 03:34-03:37Z, 0.48.36, host MCP, unattended: holds, no finding.** MTHFR
+`c.665C>T` → CA170990 and the inverted `c.665T>C` → `reference_mismatch` naming C; F508del's two readings collapse
+(CA118639, `collapsed: true`); VHL's legacy `c.204insG` `malformed` ("not a negative") while both of its readings give
+CA913189244, collapsed; `c.448delA` with no transcript `malformed`; `NC_012920.1:m.3243A>G` and GRCh37
+`NC_000001.10:g.11856378G>A` register. A transcript version that does not exist (`NM_005957.99`) and a position past
+the transcript's end both come back `unavailable` ("HTTP 500"), honest but indistinguishable from an outage: noted, not
+filed (the registry's 500, nothing of ours promises otherwise). `collapsed` is batch-wide, so one batch per variant,
+as the docstring says. Next: `search_trait_terms` (six mentions), then the release recheck of F235-F248.
+
 **`lookup_old_assembly`, 2026-12-15 03:27-03:33Z, 0.48.36, host MCP, unattended** (after a /clear; four mentions,
 the fewest in the recount). Holds: `chr1` prefix, the F508del anchor retry (`none` at VCF's 117199644, recovered at
 117199645), a two-record `ambiguous`, `MT:3243` → rs199474657. **F248** (ours medium + upstream): `chrM`, `M`, `chr99`
