@@ -30,40 +30,42 @@ polygon lacks and could pull, has a null reason. `_lane_rows._reason` fills the 
 (`pullable`/`buildable`/`none`), which says which of the two the sentence is about, is not carried. The docstring
 also says *"fifteen lanes"*; the answer lists 20.
 
-## F239 — `remote_draft(civic, VHL)` installs 120 rows, says `added: 0`, and drops 84 of the local drafter's 204 unsaid
+## F239 — `remote_draft` says `added: 0` for every draft and drops the report's warnings: 84 unplaced VHL rows go unsaid
 
-**Found:** 2026-12-15 02:41-02:43Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** high (a
-silent 41 % shortfall under counters that read "nothing happened") · **Status:** open; ours (`remote_draft`'s
-result; to the lead), and possibly a registry half (why the rows are missing; to the liaison once the report
-can be read). Asset `assets/remote_draft_civic_vhl`; copies `data/interim/r61_vhl_local`, `r61_vhl_remote`.
+**Found:** 2026-12-15 02:41-02:49Z, tester, plugin 0.48.36 (registry 0.38.0 on the polygon and installed), host MCP,
+unattended · **Severity:** medium (counters that read "nothing happened", and the one sentence that says why a draft
+is short is dropped) · **Status:** open; ours (`remote_draft`'s result; to the lead); a registry half (the report
+carries no `withheld`, and its warning tells a remote caller to "re-run online"; to the liaison). Asset
+`assets/remote_draft_civic_vhl`; copies `data/interim/r61_vhl_local`, `r61_vhl_offline`, `r61_vhl_remote`.
 
-Twin fresh scaffolds (`variants.csv`, `studies.csv`, `rows=0`), `use="commercial"`. Local `draft_from_civic(VHL)`:
-`variants.csv` `added: 204`, `studies.csv` `added: 392`. `remote_draft(source="civic", genes=["VHL"], target="test")`:
-the dry run, *"the documented first move"*, answers `added: 0, already_present: 0, differs: 0, needs_curation: []`;
-the real run answers `added: 0, already_present: 0, differs: 0` beside `installed: [licensing.csv, module_spec.yaml,
-studies.csv, variants.csv]`, and the files hold 120 `variants.csv` and 309 `studies.csv` rows. Both cite
-`civic_01-Nov-2026`; `licensing.csv` matches.
+Three fresh scaffolds (`variants.csv`, `studies.csv`, `rows=0`), `use="commercial"`, VHL, `civic_01-Nov-2026`:
 
-- **The counters are always zero.** The tool reads `report.get("added") or 0` at the top level of
-  `draft-report.json`; the registry writes the counts per table under `tables[]` (its `services/drafting.py`,
-  `_tables`, on its trunk 408ff6c). `or 0` turns "not read" into zero, which CLAUDE.md §2 forbids for a counter.
-- **What the report does carry is dropped.** `DraftArchiveReport` has no field for the report's `warnings`,
-  `lanes_read`, `skipped` or per-table `invalid`/`written`; `_draft_report`'s own docstring promises that *"an
-  absent report means the archive did not describe itself — which `notes` then says"*, and there is no `notes`.
-- **What is missing, unexplained:** all 46 local rows with a coordinate and no rsID (37 indel loci, 9 SNV loci,
-  e.g. 3:10142011 A>AG, CIViC evidence 1835) and 38 rsID-only rows (e.g. rs1399097617, evidence 5154). Every remote
-  row's locus is in the local draft. Whether the server withheld them (a live ClinGen Allele Registry leg a
-  snapshot-only server cannot run would fit the shape) is unanswerable from our surface, because the warnings that
-  would say so are dropped.
+| call | `variants.csv` | `studies.csv` | what the answer says |
+|---|---|---|---|
+| `draft_from_civic` online | 204 | 392 | `added: 204` |
+| `draft_from_civic(offline=true)` | 120 | 309 | `added: 120`; `withheld.caid_unresolved: 138`; *"138 CIViC row(s) could only be placed through the ClinGen Allele Registry and it was not consulted (offline, or the lookup failed). Those variants are unplaced, NOT unplaceable — re-run online and they may draft."* |
+| `remote_draft(civic, target="test")`, dry run (*"the documented first move"*) | — | — | `added: 0, already_present: 0, differs: 0, needs_curation: []` |
+| the same, `dry_run=false` | 120 | 309 | **`added: 0, already_present: 0, differs: 0`**, `installed` four files, nothing else |
 
-Seen beside it, not filed: for rs869025636 CIViC has two variant records; the local draft keeps variant 1797
-(evidence 5139), the remote one variant 1857 (evidence 5305), so each tree drops a different evidence item under one
-rsID key.
+The remote tree is byte-identical to the offline one (sha256 `6df03bbe…` and `9c593113…`). Nothing was lost by the
+registry; the server drafts as the offline path does, and the 84 rows the online draft adds are the Allele-Registry
+placements it cannot make.
+
+- **The counters are always zero.** `tools/proxy.py` reads `report.get("added") or 0` at the top level of
+  `draft-report.json`; the installed registry 0.38.0 (`services/drafting.py`, `_tables`) writes them per table under
+  `tables[]`. `or 0` turns "not read" into zero, which CLAUDE.md §2 forbids for a counter.
+- **The report's `warnings`, `lanes_read` and `skipped` are dropped.** `DraftArchiveReport` has no field for them;
+  `_draft_report`'s docstring promises that an absent report *"the archive did not describe itself — which `notes`
+  then says"*, and there is no `notes`. The 0.38.0 report passes the drafter's `warnings` through, so the
+  "138 … not consulted" sentence is most likely in the archive and stops at our proxy (not read off the archive: no
+  tool of ours keeps it).
+- **Registry half:** the report has no `withheld` key at all, and the warning it would carry tells the caller to
+  "re-run online", which a `remote_draft` caller cannot do; the remedy here is the local drafter.
 
 Corroborated 02:46Z, `remote_draft(source="pubmind", genes=["HFE"], use="commercial", dry_run=false)` into a fresh
 scaffold (`data/interim/r61_param`): 15 `variants.csv` rows and a `CC-BY-NC-ND-4.0` licence row, counters 0, and no
 word of the licence. The local `draft_from_pubmind` leads `source_findings` with that warning under the same `use`
-(F204's fix); on this path nothing carries it. It also shows the polygon drafts from the `pubmind` lane that
+(F204's resolution; not re-run locally this time). It also shows the polygon drafts from the `pubmind` lane that
 `registry_caches` lists with a "refused:" reason (F240).
 
 ## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
