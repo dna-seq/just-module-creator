@@ -2493,7 +2493,14 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         if dry_run:
             return await _expression_interval_plan(
-                target, gene, chrom, start, end, declared=declared, max_rows=max_rows
+                target,
+                gene,
+                chrom,
+                start,
+                end,
+                declared=declared,
+                min_score=min_score,
+                max_rows=max_rows,
             )
 
         if ctx:
@@ -2807,6 +2814,7 @@ async def _expression_interval_plan(
     end: int | None,
     *,
     declared: str,
+    min_score: float | None,
     max_rows: int,
 ) -> ExpressionReport:
     """What an interval query would cost, with nothing asked (F259).
@@ -2849,6 +2857,20 @@ async def _expression_interval_plan(
     contig, first, last = result.interval
     snvs = (last - first + 1) * SNVS_PER_BASE
     minutes = snvs / MEASURED_SNVS_PER_SECOND / 60
+    # Upstream filters by `min_score` before it tests `max_rows`, so with one set the SNV count
+    # is not the number the cap will see, and only the query can say what is (F264).
+    over = ""
+    if snvs > max_rows and min_score is None:
+        over = (
+            f"That is over max_rows ({max_rows:,}), which is tested only after the query has "
+            "been paid for: narrow the interval or set min_score first. "
+        )
+    elif snvs > max_rows:
+        over = (
+            f"max_rows ({max_rows:,}) is tested only after the query has been paid for, on the "
+            f"rows min_score={min_score:g} leaves; how many that is cannot be known before the "
+            "query. Narrowing the interval is the one way to be sure of fitting under it. "
+        )
     return ExpressionReport(
         success=True,
         spec_dir=str(target),
@@ -2862,13 +2884,7 @@ async def _expression_interval_plan(
             f"Plan only, nothing asked: about {snvs:,} SNVs, {minutes:.1f} minute(s) at "
             f"upstream's measured {MEASURED_SNVS_PER_SECOND:,} SNVs/s; a small window has also "
             "taken minutes. "
-            + (
-                f"That is over max_rows ({max_rows:,}), which is tested only after the query has "
-                "been paid for: narrow the interval or set min_score first. "
-                if snvs > max_rows
-                else ""
-            )
-            + "Drop dry_run to run it."
+            f"{over}Drop dry_run to run it."
         ),
     )
 

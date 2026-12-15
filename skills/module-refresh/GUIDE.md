@@ -17,12 +17,21 @@ description: >-
 
 ## The one fact that governs everything here
 
-> **A re-run does not refresh anything already recorded. To re-derive a sidecar it has to be deleted
-> first — and the delete is what discards hand-curated rows along with the stale ones.**
+> **A re-run does not refresh anything already recorded, outside the three exceptions below. To
+> re-derive a sidecar it has to be deleted first — and the delete is what discards hand-curated rows
+> along with the stale ones.**
 
-Every derived sidecar is **merge-not-clobber**: an existing row is authoritative and a re-run *adds*
+A derived sidecar is **merge-not-clobber**: an existing row is authoritative and a re-run *adds*
 to it rather than replacing it. That is not a limitation — it is the rule that makes these tables
 human-overridable, which is the whole reason a curator may correct one.
+
+**Three exceptions, where a re-run does take rows away, a hand-typed one included:**
+
+| Sidecar | What a re-run does to it | So a correction goes in |
+|---|---|---|
+| `clin_sig_concordance.csv`, `clin_sig_authority_calls.csv` | every `enrich_module` that could consult an authority rewrites both whole | `overrides.csv` |
+| `locus_to_gene.csv`, `colocalisations.csv`, `consequences.csv` | the Open Targets pass replaces every row of each variant it got an answer for, and keeps the rest | `overrides.csv` |
+| `ld_pairs.csv` | a pair no `studies.csv` row names any more is dropped, with a warning; a pair still named is never asked again | the study row's `proxy_rsid` or `ancestry` |
 
 So the failure mode is silence. You re-run the pass, it reports success, and nothing changed. **If you
 expected a value to move and it did not, the file is still there.**

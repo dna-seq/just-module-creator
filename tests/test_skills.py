@@ -31,6 +31,8 @@ import pytest
 import yaml
 from just_dna_format.vocab import RETIRED_WARNING_CODES, VALID_WARNING_CODES
 
+from just_module_creator.tools.refresh import REWRITTEN_WHOLE
+
 SKILLS = Path(__file__).resolve().parent.parent / "skills"
 
 #: Anthropic's published limits for a portable skill. `name` is also the directory
@@ -725,3 +727,43 @@ def test_no_skill_passes_describe_spec_file_an_argument() -> None:
     ]
     assert calls  # the instrument: the skills do name the call
     assert [c for c in calls if c[1] != "describe_spec_file()"] == []
+
+
+#: The sidecars a re-run takes rows out of, and by which rule. The first pair is held against
+#: upstream's writer in `test_authoring.py`; the rest are read off `opentargets._replace_answered`
+#: and `ld_pairs`' dropped orphans, which neither upstream nor this package names in one place.
+_NOT_MERGED = {
+    "clin_sig_concordance.csv",
+    "clin_sig_authority_calls.csv",
+    "locus_to_gene.csv",
+    "colocalisations.csv",
+    "consequences.csv",
+    "ld_pairs.csv",
+}
+
+
+def test_the_guide_that_owns_re_runs_names_every_sidecar_that_does_not_merge() -> None:
+    """F263, and F253 and F255 before it: the merge rule was stated without its exceptions.
+
+    An author who believes it types a row into one of these and loses it on the next run. The
+    owner guide names them all; any other page stating the rule for every sidecar names the pair
+    `enrich_module` itself rewrites.
+    """
+    assert _NOT_MERGED >= REWRITTEN_WHOLE and len(REWRITTEN_WHOLE) == 2
+    guide = (SKILLS / "module-refresh" / "GUIDE.md").read_text(encoding="utf-8")
+    after = guide.split("## The one fact that governs everything here", 1)[1]
+    opening = after.split("\n### ", 1)[0]
+    assert "merge-not-clobber" in opening, "the rule moved; this test reads the wrong section"
+    assert {name for name in _NOT_MERGED if name not in opening} == set()
+
+    blanket = re.compile(
+        r"\b(?:every|an existing|each)\s+(?:derived\s+)?sidecar\s+is\b[^.]{0,40}merge", re.I
+    )
+    stating = {
+        path
+        for path in SKILLS.rglob("*.md")
+        if blanket.search(path.read_text(encoding="utf-8"))
+    }
+    assert SKILLS / "module-enrich" / "GUIDE.md" in stating, "the pattern finds nothing it should"
+    silent = [p for p in stating if "concordance" not in p.read_text(encoding="utf-8")]
+    assert not silent, silent

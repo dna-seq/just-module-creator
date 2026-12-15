@@ -1,8 +1,9 @@
 """Re-deriving one derived sidecar without destroying what a human put in it.
 
-Every derived sidecar but the concordance pair (`REWRITTEN_WHOLE`, replaced on every
-run) is **merge-not-clobber**: a pass that finds a row already recorded leaves it
-exactly as it is. That is what makes a hand-corrected number
+Every derived sidecar this tool can refresh is **merge-not-clobber** (those it refuses
+include the ones that are not: `REWRITTEN_WHOLE`, the Open Targets tables and
+`ld_pairs.csv`): a pass that finds a row already recorded leaves it exactly as it is.
+That is what makes a hand-corrected number
 survive a re-run, and it is also why a re-run refreshes *nothing*. To ask a
 source whether it still says what the file says, the file has to be **deleted
 first** — and deleting it discards the author's rows along with the stale ones.
@@ -898,8 +899,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
     ) -> SidecarRefreshReport:
         """Re-derive one derived sidecar against its source, keeping your own rows.
 
-        A derived sidecar is **merge-not-clobber** (the concordance pair excepted, which
-        `enrich_module` rewrites whole): a re-run adds rows and refreshes nothing already
+        A sidecar it refreshes is **merge-not-clobber** (the tables a re-run does take rows
+        out of are among those it refuses): a re-run adds rows and refreshes nothing already
         recorded, so asking a source whether it still says what the file
         says means deleting the file first — which discards the rows a human worked out
         along with the stale ones. This does that sequence reversibly: it copies the

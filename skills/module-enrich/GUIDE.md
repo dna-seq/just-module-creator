@@ -258,7 +258,8 @@ records it.
 **An existing sidecar is authoritative and merged, never clobbered** — so a re-run after changing an
 authored identity refreshes nothing, silently. The concordance pair is the exception: `enrich_module`
 rewrites both tables whole, so never type a row there; a judgement on a contested subject is an
-`overrides.csv` row. The delete is the operation, and the delete is what costs
+`overrides.csv` row. (The Open Targets and `ld-pairs` tables, which this stage does not write, have
+exceptions of their own; `module-refresh` lists all three.) The delete is the operation, and the delete is what costs
 you `source="manual"` rows.
 
 **[`module-refresh`](../module-refresh/GUIDE.md) owns all of it**: what deleting each sidecar costs, `refresh_sidecar`, and the two

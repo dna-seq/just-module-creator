@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`module-refresh` names the sidecars a re-run takes rows out of** (F263): the guide that owns re-runs said every derived sidecar merges and nothing recorded is replaced, so an author sent there by the router could type a row and lose it. It now lists three exceptions and where a correction goes instead: the concordance pair, rewritten whole by `enrich_module`; the Open Targets tables (`locus_to_gene.csv`, `colocalisations.csv`, `consequences.csv`), whose pass replaces every row of a variant it got an answer for; and `ld_pairs.csv`, which drops a pair no study names. `DOMAIN.md`, `module-enrich` and `refresh_sidecar`'s description agree. A test holds the guide to all six, and any skill stating the rule for every sidecar to naming the pair.
+
+- **The interval dry run of `enrich_expression_effects` hears `min_score`** (F264): with `min_score` set it still advised setting it. It now says `max_rows` is tested on the rows that score leaves, a number only the query can give, and that narrowing the interval is the sure way under the cap.
+
 - **`describe_table` gives one answer about a check that never opens the table** (F262): the top-level `redundancy_bearing` said ClinVar's check does not read `heteroplasmy.csv`, while the `clin_sig` entry in `columns[]`, the one read while filling the cell, named that check as if it ran. Both now come from one function, across the thirteen table and column pairs affected (`clin_sig`, `doi`, `evidence_level`). Five dossiers are corrected with it: `heteroplasmy.md`, `repeat_alleles.md` and `activity_phenotype.md` taught the bare reason, `copynumbers.md` and `diplotypes.md` quoted a `lint_rows` line that has since been scoped, and their hand-kept column counts are gone.
 
 ## [0.48.39] — 2026-12-15

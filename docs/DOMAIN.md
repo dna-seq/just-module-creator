@@ -399,7 +399,8 @@ never `False`.
 - **An existing sidecar is authoritative and merged, never clobbered**, except the
   concordance pair (`clin_sig_concordance.csv`, `clin_sig_authority_calls.csv`), which
   every enrich rewrites whole: a row typed there is erased, and the judgement goes in
-  `overrides.csv` (F253). To
+  `overrides.csv` (F253). The Open Targets tables (rows of an answered variant are
+  replaced) and `ld_pairs.csv` (a pair no study names is dropped) differ too (F263). To
   regenerate `resolution.csv` / `frequencies.csv` / `gene_metrics.csv` you must
   **delete the file first**, or stale rows persist silently. Moving it aside and
   re-enriching is also the only way to ask whether an injected table still agrees

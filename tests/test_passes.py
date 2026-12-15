@@ -2975,6 +2975,42 @@ async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path
     assert not (spec / "expression_effects.csv").exists()
 
 
+async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
+    make_client, tmp_path, monkeypatch
+):
+    """F264: it told a caller who had set min_score to set min_score."""
+    import just_dna_enricher.expression as upstream
+
+    def _no_egress(*_a, **_k):
+        raise AssertionError("a dry run reached the Atlas")
+
+    monkeypatch.setattr(upstream, "_connect", _no_egress)
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    call = {
+        "spec_dir": str(spec),
+        "gene": "HFE",
+        "chrom": "6",
+        "start": 26092903,
+        "end": 26092923,
+        "dry_run": True,
+        "max_rows": 10,
+    }
+    async with make_client(_online_settings()) as client:
+        bare = json.loads(
+            (await client.call_tool("enrich_expression_effects", call)).content[0].text
+        )
+        scored = json.loads(
+            (
+                await client.call_tool("enrich_expression_effects", {**call, "min_score": 0.4})
+            ).content[0].text
+        )
+    assert "set min_score first" in bare["next_step"]
+    assert "set min_score" not in scored["next_step"]
+    assert "min_score=0.4 leaves" in scored["next_step"]
+    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 63
+
+
 @pytest.mark.parametrize(
     "interval",
     [{"chrom": "6", "start": 26092900}, {"end": 5}, {"chrom": "6", "start": 9, "end": 5}],

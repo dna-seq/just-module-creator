@@ -177,8 +177,8 @@ Three lessons for a handed bundle, all of them cheap:
   authors **rsIDs only** and carries no coordinates, so the whole class could not touch it. Author the
   rsID and let resolution place it.
 - **Delete a stale sidecar rather than re-running over it.** The repair was `start + 1`, then *delete
-  each `resolution.csv`* and re-enrich — because an existing sidecar is authoritative and merged, so a
-  stale one persists in silence.
+  each `resolution.csv`* and re-enrich — because an existing `resolution.csv` is authoritative and
+  merged, so stale rows persist in silence.
 - **Fixing coordinates does not make the module reviewed.** That correction left `weight` values
   rank-normalized by the original agent, `direction` unknown on most rows, `conclusion` prose unread,
   and a README asserting allele validation *that had been performed over the shifted coordinates*.

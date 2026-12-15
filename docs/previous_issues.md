@@ -6,6 +6,22 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F264 — the interval dry run tells you to set `min_score` when you already have
+
+**Found:** 2026-12-15 19:33Z, tester, plugin 0.48.39, host MCP, unattended, rechecking F259 · **Severity:** low · **Status:** resolved here. Asset `assets/atlas_dry_run_queries_hfe`, "Recheck on 0.48.39".
+
+`enrich_expression_effects(gene="HFE", min_score=0.4, dry_run=true)` answers word for word what it answers without `min_score`: *"That is over max_rows (50,000), which is tested only after the query has been paid for: narrow the interval or set min_score first."* An author who follows the advice and prices again is told to do what they just did, and cannot tell whether it was taken. Upstream filters by `min_score` before it tests `max_rows`, so the 3,104,745 compared with the cap is not the number the cap will see; how many rows 0.4 leaves is not knowable without the query, and the plan could say so.
+
+**Fixed** (2026-12-15): the plan is given `min_score` and, with one set, says the cap is tested on the rows it leaves, which only the query can count. `tests/test_passes.py::test_an_interval_dry_run_hears_the_min_score_it_was_given` fails on the old code. Not run live; the plan asks the Atlas nothing.
+
+## F263 — `module-refresh` says every derived sidecar merges, and never names the pair that is rewritten whole
+
+**Found:** 2026-12-15 19:29Z, tester, plugin 0.48.39, installed copy, unattended, rechecking F255 · **Severity:** medium (the guide that owns re-runs; a row typed in the pair is lost) · **Status:** resolved here. Asset `assets/machine_refusal_rewritten_tables`.
+
+The guide opens: *"A re-run does not refresh anything already recorded"* and *"Every derived sidecar is **merge-not-clobber**: an existing row is authoritative and a re-run adds to it rather than replacing it … the rule that makes these tables human-overridable"*. `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` are rewritten whole by every `enrich_module` (F253's asset, run on 0.48.37; not re-run here). Neither name, nor "concordance", appears anywhere in the guide. The router's row (fixed in F255) and `module-enrich` (*"`module-refresh` owns all of it"*) both name the exception and then send the author here, where it is denied. F255's entry called the stage guides right; that was wrong about this one.
+
+**Fixed** (2026-12-15): the guide's opening lists three exceptions, wider than the finding: read in enricher 0.11.0, `opentargets._replace_answered` replaces every row of an answered variant, and `ld_pairs` drops a pair no study names, so a hand row is lost there too. `tests/test_skills.py::test_the_guide_that_owns_re_runs_names_every_sidecar_that_does_not_merge` fails on the old guide.
+
 ## F262 — `describe_table` says ClinVar checks `clin_sig` on a bin table, and in the same answer that nothing does; two dossiers teach the first
 
 **Found:** 2026-12-15 18:52Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** medium (a green run reads as agreement with ClinVar on a cell nothing compared) · **Status:** resolved here. Asset `assets/describe_table_two_answers_clin_sig`.
