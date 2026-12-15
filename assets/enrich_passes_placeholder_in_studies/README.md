@@ -57,7 +57,7 @@ written", and every file's hash is unchanged. F241 holds for the tables.
    20"*). `lint_rows` on the same two rows names it `row: 1, line: 3` (0-based row, 1-based line). The refusal says
    "`lint_rows` names each", and `table:N:column` reads as a file and line.
 
-## Recheck on 0.48.38 (2026-12-15 18:18Z, host MCP, installed copy)
+## Recheck on 0.48.38 (2026-12-15 17:45-18:16Z, host MCP, installed copy)
 
 F251 holds as fixed. Fresh copies `r68_stub_title` and `r68_stub_s`: `enrich_module(offline=true)` refuses
 *"unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.title"* and *"studies.csv line 20:

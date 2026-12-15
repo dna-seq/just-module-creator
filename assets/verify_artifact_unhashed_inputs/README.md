@@ -51,7 +51,7 @@ disk)"` and `"readme"`. Upstream's `verify_manifest` raises at the first mismatc
 is hashed; `checked` is computed from what is on disk (`_verify_coverage`), before the call. Its description: *"What
 was re-hashed"*. A reader who repairs the parquet takes the README as verified.
 
-## Recheck on 0.48.38 (2026-12-15 18:12-18:17Z, host MCP, installed copy)
+## Recheck on 0.48.38 (2026-12-15 17:45-18:16Z, host MCP, installed copy)
 
 **F250 holds as fixed.** `r66_va_two` answers `checked: ["artifact files (7) and artifact.digest"]`, and `inputs`,
 `derived` and `readme` sit under `not_checked`: *"not reached: verification stops at the first mismatch, and the

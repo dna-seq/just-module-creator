@@ -16,13 +16,13 @@ is usable, and what is missing.
 
 ## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
 
-**Found:** 2026-12-15 18:24Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed on main, unreleased (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
+**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed on main, unreleased (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
 
 F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide stop saying every sidecar merges"*. The router's row for *"re-running something that already ran"* still reads *"every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly"*. A plain `enrich_module` re-run rewrites `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` whole (F253's asset), so for those two a re-run refreshes everything, and a row typed there is gone.
 
 ## F254 — `verify_artifact` names only the first bad file of each part, and `checked` says the whole part was hashed
 
-**Found:** 2026-12-15 18:14-18:17Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed on main, unreleased (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
+**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed on main, unreleased (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
 
 The description: *"Past the artifact, every bad file is named."* On copies of `r66_va_oneinput` (`studies.csv` deleted, otherwise intact): with three derived sidecars tampered (`resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv`, a CRLF appended to each), the message names `studies.csv` missing and `resolution.csv` only, and `checked` lists `"derived (6 of 6 on disk)"`. With `variants.csv` tampered beside the missing `studies.csv`, the message names `variants.csv`, `resolution.csv` and `README.md`, and drops `studies.csv`, which on its own copy fails by name (*"input file missing on disk: studies.csv"*). Upstream's check stops at the first mismatch, and each part is now one call. Copies `data/interim/r68_va_*`.
 

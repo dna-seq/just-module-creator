@@ -133,7 +133,7 @@ this tool ("hold, no finding").
 
 **Fixed (lead, 0.48.38, f971230):** the concordance pair gets its own refusal (rewritten whole, no `source` column, the judgement goes in `overrides.csv`), named by `refresh.REWRITTEN_WHOLE`; `enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide name the exception. The upstream half (`authority` offering `manual`) is compiler S208, answered on their main, not in what we install.
 
-**Rechecked on 0.48.38 (tester, 2026-12-15 18:20Z, host MCP, server child from the 0.48.38 install):** both tables' `refusal` reads as above; `resolution.csv` keeps the merge text, and every sidecar still served it has a `source` column (the installed compiler's `DERIVED_TABLE_MODELS`: only the pair lacks one). Residual, filed as F255: the `create-module` router still says *"every sidecar merges rather than clobbers"*.
+**Rechecked on 0.48.38 (tester, 2026-12-15 17:45-18:16Z, host MCP, server child from the 0.48.38 install):** both tables' `refusal` reads as above; `resolution.csv` keeps the merge text, and every sidecar still served it has a `source` column (the installed compiler's `DERIVED_TABLE_MODELS`: only the pair lacks one). Residual, filed as F255: the `create-module` router still says *"every sidecar merges rather than clobbers"*.
 
 ## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
 
@@ -152,7 +152,7 @@ that differ from the row kept.
 
 **Fixed (lead, 0.48.38, f971230):** the drafter's and `remote_draft`'s `already_present` descriptions name both cases (a key the spec held, or an earlier row of the same draft, dropped without comparing cells); `module-draft` says a repeat is not inert and to read the dropped items at the source, and `module-refresh` and `module-revise` point to it. Upstream answered S207 as RM562 (every CIViC repeat differs).
 
-**Rechecked on 0.48.38 (tester, 2026-12-15 18:22Z, installed copy):** the two field descriptions and the three skills read as above; none of the old phrases (*"you already had"*, *"already carried"*, *"Ignore it"*) is left in `src/` or `skills/`. Descriptions only, so nothing to call. Residuals: none here; RM562 is upstream's.
+**Rechecked on 0.48.38 (tester, 2026-12-15 17:45-18:16Z, installed copy):** the two field descriptions and the three skills read as above; none of the old phrases (*"you already had"*, *"already carried"*, *"Ignore it"*) is left in `src/` or `skills/`. Descriptions only, so nothing to call. Residuals: none here; RM562 is upstream's.
 
 ## F251 — F241's fix: a `<<REPLACE>>` in `module_spec.yaml` still enriches green, and the refusal's row number matches no other tool
 
@@ -168,7 +168,7 @@ on two rows (0-based row). The refusal points at `lint_rows` for the cell, which
 
 **Fixed (lead, 0.48.38, f971230):** the spec is read through upstream's `reject_template_placeholders`, and a cell is numbered as `validate_module` numbers it.
 
-**Rechecked on 0.48.38 (tester, 2026-12-15 18:18Z, host MCP):** fresh copies of `r66_stub_title` and `r66_stub_s` (`data/interim/r68_stub_*`): `enrich_module(offline=true)` refuses both, *"… in module_spec.yaml: module.title"* and *"studies.csv line 20: pmid"* (line 20 holds the stub, column 5 is `pmid`); each directory's hashes equal its copy before the call, so *"Nothing was written"* holds. Residuals: none.
+**Rechecked on 0.48.38 (tester, 2026-12-15 17:45-18:16Z, host MCP):** fresh copies of `r66_stub_title` and `r66_stub_s` (`data/interim/r68_stub_*`): `enrich_module(offline=true)` refuses both, *"… in module_spec.yaml: module.title"* and *"studies.csv line 20: pmid"* (line 20 holds the stub, column 5 is `pmid`); each directory's hashes equal its copy before the call, so *"Nothing was written"* holds. Residuals: none.
 
 ## F250 — `verify_artifact`'s `checked` lists the README, inputs and sidecars when it stopped at the parquet
 
@@ -183,7 +183,7 @@ computed from the directory before the call.
 
 **Fixed (lead, 0.48.38, f971230):** on a failure the artifact is checked alone; if it fails, the rest moves to `not_checked` as not reached, and if it holds each part is hashed on its own.
 
-**Rechecked on 0.48.38 (tester, 2026-12-15 18:12-18:16Z, host MCP):** `r66_va_two` (parquet and README tampered) now answers `checked: ["artifact files (7) and artifact.digest"]` with `inputs`, `derived` and `readme` under `not_checked` as *"not reached"*. With the parquet intact, a bad input, a bad sidecar and the README are each named. Residual, filed as F254: within one part only the first bad file is named, while `checked` reports the whole part hashed.
+**Rechecked on 0.48.38 (tester, 2026-12-15 17:45-18:16Z, host MCP):** `r66_va_two` (parquet and README tampered) now answers `checked: ["artifact files (7) and artifact.digest"]` with `inputs`, `derived` and `readme` under `not_checked` as *"not reached"*. With the parquet intact, a bad input, a bad sidecar and the README are each named. Residual, filed as F254: within one part only the first bad file is named, while `checked` reports the whole part hashed.
 
 ## F107 — a session's MCP server dies mid-run when `uv sync` swaps its venv, and nothing says so until the next call
 
