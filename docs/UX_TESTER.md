@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`describe_spec_file` and `module_signature`, 2026-12-15 03:13-03:16Z, 0.48.36, host MCP, unattended** (after a
+/clear; the two least-mentioned tools in notes, findings and log). `describe_spec_file` holds: keys match the
+installed models one for one; a `module:`-only spec has no spec error (`r64_spec_min`); `namespace:` refused by name
+(`r64_spec_ns`); `version: v2` coerced and reported (`r64_spec_v2`). `module_signature`'s `defaults:` fold holds
+(`r64_sig_d` = `_e`; the first control `_c` was void, the model's own defaults being those values). **F246** (ours,
+low): its note says "authored content only", and a licence, title or `weighting:` edit leaves it unmoved
+(`r64_sig_*`). Asset `assets/module_signature_scope`. Next: the release recheck of F235-F246; the liaison's F234 S id
+(reply-by 03:30Z, 650172718).
+
 **`verify_artifact`, 2026-12-15 03:08-03:09Z, 0.48.36, host MCP, unattended** (after a /clear; the next low-count tool
 fit for unattended work: the account and org tools stay struck). Copies `data/interim/r63_va_*` of the polygon HFE
 download plus `r48_logs_out`, `r60_f230_out`, each with a `.before.sha256` (all unchanged after). **F244** (ours,
