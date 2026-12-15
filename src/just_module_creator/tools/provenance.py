@@ -348,6 +348,7 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
             orphans, orphans_why = (
                 prune.orphaned_studies(target, table, rows, kept_rows) if gone else ([], None)
             )
+            orphan_keys = sorted(set(orphans or []))
             result = PruneResult(
                 table=table,
                 key_column=label,
@@ -363,12 +364,15 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
                 unmatched_keep=unmatched,
                 ambiguous_keep=ambiguous,
                 orphaned_studies=None if orphans is None else len(orphans),
-                orphaned_study_keys=sorted(set(orphans or []))[:DROPPED_KEYS_SHOWN],
+                orphaned_study_keys=orphan_keys[:DROPPED_KEYS_SHOWN],
+                orphaned_study_keys_distinct=None if orphans is None else len(orphan_keys),
+                orphaned_study_keys_truncated=len(orphan_keys) > DROPPED_KEYS_SHOWN,
                 orphans_not_counted=orphans_why,
             )
             if orphans:
                 result.next_step = (
-                    f"{len(orphans)} studies.csv row(s) now cite a variant this trim removed "
+                    f"{len(orphans)} studies.csv row(s) now cite one of {len(orphan_keys)} "
+                    "variant(s) this trim removed "
                     "(validate_module warns study_variant_orphan). To drop them, run prune_rows "
                     "on studies.csv with the same keep list: an allele key matches its position "
                     "there, and a study row naming no variant is kept. Pass allow_unmatched=true "

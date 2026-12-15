@@ -6,6 +6,25 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F235 — `prune_rows`' `orphaned_study_keys` stops at 50 with no count and no flag, the shape F232 fixed in `dropped_keys`
+
+**Found:** 2026-12-15 02:31Z (the dry run on `r59_prune_brca`), tester, plugin 0.48.36, host MCP, unattended ·
+**Severity:** low · **Status:** resolved here (`tools/provenance.py`). Asset `assets/prune_rows_one_key_column`, section "Recheck on 0.48.36".
+
+F232 said the dry run *"cuts `dropped_keys` at 50 (said only in the schema)"*; 0.48.36 answers that with
+`dropped_distinct` and `dropped_keys_truncated`. The field the same fix added beside it, `orphaned_study_keys`, has
+neither. Its schema says *"The variants those studies cite, sorted, at most 50"*, and the answer says nothing. On the
+BRCA1/BRCA2 draft, keeping the three founder alleles by allele key, `orphaned_studies` is 12,123 (recounted by hand
+from `studies.csv`, 12,132 rows) over **4,457** distinct study keys, and `orphaned_study_keys` lists exactly 50 of
+them, all on chromosome 13, the head of the sort. Read as the answer it looks like it is, it says the orphans are 50
+BRCA2 positions. On the HFE draft (8 to 11 distinct keys) the list is whole and the reading is right, which is why
+the small fixture shows nothing.
+
+**Fixed (lead, 2026-12-15):** `PruneResult` carries `orphaned_study_keys_distinct` (null when not counted) and
+`orphaned_study_keys_truncated` beside the list, and `next_step` says "cite one of N variant(s)". Tested on the real
+HFE studies with the cut lowered to 3 (`tests/test_prune.py::test_the_orphan_list_says_how_many_it_leaves_out`,
+failing on the old code); the BRCA draft itself is not committed.
+
 ## F234 — `check_literature_coverage` says "10 of 10 loci were answered" on a module with 11, and the published record says the same
 
 **Found:** 2026-12-15 01:47-01:51Z (the records' `checked_at`), tester, plugin 0.48.34, host MCP, unattended ·

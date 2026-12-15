@@ -3008,7 +3008,18 @@ class PruneResult(BaseModel):
         ),
     )
     orphaned_study_keys: list[str] = Field(
-        default_factory=list, description="The variants those studies cite, sorted, at most 50."
+        default_factory=list,
+        description=(
+            "The variants those studies cite, sorted, at most 50; "
+            "`orphaned_study_keys_truncated` says when there are more."
+        ),
+    )
+    orphaned_study_keys_distinct: int | None = Field(
+        default=None,
+        description="How many distinct variants those studies cite; `null` when not counted.",
+    )
+    orphaned_study_keys_truncated: bool = Field(
+        default=False, description="True when `orphaned_study_keys` lists only the first 50."
     )
     orphans_not_counted: str | None = Field(
         default=None, description="Why `orphaned_studies` is null."

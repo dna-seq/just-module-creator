@@ -15,6 +15,8 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 
+from just_module_creator.tools import provenance
+
 FIXTURE = Path(__file__).resolve().parent.parent / "assets" / "pgx" / "dpyd_pharm_variants.csv"
 KEEP = ["rs3918290", "rs55886062"]
 
@@ -242,6 +244,29 @@ async def test_a_trim_names_the_studies_it_orphans_as_validate_does(make_client,
         r["rsid"] or f"{r['chrom']}:{r['start']}:{r['ref']}" for r in _rows(hfe / "studies.csv")
     }
     assert set(real.orphaned_study_keys) == cited - {"rs1800562", "6:26091590:G"}
+
+
+async def test_the_orphan_list_says_how_many_it_leaves_out(
+    make_client, hfe: Path, monkeypatch
+) -> None:
+    """F235: on the BRCA draft 4,457 distinct study keys were orphaned and the list showed
+    50 with no count, reading as 50 BRCA2 positions. The cut is lowered so the real HFE
+    studies cross it; the count is checked against the untruncated run."""
+    keep = ["rs1800562", "6:26091590:G:A"]
+    async with make_client(offline_settings(workspace=str(hfe.parent))) as client:
+        whole = (
+            await client.call_tool("prune_rows", _hfe_args(hfe, "variants.csv", keep, dry_run=True))
+        ).data
+        monkeypatch.setattr(provenance, "DROPPED_KEYS_SHOWN", 3)
+        cut = (
+            await client.call_tool("prune_rows", _hfe_args(hfe, "variants.csv", keep, dry_run=True))
+        ).data
+    assert whole.orphaned_study_keys_distinct == len(whole.orphaned_study_keys) > 3
+    assert not whole.orphaned_study_keys_truncated
+    assert cut.orphaned_study_keys == whole.orphaned_study_keys[:3]
+    assert cut.orphaned_study_keys_distinct == whole.orphaned_study_keys_distinct
+    assert cut.orphaned_study_keys_truncated
+    assert f"one of {whole.orphaned_study_keys_distinct} variant" in cut.next_step
 
 
 async def test_the_same_list_then_trims_the_studies_and_nothing_is_orphaned(

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`prune_rows` says how many variants a trim's orphaned studies cite** (F235): `orphaned_study_keys` stopped at 50 with no count, so on the BRCA1/2 draft its 50 chromosome-13 keys read as the whole of 4,457. `orphaned_study_keys_distinct` and `orphaned_study_keys_truncated` now sit beside it, as `dropped_distinct` and `dropped_keys_truncated` sit beside `dropped_keys`, and `next_step` names the count.
+
 ## [0.48.36] — 2026-12-15
 
 - **`check_literature_coverage` lists the loci it never asked** (F234): upstream's pass asks by rsID only, so a locus authored by coordinate was in no count, and on the HFE reference example (11 loci, 6:26091590 by coordinate) the answer read "10 of 10 loci were answered", leaving `total_loci - answered` at 0 while one locus was never established. A new `not_asked` lists each such coordinate with the tables naming it and any rsID `resolution.csv` holds there (rs773443949 for HFE), and leaves out one whose resolved rsID another row names, since the pass asked that rsID; `next_step` says "of the N rsIDs asked", names them, and names a table present but unreadable (a draft's `<<REPLACE>>` cells), whose loci are counted nowhere. The `verification.json` record's `subjects` still leaves them out; a count of loci not asked is upstream's to add.
