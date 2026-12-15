@@ -102,6 +102,13 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   19fff14: just-vcf reads the VCF, a GRCh37 VCF is lifted to GRCh38): our Limitations sentence "Liftover belongs to the
   source or the consumer" still holds. Saying that the consumer now does it would be new text, so it waits with the
   rest after desk #553. Plugin 0.48.39 changes no sentence (read against F257 and F261). D7 still waits: no preprint.
+- **Second unattended pass 2026-12-15** (22:55 CET, after a /clear): desk issues #553 #369 #484 #485 #524 read on the
+  forge, no new comment since 2026-11-30; no co-author commit, the companion paper unmoved since 19:00Z. The lead's
+  commits since (F261-F268, RM150, RM152) touch no sentence; the paper never names `registry_check` or
+  `compare_to_published`. **Watch at submission:** F265 (open, the lead's: a Codex first start cut short leaves the
+  install unusable until remove/add) sits under the paper's "installs in two commands" (Method's install paragraph and
+  the Conclusion). Still true as a count of commands; if F265 is open when a venue is chosen, a caveat is new text and
+  goes to the person as a proposal.
 
 ## Blind spots
 
