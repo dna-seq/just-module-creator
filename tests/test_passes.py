@@ -12,13 +12,14 @@ import contextlib
 import csv
 import json
 import re
+import shutil
 import time
 from dataclasses import fields
 from pathlib import Path
 
 import just_dna_format.verification as upstream_verification
 import pytest
-from conftest import offline_settings, routed_settings
+from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.draft import (
@@ -2828,3 +2829,38 @@ async def test_enrich_module_answer_store_false_runs_upstream_with_the_store_off
     assert len(stores) == 2
     assert stores[0] is not None, "the default run should see the host's store"
     assert stores[1] is None, "answer_store=false must reach upstream as a run with no store"
+
+
+# --------------------------------------------------------------------------- #
+# F241: a placeholder in any authored table stops enrich, as the description says
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize(
+    ("example", "table", "column"),
+    [
+        ("hfe_hemochromatosis", "studies.csv", "pmid"),
+        ("cyp2c19_star_alleles", "allele_function.csv", "allele"),
+    ],
+)
+async def test_a_placeholder_outside_variants_stops_enrich_and_writes_nothing(
+    make_client, tmp_path: Path, example: str, table: str, column: str
+) -> None:
+    """Upstream stops only on a `variants.csv` stub; these two enriched green on 0.48.36,
+    writing sidecars over the half-filled spec."""
+    spec = tmp_path / example
+    shutil.copytree(REFERENCE_EXAMPLES / example, spec)
+    path = spec / table
+    with path.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    rows[0][column] = "<<REPLACE>>"
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    before = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
+
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError, match=rf"{re.escape(table)}:1:{column}"):
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "offline": True})
+
+    after = {p.name: p.read_bytes() for p in spec.iterdir() if p.is_file()}
+    assert after == before, "a refusal writes nothing"

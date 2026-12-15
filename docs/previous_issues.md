@@ -6,6 +6,28 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F241 — `get_template` and `enrich_module` say a `<<REPLACE>>` anywhere makes enrich refuse; one in `studies.csv` enriches green
+
+**Found:** 2026-12-15 02:54-02:55Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (lint, validate
+and compile still refuse; the false claim is that enrich is one of the gates) · **Status:** resolved here (the two
+docstrings, `authoring.get_template` and `passes.enrich_module`). Asset
+`assets/enrich_passes_placeholder_in_studies`; copies `data/interim/r62_stub_v`, `r62_stub_s`.
+
+`get_template`: *"That placeholder is rejected before type coercion by every loader — including enrich"*;
+`enrich_module`: *"a `<<REPLACE>>` anywhere makes this refuse, deliberately"*. On the HFE reference with one cell set
+to the placeholder `get_template(stub=true)` marks: in `variants.csv` (`genotype`) `enrich_module(offline=true)`
+refuses, naming it; in `studies.csv` (`pmid`) it answers `success: true`, `resolved: 12`, says nothing of the stub,
+and writes `resolution.csv`, both ClinVar sidecars, the ClinVar licence row's `dataset` and `verification.json` over
+the half-filled spec. `lint_rows`, `validate_module` and `compile_module` (best-effort too) all refuse the same row.
+Widened 03:02-03:04Z: an `allele` stub in the CYP2C19 reference's `allele_function.csv` also enriches green
+(`resolved: 35`; `r62_stub_af`). Of three placements only `variants.csv` stops enrich. The promise is ours alone (no
+upstream document makes it).
+
+**Fixed (lead, 2026-12-15):** `enrich_module` scans every authored table (upstream's `DRAFTABLE` roster) for the
+placeholder before anything runs (`passes.placeholder_cells`) and refuses naming each cell as `table:row:column`,
+so the two descriptions are true. `tests/test_passes.py::test_a_placeholder_outside_variants_stops_enrich_and_writes_nothing`
+(the studies.csv and allele_function.csv cases, both failing on the old code; the directory's bytes unchanged).
+
 ## F246 — `module_signature` says it covers "the authored content"; a licence, title or `weighting:` edit leaves it unmoved
 
 **Found:** 2026-12-15 03:13-03:16Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (wording; the

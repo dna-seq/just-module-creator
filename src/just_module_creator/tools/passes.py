@@ -50,7 +50,7 @@ import anyio
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
-from just_dna_compiler.draft import DraftError
+from just_dna_compiler.draft import DRAFTABLE, DraftError
 from just_dna_compiler.resolution import pseudoautosomal_twin
 from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
 from just_dna_enricher.answer_store import answer_run
@@ -114,7 +114,7 @@ from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_lo
 from just_dna_enricher.verification import read_verification
 from just_dna_format import layout
 from just_dna_format.snapshot import read_release
-from just_dna_format.vocab import VALID_DECLARED_USE
+from just_dna_format.vocab import TEMPLATE_PLACEHOLDER, VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
 
 from just_module_creator import cli_map, panelspec
@@ -246,6 +246,29 @@ _FLAG_TO_ARG = {
 # keyed"), names the deletion itself, and offers `--kind`, a CLI flag: the key is the
 # placeholder plus "cannot be keyed", which both wordings share (F125), and the test feeds
 # `_translate` the compiler's own refusal rather than a copy of it.
+def placeholder_cells(spec_dir: Path) -> list[str]:
+    """Every authored cell still holding the template placeholder, as `table:row:column` (F241).
+
+    Upstream's enrich stops on one only in `variants.csv`; a stub in `studies.csv` or
+    `allele_function.csv` enriched green and wrote sidecars over a half-filled spec, while
+    this tool's description promised a refusal. The authored roster is upstream's
+    `DRAFTABLE`; rows count from 1 after the header.
+    """
+    found: list[str] = []
+    for name in sorted(DRAFTABLE):
+        path = spec_dir / name
+        if not path.is_file():
+            continue
+        with path.open(newline="", encoding="utf-8", errors="replace") as handle:
+            for number, row in enumerate(csv.DictReader(handle), start=1):
+                found.extend(
+                    f"{name}:{number}:{column}"
+                    for column, value in row.items()
+                    if value and TEMPLATE_PLACEHOLDER in value
+                )
+    return found
+
+
 _SPEC_PLACEHOLDER_REMEDY = (
     "No tool here takes a genome_build argument: the build is read from module_spec.yaml, "
     "so the repair is the spec itself. Replace the <<REPLACE>> in the field it names and "
@@ -878,6 +901,15 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         (`answer_usage` then reads `Live lookups (answer store off)`).
         """
         target = resolve_dir(spec_dir, settings)
+        stubs = await run_sync(lambda: placeholder_cells(target))
+        if stubs:
+            more = f"; and {len(stubs) - 5} more" if len(stubs) > 5 else ""
+            shown = "; ".join(stubs[:5]) + more
+            raise ToolError(
+                f"{len(stubs)} authored cell(s) still hold {TEMPLATE_PLACEHOLDER}: {shown}. "
+                "Enrich runs on a curated spec: decide those cells (`lint_rows` names each), "
+                "then run it again. Nothing was written."
+            )
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
         sequences = await _host_sequences(
