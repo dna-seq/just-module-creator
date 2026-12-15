@@ -902,7 +902,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             raise ToolError(f"the literature-coverage check could not run: {exc}") from exc
 
         attested, note = _attest(list(litvar_records(report)), target)
-        not_asked = await run_sync(lambda: litcov.unasked_loci(target, list(report.tables_read)))
+        asked = {locus.rsid for locus in report.loci if locus.rsid}
+        not_asked = await run_sync(
+            lambda: litcov.unasked_loci(target, list(report.tables_read), asked)
+        )
         tiers: dict[str, int] = {}
         for locus in report.loci:
             tiers[locus.tier or "unchecked"] = tiers.get(locus.tier or "unchecked", 0) + 1

@@ -24,6 +24,7 @@ import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from html import unescape
 from pathlib import Path
 from typing import IO
 from urllib.parse import quote
@@ -218,7 +219,8 @@ def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
         sheets: list[str] = []
         if "xl/workbook.xml" in names:
             book = archive.read("xl/workbook.xml").decode("utf-8", "replace")
-            sheets = re.findall(r'<sheet [^>]*name="([^"]*)"', book)
+            # An attribute's entities decoded: `1kgen &lt;0.01` is the sheet `1kgen <0.01`.
+            sheets = [unescape(name) for name in re.findall(r'<sheet [^>]*name="([^"]*)"', book)]
         # F233: a title is a whole cell string that *opens* with a supplementary label.
         # Matching the phrase anywhere returned footnote tails ("(see Methods and
         # Supplementary Table 2)") as titles, and reading the raw XML cut a title at
@@ -232,7 +234,7 @@ def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
         for name in names:
             if name.startswith("xl/worksheets/") and name.endswith(".xml"):
                 with archive.open(name) as part:
-                    strings.update(_cell_strings(part, "is"))
+                    strings.update(_cell_strings(part, "is", rows=_TITLE_ROWS))
     titles = {_clip(text) for text in strings if _TITLE.match(text)}
     return sheets, sorted(titles, key=_numbered)
 
@@ -251,9 +253,17 @@ _TITLE = re.compile(
 _TITLE_LIMIT = 300
 
 
-def _cell_strings(part: IO[bytes], container: str) -> Iterator[str]:
+#: How far down a sheet inline strings are read for titles. A title or a contents list sits
+#: at the top; a sheet's data rows can run to hundreds of megabytes of XML, and the shared
+#: strings part (Excel's form) is read whole anyway.
+_TITLE_ROWS = 200
+
+
+def _cell_strings(part: IO[bytes], container: str, rows: int | None = None) -> Iterator[str]:
     """Each cell string under ``container`` (``si`` shared, ``is`` inline), its rich-text
-    runs joined and entities decoded. Phonetic runs (``rPh``) are a reading aid, not text."""
+    runs joined and entities decoded, over the first ``rows`` rows when given. Phonetic
+    runs (``rPh``) are a reading aid, not text."""
+    seen = 0
     for _, element in ElementTree.iterparse(part, events=("end",)):
         tag = element.tag.rsplit("}", 1)[-1]
         if tag == container:
@@ -267,6 +277,9 @@ def _cell_strings(part: IO[bytes], container: str) -> Iterator[str]:
             element.clear()
         elif tag == "row":
             element.clear()
+            seen += 1
+            if rows is not None and seen >= rows:
+                return
 
 
 def _phonetic(element: ElementTree.Element) -> set[ElementTree.Element]:

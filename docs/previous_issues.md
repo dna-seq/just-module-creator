@@ -40,10 +40,10 @@ the unfilled HFE draft (`r57_litcov_draft`), `variants.csv` is in `tables_not_re
 
 **Fixed, our half (lead, 2026-12-15):** `check_literature_coverage` returns `not_asked`, every coordinate an
 rsID-bearing table it read names with no rsID, with the tables naming it and any rsID `resolution.csv` holds there
-(`litcov.unasked_loci`, over upstream's own `rsid_bearing_tables` and `load_csv_rows`). On the HFE reference example
+(`litcov.unasked_loci`, over upstream's own `rsid_bearing_tables` and `load_csv_rows`); a coordinate whose resolved rsID another row names is left out, because upstream asks that rsID (found in review: the first cut listed it). On the HFE reference example
 it lists `6:26091590` in `studies.csv` and `variants.csv`, resolved to rs773443949. `total_loci` is described as the
 rsIDs asked; `next_step` reads "N of the M rsIDs asked were answered", names the loci not asked, and names a table
-present but unreadable (the draft's `<<REPLACE>>` case). `tests/test_checks.py`, three new tests, all failing on the
+present but unreadable (the draft's `<<REPLACE>>` case). `tests/test_checks.py`, four new tests, all failing on the
 old code. **Still upstream's (to the liaison):** the `literature_coverage` record's `subjects` counts the asked loci
 only, and the report has no count of the ones it did not ask.
 
@@ -75,7 +75,7 @@ extensions and sizes, and every URL fetched. `fetch_supplementary` saved the wor
 **Fixed (lead, 2026-12-15):** a title is a whole cell string that opens with a supplementary label and its number
 (`supplementary._TITLE`: Table, Data, Dataset, File, "Additional file", "Table S1"; a number closed by ")" is a
 citation's tail), its rich-text runs joined and entities decoded by an XML parser (`_cell_strings`), sorted by number.
-Inline strings in each sheet are read as well as the shared-strings part: openpyxl, and pandas through it, writes
+Inline strings in each sheet's top 200 rows are read as well as the shared-strings part: openpyxl, and pandas through it, writes
 every cell inline, so a workbook from either returned no titles at all (found writing the tests). On the three
 workbooks above: Bell's 18 titles exactly; Kunkle's 31 tables give 51 strings, the contents sheet's short titles and
 the sheets' own longer ones, none cut, no cross-reference; PLOS's title whole. `tests/test_supplementary.py`, four new

@@ -963,6 +963,27 @@ async def test_literature_coverage_names_a_table_it_could_not_read(
     assert "counted nowhere" in report.next_step
 
 
+async def test_a_coordinate_whose_rsid_another_row_names_was_asked(
+    make_client, hfe_spec: Path
+) -> None:
+    """Upstream asks rs773443949 once any row names it, and folds the coordinate rows'
+    `resolution.csv` alleles into it; that coordinate is then not unasked."""
+    studies = _rows(hfe_spec, "studies.csv")
+    studies.append(dict.fromkeys(studies[0], "") | {"rsid": "rs773443949", "pmid": "10348824"})
+    _write_rows(hfe_spec, "studies.csv", studies)
+
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_literature_coverage", {"spec_dir": str(hfe_spec), "detail": True}
+            )
+        ).data
+
+    assert "rs773443949" in {locus.rsid for locus in report.loci}
+    assert report.not_asked == []
+    assert "not asked" not in report.next_step
+
+
 async def test_literature_coverage_on_a_module_keyed_by_rsid_lists_nothing_unasked(
     make_client, hfe_spec: Path
 ) -> None:

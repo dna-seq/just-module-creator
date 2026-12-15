@@ -33,11 +33,12 @@ class UnaskedLocus:
     resolved_rsids: list[str] = field(default_factory=list)
 
 
-def unasked_loci(spec_dir: Path, tables_read: list[str]) -> list[UnaskedLocus]:
+def unasked_loci(spec_dir: Path, tables_read: list[str], asked: set[str]) -> list[UnaskedLocus]:
     """Coordinates named by rows without an rsID, in the rsID-bearing tables the pass read.
 
-    Sorted by chromosome text then position, so the answer is stable. A row with neither an rsID
-    nor a coordinate (a study naming no variant) names no locus and is not counted.
+    A coordinate whose rsID in `resolution.csv` another row names, and so the pass asked, is not
+    listed. Sorted by chromosome text then position, so the answer is stable. A row with neither an
+    rsID nor a coordinate (a study naming no variant) names no locus and is not counted.
     """
     found: dict[tuple[str, int], UnaskedLocus] = {}
     for name, model in sorted(rsid_bearing_tables().items()):
@@ -59,7 +60,7 @@ def unasked_loci(spec_dir: Path, tables_read: list[str]) -> list[UnaskedLocus]:
             key = (str(row.chrom or "").strip(), row.start)
             if rsid and key in found and rsid not in found[key].resolved_rsids:
                 found[key].resolved_rsids.append(rsid)
-    return [found[key] for key in sorted(found)]
+    return [found[key] for key in sorted(found) if not set(found[key].resolved_rsids) & asked]
 
 
 def _rows(spec_dir: Path, name: str, model: type) -> list:

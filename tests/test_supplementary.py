@@ -204,9 +204,11 @@ def test_a_title_split_into_rich_text_runs_and_escaped_entities_reads_whole(tmp_
         {
             "Supplementary Table 14": [title, cross],
             "Supplementary Table 2": ["Supplementary Table 2. Sample description", "rs429358"],
+            "MAF <0.01": ["rs429358"],
         },
     )
-    _, found = S.workbook_sheets(book)
+    sheets, found = S.workbook_sheets(book)
+    assert "MAF <0.01" in sheets  # an escaped name (`&lt;`) is decoded too
     assert found == [
         "Supplementary Table 2. Sample description",
         "Supplementary Table 14. Significant results with expressed genes (FPKM > 10) at q<0.05",
@@ -238,15 +240,22 @@ def test_excels_shared_strings_are_read_run_by_run_with_entities_decoded(tmp_pat
         )
         archive.writestr(
             "xl/sharedStrings.xml",
-            f'<sst xmlns="{ns}" count="3" uniqueCount="3">'
+            f'<sst xmlns="{ns}" count="6" uniqueCount="6">'
             "<si><r><rPr><b/></rPr><t>Supplementary Table 14. Significant r</t></r>"
             '<r><t xml:space="preserve">esults (FPKM &gt; 10)</t></r>'
             '<rPh sb="0" eb="1"><t>PHONETIC</t></rPh></si>'
             "<si><t>Genes near the loci (see Supplementary Table 8) are also reported.</t></si>"
-            "<si><t>rs429358</t></si></sst>",
+            "<si><t>rs429358</t></si>"
+            "<si><t>SUPPLEMENTARY DATA 10: Variants associated with serum iron</t></si>"
+            "<si><t>SUPPLEMENTARY DATA 2: Variants associated with ferritin</t></si>"
+            "<si><t>(see Methods and Supplementary Table 2)</t></si></sst>",
         )
     _, found = S.workbook_sheets(book)
-    assert found == ["Supplementary Table 14. Significant results (FPKM > 10)"]
+    assert found == [
+        "SUPPLEMENTARY DATA 2: Variants associated with ferritin",
+        "SUPPLEMENTARY DATA 10: Variants associated with serum iron",
+        "Supplementary Table 14. Significant results (FPKM > 10)",
+    ]
 
 
 def test_a_non_workbook_reports_empty_rather_than_raising(tmp_path: Path) -> None:
