@@ -81,6 +81,7 @@ from just_module_creator.tools._shared import (
     to_alterations,
     to_findings,
 )
+from just_module_creator.tools.refresh import REWRITTEN_WHOLE
 
 log = get_logger()
 
@@ -368,6 +369,27 @@ _MACHINE_REFUSAL = (
     "Prefer fixing the input where the input is what is wrong. licensing.csv is the one "
     "fact sidecar authored outright, and describe_table answers it."
 )
+
+#: F253: the refusal above was given for every sidecar, so under the concordance pair it
+#: told an author to mark a hand row with a `source` column those tables do not have, in
+#: a file `enrich_module` replaces whole. These two get their own sentence; the set is
+#: `refresh.REWRITTEN_WHOLE`, held against upstream's writer by a test.
+_REWRITTEN_WHOLE_REFUSAL = (
+    "An enricher pass writes this file and the compiler fact-hashes it into the artifact. "
+    "Read it; do not write in it. Unlike the other sidecars it is rewritten whole rather "
+    "than merged: every enrich_module run that consults an authority replaces it, so a row "
+    "you type here is gone after the next run, whatever its `authority` or status says, "
+    "and the table has no `source` column to mark one with (strict validate refuses an "
+    "extra column). Your judgement about a contested subject goes in `overrides.csv`, "
+    "against this table, where it survives and the compile reads it."
+)
+
+
+def _machine_refusal(csv_name: str) -> str:
+    """The refusal for one produced table: merged tables and the rewritten pair differ."""
+    if csv_name in REWRITTEN_WHOLE:
+        return _REWRITTEN_WHOLE_REFUSAL
+    return _MACHINE_REFUSAL
 
 
 def _machine_kind(name: str) -> str:
@@ -833,15 +855,16 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
                 column["notes"] = jsonable(notes[column["vocabulary"]])
         # The merge key, from the same accessor `describe_table` renders for an authored
         # kind — it answers for the machine-produced tables too since 0.6.5 (`S51`), which
-        # is the half that matters here: these files are merge-not-clobber, so the key is
-        # what decides whether a re-run updates your row or appends beside it.
+        # is the half that matters here: these files are merge-not-clobber (the concordance
+        # pair excepted, `REWRITTEN_WHOLE`), so the key is what decides whether a re-run
+        # updates your row or appends beside it.
         key = hints.key_fields(name)
         return MachineTableDescription(
             csv=name,
             model=model.__name__,
             columns=columns,
             key=jsonable(asdict(key)) if key is not None else {},
-            refusal=_MACHINE_REFUSAL,
+            refusal=_machine_refusal(name),
             produced_by=schema_versions(),
         )
 

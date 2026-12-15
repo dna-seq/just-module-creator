@@ -160,8 +160,10 @@ log = get_logger()
 VALID_USE = tuple(sorted(VALID_DECLARED_USE))
 
 _REGENERATE_NOTE = (
-    "An existing sidecar is authoritative and merged, never clobbered. To "
-    "regenerate resolution.csv after changing the spec you must DELETE it first, "
+    "An existing sidecar is authoritative and merged, never clobbered, except the "
+    "concordance pair (clin_sig_concordance.csv, clin_sig_authority_calls.csv), which "
+    "this run replaces whole: a row typed there is gone, and the judgement belongs in "
+    "overrides.csv. To regenerate resolution.csv after changing the spec you must DELETE it first, "
     "or stale rows persist silently. Moving it aside and re-enriching is also the "
     "only way to ask whether an injected table still agrees with the sources."
 )

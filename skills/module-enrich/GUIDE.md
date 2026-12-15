@@ -256,7 +256,9 @@ records it.
 ## Re-running this stage
 
 **An existing sidecar is authoritative and merged, never clobbered** — so a re-run after changing an
-authored identity refreshes nothing, silently. The delete is the operation, and the delete is what costs
+authored identity refreshes nothing, silently. The concordance pair is the exception: `enrich_module`
+rewrites both tables whole, so never type a row there; a judgement on a contested subject is an
+`overrides.csv` row. The delete is the operation, and the delete is what costs
 you `source="manual"` rows.
 
 **[`module-refresh`](../module-refresh/GUIDE.md) owns all of it**: what deleting each sidecar costs, `refresh_sidecar`, and the two

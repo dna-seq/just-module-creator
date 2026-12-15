@@ -1,7 +1,8 @@
 """Re-deriving one derived sidecar without destroying what a human put in it.
 
-Every derived sidecar is **merge-not-clobber**: a pass that finds a row already
-recorded leaves it exactly as it is. That is what makes a hand-corrected number
+Every derived sidecar but the concordance pair (`REWRITTEN_WHOLE`, replaced on every
+run) is **merge-not-clobber**: a pass that finds a row already recorded leaves it
+exactly as it is. That is what makes a hand-corrected number
 survive a re-run, and it is also why a re-run refreshes *nothing*. To ask a
 source whether it still says what the file says, the file has to be **deleted
 first** — and deleting it discards the author's rows along with the stale ones.
@@ -90,6 +91,7 @@ from just_dna_compiler import hints
 from just_dna_compiler.compiler import load_csv_rows
 from just_dna_enricher.assertions import ClinicalAssertionError, enrich_clinical_assertions
 from just_dna_enricher.clingen import ClinGenError, ClinGenUnavailable, enrich_dosage_sensitivity
+from just_dna_enricher.concordance import AUTHORITY_CALLS_CSV, CONCORDANCE_CSV
 from just_dna_enricher.enrich import EnrichmentError, IdentifierUnavailable, enrich
 from just_dna_enricher.frequencies import (
     FrequencyEnrichmentError,
@@ -476,13 +478,14 @@ _CONCORDANCE_REFUSAL = (
     "clin_sig leg writes both tables; a run where no authority could be consulted writes "
     "nothing, so the previous record survives rather than being emptied."
 )
-#: Spelled here rather than imported from `just_dna_enricher.concordance`, which is a
-#: whole module the installed 0.6.6 does not ship — a top-level import of it would make
-#: this file unloadable on the declared floor. Every other key in both dicts is a
-#: literal for the same reason the ROSTER keys are, and the names are pinned against
-#: `FACT_CSVS` by `test_refresh.py` rather than trusted.
-UNREFRESHABLE["clin_sig_concordance.csv"] = _CONCORDANCE_REFUSAL
-UNREFRESHABLE["clin_sig_authority_calls.csv"] = _CONCORDANCE_REFUSAL
+#: The sidecars whose producer replaces them whole on every run instead of merging, so a
+#: row typed into one is erased by the next `enrich_module`, whatever it is marked with.
+#: Named from upstream's own constants; `describe_machine_table` reads it to give these two
+#: a refusal of their own (F253), and `test_authoring.py` holds it against upstream's
+#: writer by erasing a hand row on a copy of the HFE reference.
+REWRITTEN_WHOLE: frozenset[str] = frozenset({CONCORDANCE_CSV, AUTHORITY_CALLS_CSV})
+for _name in REWRITTEN_WHOLE:
+    UNREFRESHABLE[_name] = _CONCORDANCE_REFUSAL
 
 #: A third kind of refusal, and it is neither of the two above. `sources.csv` has no
 #: producer anywhere; the concordance pair has one whose shape makes a capture pointless.
@@ -895,8 +898,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
     ) -> SidecarRefreshReport:
         """Re-derive one derived sidecar against its source, keeping your own rows.
 
-        Every derived sidecar is **merge-not-clobber**: a re-run adds rows and refreshes
-        nothing already recorded, so asking a source whether it still says what the file
+        A derived sidecar is **merge-not-clobber** (the concordance pair excepted, which
+        `enrich_module` rewrites whole): a re-run adds rows and refreshes nothing already
+        recorded, so asking a source whether it still says what the file
         says means deleting the file first — which discards the rows a human worked out
         along with the stale ones. This does that sequence reversibly: it copies the
         file somewhere durable *outside* the spec directory and verifies the copy before

@@ -9,10 +9,16 @@ because we are re-testing just-dna-format.
 from __future__ import annotations
 
 import json
+import shutil
 from importlib import metadata
+from pathlib import Path
 
 import pytest
-from conftest import KNOWN_REGISTRY_LAG, registry_lag
+from conftest import KNOWN_REGISTRY_LAG, REFERENCE_EXAMPLES, registry_lag
+from just_dna_enricher import concordance
+
+from just_module_creator.tools import authoring as authoring_tools
+from just_module_creator.tools import refresh as refresh_tools
 
 # The versions the stamp must report, computed here rather than pasted. A literal
 # would be the very defect these tests guard: a version written down once agrees
@@ -584,6 +590,56 @@ async def test_every_machine_produced_sidecar_answers_its_columns(client):
         "describe_machine_table", {"csv_name": "resolution.csv"}
     )
     assert resolution.data.key["rule"] == "subject"
+
+
+async def test_a_machine_table_refusal_fits_the_table_it_is_given_for(client):
+    """F253: one refusal for every sidecar told an author to mark a hand row with `source`.
+
+    The concordance pair has no `source` column (strict validate refuses one as an extra
+    input) and is rewritten whole by every `enrich_module`, so a row typed there, marked or
+    not, is gone after the next run. Two producers are compared: the model's own fields
+    say whether the marker exists, and `REWRITTEN_WHOLE` says which tables drop a hand row;
+    the next test holds that set against upstream's writer.
+    """
+    produced = authoring_tools._PRODUCED_MODELS
+    # Floor the inputs: the pair must be in the roster, or the loop below proves nothing.
+    assert set(produced) >= refresh_tools.REWRITTEN_WHOLE
+    assert len(set(produced) - refresh_tools.REWRITTEN_WHOLE) >= 8
+    for csv_name, model in sorted(produced.items()):
+        refusal = (
+            await client.call_tool("describe_machine_table", {"csv_name": csv_name})
+        ).data.refusal
+        if csv_name in refresh_tools.REWRITTEN_WHOLE:
+            assert "rewritten whole" in refusal
+            assert "overrides.csv" in refusal
+            assert "MERGE" not in refusal and "`source` is that marker" not in refusal
+        else:
+            # Every merged table carries the marker the text names; a new one without it
+            # must fail here rather than be told to add a column validate refuses.
+            assert "source" in model.model_fields, csv_name
+            assert "`source` is that marker" in refusal
+
+
+def test_the_rewritten_whole_set_is_what_upstreams_writer_does(tmp_path: Path) -> None:
+    """A hand row in the authority-call table is erased by the next concordance write.
+
+    Run on a copy of the HFE reference example, whose record is real: a `manual` row is
+    appended (the vocabulary documents it), and upstream's writer is called as a run that
+    found nothing contested calls it. The row must be gone; were it kept, the pair would be
+    merged and `REWRITTEN_WHOLE` would be the wrong set.
+    """
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    calls = spec / concordance.AUTHORITY_CALLS_CSV
+    with calls.open("a", encoding="utf-8", newline="") as handle:
+        handle.write("rs1800562,A/A,manual,recorded,pathogenic,,,,,2026-12-15T00:00:00Z\n")
+    assert "manual" in calls.read_text(encoding="utf-8")
+    concordance.write_concordance_tables(spec, [], [])
+    assert "manual" not in calls.read_text(encoding="utf-8")
+    assert {
+        concordance.CONCORDANCE_CSV,
+        concordance.AUTHORITY_CALLS_CSV,
+    } == refresh_tools.REWRITTEN_WHOLE
 
 
 async def test_a_machine_table_answer_carries_no_authoring_fields(client):
