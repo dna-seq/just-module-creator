@@ -1,5 +1,5 @@
 manuscript: manuscript.tex
-updated: '2026-12-04'
+updated: '2026-12-15'
 status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 6 are settled, 4 wait on desk questions (D4, D6, D14, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
 priority_provenance:
   paper1: Current author choices are in paper1-just-dna-lite.record.yaml and final October 2026 strategy
@@ -325,13 +325,17 @@ venue_facts:
     - https://info.arxiv.org/help/license/index.html
     exempt: []
 related_manuscripts:
-- manuscript: ../../../just-dna-lite/docs/manuscript/v0.6/paper1-just-dna-lite.md
+- manuscript: ../../../just-dna-lite/docs/manuscript/v0.7/paper1-just-dna-lite.md
   relationship: Paper1 consumes modules, annotates genomes, computes polygenic scores and reports benchmark
     performance; paper2 authors/evaluates/shares content and does not process samples.
   status: EASRP 2026 entry, no proceedings; not selected, not published and not under review, according
     to October author planning.
   dependency: A citable paper1 preprint is sufficient for paper2's runtime/consumer references; no checked
     rule requires paper1 journal acceptance.
+  figures_quoted: Our 33 to 65 seconds (Method, the sample path) is the range of paper1's Table 2 medians for full
+    runs, 33.2, 38.4 and 65.1 s at v0.7. Our text said four call sets, true of v0.6; v0.7 dropped the unpublished
+    2023 one (33.7 s), so it says three since 2026-12-15, an evidence-backed fix by the writer seat. Read the two
+    again whenever paper1 moves a round.
 publication_sequence:
 - Recover paper2 later-round raw outputs and tie the printed table to exact prompt/reference/model/host/plugin/server-build/attempt
   identifiers before posting. Git distinguishes this round from the committed preparation corpus; no numerical

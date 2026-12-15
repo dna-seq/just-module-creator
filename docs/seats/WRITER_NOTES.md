@@ -95,6 +95,13 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   three others), ours 24 in five namespaces on 25 November. The paper's `curator` sentences still hold on format
   0.11 (checked by symbol). The master's version pins (0.27.0, compiler 0.6.6, 0.48.20) are of the runs, so the
   0.48.21-0.48.33 releases owe the paper nothing. Nothing else is unblocked: every open item waits on the desk.
+- **Unattended pass 2026-12-15** (from about 21:20 CET): desk unchanged (the same five open, no comments), no co-author
+  commit. The 2026-12-14 reading of paper 1 v0.7 had missed one mismatch, since it looked only where paper 1 names the
+  plugin: our "four call sets" (33 to 65 s) was v0.6's count, v0.7 times three; corrected, range unchanged, the
+  quoted medians now in the record (`related_manuscripts`, `figures_quoted`). Paper 1 moved again today (1e4bccb,
+  19fff14: just-vcf reads the VCF, a GRCh37 VCF is lifted to GRCh38): our Limitations sentence "Liftover belongs to the
+  source or the consumer" still holds. Saying that the consumer now does it would be new text, so it waits with the
+  rest after desk #553. Plugin 0.48.39 changes no sentence (read against F257 and F261). D7 still waits: no preprint.
 
 ## Blind spots
 
