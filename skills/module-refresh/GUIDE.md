@@ -27,6 +27,11 @@ human-overridable, which is the whole reason a curator may correct one.
 So the failure mode is silence. You re-run the pass, it reports success, and nothing changed. **If you
 expected a value to move and it did not, the file is still there.**
 
+A check that compares recorded rows has the same blind spot: after an authored edit or a `reverse`,
+`enrich_module` writes `placement_agreement` back over 0 subjects and warns, and only
+`refresh_sidecar(sidecar='resolution.csv')` brings the comparison back
+([`verification.md`](../module-tables/references/verification.md) gotcha 4).
+
 ### `refresh_sidecar` is the interface. Do not do the delete by hand
 
 **It is always registered — there is no flag to set and nothing to switch on.** If you were about to write

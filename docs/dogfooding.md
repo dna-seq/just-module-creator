@@ -123,35 +123,6 @@ as the roster would report the licence table twice. RM19 and the 0.12.0 changelo
 an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
 source's answer), so it is the lead's to decide, not to infer.
 
-## F223 — after `reverse_module`, re-running `enrich_module` restores `placement_agreement` by name with nothing compared; only `refresh_sidecar` brings it back whole
-
-**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F212's re-attest
-probe · **Severity:** low · **Status:** open; ours (`reverse_module`'s `next`, `verification.md`; to the lead).
-Asset `assets/reverse_reattest_placement_hfe`.
-
-`reverse_module` says *"re-run what produced them on the reversed spec ... Then `close_module`"*, naming each lost
-check with its producer but no tool. `enrich_module` on the reversed HFE copy writes all nine names back; eight match
-the original's scope, but `placement_agreement` comes back `skipped: nothing_to_check` with 0 subjects where the
-original compared 10, because the reversed `resolution.csv` is kept (`source=reversed`) and upstream compares
-recorded rows only under `--rederive`. `refresh_sidecar("resolution.csv")` on a second copy re-derives the file
-(fact signature unmoved) and the check returns at 10. A record with the right name and an empty scope is easy to
-read as restored. Separately, `verification.md`'s producer table (the 0.6.4 walk) lists five members for
-`enrich_module`; on 0.11.0 it wrote all nine of these. Closed and compiled later the same day: both copies close and compile strict green with the same six
-warnings and content signature, and the manifest ships `placement_agreement` at 0 from the enrich-only copy with no
-warning. `audit_module`'s `checks_that_never_ran` does name it (*"recorded rows are compared only under
---rederive"*): findable, but the route, `refresh_sidecar("resolution.csv")`, is named nowhere. `compare_modules`
-from the original says nothing of it (F224).
-
-**Scope, corrected 2026-12-14 22:12Z (commit b9c40c5) (wider than `reverse_module`, narrower than every re-run).** Three re-enriches on
-0.48.33: the untouched original (`r46_bind`, its 0.7.3 record still binding the authored bytes) keeps
-`placement_agreement` at 10, as `verification.md` point 4 says `merge_records` does. A copy whose authored bytes moved
-by one `module.name` edit (`r46_store_on`, `r46_store_off`, from `r44_hfe_check`) records it at 0,
-`nothing_to_check`, like the reversed copy. So the trigger is a record that no longer binds, which any authored
-edit followed by `enrich_module` produces, not only `reverse_module`; `module-refresh`'s *"a re-run does not
-refresh anything already recorded"* is about sidecars and says nothing of this. The registry's own rebuild of
-`test-sheep/test_hfe_hemochromatosis@0.1.0` (from `r44_hfe_check`, the renamed copy) also records 0, so the
-server does not re-derive either (observed on that copy; a reversed spec was not published).
-
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
 **Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·

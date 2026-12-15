@@ -64,7 +64,7 @@ There is no author column here. Use these words:
 
   | command | members it can emit |
   |---|---|
-  | `just-dna-enricher enrich` (jmc `enrich_module`) | `reference_allele`, `rsid_currency`, `clinical_significance`, `genome_build_agreement`, `rsid_coordinate_agreement` |
+  | `just-dna-enricher enrich` (jmc `enrich_module`) | `reference_allele`, `rsid_currency`, `clinical_significance`, `genome_build_agreement`, `rsid_coordinate_agreement`; on 0.11.0 also `placement_agreement`, `dataset_currency`, `evidence_status_currency`, `published_refutation` (written on one HFE module, 2026-12-14) |
   | `literature` (jmc `enrich_literature_pass`) | `citation_existence`, `citation_identifier`, `provenance_quote` |
   | `check-identifiers` | `gene_symbol_currency`, `trait_currency`, `gene_locus_agreement` |
   | `check-acmg` | `acmg_secondary_findings` |
@@ -292,6 +292,10 @@ Ordered by how likely a first-timer is to hit them.
    existing_still_binds=True)` → keeps `subjects=13`; with `existing_still_binds=False` → `skipped=offline`.
    The condition is not a knob: once the authored bytes have moved, the old answer "describes rows that
    no longer exist". Newest-wins still holds `ran`→`ran` (measured: 13→99) and `skip`→`skip`.
+   **So one record comes back empty after any authored edit or a `reverse`:** `placement_agreement`
+   compares recorded `resolution.csv` rows only under `--rederive`, and a re-run keeps them, so it is
+   rewritten at 0 subjects, `nothing_to_check`, under its own name. `enrich_module` warns when it does;
+   `refresh_sidecar(sidecar='resolution.csv')` brings it back whole (F223).
 5. **The corpus's own README is stale about which checks exist, and it is the most-cited source.**
    `reference_examples/hboc_palb2/README.md:37-56` says *"five of seven checking passes attest
    nothing"* and that only five of the vocabulary's members can ever be emitted, with a twelve-name

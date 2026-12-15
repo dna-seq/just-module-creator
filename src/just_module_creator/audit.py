@@ -55,6 +55,7 @@ from just_dna_format.verification import attestation_failure, module_binding
 from just_dna_format.vrs import normalize_chrom
 from just_dna_registry.specfiles import FACT_CSVS, RESOLUTION_CSV, SOURCES_CSV
 
+from just_module_creator import cli_map
 from just_module_creator.models import AuditSignal, ColumnFill
 
 SPEC_YAML = "module_spec.yaml"
@@ -300,6 +301,10 @@ def checks_that_never_ran(spec_dir: Path) -> AuditSignal:
         + (f" ({r.detail})" if (r.detail or "").strip() else "")
         for r in sorted(skipped, key=lambda r: r.check)
     ]
+    # F223: a reason that names an enricher flag ("recorded rows are compared only under
+    # --rederive") names the CLI's route, not this surface's. Which tool does it here is
+    # `cli_map`'s, one line per flag or command named, so the route is not left to guess.
+    detail += cli_map.for_messages(r.detail or "" for r in skipped)
     detail.append(
         "a check with no record at all is invisible here: there is no published roster of what "
         "should have run, so this reads the records present and nothing else."

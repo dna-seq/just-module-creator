@@ -205,7 +205,10 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
                 next_step += (
                     " To restore the check records, re-run what produced them on the reversed "
                     "spec (`lost_checks` names each check and its producer: an enricher's are "
-                    "its enrich passes, the check tools record their own)."
+                    "its enrich passes, the check tools record their own). `enrich_module` "
+                    "writes `placement_agreement` back over 0 subjects, since it keeps the "
+                    "reversed resolution.csv; `refresh_sidecar(sidecar='resolution.csv')` "
+                    "re-derives it and brings that comparison back."
                 )
             if verification is not None and verification.closure is not None:
                 next_step += " Then `close_module` once you are satisfied with it."

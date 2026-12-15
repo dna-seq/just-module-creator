@@ -184,6 +184,17 @@ FLAGS: dict[str, tuple[str, str]] = {
         "`refresh_sidecar`, `enrich_facts` or `enrich_gwas_effects`), spelled `non_commercial` "
         "or `non-commercial`",
     ),
+    # F223: a verification record says "recorded rows are compared only under --rederive", and
+    # several enricher lines say "`enrich --rederive` re-answers them", naming the flag with a
+    # command spelling the map does not match. `enrich_module` has no such argument on purpose:
+    # `refresh_sidecar` is the re-derive here (docs/UPSTREAM_COMPILER.md's register says why).
+    "--rederive": (
+        f"{ENRICHER} enrich",
+        "`refresh_sidecar` here: it captures the table, re-derives it, and restores the capture "
+        "if the answer comes back partial; for what `enrich_module` writes, "
+        "`refresh_sidecar(sidecar='resolution.csv')`. A plain `enrich_module` re-run keeps "
+        "every recorded row and compares none of them",
+    ),
     "--sequence-uri": (
         f"{ENRICHER} enrich",
         "the `sequence_uri` argument of `enrich_module` (which also mints what `vrs mint` "

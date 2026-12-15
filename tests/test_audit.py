@@ -235,6 +235,28 @@ def test_a_skip_is_reported_with_upstreams_own_reason_verbatim(module: Path):
     assert any("offline" in line for line in signal.detail)
 
 
+def test_a_skip_that_names_the_rederive_flag_names_the_tool_that_does_it_here(module: Path):
+    """F223: the tester's HFE copy, `placement_agreement` 0 after an authored edit and a
+    re-enrich. The audit quoted "only under --rederive" and left the route to guess; here it
+    is `refresh_sidecar` on `resolution.csv`. Upstream's detail string, verbatim (0.11.0)."""
+    _verification(
+        module,
+        {
+            "check": "placement_agreement",
+            "skipped": "nothing_to_check",
+            "detail": "no placement this run made was also placed by a witness asked about it, "
+            "so none was compared — recorded rows are compared only under --rederive",
+        },
+        {"check": "gene_symbol_currency", "subjects": 22, "findings": 0},
+    )
+    signal = audit.checks_that_never_ran(module)
+    assert signal.state == "decide"
+    assert any("placement_agreement: did not run" in line for line in signal.detail)
+    assert any(
+        "refresh_sidecar(sidecar='resolution.csv')" in line for line in signal.detail
+    ), signal.detail
+
+
 def test_an_attestation_over_other_bytes_is_not_computed_rather_than_decided(module: Path):
     """F138: the compiler drops a stale attestation, so its records describe no module here.
 

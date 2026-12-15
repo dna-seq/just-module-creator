@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A check that compared nothing for want of a re-derive names the route** (F223): after an authored edit or a `reverse_module`, `enrich_module` writes `placement_agreement` back under its own name over 0 subjects, because upstream compares recorded `resolution.csv` rows only under `--rederive`. `enrich_module` now warns when a check it recorded was skipped that way, `audit_module`'s `checks_that_never_ran` and every upstream line naming `--rederive` say that here it is `refresh_sidecar(sidecar='resolution.csv')`, and `reverse_module`'s `next`, `verification.md` and `module-refresh` say so.
+
 - **`registry_search` shows a module's subtitle** (F226): each card now carries `short_description`, so a subtitle set with `registry_set_subtitle` reads back from a search as well as from `registry_get_module`.
 
 - **`registry_yank` no longer promises a previous version** (F225): yanking a module's only version said new installs "land on the previous good version" when there was none. The message now says new installs get the newest version not yanked, and that a module's only version yanked leaves `latest` with no published version.

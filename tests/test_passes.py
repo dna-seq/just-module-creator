@@ -16,9 +16,11 @@ import time
 from dataclasses import fields
 from pathlib import Path
 
+import just_dna_format.verification as upstream_verification
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.draft import (
     DraftError,
     DraftReport,
@@ -38,6 +40,7 @@ from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
 from just_dna_enricher.vrs import MintResult
+from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
 
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
@@ -2156,6 +2159,71 @@ async def test_a_withdrawn_rsid_is_named_in_the_answer(make_client, tmp_path, mo
     assert "rs2152382691 at 6:56464724 C>A" in line
     assert "drop the rsID and keep the coordinates" in line
     assert "rs332" not in line
+
+
+async def test_a_check_left_empty_for_want_of_a_rederive_names_the_route(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F223 (tester, `assets/reverse_reattest_placement_hfe`): after an authored edit a re-run
+    wrote `placement_agreement` back under its own name over 0 subjects, where the original
+    compared ten, and the answer said nothing. The record and its detail are upstream's, the
+    detail verbatim from 0.11.0; the route here is `refresh_sidecar` on resolution.csv."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    records = [
+        VerificationRecord(
+            check="placement_agreement",
+            subjects=0,
+            findings=0,
+            skipped="nothing_to_check",
+            detail="no placement this run made was also placed by a witness asked about it, so "
+            "none was compared — recorded rows are compared only under --rederive",
+            source="clinvar",
+            release=None,
+            checked_at="2026-12-14T21:59:00Z",
+        ),
+        VerificationRecord(
+            check="reference_allele",
+            subjects=12,
+            findings=0,
+            skipped=None,
+            detail=None,
+            source="ensembl",
+            release=None,
+            checked_at="2026-12-14T21:59:00Z",
+        ),
+    ]
+    upstream_verification.write_verification(
+        upstream_verification.attest(
+            records,
+            upstream_verification.module_binding(authored_input_entries(spec)),
+            producer="just-dna-enricher 0.11.0",
+            produced_at="2026-12-14T21:59:00Z",
+            difficulty=4,
+        ),
+        spec / "verification.json",
+    )
+
+    class _Result:
+        rows: list[ResolutionRow] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.success, "the haystack: the pass answered"
+    [line] = [w for w in report.warnings if "compared nothing" in w]
+    assert line.startswith("placement_agreement compared nothing (nothing_to_check: ")
+    assert "refresh_sidecar(sidecar='resolution.csv')" in line
+    assert "reference_allele" not in line, "a record that compared rows is not named"
 
 
 async def test_a_pseudoautosomal_twin_reads_as_one_place_not_a_different_variant(

@@ -111,12 +111,13 @@ from just_dna_enricher.pubmind_draft import (
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
+from just_dna_enricher.verification import read_verification
 from just_dna_format import layout
 from just_dna_format.snapshot import read_release
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp.types import ToolAnnotations
 
-from just_module_creator import panelspec
+from just_module_creator import cli_map, panelspec
 from just_module_creator.expression import (
     ROW_STATUSES,
     RowReport,
@@ -1106,6 +1107,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "remedy is the module's: drop the rsID and keep the coordinates, through a "
                 "logged edit (module-curate; resolution.md point 5)."
             )
+        warnings += await run_sync(lambda: _checks_awaiting_a_rederive(target))
         return EnrichReport(
             success=True,
             spec_dir=str(target),
@@ -1157,6 +1159,34 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             warnings=warnings,
             note=_REGENERATE_NOTE,
         )
+
+
+def _checks_awaiting_a_rederive(spec_dir: Path) -> list[str]:
+    """Check records this pass left empty for want of a re-derive, with the route here (F223).
+
+    After an authored edit (or `reverse_module`) the old records no longer bind, and a re-run
+    gap-fills: upstream compares recorded rows only under `--rederive`, so a check such as
+    `placement_agreement` comes back under its own name over 0 subjects where the original
+    compared ten. The name reads as restored and the comparison is not. Upstream's own detail
+    names its flag; which tool does that here is `cli_map`'s, so the wording has one home.
+    """
+    path = spec_dir / layout.VERIFICATION_JSON
+    if not path.is_file():
+        return []
+    try:
+        doc = read_verification(path)
+    except (ValueError, OSError) as exc:
+        return [f"{layout.VERIFICATION_JSON} could not be read back after this pass: {exc}"]
+    waiting = sorted(
+        (r for r in doc.records if r.skipped and "--rederive" in (r.detail or "")),
+        key=lambda r: r.check,
+    )
+    return [
+        f"{r.check} compared nothing ({r.skipped}: {r.detail}). The record carries the "
+        f"check's name over {r.subjects} subject(s), which reads as restored and is not. "
+        + cli_map.describe("--rederive")
+        for r in waiting
+    ]
 
 
 def _withdrawn_lines(rows: list[Any]) -> list[str]:

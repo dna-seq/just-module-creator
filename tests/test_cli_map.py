@@ -113,6 +113,15 @@ def test_every_flag_mapped_is_an_option_upstream_registers() -> None:
         assert flag in options, f"{command} takes no {flag}"
 
 
+def test_the_rederive_flag_names_refresh_sidecar_and_not_its_longer_neighbour() -> None:
+    """F223: upstream's re-derive lines name `--rederive` alone or as `enrich --rederive`;
+    here that act is `refresh_sidecar`. `--rederive-subject` is another option, not a match."""
+    line = cli_map.on_this_surface("recorded rows are compared only under --rederive")
+    assert line is not None and "refresh_sidecar" in line
+    assert cli_map.on_this_surface("`enrich --rederive` re-answers them (RM373).") is not None
+    assert cli_map.on_this_surface("pass --rederive-subject rs1801133") is None
+
+
 def test_the_pseudoautosomal_line_names_the_argument_here() -> None:
     """The compiler's own line (`just_dna_compiler.resolution`) names the flag without its
     command; the tester found it read untranslated after F182 (2026-12-01)."""
