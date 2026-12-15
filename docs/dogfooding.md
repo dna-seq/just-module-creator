@@ -14,6 +14,67 @@ is usable, and what is missing.
 
 ---
 
+## F240 — `registry_caches` says `remote_reason` is "why the instance lacks it", and five lanes it holds carry one
+
+**Found:** 2026-12-15 02:38-02:45Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** low
+(wording; a reader cannot tell "held, not pullable" from "not held") · **Status:** open; ours (`LaneStatus`,
+`proxy._lane_rows`; to the lead). Asset `assets/remote_draft_civic_vhl`.
+
+`LaneStatus.remote_reason`'s description: *"Why the instance lacks it, in the sentence recorded beside the lane
+upstream"*. `registry_caches(target="test")` answers `remote: "present"` beside a `remote_reason` for `pharmvar`
+(*"refused: … personal and non-transferable"*), `pubmind` (*"refused: … NoDerivatives forbids sharing"*), `mane` and
+`acmg` (*"unestablished: …"*) and `mitomap_miss` (*"derived, not downloaded …"*); `ipd_imgt_hla`, the one lane the
+polygon lacks and could pull, has a null reason. `_lane_rows._reason` fills the field from `licence_skip` or else
+`route_reason`, and the installed registry client defines `route_reason` as *"Why a stage is missing … (`unpublished`
+/ `unbuilt`)"*: why nobody can **pull** the lane, not why the instance lacks it. The lane's `route`
+(`pullable`/`buildable`/`none`), which says which of the two the sentence is about, is not carried. The docstring
+also says *"fifteen lanes"*; the answer lists 20.
+
+## F239 — `remote_draft(civic, VHL)` installs 120 rows, says `added: 0`, and drops 84 of the local drafter's 204 unsaid
+
+**Found:** 2026-12-15 02:41-02:43Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** high (a
+silent 41 % shortfall under counters that read "nothing happened") · **Status:** open; ours (`remote_draft`'s
+result; to the lead), and possibly a registry half (why the rows are missing; to the liaison once the report
+can be read). Asset `assets/remote_draft_civic_vhl`; copies `data/interim/r61_vhl_local`, `r61_vhl_remote`.
+
+Twin fresh scaffolds (`variants.csv`, `studies.csv`, `rows=0`), `use="commercial"`. Local `draft_from_civic(VHL)`:
+`variants.csv` `added: 204`, `studies.csv` `added: 392`. `remote_draft(source="civic", genes=["VHL"], target="test")`:
+the dry run, *"the documented first move"*, answers `added: 0, already_present: 0, differs: 0, needs_curation: []`;
+the real run answers `added: 0, already_present: 0, differs: 0` beside `installed: [licensing.csv, module_spec.yaml,
+studies.csv, variants.csv]`, and the files hold 120 `variants.csv` and 309 `studies.csv` rows. Both cite
+`civic_01-Nov-2026`; `licensing.csv` matches.
+
+- **The counters are always zero.** The tool reads `report.get("added") or 0` at the top level of
+  `draft-report.json`; the registry writes the counts per table under `tables[]` (its `services/drafting.py`,
+  `_tables`, on its trunk 408ff6c). `or 0` turns "not read" into zero, which CLAUDE.md §2 forbids for a counter.
+- **What the report does carry is dropped.** `DraftArchiveReport` has no field for the report's `warnings`,
+  `lanes_read`, `skipped` or per-table `invalid`/`written`; `_draft_report`'s own docstring promises that *"an
+  absent report means the archive did not describe itself — which `notes` then says"*, and there is no `notes`.
+- **What is missing, unexplained:** all 46 local rows with a coordinate and no rsID (37 indel loci, 9 SNV loci,
+  e.g. 3:10142011 A>AG, CIViC evidence 1835) and 38 rsID-only rows (e.g. rs1399097617, evidence 5154). Every remote
+  row's locus is in the local draft. Whether the server withheld them (a live ClinGen Allele Registry leg a
+  snapshot-only server cannot run would fit the shape) is unanswerable from our surface, because the warnings that
+  would say so are dropped.
+
+Seen beside it, not filed: for rs869025636 CIViC has two variant records; the local draft keeps variant 1797
+(evidence 5139), the remote one variant 1857 (evidence 5305), so each tree drops a different evidence item under one
+rsID key.
+
+## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
+
+**Found:** 2026-12-15 02:41Z, tester, plugin 0.48.36, read on main 96ee5e6 · **Severity:** medium (it teaches an
+upload where a local call exists) · **Status:** open; ours (`remote_draft`'s docstring, `skills/module-101/GUIDE.md`;
+to the lead). Asset `assets/remote_draft_civic_vhl`.
+
+`remote_draft`'s docstring: *"It is not only a route — it is four drafters this plugin does not have. The local tools
+cover ClinVar, CPIC and ClinPGx; `source` here also takes `pubmind`, `civic`, `mitomap-miss` and `strchive`."*
+`skills/module-101/GUIDE.md`'s thick/thin table: *"Drafting | `draft_from_clinvar` and two siblings | `remote_draft`,
+which serves **seven** sources"*. The session lists `draft_from_civic`, `draft_from_mitomap` (reads the
+`mitomap_miss` cache), `draft_from_pubmind` and `draft_from_strchive` beside the three; `skills/module-draft/GUIDE.md`
+is headed *"The seven drafters"*. The docstring dates from 0.31.0 (48f8110, 2026-09-11) and the four local tools from
+0.34.0 (c2df9b0, the next day); neither sentence moved. A reader who believes it sends the whole spec, `logs/`
+included, to a registry for a draft a local call would make without uploading anything.
+
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
