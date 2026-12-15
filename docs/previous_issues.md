@@ -31,8 +31,12 @@ cannot be rebuilt (literature rows no study cites, an `overrides.csv` that does 
 fact whose move is not only a source's carries a `reading` (an authored licence edit; a hand-placed resolution row).
 A new `checks[]` compares this spec's records with the published ones, as F224's does locally. Tests compile the
 reference example and compare against the manifest that compile wrote: the overlay case read `moved` on the 0.48.34
-code (the probe above) and `same` now. The other ten pairings are covered by the pairing test, not by a compiled
-fixture: hfe carries five of the tables. Upstream offers no call returning a spec directory's fact signatures as a
+code (the probe above) and `same` now, for a correction in each of the three overlay paths (`gwas_effects`,
+`resolution.csv`, `clin_sig_concordance`). A sweep compiled every spec under `assets/` (29 of 43 compile offline)
+and compared each with its own manifest: no fact read `moved`, adding `expression_effects`, `frequencies`,
+`gene_metrics` and `literature` to the five hfe carries. Six pairings have run through no compile (`clinical_assertions`,
+`gene_validity`, `colocalisations`, `consequences`, `ld_pairs`, `locus_to_gene`); the pairing test holds their names
+only. The tool itself was not called against a registry. Upstream offers no call returning a spec directory's fact signatures as a
 compile would publish them; handed to the liaison.
 
 ## F229 — `todo` takes a module as `namespace/name` or as its spec directory, and a record filed under one is invisible under the other; a stored name is resolved against the reader's cwd

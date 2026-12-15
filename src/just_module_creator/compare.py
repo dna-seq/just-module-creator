@@ -638,8 +638,18 @@ FACT_BLOCKS: tuple[FactBlock, ...] = (
     FactBlock("resolution.csv", "compilation", "resolution_signature", None, _RESOLUTION_READING),
 )
 
-#: Each table's other spelling: one table, read under either name (CLAUDE.md §2).
-_SPELLINGS = {"licensing.csv": ("licensing.csv", "sources.csv")}
+#: Every spelling of each table, preferred first: one table, read under either name (CLAUDE.md §2).
+_SPELLINGS: dict[str, tuple[str, ...]] = {
+    preferred: (
+        preferred,
+        *sorted(
+            name
+            for name in DERIVED_TABLE_MODELS
+            if name != preferred and layout.preferred_spelling(name) == preferred
+        ),
+    )
+    for preferred in {layout.preferred_spelling(name) for name in DERIVED_TABLE_MODELS}
+}
 
 _LICENCE_TABLE = SignedTable(DERIVED_TABLE_MODELS["licensing.csv"], integrity.source_signature)
 
@@ -700,9 +710,11 @@ def _as_compiled(
     rows, errors, _ = compiler.load_csv_rows(path, table.model, path.name)
     if errors:
         return None, None, f"could not be read: {errors[0]}"
+    # The reason first: an overrides.csv whose every row fails to load leaves `overrides`
+    # empty, and hashing the raw file then could read `moved`.
+    if csv in OVERRIDABLE_TABLES and overrides_why:
+        return None, None, f"{overrides_why}, so the corrected view a compile hashes is unknown"
     if csv in OVERRIDABLE_TABLES and overrides:
-        if overrides_why:
-            return None, None, f"{overrides_why}, so the corrected view a compile hashes is unknown"
         # The compile's own argument: `resolution.csv` is in the lossy set too.
         lossy = csv in LOSSY_OVERLAY_TABLES or csv in VINDICATING_OVERLAY_TABLES
         rows, apply_errors, _ = apply_overrides(

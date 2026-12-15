@@ -327,26 +327,72 @@ async def test_a_spec_against_its_own_compile_is_same_on_every_fact_and_check(
     assert not [u for u in result.unknown if u.subject.endswith(".csv")], result.unknown
 
 
+#: One hashed cell corrected in each table compile overlays by a different path: the fact
+#: tables' loop, `read_resolution`, and the vindicating `clin_sig_concordance`.
+_CORRECTIONS = {
+    "gwas_effects.csv": "gwas_effects.csv,163386233,,effect_size,update,0.2",
+    "resolution.csv": (
+        "resolution.csv,ga4gh:VA.__fXj0w0NCSkOLYF79GvSLtpDji99L42,0,rsid,update,rs1800562"
+    ),
+    "clin_sig_concordance.csv": "clin_sig_concordance.csv,rs1800562,A/A,opposed,update,true",
+}
+
+
+@pytest.mark.parametrize("table", sorted(_CORRECTIONS))
 async def test_a_correction_in_overrides_is_not_a_source_revising_its_answer(
-    client, spec: Path, tmp_path: Path
+    client, spec: Path, tmp_path: Path, table: str
 ) -> None:
     """F230: a compile hashes the table after `overrides.csv`; hashing the file read `moved`.
 
-    Run against 0.48.34's raw-file hash, this spec read `gwas_effects.csv: moved` with
+    Run against 0.48.34's raw-file hash, the gwas case read `gwas_effects.csv: moved` with
     `content: same`, the canary's exact words for an upstream source changing its answer.
     """
     (spec / "overrides.csv").write_text(
         "table,subject,member,field,operation,value,reason,decided_by,decided_at\n"
-        "gwas_effects.csv,163386233,,effect_size,update,0.2,"
-        "Test: an author's correction to one effect size.,test,2026-12-15\n",
+        f"{_CORRECTIONS[table]},Test: an author's correction.,test,2026-12-15\n",
         encoding="utf-8",
     )
     published = await _compiled(client, spec, tmp_path / "out")
     # The overlay must have reached the published hash, or this test measures nothing.
-    raw = compare_mod._read_sidecar(spec / "gwas_effects.csv", ROSTER["gwas_effects.csv"], "g")[0]
-    assert published.gwas_effects is not None and published.gwas_effects.signature != raw
+    block = next(b for b in compare_mod.FACT_BLOCKS if b.csv == table)
+    roster = {**ROSTER, **compare_mod.SIGNED_ONLY}
+    raw = compare_mod._read_sidecar(spec / table, roster[table], table)[0]
+    assert getattr(getattr(published, block.block), block.field) != raw
 
-    assert _facts(compare(spec, published))["gwas_effects.csv"] == "same"
+    assert _facts(compare(spec, published))[table] == "same"
+
+
+async def test_an_overrides_file_that_does_not_load_is_unknown_never_moved(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """Every row refused leaves no overlay to apply; the raw hash must not stand in for it."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    (spec / "overrides.csv").write_text(
+        "table,subject,member,field,operation,value,reason,decided_by,decided_at\n"
+        "gwas_effects.csv,163386233,,effect_size,rewrite,0.2,Test.,test,2026-12-15\n",
+        encoding="utf-8",
+    )
+    result = compare(spec, published)
+    assert _facts(result)["gwas_effects.csv"] == "unknown"
+    assert "moved" not in _facts(result).values()
+    notes = [u.reason for u in result.unknown if u.subject == "gwas_effects.csv (local)"]
+    assert notes and "overrides.csv" in notes[0]
+
+
+async def test_both_licence_spellings_and_an_empty_table_compare_nothing(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    published = await _compiled(client, spec, tmp_path / "out")
+    shutil.copy(spec / "sources.csv", spec / "licensing.csv")
+    header = (spec / "gwas_effects.csv").read_text(encoding="utf-8").splitlines()[0]
+    (spec / "gwas_effects.csv").write_text(header + "\n", encoding="utf-8")
+
+    result = compare(spec, published)
+    facts = _facts(result)
+    assert facts["licensing.csv"] == "unknown" and facts["gwas_effects.csv"] == "unknown"
+    reasons = {u.subject: u.reason for u in result.unknown}
+    assert "both licensing.csv and sources.csv" in reasons["licensing.csv"]
+    assert "header only" in reasons["gwas_effects.csv (local)"]
 
 
 async def test_a_moved_fact_cell_moves_its_signature_and_a_fetched_at_does_not(

@@ -5,7 +5,7 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
-- **`compare_to_published` no longer calls an author's correction a source changing its answer, and reads every fact signature and check record** (F230): it hashed each derived file as it sits on disk, while a compile hashes it after `overrides.csv` (and literature over the cited rows only), so a module with one correction read `gwas_effects.csv: moved` against its own published manifest. Each signature is now recomputed over the compile's view, `unknown` with the reason where that view is not rebuilt here; all fifteen of the manifest's fact signatures are compared, each that an author can move too says so in `reading`, and a new `checks[]` sets the published check records beside this spec's.
+- **`compare_to_published` no longer calls an author's correction a source changing its answer, and reads every fact signature and check record** (F230): it hashed each derived file as it sits on disk, while a compile hashes it after `overrides.csv` (and literature over the cited rows only), so a module with one correction read `gwas_effects.csv: moved` against its own published manifest. Each signature is now recomputed over the compile's view, `unknown` with the reason where that view is not rebuilt here; all fifteen of the manifest's fact signatures are compared, each that an author can move too says so in `reading`, and a new `checks[]` sets the published check records beside this spec's. Checked against manifests our own compile wrote for every spec in `assets/` that compiles; six of the fifteen tables appear in none of them, and the tool was not called against a registry.
 
 ## [0.48.34] — 2026-12-15
 
