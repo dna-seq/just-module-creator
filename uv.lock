@@ -1035,7 +1035,7 @@ wheels = [
 
 [[package]]
 name = "just-module-creator"
-version = "0.48.35"
+version = "0.48.36"
 source = { editable = "." }
 dependencies = [
     { name = "anyio" },
