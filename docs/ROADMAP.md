@@ -351,6 +351,30 @@ Codex: whether it has a question tool and what its hook calls it is measured bef
 none means an abstention written into the design. A live run needs a person at a session; until then the
 item reads "built and tested against a recorded payload", never done.
 
+## RM149 — write a located `provenance_quote` through a tool that checks and logs it
+
+**State:** unattended (decided by the lead 2026-12-15, from F45; no fork: the shape is F45's own) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+The central authoring act on `studies.csv`, putting a located passage into `provenance_quote`, happens by hand:
+no tool writes it, so nothing verifies it before it lands and the log entry `CLAUDE.md` §2 requires is typed, not
+recorded (F45, measured on 69 cells). `record_override` logs a hand edit after the fact and `prune_rows` executes a
+keep-list; neither checks a quote.
+
+**Build:** one tool per decided move, not a cell writer: `write_provenance_quote(spec_dir, pmid, key, quote | null,
+curator, reason)`. It fetches the article through the `fetch_fulltext` path, refuses a passage not verbatim in the
+retrieved text (whitespace-normalised) or equal to the article's title, writes the cell and `curator` on the matching
+row only, and appends its line to `logs/authoring.log` the way `record_override` does (no path, no transcript). A
+null quote clears the cell, logged with its reason. Its description says the network cost (one fulltext read per
+call) and that once it writes, `quotes_found` on that row is a citation-pairing check, not evidence (§2).
+
+**Not built:** a general `write_cell`, which would put the same tooling behind `weight`, `clin_sig` and `conclusion`.
+
+**Done when** a test writes a real passage into a copy of a reference example's `studies.csv` against a stubbed
+fulltext, the title and a paraphrase are refused, the log line names the row, and `find-evidence` points at the tool
+instead of a hand edit. F45 then moves to `previous_issues.md`.
+
+---
+
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
 **State:** waits until 2027-01-05: the enricher shipping a public region reader over its `ensembl` lane (format S168, their RM489, placed in **0.12** by their pm on 2026-11-30; registry S37, a minor); PyPI serves 0.9.0 on 2026-12-06, so nothing to build until 0.12 is released · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7

@@ -566,6 +566,8 @@ detector in it, and `studies.md` carries the measurement as its first gotcha.
 
 **Status (2026-09-25): partly addressed.** The "nothing in code" line above is out of date. `authored_checks.repeated_quote_findings` (RM17) reaches `lint_rows` and `validate_module` as a `just-module-creator` finding. Still unverified: whether `registry_check`'s server-side verdict mentions quotes at all. Its result is still the projected verdict and nothing else.
 
+**Decided (lead, 2026-12-15):** the open half is a probe, handed to the tester: run `registry_check(target="test", literature=true, strict=true)` on a title-quote module on today's polygon (format 0.11) and read whether `titles_as_quotes` or the repeated-quote warning reaches the result. If it does, this entry closes; if not, our `registry_check` gains the offline repeated-quote finding beside the verdict.
+
 ## F45 — no tool writes an authored cell, so no authoring move can go through the log that policy requires
 
 **Found:** 2026-08-20, editing 69 `provenance_quote` cells · **Severity:** high · **Status:** open
@@ -600,6 +602,8 @@ put in the decision list rather than write. The write surface should widen one *
 time, not one *column* at a time.
 
 **Status (2026-09-25): partly addressed.** `record_override` (RM16) logs a hand edit to `logs/authoring.log`, and `prune_rows` (`F104`, 0.39.0) is the first write tool shaped around a decision: it applies an author's keep-list and logs it. No tool writes a `provenance_quote` or checks it against the fetched text before writing, which is the tool this entry proposed.
+
+**Decided (lead, 2026-12-15):** the proposed tool is built as RM149 (`docs/ROADMAP.md`), `unattended`; this entry moves when it lands.
 
 ## F107 — a session's MCP server dies mid-run when `uv sync` swaps its venv, and nothing says so until the next call
 
