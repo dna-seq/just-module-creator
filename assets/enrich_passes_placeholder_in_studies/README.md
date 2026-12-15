@@ -1,0 +1,31 @@
+# enrich_module goes green over a `<<REPLACE>>` in studies.csv (F241)
+
+Probe of 2026-12-15 02:54-02:55Z (by the runs' timestamps and `date -u`), tester, plugin 0.48.36 (format and compiler 0.11.0), host MCP, unattended.
+Written 2026-12-15T02:55Z.
+
+## The claims
+
+- `get_template`: *"That placeholder is rejected before type coercion by every loader — including enrich — so a
+  half-filled table fails loudly on exactly the rows still to do"*.
+- `enrich_module`: *"Curate first — a `<<REPLACE>>` anywhere makes this refuse, deliberately"*.
+
+## Reproduce
+
+Copy `assets/reference_examples/hfe_hemochromatosis` twice and change one cell in each, the cell
+`get_template(stub=true)` marks for that table:
+
+| Copy | Cell set to `<<REPLACE>>` | lint_rows | validate_module (strict) | enrich_module (offline) | compile_module |
+|---|---|---|---|---|---|
+| `r62_stub_v` | `variants.csv`, the first rs1800562 row's `genotype` (was `A/A`) | (not run) | refused, line 9 | **refused**, `success: false`, the placeholder named | (not run) |
+| `r62_stub_s` | `studies.csv`, the first rs1800562 row's `pmid` (was 10381492) | error, "still a template stub" | refused, line 20 | **`success: true`**, `resolved: 12`, no word of the placeholder | refused (best-effort too), line 20 |
+
+The green run wrote `resolution.csv`, `clin_sig_authority_calls.csv`, `clin_sig_concordance.csv`, the ClinVar
+row of `sources.csv` (`dataset` clinvar_2026-06-27 → clinvar_2026-11-29) and `verification.json` over the
+half-filled spec.
+
+## What it means
+
+Nothing wrong ships: lint, validate and compile all refuse the row. What breaks is the promise that enrich is one of
+the gates, and the order the skills teach from it ("curate before you enrich"): a studies table started from
+`get_template` with its PMIDs still to find enriches cleanly, and the author learns of the stub only at validate.
+Only `studies.csv` was tried; which other tables enrich does not load is not measured here.

@@ -14,6 +14,21 @@ is usable, and what is missing.
 
 ---
 
+## F241 — `get_template` and `enrich_module` say a `<<REPLACE>>` anywhere makes enrich refuse; one in `studies.csv` enriches green
+
+**Found:** 2026-12-15 02:54-02:55Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (lint, validate
+and compile still refuse; the false claim is that enrich is one of the gates) · **Status:** open; ours (the two
+docstrings, `authoring.get_template` and `passes.enrich_module`; to the lead). Asset
+`assets/enrich_passes_placeholder_in_studies`; copies `data/interim/r62_stub_v`, `r62_stub_s`.
+
+`get_template`: *"That placeholder is rejected before type coercion by every loader — including enrich"*;
+`enrich_module`: *"a `<<REPLACE>>` anywhere makes this refuse, deliberately"*. On the HFE reference with one cell set
+to the placeholder `get_template(stub=true)` marks: in `variants.csv` (`genotype`) `enrich_module(offline=true)`
+refuses, naming it; in `studies.csv` (`pmid`) it answers `success: true`, `resolved: 12`, says nothing of the stub,
+and writes `resolution.csv`, both ClinVar sidecars, the ClinVar licence row's `dataset` and `verification.json` over
+the half-filled spec. `lint_rows`, `validate_module` and `compile_module` (best-effort too) all refuse the same row.
+Only `studies.csv` was tried.
+
 ## F240 — `registry_caches` says `remote_reason` is "why the instance lacks it", and five lanes it holds carry one
 
 **Found:** 2026-12-15 02:38-02:45Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** low
