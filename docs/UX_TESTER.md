@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`lookup_old_assembly`, 2026-12-15 03:27-03:33Z, 0.48.36, host MCP, unattended** (after a /clear; four mentions,
+the fewest in the recount). Holds: `chr1` prefix, the F508del anchor retry (`none` at VCF's 117199644, recovered at
+117199645), a two-record `ambiguous`, `MT:3243` → rs199474657. **F248** (ours medium + upstream): `chrM`, `M`, `chr99`
+and a position past chr2's end all say "GRCh37 dbSNP records nothing here" (upstream counts the service's 400 as
+`[]`, RM361), and our `next_step` offers a strand flip; hg19's chrM is not rCRS. Asset
+`assets/old_assembly_unknown_contig`, a7c29ab; lead 650188843, liaison 650188888 (reply-by 06:00Z, also 650188357's
+mitomap-miss lane date). Next: the release recheck of F235-F248; the next low-count tool (`lookup_allele_identity`,
+`search_trait_terms`, six mentions each).
+
 **`draft_from_mitomap`, 2026-12-15 03:22-03:23Z (by `date -u` at 03:23:30Z), 0.48.36, host MCP, dry runs only, unattended** (next low-count tool;
 nothing written). Scaffold `data/interim/r65_mt_mm_only` (variants, rows=0; no ClinVar draft) and its unused twin
 `r65_mt_cv_first`. MT-TL1: 37 candidates, 31 withheld as ClinVar's (`photocopy`), 6 `unrated_miss`, 0 rows. Eight
