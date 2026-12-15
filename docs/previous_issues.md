@@ -6,6 +6,28 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F246 — `module_signature` says it covers "the authored content"; a licence, title or `weighting:` edit leaves it unmoved
+
+**Found:** 2026-12-15 03:13-03:16Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (wording; the
+hash is upstream's design and three skills state its scope) · **Status:** resolved here (`authoring.module_signature`'s
+docstring and `note`). Asset `assets/module_signature_scope`.
+
+The note: *"Covers the authored content only — not the compiled artifact."* The docstring: *"Use it to tell whether two
+specs are the same content."* On one-edit copies of the HFE spec (`data/interim/r64_sig_*`), the clinvar annotation
+row's `license` `public-domain` → `CC-BY-4.0`, a new `module.title`, and a changed `weighting.scale` each leave
+`content_signature` at the original's `40e7b0cf…`; an `overrides.csv` value and a `studies.csv` pmid move it. The
+licence table is authored (`describe_table`: `hand_authored: true`), and upstream's `spec_tables` docstring says it is
+outside; `skills/module-diff/GUIDE.md` says *"'authored' and 'in `content_signature`' are different sets"*. The tool's
+note says the opposite, and it names no table it read (no earlier finding on the wording; `content_signature` grepped
+in this file, `previous_issues.md` and `just-dna-format-pending-fixes.md`). The `reverse` round-trip it names holds
+(`r64_rev`, `40e7b0cf…` both sides). The `defaults:` fold it claims holds (a
+non-default `curator` under `defaults:` and on every row hash alike; one row's curator moves it).
+
+**Fixed (lead, 2026-12-15):** `SignatureResult` gains `covers` (the keys of upstream's `spec_tables`, the mapping
+`content_signature` hashes) and `outside` (recognised spec files present that it does not read); the description and
+note name both instead of "the authored content". `tests/test_pipeline.py::test_the_signature_names_the_files_it_leaves_out`
+checks a licence edit (outside, unmoved) and a studies edit (covered, moved); it fails on the old code.
+
 ## F239 — `remote_draft` says `added: 0` for every draft and drops the report's warnings: 84 unplaced VHL rows go unsaid
 
 **Found:** 2026-12-15 02:41-02:49Z, tester, plugin 0.48.36 (registry 0.38.0 on the polygon and installed), host MCP,

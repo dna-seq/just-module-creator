@@ -36,6 +36,7 @@ from just_dna_format import layout, reference
 from just_dna_format.integrity import IntegrityError, verify_manifest
 from just_dna_format.manifest import read_manifest
 from just_dna_format.spec import ModuleSpecConfig, StudyRow, extract_pmids
+from just_dna_registry.specfiles import RECOGNIZED_SPEC_FILES
 from mcp.shared.exceptions import MCPError
 from mcp.types import ClientCapabilities, ElicitationCapability, ToolAnnotations
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult
@@ -1627,24 +1628,39 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         ),
     )
     async def module_signature(spec_dir: str) -> SignatureResult:
-        """The content signature of the raw authored data. No compile, no network.
+        """The content signature of the authored data tables. No compile, no network.
 
-        Use it to tell whether two specs are the same content, and to check a
-        `reverse` round-trip. It folds module_spec.yaml's `defaults:` into each
-        row before hashing, so a value written once under `defaults:` and the
-        same value repeated on every row are one content.
+        Use it to tell whether two specs carry the same rows, and to check a
+        `reverse` round-trip. It hashes the tables in `covers` (and the declared
+        build), folding module_spec.yaml's `defaults:` into each row first, so a
+        value written once under `defaults:` and on every row are one content.
+        Files in `outside` (the licence table, the rest of module_spec.yaml such
+        as title and weighting) can differ under one signature; `compare_modules`
+        reads them.
         """
         target = resolve_dir(spec_dir, settings)
         sig = await run_sync(lambda: compiler.content_signature(target))
+        # F246: the scope is read off upstream, never listed here: `spec_tables` is the
+        # mapping `content_signature` hashes, and whatever else a spec may hold is outside.
+        tables, _build = await run_sync(lambda: compiler.spec_tables(target))
+        covers = sorted(tables)
+        outside = sorted(
+            name
+            for name in RECOGNIZED_SPEC_FILES
+            if name not in tables and (target / name).is_file()
+        )
         return SignatureResult(
             spec_dir=str(target),
             content_signature=sig,
+            covers=covers,
+            outside=outside,
             note=(
-                "Covers the authored content only — not the compiled artifact. "
-                "artifact.digest is a different hash: it moves whenever licensing.csv "
-                "re-stamps fetched_at, AND on a compiler upgrade, so a digest change is "
-                "not evidence that content changed. This signature is the one that holds "
-                "across both."
+                f"Covers the rows of {', '.join(covers) or 'no table'} and the declared build, "
+                "not every authored file: those in `outside` can change and leave it unmoved "
+                "(module_spec.yaml counts only through its build and `defaults:`). Not the "
+                "compiled artifact either: artifact.digest moves whenever licensing.csv "
+                "re-stamps fetched_at, and on a compiler upgrade, so a digest change is not "
+                "evidence that content changed. This signature holds across both."
             ),
         )
 

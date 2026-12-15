@@ -343,3 +343,27 @@ async def test_a_warning_of_ours_is_never_reported_as_upstreams_to_carry(
     assert not set(ours) & set(data.carried or [])
     # And it stays outside upstream's count, which is over upstream's own list.
     assert sum(data.warnings_summary.values()) == len(data.warnings) - len(ours)
+
+
+async def test_the_signature_names_the_files_it_leaves_out(client, tmp_path):
+    """F246: a licence, title or weighting edit leaves the signature unmoved, and the old
+    note said it covered "the authored content". The scope is now named, and the claim
+    is checked against an edit on each side of it."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    before = (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data
+    assert before.covers == ["studies.csv", "variants.csv"]
+    assert {"sources.csv", "module_spec.yaml"} <= set(before.outside)
+
+    sources = spec / "sources.csv"
+    text = sources.read_text()
+    assert "public-domain" in text
+    sources.write_text(text.replace("public-domain", "CC-BY-4.0", 1))
+    after = (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data
+    assert after.content_signature == before.content_signature  # outside: unmoved
+
+    studies = spec / "studies.csv"
+    rows = studies.read_text().splitlines()
+    studies.write_text("\n".join(rows[:-1]) + "\n")
+    moved = (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data
+    assert moved.content_signature != before.content_signature  # covered: moved

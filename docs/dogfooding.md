@@ -49,23 +49,6 @@ carries one line, for `close`. `cli_map.FLAGS` maps flags upstream messages name
 `compile_module` strips, and `docs/just-dna-format-pending-fixes.md` gives no reason for not wrapping it. The
 dossier `skills/module-tables/references/module_spec.md` documents the refusal and the registry's on-disk rewrite.
 
-## F246 — `module_signature` says it covers "the authored content"; a licence, title or `weighting:` edit leaves it unmoved
-
-**Found:** 2026-12-15 03:13-03:16Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (wording; the
-hash is upstream's design and three skills state its scope) · **Status:** open; ours (`authoring.module_signature`'s
-docstring and `note`; to the lead). Asset `assets/module_signature_scope`.
-
-The note: *"Covers the authored content only — not the compiled artifact."* The docstring: *"Use it to tell whether two
-specs are the same content."* On one-edit copies of the HFE spec (`data/interim/r64_sig_*`), the clinvar annotation
-row's `license` `public-domain` → `CC-BY-4.0`, a new `module.title`, and a changed `weighting.scale` each leave
-`content_signature` at the original's `40e7b0cf…`; an `overrides.csv` value and a `studies.csv` pmid move it. The
-licence table is authored (`describe_table`: `hand_authored: true`), and upstream's `spec_tables` docstring says it is
-outside; `skills/module-diff/GUIDE.md` says *"'authored' and 'in `content_signature`' are different sets"*. The tool's
-note says the opposite, and it names no table it read (no earlier finding on the wording; `content_signature` grepped
-in this file, `previous_issues.md` and `just-dna-format-pending-fixes.md`). The `reverse` round-trip it names holds
-(`r64_rev`, `40e7b0cf…` both sides). The `defaults:` fold it claims holds (a
-non-default `curator` under `defaults:` and on every row hash alike; one row's curator moves it).
-
 ## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
 
 **Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that

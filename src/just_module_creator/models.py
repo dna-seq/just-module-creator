@@ -1055,10 +1055,21 @@ class ClosureResult(BaseModel):
 
 
 class SignatureResult(BaseModel):
-    """The content signature of the raw authored data — no compile, no network."""
+    """The content signature of the authored data tables — no compile, no network."""
 
     spec_dir: str = Field(description="The spec directory.")
-    content_signature: str = Field(description="sha256:… over the authored content.")
+    content_signature: str = Field(
+        description="sha256:… over the rows of the tables in `covers`."
+    )
+    covers: list[str] = Field(
+        default_factory=list,
+        description="The tables hashed, as upstream's `spec_tables` reads them.",
+    )
+    outside: list[str] = Field(
+        default_factory=list,
+        description="Spec files present here that the signature does not read; they can "
+        "change under one signature.",
+    )
     note: str = Field(description="What this signature does and does not cover.")
 
 
