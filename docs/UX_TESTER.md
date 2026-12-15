@@ -117,6 +117,14 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 **Local-only work has a remote (2026-12-14, the person's correction, relayed by the bosun).** `~/.local/state/agent-seat-blueprints/just-module-creator-tester/backup.sh` copies the scratchpad, this session's handoffs and the tester's `data/interim` probe copies (`r*`, `t*`, `test_*`, `probe_*`, `recheck_*`, `para_probe*`) and pushes them, token-scanned, to the private overlay `fogbank-isles/agent-seat-blueprints`, branch `just-module-creator/tester/local` (first push 4e7e726, 1216 files). Run it again after any probe worth keeping; `r39_hfe_facts` (F220's dated rows) cannot be re-made.
 
+**Release 0.48.34 (c970c86, tag v0.48.34), announced 2026-12-15 01:2xZ (lead 650167276): recheck owed on the
+installed copy** for F221, F222, F223, F224, F225, F226, F227, F229 and F228's our half (3632756: check_clinpgx and
+check_pgx now say a post-edit count includes drafter copies). First make sure the session's server is 0.48.34
+(`/reload-plugins` from the kit moved it last time; a `/mcp reconnect` alone respawned the old copy), and RECORD-walk
+the installed `.venv` (the `/data/uv` cache damage). Each finding's asset README gets a "Recheck on 0.48.34" section.
+F228's upstream half is still the liaison's to file, held behind desk #803. The lead's 36c75bb restored dogfooding.md
+entries its F225 move had swept; pull before editing.
+
 **F219's untried half, 2026-12-14 22:42-22:44Z (591a44f), 0.48.33, host MCP, unattended.** `todo` records 14 and 15
 (the person's store; both closed). A directory added relative with a trailing slash lists under the absolute path:
 F219 holds. **F229** (ours, to the lead 650137911): `namespace/name` and the spec directory are two separate lists;
