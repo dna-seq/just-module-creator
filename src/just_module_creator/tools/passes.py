@@ -1182,9 +1182,9 @@ def _checks_awaiting_a_rederive(spec_dir: Path) -> list[str]:
         key=lambda r: r.check,
     )
     return [
-        f"{r.check} compared nothing ({r.skipped}: {r.detail}). The record carries the "
-        f"check's name over {r.subjects} subject(s), which reads as restored and is not. "
-        + cli_map.describe("--rederive")
+        f"{r.check} compared nothing ({r.skipped}: {r.detail}). A record over "
+        f"{r.subjects} subject(s) is not a pass, and where an earlier record of it compared "
+        "rows, this one replaced it. " + cli_map.describe("--rederive")
         for r in waiting
     ]
 
