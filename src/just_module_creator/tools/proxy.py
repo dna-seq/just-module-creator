@@ -58,6 +58,7 @@ from just_module_creator.models import (
     CacheReport,
     DerivedTreeReport,
     DraftArchiveReport,
+    DraftTableCounts,
     LaneLookup,
     LaneStatus,
 )
@@ -331,11 +332,10 @@ def _unpack_draft(archive: bytes) -> tuple[dict[str, bytes], list[tuple[str, byt
 def _draft_report(extras: list[tuple[str, bytes]]) -> dict[str, Any]:
     """`draft-report.json`'s contents, or an empty mapping when the archive carried none.
 
-    **Empty is not zero.** Every count read off it defaults to 0 downstream, and that is
-    only honest because an absent report means the archive did not describe itself —
-    which `notes` then says. Nothing here invents a count from the rows, because the
-    server's `already_present` and `differs` are about the merge it performed and cannot
-    be recovered from the merged result.
+    **Empty is not zero.** A report with no `tables[]` leaves every count null, and
+    `next_step` says the archive did not describe itself. Nothing here invents a count
+    from the rows, because the server's `already_present` and `differs` are about the
+    merge it performed and cannot be recovered from the merged result.
     """
     for name, data in extras:
         if name != "draft-report.json":
@@ -898,6 +898,24 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             await ctx.report_progress(progress=2, total=2)
 
         needs = [str(n) for n in (report.get("needs_curation") or [])]
+        # F239: the registry writes its counts per table under `tables[]`; reading `added`
+        # at the top level answered 0 for every draft. A report with no tables is "not
+        # counted" (null), never zero.
+        tables = [
+            DraftTableCounts(
+                csv=str(t.get("csv") or "?"),
+                **{
+                    k: int(t.get(k) or 0)
+                    for k in ("added", "already_present", "differs", "appended_unkeyed", "invalid")
+                },
+            )
+            for t in (report.get("tables") or [])
+            if isinstance(t, dict)
+        ]
+        counted = "tables" in report and isinstance(report.get("tables"), list)
+        warnings = [str(w) for w in (report.get("warnings") or [])] + [
+            str(w) for w in (report.get("normalization_warnings") or [])
+        ]
         next_step = (
             (
                 "Nothing was written. Read `differs` — those are rows where the source "
@@ -912,14 +930,29 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 + ", then `lint_rows`, then `validate_module(strict=true)`."
             )
         )
+        if warnings:
+            next_step += (
+                f" The drafter warned {len(warnings)} time(s); read `warnings` first. A "
+                "remedy there that says to re-run online means the local `draft_from_*` "
+                "tool, where this plugin has one: the registry's run is the one you got."
+            )
+        if not counted:
+            next_step += (
+                " The archive's report carried no per-table counts, so `added`, "
+                "`already_present` and `differs` are null: not counted."
+            )
 
         return DraftArchiveReport(
             spec_dir=str(target_dir),
             source=source,
             target=target,
-            added=int(report.get("added") or 0),
-            already_present=int(report.get("already_present") or 0),
-            differs=int(report.get("differs") or 0),
+            added=sum(t.added for t in tables) if counted else None,
+            already_present=sum(t.already_present for t in tables) if counted else None,
+            differs=sum(t.differs for t in tables) if counted else None,
+            tables=tables,
+            warnings=warnings,
+            lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
+            skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,
             installed=installed,
             dry_run=dry_run,

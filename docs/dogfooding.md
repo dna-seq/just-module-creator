@@ -25,10 +25,14 @@ The docstring: *"Which rs-number GRCh37 (hg19) dbSNP records at an old coordinat
 `skipped_offline` means not asked."* At `MT:3243` the tool recovers rs199474657 (m.3243A>G). At `chrM:3243` A>G, hg19's
 spelling of that contig, it answers `outcome: "none"`, *"GRCh37 chrM:3243: GRCh37 dbSNP records nothing here"*, and
 `next_step` says *"Ask again at 3243 as T>C, the other strand's spelling"*. `M:3243`, `chr99:3243` and
-`2:999999999` (past chr2's end) give the same `none` and the same sentence. Each is the GRCh37 service refusing a
-place it does not have; upstream's `Grch37Client.variants_at` counts that 400 as `[]` on purpose (RM361) and the
-result keeps nothing that tells it from a real empty position. `chrM` adds a trap the "(hg19)" invites: UCSC hg19's
-chrM is NC_001807, not GRCh37's MT (rCRS), so folding it to `MT` would be wrong too. Holds: `chr1` accepted, the
+`2:999999999` (past chr2's end) give the same `none` and the same sentence, and so does `1:122000000`, a real empty
+position (GRCh37's chr1 centromere gap). The service's own statuses, read once by `curl` on the same overlap URL at
+03:31Z: the four are `400` (*"No slice found for location chrM:3243-3243"*, *"Cannot request a slice whose start
+(999999999) is greater than 243199373 for 2"*), the centromere `200 []`. Upstream's `Grch37Client.variants_at` counts
+that 400 as `[]` on purpose (RM361), so the result keeps nothing that tells the two apart. `chrM` adds a trap the
+"(hg19)" invites: UCSC hg19's chrM is NC_001807 (16,571 bp), not GRCh37's MT, the rCRS NC_012920 (16,569 bp); UCSC
+added the rCRS to hg19 as `chrMT` in 2020 (hgdownload's `goldenPath/hg19/bigZips/README.txt`). So folding `chrM` to
+`MT` would be wrong too. Holds: `chr1` accepted, the
 F508del anchor retry, the two-record `ambiguous`, an SNV with no alleles.
 
 ## F247 — the registry-stamped-key refusal offers `--strip-identity`, and `on_this_surface` says nothing of it
@@ -119,44 +123,6 @@ polygon lacks and could pull, has a null reason. `_lane_rows._reason` fills the 
 / `unbuilt`)"*: why nobody can **pull** the lane, not why the instance lacks it. The lane's `route`
 (`pullable`/`buildable`/`none`), which says which of the two the sentence is about, is not carried. The docstring
 also says *"fifteen lanes"*; the answer lists 20.
-
-## F239 — `remote_draft` says `added: 0` for every draft and drops the report's warnings: 84 unplaced VHL rows go unsaid
-
-**Found:** 2026-12-15 02:41-02:49Z, tester, plugin 0.48.36 (registry 0.38.0 on the polygon and installed), host MCP,
-unattended · **Severity:** medium (counters that read "nothing happened", and the one sentence that says why a draft
-is short is dropped) · **Status:** open; ours (`remote_draft`'s result; to the lead); a registry half (the report
-carries no `withheld`, and its warning tells a remote caller to "re-run online"; to the liaison). Asset
-`assets/remote_draft_civic_vhl`; copies `data/interim/r61_vhl_local`, `r61_vhl_offline`, `r61_vhl_remote`.
-
-Three fresh scaffolds (`variants.csv`, `studies.csv`, `rows=0`), `use="commercial"`, VHL, `civic_01-Nov-2026`:
-
-| call | `variants.csv` | `studies.csv` | what the answer says |
-|---|---|---|---|
-| `draft_from_civic` online | 204 | 392 | `added: 204` |
-| `draft_from_civic(offline=true)` | 120 | 309 | `added: 120`; `withheld.caid_unresolved: 138`; *"138 CIViC row(s) could only be placed through the ClinGen Allele Registry and it was not consulted (offline, or the lookup failed). Those variants are unplaced, NOT unplaceable — re-run online and they may draft."* |
-| `remote_draft(civic, target="test")`, dry run (*"the documented first move"*) | — | — | `added: 0, already_present: 0, differs: 0, needs_curation: []` |
-| the same, `dry_run=false` | 120 | 309 | **`added: 0, already_present: 0, differs: 0`**, `installed` four files, nothing else |
-
-The remote tree is byte-identical to the offline one (sha256 `6df03bbe…` and `9c593113…`). Nothing was lost by the
-registry; the server drafts as the offline path does, and the 84 rows the online draft adds are the Allele-Registry
-placements it cannot make.
-
-- **The counters are always zero.** `tools/proxy.py` reads `report.get("added") or 0` at the top level of
-  `draft-report.json`; the installed registry 0.38.0 (`services/drafting.py`, `_tables`) writes them per table under
-  `tables[]`. `or 0` turns "not read" into zero, which CLAUDE.md §2 forbids for a counter.
-- **The report's `warnings`, `lanes_read` and `skipped` are dropped.** `DraftArchiveReport` has no field for them;
-  `_draft_report`'s docstring promises that an absent report *"the archive did not describe itself — which `notes`
-  then says"*, and there is no `notes`. The 0.38.0 report passes the drafter's `warnings` through, so the
-  "138 … not consulted" sentence is most likely in the archive and stops at our proxy (not read off the archive: no
-  tool of ours keeps it).
-- **Registry half:** the report has no `withheld` key at all, and the warning it would carry tells the caller to
-  "re-run online", which a `remote_draft` caller cannot do; the remedy here is the local drafter.
-
-Corroborated 02:46Z, `remote_draft(source="pubmind", genes=["HFE"], use="commercial", dry_run=false)` into a fresh
-scaffold (`data/interim/r61_param`): 15 `variants.csv` rows and a `CC-BY-NC-ND-4.0` licence row, counters 0, and no
-word of the licence. The local `draft_from_pubmind` leads `source_findings` with that warning under the same `use`
-(F204's resolution; not re-run locally this time). It also shows the polygon drafts from the `pubmind` lane that
-`registry_caches` lists with a "refused:" reason (F240).
 
 ## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
 

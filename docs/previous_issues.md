@@ -6,6 +6,53 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F239 — `remote_draft` says `added: 0` for every draft and drops the report's warnings: 84 unplaced VHL rows go unsaid
+
+**Found:** 2026-12-15 02:41-02:49Z, tester, plugin 0.48.36 (registry 0.38.0 on the polygon and installed), host MCP,
+unattended · **Severity:** medium (counters that read "nothing happened", and the one sentence that says why a draft
+is short is dropped) · **Status:** our half resolved here; a registry half (the report
+carries no `withheld`, and its warning tells a remote caller to "re-run online"), filed as registry S40. Asset
+`assets/remote_draft_civic_vhl`; copies `data/interim/r61_vhl_local`, `r61_vhl_offline`, `r61_vhl_remote`.
+
+Three fresh scaffolds (`variants.csv`, `studies.csv`, `rows=0`), `use="commercial"`, VHL, `civic_01-Nov-2026`:
+
+| call | `variants.csv` | `studies.csv` | what the answer says |
+|---|---|---|---|
+| `draft_from_civic` online | 204 | 392 | `added: 204` |
+| `draft_from_civic(offline=true)` | 120 | 309 | `added: 120`; `withheld.caid_unresolved: 138`; *"138 CIViC row(s) could only be placed through the ClinGen Allele Registry and it was not consulted (offline, or the lookup failed). Those variants are unplaced, NOT unplaceable — re-run online and they may draft."* |
+| `remote_draft(civic, target="test")`, dry run (*"the documented first move"*) | — | — | `added: 0, already_present: 0, differs: 0, needs_curation: []` |
+| the same, `dry_run=false` | 120 | 309 | **`added: 0, already_present: 0, differs: 0`**, `installed` four files, nothing else |
+
+The remote tree is byte-identical to the offline one (sha256 `6df03bbe…` and `9c593113…`). Nothing was lost by the
+registry; the server drafts as the offline path does, and the 84 rows the online draft adds are the Allele-Registry
+placements it cannot make.
+
+- **The counters are always zero.** `tools/proxy.py` reads `report.get("added") or 0` at the top level of
+  `draft-report.json`; the installed registry 0.38.0 (`services/drafting.py`, `_tables`) writes them per table under
+  `tables[]`. `or 0` turns "not read" into zero, which CLAUDE.md §2 forbids for a counter.
+- **The report's `warnings`, `lanes_read` and `skipped` are dropped.** `DraftArchiveReport` has no field for them;
+  `_draft_report`'s docstring promises that an absent report *"the archive did not describe itself — which `notes`
+  then says"*, and there is no `notes`. The 0.38.0 report passes the drafter's `warnings` through, so the
+  "138 … not consulted" sentence is most likely in the archive and stops at our proxy (not read off the archive: no
+  tool of ours keeps it).
+- **Registry half:** the report has no `withheld` key at all, and the warning it would carry tells the caller to
+  "re-run online", which a `remote_draft` caller cannot do; the remedy here is the local drafter.
+
+Corroborated 02:46Z, `remote_draft(source="pubmind", genes=["HFE"], use="commercial", dry_run=false)` into a fresh
+scaffold (`data/interim/r61_param`): 15 `variants.csv` rows and a `CC-BY-NC-ND-4.0` licence row, counters 0, and no
+word of the licence. The local `draft_from_pubmind` leads `source_findings` with that warning under the same `use`
+(F204's resolution; not re-run locally this time). It also shows the polygon drafts from the `pubmind` lane that
+`registry_caches` lists with a "refused:" reason (F240).
+
+**Fixed, our half (lead, 2026-12-15):** `remote_draft` sums its counts from the report's `tables[]` and returns them per
+table (`DraftTableCounts`), null when the report carries no tables; `warnings` (the drafter's, then the registry's
+normalisation warnings), `lanes_read` and `skipped` pass through, and `next_step` points at the warnings and says a
+"re-run online" remedy means the local drafter. The old test fixture put the counts at the top level, a shape the
+registry never wrote; it is now built in the producer's shape. `tests/test_routing.py`
+(`test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warnings`, failing on the old code). **The registry
+half** (no `withheld` in the report; a "re-run online" remedy a remote caller cannot follow) is filed as registry
+S40 by the lead in the liaison's stead.
+
 ## F245 — `verify_artifact`'s `signature_checked` is `true` where no signature was checked, and nothing on our surface can make that check pass
 
 **Found:** 2026-12-15 03:08-03:09Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that

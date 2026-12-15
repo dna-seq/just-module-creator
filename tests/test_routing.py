@@ -1295,6 +1295,32 @@ async def test_remote_draft_names_the_lane_a_deployment_lacks(monkeypatch, make_
     assert "build_command" in text
 
 
+def _producer_report(tables: list[dict], needs: list[str], warnings: list[str] = ()) -> dict:
+    """`draft-report.json` in the shape the registry writes it (0.38, `services/drafting.py`,
+    `_tables` and the report beside it): counts per table under `tables[]`, never at the top
+    level. F239: our old fixture put them at the top level, so the tests agreed with a reader
+    the producer never fed."""
+    keys = ("added", "already_present", "differs", "appended_unkeyed", "invalid")
+    return {
+        "source": "civic",
+        "declared_use": "commercial",
+        "dry_run": False,
+        "skipped": False,
+        "tables": [
+            {**dict.fromkeys(keys, 0), "written": True, "header_extended": [], "shifted": [],
+             "differences": [], **t}
+            for t in tables
+        ],
+        "lanes_read": ["civic"],
+        "warnings": list(warnings),
+        "normalized": [],
+        "normalization_warnings": [],
+        "validates": False,
+        "placeholder": "<<REPLACE>>",
+        "needs_curation": needs,
+    }
+
+
 async def test_a_draft_archive_writes_only_recognised_spec_files(
     monkeypatch, make_client, tmp_path
 ):
@@ -1311,7 +1337,7 @@ async def test_a_draft_archive_writes_only_recognised_spec_files(
         "variants.csv": b"variant_key,genotype\n2-135851076-G-A,A/A\n",
         "../../escaped.csv": b"nope",
         "draft-report.json": _json.dumps(
-            {"added": 1, "already_present": 0, "differs": 0, "needs_curation": ["variants.csv"]}
+            _producer_report([{"csv": "variants.csv", "added": 1}], needs=["variants.csv"])
         ).encode(),
     }
     archive = _archive(payload)
@@ -1337,7 +1363,49 @@ async def test_a_draft_archive_writes_only_recognised_spec_files(
     assert sorted(p.name for p in tmp_path.iterdir()) == ["module_spec.yaml", "variants.csv"]
 
 
-async def test_an_archive_with_no_report_counts_zero_and_says_it_did_not_describe_itself(
+async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warnings(
+    monkeypatch, make_client, tmp_path
+):
+    """F239, the tester's VHL draft on the polygon: 120 variants and 309 studies rows
+    installed, every counter 0, and the drafter's sentence on the 138 rows it could not
+    place dropped."""
+    import json as _json
+
+    from just_module_creator.tools import proxy
+
+    warning = (
+        "138 CIViC row(s) could only be placed through the ClinGen Allele Registry and it was "
+        "not consulted (offline, or the lookup failed)."
+    )
+    report_json = _producer_report(
+        [{"csv": "variants.csv", "added": 120}, {"csv": "studies.csv", "added": 309}],
+        needs=["variants.csv"],
+        warnings=[warning],
+    )
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({
+                "variants.csv": b"variant_key,genotype\n2-135851076-G-A,A/A\n",
+                "draft-report.json": _json.dumps(report_json).encode(),
+            })
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(tmp_path), "source": "civic", "dry_run": False}
+            )
+        ).data
+    assert report.added == 429
+    assert {t.csv: t.added for t in report.tables} == {"variants.csv": 120, "studies.csv": 309}
+    assert report.warnings == [warning]
+    assert report.lanes_read == ["civic"] and report.skipped is False
+    assert "read `warnings`" in report.next_step
+
+
+async def test_an_archive_with_no_report_counts_nothing_and_says_it_did_not_describe_itself(
     monkeypatch, make_client, tmp_path
 ):
     """Empty is not zero, and the counts cannot be recovered from the merged result.
@@ -1359,7 +1427,8 @@ async def test_an_archive_with_no_report_counts_zero_and_says_it_did_not_describ
             "remote_draft", {"spec_dir": str(tmp_path), "source": "clinvar"}
         )
     report = result.data
-    assert (report.added, report.already_present, report.differs) == (0, 0, 0)
+    assert (report.added, report.already_present, report.differs) == (None, None, None)
+    assert "not counted" in report.next_step
     assert report.needs_curation == []
     assert report.dry_run is True
     assert report.installed == [], "a dry run writes nothing"

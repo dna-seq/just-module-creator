@@ -3655,6 +3655,17 @@ class DerivedTreeReport(BaseModel):
     next_step: str = Field(description="What to do now.")
 
 
+class DraftTableCounts(BaseModel):
+    """One table's counts from a registry draft, as the registry's report states them."""
+
+    csv: str
+    added: int = 0
+    already_present: int = 0
+    differs: int = 0
+    appended_unkeyed: int = 0
+    invalid: int = 0
+
+
 class DraftArchiveReport(BaseModel):
     """Rows drafted by a registry that holds the snapshot, and what still needs deciding.
 
@@ -3666,14 +3677,35 @@ class DraftArchiveReport(BaseModel):
     spec_dir: str = Field(description="Where the rows were written, or would be.")
     source: str = Field(description="Which drafter ran.")
     target: str = Field(description="Which instance ran it.")
-    added: int = Field(description="Rows appended.")
-    already_present: int = Field(
-        description="Rows the spec already carried, left exactly as they were."
+    added: int | None = Field(
+        description="Rows appended, summed over `tables`. Null when the archive's report "
+        "carried no per-table counts: not counted, never zero."
     )
-    differs: int = Field(
+    already_present: int | None = Field(
+        description="Rows the spec already carried, left exactly as they were. Null as for "
+        "`added`."
+    )
+    differs: int | None = Field(
         description="Rows where the source disagrees with something you authored, **left "
         "unchanged** — only you know which side is right, and a source that lags the edge "
-        "is the reason this is not a defect report."
+        "is the reason this is not a defect report. Null as for `added`."
+    )
+    tables: list[DraftTableCounts] = Field(
+        default_factory=list, description="The registry's counts, table by table."
+    )
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="The drafter's own warnings, verbatim, then the registry's normalisation "
+        "warnings. Why a draft is short is said here (rows withheld as unplaced, a licence "
+        "that restricts use).",
+    )
+    lanes_read: list[str] = Field(
+        default_factory=list, description="The snapshot lanes the registry drafted from."
+    )
+    skipped: bool | None = Field(
+        default=None,
+        description="True when the drafter declined to run (a declared-use refusal); null "
+        "when the report did not say.",
     )
     needs_curation: list[str] = Field(
         default_factory=list,
