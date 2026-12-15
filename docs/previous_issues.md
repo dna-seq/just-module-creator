@@ -6,6 +6,23 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
+
+**Found:** 2026-12-15 02:55-02:57Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
+**Severity:** low (wording in a `CORE` description; `toolbox()` itself lists all thirteen) · **Status:** resolved here
+(`toolbox.py`'s description). Asset `assets/toolbox_docstring_roster`.
+
+The description: *"The groups are `evidence` … `closing`"*, nine names, and *"`JMC_TOOLBOX=layered` … is measured at
+40,800 tokens of context"*. `toolbox()` answers *"80 tools in 13 groups, about 81914 tokens"*: `catalogue_checks`,
+`drafting`, `people` and `snapshots` (17 tools) go unnamed. The layered listing, measured the way
+`test_layering_saves_what_it_claims` measures (JSON length ÷ 4), is 21 tools and about 27,000 (26,966); the held groups
+are about 81,900. No test pins 40,800.
+
+**Fixed (lead, 2026-12-15):** the description lists no groups and no size: the roster call answers both, and the
+description names only `publish`, for its token. Test
+`test_the_description_names_every_group_or_leaves_the_roster_to_the_call` allows a whole roster or none; it failed on
+the old description.
+
 ## F240 — `registry_caches` says `remote_reason` is "why the instance lacks it", and five lanes it holds carry one
 
 **Found:** 2026-12-15 02:38-02:45Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** low

@@ -338,16 +338,12 @@ def register_toolbox(mcp: FastMCP, settings: Settings) -> None:
 
         Call it with no arguments for the roster: every group, what it is for, the tools
         in it, and roughly what listing it would cost. Call it with `groups` to reveal
-        those groups **to this session** — they appear in your tool list and stay. The
-        groups are `evidence` (read a paper), `identifiers` (is this symbol or CURIE
-        current), `pgx` (draft the pharmacogenomics tables), `passes` (fill or re-derive
-        the machine-written sidecars), `review` (read a module back), `integrity` (did
-        anything move), `catalog` (read the registry), `publish` (write to it, token
-        needed), `closing` (finish and describe); `groups=["all"]` reveals everything.
-        Nothing here is unreachable and nothing is switched off — in the default `flat`
-        configuration every tool is already listed and a reveal is a no-op that says so,
-        while `JMC_TOOLBOX=layered` holds the non-core groups here and is measured at
-        40,800 tokens of context. Two limits: revealing `publish` needs a token first
+        those groups **to this session** — they appear in your tool list and stay;
+        `groups=["all"]` reveals everything. Nothing here is unreachable and nothing is
+        switched off — in the default `flat` configuration every tool is already listed
+        and a reveal is a no-op that says so, while `JMC_TOOLBOX=layered` holds the
+        non-core groups here, and the roster says what each would cost to list. Two
+        limits: revealing `publish` needs a token first
         where the server hides the registry writes until a session authenticates, and if
         a skill names a tool you cannot see, **call this** rather than concluding the
         capability does not exist or reaching for a shell recipe, which loses whatever

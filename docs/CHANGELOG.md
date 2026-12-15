@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`toolbox`'s description stops listing groups by hand** (F242): it named nine of thirteen groups and a layered size of 40,800 tokens that neither listing has (about 27,000 measured). It now leaves the roster and each group's cost to the call, naming only `publish`, which needs a token.
+
 - **`registry_caches` says what a lane's `remote_reason` is about** (F240): it called the sentence "why the instance lacks it", while upstream's `route_reason` says why nobody can pull or build the lane, so five lanes the polygon holds carried one and read as missing. Each row now carries `remote_route` (`pullable`, `buildable`, `none`), the subject of that sentence, and the description says it is about acquiring the lane. The docstring no longer counts the lanes.
 
 - **The registry-stamped-key refusal's `--strip-identity` is translated** (F247): upstream's refusal of an authored `namespace`, `owner` or `canonical_id` offers the compiler CLI's `--strip-identity`, which no tool here takes, and `on_this_surface` said nothing of it. It now says the flag is the publishing consumer's step and to delete the keys from `module_spec.yaml`, naming them from upstream's set.

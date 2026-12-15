@@ -63,18 +63,6 @@ every row, so it says only that the question was put; beside `replaced_by` it re
 against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state (`traitsearch.search_terms` calls `successor()` on the obsolete curie only). The
 description is accurate: this is naming friction, not a broken promise, save `next_step`'s unchecked "current".
 
-## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
-
-**Found:** 2026-12-15 02:55-02:57Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
-**Severity:** low (wording in a `CORE` description; `toolbox()` itself lists all thirteen) · **Status:** open; ours
-(`toolbox.py`'s description; to the lead). Asset `assets/toolbox_docstring_roster`.
-
-The description: *"The groups are `evidence` … `closing`"*, nine names, and *"`JMC_TOOLBOX=layered` … is measured at
-40,800 tokens of context"*. `toolbox()` answers *"80 tools in 13 groups, about 81914 tokens"*: `catalogue_checks`,
-`drafting`, `people` and `snapshots` (17 tools) go unnamed. The layered listing, measured the way
-`test_layering_saves_what_it_claims` measures (JSON length ÷ 4), is 21 tools and about 27,000 (26,966); the held groups
-are about 81,900. No test pins 40,800.
-
 ## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
 
 **Found:** 2026-12-15 02:41Z, tester, plugin 0.48.36, read on main 96ee5e6 · **Severity:** medium (it teaches an

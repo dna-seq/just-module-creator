@@ -209,6 +209,17 @@ async def test_layering_saves_what_it_claims(client):
     )
 
 
+async def test_the_description_names_every_group_or_leaves_the_roster_to_the_call(client):
+    """F242: the description named nine of thirteen groups, a hand-kept list that rotted as
+    groups were added. It may name a group for a reason of its own (`publish` needs a token),
+    but a roster in it has to be the whole roster."""
+    tool = next(t for t in await client.list_tools() if t.name == "toolbox")
+    description = tool.description or ""
+    assert "`publish`" in description, "the instrument: the one group it names on purpose"
+    named = {g.name for g in GROUPS if f"`{g.name}`" in description}
+    assert named == {g.name for g in GROUPS} or named <= {"publish", "all"}, named
+
+
 async def test_a_reveal_does_not_route_around_the_auth_policy(make_client):
     """Layered + `JMC_HIDE_GATED_UNTIL_AUTH`: which rule wins, measured not assumed.
 
