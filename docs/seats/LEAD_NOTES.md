@@ -4,24 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 02:50 CET:**
+**State at 2026-12-15 03:10 CET:**
 
-- **Unreleased on main:** F230 (a1ce330, 41be051, 024d659), mine, found while building the remote twin of F224:
-  `compare_to_published` hashed derived files raw while a compile hashes them after `overrides.csv` (literature over
-  cited rows only), so one correction read as a moved fact under `content: same`; it read 6 of 15 fact signatures and
-  no check records. Now `compare.FACT_BLOCKS` (pairing test against `ModuleManifest`), overlay rebuilt with public
-  `apply_overrides`, uncited literature `unknown`, `reading` per fact, `checks[]`. Suite 1250 passed. Sweep of every
-  `assets/` spec against its own compile: no `moved`; six tables run through no compile (clinical_assertions,
-  gene_validity, colocalisations, consequences, ld_pairs, locus_to_gene). Live polygon call worked and named a real
-  move. Tester told (650171115); its independent probe follows the release.
+- **Released 0.48.35** (tag `v0.48.35`, `294c4e5`): F230, F231, F232 (`9d78408`: `prune_rows` matches by variant
+  identity via `prune.py`, refuses a value reaching two alleles, counts orphaned studies). 1260 passed; polygon
+  `release_check` verdict true; installed here at project scope (0.48.35 in `installed_plugins.json`); announced
+  (650174201). Tester's recheck on the installed copy owed.
+- **Next, `unattended`, ours:** F233 (`describe_supplementary`'s `table_titles` matches only "Supplementary Table":
+  Bell 2021's 18 "SUPPLEMENTARY DATA n" titles missed, two footnote tails returned as titles;
+  `assets/supplementary_titles_bell2021`) and F234 (`check_literature_coverage` leaves a coordinate locus out:
+  "10 of 10" on HFE's 11, `verification.json` subjects 10, skipped null; `assets/litcov_coordinate_locus_unasked`).
+  Both in `docs/dogfooding.md` (tester, bb884b2). The record's missing not-asked count is the liaison's (upstream).
 - **Owed to the liaison, reply-by 04:15 CET:** the upstream note "no public call returns a spec directory's fact
-  signatures as a compile publishes them" (650169854, `wait:`). Check it was taken; if not, look at the liaison's pane.
-- **Next, `unattended`, ours:** F231 (`prune_rows` keys on one column; `draft_from_clinvar` writes rsID-only and
-  positional-only rows, so a mixed panel cannot be applied and the BRCA founders keep 10 rows by `start`) and F232
-  (a trim orphans `studies.csv` rows with nothing said; the dry run cuts `dropped_keys` at 50 unmarked and says
-  `refused: null` where the real run refuses). Both in `docs/dogfooding.md`, asset `assets/prune_rows_one_key_column`.
-  F231 is a design: a keep value matched against the row's natural key (rsID or `chrom:start:ref[:alt]`, the
-  identity `validate_module` already prints) rather than one column; keep "making a decision != executing it".
+  signatures as a compile publishes them" (650169854, my own `wait:` post, so `watchdog read` cannot open it). At
+  04:15 judge "taken" from the liaison's card/pane or a note in `../just-dna-format/docs/CONSUMER_SUGGESTIONS.md`.
+- **Kit pin v0.1.378**; v0.1.382 held for the batch due 2026-12-15 04:27 CET: then `move-to-tag.py --take`, then
+  `automode.py --check` (its own exit code).
+- **Cache path:** moved to `/just-dna-cache` 2026-12-14 (CLAUDE.md §11, 4ae7d67). `.env.template` line 140 still
+  gives `/data/just-dna-cache` as an example; left as an example.
 - **0.48.34 released and rechecked** by the tester on the installed copy (8ffb895): all nine hold. Announced
   (650167276).
 - **Retro of 2026-12-12/14 filed**: epic desk #806, questions #807-#813 (#808, the held-release habit, waits for a yes).
