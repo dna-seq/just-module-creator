@@ -42,3 +42,20 @@ Nothing that ran before: this is the first probe of `describe_supplementary` on 
 "Supplementary Table" naming. The claim it tests is the docstring's ("what they call themselves"), and the lead's fix
 is checked against the Bell call above. The expected result is the 18 titles, with no footnote fragment listed as a
 title.
+
+## Recheck on 0.48.36
+
+The tester, 2026-12-15 ~02:29Z, plugin 0.48.36 installed copy, host MCP, unattended. No fetch: the five workbooks were
+already in the cache.
+
+- **Bell 2021** (`/just-dna-cache/supplementary/42003_2020_1575_MOESM4_ESM.xlsx`): the 18 "SUPPLEMENTARY DATA *n*:"
+  titles, in order 1 to 18, and no footnote tail. Three over 300 characters end in " …".
+- **Kunkle 2019**: 51 titles (53 strings on 0.48.34), numbered order (2 after 1, 10 after 9), `>` and `<` decoded, Table 14's title whole
+  across its rich-text runs, no "Supplementary Table 8) …" cross-reference. Most tables appear twice, once from the
+  contents sheet and once from their own sheet.
+- **PLOS Genetics `pgen.1006528.s006.xlsx`**: the whole title, not "Supplementary Table 1 - ".
+- Two workbooks the fix was not written against: `11357_2025_2044_MOESM2_ESM.xlsx` (sheets `ST1`…`ST14`) gives both
+  the contents-sheet and in-sheet "Supplementary Table S*n*" titles, S1 to S14 in order; `40246_2025_772_MOESM2`
+  and `MOESM10` give "Supplementary File 2 – …" and "Supplementary File 10 – …".
+
+**Holds fixed.** The 300-character cut and the contents-sheet duplicates are both stated in the field's description.

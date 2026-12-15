@@ -38,3 +38,21 @@ The tool's own instruction, "Read `answered` as the denominator: `total_loci - a
 either way", reads 0 on this module, while one locus was never asked. The published record then says 10 subjects
 and nothing skipped. A fix is checked here: the answer either asks rs773443949 or counts it as not asked, and
 `next_step` and the record say the same.
+
+## Recheck on 0.48.36
+
+The tester, 2026-12-15 02:30Z (the record's `checked_at`), plugin 0.48.36 installed copy (just-dna-enricher 0.11.0),
+host MCP, unattended. Fresh copies: `data/interim/r58_litcov` (of the reference) and `r58_litcov_draft` (of
+`r56_hfe_draft`), each with a sha256 list beside it.
+
+- `r58_litcov`, `detail=true`: `total_loci` 10, `answered` 10, and a new `not_asked`:
+  `{locus: 6:26091590, tables: [studies.csv, variants.csv], resolved_rsids: [rs773443949]}`. `next_step` now reads
+  "10 of the 10 rsIDs asked were answered", names the locus and rs773443949, says it is in no count and not in the
+  record's `subjects`, and points at `literature_search(rsid=...)`. Only `verification.json` changed.
+- `r58_litcov_draft` (unfilled `variants.csv`): the four coordinate loci read from `studies.csv` (6:26091040,
+  6:26091518, 6:26091590, 6:26094198) are all in `not_asked`, and `next_step` names the unread `variants.csv`.
+
+**Ours holds fixed.** Against this README's own criterion, half of it: the answer and `next_step` say the locus was
+not asked, the published record does not. It still reads `subjects: 10, findings: 3, skipped: null`, producer
+just-dna-enricher 0.11.0, unchanged, because the report it is built from carries no such count. That half is
+upstream's, with the liaison to file.

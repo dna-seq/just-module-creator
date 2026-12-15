@@ -60,3 +60,23 @@ the ten at the founder positions), kept here because `data/interim` does not tra
 `17:43057062:T:TG`, `13:32340300:GT:G`). The mixed panel and the orphan count are tested on
 `assets/reference_examples/hfe_hemochromatosis`, whose two alleles at 6:26091590 make `6:26091590:G` ambiguous.
 
+
+## Recheck on 0.48.36
+
+The tester, 2026-12-15 02:30-02:36Z (the log's and captures' stamps), plugin 0.48.36 installed copy (RECORD walk of
+its `.venv`: 5,333 files, none mismatched), host MCP, unattended. 0.48.35 carried the fix; the session moved straight
+to 0.48.36, which carries it too. Fresh copies: `data/interim/r59_prune` and `r59_prune_amb` (of `r53_hfe_short`),
+`r59_prune_brca` (of `r40_brca_big`), each with a sha256 list beside it.
+
+| copy | call | answer |
+|---|---|---|
+| `r59_prune` | `keep=[rs1800562, rs111033563, 6:26091590:G:A, 6:26091040:AG:A]`, `dry_run` | kept 4 of 13, `blank_key_rows` 0, `orphaned_studies` 24 (recounted by hand from `studies.csv`: 24) |
+| `r59_prune` | `keep=[rs1800562, 6:26091590:G]`, `dry_run` | `ambiguous_keep` names both alleles, `refused` says so, `orphaned_studies` 30 |
+| `r59_prune` | `keep=[rs1800562, rs1799945]`, `dry_run` | `unmatched_keep` [rs1799945], `refused` set (no longer `null`), `orphaned_studies` 33 (by hand: 33) |
+| `r59_prune` | the mixed list, real | kept 4; then `studies.csv` with the same list kept 12 of 36 (`orphans_not_counted` says why it is null there); both captures byte-identical to the originals |
+| `r59_prune_amb` | `keep=[rs1800562, 6:26091590:G]`, real | the dry run's refusal word for word; sha256 of every file unchanged |
+| `r59_prune_brca` | the three founder allele keys, `dry_run` | kept **3** of 6,579 (was 10 by `start`); `dropped_distinct` 6,576, `dropped_keys_truncated: true`; `orphaned_studies` 12,123 (by hand: 12,123 over 4,457 distinct keys) |
+| `r59_prune_brca` | `keep=[17:43124027:ACT:A, rs80357914]`, dry run then real | the same `refused` text from both; nothing touched |
+
+**F231 holds fixed. F232 holds, with one residual, F235:** `orphaned_study_keys` lists 50 of the 4,457 distinct keys
+with no count and no flag, the shape F232 named for `dropped_keys`.
