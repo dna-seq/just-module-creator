@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import tarfile
 from pathlib import Path
 from typing import Any
@@ -1267,6 +1268,23 @@ async def test_a_proxy_failure_falls_back_live_and_says_so(monkeypatch, make_cli
     assert data.route.answered_by == "local"
     assert data.route.offline is True
     assert data.cost is None
+
+
+async def test_every_remote_draft_source_has_a_local_drafter_the_description_names(client):
+    """F238: the description said four sources had no local drafter, while each has had one
+    since 0.34.0, so an author was taught an upload a local call avoids. Held against the
+    registry client's own list (its server-side table needs the server's dependencies)."""
+    doc = RegistryClient.draft.__doc__ or ""
+    _, _, after = doc.partition("`source` is one of")
+    sources = re.findall(r"`([a-z-]+)`", after.split(".", 1)[0])
+    assert "clinvar" in sources and len(sources) >= 5, f"the instrument: {sources}"
+    tools = {t.name: t for t in await client.list_tools()}
+    description = tools["remote_draft"].description or ""
+    for source in sources:
+        local = "draft_from_" + source.removesuffix("-miss").replace("-", "_")
+        assert local in tools, f"{source}: no local {local}"
+        assert f"`{local}`" in description, f"{source}: the description does not name {local}"
+    assert "does not have" not in description
 
 
 async def test_remote_draft_refuses_a_stray_parameter_rather_than_dropping_it(

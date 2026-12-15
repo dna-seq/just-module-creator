@@ -111,7 +111,7 @@ ecosystem worked only for whoever had already downloaded it.
 | The snapshots | on this machine | on a registry that holds them |
 | `resolution.csv` | `enrich_module` | `remote_derive` — the registry enriches and hands back the tree |
 | A variant lookup | off the local lane | routed to `/hint/*` |
-| Drafting | `draft_from_clinvar` and two siblings | `remote_draft`, which serves **seven** sources |
+| Drafting | a `draft_from_*` tool per source, uploading nothing | `remote_draft`, the same sources drafted where the snapshot is |
 | What it costs you | disk | uploading your spec, to one instance you name |
 
 **It is not a mode you pick; it is decided per lane.** A machine holding Ensembl and nothing else —

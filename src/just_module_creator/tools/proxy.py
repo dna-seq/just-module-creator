@@ -792,11 +792,14 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
     ) -> DraftArchiveReport:
         """Draft spec rows from a source the registry holds a snapshot for.
 
-        **It is not only a route — it is four drafters this plugin does not have.** The
-        local tools cover ClinVar, CPIC and ClinPGx; `source` here also takes `pubmind`,
-        `civic`, `mitomap-miss` and `strchive`. Run `registry_caches` first: a lane the
-        deployment lacks comes back naming that lane, which is a different failure from
-        the tier being absent and only one of the two is fixed by provisioning.
+        **Every source it takes has a local drafter that uploads nothing**:
+        `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_pubmind`,
+        `draft_from_civic`, `draft_from_mitomap` (for `mitomap-miss`) and
+        `draft_from_strchive`, each reading this machine's snapshot. This route is for a
+        source whose lane this machine lacks and the registry holds. Run `registry_caches`
+        first: a lane the deployment lacks comes back naming that lane, which is a
+        different failure from the tier being absent and only one of the two is fixed by
+        provisioning.
 
         **This UPLOADS your module**, so it is aimed with `target` and is never automatic.
         Nothing reaches a catalog; the token is an access bound on licence-gated

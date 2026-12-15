@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`remote_draft` no longer teaches an upload a local call avoids** (F238): its description said four of its sources had no local drafter, and `module-101` said the plugin had three, while every source has had a `draft_from_*` tool since 0.34.0. The description now names each local drafter and says the route is for a source whose lane this machine lacks.
+
 - **`lookup_old_assembly` no longer reads an unknown contig as a confident absence** (F248): the GRCh37 service refuses a contig it lacks or a position past a contig's end, upstream reads that as nothing there, and our next step then offered a strand flip, so hg19's `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) read as "records nothing". Every `none` now says to check the place first, and `chrM`/`M` says hg19's chrM is NC_001807, not GRCh37's `MT` (the rCRS), and to ask at `MT` by the `m.` number. Upstream's half is format S204.
 
 - **`search_trait_terms` stops calling an obsolete term's successor current, or a missing one a dead end** (F243, F249): `next_step` said `replaced_by` "names its current successor" while nothing asks the successor's state, and `replacement_checked: obsolete` beside it read as the successor's state. It now names a successor known current only when the same answer lists it under `current`, and `replacement_checked` says it is the obsolete term's own state. An empty `replaced_by` is no longer described as "the record names none": upstream reads replaced-by only, and four of ten such MONDO records on "diabetes" list a term to consider (MONDO_0001445 → HP_0000011), so the next step counts them and sends the author to the record. Upstream's half is format S203.

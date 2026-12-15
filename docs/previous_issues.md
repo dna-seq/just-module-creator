@@ -6,6 +6,26 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F238 — `remote_draft` and `module-101` say the plugin has three local drafters; it has seven
+
+**Found:** 2026-12-15 02:41Z, tester, plugin 0.48.36, read on main 96ee5e6 · **Severity:** medium (it teaches an
+upload where a local call exists) · **Status:** resolved here (`remote_draft`'s docstring,
+`skills/module-101/GUIDE.md`). Asset `assets/remote_draft_civic_vhl`.
+
+`remote_draft`'s docstring: *"It is not only a route — it is four drafters this plugin does not have. The local tools
+cover ClinVar, CPIC and ClinPGx; `source` here also takes `pubmind`, `civic`, `mitomap-miss` and `strchive`."*
+`skills/module-101/GUIDE.md`'s thick/thin table: *"Drafting | `draft_from_clinvar` and two siblings | `remote_draft`,
+which serves **seven** sources"*. The session lists `draft_from_civic`, `draft_from_mitomap` (reads the
+`mitomap_miss` cache), `draft_from_pubmind` and `draft_from_strchive` beside the three; `skills/module-draft/GUIDE.md`
+is headed *"The seven drafters"*. The docstring dates from 0.31.0 (48f8110, 2026-09-11) and the four local tools from
+0.34.0 (c2df9b0, the next day); neither sentence moved. A reader who believes it sends the whole spec, `logs/`
+included, to a registry for a draft a local call would make without uploading anything.
+
+**Fixed (lead, 2026-12-15):** `remote_draft`'s description names each source's local drafter, which uploads nothing,
+and says the route is for a source whose lane this machine lacks; `module-101`'s table says a `draft_from_*` tool per
+source, counting nothing. Test `test_every_remote_draft_source_has_a_local_drafter_the_description_names` holds the
+description to the registry client's own source list; it failed on the old description.
+
 ## F248 — `lookup_old_assembly` says "GRCh37 dbSNP records nothing here" for a contig GRCh37 does not have, `chrM` included
 
 **Found:** 2026-12-15 03:27-03:33Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
