@@ -14,6 +14,22 @@ is usable, and what is missing.
 
 ---
 
+## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
+
+**Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** open; upstream's for the deletion and the validator's sentence (to the liaison), ours for `enrich_module`'s `note`. Asset `assets/resolution_leftover_rows_longevitymap`.
+
+Three texts promise the opposite of what runs. The validator: *"Delete those rows: `enrich` keeps a row it is not asked about, so no run removes them"*. The enrich warning: *"A plain `enrich_module` re-run keeps every recorded row"*. Our `note`: *"An existing sidecar is authoritative and merged, never clobbered … you must DELETE it first, or stale rows persist silently"*. On three copies of longevitymap one offline run removed every row whose variant is in no table: one `not_found`, one `resolved` from the cache, one `resolved` with `source=manual`. Nothing in the result counts or names them.
+
+Dropping a leftover may well be right. Doing it unsaid is not: an author who sets a variant aside, enriches, and brings it back has lost the placement they made by hand, and the tools told them it was kept.
+
+## F267 — `compare_to_published` calls a leftover row "a source that answered differently"
+
+**Found:** 2026-12-15 20:27Z, tester, on the lead's question (650503693), plugin 0.48.39, polygon, host MCP · **Severity:** low (a false cause; the signatures are right) · **Status:** open, the lead's (`compare.py`: the `resolution.csv` `reading`, and `next_step`). Asset `assets/resolution_leftover_rows_longevitymap`.
+
+`data/interim/longevitymap` against its own published version: `content: same`, `resolution.csv: moved`, and *"Under unchanged authored content that is a source that answered differently, unless the fact's `reading` names what else moves it"*. The `reading` names a source's answer or a hand placement. The cause is neither: one local row for a variant that left the module before it was published, which the registry's copy lacks. Delete the line and it reads `same`.
+
+The clue is in hand and not shown: `rows_left: 528, rows_right: null`, where the published table has 527. `validate_module` names the row on the same directory, so the `reading` could send the author there.
+
 ## F266 — in Codex, every push to `main` replaces the installed plugin: the environment is rebuilt, and the approved edit log stops without a word
 
 **Found:** 2026-12-15 20:10-20:17Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, a throwaway `CODEX_HOME` (desk #720) · **Severity:** high (the provenance ledger is off for a Codex author who approved it) · **Status:** open, the lead's (the README's Codex install line, and what a release channel for Codex is); Codex's fingerprint scope is the liaison's to weigh upstream. Asset `assets/codex_first_install`.
