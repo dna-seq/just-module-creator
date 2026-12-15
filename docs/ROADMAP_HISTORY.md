@@ -9,6 +9,36 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM152 — DONE 2026-12-15 (unreleased) — `registry_check` says when the quotes repeat, and what every optional pass found
+
+**Ended:** done in the commit that moved this section, residuals: RM154.
+
+**The premise was wrong, and the item grew by it.** It was decided on a probe that read our result as the registry's:
+"a pre-flight that silent". Asked raw, the polygon had named all three title-quoted papers; our projection read the
+`identifiers` block of five and dropped the other four, so `literature`, `frequencies`, `acmg` and `pgx` each cost
+egress and reported nothing. All five are projected now (`dryrun.py`), with a status each in `passes`. The finding
+first decided is built too, from the local `studies.csv`, through the rule `validate_module` already had
+(`authored_checks.repeated_quotes`; `audit_module` computes nothing about quotes), on `registry_validate` as well.
+
+**Why it hid:** the tests fed the projection a hand-shaped `_Enrichment` carrying only the fields it read. They now
+build upstream's `EnrichmentReport`, and a test compares its optional blocks with the passes projected.
+
+### As it stood on the roadmap
+
+**State:** unattended (decided by the lead 2026-12-15, on the tester's F44 probe) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+The tester ran `registry_check(literature=true)` on 0.48.38 over 69 rows whose quotes were article titles, 65 of them
+on one title (50f1714): verdict true, with `blocking`, `non_blocking` and `unchecked` all empty. A pre-flight that
+silent reads as quotes that were checked.
+
+**Decided:** a `non_blocking` finding of ours, computed from the local `studies.csv` with no request, naming how many
+rows share one quote. Never `blocking`: one passage can ground several rows. The same result should also say whether
+the literature pass ran, which the probe could not tell. Look first at what `audit_module` already computes about
+quotes, and share it rather than write a second rule.
+
+**Done when** the probe's spec shape yields the finding, a spec with distinct quotes yields none, and the result
+states whether the literature pass ran.
+
 ## RM150 — DONE 2026-12-15 (unreleased) — `compare_to_published` reads fact signatures from a scratch compile
 
 **Ended:** done in the commit that moved this section, residuals: none.

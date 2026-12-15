@@ -2342,6 +2342,17 @@ class PublishPreflight(BaseModel):
             "but the variant may be perfectly findable."
         ),
     )
+    passes: dict[str, str] = Field(
+        default_factory=dict,
+        description=(
+            "Each optional pass of `registry_check` -> what became of it: `ran`; `partial` (some "
+            "of it compared, the rest is in `unchecked`); `not_requested`; `no_answer` (asked for, "
+            "nothing came back, e.g. on an invalid spec); `skipped_offline`; `skipped` (its "
+            "sources need a `declared_use` or a snapshot); `unreachable`; `retired`; "
+            "`could_not_run`. Only `ran` makes silence about a pass mean it found nothing. Empty "
+            "on `registry_validate`, which runs none."
+        ),
+    )
     unchecked: list[str] = Field(
         default_factory=list,
         description=(
@@ -2357,9 +2368,9 @@ class PublishPreflight(BaseModel):
     non_blocking: list[str] = Field(
         default_factory=list,
         description=(
-            "Findings worth reading that do NOT move the verdict — identifier currency among "
-            "them, because a publish does not run that pass, so a finding predicts nothing "
-            "about one."
+            "Findings worth reading that do NOT move the verdict. An optional pass's line opens "
+            "with the pass's name and never predicts a refusal. The line about repeated quotes is "
+            "this layer's own, read from your `studies.csv`."
         ),
     )
     stats: dict = Field(default_factory=dict, description="What the server counted in the spec.")

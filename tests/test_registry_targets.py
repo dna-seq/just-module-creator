@@ -498,16 +498,11 @@ class _Check:
         self.elapsed_seconds = 1.5
 
 
-class _Enrichment:
-    def __init__(self, **kw):
-        self.unresolved = kw.get("unresolved", [])
-        self.unreachable_rsids = kw.get("unreachable_rsids", [])
-        self.ref_mismatches = kw.get("ref_mismatches", [])
-        self.clin_sig_conflicts = kw.get("clin_sig_conflicts", [])
-        self.clin_sig_not_checked = kw.get("clin_sig_not_checked")
-        self.stale_rsids = kw.get("stale_rsids", [])
-        self.notes = kw.get("notes", [])
-        self.identifiers = kw.get("identifiers")
+def _Enrichment(**kw):
+    """Upstream's own model: a hand-shaped stand-in carried only what we read (`F44`)."""
+    from just_dna_registry.models.api import EnrichmentReport
+
+    return EnrichmentReport(**kw)
 
 
 def _project(report):
@@ -520,6 +515,7 @@ def _project(report):
         name="m",
         target="test",
         registry_url="https://polygon",
+        requested=() if isinstance(report, _Check) else None,
     )
 
 
@@ -597,14 +593,17 @@ def test_a_check_that_could_not_run_is_listed_not_dropped() -> None:
 def test_identifier_findings_are_reported_as_never_moving_the_verdict() -> None:
     """A publish does not run that pass, so a finding predicts nothing about one."""
 
-    class _Ident:
-        stale_traits = ["EFO_0004340 is obsolete"]
-        stale_genes = []
-        gene_loci = ["rs2252481 is on chromosome 6, but HGNC puts NEGR1 on chromosome 1"]
-        gene_loci_not_checked = None
+    from just_dna_registry.models.api import IdentifierCheck
+
+    identifiers = IdentifierCheck(
+        checked_traits=1,
+        checked_genes=1,
+        stale_traits=["EFO_0004340 is obsolete"],
+        gene_loci=["rs2252481 is on chromosome 6, but HGNC puts NEGR1 on chromosome 1"],
+    )
 
     out = _project(
-        _Check(_Validation(), enrichment=_Enrichment(identifiers=_Ident()), would_publish=True)
+        _Check(_Validation(), enrichment=_Enrichment(identifiers=identifiers), would_publish=True)
     )
 
     assert out.verdict is True

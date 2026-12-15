@@ -20,6 +20,7 @@ import io
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from just_module_creator.models import OURS, LintFinding
@@ -38,6 +39,37 @@ def _preview(quote: str, words: int = 6) -> str:
     return f"{head}…" if len(parts) > words else head
 
 
+@dataclass(frozen=True)
+class RepeatedQuote:
+    """One paper whose every quoted row carries the same passage."""
+
+    pmid: str
+    rows: int
+    quote: str
+
+
+def repeated_quotes(rows: Iterable[Mapping[str, str | None]]) -> list[RepeatedQuote]:
+    """Each PMID whose every quoted row carries the *same* passage, sorted by PMID.
+
+    The one computation behind `repeated_quote_findings` (`lint_rows`, `validate_module`)
+    and `repeated_quote_summary` (the registry pre-flights).
+
+    Rows with an empty quote are not counted: a paper quoted on one row of five is a module
+    with one quote, not a module with a repeated one.
+    """
+    quoted: dict[str, list[str]] = defaultdict(list)
+    for row in rows:
+        pmid = (row.get(_PMID) or "").strip()
+        quote = (row.get(_QUOTE) or "").strip()
+        if pmid and quote:
+            quoted[pmid].append(quote)
+    return [
+        RepeatedQuote(pmid=pmid, rows=len(quotes), quote=quotes[0])
+        for pmid, quotes in sorted(quoted.items())
+        if len(quotes) >= _MIN_QUOTED_ROWS and len(set(quotes)) == 1
+    ]
+
+
 def repeated_quote_findings(rows: Sequence[Mapping[str, str | None]]) -> list[LintFinding]:
     """Report each PMID whose every quoted row carries the *same* passage.
 
@@ -54,37 +86,51 @@ def repeated_quote_findings(rows: Sequence[Mapping[str, str | None]]) -> list[Li
     `lookup_citation`, which is a network call and belongs where a round trip is
     already being paid for.
 
-    Aggregated per PMID with a row count, never one finding per row. Rows with an
-    empty quote are not counted: a paper quoted on one row of five is a module with
-    one quote, not a module with a repeated one.
+    Aggregated per PMID with a row count, never one finding per row.
     """
-    quoted: dict[str, list[str]] = defaultdict(list)
-    for row in rows:
-        pmid = (row.get(_PMID) or "").strip()
-        quote = (row.get(_QUOTE) or "").strip()
-        if pmid and quote:
-            quoted[pmid].append(quote)
-
-    findings: list[LintFinding] = []
-    for pmid in sorted(quoted):
-        quotes = quoted[pmid]
-        if len(quotes) < _MIN_QUOTED_ROWS or len(set(quotes)) != 1:
-            continue
-        findings.append(
-            LintFinding(
-                column=_QUOTE,
-                level="warning",
-                source=OURS,
-                message=(
-                    f"pmid {pmid}: all {len(quotes)} quoted row(s) carry the same passage "
-                    f'("{_preview(quotes[0])}"). A quote locates one row\'s claim, so rows citing '
-                    "one paper for different findings should not share one string — and a passage "
-                    "that is the article's title satisfies quotes_found without witnessing "
-                    "anything. Quote verbatim for each row's own claim, or leave the cell empty."
-                ),
-            )
+    return [
+        LintFinding(
+            column=_QUOTE,
+            level="warning",
+            source=OURS,
+            message=(
+                f"pmid {found.pmid}: all {found.rows} quoted row(s) carry the same passage "
+                f'("{_preview(found.quote)}"). A quote locates one row\'s claim, so rows citing '
+                "one paper for different findings should not share one string — and a passage "
+                "that is the article's title satisfies quotes_found without witnessing "
+                "anything. Quote verbatim for each row's own claim, or leave the cell empty."
+            ),
         )
-    return findings
+        for found in repeated_quotes(rows)
+    ]
+
+
+def repeated_quote_summary(spec_dir: Path) -> str | None:
+    """The repeated quotes of a spec in one sentence, or ``None`` when there are none.
+
+    For a registry pre-flight, whose other lines are the server's: it says where it was
+    read, so nobody takes it for the registry's finding.
+    """
+    path = spec_dir / "studies.csv"
+    if not path.is_file():
+        return None
+    # The paper with the most rows leads: the examples are cut short, and it matters most.
+    found = sorted(
+        repeated_quotes(_rows_from_text(path.read_text(encoding="utf-8"))),
+        key=lambda r: (-r.rows, r.pmid),
+    )
+    if not found:
+        return None
+    listed = "; ".join(
+        f'pmid {r.pmid}, {r.rows} rows ("{_preview(r.quote)}")' for r in found[:_EXAMPLES]
+    )
+    tail = f"; and {len(found) - _EXAMPLES} more" if len(found) > _EXAMPLES else ""
+    return (
+        f"read here from studies.csv, not by the registry: {len(found)} paper(s) have one "
+        f"passage on every row that quotes them: {listed}{tail}. One passage can ground several "
+        "rows, so this is a question; a title or a pasted sentence looks the same. "
+        "`validate_module` lists each."
+    )
 
 
 # --------------------------------------------------------------------------- #

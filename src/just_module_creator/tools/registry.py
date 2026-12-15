@@ -16,6 +16,7 @@ they upload the spec, so they need a credential whatever their effect. The tag i
 
 from __future__ import annotations
 
+import csv
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -33,7 +34,7 @@ from just_dna_registry.permissions import VALID_NS_ROLES, VALID_ORG_ROLES
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from just_module_creator import localstore, logscan
+from just_module_creator import authored_checks, dryrun, localstore, logscan
 from just_module_creator.auth import (
     GATED_TAG,
     resolve_api_key,
@@ -231,6 +232,19 @@ def _unauthenticated_preflight(
     )
 
 
+def _repeated_quotes(spec: Path) -> str | None:
+    """Our own line about repeated quotes. A `studies.csv` that will not decode has none.
+
+    The registry is about to read the same file and says what is wrong with it, so failing
+    the dry run here would only replace its answer with ours.
+    """
+    try:
+        return authored_checks.repeated_quote_summary(spec)
+    except (UnicodeDecodeError, csv.Error) as exc:
+        log.info("repeated quotes not read from %s: %s", spec.name, exc)
+        return None
+
+
 def _preflight(
     report: object,
     *,
@@ -239,6 +253,8 @@ def _preflight(
     name: str,
     target: RegistryTarget,
     registry_url: str,
+    requested: tuple[str, ...] | None = None,
+    repeated_quotes: str | None = None,
 ) -> PublishPreflight:
     """Project a ``ValidationReport`` or a ``CheckReport`` onto one model.
 
@@ -252,6 +268,10 @@ def _preflight(
     upstream's name and upstream's meaning — the gates that do not scale with variant
     count — and it is surfaced as ``module_level_clear`` so nothing reads it as a
     green light. A skip must never produce a positive verdict.
+
+    ``requested`` names the optional passes a `registry_check` asked for; ``None`` is a bare
+    validate, which has none. ``repeated_quotes`` is this layer's own line about the local
+    `studies.csv`, never the registry's.
     """
     # A CheckReport wraps the ValidationReport; a ValidationReport is one.
     validation = getattr(report, "validation", None) or report
@@ -340,28 +360,17 @@ def _preflight(
                 f"{len(enrichment.clin_sig_conflicts)} clin_sig call(s) disagree with ClinVar — "
                 "never blocking, and worth reading: the compiler leaves your row alone."
             )
-        identifiers = getattr(enrichment, "identifiers", None)
-        if identifiers is not None:
-            stale = list(getattr(identifiers, "stale_traits", []) or []) + list(
-                getattr(identifiers, "stale_genes", []) or []
-            )
-            gene_loci = list(getattr(identifiers, "gene_loci", []) or [])
-            if stale:
-                non_blocking.append(
-                    f"{len(stale)} identifier(s) are stale. This NEVER moves the verdict — a "
-                    "publish does not run this pass, so a finding predicts nothing about one."
-                )
-            if gene_loci:
-                non_blocking.append(
-                    f"{len(gene_loci)} row(s) name a gene on a different chromosome than their "
-                    "own variant. Not a publish gate, and the most likely sign of a fabricated "
-                    "row: read these."
-                )
-            skipped_loci = getattr(identifiers, "gene_loci_not_checked", None)
-            if skipped_loci:
-                unchecked.append(f"the gene/chromosome comparison did not run: {skipped_loci}")
         for note in getattr(enrichment, "notes", []) or []:
             unchecked.append(str(note))
+
+    passes: dict[str, str] = {}
+    if requested is not None:
+        reading = dryrun.read_passes(enrichment, requested)
+        passes = reading.statuses
+        non_blocking += reading.non_blocking
+        unchecked += reading.unchecked
+    if repeated_quotes:
+        non_blocking.append(repeated_quotes)
 
     if skipped:
         next_step = (
@@ -411,6 +420,7 @@ def _preflight(
         verdict=verdict,
         verdict_unavailable=str(skipped) if skipped else None,
         rerun_rather_than_fix=rerun,
+        passes=passes,
         unchecked=unchecked,
         blocking=blocking,
         non_blocking=non_blocking,
@@ -561,6 +571,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             raise ToolError("The server is configured offline (JMC_OFFLINE).")
 
         spec = resolve_dir(spec_dir, settings)
+        repeated = await run_sync(lambda: _repeated_quotes(spec))
         try:
             report = await run_sync(
                 lambda: _client(token, target).validate(namespace, name, spec, strict=strict)
@@ -578,6 +589,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             name=name,
             target=target,
             registry_url=settings.registry_url_for(target),
+            repeated_quotes=repeated,
         )
 
     @mcp.tool(
@@ -665,6 +677,14 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         # as the registry being broken (`F74`).
         if declared_use is not None:
             declared_use = normalize_declared_use(declared_use)
+        asked = {
+            "frequencies": frequencies,
+            "literature": literature,
+            "identifiers": identifiers,
+            "acmg": acmg,
+            "pgx": pgx,
+        }
+        repeated = await run_sync(lambda: _repeated_quotes(spec))
         try:
             report = await run_sync(
                 lambda: _client(token, target).check(
@@ -673,12 +693,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                     spec,
                     strict=strict,
                     offline=offline,
-                    frequencies=frequencies,
-                    literature=literature,
-                    identifiers=identifiers,
-                    acmg=acmg,
-                    pgx=pgx,
                     declared_use=declared_use,
+                    **asked,
                 )
             )
         except RegistryError as exc:
@@ -694,6 +710,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             name=name,
             target=target,
             registry_url=settings.registry_url_for(target),
+            requested=tuple(name for name, on in asked.items() if on),
+            repeated_quotes=repeated,
         )
 
     @mcp.tool(

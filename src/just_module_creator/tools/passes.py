@@ -1632,7 +1632,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         titles_as_quotes = [str(pmid) for pmid in getattr(result, "titles_as_quotes", ())]
         if titles_as_quotes:
             warnings.append(
-                f"{len(titles_as_quotes)} row(s) quote the article's own TITLE. That quote is "
+                f"{len(titles_as_quotes)} paper(s) are quoted by their own TITLE. That quote is "
                 "always inside its own fulltext, so the check cannot fail on it and the coverage "
                 "figure above witnesses nothing: "
                 f"{', '.join(titles_as_quotes[:5])}"

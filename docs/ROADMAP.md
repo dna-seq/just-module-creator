@@ -395,21 +395,22 @@ not index returns an empty list distinct from "not asked" (`None`), and a test r
 
 ---
 
-## RM152 — `registry_check` says when the quotes repeat, read offline from the spec
+## RM154 — `registry_check` drops what the always-run tier says about placement and alleles
 
-**State:** unattended (decided by the lead 2026-12-15, on the tester's F44 probe) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+**State:** unattended (decided by the lead 2026-12-15, found building RM152) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
 
-The tester ran `registry_check(literature=true)` on 0.48.38 over 69 rows whose quotes were article titles, 65 of them
-on one title (50f1714): verdict true, with `blocking`, `non_blocking` and `unchecked` all empty. A pre-flight that
-silent reads as quotes that were checked.
+RM152 projected the five optional passes. The tier that always runs also returns fields our result never reads:
+`allele_mismatches` (the source has the rsID, at alleles the genotype cannot sit on, with `strand_flip`),
+`unanchored_rsids`, `non_nucleotide_rsids`, `reference_rejected_loci`, `placement` (`contested`, `withheld`,
+`not_asked`), `spelling.findings`, `par_twins_dropped`, `vrs` and `sources`; from the validation half,
+`format_advisory`. Under strict an author reads "N position(s) did not resolve" and not which remedy applies, though
+the registry said: re-run, check the strand, or author the coordinate.
 
-**Decided:** a `non_blocking` finding of ours, computed from the local `studies.csv` with no request, naming how many
-rows share one quote. Never `blocking`: one passage can ground several rows. The same result should also say whether
-the literature pass ran, which the probe could not tell. Look first at what `audit_module` already computes about
-quotes, and share it rather than write a second rule.
+**Build:** each into `blocking`, `non_blocking` or `unchecked` by what the registry does with it, the reason beside the
+unresolved count it explains, through upstream's typed models as `dryrun.py` does. Say which fields stay out and why.
 
-**Done when** the probe's spec shape yields the finding, a spec with distinct quotes yields none, and the result
-states whether the literature pass ran.
+**Done when** a report carrying each field yields its line, a test compares `EnrichmentReport.model_fields` with the
+fields read plus a named list of those left out, and an unresolved position names its cause where the registry gave one.
 
 ---
 

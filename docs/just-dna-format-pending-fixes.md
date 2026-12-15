@@ -2234,7 +2234,7 @@ case and names neither party.
 **Status: CLOSED 2026-08-21 for both halves — released in 0.6.5 as their `RM119`, installed, and
 adopted here.** `_check_quote_counter_is_current` warns naming both numbers, and
 `manifest.literature.quotes_unchecked` exists, so a block summed over all-null rows no longer publishes
-a confident zero. Our half is `F44` and is separate.
+a confident zero. Our half was `F44`, resolved 2026-12-15 (`docs/previous_issues.md`).
 
 **What did NOT ship is the half an author feels:** the pass still does not recompute the counter when
 it merges, and upstream says they still want that. So a module whose quotes were authored after its

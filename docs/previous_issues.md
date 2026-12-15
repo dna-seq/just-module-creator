@@ -6,6 +6,105 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F44 — the full network pre-flight cannot tell a module whose every quote is the article's title from one where the quotes are honest
+
+**Found:** 2026-08-20, remediating `aggression_anger`'s quotes on the polygon · **Severity:** high ·
+**Status:** resolved here 2026-12-15 · **Upstream:** `S54` and `S56` both **released in 0.6.5**
+— the pass reports `titles_as_quotes` (which we surface on `LiteratureReport` as a warning naming the
+PMIDs) and warns when a stale quote counter disagrees with `studies.csv`.
+
+**What is still open is this entry's own subject: the pre-flight.** `registry_check` runs the
+literature pass on the *server*, and what comes back is a verdict, not the pass's warnings — so the
+new signal reaches an author who runs `enrich_literature_pass` locally and not one who runs the most
+expensive check on the surface — twice over, since both live instances were still serving
+`format: 0.6.1` on 2026-08-21 and the server runs its own pass, not ours. `RM17`'s local check is what covers the second author today, from the
+authored file and with no network. The measurement below is the pre-0.6.5 behaviour and is kept as
+the record of it.
+
+**The probe.** Two spec directories, identical except for `studies.csv:provenance_quote`:
+
+- `baseline_original` — the module as published: 69 of 69 rows quoted, 3 distinct strings, one per
+  PMID, each the article's own title.
+- `aggression_anger` — remediated: 1 row carries a passage located in the article's Discussion that
+  names that row's variant, 68 are empty on purpose.
+
+Both were put through `registry_check(target="test", literature=true, strict=true)` — the most
+expensive check on the surface, the one that runs the literature pass over the network, ~20 s each.
+
+**What came back, both times:**
+
+```
+verdict: true      blocking: []      non_blocking: []      unchecked: []
+```
+
+Byte-for-byte the same answer. The literature pass ran (the elapsed time says so) and produced no
+finding, no counter and no mention of quotes in either direction. `validate_module(strict=true)` and
+`compile_module(strict=true)` are equally silent — their warnings on the remediated module were the
+deprecated `sources.csv` spelling and the missing closure, and nothing else.
+
+So an author who does the most careful thing the tool offers, and reads the result honestly, learns
+nothing about the one column that carries the module's evidence. That is how 3668 title-quotes
+reached production through this workflow without anybody being careless.
+
+**`lint_rows` is silent too, and its silence has a shape.** Three rows carrying the *same* title
+string, pasted straight in:
+
+```
+errors: 0   warnings: 0
+findings: 6 × info — chrom, start, ref, doi, p_value_num, provenance_regex
+              "left to the author on purpose: … comparing it against a source"
+```
+
+`provenance_quote` is absent from that list only because those `info` findings name the
+redundancy-bearing columns you left **empty**. Fill it with anything at all — the article's title
+included — and the linter stops mentioning it. The one thing it will never say is that the same
+string is in every row.
+
+**Why upstream's two notes do not close this one.** `S54` asks the compiler to reject a quote equal
+to `CitationHint.title`; `S56` asks it to notice that `literature.csv` disagrees with `studies.csv`.
+Both are right and neither is ours. But `registry_check` is *our* projection of the registry's dry
+run, it is what the skill tells an author to run before publishing, and its docstring says it
+"checks what nothing offline can". A pre-flight that says `verdict: true` and nothing else, on a
+module whose entire evidence layer is metadata, is a green light we issued.
+
+**The cheap detector needs no pass at all**, which is the part that makes this ours to build: group
+`studies.csv` by `pmid`, count *distinct* non-empty `provenance_quote` values, and report any PMID
+with exactly one across many rows. That is offline arithmetic over an authored file. It belongs in
+`lint_rows` and in `validate_module`, beside the other authored-table findings, at `warning` — a
+repeated quote is a signal, not a malformed module.
+
+**Two candidate repairs that are wrong.**
+
+- *Wait for upstream.* `S54`'s fix lands inside `_study_quote_found`, which — per `S56` — never runs
+  on the modules that have the problem. Our check reads the authored file directly and does not
+  care whether any pass ran.
+- *Refuse the publish.* One quote per PMID is legitimate when a module cites a paper for one row.
+  The signal is one quote across *many* rows citing it, and even then a warning is the honest level:
+  the author may have chosen a trait-level grain deliberately and said so.
+
+**What was done meanwhile.** Nothing in code — this is the finding, not the fix. The skill half
+shipped: `find-evidence` now carries "what may honestly go in `provenance_quote`" with the shape
+detector in it, and `studies.md` carries the measurement as its first gotcha.
+
+**Status (2026-09-25): partly addressed.** The "nothing in code" line above is out of date. `authored_checks.repeated_quote_findings` (RM17) reaches `lint_rows` and `validate_module` as a `just-module-creator` finding. Still unverified: whether `registry_check`'s server-side verdict mentions quotes at all. Its result is still the projected verdict and nothing else.
+
+**Decided (lead, 2026-12-15):** the open half is a probe, handed to the tester: run `registry_check(target="test", literature=true, strict=true)` on a title-quote module on today's polygon (format 0.11) and read whether `titles_as_quotes` or the repeated-quote warning reaches the result. If it does, this entry closes; if not, our `registry_check` gains the offline repeated-quote finding beside the verdict.
+
+**Probed (tester, 2026-12-15 18:24Z, plugin 0.48.38, polygon 0.38.3 on format 0.11.0): silent, so the second branch
+holds.** `registry_check(namespace="test-sheep", name="test_aggression_anger_baseline", target="test",
+literature=true, strict=true)` on `data/interim/r68_f44_baseline` (a copy of `baseline_original`: 69 rows, three
+distinct quotes, each its PMID's title; 65 rows share 29500382's "Item-level analyses reveal genetic heterogeneity in
+neuroticism."). 93 s; `verdict: true`, `blocking: []`, `non_blocking: []`, `unchecked: []`. No `titles_as_quotes`, no
+repeated-quote finding. Three warnings only: `sources.csv` declares unused dbsnp/gnomad, no closure, and
+`literature.csv`'s `quotes_authored` disagrees with `studies.csv` for all three PMIDs ("re-run the literature pass
+online"), which says the pinned sidecar is stale and nothing about what the quotes are. That warning comes from the validation half;
+nothing in the result shows the literature pass itself ran or what it found, though `literature=true` was asked (no
+field names it, unlike `verdict_unavailable` for the network tier). The spec's files hash as before. Two earlier tries the same day: HTTP 504
+`enrichment_timeout` after >120 s (~18:18Z) and 503 `enrichment_busy` (~18:20Z), each arriving as a task failure with
+no `verdict` or `rerun_rather_than_fix`.
+
+**Fixed** (2026-12-15, `RM152`): the silence was ours. The polygon's raw answer to the tester's probe carries `literature.titles_as_quotes` with all three PMIDs and `quotes_unchecked: 69` (`assets/registry_check_title_quotes`); `_preflight` read one of the registry's five optional blocks, `identifiers`, and dropped `literature`, `frequencies`, `acmg` and `pgx`. `dryrun.read_passes` now projects all five, and `passes` says what became of each, so an unasked pass, an unreachable one and a clean one read differently. `registry_check` and `registry_validate` also carry one line of our own about repeated quotes, read from the local `studies.csv`. `tests/test_dryrun.py` runs on the recorded answer and fails on the old projection; its coverage test compares the projected passes with upstream's own model. **So the sentence above that the pre-flight "cannot tell" the two specs apart was true of our result, never of the registry's.**
+
 ## F261 — `compare_to_published` says a sidecar was "removed or emptied since" when the directory it was published from never had it
 
 **Found:** 2026-12-15 18:48Z, tester, plugin 0.48.38, polygon, host MCP, unattended · **Severity:** low (a false history, no wrong verdict) · **Status:** resolved here. Asset `assets/compare_published_server_made_sidecars`.

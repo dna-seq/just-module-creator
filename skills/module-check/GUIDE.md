@@ -230,14 +230,15 @@ nothing, and that is worth saying in the README rather than leaving for a review
 
 ### The one check the compiler cannot make, and this layer does
 
-**Nothing upstream can see a quote repeated across every row citing a paper.** Two spec directories
-differing *only* in `provenance_quote` — one honestly located, one all article titles — come back
-**byte-identical** from `registry_check(literature=true, strict=true)`, and `compile_module` says
-nothing either. Four published modules reached production that way carrying **3668** title-quotes.
+**No compile sees a quote repeated across every row citing a paper.** Two spec directories differing
+*only* in `provenance_quote`, one honestly located and one all article titles, compile alike, and four
+published modules reached production that way carrying **3668** title-quotes. The literature pass catches
+one shape of it, the article's own title, and only when it is asked for: `enrich_literature_pass`, or
+`registry_check(literature=true)`, whose `non_blocking` names the papers.
 
 **So this layer computes it** (`RM17`). `lint_rows` and `validate_module` both report a **warning**
 naming any PMID whose every quoted row carries the same passage, with the row count and the first few
-words so you can recognise the paper. It reads `studies.csv` alone, offline, and deliberately not
+words so you can recognise the paper; `registry_check` and `registry_validate` carry it as one line. It reads `studies.csv` alone, offline, and deliberately not
 `literature.csv`, whose counters are stale on every module that has the problem.
 
 **It is keyed on the shape, not the string** — the next variant of this is one real sentence pasted

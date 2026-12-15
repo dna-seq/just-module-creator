@@ -1,9 +1,8 @@
 """The findings this layer computes itself, and the layer marker that keeps them ours.
 
 `RM17`. The shape under test is the one that reached production four times: every
-row citing a paper carries the same `provenance_quote`, and every gate in the
-toolchain is silent about it — `registry_check(literature=true, strict=true)`
-returns byte-identical output for the honest module and the title-quoted one.
+row citing a paper carries the same `provenance_quote`, and a compile is silent
+about it.
 
 The quotes below are the real ones. PMID `24489884` is *Genome-wide association
 study of proneness to anger*, and the published module carries its **title** on

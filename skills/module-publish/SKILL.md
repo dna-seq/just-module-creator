@@ -76,6 +76,9 @@ throttled call later, one at a time. The refusal names the bucket it hit.
   spec here is how real rows get deleted.**
 - **`unchecked` is worth reading on a green run.** A `clin_sig` check the operator has no snapshot for
   never blocks a publish and is not a passed check either.
+- **`passes` says which optional passes ran.** Silence about a pass means it found nothing only beside
+  `ran`. `literature=true` is the one to ask for before a first publish: it names PMIDs that do not exist
+  and papers quoted by their own title.
 - **`non_blocking` too.** Identifier findings never move the verdict, because a publish does not run
   that pass — but `gene_locus_conflicts` living in there is the clearest sign of a fabricated row.
 
