@@ -23,12 +23,12 @@ remote_derive, remote_draft): 17 of the 80 hidden tools.
 lengths ÷ 4, the estimate `tests/test_toolbox.py::test_layering_saves_what_it_claims` uses:
 
 ```
-nice -n 18 uv run python assets/toolbox_docstring_roster/layered_size.py layered   # 21 tools, 28218 approx tokens
-nice -n 18 uv run python assets/toolbox_docstring_roster/layered_size.py flat      # 101 tools, 124136 approx tokens
+nice -n 18 uv run python assets/toolbox_docstring_roster/layered_size.py layered   # 21 tools, 26966 approx tokens
+nice -n 18 uv run python assets/toolbox_docstring_roster/layered_size.py flat      # 101 tools, 118780 approx tokens
 ```
 
-(The file uses `model_dump(mode="json")` through `json.dumps`; the test's `model_dump_json` gives a near count.)
-Neither reading of 40,800 matches: the layered listing is about 28,200, the held groups about 81,900. No test pins the
+(Corrected 2026-12-15 ~03:05Z: the first version of the script used `json.dumps`, which escapes non-ASCII and adds
+separator spaces, and gave 28,218 and 124,136.) Neither reading of 40,800 matches: the layered listing is about 27,000, the held groups about 81,900. No test pins the
 number; the test pins only that layer one is under half of everything.
 
 ## What it costs

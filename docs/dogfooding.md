@@ -24,7 +24,8 @@ On "hereditary hemochromatosis", EFO_0006513 comes back `replaced_by: MONDO_0021
 while MONDO_0021001 sits in the same answer's `current` (and `lookup_identifier` says `current`); likewise
 MONDO_0016363 → MONDO_0006507. The field's description makes the value the obsolete term's own state, the same on
 every row, so it says only that the question was put; beside `replaced_by` it reads as "the successor is obsolete",
-against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state.
+against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state (`traitsearch.search_terms` calls `successor()` on the obsolete curie only). The
+description is accurate: this is naming friction, not a broken promise, save `next_step`'s unchecked "current".
 
 ## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
 
@@ -35,8 +36,8 @@ against `next_step`'s *"`replaced_by` names its current successor"*. Nothing che
 The description: *"The groups are `evidence` … `closing`"*, nine names, and *"`JMC_TOOLBOX=layered` … is measured at
 40,800 tokens of context"*. `toolbox()` answers *"80 tools in 13 groups, about 81914 tokens"*: `catalogue_checks`,
 `drafting`, `people` and `snapshots` (17 tools) go unnamed. The layered listing, measured the way
-`test_layering_saves_what_it_claims` measures (JSON length ÷ 4), is 21 tools and about 28,200; the held groups are
-about 81,900. No test pins 40,800.
+`test_layering_saves_what_it_claims` measures (JSON length ÷ 4), is 21 tools and about 27,000 (26,966); the held groups
+are about 81,900. No test pins 40,800.
 
 ## F241 — `get_template` and `enrich_module` say a `<<REPLACE>>` anywhere makes enrich refuse; one in `studies.csv` enriches green
 
