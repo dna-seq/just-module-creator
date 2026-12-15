@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`prune_rows`, 2026-12-15 01:33-01:35Z, 0.48.34, host MCP, unattended** (picked from a recount of tool mentions;
+rotate_key, renames, deletes, create_org/claim, profile and star struck as not unattended work). On copies of the HFE
+and BRCA ClinVar drafts (`data/interim/r55_prune*`): **F231** (one key column vs the draft's two key shapes; the
+founder panel keeps 10 rows) and **F232** (orphaned `studies.csv` rows unsaid; the dry run cuts `dropped_keys` at 50
+and shows `refused: null` where the real run refuses), both ours, to the lead; asset
+`assets/prune_rows_one_key_column`. The lead's uncommitted F230 holds that number. F228's upstream half: the liaison's
+pane is still on the "another account" dialog at 01:32Z (desk #803), nothing pressed. Next low-mention candidates:
+`lookup_allele_identity` on the founder HGVS, the supplementary chain on one GWAS paper, `check_literature_coverage`.
+
 **Local-only work has a remote (2026-12-14, the person's correction, relayed by the bosun).** `~/.local/state/agent-seat-blueprints/just-module-creator-tester/backup.sh` copies the scratchpad, this session's handoffs and the tester's `data/interim` probe copies (`r*`, `t*`, `test_*`, `probe_*`, `recheck_*`, `para_probe*`) and pushes them, token-scanned, to the private overlay `fogbank-isles/agent-seat-blueprints`, branch `just-module-creator/tester/local` (first push 4e7e726, 1216 files). Run it again after any probe worth keeping; `r39_hfe_facts` (F220's dated rows) cannot be re-made.
 
 **Release 0.48.34 (c970c86, tag v0.48.34), rechecked 2026-12-15 01:26-01:31Z on the installed copy, host MCP,
