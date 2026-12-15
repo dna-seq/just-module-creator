@@ -49,7 +49,8 @@ from just_dna_enricher.acmg import (
     verify_acmg_sf,
 )
 from just_dna_enricher.acmg import verification_record as acmg_record
-from just_dna_enricher.clinpgx import ClinPgxEnrichmentError, enrich_clinpgx
+from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enrich_clinpgx
+from just_dna_enricher.drafting import drafted_unchanged
 from just_dna_enricher.identifiers import (
     NOT_PRESENT,
     IdentifierUnavailable,
@@ -60,7 +61,7 @@ from just_dna_enricher.identifiers import (
 from just_dna_enricher.identifiers import (
     check_identifiers as _check_identifiers,
 )
-from just_dna_enricher.licensing import LicenseRefusal
+from just_dna_enricher.licensing import LicenseRefusal, read_sources_file
 from just_dna_enricher.litvar import LitvarError
 from just_dna_enricher.litvar import check_literature_coverage as check_literature_coverage_
 from just_dna_enricher.litvar import verification_records as litvar_records
@@ -292,6 +293,34 @@ def _record(target: Path, check: str) -> dict | None:
 def _recorded(target: Path, check: str) -> bool:
     """Whether `verification.json` now carries a record for `check` (see `_record`)."""
     return _record(target, check) is not None
+
+
+def _edited_draft_note(spec_dir: Path, source: str, dataset: str | None) -> str:
+    """Say that a count includes drafter copies, when it does (F228, our half).
+
+    Upstream skips a leg whose rows are still the drafter's copies of the release it reads,
+    and runs it over every row once one checked cell moves: the edited rows are real
+    comparisons, the rest agree by construction, and nothing counts them (the draft digest
+    is one hash over the table). Same conjunction as upstream's skip: the licence row names
+    this release, and the digest no longer matches (`drafted_unchanged` is False, not None).
+    """
+    if not dataset:
+        return ""
+    recorded = [
+        row
+        for row in read_sources_file(spec_dir)
+        if row.source == source and row.layer == "annotation" and (row.draft_digest or "").strip()
+    ]
+    if not recorded or any((row.dataset or "").strip() != dataset for row in recorded):
+        return ""
+    if drafted_unchanged(spec_dir, source, recorded) is not False:
+        return ""
+    return (
+        f" This module was drafted from {source} {dataset}, the release just read, and a "
+        "checked cell has moved since, so every row was compared: rows still as the drafter "
+        "wrote them agree by construction, and nothing records how many there are. Only the "
+        "rows somebody changed are independent comparisons."
+    )
 
 
 def _legs_that_compared(record: dict | None, routes: dict[str, str]) -> list[str]:
@@ -959,6 +988,18 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             if copies
             else ""
         )
+        # F228: a leg that compared after one edit counts the drafter's copies as agreeing.
+        copy_note += "".join(
+            _edited_draft_note(
+                target,
+                leg,
+                next(
+                    (r.dataset for r in result.rows if r.source == leg and r.layer == "annotation"),
+                    None,
+                ),
+            )
+            for leg in compared_legs
+        )
         return PgxCheckReport(
             spec_dir=str(target),
             compared=result.compared,
@@ -1049,6 +1090,12 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             )
             for c in result.conflicts
         ]
+        # F228: after one edit the comparison counts the drafter's copies as agreeing.
+        copies = (
+            _edited_draft_note(target, CLINPGX_TERMS.source, result.dataset)
+            if result.not_checked is None
+            else ""
+        )
         return ClinPgxCheckReport(
             spec_dir=str(target),
             compared=result.compared,
@@ -1063,9 +1110,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                 f"{len(conflicts)} evidence level(s) differ from {result.dataset}. ClinPGx "
                 "re-grades, so the archive may be the stale side: check both, and change a "
                 "cell only on evidence that outranks it — `record_override` keeps the reason."
+                + copies
                 if conflicts
                 else f"{result.compared} evidence level(s) compared against {result.dataset} "
-                "and none differs."
+                "and none differs." + copies
                 if result.not_checked is None
                 else f"Not compared: `{result.not_checked}` — read `warnings`. An empty "
                 "conflicts list here is not agreement."

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`check_clinpgx` and `check_pgx` say when a count includes the drafter's copies** (F228, our half): after one edited cell on a drafted module, the leg runs over every row and the unmoved rows agree with the release they were copied from, while nothing records how many there are. `next_step` now says so; the per-row count is upstream's to add.
+
 - **`todo` no longer lists another directory's records, and shows the other key's** (F229): a stored relative `module` was read against the reader's working directory, so a session in one benchmark run listed a sibling run's pending items as its own; it now matches only as written. A `namespace/name` and the spec directory stay two keys, and a new `same_name_elsewhere` list shows open records filed under another key of the same module name, so an empty answer no longer reads as nothing pending.
 
 - **`compare_modules` reads every derived table and compares check records** (F224): it read seven derived sidecars of the fourteen upstream names and no `verification.json`, with `unknown: []`. The other seven (the two `clin_sig_*` tables, `colocalisations`, `consequences`, `expression_effects`, `ld_pairs`, `locus_to_gene`) are now compared on their fact signatures, a derived table nothing reads is named in `unknown[]`, and a new `checks[]` section sets each check record's subjects, findings and skip reason side by side, so a check that compared ten rows on one side and none on the other reads `moved`.

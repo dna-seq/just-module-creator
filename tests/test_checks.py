@@ -773,6 +773,55 @@ async def test_pgx_check_calls_a_copied_leg_a_copy_and_not_a_comparison(
     assert any(w.startswith("cpic:") for w in report.warnings), "upstream did not see the copy"
     assert "compared against pharmvar and none differs" in report.next_step
     assert "cpic answered with a copy" in report.next_step
+    assert "nothing records how many" not in report.next_step, "F228: no edit, no such line"
+
+
+async def test_a_leg_that_compared_after_one_edit_says_the_rest_are_copies(
+    make_client, pgx_spec: Path, monkeypatch
+) -> None:
+    """F228 (tester, `assets/clinpgx_one_edit_reopens_all`, its CPIC corroboration): one edited
+    `function_status` on a CPIC-drafted module breaks the drafter's digest, the CPIC leg runs
+    over every row, and the copies count as agreeing with the release they were copied from.
+    Nothing records how many; `next_step` now says so. Built as the drafter builds it."""
+    release = "cpic_snapshot_test"
+    licensing = pgx_spec / "licensing.csv"
+    text = licensing.read_text(encoding="utf-8")
+    licensing.write_text(text.replace(",non_commercial,,2026", f",non_commercial,{release},2026"))
+    assert stamp_draft_digest(pgx_spec, "cpic", "annotation", error=RuntimeError)
+    table = pgx_spec / "allele_function.csv"
+    header, *lines = table.read_text().splitlines()
+    authored = [line.split(",") for line in lines]
+    assert len(authored) >= 3
+    gene, allele, status = authored[0]
+    edited = "decreased_function" if status != "decreased_function" else "normal_function"
+    table.write_text("\n".join([header, f"{gene},{allele},{edited}", *lines[1:]]) + "\n")
+
+    class Cpic(CpicSnapshotClient):
+        def __init__(self) -> None:  # no parquet behind it
+            self.release = SnapshotRelease(dataset=release)
+
+        def alleles_for_gene(self, gene: str) -> list[CpicAllele]:
+            return [CpicAllele(gene=g, allele=a, function_status=f) for g, a, f in authored]
+
+        def close(self) -> None:
+            return None
+
+    real = upstream_pgx.enrich_pgx
+    monkeypatch.setattr(
+        checks, "enrich_pgx", lambda spec_dir, **kw: real(spec_dir, cpic_client=Cpic(), **kw)
+    )
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_pgx",
+                {"spec_dir": str(pgx_spec), "use": "non_commercial", "pharmvar": False},
+            )
+        ).data
+
+    assert report.routes == {"cpic": "snapshot"}, "the haystack: the CPIC leg compared"
+    assert [(c.allele, c.authored) for c in report.conflicts] == [(allele, edited)]
+    assert f"drafted from cpic {release}" in report.next_step
+    assert "nothing records how many there are" in report.next_step
 
 
 async def test_clinpgx_check_on_a_module_with_no_pharm_table_says_nothing_to_check(

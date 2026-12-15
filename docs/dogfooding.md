@@ -47,7 +47,11 @@ drops empty cells (`if v != ""`) and the model's default fills them, while `_loa
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (enricher 0.11.0), host MCP, unattended, first probe of `check_clinpgx`
 · **Severity:** medium · **Status:** open; upstream (enricher, `clinpgx.py`'s tautology skip over `drafted_unchanged`;
-to the liaison). Asset `assets/clinpgx_one_edit_reopens_all`.
+to the liaison). Asset `assets/clinpgx_one_edit_reopens_all`. **Our half, shipped 2026-12-15:** `check_clinpgx` and
+`check_pgx` say in `next_step` that a leg run after an edit counted the drafter's copies as agreeing and that nothing
+records how many (`checks._edited_draft_note`, keyed on upstream's own conjunction: same release, `drafted_unchanged`
+False). Not covered: `enrich_module`'s ClinVar leg, whose result names no release to key on; that and a per-row copy
+count are upstream's.
 
 On a module `draft_from_clinpgx` wrote, `check_clinpgx` rightly answers `not_checked: "tautology"`. Edit one row's
 `evidence_level` and it answers `compared: 309` with one conflict, and `verification.json` records
