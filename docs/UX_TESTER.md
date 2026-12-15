@@ -115,6 +115,14 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`verify_artifact`, 2026-12-15 03:08-03:09Z, 0.48.36, host MCP, unattended** (after a /clear; the next low-count tool
+fit for unattended work: the account and org tools stay struck). Copies `data/interim/r63_va_*` of the polygon HFE
+download plus `r48_logs_out`, `r60_f230_out`, each with a `.before.sha256` (all unchanged after). **F244** (ours,
+medium): only `artifact.files[]` is re-hashed; tampered inputs, readme, `resolution.csv`, logs, deleted inputs and a
+forged manifest identity all verify. **F245** (ours, low): `signature_checked` means "a key was passed". Asset
+`assets/verify_artifact_unhashed_inputs`; 8f6917f; lead told 650185776 (reply-by 06:00Z). Next: the release recheck of
+F235-F245; the liaison's F234 S id (reply-by 03:30Z, 650172718).
+
 **Low-count tools and a main recheck, 2026-12-15 02:53-03:00Z, 0.48.36, host MCP, unattended** (after a /clear;
 picked from a recount of mentions: `registry_stats`, `describe_machine_table`, `registry_reviews`,
 `registry_namespace_available`, `toolbox`, `get_template`, `search_trait_terms`, `registry_is_published`). **F235,
