@@ -66,3 +66,13 @@ leg's tautology sits only in `detail`.
 
 The fix would land upstream (the enricher), so it goes to the liaison. Our wrapper passes `compared` through as
 upstream counts it.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+Our half (3632756). `check_clinpgx(use=non_commercial)` on a copy of `r49_cpgx2` (`r54_cpgx_edit`, one edited
+`evidence_level`): `compared: 309`, the one conflict. `next_step` now adds *"This module was drafted from clinpgx
+clinpgx_2026-08-05, the release just read, and a checked cell has moved since, so every row was compared: rows still
+as the drafter wrote them agree by construction, and nothing records how many there are. Only the rows somebody
+changed are independent comparisons."* `check_pgx(pharmvar=false)` on a copy of `r50_cpic_edit` (`r54_cpic_edit`):
+`compared: 5`, one conflict, the same sentence naming cpic. **F228's half that is ours holds fixed.** The record still
+counts the copies as checked (`subjects: 309`); that half is upstream's and still the liaison's to file.

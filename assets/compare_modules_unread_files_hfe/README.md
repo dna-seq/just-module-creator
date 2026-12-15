@@ -43,3 +43,11 @@ now compares none, F223) lives in `verification.json`, and the comparator's answ
 **Count, corrected (2026-12-14 22:12Z, commit b9c40c5).** Of the sixteen, `licensing.csv`/`sources.csv` are compared as authored
 tables, so seven derived tables go unread, not nine: the two `clin_sig_*` shown above and five read off the code
 (`colocalisations`, `consequences`, `expression_effects`, `ld_pairs`, `locus_to_gene`).
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+The same call, `compare_modules(r40_hfe_rev, r46_close_enrich)`: `derived[]` now holds four tables, with
+`clin_sig_authority_calls.csv` `moved` and `clin_sig_concordance.csv` `same` (its `checked_at` excluded by the
+signature). A new `checks[]` lists all nine records: `placement_agreement` 10 → 0 `moved` (right skipped
+`nothing_to_check`), `dataset_currency` 0 → 2 `moved`, the other seven `same`. `unknown: []`, and this time
+nothing in either directory is outside the report. **F224 holds fixed.**

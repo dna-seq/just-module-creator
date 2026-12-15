@@ -28,3 +28,10 @@ version`) and our message says the opposite. On the catalog, the author who yank
 consumers are still served, when a new install of the module fails.
 
 State after the probe: unyanked, as before.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+`registry_yank(test-sheep/test_hfe_hemochromatosis@0.1.0, target=test)`, still the module's only version: the
+message now reads *"Until you do, new installs get the newest version not yanked; if this was the module's only one,
+there is none, and `latest` answers that it has no published version."* `registry_unyank` at once. Afterwards
+`registry_search(test, namespace=test-sheep, query=hfe)` lists it again. **F225 holds fixed.**

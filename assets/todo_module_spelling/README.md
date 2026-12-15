@@ -68,3 +68,13 @@ reader's cwd, so the miss above is that cwd's. Read from that session's `tool_us
 `repro-bench-4/run-sirt6-b` it lists **4, 5**, 6, 7, 8 (`open_count: 5`); started at the repo root, 6, 7, 8. Records 4
 and 5 belong to run-sirt6-a; stored as `longevity_sirt6`, they resolve against whichever directory the reader stands
 in. Part of F229.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+`list(module=".../repro-bench-4/run-sirt6-b/longevity_sirt6")`: records 6-8, `open_count: 3`. Records 4 and 5
+(`longevity_sirt6`, bare), 9 and 10 (other runs' directories) are in `same_name_elsewhere` and not in the count. A
+stored name is no longer read against the reader's cwd. Then `add(module="test-sheep/test_hfe_hemochromatosis")`
+made record 16, and `list(module="data/interim/r44_hfe_check/")` (`module.name: test_hfe_hemochromatosis`) returned
+no records with `open_count: 0`, `same_name_elsewhere` holding 16 and the message *"Nothing is filed under this key,
+but 1 open record(s) are filed under another key of the same module name ... read them before taking this as nothing
+pending."* Record 16 was closed at once. **F229 holds fixed.**

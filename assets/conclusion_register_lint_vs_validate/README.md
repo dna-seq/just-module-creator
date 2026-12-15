@@ -44,3 +44,11 @@ The advice itself (read both rows, rewrite every register named, through a logge
 `skills/module-101/references/SYMPTOMS.md`'s `conclusion_names_other_genotype` entry now quotes the lint form,
 *"`<register>` names genotype `A/G` (on line 3) at this locus and never this row's `A/A`"*, which is the wording
 `lint_rows` gave above. Holds fixed on main; recheck on the installed copy at the release that carries 42f904b.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+`lint_rows(variants.csv)` on `lint_rows_input.csv`: 4 warnings, `source: upstream`, one per row per register, worded
+*"conclusion_lay names genotype A/G (on line 3) at this locus and never this row's A/A — check that the text belongs to
+this genotype: two rows' conclusions may be swapped, or one copied from its neighbour"*. The installed
+`SYMPTOMS.md` entry now quotes that wording (up to the colon) beside the compile's and says a swapped pair in two
+registers is four. **F221 holds fixed.**

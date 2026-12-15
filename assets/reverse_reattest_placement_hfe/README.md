@@ -76,3 +76,14 @@ record still binds) keeps `placement_agreement` at 10 (the 0.7.3 record survives
 says). On copies whose authored bytes moved by a `module.name` edit (`r46_store_on`, `r46_store_off`) it comes back
 0, `nothing_to_check`. Any edit to the authored bytes followed by a re-enrich gives the empty record; the server-side
 sentence above was read off a copy of that kind, not a reversed one.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+`reverse_module(data/interim/r43_hfe_out → r54_reversed_next)`: `next` now says *"`enrich_module` writes
+`placement_agreement` back over 0 subjects, since it keeps the reversed resolution.csv;
+`refresh_sidecar(sidecar='resolution.csv')` re-derives it and brings that comparison back"*. `enrich_module` on a
+copy of `r43_hfe_reversed` (`r54_reattest`, rows `source=reversed`) warns: *"placement_agreement compared nothing
+... `--rederive` is `refresh_sidecar` here ... `refresh_sidecar(sidecar='resolution.csv')`. A plain
+`enrich_module` re-run keeps every recorded row and compares none of them."* `audit_module` on it lists the same
+route under `checks_that_never_ran`. Not re-run: `refresh_sidecar` itself (unchanged, it brought 10 back before).
+**F223 holds fixed.**

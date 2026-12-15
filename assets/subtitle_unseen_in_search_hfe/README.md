@@ -49,3 +49,9 @@ listing, which is how `module-publish` checks the catalog for a gap. The skill's
 - `registry_amend_readme` echoes the whole readme back in its answer (7,880 bytes on the restore).
 
 State after the probe: every field above equal to the baseline.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+`registry_set_subtitle(..., "Tester recheck of F226 on 0.48.34")`, then `registry_search(test, namespace=test-sheep,
+query=hfe)`: the card carries `short_description: "Tester recheck of F226 on 0.48.34"`. Cleared with `clear=true`
+(answer: `short_description: null`), the baseline in `data/interim/r47_amend/baseline.md`. **F226 holds fixed.**

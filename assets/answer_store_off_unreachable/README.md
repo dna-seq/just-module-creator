@@ -41,3 +41,11 @@ setting) or to write the reason down is the lead's call.
 store off) https://eutils.ncbi.nlm.nih.gov/entrez/eutils?db=snp live=11"* and the same for seqrepo. The control, the
 same call on a second copy with the default, reads *"Answer store ... release=... stored=0 live=11"*. Holds fixed on
 main; recheck from the installed copy at the release that carries 1bb0b95.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+Two copies of `data/interim/r40_hfe_rev` (`r54_store_off`, `r54_store_on`). `enrich_module(answer_store=false)`:
+`answer_usage` reads *"Live lookups (answer store off) https://eutils.ncbi.nlm.nih.gov/entrez/eutils?db=snp live=11"*
+and the same for the seqrepo. The control with the default reads *"Answer store ... stored=11 live=0"*. Both runs
+resolved 12 and checked 12 refs. The description of `enrich_module` names the argument and the line it produces.
+**F222 holds fixed** over the host wire, the half the e322bd1 recheck could not reach.

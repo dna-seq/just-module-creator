@@ -51,3 +51,16 @@ with the password whole and the tail cut at 120 characters, so the cut is by pos
 
 The tool says an unflagged log "is not thereby approved", so the misses are not a broken promise on their own; the
 first point is, and the second is a pattern that does not match what it was written for.
+
+## Recheck on 0.48.34 (2026-12-15 01:26-01:31Z, installed copy, host MCP, unattended)
+
+The three copies again. `r48_logs`: `api_key`, `sk-ant-api03-`, `hf_`, `github_pat_` and `AKIA` each flagged
+`credential_shaped` with the value `‹withheld›` and the prefix kept. `r48_logs2`: the password and both `sk-`
+shapes are withheld. `r48_logs3`: the password is withheld and the tail is cut at 120. `very_long_line` is unchanged.
+**F227 holds fixed.**
+
+One residual, by design and not filed: line 3 of `r48_logs/logs/run.log` (a timestamp, then `zuliprc key=` and a
+dummy) is still not flagged. The zuliprc shape is anchored to a whole `key=<value>` line, and
+`tests/test_logscan.py::test_the_word_key_in_prose_is_not_a_zuliprc_line` pins the other side of that trade. A copy
+holding a real zuliprc's four lines (`data/interim/r54_logs_zulip`, dummy values) is flagged on its `key=` line,
+`(zuliprc key), value withheld: key=‹withheld›`.
