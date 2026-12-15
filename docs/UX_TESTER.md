@@ -115,6 +115,22 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Low-count tools and a main recheck, 2026-12-15 02:53-03:01Z, 0.48.36, host MCP, unattended** (after a /clear;
+picked from a recount of mentions: `registry_stats`, `describe_machine_table`, `registry_reviews`,
+`registry_namespace_available`, `toolbox`, `get_template`, `search_trait_terms`, `registry_is_published`). **F235,
+F236, F237 hold on main** (b4fdbe7, feee3fe), by the in-process driver (scratchpad `drive_main.py`) on
+`data/interim/r62_prune_brca` (from `r40_brca_big`: 4,457 distinct, truncated flag) and `r62_cmp` (from `r60_f230`:
+nine checks listed `unknown`, `next_step` names the two moved facts); the installed-copy recheck waits for the release.
+**F241** (ours, low): `enrich_module` goes green over a `<<REPLACE>>` pmid in `studies.csv` and writes sidecars,
+against `get_template`'s and its own docstring (`r62_stub_s`; `r62_stub_v`'s genotype stub is refused). **F242**
+(ours, low): `toolbox`'s description names 9 of 13 groups and a 40,800-token layered size (measured ÷4: 28,218).
+**F243** (ours, low): `replacement_checked: "obsolete"` beside a successor listed as current. Hold, no finding:
+`describe_machine_table` (all 14 sidecars, three redirects), `registry_is_published` (a renamed copy `r62_rename` still
+matches 0.1.1; neither/both arguments refused), `registry_namespace_available` (both docstring examples),
+`registry_stats` (`test-sheep` totals equal the search's per-module sums; "genes" is a sum, not distinct),
+`registry_reviews` (empty, and a 404 on an unknown version). All three to the lead (650183369 for F241). Next: the
+release's recheck of F235-F243; the liaison's F234 S id (reply-by 03:30Z, 650172718).
+
 **`remote_draft`, 2026-12-15 02:38-02:49Z, 0.48.36, host MCP, polygon, unattended** (four mentions, none a run; picked
 from the tool recount). Three fresh VHL scaffolds, civic, commercial (`data/interim/r61_vhl_local`, `_offline`,
 `_remote`): the remote tree is **byte-identical to the local offline draft** (120 rows; the online draft's extra 84
