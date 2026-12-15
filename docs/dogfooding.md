@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
+
+**Found:** 2026-12-15 02:56-03:00Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
+**Severity:** low (wording in a `CORE` description; `toolbox()` itself lists all thirteen) · **Status:** open; ours
+(`toolbox.py`'s description; to the lead). Asset `assets/toolbox_docstring_roster`.
+
+The description: *"The groups are `evidence` … `closing`"*, nine names, and *"`JMC_TOOLBOX=layered` … is measured at
+40,800 tokens of context"*. `toolbox()` answers *"80 tools in 13 groups, about 81914 tokens"*: `catalogue_checks`,
+`drafting`, `people` and `snapshots` (17 tools) go unnamed. The layered listing, measured the way
+`test_layering_saves_what_it_claims` measures (JSON length ÷ 4), is 21 tools and about 28,200; the held groups are
+about 81,900. No test pins 40,800.
+
 ## F241 — `get_template` and `enrich_module` say a `<<REPLACE>>` anywhere makes enrich refuse; one in `studies.csv` enriches green
 
 **Found:** 2026-12-15 02:54-02:55Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (lint, validate
