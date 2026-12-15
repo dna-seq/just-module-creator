@@ -14,6 +14,28 @@ is usable, and what is missing.
 
 ---
 
+## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
+
+**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), to the liaison. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
+
+With `state` set to `harmful` on rs776994377's only row, `validate_module` reports the bad cell, drops the row, and then warns *"resolution.csv places 1 identity(ies) no table in this module names: ['rs776994377']. Delete those rows"*. The variant is in `variants.csv`; its row only failed to load. Three more warnings follow from the same dropped row (`clinical_assertions.csv`, `gwas_effects.csv`, `studies.csv`), but this is the one that instructs a deletion, and a `source=manual` placement deleted on its word is not re-derived. The check already withholds itself when a locus table *"loaded no row"*, for this reason; a table that loaded some of its rows is not covered.
+
+## F257 — `registry_publish` refuses a new version of the same module when its rows did not change, so the review pass `module-revise` teaches cannot be published
+
+**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38, polygon 0.38.3, host MCP, unattended · **Severity:** high (a taught route is closed, on both targets: the guard does not look at `target`) · **Status:** open, the lead's. Asset `assets/publish_review_pass_refused`.
+
+`module-revise` says the duplicate gate *"exempts a later version of the same module — which is what makes a pure review pass publishable at all"*. On a copy of the spec published as `test-sheep/test_hfe_hemochromatosis@0.1.1`, with one `authorship` entry appended and every CSV byte-identical, `registry_publish(version="0.1.2")` answers *"Not published: … already holds this exact authored data as … version='0.1.1' … Change the rows, or publish a new version of the module that already has them."* Publishing a new version of that module is the call it just refused, and changing a row to get past it would be worse than the refusal.
+
+The server allows it. Its `_reject_duplicate_content`: *"A collision under the *same* module (a later version with unchanged data) is fine and allowed"*. Our pre-flight in `registry_publish` stops on any hit from `client.is_published(spec)`, which knows no module name, so the call never reaches the server. (Read in the registry's checkout and shown by its own `would_publish_module_level: true` on this spec; the publish itself was not seen to succeed, since our guard is in front of it.)
+
+Three more places say the same wrong thing:
+
+- **`registry_validate` and `registry_check` contradict themselves in one result**: `module_level_clear: true` and *"Nothing module-level blocks this"* beside `blocking: ["… a publish would 409 duplicate_content, and on production that claim is permanent"]`. `_project` builds that line from `published_as`, which the server's model calls *"Informational: a hit here does not by itself predict a `409`"*; `published_elsewhere`, the subset that does, is in the installed client and unused here.
+- **`registry_is_published`**: `free_to_publish: false`, and `published_as`'s description says *"Non-empty means a publish would 409"*. The tool is not told which module is asking, so it can only say who holds the data.
+- The refusal prints the client's raw object (`namespace='test-sheep' name=… yanked=False`) where the other tools print `test-sheep/test_hfe_hemochromatosis@0.1.1`.
+
+What holds: the same rows under another name are blocked, and rightly; a name mismatch is blocked by name; an invalid spec is `valid: false` with the line.
+
 ## F256 — two dossiers tell you to call `describe_spec_file("overrides.csv")`, which takes no argument; `module_spec.md` says no such tool exists
 
 **Found:** 2026-12-15 18:30-18:33Z, tester, plugin 0.48.38, unattended · **Severity:** medium (a taught call that always fails, and a one-call answer hidden behind a 260k-character one) · **Status:** open, the lead's (skills text).
