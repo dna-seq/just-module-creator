@@ -336,7 +336,6 @@ class FakeIdentity:
     namespace = "eric-mods"
     name = "lactose_tolerance"
     version = "1.0.0"
-    owner = "eric"
 
 
 class FakeArtifact:
@@ -361,6 +360,7 @@ def test_a_publish_receipt_is_written_beside_the_spec(tmp_path) -> None:
         artifact=FakeArtifact(),
         manifest=FakeManifest(),
         fallback=("eric-mods", "lactose_tolerance", "1.0.0"),
+        owner="eric",
     )
 
     path = tmp_path / RECEIPTS_FILE
@@ -385,6 +385,7 @@ def test_a_second_version_appends_rather_than_replacing(tmp_path) -> None:
             artifact=None,
             manifest=None,
             fallback=("eric-mods", "lactose_tolerance", version),
+            owner=None,
         )
     stored = json.loads((tmp_path / RECEIPTS_FILE).read_text())
     assert [r["version"] for r in stored] == ["1.0.0", "1.1.0"]
@@ -400,6 +401,7 @@ def test_a_republished_version_keeps_the_original_and_reports_the_difference(tmp
         artifact=FakeArtifact(),
         manifest=FakeManifest(),
         fallback=("eric-mods", "lactose_tolerance", "1.0.0"),
+        owner="eric",
     )
 
     class Moved:
@@ -413,6 +415,7 @@ def test_a_republished_version_keeps_the_original_and_reports_the_difference(tmp
         artifact=Moved(),
         manifest=FakeManifest(),
         fallback=("eric-mods", "lactose_tolerance", "1.0.0"),
+        owner="eric",
     )
 
     assert kept == first, "the original receipt must not be overwritten"

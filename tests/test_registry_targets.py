@@ -1208,7 +1208,7 @@ def test_the_page_route_is_one_the_installed_console_serves():
 
 
 class _PublishStub:
-    """Answers the two calls `registry_publish` makes, and records the publish kwargs."""
+    """Answers the three calls `registry_publish` makes, and records the publish kwargs."""
 
     def __init__(self) -> None:
         self.published: dict = {}
@@ -1219,6 +1219,9 @@ class _PublishStub:
     def publish(self, namespace, name, version, spec_dir, **kwargs):
         self.published = {"spec_dir": spec_dir, **kwargs}
         return None
+
+    def get_module(self, namespace, name):
+        return {}
 
 
 @pytest.mark.parametrize("pack", [False, True])
@@ -1252,6 +1255,88 @@ async def test_pack_reaches_the_registry_client(make_client, monkeypatch, tmp_pa
 
     assert stub.published["spec_dir"] == spec, "the publish was never reached"
     assert stub.published["pack"] is pack
+
+
+class _OwnerStub(_PublishStub):
+    """A publish answering a real `ModuleManifest`, then a card read naming an owner or failing."""
+
+    def __init__(self, stamped: str | None, card: object) -> None:
+        super().__init__()
+        self.stamped = stamped
+        self.card = card
+        self.card_reads = 0
+
+    def publish(self, namespace, name, version, spec_dir, **kwargs):
+        from just_dna_format.manifest import Identity, ModuleManifest
+
+        super().publish(namespace, name, version, spec_dir, **kwargs)
+        # The real model, built without its display and artifact blocks; `owner` sits at
+        # this level, as on the live polygon's manifest for test-sheep/test_longevitymap
+        # (2026-12-15), and `Identity` has no such field.
+        assert "owner" in ModuleManifest.model_fields
+        assert "owner" not in Identity.model_fields
+        identity = Identity(
+            namespace=namespace,
+            name=name,
+            version=version,
+            canonical_id=f"{namespace}/{name}@{version}",
+        )
+        return ModuleManifest.model_construct(identity=identity, owner=self.stamped)
+
+    def get_module(self, namespace, name):
+        self.card_reads += 1
+        if isinstance(self.card, Exception):
+            raise self.card
+        return self.card
+
+
+@pytest.mark.parametrize(
+    ("stamped", "card", "owner", "reads"),
+    [
+        ("sheep", just_dna_registry.RegistryError(503, "never asked"), "sheep", 0),
+        (None, {"namespace": "test-sheep", "name": "fto_bmi", "owner": "sheep"}, "sheep", 1),
+        (None, just_dna_registry.RegistryError(503, "maintenance"), None, 1),
+    ],
+)
+async def test_the_receipt_names_the_owner_the_registry_stamped(
+    make_client, monkeypatch, tmp_path, stamped, card, owner, reads
+):
+    """F22: the receipt read `identity.owner`, which format's `Identity` lacks, so null every time.
+
+    The server stamps `ModuleManifest.owner`, the namespace's owner (an org's for an org
+    namespace, so not the publishing account). An answer naming none costs one card read; a
+    failed read must not fail a publish that already happened: null, and the message says why.
+    """
+    import json
+    import shutil
+
+    from just_module_creator.tools import registry
+
+    spec = tmp_path / "fto_bmi"
+    shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
+    # The asset carries F22's own receipt (owner null) for this version and target; a
+    # prior receipt is kept, never replaced, so this publish starts from none.
+    (spec / registry.RECEIPTS_FILE).unlink()
+    stub = _OwnerStub(stamped, card)
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
+    settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
+    args = {
+        "namespace": "test-sheep",
+        "name": "fto_bmi",
+        "version": "1.0.0",
+        "spec_dir": str(spec),
+        "target": "test",
+    }
+    async with make_client(settings=settings) as client:
+        payload = (await client.call_tool("registry_publish", args)).structured_content
+
+    assert payload["success"] is True, payload["message"]
+    assert stub.published["spec_dir"] == spec, "the publish was never reached"
+    stored = json.loads((spec / registry.RECEIPTS_FILE).read_text())
+    assert [r["owner"] for r in stored] == [owner]
+    assert payload["data"]["owner"] == owner
+    assert ("owner is null" in payload["message"]) is (owner is None)
+    assert stub.card_reads == reads
 
 
 @pytest.mark.parametrize(

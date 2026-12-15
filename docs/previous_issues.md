@@ -6,6 +6,48 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F22 — `published.json`, the receipt we tell the author to commit, records `owner: null`
+
+**Found:** 2026-08-11, rehearsing `test-sheep/fto_bmi@1.0.0` · **Severity:** low · **Status:** resolved here (`registry_publish`, `_record_receipt`).
+
+`registry_publish` says *"Identity recorded in published.json; commit it with the spec"*, and the file
+it writes carries:
+
+```json
+{ "target": "test", "canonical_id": "test-sheep/fto_bmi@1.0.0", "owner": null, … }
+```
+
+`owner` is null in both the tool result and the committed receipt. The registry does know it — a
+`registry_get_module` on the same module one call later reports `"owner": "sheep"`, and
+`registry_claim_namespace` had already returned `{"namespace": "test-sheep", "owner": "sheep"}`. So the
+value was available on the claim and is absent from the publish payload we persist.
+
+Low severity because nothing depends on it and `canonical_id` carries the namespace, from which the
+owner is recoverable via the registry. Worth fixing because the receipt's whole job is to be the local
+record of what was published where, and "who published it" is a field it declares and then leaves
+empty — a reader cannot tell an unowned module from a dropped field.
+
+Probably the same root as `F15` (no enumerated client-surface contract for the registry client): the
+publish response shape is read defensively and `owner` may simply not be on it. If so the fix is to fill
+the receipt from the claim/whoami we already hold rather than from the publish response — but confirm
+where the null originates before choosing, because `research.py::_module_card`'s defensive projection is
+deliberate and must not be tightened on the strength of undated client docs.
+
+**Related payload inconsistency, same call, not filed separately:** the top-level `resolution` block
+reports `sources: ["clinvar"]` with a signature, while `versions[0].resolution` reports `sources: []`
+and `signature: null` for the same version. Ours is the read side only; noting it here so the next
+reader of that payload does not treat the nested copy as authoritative.
+
+**Status (2026-09-25): still open, cause located.** The null comes from the model. Installed format 0.7.0's `just_dna_format.manifest.Identity` has no `owner` field (`namespace, name, version, version_coerced_from, canonical_id`), so `_record_receipt`'s `getattr(identity, "owner", None)` is always `None`. To fill it, take the owner from `registry_whoami` or the claim, not from the publish manifest.
+
+**Fixed (lead, 2026-12-15):** the null came from reading `identity.owner`; format's `ModuleManifest` (0.11) carries
+`owner` at its own level, which the server stamps. `registry_publish` now takes it from there and, only when the
+answer names none, reads the module card once (`get_module`'s `owner`); a failed read leaves it null and the message
+says so. Not `whoami`: an org namespace's owner is not the publishing account. Test
+`test_the_receipt_names_the_owner_the_registry_stamped` (three cases) failed on the old code; the `FakeIdentity`
+fixture that carried an `owner` the real model lacks lost it. The nested `versions[0].resolution` note above is
+unchanged. Not run live with a publish.
+
 ## F185 — the placement witness answers `unplaced` when ClinVar holds only some of a row's alts, the authored one included
 
 **Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), reading `resolution.csv` in the SHOX probe ·

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`published.json` records the module's owner** (F22): the receipt read `owner` from the manifest's `identity`, a model with no such field, so every receipt since 0.5 said `owner: null`. It now takes `ModuleManifest.owner`, the namespace's owner as the server stamps it (an org's, for an org namespace); an answer naming none costs one `get_module` read, and a failed read leaves the owner null with a sentence saying why, never failing the publish. Not run live: no publish was made for it; the polygon's card for `test-sheep/test_longevitymap` was read to confirm the field.
+
 ## [0.48.38] — 2026-12-15
 
 - **`already_present` stops being described as rows you already had** (F252): upstream counts there a draft's own repeated keys too, dropped without comparing cells, and answered (S207) that the repeats differ: CIViC VHL into an empty spec gave 218, every one another evidence item on a variant already drafted. The drafter's and `remote_draft`'s field descriptions now say both cases, and `module-draft` (with `module-refresh` and `module-revise` pointing to it) says a repeat is not inert and to read the dropped items at the source when they bear on the conclusion.

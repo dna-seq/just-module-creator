@@ -27,7 +27,7 @@ from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
 from just_dna_format.identity import is_valid_version, validate_namespace
-from just_dna_registry import RegistryError
+from just_dna_registry import RegistryClient, RegistryError
 from just_dna_registry.models.api import ReviewRequest
 from just_dna_registry.permissions import VALID_NS_ROLES, VALID_ORG_ROLES
 from mcp.types import ToolAnnotations
@@ -86,6 +86,25 @@ class _NotAMember(Exception):
 RECEIPTS_FILE = "published.json"
 
 
+async def _read_owner(client: RegistryClient, namespace: str, name: str) -> tuple[str | None, str]:
+    """The module's owner as the registry's card names it, when the publish answer did not.
+
+    Returns ``(owner, note)``: the note is empty when the owner was read, and says why
+    the receipt records it null otherwise.
+    """
+    try:
+        card = await run_sync(lambda: client.get_module(namespace, name))
+    except RegistryError as exc:
+        return None, (
+            f" The receipt's owner is null: reading the module back failed ({exc}); "
+            "`registry_get_module` names it."
+        )
+    owner = card.get("owner") if isinstance(card, dict) else None
+    if not owner:
+        return None, " The receipt's owner is null: the module card named none."
+    return str(owner), ""
+
+
 def _record_receipt(
     spec_dir: Path,
     *,
@@ -95,6 +114,7 @@ def _record_receipt(
     artifact: object,
     manifest: object,
     fallback: tuple[str, str, str],
+    owner: str | None,
 ) -> tuple[dict, str]:
     """Append the registry-stamped identity to ``published.json``. Never overwrites.
 
@@ -115,7 +135,9 @@ def _record_receipt(
         "namespace": getattr(identity, "namespace", None) or ns,
         "name": getattr(identity, "name", None) or name,
         "version": getattr(identity, "version", None) or version,
-        "owner": getattr(identity, "owner", None),
+        # Not from `identity`, which has no owner field (F22): the caller passes the
+        # manifest's, or the module card's. Null means neither named it.
+        "owner": owner,
         "artifact_digest": getattr(artifact, "digest", None),
         "content_signature": getattr(manifest, "content_signature", None),
         "registry_url": registry_url,
@@ -1101,6 +1123,16 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         artifact = getattr(manifest, "artifact", None)
         canonical = getattr(identity, "canonical_id", None) or f"{namespace}/{name}@{version}"
 
+        # F22: the receipt read `identity.owner`, a field format's `Identity` lacks, so it was
+        # null on every publish. The server stamps `ModuleManifest.owner`, the namespace's
+        # owner (an org's, for an org namespace, so not `whoami` or the token's account).
+        # Only when the answer names none is the module card read, one request; a failed
+        # read leaves the owner null and says so, never failing a publish that happened.
+        owner = getattr(manifest, "owner", None)
+        owner_note = ""
+        if not owner:
+            owner, owner_note = await _read_owner(_client(token, target), namespace, name)
+
         receipt, note = _record_receipt(
             spec,
             target=target,
@@ -1109,6 +1141,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             artifact=artifact,
             manifest=manifest,
             fallback=(namespace, name, version),
+            owner=owner,
         )
         rehearsal = (
             " This was a rehearsal on the polygon, not a release: publish again with "
@@ -1130,6 +1163,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             success=True,
             message=f"Published {canonical} to {describe(target, settings)}. "
             f"Its page: {page_url} — give the author this link. {note}"
+            + owner_note
             + rehearsal
             + duplicate_note
             + log_note
