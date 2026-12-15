@@ -358,6 +358,19 @@ detector in it, and `studies.md` carries the measurement as its first gotcha.
 
 **Decided (lead, 2026-12-15):** the open half is a probe, handed to the tester: run `registry_check(target="test", literature=true, strict=true)` on a title-quote module on today's polygon (format 0.11) and read whether `titles_as_quotes` or the repeated-quote warning reaches the result. If it does, this entry closes; if not, our `registry_check` gains the offline repeated-quote finding beside the verdict.
 
+**Probed (tester, 2026-12-15 18:24Z, plugin 0.48.38, polygon 0.38.3 on format 0.11.0): silent, so the second branch
+holds.** `registry_check(namespace="test-sheep", name="test_aggression_anger_baseline", target="test",
+literature=true, strict=true)` on `data/interim/r68_f44_baseline` (a copy of `baseline_original`: 69 rows, three
+distinct quotes, each its PMID's title; 65 rows share 29500382's "Item-level analyses reveal genetic heterogeneity in
+neuroticism."). 93 s; `verdict: true`, `blocking: []`, `non_blocking: []`, `unchecked: []`. No `titles_as_quotes`, no
+repeated-quote finding. Three warnings only: `sources.csv` declares unused dbsnp/gnomad, no closure, and
+`literature.csv`'s `quotes_authored` disagrees with `studies.csv` for all three PMIDs ("re-run the literature pass
+online"), which says the pinned sidecar is stale and nothing about what the quotes are. That warning comes from the validation half;
+nothing in the result shows the literature pass itself ran or what it found, though `literature=true` was asked (no
+field names it, unlike `verdict_unavailable` for the network tier). The spec's files hash as before. Two earlier tries the same day: HTTP 504
+`enrichment_timeout` after >120 s (~18:18Z) and 503 `enrichment_busy` (~18:20Z), each arriving as a task failure with
+no `verdict` or `rerun_rather_than_fix`.
+
 ## F45 — no tool writes an authored cell, so no authoring move can go through the log that policy requires
 
 **Found:** 2026-08-20, editing 69 `provenance_quote` cells · **Severity:** high · **Status:** open
