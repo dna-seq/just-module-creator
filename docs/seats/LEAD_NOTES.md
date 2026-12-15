@@ -4,17 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 03:10 CET:**
+**State at 2026-12-15 03:30 CET:**
 
-- **Released 0.48.35** (tag `v0.48.35`, `294c4e5`): F230, F231, F232 (`9d78408`: `prune_rows` matches by variant
-  identity via `prune.py`, refuses a value reaching two alleles, counts orphaned studies). 1260 passed; polygon
-  `release_check` verdict true; installed here at project scope (0.48.35 in `installed_plugins.json`); announced
-  (650174201). Tester's recheck on the installed copy owed.
-- **Next, `unattended`, ours:** F233 (`describe_supplementary`'s `table_titles` matches only "Supplementary Table":
-  Bell 2021's 18 "SUPPLEMENTARY DATA n" titles missed, two footnote tails returned as titles;
-  `assets/supplementary_titles_bell2021`) and F234 (`check_literature_coverage` leaves a coordinate locus out:
-  "10 of 10" on HFE's 11, `verification.json` subjects 10, skipped null; `assets/litcov_coordinate_locus_unasked`).
-  Both in `docs/dogfooding.md` (tester, bb884b2). The record's missing not-asked count is the liaison's (upstream).
+- **Released 0.48.36** (tag `v0.48.36`, `6f40710`): F233 (`d8600bd`, `describe_supplementary` titles: a cell opening
+  with a supplementary label, runs joined, inline strings in each sheet's top 200 rows, sheet names unescaped) and
+  F234 (`f27adef`, `check_literature_coverage`'s `not_asked`; review fix `fb3706c`: a coordinate whose resolved rsID
+  another row names is asked, so not listed). 1268 pass; polygon `release_check` true; installed here at project scope
+  (0.48.36); announced to the tester (650178779), recheck owed. dogfooding.md now holds upstream's findings only.
+- **F234's upstream half handed to the liaison** (650176877, reply-by 04:00 CET for "taken"): the record's
+  `subjects` has no count of loci not asked. Check the liaison's card if nothing came.
 - **Owed to the liaison, reply-by 04:15 CET:** the upstream note "no public call returns a spec directory's fact
   signatures as a compile publishes them" (650169854, my own `wait:` post, so `watchdog read` cannot open it). At
   04:15 judge "taken" from the liaison's card/pane or a note in `../just-dna-format/docs/CONSUMER_SUGGESTIONS.md`.
@@ -22,6 +20,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `automode.py --check` (its own exit code).
 - **Cache path:** moved to `/just-dna-cache` 2026-12-14 (CLAUDE.md §11, 4ae7d67). `.env.template` line 140 still
   gives `/data/just-dna-cache` as an example; left as an example.
+- **Released 0.48.35** (tag `v0.48.35`, `294c4e5`): F230-F232; the tester's recheck of it is owed (2a27aa5).
 - **0.48.34 released and rechecked** by the tester on the installed copy (8ffb895): all nine hold. Announced
   (650167276).
 - **Retro of 2026-12-12/14 filed**: epic desk #806, questions #807-#813 (#808, the held-release habit, waits for a yes).
