@@ -202,69 +202,6 @@ the classification method a submitter used than a study of the variant: 25741868
 `success`, `missing: []`, `warnings: []`, as on 0.9.0. Upstream's follow-up is RM495 (ClinVar's XML marks an
 assertion-method citation per occurrence; a minor, placed at 0.12).
 
-## F185 — the placement witness answers `unplaced` when ClinVar holds only some of a row's alts, the authored one included
-
-**Found:** 2026-12-01, tester, plugin 0.48.25 (enricher 0.9.0), reading `resolution.csv` in the SHOX probe ·
-**Severity:** low · **Status:** open; upstream's (enricher RM267 witness), for the liaison to file. Neighbour:
-upstream RM448 (the witness reading another alt of a multi-allelic indel site as a disagreement).
-
-`placement_verdict` is documented as *"`unplaced` means the witness holds no placement of this allele, so the
-row has one witness only"*. Measured on enricher 0.9.0:
-
-| rsID | row's `alts` | ClinVar holds | verdict |
-|---|---|---|---|
-| rs137852556 (SHOX) | C>A,G,T | C>T, the authored allele (VCV 9878, 2★), and C>G (no rsID); not C>A | `unplaced` |
-| rs137852552 (SHOX) | C>A,T | C>T, the authored allele (VCV 9872, 2★) | `unplaced` |
-| rs421016 (GBA1), control | A>C,G | A>C and A>G | `same_event` |
-| rs2395029 (HCP5), control | T>G | T>G | `same_event` |
-
-So a multi-allelic row is not the trigger; a row with an alt ClinVar lacks is, even when ClinVar holds the
-allele the row authors. Upstream's own `hfe_hemochromatosis/resolution.csv` (their v0.8.3 tag) shows the same
-split: rs1800562 at 6:26092913 G>A,T, which ClinVar holds as G>A only, reads `unplaced`. Nothing gates on it
-today; upstream's RM449 answer proposes `same_event` as the tie-breaker for an indel genotype two spellings
-host, which such a row would then never win.
-
-**Reproduce:** `data/interim/test_shox_par/resolution.csv` and `data/interim/test_witness_ctl/resolution.csv`
-(the control, enriched 2026-12-01); ClinVar's rows from `clinvar-*.parquet` by `rsid`.
-
-**Recheck 2026-12-07, release 0.48.27 (enricher 0.10.0, RM493): resolved as upstream scoped it.** On fresh copies
-(`data/interim/r27_honest`, `r27_ctl`) the values do not move, by design: both SHOX rows still read `unplaced`, and
-rs421016 and rs2395029 read `same_event`. What moved is the wording, read through `describe_machine_table`:
-`placement_verdict` is now *"What `placement_witness` answered about every ALT this row lists … `unplaced` when some
-ALT has no placement by the witness (it may hold the others) … A multi-allelic row whose witness holds only the
-allele a module is about reads `unplaced` (RM493)."* The per-ALT verdict, the finding's option (a), is recorded and
-not placed upstream.
-
-## F180 — a `heteroplasmy.csv` that names no variant compiles strict, and its warning says it joins by an rsID it does not have
-
-**Found:** 2026-11-30, tester, plugin 0.48.24 (compiler 0.9.0), host wire, m.3243A>G heteroplasmy probe ·
-**Severity:** medium · **Status:** open; upstream's (format's `HeteroplasmyRow` and the compiler's warning),
-filed by the liaison as format `S170` (2026-11-30). **Our half, weighed by the lead 2026-11-30: no change here, the whole fix is S170.** `on_this_surface` translates upstream's remedy faithfully, so when S170 corrects the warning the translation follows; making it context-aware would special-case a wrong message we filed. A lint of our own for identity-less rows would hold format's policy (whether a variant-less heteroplasmy row may exist, which S170 asks them). `next_step` stays null because no tool here repairs a row that names no variant: authoring its identity is module-curate's. Reopen if S170 is refused. The finding as recorded:  the compile's
-`on_this_surface` translates the inapplicable remedy into ours (`just-dna-enricher enrich` is `enrich_module`),
-so our surface repeats the wrong advice, and `next_step` stays null with 0 of 3 rows placed.
-
-`table_requirements("heteroplasmy.csv")` has `any_of: []`, where `variants.csv` carries "rsid OR chrom+start".
-So three bins with `gene=MT-TL1`, `reference_sequence=NC_012920.1`, `tissue=blood` and no `rsid`, `chrom`,
-`start`, `ref` or `alts` lint clean (no warning), and `compile_module(strict=True)` succeeds with
-`positional_rows: 3, positional_rows_placed: 0, fully_resolved: true, next_step: null`. The one warning,
-`positional_rows_unjoinable`, says:
-
-> heteroplasmy.csv: 3 of 3 row(s) have no chrom+start, so this table joins by rsID only — a VCF whose ID
-> column is empty matches none of them. no resolution.csv row places them — run `just-dna-enricher enrich` first.
-
-Neither half fits: there is no rsID to join by, and enrich has nothing to resolve. The artifact holds bins that
-no VCF record can select, built under strict. Whether a variant-less heteroplasmy row is meant to exist (a
-large deletion has no single position) is format's call; the warning's text is wrong either way.
-
-**Reproduce:** `data/interim/test_mt3243_noid` is the reference example's `heteroplasmy.csv` with the five
-identity cells emptied; `compile_module(spec_dir=..., strict=True)`.
-
-**Recheck 2026-12-07, release 0.48.27 (compiler 0.10.0, S170): the warning is fixed.** `data/interim/r27_noid`
-still compiles strict (`positional_rows_placed: 0`, `next_step: null`), and the warning now reads *"heteroplasmy.csv:
-3 of 3 row(s) have no chrom+start and no rsid either, so they name no variant: no VCF record selects them by either
-key and no pass can place them; give each row the variant it is about (rsid, or chrom+start)."* `on_this_surface`
-no longer carries a translated `just-dna-enricher enrich`, so the wrong advice is gone from our surface too.
-
 ## F179 — `lookup_variant` by coordinate says ClinVar was checked and returns no call, for variants ClinVar calls pathogenic
 
 **Found:** 2026-11-30, tester, plugin 0.48.24 (enricher 0.9.0), host wire, while authoring an m.3243A>G
@@ -336,35 +273,6 @@ server every time; from inside the repository or a worktree the tracked `./` mar
 name, which may be what blocked mine. A round's cwd must stay the repository, so that is no fix for the benchmark.
 Next: find why my outside-the-repository probe started no server where the tester's did.
 ---
-
-## F128 — a session in this checkout runs this checkout's server with the released 0.47.0's skills
-
-**Found:** 2026-11-07, loading `create-module` for the HTT probe · **Severity:** medium (low today, see the
-diff) · **Status:** resolved outside the code, 2026-11-19, ready to move to `previous_issues.md`. The person removed
-`just-module-creator@dna-seq` from `~/.claude/settings.json`'s `enabledPlugins`. The three round-4 benchmark runs
-(`claude -p` from this checkout) each loaded `Skill` from `/data/sources/just-module-creator/skills/`. Desk #229
-withdrawn as done.
-
-CLAUDE.md §11: *"the tracked `.claude/settings.json` enables `just-module-creator@just-dna` from a `directory`
-marketplace at `"./"`, so sessions here run this checkout."* That holds for the MCP server: its process is
-`uv run --no-dev --project /data/sources/just-module-creator …`, and it announces v0.48.2. It does not hold for
-the skills. `Skill("just-module-creator:create-module")` loaded
-`~/.claude/plugins/cache/dna-seq/just-module-creator/0.47.0/skills/create-module/SKILL.md`. The cause is that
-`~/.claude/settings.json` also enables `just-module-creator@dna-seq` in **user** scope, which
-`installed_plugins.json` records as 0.47.0, beside two local/project entries for -lite (0.43.0, 0.48.0). Two
-plugins with one name are both on, and the host took the skills from one and the server from the other.
-
-Today the two skill trees differ in one paragraph: `module-publish/SKILL.md`'s line that 0.48.0's server saves
-the environment's token at start. So a seat here reads skills one release behind the server it is testing.
-After the next skill change, the tester probes a tool against instructions that no longer describe it, and
-the lead's edits to `skills/` never reach the sessions in this clone. The two-installs hazard is the one memory
-`local-marketplace-copy-is-not-live` records.
-
-Not ours to fix in code, and not the tester's to change: the user-scope enable is the person's setting.
-Candidates: disable `@dna-seq` in user scope and enable it per project where the released plugin is wanted
-(-lite already does); or say in §11 that the skill half is not pinned. A guard could check
-`Skill`'s base directory against the server's version at start, but nothing in the plugin sees which copy the
-host loaded skills from, so that is a host gap rather than ours.
 
 ## F121 — when the seats restart together, every one of them starts without the plugin, and stays without it
 
@@ -651,68 +559,6 @@ and `signature: null` for the same version. Ours is the read side only; noting i
 reader of that payload does not treat the nested copy as authoritative.
 
 **Status (2026-09-25): still open, cause located.** The null comes from the model. Installed format 0.7.0's `just_dna_format.manifest.Identity` has no `owner` field (`namespace, name, version, version_coerced_from, canonical_id`), so `_record_receipt`'s `getattr(identity, "owner", None)` is always `None`. To fill it, take the owner from `registry_whoami` or the claim, not from the publish manifest.
-
-## F25 — nothing reports the resolved contact address or which step supplied it
-
-**Found:** 2026-08-11 · **Severity:** low · **Status:** open
-
-The polite-pool contact resolves `JMC_USER_EMAIL` → `JUST_DNA_CONTACT_EMAIL` →
-`settings.DEFAULT_CONTACT_EMAIL`, and no tool answers which one won — or whether the author is on the
-shared project default at all. `build_services` logs the origin at `debug`, which no MCP client sees.
-
-That matters because `skills/create-module/SKILL.md` now instructs an agent to ask the author for an email
-**only when nothing is configured**, and the only way to establish that is to read `.env` off disk — a step
-outside the tool surface, in a file that also holds tokens. It is the shape `F23` had before 0.5.4
-closed it (see [previous_issues.md](previous_issues.md)): a documented procedure whose precondition the
-product cannot report. That one was closed by upstream giving us the check; this one has no upstream half
-— the address is ours to report.
-
-**Candidate fix:** surface it read-only on an existing result rather than adding a tool — the origin string
-`build_services` already computes (`"JMC_USER_EMAIL"` / `"JUST_DNA_CONTACT_EMAIL"` / `"project default"`)
-on `literature_search`'s `sources` block or alongside `lookup_open_access`'s findings, where an agent is
-already looking when it matters. **Never the address itself** on a tool result: the origin answers the
-question, and echoing a configured address writes personal data into a transcript for no gain — the same
-argument as the `registry_register` install-id echo already noted in `UX_TESTER.md`.
-
-## F29 — `lookup_identifier` can verify a trait CURIE but nothing can find one, so the honest routes are luck
-
-**Found:** 2026-08-12, authoring `assets/longevity_2026` · **Severity:** medium · **Status:** open
-
-`describe_table` says `trait_efo_id` takes an "EFO/MONDO/OBA/HP trait ontology id", and
-`lookup_identifier` exists precisely so the id is checked rather than recalled — its own docstring says
-"writing an ontology id from memory is the failure this exists to prevent."
-
-**But it only answers a closed question.** Given an id it returns current / obsolete / absent with a
-label. There is no call that goes the other way, from "human longevity" to a CURIE. So an author who
-does not already hold the id has three options, and two of them are the thing the tool exists to stop:
-
-1. recall one and check it — the check passes or fails, but the *recall* is the forbidden step, and a
-   plausible wrong id that happens to be `current` passes;
-2. leave the column blank — legitimate, and it loses the one machine-readable trait key the row has;
-3. go outside the surface to OLS4, which is what "a capability the tool lacks" means.
-
-**What actually happened here was luck, and it is worth writing down because it will not repeat.**
-Guessing `EFO_0007796` returned `current` with label `parental longevity` — a real, current term for a
-*different* trait, which is exactly failure mode 1 rendering as a pass. Guessing `EFO_0004300` returned:
-
-```json
-{"state": "obsolete", "current": "OBA_VT0005372", "label": "obsolete_longevity"}
-```
-
-The obsolescence pointer named the replacement, `OBA_VT0005372` ("life span determination trait"), and a
-second call confirmed it `current`. **The module got a correct CURIE because a guess happened to land on
-a deprecated term.** Had `EFO_0004300` been merely absent, the honest outcome was an empty column.
-
-**The `label` field is the thing to lean on, and half a search already lives in it.** It is what turned
-`parental longevity` from a pass into a rejection. A `lookup_identifier(kind="trait", label="longevity")`
-returning candidate ids with their labels — reporting, never writing, like every other lookup here —
-would close this without touching the refusal model: the author still reads the labels and chooses, and
-`trait_efo_id` is not redundancy-bearing, so nothing downstream is made vacuous by it.
-
-**Why not just leave it blank.** Blank is honest and we say so everywhere. But `check_identifiers`
-reports traits alongside genes, `registry_get_module` surfaces them, and a trait key is how two modules
-about the same phenotype are ever going to find each other. A column that is empty because the surface
-cannot help you fill it is a different thing from one that is empty because nothing was stated.
 
 ---
 
