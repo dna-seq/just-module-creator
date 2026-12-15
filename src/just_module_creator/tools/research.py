@@ -375,8 +375,37 @@ def _allele_shape(ref: str | None, alts: str | None) -> str:
 
 
 def _old_assembly_next_step(
-    outcome: str, *, start: int, ref: str | None, alts: str | None
+    outcome: str, *, chrom: str, start: int, ref: str | None, alts: str | None
 ) -> str | None:
+    """Our reading beside upstream's message: what a `none` may mean, then the base to ask next.
+
+    F248: the GRCh37 service refuses a contig it lacks and a position past a contig's end, and
+    upstream reads that refusal as "nothing there" on purpose (RM361), so a `none` is also what
+    a typo'd or foreign contig answers. hg19's `chrM` is such a contig: UCSC's hg19 chrM is
+    NC_001807, not GRCh37's MT (the rCRS), so neither "records nothing" nor a quiet fold to `MT`
+    is right, and a strand flip is no remedy for a question that named no GRCh37 place.
+    """
+    if outcome != "none":
+        return None
+    contig = chrom.strip().removeprefix("chr").removeprefix("Chr").upper()
+    if contig == "M":
+        return (
+            f"`{chrom}` is hg19's mitochondrion, NC_001807, which is not GRCh37's `MT` (the "
+            "rCRS, NC_012920): the service has no such contig, so this `none` says nothing "
+            "about the variant. Take its rCRS position (the `m.` number, as MITOMAP gives it) "
+            "and ask at `MT`; a position on hg19's chrM is not one on `MT`."
+        )
+    caveat = (
+        "A `none` is also the answer for a contig GRCh37 does not name or a position past a "
+        "contig's end: the service refuses those and the answer reads as nothing there. Check "
+        f"that `{chrom}` is GRCh37's own name and {start} lies on it before reading this as "
+        "absence."
+    )
+    allele_step = _old_assembly_allele_step(start=start, ref=ref, alts=alts)
+    return f"{caveat} {allele_step}" if allele_step else caveat
+
+
+def _old_assembly_allele_step(*, start: int, ref: str | None, alts: str | None) -> str | None:
     """Our reading beside upstream's message (F152, F213): the base to ask next after a `none`.
 
     Since enricher 0.8.7 (RM444) upstream's text says a `none` beside overlapping records is not
@@ -388,7 +417,7 @@ def _old_assembly_next_step(
     Asking again without alleles is not offered for an indel: at a padded position that returns
     the anchor base's own record, a different variant. For a substitution it is safe.
     """
-    if outcome != "none" or not (ref or alts):
+    if not (ref or alts):
         return None
     shape = _allele_shape(ref, alts)
     indel = (
@@ -1547,8 +1576,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
     async def lookup_old_assembly(
         chrom: str, start: int, ref: str | None = None, alts: str | None = None
     ) -> OldAssemblyRecovery:
-        """Which rs-number GRCh37 (hg19) dbSNP records at an old coordinate, so you author the
+        """Which rs-number GRCh37 dbSNP records at an old coordinate, so you author the
         rs-number and let resolution place it on the module's build. It never converts.
+        `chrom` is GRCh37's own name (`chr` prefix accepted); hg19's `chrM` is not GRCh37's `MT`.
 
         A candidate must start exactly at `start`, 1-based; `ref` and `alts` (comma-separated)
         narrow it. An indel is matched only where Ensembl anchors its own record, which can sit a
@@ -1576,7 +1606,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsids=list(found.rsids),
             candidates=jsonable(found.candidates),
             message=str(found),
-            next_step=_old_assembly_next_step(found.outcome, start=start, ref=ref, alts=alts),
+            next_step=_old_assembly_next_step(
+                found.outcome, chrom=chrom, start=start, ref=ref, alts=alts
+            ),
             answer_usage=usage,
         )
 

@@ -256,3 +256,50 @@ async def test_alleles_given_on_one_side_only_say_the_neighbour_is_for_an_indel_
         )
     step = (result.structured_content or {})["next_step"]
     assert "26093142" in step and "Only for an indel" in step
+
+
+def _refusing(monkeypatch, error: str) -> None:
+    """The service's measured answer for a contig it lacks (F248, curl at 2026-12-15 03:31Z)."""
+    monkeypatch.setattr(
+        net,
+        "new_grch37_client",
+        lambda: Grch37Client(
+            _client=httpx.Client(
+                transport=httpx.MockTransport(lambda _r: httpx.Response(400, json={"error": error}))
+            )
+        ),
+    )
+
+
+async def test_hg19s_chrm_is_named_as_not_grch37s_mt_and_no_strand_flip_is_offered(
+    make_client, monkeypatch
+):
+    """F248: at `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) the service 400s, upstream
+    reads that as nothing there, and our step offered the other strand. hg19's chrM is
+    NC_001807, not the rCRS, so the step says that and sends the author to `MT` by `m.` number."""
+    _refusing(monkeypatch, "No slice found for location chrM:3243-3243")
+    async with make_client(settings=_online()) as client:
+        result = await client.call_tool(
+            "lookup_old_assembly", {"chrom": "chrM", "start": 3243, "ref": "A", "alts": "G"}
+        )
+    payload = result.structured_content or {}
+    assert payload["outcome"] == "none", "the instrument: upstream reads the 400 as nothing there"
+    step = payload["next_step"]
+    assert "NC_001807" in step and "`MT`" in step
+    assert "other strand" not in step
+
+
+async def test_a_none_says_an_unknown_contig_answers_the_same(make_client, monkeypatch):
+    """F248: `chr99` and a position past a contig's end get the same `none` as a real empty
+    position, so every `none` says to check the place first, with or without alleles."""
+    _refusing(monkeypatch, "No slice found for location chr99:3243-3243")
+    async with make_client(settings=_online()) as client:
+        bare = await client.call_tool("lookup_old_assembly", {"chrom": "chr99", "start": 3243})
+        typed = await client.call_tool(
+            "lookup_old_assembly", {"chrom": "chr99", "start": 3243, "ref": "A", "alts": "G"}
+        )
+    for result in (bare, typed):
+        payload = result.structured_content or {}
+        assert payload["outcome"] == "none"
+        assert "a contig GRCh37 does not name" in payload["next_step"]
+    assert "other strand" in (typed.structured_content or {})["next_step"]

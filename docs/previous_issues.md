@@ -6,6 +6,35 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F248 — `lookup_old_assembly` says "GRCh37 dbSNP records nothing here" for a contig GRCh37 does not have, `chrM` included
+
+**Found:** 2026-12-15 03:27-03:33Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
+medium (a typo'd contig or hg19's `chrM` reads as a confident absence, and the advice sends the author to the other
+strand) · **Status:** ours resolved here (the docstring's "(hg19)" and `_old_assembly_next_step`); upstream's open
+(a 400 reported as an empty answer with no mark; format S204). Asset `assets/old_assembly_unknown_contig`.
+
+The docstring: *"Which rs-number GRCh37 (hg19) dbSNP records at an old coordinate ... `unchecked` or
+`skipped_offline` means not asked."* At `MT:3243` the tool recovers rs199474657 (m.3243A>G). At `chrM:3243` A>G, hg19's
+spelling of that contig, it answers `outcome: "none"`, *"GRCh37 chrM:3243: GRCh37 dbSNP records nothing here"*, and
+`next_step` says *"Ask again at 3243 as T>C, the other strand's spelling"*. `M:3243`, `chr99:3243` and
+`2:999999999` (past chr2's end) give the same `none` and the same sentence, and so does `1:122000000`, a real empty
+position (GRCh37's chr1 centromere gap). The service's own statuses, read once by `curl` on the same overlap URL at
+03:31Z: the four are `400` (*"No slice found for location chrM:3243-3243"*, *"Cannot request a slice whose start
+(999999999) is greater than 243199373 for 2"*), the centromere `200 []`. Upstream's `Grch37Client.variants_at` counts
+that 400 as `[]` on purpose (RM361), so the result keeps nothing that tells the two apart. `chrM` adds a trap the
+"(hg19)" invites: UCSC hg19's chrM is NC_001807 (16,571 bp), not GRCh37's MT, the rCRS NC_012920 (16,569 bp); UCSC
+added the rCRS to hg19 as `chrMT` in 2020 (hgdownload's `goldenPath/hg19/bigZips/README.txt`). So folding `chrM` to
+`MT` would be wrong too. Holds: `chr1` accepted, the
+F508del anchor retry, the two-record `ambiguous`, an SNV with no alleles.
+
+**Fixed (lead, 2026-12-15), our half:** every `none` now says an unknown contig or a position past a contig's end
+answers the same way, and to check the place before reading it as absence; `chrM`/`M` gets the hg19-versus-rCRS
+sentence (NC_001807 is not `MT`; ask at `MT` by the `m.` number) and no strand flip. The docstring drops "(hg19)" and
+says hg19's `chrM` is not GRCh37's `MT`. No contig list is kept here. Tests
+`test_hg19s_chrm_is_named_as_not_grch37s_mt_and_no_strand_flip_is_offered` and
+`test_a_none_says_an_unknown_contig_answers_the_same`, on the service's measured 400; both failed on the old code.
+Upstream's half filed as format S204.
+
 ## F249 — `search_trait_terms` says an obsolete term's record "names none" when it names a term to consider
 
 **Found:** 2026-12-15 03:36-03:37Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_old_assembly` no longer reads an unknown contig as a confident absence** (F248): the GRCh37 service refuses a contig it lacks or a position past a contig's end, upstream reads that as nothing there, and our next step then offered a strand flip, so hg19's `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) read as "records nothing". Every `none` now says to check the place first, and `chrM`/`M` says hg19's chrM is NC_001807, not GRCh37's `MT` (the rCRS), and to ask at `MT` by the `m.` number. Upstream's half is format S204.
+
 - **`search_trait_terms` stops calling an obsolete term's successor current, or a missing one a dead end** (F243, F249): `next_step` said `replaced_by` "names its current successor" while nothing asks the successor's state, and `replacement_checked: obsolete` beside it read as the successor's state. It now names a successor known current only when the same answer lists it under `current`, and `replacement_checked` says it is the obsolete term's own state. An empty `replaced_by` is no longer described as "the record names none": upstream reads replaced-by only, and four of ten such MONDO records on "diabetes" list a term to consider (MONDO_0001445 → HP_0000011), so the next step counts them and sends the author to the record. Upstream's half is format S203.
 
 - **`toolbox`'s description stops listing groups by hand** (F242): it named nine of thirteen groups and a layered size of 40,800 tokens that neither listing has (about 27,000 measured). It now leaves the roster and each group's cost to the call, naming only `publish`, which needs a token.
