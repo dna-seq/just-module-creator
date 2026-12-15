@@ -1,0 +1,55 @@
+# `remote_draft(civic)` beside `draft_from_civic` on VHL
+
+A reference example from the tester seat, 2026-12-15 02:41-02:45Z, plugin 0.48.36 installed copy, host MCP,
+polygon (`target="test"`, account `sheep`), unattended. Picked from a recount of tool mentions in the tester's notes,
+`dogfooding.md`, `previous_issues.md` and the asset READMEs: `remote_draft` had four, none of them a run of the tool.
+It found **F238** (the docstring says four local drafters do not exist) and **F239** (the remote draft's counters
+and shortfall) in `docs/dogfooding.md`.
+
+## The two trees
+
+`scaffold_module(kinds=[variants.csv, studies.csv], rows=0)` twice, into `data/interim/r61_vhl_local` and
+`r61_vhl_remote`, `module.name` `test_vhl_civic`, the spec's `<<REPLACE>>` cells left as scaffolded. Hashes of the
+results: `data/interim/r61_vhl.sha256`.
+
+| call | answer | on disk |
+|---|---|---|
+| `draft_from_civic(r61_vhl_local, [VHL], use=commercial)` | `variants.csv` added 204 (already_present 272), `studies.csv` added 392; `candidates: 476`; `withheld.gene_not_requested: 31`, every other withheld 0 | 204 / 392 rows, `licensing.csv` civic + clingen_allele_registry |
+| `remote_draft(r61_vhl_remote, civic, [VHL], use=commercial, target=test)` (dry run, the default) | `added: 0, already_present: 0, differs: 0, needs_curation: []`, "Nothing was written. Read `differs` …" | nothing |
+| the same with `dry_run=false` | **`added: 0, already_present: 0, differs: 0`**, `installed`: licensing, module_spec, studies, variants; `needs_curation: [variants.csv]` | **120** / 309 rows, the same `licensing.csv` |
+| `remote_draft(r61_param, clinvar, [VHL], min_evidence_level=1A)` | refused, HTTP 422 `param_not_for_source`, naming what clinvar reads | nothing (dry run) |
+
+Both drafts cite `civic_01-Nov-2026`. Same columns, same order.
+
+## The comparison
+
+Key `(chrom, start, ref, alts)`; rows without coordinates (rsID-only) keyed by `rsid`:
+
+- local 80 coordinate loci, remote 34, all 34 in the local set;
+- the 46 local-only coordinate rows all have no rsID (37 indel loci, 9 SNV loci), e.g. 3:10142011 A>AG (CIViC
+  evidence 1835, variant 771);
+- rsID-only rows: local 125, remote 87; 38 rsIDs local-only, e.g. rs1399097617 (evidence 5154), rs1553619424;
+- 118 remote rows are byte-identical to a local row; the other two (rs869025636, rs1559430011) carry a different
+  CIViC variant record for the same rsID than the local row does.
+
+84 of the local draft's 204 rows are missing from the remote tree, and nothing in the remote answer says so.
+
+## Why the counters read zero
+
+`tools/proxy.py` builds the result with `int(report.get("added") or 0)` (and the same for `already_present`,
+`differs`) off `draft-report.json`. The registry writes those counts per table, under `tables[]`, beside `warnings`,
+`lanes_read`, `skipped` and per-table `invalid` (read in the registry's `services/drafting.py` on its trunk,
+408ff6c). `DraftArchiveReport` has no field for any of those, so the reason the server gave for the missing rows,
+if it gave one, never reaches the caller.
+
+## What held
+
+- The stray-parameter refusal: `min_evidence_level` with `source="clinvar"` is refused, not dropped, as the
+  docstring says.
+- `installed` and `needs_curation` match the files.
+- The dry run writes nothing.
+
+## Rerun
+
+Fresh scaffolds as above, then both calls. Compare with a short `csv.DictReader` over each `variants.csv` keyed as
+above. The polygon must hold the `civic` lane (`registry_caches(target="test")`).
