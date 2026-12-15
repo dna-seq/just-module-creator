@@ -2366,12 +2366,8 @@ class DraftedTable(BaseModel):
     csv: str = Field(description="The table kind written.")
     added: int = Field(description="Rows newly written.")
     already_present: int = Field(
-        description=(
-            "Rows whose key was already taken, left as they were: by a row the spec carried, "
-            "or by an earlier row of this same draft. A repeat is dropped without comparing "
-            "its cells and can carry other evidence (CIViC: another evidence item on the "
-            "same variant), so into an empty table every one counted here is a dropped repeat."
-        )
+        description="Keys already taken, by a spec row or an earlier row of this draft; a "
+        "repeat is dropped unread and may differ (module-draft)."
     )
     differs: int = Field(
         description=(
