@@ -1287,6 +1287,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         target: RegistryTarget,
         spec_dir: str | None = None,
         signature: str | None = None,
+        namespace: str | None = None,
+        name: str | None = None,
     ) -> DuplicateCheck:
         """Has this authored data already been published — **under any name**?
 
@@ -1294,7 +1296,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         one a name check cannot answer. It matches on the *content signature* of
         the authored rows, so it catches a rename or a rebrand that a digest
         lookup would miss: the same data under a different module name is still a
-        duplicate as far as the registry is concerned.
+        duplicate as far as the registry is concerned. A later version of the module
+        that holds the rows is not one, so pass `namespace` and `name` to ask
+        whether **this** module may publish them.
 
         Pass a `spec_dir` and the signature is computed locally — **nothing is
         uploaded and no token is needed**. Pass a `signature` instead to ask about
@@ -1306,10 +1310,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         match that is already `yanked: true` still blocks. Rehearse on the
         polygon, where `registry_delete_version` frees it.
 
-        `free_to_publish` is a duplicate verdict and nothing else. It says the data
-        is unclaimed, never that the spec is valid — that is `validate_module`, and
-        `registry_check` for the full dry run.
+        `free_to_publish` is a duplicate verdict and nothing else, null where this
+        call cannot say. Whether the spec is valid is `validate_module`, and
+        `registry_check` is the full dry run.
         """
+        if (namespace is None) != (name is None):
+            raise ToolError("Pass both namespace and name, or neither.")
         if not spec_dir and not signature:
             raise ToolError("Provide either spec_dir or signature.")
         if spec_dir and signature:
@@ -1339,10 +1345,17 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             raise ToolError(f"Registry error: {exc}{instance_note(exc)}") from exc
 
         published = to_published_versions(matches)
+        # F257: a hit under the asking module is its own earlier version, which a publish
+        # allows. Unnamed, a hit may be that; on the polygon, it may be another account's,
+        # which its gate ignores. Neither can be told from here, so neither is a verdict.
+        elsewhere = [v for v in published if (v.namespace, v.name) != (namespace, name)]
+        free: bool | None = not elsewhere
+        if elsewhere and (name is None or target == "test"):
+            free = None
         return DuplicateCheck(
             content_signature=sig,
             published_as=published,
-            free_to_publish=not published,
+            free_to_publish=free,
             target=target,
             registry_url=settings.registry_url_for(target),
         )

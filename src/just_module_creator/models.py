@@ -2180,15 +2180,18 @@ class DuplicateCheck(BaseModel):
     published_as: list[PublishedVersion] = Field(
         default_factory=list,
         description=(
-            "Versions already built from identical data. **Non-empty means a publish would 409 "
-            "duplicate_content.** On production that is permanent: the claim is not released by "
-            "yanking the version that made it."
+            "Every version already built from identical data, earlier versions of the same module "
+            "included. A hit under **another** module is what a publish refuses with `409 "
+            "duplicate_content`; on production that is permanent, since a yank does not release "
+            "the claim. A later version of the module that holds the rows is allowed."
         ),
     )
-    free_to_publish: bool = Field(
+    free_to_publish: bool | None = Field(
         description=(
-            "True only when nothing matched. This is a *duplicate* verdict and nothing more — it "
-            "says the data is unclaimed, never that the spec is valid or publishable."
+            "True when no other module holds the rows; false when one does, on production. "
+            "**null when this call cannot say**: something matched and no `namespace`/`name` was "
+            "given, or the match is on the polygon, which refuses only your own account's. A "
+            "*duplicate* verdict only, never that the spec is valid or publishable."
         )
     )
     target: str = Field(description="Which instance answered: 'prod' or 'test' (the polygon).")
@@ -2284,7 +2287,7 @@ class PublishPreflight(BaseModel):
         description=(
             "**Read this as 'nothing module-level blocks this', never as 'this will publish'.** "
             "It composes exactly three gates: the spec validates under strict, `module.name` "
-            "matches the path, and no version is already built from identical data. It says "
+            "matches the path, and no other module already holds identical data. It says "
             "nothing about the network tier, so a clear answer here is not a green light. "
             "**null when the gates did not run** — with no token none of the three is asked, "
             "and `false` there would assert that something module-level blocks a publish, "
@@ -2300,7 +2303,14 @@ class PublishPreflight(BaseModel):
     )
     published_as: list[PublishedVersion] = Field(
         default_factory=list,
-        description="Versions already built from identical data — a publish would 409.",
+        description=(
+            "Every version already built from identical data, this module's own included. Not a "
+            "refusal by itself: `published_elsewhere` is."
+        ),
+    )
+    published_elsewhere: list[PublishedVersion] = Field(
+        default_factory=list,
+        description="Those under another module: what a publish refuses as `duplicate_content`.",
     )
     content_signature: str | None = Field(
         default=None,

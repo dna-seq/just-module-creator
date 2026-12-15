@@ -258,6 +258,9 @@ def _preflight(
     enrichment = getattr(report, "enrichment", None)
 
     published = to_published_versions(getattr(validation, "published_as", []))
+    # F257: only a hit under another (namespace, name) is what a publish refuses. A hit under
+    # this one is an earlier version, and a later one with the same rows is a review pass.
+    elsewhere = to_published_versions(getattr(validation, "published_elsewhere", []))
     module_clear = bool(getattr(validation, "would_publish_module_level", False))
     name_ok = bool(getattr(validation, "name_matches_path", False))
     errors = [str(e) for e in getattr(validation, "errors", []) or []]
@@ -280,12 +283,25 @@ def _preflight(
         blocking.append(
             "`module.name` does not match the name you published under: a publish 422s."
         )
-    if published:
-        ids = ", ".join(v.canonical_id for v in published)
+    if elsewhere:
+        ids = ", ".join(v.canonical_id for v in elsewhere)
         blocking.append(
-            f"identical authored data is already published as {ids} — a publish would 409 "
-            "duplicate_content, and on production that claim is permanent (a yank does not "
-            "release it)."
+            f"identical authored data is already published under another name, as {ids} — a "
+            "publish would 409 duplicate_content, and on production that claim is permanent (a "
+            "yank does not release it)."
+            + (
+                " The polygon's publish counts only versions your own account published, which "
+                "this answer does not tell apart."
+                if target == "test"
+                else ""
+            )
+        )
+    others = {v.canonical_id for v in elsewhere}
+    own = [v.canonical_id for v in published if v.canonical_id not in others]
+    if own:
+        non_blocking.append(
+            f"these rows are already published as {', '.join(own)}, this same module. A later "
+            "version with unchanged rows is allowed: that is a review pass."
         )
 
     if enrichment is not None:
@@ -390,6 +406,7 @@ def _preflight(
         module_level_clear=module_clear,
         name_matches_path=name_ok,
         published_as=published,
+        published_elsewhere=elsewhere,
         content_signature=getattr(validation, "content_signature", None),
         verdict=verdict,
         verdict_unavailable=str(skipped) if skipped else None,
@@ -1075,9 +1092,16 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         # Its failure is reported, never swallowed: a check that could not run is
         # not a check that passed, and the publish still goes ahead because the
         # server runs the authoritative version of it anyway.
+        #
+        # F257: the module is named, so its own earlier versions are not hits; a later
+        # version with unchanged rows is a review pass and the registry takes it. And only
+        # production refuses here: the polygon's gate counts the publishing account's
+        # versions alone, which a lookup cannot tell apart, so there the server decides.
         duplicate_note = ""
         try:
-            already = await run_sync(lambda: _client(token, target).is_published(spec))
+            already = await run_sync(
+                lambda: _client(token, target).is_published(spec, namespace=namespace, name=name)
+            )
         except RegistryError as exc:
             already = None
             duplicate_note = (
@@ -1085,17 +1109,22 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 f"confirmed this data is unpublished — the registry's own check decided."
                 f"{instance_note(exc)}"
             )
-        if already:
-            refs = ", ".join(str(getattr(r, "canonical_id", None) or r) for r in already)
+        refs = [v.canonical_id for v in to_published_versions(already)]
+        if refs and target == "test":
+            duplicate_note = (
+                f" These rows are also published as {', '.join(refs)}; on production a second "
+                "name for them is refused, permanently."
+            )
+        elif refs:
             return OpResult(
                 success=False,
                 message=(
                     f"Not published: {describe(target, settings)} already holds this exact "
-                    f"authored data as {refs}. The content claim is name-independent, so "
-                    "republishing it under another name is refused too. Change the rows, or "
-                    "publish a new version of the module that already has them."
+                    f"authored data as {', '.join(refs)}, another module. The registry refuses "
+                    "one set of rows under a second name, and a yank does not release the "
+                    "claim. A new version of the module that holds them is allowed."
                 ),
-                data={"target": target, "published_as": [str(r) for r in already]},
+                data={"target": target, "published_elsewhere": refs},
             )
 
         if ctx:

@@ -48,7 +48,7 @@ not a pass.
 ## Three pre-flights that cost nothing
 
 ```
-registry_is_published(target="prod", spec_dir="spec")     # already out there, under ANY name?
+registry_is_published(target="prod", spec_dir="spec", namespace="ns", name="m")  # held by ANOTHER module?
 registry_check(namespace="test-ns", name="m", spec_dir="spec", target="test")
 registry_validate(...)                                    # the same call without the network tier
 ```
@@ -260,19 +260,16 @@ rehearsals and flags nothing.
 **Two modules differing only in `weighting:` are `409 duplicate_content`**, because that block sits
 outside `content_signature`. Declare it at scaffold time — [`module-start`](../module-start/GUIDE.md).
 
-**And know what that gate does to a pass that only improved the declarations.** `weighting:`, the
-README, `authorship:` and the whole verification record are all outside the content claim, so a
-revisit that declares the weight scale, writes a README, adds an authorship entry and re-runs every
-check leaves `content_signature` bit-identical and is refused as duplicate content. The refusal is
-correct — prose must not mint a new digest, which is what `registry_amend_readme` exists for. But
-*"declare the scale you never declared"* is the most-recommended improvement in this whole pack, and
-there is no way to ship it as a version.
+**The gate stops a second name, not a second version.** `weighting:`, the README, `authorship:` and the
+verification record are all outside the content claim, so a revisit that only declares the weight
+scale, adds an authorship entry or re-runs the checks leaves `content_signature` as it was. Published as
+a later version of **the same module** it goes through; the same rows under another name are refused.
+`registry_check` shows the first in `published_as` and only the second in `published_elsewhere`. A
+README alone still needs no version: `registry_amend_readme` exists for that.
 
-**The trap is the obvious way out.** Any trivial row edit defeats the hash, and the resulting module
-looks identical to an honest one: same green compile, same provenance record, same closure. Nothing
-flags it. **Do not manufacture a change to get past the gate.** The honest options are: amend the
-README and accept that the rest rides along unversioned; publish only if you also found a change that
-stands on its own evidence, and say in the changelog that the gate is what prompted the question; or
+**Do not manufacture a change to get past a refusal.** Any trivial row edit defeats the hash, and the
+resulting module looks identical to an honest one: same green compile, same provenance record, same
+closure, and nothing flags it. If the rows are held under another name, publish a new version there, or
 leave it unpublished and record why. An agent measured against "modules published" will feel the pull
 here, which is exactly why it is written down.
 
@@ -329,7 +326,7 @@ messages are mostly the registry's:
 
 - `422 test_data_on_prod` — a `test-` namespace or `test_` module name aimed at production, refused at
   the claim as well as the publish.
-- `409 duplicate_content` — this authored data is already published, possibly under another name.
+- `409 duplicate_content` — this authored data is already published under another name.
   Check `weighting:` before assuming it is the rows.
 - *"the registry rejected your token"* — usually the wrong instance's token, not a broken account.
 - `422 too_many_variants` from `just-dna-pipelines`' `marketplace check` — that check declining to run,

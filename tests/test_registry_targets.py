@@ -485,6 +485,7 @@ class _Validation:
         self.content_signature = kw.get("content_signature", "sig-abc")
         self.name_matches_path = kw.get("name_matches_path", True)
         self.published_as = kw.get("published_as", [])
+        self.published_elsewhere = kw.get("published_elsewhere", [])
         self.would_publish_module_level = kw.get("would_publish_module_level", True)
 
 
@@ -619,7 +620,11 @@ def test_a_duplicate_is_blocking_and_says_a_yank_does_not_free_it() -> None:
     class _Ref:
         namespace, name, version, yanked = "someone", "same_data", "1.0.0", True
 
-    out = _project(_Validation(published_as=[_Ref()], would_publish_module_level=False))
+    out = _project(
+        _Validation(
+            published_as=[_Ref()], published_elsewhere=[_Ref()], would_publish_module_level=False
+        )
+    )
 
     assert out.published_as[0].canonical_id == "someone/same_data@1.0.0"
     assert out.published_as[0].yanked is True
@@ -1213,7 +1218,7 @@ class _PublishStub:
     def __init__(self) -> None:
         self.published: dict = {}
 
-    def is_published(self, spec):
+    def is_published(self, spec, *, namespace=None, name=None):
         return []
 
     def publish(self, namespace, name, version, spec_dir, **kwargs):
@@ -1433,3 +1438,123 @@ async def test_a_refused_rename_keeps_the_registrys_reason(make_client, monkeypa
         ).structured_content
     assert payload["success"] is False
     assert "not the namespace owner" in payload["message"]
+
+
+def _held_as(canonical: str):
+    from just_dna_registry.models.api import VersionRef
+
+    module, version = canonical.split("@")
+    namespace, name = module.split("/")
+    return VersionRef(namespace=namespace, name=name, version=version, yanked=False)
+
+
+def test_this_modules_own_earlier_version_does_not_block() -> None:
+    """F257: `blocking` said "a publish would 409" beside `module_level_clear: true`.
+
+    The shape is the polygon's answer for the HFE rehearsal under its own name
+    (`assets/publish_review_pass_refused`): listed in `published_as`, not elsewhere.
+    """
+    out = _project(_Validation(published_as=[_held_as("test-ns/m@0.1.1")]))
+
+    assert out.module_level_clear is True
+    assert [v.canonical_id for v in out.published_as] == ["test-ns/m@0.1.1"]
+    assert out.blocking == [] and out.published_elsewhere == []
+    assert "test-ns/m@0.1.1" in " ".join(out.non_blocking)
+
+
+class _HeldStub(_PublishStub):
+    """Rows the registry already holds, filtered by the installed client's own `is_published`."""
+
+    def __init__(self, held: list) -> None:
+        super().__init__()
+        self.held = held
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return None
+
+    def assert_compatible(self):
+        return None
+
+    def content_signature(self, spec_dir):
+        return "sig"
+
+    def lookup_by_signature(self, signature):
+        return self.held
+
+    def is_published(self, spec, *, namespace=None, name=None):
+        return just_dna_registry.RegistryClient.is_published(
+            self,  # type: ignore[arg-type]
+            spec,
+            namespace=namespace,
+            name=name,
+        )
+
+
+@pytest.mark.parametrize(
+    ("target", "namespace", "held", "published"),
+    [
+        ("prod", "sheep", "sheep/fto_bmi@0.9.0", True),  # a review pass
+        ("test", "test-sheep", "test-sheep/fto_bmi@0.9.0", True),
+        ("prod", "sheep", "sheep/other_name@1.0.0", False),  # a second name, permanent
+        ("test", "test-sheep", "test-other/fto_bmi@1.0.0", True),  # the polygon's gate decides
+    ],
+)
+async def test_a_review_pass_reaches_the_registry(
+    make_client, monkeypatch, tmp_path, target, namespace, held, published
+):
+    """F257: any hit stopped the publish, the module's own earlier version included."""
+    import shutil
+
+    from just_module_creator.tools import registry
+
+    spec = tmp_path / "fto_bmi"
+    shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
+    stub = _HeldStub([_held_as(held)])
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
+    keys = {"api_key": "mk", "test_api_key": "mk"}
+    settings = Settings(offline=False, _env_file=None, workspace=str(tmp_path), **keys)  # type: ignore[call-arg]
+    args = {
+        "namespace": namespace,
+        "name": "fto_bmi",
+        "version": "1.0.0",
+        "spec_dir": str(spec),
+        "target": target,
+    }
+    async with make_client(settings=settings) as client:
+        payload = (await client.call_tool("registry_publish", args)).structured_content
+
+    assert payload["success"] is published, payload["message"]
+    assert bool(stub.published) is published
+    own = held.startswith(f"{namespace}/fto_bmi@")
+    assert (held in payload["message"]) is not own
+
+
+@pytest.mark.parametrize(
+    ("target", "held", "named", "free"),
+    [
+        ("prod", [], False, True),
+        ("prod", ["sheep/fto_bmi@0.9.0"], False, None),  # whose question is not known
+        ("prod", ["sheep/fto_bmi@0.9.0"], True, True),
+        ("prod", ["sheep/other_name@1.0.0"], True, False),
+        ("test", ["sheep/other_name@1.0.0"], True, None),  # whose account is not known
+    ],
+)
+async def test_free_to_publish_is_null_where_the_lookup_cannot_say(
+    make_client, monkeypatch, target, held, named, free
+):
+    from just_module_creator.tools import research
+
+    stub = _HeldStub([_held_as(h) for h in held])
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+    args = {"target": target, "signature": "sig"}
+    if named:
+        args |= {"namespace": "sheep", "name": "fto_bmi"}
+    settings = Settings(offline=False, _env_file=None)  # type: ignore[call-arg]
+    async with make_client(settings=settings) as client:
+        payload = (await client.call_tool("registry_is_published", args)).structured_content
+
+    assert payload["free_to_publish"] is free
+    assert [v["canonical_id"] for v in payload["published_as"]] == held
