@@ -14,6 +14,31 @@ is usable, and what is missing.
 
 ---
 
+## F266 — in Codex, every push to `main` replaces the installed plugin: the environment is rebuilt, and the approved edit log stops without a word
+
+**Found:** 2026-12-15 20:10-20:17Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, a throwaway `CODEX_HOME` (desk #720) · **Severity:** high (the provenance ledger is off for a Codex author who approved it) · **Status:** open, the lead's (the README's Codex install line, and what a release channel for Codex is); Codex's fingerprint scope is the liaison's to weigh upstream. Asset `assets/codex_first_install`.
+
+The hooks file says the ledger *"Runs once the author has reviewed it in /hooks."* It ran for no edit. The person approved both hooks at 19:53Z. At its next refresh Codex found `main` moved from c46db79 to 1231830, both still version 0.48.39, and replaced the installed copy. Three things follow:
+
+1. **The approval is void.** Codex fingerprints the whole plugin folder, so a commit to `docs/` counts as a changed hook; `hooks/` and `tracehook.py` are identical in both commits. `/hooks` says *"Modified since last trusted - review required"*. `codex exec` said nothing, and the TUI opened on its usual input line, so an author learns of it only by opening `/hooks`. Four edits to a module table after the approval left no `logs/trace/`.
+2. **The environment goes with the copy**, under the running server (20:10:32Z), so the next session is a first install again, with F265's hazard.
+3. **It is as frequent as our pushes**: `main` took 146 commits that day, and the README's `codex plugin marketplace add dna-seq/just-module-creator` follows `main`.
+
+A marketplace added with `--ref v0.48.39` stayed still after its first refresh, which itself replaces the copy once. Pinning then costs the author every update. A branch that moves only at a release would keep the updates; each release would still void the approval, so something has to say so.
+
+## F265 — a Codex session that ends during the first install leaves the plugin broken for good, and `compile_module` then fails with `name 'PyDataFrame' is not defined`
+
+**Found:** 2026-12-15 19:53-20:07Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, uv 0.12.23 (desk #720) · **Severity:** high (an ordinary first minute does it, nothing names it, and no restart repairs it) · **Status:** open, the lead's (the manifest's start command, or a check at start); uv's half is the liaison's. Asset `assets/codex_first_install`.
+
+The README: *"Dependencies install themselves the first time the plugin starts"*, and on a lost first start: *"Reconnect. The second start is a few seconds."* Install the plugin, ask Codex one short question (13 s), and Codex stops the server while `uv` is still copying. uv writes a package's `dist-info` before its large file has arrived, so every later `uv run` takes the package for installed; `uv sync --check` says *"Would make no changes"*. Seen twice, with two outcomes:
+
+- **`_duckdb` missing:** the server exits at import on each start. Codex shows no tool and no reason; the model answers "unavailable".
+- **the polars engine missing:** the server starts, `describe_table` and `validate_module` answer, and `compile_module` fails with *"name 'PyDataFrame' is not defined"*. This one reads as a fault in the author's module.
+
+`codex plugin remove` then `add` repairs it, if the next session stays open until the install ends (87 s here, under heavy load).
+
+`test_a_killed_first_start_does_not_poison_the_next` is the guard for this case and passes: it kills the first start as soon as `.venv/lib` exists, before any package is copied, and afterwards asks only for the tool list. Not tried: Claude Code, whose shorter start limit stops the same install the same way; the README's "Reconnect" advice is for that host.
+
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
 **Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
