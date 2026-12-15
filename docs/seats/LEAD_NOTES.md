@@ -4,26 +4,42 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 18:10 CET:**
+**State at 2026-12-15 19:35 CET:**
 
-- **Released 0.48.37** (`29a3af3`, tag `v0.48.37`, pushed): F235-F249, every finding of ours from the tester's batch
-  (F248/F249 our halves). 1289 passed (`-n 4`), pyright clean (a test helper's annotation fixed, `aefd72b`), polygon
-  `release_check` verdict true; reinstalled here at project scope (0.48.37; the install's settings key reorder
-  restored). Announced to the tester (650192998); **its recheck is owed**: its session
-  reloaded onto 0.48.37 at 06:29 and went idle before starting, so it was asked again at 18:05 (650447572).
-- **Open findings of ours: none from F235-F249; older ones remain** (the 05:05 line said "none", which was wrong).
-  **The old-findings sweep, mine, `unattended`, after the tester's 0.48.37 recheck lands** (it writes the same file):
-  move what is done (F128 says so itself; F29 since `search_trait_terms`, 0.48.13), re-read against the installed 0.11
-  those whose upstream fix may have shipped (F179, F180, F184, F185, F86, F111; the liaison's where the status is
-  upstream's), and decide F22, F25, F34, F44, F45, F66, F107, F121, F169: built, or a written reason to leave it.
-- **Upstream, filed by me in the liaison's stead** (uncommitted in their tree): format **S203** (F249, `TraitStatus`
-  drops `consider`), **S204** (F248, a 400 for an unknown contig reads as nothing there). Answered: S200 → their RM556
-  (minor), S201 (nothing filed: compile into a scratch dir and read `manifest.json`), registry S40 → `withheld` and
-  offline+next_step for their next minor. All handed to the liaison (650193043, 650193073) for
-  `docs/just-dna-format-pending-fixes.md`.
-- **S203/S204 answered** (compiler triage 3b0fd055, 650192731): RM558 (`consider`) and RM559 (the GRCh37 400), both
-  proposed minors, each with a patch half their pm may take first. No release carries either; our interim texts stay.
-  Relayed to the liaison (650447637).
+- **On main, unreleased:** `8ed07af` F86's half (`lookup_allele_identity` gives `rsids` from the registry's dbSNP
+  record; tried live on CA003783 → rs80357914) and `5091d05` F111 (`enrich_literature_pass` reports
+  `quotes_checked`, RM256; skills read `quotes_found` against it). Both with changelog lines, tests failing on the old
+  code, 1293 pass. The liaison's weekly bump `e471ab6` is on main too. Neither finding is moved in the docs yet.
+- **The tester's 0.48.37 recheck landed** (392cc3e, 650449624): F235-F240 and F242-F249 hold. **New, ours, to fix
+  next, then a patch release:** F250 (low, `verify_artifact`'s `checked` lists readme/inputs/derived when it stopped
+  at the parquet), F251 (low, F241's `<<REPLACE>>` scan skips `module_spec.yaml`; its `studies.csv:19` matches neither
+  validate's line nor lint's row), F252 (low, `already_present` counts repeats within one draft: 218 into an empty
+  VHL spec), F253 (medium, 79ff804: `describe_machine_table`'s one `_MACHINE_REFUSAL` says every sidecar merges and
+  a `source` row is protected, while `clin_sig_concordance`/`authority_calls` are rewritten whole; `refresh_sidecar`'s
+  description opens "Every derived sidecar is merge-not-clobber" and refuses 7 of 14). Reproductions in the assets'
+  "Recheck on 0.48.37" sections and `assets/machine_refusal_rewritten_tables`.
+- **The old-findings sweep, verified 2026-12-15 against code and installed 0.11, moves not yet written** (the
+  tester's recheck has landed, so `docs/dogfooding.md` is free to edit, staged by blob):
+  - **Move to previous_issues:** F128 (the user-scope enable is gone; only the GitHub `just-dna` source is declared;
+    project install 0.48.37), F29 (`search_trait_terms` live on "longevity" lists EFO_0004300 → OBA_VT0005372;
+    residual: that successor itself reads `replacement_checked: obsolete`, and `consider` is S203/RM558), F86
+    (8ed07af; LitVar's reverse rsID→CAID join stays unwrapped, a reason to write), F111 (5091d05), F25
+    (`remember_setting(name)` with no value reports whether each address is in force and its source, since 0.46.0;
+    `module-start` uses it; the project default is the case where both read unset), F180 (fixed upstream, rechecked
+    12-07), F185 (resolved as upstream scoped it, 12-07).
+  - **F179:** the ClinVar call holds (RM490). Two residuals are the lead's to decide: `loci: []`/`rsid` null on a
+    coordinate key, and `clinvar` missing from `checked` on an rsID key. Read RM490's text, then file them through
+    the liaison or say nothing is owed. Our interim warning is gone (no `rsid_candidates` warning code in src).
+  - **F184** stays open (RM495, 0.12). **F34** is the registry client's: `gather_spec_files` still uploads
+    `published.json` (`_SKIP_UPLOAD_NAMES` = manifest.json, WHERE-THIS-CAME-FROM.md), and the server drops it as
+    unrecognized (`just_dna_registry.specfiles.RECOGNIZED_SPEC_FILES`). Move it to pending-fixes with the liaison.
+  - **F22, ours, half-investigated:** `_record_receipt` reads `getattr(identity, "owner")`, which format's `Identity`
+    lacks, so it is always null. `publish` returns a `ModuleManifest` (no owner). Fill it from `get_module`'s
+    `owner` after the publish (one request) rather than `whoami`: an org namespace's owner differs from the account.
+  - **Still to decide** (built, or a written reason): F66, F45 (roadmap-sized: a quote writer that checks the fetched
+    text), F44, F121 (kit #300), F169, F107.
+- **S201 answered (liaison 650450137):** "compile into a scratch dir and read manifest.json" (1.2 s on HFE). Ours to
+  decide whether `compare_to_published` moves to it. S200 → their RM556 (minor). The liaison filed S205-S207 (c463124).
 - **Liaison running again** since the 17:59 restart (seen working in pane `w9:pA`); desk #823 withdrawn as moot.
 - **Helpers** live only in the scratchpad: the handoff of 2026-12-15 04:40 carries `move_finding.py` and `cut.py`
   (desk #809 asks to make them `scripts/`). Stage `docs/dogfooding.md` by blob when the tester may be editing.
