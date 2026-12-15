@@ -473,6 +473,17 @@ it and no gating axis to declare — which is itself a thing to state rather tha
 
 **Status (2026-09-25): partly addressed.** 0.7 is installed now (enricher 0.7.2, `just_dna_enricher/litvar.py` under `.venv/site-packages`), and the coverage pass is wrapped as `check_literature_coverage` (`tools/checks.py`, commit `c8c1076`). The rsID↔CAID join through `LitvarClient.node()` / `allele_node()` is still not on our surface: `lookup_allele_identity` goes from HGVS to CAID only.
 
+**Corroborated 2026-12-15 (tester, 0.48.34, host MCP), with a case where the join is the only way forward.** F231's
+three BRCA founder variants have no rsID in the `draft_from_clinvar` rows. `lookup_allele_identity` on
+`NM_007294.4:c.68_69del`, `NM_007294.4:c.5266dup` and `NM_000059.4:c.5946del` registers all three (CA003783,
+CA003404, CA023403), each with `dbSNP` in `external_records`. The answer names the database and drops its
+identifier, and it gives no coordinate either. So the agent learns that dbSNP holds an rsID that would let
+`prune_rows` key the row, and nothing on our surface can say which one. The registry's own response carries both
+(the dbSNP `rs` under its external records, genomic alleles with coordinates), so this half does not need LitVar.
+The rest of the call held: `185delAG` is `malformed` with "not a negative", `NM_000410.4:c.845A>G` is
+`reference_mismatch` naming G, the `delAG` spelling collapses onto the same CAID as `del`, and four distinct
+alleles give `collapsed: false` with the judgement note.
+
 ## The 2026-08-31/09-01 round: what four runs asked for, and how many asked
 
 Four authoring runs, two papers, two builds (0.27.0 and 0.28.0). Every one was asked the same

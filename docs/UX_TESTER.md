@@ -121,8 +121,10 @@ and BRCA ClinVar drafts (`data/interim/r55_prune*`): **F231** (one key column vs
 founder panel keeps 10 rows) and **F232** (orphaned `studies.csv` rows unsaid; the dry run cuts `dropped_keys` at 50
 and shows `refused: null` where the real run refuses), both ours, to the lead; asset
 `assets/prune_rows_one_key_column`. The lead's uncommitted F230 holds that number. F228's upstream half: the liaison's
-pane is still on the "another account" dialog at 01:32Z (desk #803), nothing pressed. Next low-mention candidates:
-`lookup_allele_identity` on the founder HGVS, the supplementary chain on one GWAS paper, `check_literature_coverage`.
+pane is still on the "another account" dialog at 01:32Z (desk #803), nothing pressed. `lookup_allele_identity` on
+the founder HGVS, 01:37Z: holds, and corroborates F86 (CAIDs registered with `dbSNP` named, its rsID and every
+coordinate dropped). Next: the supplementary chain on one GWAS paper, `check_literature_coverage`. `backup.sh` lost
+its exec bit: run it as `bash backup.sh`.
 
 **Local-only work has a remote (2026-12-14, the person's correction, relayed by the bosun).** `~/.local/state/agent-seat-blueprints/just-module-creator-tester/backup.sh` copies the scratchpad, this session's handoffs and the tester's `data/interim` probe copies (`r*`, `t*`, `test_*`, `probe_*`, `recheck_*`, `para_probe*`) and pushes them, token-scanned, to the private overlay `fogbank-isles/agent-seat-blueprints`, branch `just-module-creator/tester/local` (first push 4e7e726, 1216 files). Run it again after any probe worth keeping; `r39_hfe_facts` (F220's dated rows) cannot be re-made.
 
