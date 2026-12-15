@@ -4,20 +4,29 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 03:30 CET:**
+**State at 2026-12-15 04:40 CET:**
 
-- **Released 0.48.36** (tag `v0.48.36`, `6f40710`): F233 (`d8600bd`, `describe_supplementary` titles: a cell opening
-  with a supplementary label, runs joined, inline strings in each sheet's top 200 rows, sheet names unescaped) and
-  F234 (`f27adef`, `check_literature_coverage`'s `not_asked`; review fix `fb3706c`: a coordinate whose resolved rsID
-  another row names is asked, so not listed). 1268 pass; polygon `release_check` true; installed here at project scope
-  (0.48.36); announced to the tester (650178779), recheck owed. dogfooding.md now holds upstream's findings only.
-- **F234's upstream half handed to the liaison** (650176877, reply-by 04:00 CET for "taken"): the record's
-  `subjects` has no count of loci not asked. Check the liaison's card if nothing came.
-- **Owed to the liaison, reply-by 04:15 CET:** the upstream note "no public call returns a spec directory's fact
-  signatures as a compile publishes them" (650169854, my own `wait:` post, so `watchdog read` cannot open it). At
-  04:15 judge "taken" from the liaison's card/pane or a note in `../just-dna-format/docs/CONSUMER_SUGGESTIONS.md`.
-- **Kit pin v0.1.378**; v0.1.382 held for the batch due 2026-12-15 04:27 CET: then `move-to-tag.py --take`, then
-  `automode.py --check` (its own exit code).
+- **On main, unreleased (for 0.48.37):** F235 (`b4fdbe7`), F236+F237 (`feee3fe`), F244+F245 (`99a12ac`,
+  `verify_artifact` turns on every optional upstream check; `checked`/`not_checked`; honest `signature_checked`), F239
+  (`2fb711d`, `remote_draft` reads `tables[]` counts, keeps warnings), F246 (`7669d93`, `module_signature`
+  `covers`/`outside`), F241 (`77c1956`, enrich refuses any authored placeholder). Each moved to previous_issues.md.
+- **Next, `unattended`, ours, in this order:** F247 (`cli_map.FLAGS` lacks `--strip-identity`), F240
+  (`registry_caches`' `remote_reason` wording; 20 lanes not 15), F242 (`toolbox` description names 9 of 13 groups;
+  layered ~27,000 tokens not 40,800), F243 (`replacement_checked` beside a current successor), F238 (remote_draft and
+  module-101 say three local drafters; there are seven), F248 (tester's newest, `lookup_old_assembly` on a contig
+  GRCh37 lacks). Then release 0.48.37 (three files + `uv lock`, `scripts/release_check.py`, tag, push, reinstall at
+  project scope, announce to the tester in `#just-module-creator>releases`).
+- **Shared clone:** the tester edits `docs/dogfooding.md` while I move findings; `2fb711d` swept their unfinished F248
+  hunk in (told them, 650189401). Stage dogfooding.md by blob: `git show HEAD:docs/dogfooding.md | cut.py F<n>` →
+  `git hash-object -w` → `git update-index --cacheinfo`, then a plain commit of the reviewed index.
+- **Liaison stopped** on a Claude Code login prompt ("This session belongs to another account"), herdr pane `w9:pA`;
+  desk [#823](https://github.com/winternewt/desk/issues/823), default: leave it. In its stead I filed, uncommitted in
+  their trees: format **S200** (F234's record has no count of loci not asked), format **S201** (no public call returns
+  fact signatures as a compile publishes them; was 650169854), registry **S40** (F239's half: no `withheld`, a
+  "re-run online" remedy). When the liaison is back, hand it those three to track in
+  `docs/just-dna-format-pending-fixes.md`.
+- **Kit pin v0.1.383** (moved 04:27, automode check exit 0).
+- **Released 0.48.36** (`6f40710`): F233, F234; tester rechecked it on the installed copy (e82a494), all hold.
 - **Cache path:** moved to `/just-dna-cache` 2026-12-14 (CLAUDE.md §11, 4ae7d67). `.env.template` line 140 still
   gives `/data/just-dna-cache` as an example; left as an example.
 - **Released 0.48.35** (tag `v0.48.35`, `294c4e5`): F230-F232; the tester's recheck of it is owed (2a27aa5).
