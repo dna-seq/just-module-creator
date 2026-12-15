@@ -1754,10 +1754,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         directly, which is why it works where `openpyxl` is not installed.
 
         Sheets are commonly named `ST1`…`ST14` while the titles written *inside*
-        them read `Supplementary Table S8: …`; both are returned because neither
-        alone tells you which sheet holds what. The article's own body is the third
-        half of that map — it cites *(Supplementary Table S5)* at the sentence whose
-        claim you are trying to support.
+        them read `Supplementary Table S8: …` or `SUPPLEMENTARY DATA 2: …`; both are
+        returned because neither alone tells you which sheet holds what. A title is
+        a cell that opens with the label, so a footnote citing a table is not one.
+        The article's own body is the third half of that map — it cites
+        *(Supplementary Table S5)* at the sentence whose claim you are trying to
+        support.
 
         **Returns no rows, on purpose.** Which sheet supports a given row's claim is
         a judgement about that row, the same reason `fetch_fulltext` returns no

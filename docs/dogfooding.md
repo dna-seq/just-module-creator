@@ -46,31 +46,6 @@ holding the online record leaves that record byte-identical (`checked_at` unchan
 the unfilled HFE draft (`r57_litcov_draft`), `variants.csv` is in `tables_not_read` (its `<<REPLACE>>` cells), yet
 `next_step` says "8 of 8 loci were answered" and the record says `subjects: 8, skipped: null`.
 
-## F233 — `describe_supplementary`'s `table_titles` finds only the phrase "Supplementary Table", so a workbook titled "Supplementary Data" returns cross-references as its titles
-
-**Found:** 2026-12-15 ~01:45Z (the workbook's mtime), tester, plugin 0.48.34, host MCP, unattended, the supplementary
-chain on one GWAS paper · **Severity:** low · **Status:** open; ours (to the lead). Asset
-`assets/supplementary_titles_bell2021`.
-
-The docstring says "The sheets in a downloaded workbook, and what they call themselves ... both are returned because
-neither alone tells you which sheet holds what", and `SUPPLEMENTARY.md` says the same. Bell 2021 (PMID 33536631,
-Communications Biology, `42003_2020_1575_MOESM4_ESM.xlsx`, the iron-biomarker GWAS whose HFE rows a module would cite)
-titles each of its 18 data sheets in-cell as "SUPPLEMENTARY DATA *n*: …". `table_titles` returns none of them. What it
-returns is `["Supplementary Table 1)", "Supplementary Table 2)"]`, the tails of footnotes such as "(see Methods and
-Supplementary Table 2)", which point to tables in the PDF, not to any sheet. An agent reading that list is sent
-looking for two tables the workbook does not hold.
-
-Where the phrase does match, the list still is not a set of titles. On Kunkle 2019 (`41588_2019_358_MOESM3_ESM.xlsx`)
-it holds 53 strings for 31 sheets: titles cut at a rich-text run ("Supplementary Table 14. Significant r"), XML
-entities left escaped ("FPKM &gt; 10", "q&lt;0.05"), cross-references listed as titles ("Supplementary Table 8) are also
-reported but not included in the prioritization."), and a text sort, so 10 comes before 2. PLOS's `pgen.1006528.s006`
-gives "Supplementary Table 1 - ", its title cut at the dash.
-
-Holds on the same paper: `list_supplementary(pmid=33536631)` answers at the Europe PMC rung with five files, real
-extensions and sizes, and every URL fetched. `fetch_supplementary` saved the workbook. `read_supplementary` on
-"Supplementary Data 2" pads every row to `width` 27 under a two-level header, pages on `last_populated_row` 96 (of
-`total_rows` 99), and ends `truncated: false`. The HFE C282Y and H63D rows read cell for cell.
-
 ---
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer

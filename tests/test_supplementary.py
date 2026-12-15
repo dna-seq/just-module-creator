@@ -8,11 +8,15 @@ double-listing included.
 from __future__ import annotations
 
 import zipfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import httpx
 import pytest
 from conftest import offline_settings
+from openpyxl import Workbook
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
 
 from just_module_creator import net
 from just_module_creator import supplementary as S
@@ -139,6 +143,110 @@ def test_a_workbook_is_described_by_sheets_and_titles_without_openpyxl(tmp_path:
     assert titles == [
         "Supplementary Table S8: Number of trait associations of mvARD lead SNPs in GWAS Catalog"
     ]
+
+
+def _book(path: Path, sheets: Mapping[str, Sequence[object]]) -> Path:
+    """A workbook written by openpyxl, the way a producer writes one: shared strings,
+    the namespace, entities escaped and rich text split into runs."""
+    book = Workbook()
+    for default in list(book.worksheets):
+        book.remove(default)
+    for name, cells in sheets.items():
+        sheet = book.create_sheet(name)
+        for row, value in enumerate(cells, start=1):
+            sheet.cell(row=row, column=1, value=value)
+    book.save(path)
+    return path
+
+
+def test_supplementary_data_titles_are_found_and_footnote_tails_are_not(tmp_path: Path) -> None:
+    """F233, Bell 2021 (PMID 33536631): its sheets title themselves "SUPPLEMENTARY DATA n:",
+    and their footnotes cite "(see Methods and Supplementary Table 2)", a table in the PDF.
+
+    The old reader matched the phrase anywhere in the shared strings, so it returned
+    the footnote tails and none of the titles.
+    """
+    titles = {
+        n: f"SUPPLEMENTARY DATA {n}: Variants associated with ferritin, serum iron, TIBC and TSAT"
+        for n in (1, 2, 10)
+    }
+    footnote = (
+        "Predicted causal gene based on variant-to-gene mapping algorithm "
+        "(see Methods and Supplementary Table 2)"
+    )
+    book = _book(
+        tmp_path / "42003_2020_1575_MOESM4_ESM.xlsx",
+        {"Title and authors": ["A genome-wide meta-analysis yields 46 new loci"]}
+        | {
+            f"Supplementary Data {n}": [title, "rs1800562", footnote] for n, title in titles.items()
+        },
+    )
+    sheets, found = S.workbook_sheets(book)
+    assert sheets[0] == "Title and authors"
+    assert len(sheets) == 4
+    # Numbered order, not text order: 10 after 2.
+    assert found == [titles[1], titles[2], titles[10]]
+
+
+def test_a_title_split_into_rich_text_runs_and_escaped_entities_reads_whole(tmp_path: Path) -> None:
+    """F233, Kunkle 2019's workbook: a title cut at a rich-text run ("Significant r"),
+    entities left escaped ("FPKM &gt; 10"), and a cross-reference listed as a title."""
+    title = CellRichText(
+        TextBlock(InlineFont(b=True), "Supplementary Table 14. Significant r"),
+        "esults with expressed genes (FPKM > 10) at q<0.05",
+    )
+    cross = (
+        "Genes from the other loci (see Supplementary Table 8) are also reported "
+        "but not included in the prioritization."
+    )
+    book = _book(
+        tmp_path / "41588_2019_358_MOESM3_ESM.xlsx",
+        {
+            "Supplementary Table 14": [title, cross],
+            "Supplementary Table 2": ["Supplementary Table 2. Sample description", "rs429358"],
+        },
+    )
+    _, found = S.workbook_sheets(book)
+    assert found == [
+        "Supplementary Table 2. Sample description",
+        "Supplementary Table 14. Significant results with expressed genes (FPKM > 10) at q<0.05",
+    ]
+
+
+def test_a_title_cut_at_a_dash_by_a_run_reads_whole(tmp_path: Path) -> None:
+    """F233, PLOS Genetics `pgen.1006528.s006`: "Supplementary Table 1 - " was all it gave."""
+    title = CellRichText(
+        "Supplementary Table 1 - ", TextBlock(InlineFont(i=True), "Study information")
+    )
+    book = _book(tmp_path / "pgen.1006528.s006.xlsx", {"TS1. Study Information": [title]})
+    _, found = S.workbook_sheets(book)
+    assert found == ["Supplementary Table 1 - Study information"]
+
+
+def test_excels_shared_strings_are_read_run_by_run_with_entities_decoded(tmp_path: Path) -> None:
+    """F233, the form Excel itself writes: shared strings in the main namespace, one
+    title split across rich-text runs, an escaped `&gt;`, and a phonetic run (`rPh`)
+    that is a reading aid, not text. openpyxl writes inline strings, so this form is
+    written by hand, as Excel writes it."""
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    book = tmp_path / "41588_2019_358_MOESM3_ESM.xlsx"
+    with zipfile.ZipFile(book, "w") as archive:
+        archive.writestr(
+            "xl/workbook.xml",
+            f'<workbook xmlns="{ns}"><sheets><sheet name="Supplementary Table 14" sheetId="1"/>'
+            "</sheets></workbook>",
+        )
+        archive.writestr(
+            "xl/sharedStrings.xml",
+            f'<sst xmlns="{ns}" count="3" uniqueCount="3">'
+            "<si><r><rPr><b/></rPr><t>Supplementary Table 14. Significant r</t></r>"
+            '<r><t xml:space="preserve">esults (FPKM &gt; 10)</t></r>'
+            '<rPh sb="0" eb="1"><t>PHONETIC</t></rPh></si>'
+            "<si><t>Genes near the loci (see Supplementary Table 8) are also reported.</t></si>"
+            "<si><t>rs429358</t></si></sst>",
+        )
+    _, found = S.workbook_sheets(book)
+    assert found == ["Supplementary Table 14. Significant results (FPKM > 10)"]
 
 
 def test_a_non_workbook_reports_empty_rather_than_raising(tmp_path: Path) -> None:

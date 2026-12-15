@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import re
 import zipfile
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
+from typing import IO
 from urllib.parse import quote
+from xml.etree import ElementTree
 
 from openpyxl import load_workbook
 
@@ -196,7 +199,7 @@ def parse_jats_supplementary(xml: str, base_url: str) -> list[SupplementaryFile]
 
 
 def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
-    """Sheet names and the ``Supplementary Table`` titles inside the cells.
+    """Sheet names and the supplementary titles written inside the cells.
 
     Read straight out of the xlsx zip so this needs **no spreadsheet dependency** —
     the runs that met this wall had no ``openpyxl`` and one hand-rolled a reader
@@ -216,11 +219,70 @@ def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
         if "xl/workbook.xml" in names:
             book = archive.read("xl/workbook.xml").decode("utf-8", "replace")
             sheets = re.findall(r'<sheet [^>]*name="([^"]*)"', book)
-        titles: list[str] = []
+        # F233: a title is a whole cell string that *opens* with a supplementary label.
+        # Matching the phrase anywhere returned footnote tails ("(see Methods and
+        # Supplementary Table 2)") as titles, and reading the raw XML cut a title at
+        # every rich-text run and left `&gt;` escaped. Excel writes cell text to the
+        # shared-strings part; openpyxl (and pandas through it) writes it inline in
+        # each sheet, so both are read.
+        strings: set[str] = set()
         if "xl/sharedStrings.xml" in names:
-            shared = archive.read("xl/sharedStrings.xml").decode("utf-8", "replace")
-            titles = sorted(set(re.findall(r"(Supplementary Tables?[^<]{0,200})", shared)))
-    return sheets, titles
+            with archive.open("xl/sharedStrings.xml") as part:
+                strings.update(_cell_strings(part, "si"))
+        for name in names:
+            if name.startswith("xl/worksheets/") and name.endswith(".xml"):
+                with archive.open(name) as part:
+                    strings.update(_cell_strings(part, "is"))
+    titles = {_clip(text) for text in strings if _TITLE.match(text)}
+    return sheets, sorted(titles, key=_numbered)
+
+
+#: A cell that *opens* with a supplementary label and its number names a table:
+#: "Supplementary Table S8: …", "SUPPLEMENTARY DATA 2: …", "Additional file 3 - …",
+#: "Table S1. …". A number closed by ")" is a citation's tail, not a title.
+_TITLE = re.compile(
+    r"(?:(?:supplementa(?:ry|l)|suppl\.?|additional)\s+(?:tables?|data(?:sets?)?|files?)"
+    r"|table)\s*S?\d+[a-z]?\b(?!\s*\))",
+    re.IGNORECASE,
+)
+
+#: A title longer than this is a legend pasted into the title cell; it is cut, and
+#: the cut is marked, so nothing reads it as the whole.
+_TITLE_LIMIT = 300
+
+
+def _cell_strings(part: IO[bytes], container: str) -> Iterator[str]:
+    """Each cell string under ``container`` (``si`` shared, ``is`` inline), its rich-text
+    runs joined and entities decoded. Phonetic runs (``rPh``) are a reading aid, not text."""
+    for _, element in ElementTree.iterparse(part, events=("end",)):
+        tag = element.tag.rsplit("}", 1)[-1]
+        if tag == container:
+            phonetic = _phonetic(element)
+            text = "".join(
+                node.text or ""
+                for node in element.iter()
+                if node.tag.rsplit("}", 1)[-1] == "t" and node not in phonetic
+            )
+            yield re.sub(r"\s+", " ", text).strip()
+            element.clear()
+        elif tag == "row":
+            element.clear()
+
+
+def _phonetic(element: ElementTree.Element) -> set[ElementTree.Element]:
+    return {node for run in element if run.tag.rsplit("}", 1)[-1] == "rPh" for node in run.iter()}
+
+
+def _clip(text: str) -> str:
+    return text if len(text) <= _TITLE_LIMIT else text[:_TITLE_LIMIT].rstrip() + " …"
+
+
+def _numbered(title: str) -> list[tuple[int, str]]:
+    """Sort key that puts table 2 before table 10."""
+    return [
+        (int(part), "") if part.isdigit() else (-1, part.casefold())
+        for part in re.split(r"(\d+)", title)
+    ]
 
 
 #: What a cell can be on the wire. `datetime` is rendered ISO-8601 rather than

@@ -6,6 +6,40 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F233 — `describe_supplementary`'s `table_titles` finds only the phrase "Supplementary Table", so a workbook titled "Supplementary Data" returns cross-references as its titles
+
+**Found:** 2026-12-15 ~01:45Z (the workbook's mtime), tester, plugin 0.48.34, host MCP, unattended, the supplementary
+chain on one GWAS paper · **Severity:** low · **Status:** resolved here. Asset
+`assets/supplementary_titles_bell2021`.
+
+The docstring says "The sheets in a downloaded workbook, and what they call themselves ... both are returned because
+neither alone tells you which sheet holds what", and `SUPPLEMENTARY.md` says the same. Bell 2021 (PMID 33536631,
+Communications Biology, `42003_2020_1575_MOESM4_ESM.xlsx`, the iron-biomarker GWAS whose HFE rows a module would cite)
+titles each of its 18 data sheets in-cell as "SUPPLEMENTARY DATA *n*: …". `table_titles` returns none of them. What it
+returns is `["Supplementary Table 1)", "Supplementary Table 2)"]`, the tails of footnotes such as "(see Methods and
+Supplementary Table 2)", which point to tables in the PDF, not to any sheet. An agent reading that list is sent
+looking for two tables the workbook does not hold.
+
+Where the phrase does match, the list still is not a set of titles. On Kunkle 2019 (`41588_2019_358_MOESM3_ESM.xlsx`)
+it holds 53 strings for 31 sheets: titles cut at a rich-text run ("Supplementary Table 14. Significant r"), XML
+entities left escaped ("FPKM &gt; 10", "q&lt;0.05"), cross-references listed as titles ("Supplementary Table 8) are also
+reported but not included in the prioritization."), and a text sort, so 10 comes before 2. PLOS's `pgen.1006528.s006`
+gives "Supplementary Table 1 - ", its title cut at the dash.
+
+Holds on the same paper: `list_supplementary(pmid=33536631)` answers at the Europe PMC rung with five files, real
+extensions and sizes, and every URL fetched. `fetch_supplementary` saved the workbook. `read_supplementary` on
+"Supplementary Data 2" pads every row to `width` 27 under a two-level header, pages on `last_populated_row` 96 (of
+`total_rows` 99), and ends `truncated: false`. The HFE C282Y and H63D rows read cell for cell.
+
+**Fixed (lead, 2026-12-15):** a title is a whole cell string that opens with a supplementary label and its number
+(`supplementary._TITLE`: Table, Data, Dataset, File, "Additional file", "Table S1"; a number closed by ")" is a
+citation's tail), its rich-text runs joined and entities decoded by an XML parser (`_cell_strings`), sorted by number.
+Inline strings in each sheet are read as well as the shared-strings part: openpyxl, and pandas through it, writes
+every cell inline, so a workbook from either returned no titles at all (found writing the tests). On the three
+workbooks above: Bell's 18 titles exactly; Kunkle's 31 tables give 51 strings, the contents sheet's short titles and
+the sheets' own longer ones, none cut, no cross-reference; PLOS's title whole. `tests/test_supplementary.py`, four new
+tests, all failing on the old code.
+
 ## F231 — `prune_rows` keys on one column, so it cannot apply a panel to the `variants.csv` that `draft_from_clinvar` writes
 
 **Found:** 2026-12-15, tester, plugin 0.48.34, host MCP, unattended, first real probe of `prune_rows` ·

@@ -58,7 +58,7 @@ reaches the cells:
 |---|---|
 | `list_supplementary(doi= / pmid= / pmcid=)` | inventory only, fetches nothing. Runs the rungs below and says which one answered |
 | `fetch_supplementary(url=)` | one file, from a url the inventory gave you, into the cache |
-| `describe_supplementary(path=)` | a workbook's sheet names and its in-cell `Supplementary Table …` titles. Offline, no spreadsheet library |
+| `describe_supplementary(path=)` | a workbook's sheet names and its in-cell titles (`Supplementary Table …`, `Supplementary Data …`, `Additional file …`). Offline, no spreadsheet library |
 | `read_supplementary(path=, sheet=, offset=, limit=)` | the rows of one sheet you named. Offline |
 
 **`read_supplementary` hands over cells and stops there.** It does not pick the sheet, find the header

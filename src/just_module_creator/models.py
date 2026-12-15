@@ -1756,9 +1756,12 @@ class SupplementaryDescription(BaseModel):
     table_titles: list[str] = Field(
         default_factory=list,
         description=(
-            "In-cell titles matching *Supplementary Table…*, sorted. A sheet named `ST8` and a "
-            "title reading `Supplementary Table S8: …` are the two halves of the same map, and "
-            "neither alone tells you which sheet answers your question."
+            "Cell strings that open with a supplementary label and its number (*Supplementary "
+            "Table S8: …*, *SUPPLEMENTARY DATA 2: …*, *Additional file 3 …*, *Table S1 …*), "
+            "whole across rich-text runs, sorted by number; one over 300 characters is cut and "
+            "ends ` …`. A contents sheet and the sheet itself may each title a table. A sheet "
+            "named `ST8` and a title reading `Supplementary Table S8: …` are the two halves of "
+            "the same map, and neither alone tells you which sheet answers your question."
         ),
     )
     note: str | None = Field(default=None)
