@@ -14,6 +14,23 @@ is usable, and what is missing.
 
 ---
 
+## F248 — `lookup_old_assembly` says "GRCh37 dbSNP records nothing here" for a contig GRCh37 does not have, `chrM` included
+
+**Found:** 2026-12-15 03:27-03:33Z, tester, plugin 0.48.36 (enricher 0.11.0), host MCP, unattended · **Severity:**
+medium (a typo'd contig or hg19's `chrM` reads as a confident absence, and the advice sends the author to the other
+strand) · **Status:** open; ours (the docstring's "(hg19)" and `_old_assembly_next_step`; to the lead) and upstream's
+(a 400 reported as an empty answer with no mark; to the liaison). Asset `assets/old_assembly_unknown_contig`.
+
+The docstring: *"Which rs-number GRCh37 (hg19) dbSNP records at an old coordinate ... `unchecked` or
+`skipped_offline` means not asked."* At `MT:3243` the tool recovers rs199474657 (m.3243A>G). At `chrM:3243` A>G, hg19's
+spelling of that contig, it answers `outcome: "none"`, *"GRCh37 chrM:3243: GRCh37 dbSNP records nothing here"*, and
+`next_step` says *"Ask again at 3243 as T>C, the other strand's spelling"*. `M:3243`, `chr99:3243` and
+`2:999999999` (past chr2's end) give the same `none` and the same sentence. Each is the GRCh37 service refusing a
+place it does not have; upstream's `Grch37Client.variants_at` counts that 400 as `[]` on purpose (RM361) and the
+result keeps nothing that tells it from a real empty position. `chrM` adds a trap the "(hg19)" invites: UCSC hg19's
+chrM is NC_001807, not GRCh37's MT (rCRS), so folding it to `MT` would be wrong too. Holds: `chr1` accepted, the
+F508del anchor retry, the two-record `ambiguous`, an SNV with no alleles.
+
 ## F247 — the registry-stamped-key refusal offers `--strip-identity`, and `on_this_surface` says nothing of it
 
 **Found:** 2026-12-15 03:14-03:18Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (an upstream
