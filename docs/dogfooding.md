@@ -14,6 +14,24 @@ is usable, and what is missing.
 
 ---
 
+## F253 — `describe_machine_table` tells you to mark a hand-written row in tables that drop it, or refuse the marker
+
+**Found:** 2026-12-15 17:10-17:15Z, tester, plugin 0.48.37 (format 0.11.0), host MCP, unattended · **Severity:**
+medium (followed as written, an author's edit is silently erased on the next `enrich_module`, or the module stops
+validating) · **Status:** open; ours (`tools/authoring.py` `_MACHINE_REFUSAL`, one text for every sidecar, and
+`refresh_sidecar`'s "Every derived sidecar is merge-not-clobber"; to the lead), with an upstream half (`authority`
+offers `manual` on a table rewritten whole; to the liaison). Asset `assets/machine_refusal_rewritten_tables`.
+
+The `refusal` under every sidecar's name: *"the passes MERGE … a value you type survives every later run … MARK IT:
+`source` is that marker … a row marked that way is one refresh_sidecar can recognise and protect."* Under
+`clin_sig_concordance.csv`, `refresh_sidecar` answers on the same server: *"rewritten whole rather than merged … holds
+no curation to lose — the judgement … goes in `overrides.csv`, never here."* Followed literally: a `source` column
+there makes strict `validate_module` refuse (*"Extra inputs are not permitted"*); an `authority=manual` row in
+`clin_sig_authority_calls.csv` and an `opposed` edit are both gone after an online `enrich_module`, while the
+control (`source=manual` in `resolution.csv`) survives. No `source` column on either concordance table; no `manual`
+in `ld_pairs.csv`'s or `literature.csv`'s; `refresh_sidecar` refuses 7 of the 14. Missed by my own 02:53Z probe of
+this tool ("hold, no finding").
+
 ## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
 
 **Found:** 2026-12-15 17:03-17:05Z, tester, plugin 0.48.37 (compiler 0.11.0), host MCP, polygon · **Severity:** low
