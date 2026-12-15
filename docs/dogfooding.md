@@ -14,6 +14,48 @@ is usable, and what is missing.
 
 ---
 
+## F245 — `verify_artifact`'s `signature_checked` is `true` where no signature was checked, and nothing on our surface can make that check pass
+
+**Found:** 2026-12-15 03:08-03:09Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
+reads as the opposite of what happened) · **Status:** open; ours (`verify_artifact`, `VerifyResult`; to the lead).
+Asset `assets/verify_artifact_unhashed_inputs`.
+
+The description: *"Without `public_key` the signature is NOT checked — `signature_checked` says so"*. The field is
+`public_key is not None`, so it says a key was passed, not that a check ran. With a key, an unsigned polygon download
+answers `verified: false, signature_checked: true, "public_key pinned but manifest carries no signature"`, and a copy
+with one flipped byte in `weights.parquet` answers `signature_checked: true` beside `artifact hash mismatch for
+weights.parquet`: upstream stops at the hash, before the signature step. `public_key=""` is taken as a pinned key
+(the same answer), while the success message tests `if public_key`, so the two disagree on what "" means. Every
+manifest under `data/interim/` (local compiles and four polygon downloads, `compiled_by: marketplace-server`) carries no
+signature, and no skill, docstring or tool here yields a key, so the argument cannot succeed on any artifact this
+surface produces or fetches; the description does not say so.
+
+## F244 — `verify_artifact` says it re-hashes every file; tampered inputs, readme, sidecars and logs, or deleted inputs, all verify
+
+**Found:** 2026-12-15 03:08-03:09Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** medium (a
+`verified: true` over a module whose authored rows and readme say something else; the tool the compile stage teaches
+as its integrity step) · **Status:** open; ours (`verify_artifact` passes only `require_marketplace` and `public_key`
+to upstream's `verify_manifest`, whose `check_inputs`, `check_logs`, `check_derived`, `check_readme`, `check_logo` and
+`check_provenance` all default off; to the lead). Asset `assets/verify_artifact_unhashed_inputs`.
+
+The description: *"Re-hash every file in a compiled artifact and recompute the digest."* On copies of the polygon
+download of `test-sheep/test_hfe_hemochromatosis@0.1.0` (`data/interim/r63_va_*`, hashes beside each, unchanged after),
+each of these answered `verified: true`, `"Digests verified"`:
+
+- `variants.csv` (in `manifest.inputs[]`) with row 1's `state` `risk` → `protective` and its conclusion rewritten;
+- `README.md` (in `manifest.readme`, hashed) with *"clinically validated for diagnosis"* appended;
+- `resolution.csv` (in `manifest.derived[]`) with a byte changed;
+- `logs/run.log` (in `manifest.logs[]`, on a local compile `r48_logs_out`) with a line appended;
+- all three inputs deleted (upstream's `check_inputs` raises *"input file missing on disk"*);
+- `manifest.json` rewritten to `dna-seq/hfe_official@0.1.0` with a new `curator`, even with
+  `require_marketplace=true`: the answer returns the forged `canonical_id` beside `verified: true`.
+
+Control: one flipped byte in `weights.parquet` answers `verified: false` and names the file. So only the parquet set
+in `artifact.files[]` is re-hashed. The manifest half is upstream's design (the signature covers `artifact.digest`
+alone, and nothing is signed); the switches for the rest exist upstream and are ours to turn on, or the description
+to narrow. `skills/module-tables/references/logs.md` already says no tool here turns `check_logs` on; the description
+and `module-compile`'s `verify_artifact(module_dir="out")` step say nothing of it.
+
 ## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
 
 **Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
