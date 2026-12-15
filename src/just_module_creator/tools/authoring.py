@@ -146,20 +146,35 @@ _SUBJECTS: dict[str, str] = {
 }
 
 
-def _verify_coverage(target: Path, manifest: object) -> tuple[list[str], dict[str, str], bool]:
-    """What `verify_artifact` can hash in `target`, what the manifest records that is absent,
-    and whether any authored input is on disk (F244). Read off the manifest, never a list here."""
-    checked: list[str] = []
+#: Each part `verify_artifact` may hash past the artifact, and the `verify_manifest` switch
+#: that hashes it. Upstream raises at the first mismatch, in its own order, so a part is
+#: reported checked only once a call that hashed it has returned (F250).
+_VERIFY_SWITCHES = {
+    "inputs": "check_inputs",
+    "logs": "check_logs",
+    "derived": "check_derived",
+    "provenance": "check_provenance",
+    "logo": "check_logo",
+    "readme": "check_readme",
+}
+
+
+def _verify_coverage(
+    target: Path, manifest: object
+) -> tuple[str, dict[str, str], dict[str, str]]:
+    """The artifact's label, each other part on disk (part → label), and what the
+    manifest records that is absent (F244). Read off the manifest, never a list here."""
+    parts: dict[str, str] = {}
     not_checked: dict[str, str] = {}
     files = list(getattr(getattr(manifest, "artifact", None), "files", None) or [])
-    checked.append(f"artifact files ({len(files)}) and artifact.digest")
+    artifact_label = f"artifact files ({len(files)}) and artifact.digest"
     for part in ("inputs", "derived", "logs"):
         entries = list(getattr(manifest, part, None) or [])
         if not entries:
             continue
         present = [e for e in entries if (target / e.name).is_file()]
         if present:
-            checked.append(f"{part} ({len(present)} of {len(entries)} on disk)")
+            parts[part] = f"{part} ({len(present)} of {len(entries)} on disk)"
         missing = len(entries) - len(present)
         if missing and part != "inputs":
             not_checked[part] = f"{missing} of {len(entries)} not in this directory, so not hashed"
@@ -173,23 +188,20 @@ def _verify_coverage(target: Path, manifest: object) -> tuple[list[str], dict[st
         if entry is None:
             continue
         if (target / entry.name).is_file():
-            checked.append(part)
+            parts[part] = part
         else:
             not_checked[part] = f"{entry.name} is recorded and not in this directory"
     provenance = getattr(manifest, "provenance", None)
     if provenance is not None and getattr(provenance, "file", None):
         if (target / provenance.file).is_file():
-            checked.append("provenance")
+            parts["provenance"] = "provenance"
         else:
             not_checked["provenance"] = f"{provenance.file} is recorded and not in this directory"
     not_checked["identity"] = (
         "canonical_id, curator, authors and the rest of the manifest are in no hash; a "
         "signature covers artifact.digest only"
     )
-    inputs_present = any(
-        (target / e.name).is_file() for e in (getattr(manifest, "inputs", None) or [])
-    )
-    return checked, not_checked, inputs_present
+    return artifact_label, parts, not_checked
 
 
 def _subject_for(name: str) -> str:
@@ -1706,7 +1718,8 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         Hashes the parquet files and the artifact digest, and every other file the
         manifest records that is on disk: authored inputs, README, logo, provenance,
         derived sidecars and logs. `checked` lists what was hashed and `not_checked`
-        what the manifest records but the directory lacks, with why. The manifest's
+        what was not, with why: absent from the directory, or not reached because the
+        artifact itself failed first. Past the artifact, every bad file is named. The manifest's
         identity (`canonical_id`, curator, authors) is in no hash, so a verified
         artifact can still carry a rewritten identity.
 
@@ -1723,21 +1736,20 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         identity = getattr(manifest, "identity", None)
         artifact = getattr(manifest, "artifact", None)
         key = public_key or None
-        checked, not_checked, inputs_present = _verify_coverage(target, manifest)
+        artifact_label, parts, not_checked = _verify_coverage(target, manifest)
+        checked = [artifact_label, *parts.values()]
 
-        def run(with_key: str | None) -> str | None:
+        def run(with_key: str | None, only: frozenset[str] | None = None) -> str | None:
+            # `only` None hashes every part on disk; a set hashes those parts alone.
+            chosen = set(parts) if only is None else set(only)
+            switches = {flag: part in chosen for part, flag in _VERIFY_SWITCHES.items()}
             try:
                 verify_manifest(
                     target,
                     manifest,
                     require_marketplace=require_marketplace,
-                    check_inputs=inputs_present,
-                    check_logs=True,
-                    check_provenance=True,
-                    check_logo=True,
-                    check_readme=True,
-                    check_derived=True,
                     public_key=with_key,
+                    **switches,
                 )
             except IntegrityError as exc:
                 return str(exc)
@@ -1755,9 +1767,25 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
                 message=message,
             )
 
+        def localize() -> str | None:
+            # F250: the full run raised at its first mismatch, so what came after it is
+            # unhashed. The artifact alone first: if it fails, nothing past it is reached;
+            # if it holds, each part alone, so every bad file is named and not only one.
+            base = run(None, frozenset())
+            if base is not None:
+                checked[:] = [artifact_label]
+                for part in parts:
+                    not_checked[part] = (
+                        "not reached: verification stops at the first mismatch, and the "
+                        "artifact failed before this was hashed"
+                    )
+                return base
+            failures = [f for p in parts if (f := run(None, frozenset({p}))) is not None]
+            return "; ".join(failures) or None
+
         failure = await run_sync(lambda: run(None))
         if failure:
-            return result(False, False, failure)
+            return result(False, False, await run_sync(localize) or failure)
         if key is None:
             return result(
                 True,

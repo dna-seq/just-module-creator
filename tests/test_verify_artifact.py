@@ -111,3 +111,45 @@ async def test_a_hash_failure_with_a_key_never_reaches_the_signature(client, out
     result = await _verify(client, out, public_key="MCowBQYDK2VwAyEA")
     assert result.verified is False and result.signature_checked is False
     assert parquet.name in result.message
+
+
+def _flip_a_parquet_byte(out: Path) -> Path:
+    parquet = next(out.glob("*.parquet"))
+    data = bytearray(parquet.read_bytes())
+    data[len(data) // 2] ^= 0xFF
+    parquet.write_bytes(bytes(data))
+    return parquet
+
+
+async def test_a_parquet_failure_lists_nothing_after_it_as_checked(client, out: Path) -> None:
+    """F250: upstream stops at the first mismatch, the parquet, before any other file.
+
+    On 0.48.37 `checked` was read off the directory before the call, so it listed the
+    inputs, the sidecars and the readme beside a failure that hashed none of them, and a
+    reader who repaired the parquet took a tampered README as verified.
+    """
+    parquet = _flip_a_parquet_byte(out)
+    readme = out / "README.md"
+    readme.write_text(readme.read_text(encoding="utf-8") + "\nEdited.\n", encoding="utf-8")
+    result = await _verify(client, out)
+    assert result.verified is False
+    assert parquet.name in result.message
+    assert any(part.startswith("artifact files") for part in result.checked)
+    assert "readme" not in result.checked
+    assert not any(part.startswith(("inputs (", "derived (")) for part in result.checked)
+    for part in ("readme", "inputs", "derived"):
+        assert "not reached" in result.not_checked[part], part
+
+
+async def test_every_tampered_part_is_named_when_the_artifact_holds(client, out: Path) -> None:
+    """Past the artifact, each part is hashed on its own, so a second bad file is named too."""
+    readme = out / "README.md"
+    readme.write_text(readme.read_text(encoding="utf-8") + "\nEdited.\n", encoding="utf-8")
+    variants = out / "variants.csv"
+    text = variants.read_text(encoding="utf-8")
+    variants.write_text(text.replace(",risk", ",protective", 1), encoding="utf-8")
+    result = await _verify(client, out)
+    assert result.verified is False
+    assert "README.md" in result.message and "variants.csv" in result.message
+    assert "readme" in result.checked
+    assert any(part.startswith("inputs (") for part in result.checked)
