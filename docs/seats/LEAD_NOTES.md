@@ -4,7 +4,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 19:45 CET:**
+**State at 2026-12-15 20:15 CET:**
 
 - **Released 0.48.38** (tag `v0.48.38`, `f971230`): F250 (d04054f), F251 (2767a63), F252 (552cef6, its text shortened
   for the drafting group's size), F253 (c2bb1d8, `refresh.REWRITTEN_WHOLE`), plus F86's half and F111. 1298 pass,
@@ -12,26 +12,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `#just-module-creator>releases` (650459885); the tester's recheck is owed. **None of F250-F253, F86, F111 is moved
   in the docs yet**: they wait for that recheck, then go to previous_issues with the rest below. F252 and F253 keep
   upstream halves (compiler S207 → RM562, S208), so their entries stay or are noted as such when moved.
-- **The old-findings sweep, verified 2026-12-15 against code and installed 0.11, moves not yet written** (the
-  tester's recheck has landed, so `docs/dogfooding.md` is free to edit, staged by blob):
-  - **Move to previous_issues:** F128 (the user-scope enable is gone; only the GitHub `just-dna` source is declared;
-    project install 0.48.37), F29 (`search_trait_terms` live on "longevity" lists EFO_0004300 → OBA_VT0005372;
-    residual: that successor itself reads `replacement_checked: obsolete`, and `consider` is S203/RM558), F86
-    (8ed07af; LitVar's reverse rsID→CAID join stays unwrapped, a reason to write), F111 (5091d05), F25
-    (`remember_setting(name)` with no value reports whether each address is in force and its source, since 0.46.0;
-    `module-start` uses it; the project default is the case where both read unset), F180 (fixed upstream, rechecked
-    12-07), F185 (resolved as upstream scoped it, 12-07).
-  - **F179:** the ClinVar call holds (RM490). Two residuals are the lead's to decide: `loci: []`/`rsid` null on a
-    coordinate key, and `clinvar` missing from `checked` on an rsID key. Read RM490's text, then file them through
-    the liaison or say nothing is owed. Our interim warning is gone (no `rsid_candidates` warning code in src).
-  - **F184** stays open (RM495, 0.12). **F34** is the registry client's: `gather_spec_files` still uploads
-    `published.json` (`_SKIP_UPLOAD_NAMES` = manifest.json, WHERE-THIS-CAME-FROM.md), and the server drops it as
-    unrecognized (`just_dna_registry.specfiles.RECOGNIZED_SPEC_FILES`). Move it to pending-fixes with the liaison.
-  - **F22, ours, half-investigated:** `_record_receipt` reads `getattr(identity, "owner")`, which format's `Identity`
-    lacks, so it is always null. `publish` returns a `ModuleManifest` (no owner). Fill it from `get_module`'s
-    `owner` after the publish (one request) rather than `whoami`: an org namespace's owner differs from the account.
-  - **Still to decide** (built, or a written reason): F66, F45 (roadmap-sized: a quote writer that checks the fetched
-    text), F44, F121 (kit #300), F169, F107.
+- **Moved 2026-12-15 (0bb7b30):** F128, F29, F25, F180, F185 to previous_issues.
+- **F22 fixed on main, unreleased (ee9ce8a):** the receipt takes `ModuleManifest.owner` (format 0.11 has it; the old
+  code read `identity.owner`), one `get_module` read only when null. Moved to previous_issues. Not run with a live
+  publish: the tester's recheck of the next release can rehearse one.
+- **Next, in order:** F179's two residuals (read RM490, then file through the liaison or say nothing is owed: `loci:
+  []`/`rsid` null on a coordinate key, `clinvar` missing from `checked` on an rsID key); F34 to pending-fixes with the
+  liaison (`gather_spec_files` still uploads `published.json`; registry client's `_SKIP_UPLOAD_NAMES`); then decide
+  F66, F45 (roadmap-sized), F44, F121 (kit #300), F169, F107. F184 stays open (RM495, 0.12). Also: whether
+  `compare_to_published` moves to S201's answer (below).
 - **S201 answered (liaison 650450137):** "compile into a scratch dir and read manifest.json" (1.2 s on HFE). Ours to
   decide whether `compare_to_published` moves to it. S200 → their RM556 (minor). The liaison filed S205-S207 (c463124).
 - **Liaison running again** since the 17:59 restart (seen working in pane `w9:pA`); desk #823 withdrawn as moot.
