@@ -4,20 +4,18 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 20:20 CET (session 778ab005):**
+**State at 2026-12-15 20:40 CET (session 0f37a48c):**
 
-- **On main, unreleased:** F22 (ee9ce8a), F179's descriptions (f950c77), F66 (16b8f32: `lint_rows` returns
-  `normalized_csv: null` when every cell reads as sent). Next release carries all three; told the tester (650469192).
-- **Decided today:** F45 → RM149 (`write_provenance_quote`, unattended); F44 → a probe for the tester (does the
-  server-side `registry_check` report title-quotes on format 0.11?); RM150 (`compare_to_published` reads a scratch
-  compile, replay as named substitute; S201's answer), unattended. Closed: F179, F66, F169 (BENCHMARKING step 1 pins
-  the install's `gitCommitSha`), F121 (kit L62), F107.
-- **Waiting:** the tester's recheck of 0.48.38, then move F250-F253, F86, F111 (paragraphs per the old handoff:
-  commits F250 d04054f, F251 2767a63, F252 552cef6 + 48bdeb2, F253 c2bb1d8; F252/F253 keep upstream halves S207 →
-  RM562, S208). The liaison closed F179's pending-fixes row and filed F34 as registry S41 (51f53b1); F34 stays in
-  dogfooding.md as upstream's (b84dd2c).
-- **Handed to -lite's lead (650469577):** its three sessions run this plugin at 0.43.0 from a local-scope install.
-- **Next build, in order:** RM150, RM149. F184 stays open (RM495, 0.12).
+- **On main, unreleased:** F22 (ee9ce8a), F179's descriptions (f950c77), F66 (16b8f32), F254 (f9d94fd:
+  `verify_artifact` hashes a failing part one file at a time), F255 (474c1a8: router names the concordance pair).
+  Tester's recheck owed on F254/F255 at the next release.
+- **Moved today:** the tester's 0.48.38 recheck (1acdbed) moved F250-F253; I moved F86 and F111 (90c9cff). F86's
+  other direction (rsID → CAID through upstream's `LitvarClient`) is **RM151**, `unattended`; verify the client by
+  symbol in the installed enricher before building it.
+- **Building now:** RM150 (`compare_to_published` reads a scratch compile; replay as named fallback). Then RM149.
+- **Waiting:** the tester's F44 probe answer (decides whether `registry_check` gains the offline repeated-quote
+  finding). -lite's lead (650469577) told its sessions run plugin 0.43.0.
+- **Upstream halves:** F252 → compiler S207 → RM562; F253 → S208 (answered on their main, not in our lock).
 - **Released 0.48.38** (tag `v0.48.38`, `f971230`), installed at project scope, announced (650459885).
 - **S201 answered (liaison 650450137):** "compile into a scratch dir and read manifest.json" (1.2 s on HFE). Ours to
   decide whether `compare_to_published` moves to it. S200 → their RM556 (minor). The liaison filed S205-S207 (c463124).
