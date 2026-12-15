@@ -202,92 +202,7 @@ the classification method a submitter used than a study of the variant: 25741868
 `success`, `missing: []`, `warnings: []`, as on 0.9.0. Upstream's follow-up is RM495 (ClinVar's XML marks an
 assertion-method citation per occurrence; a minor, placed at 0.12).
 
-## F169 — a round's version pin can't see a commit landed between its runs, so "one build" doesn't hold
-
-**Found:** 2026-11-19, benchmark round 4 · **Severity:** medium for the benchmark · **Status:** mitigated (the round now notices), isolation still open, the lead's
-(`docs/BENCHMARKING.md` is the runbook)
-
-`docs/BENCHMARKING.md` step 1: *"Pin the version. Every run in a table must be one build … Put the expected version
-in the prompt and have the agent stop if the MCP server reports another."* Round 4's runs ran `claude -p` from this
-shared checkout, one after another. Each session started a fresh server from the working copy, so each picked up
-whatever was on `main` when it started. Run c started at 00:09Z, nine minutes after 59e11d5 (F167's text changes in
-`provision_caches` and the `module-start` guide). It read that guide and called that tool. It still reported
-"plugin v0.48.15", as a and b did, because the version string only moves at a bump. Run d started from 5a5a031, with
-54134ca also in. The pin caught nothing because there was nothing it could catch.
-
-Pitfall 2 covers the opposite case, a fix that doesn't reach a running server. This one is a commit that does reach
-the next run while the version string stays the same. In this round the extra commits touch nothing that feeds a
-module cell, so the scores stand, but nothing in the procedure would have noticed if they had. A run that starts from
-a tree held at the tag (a worktree, or the installed release) would close it.
-
-
-**Mitigated 2026-11-19, not fixed.** `docs/BENCHMARKING.md` step 1 now records the main checkout's commit at the
-round's start, asks the repository's seats to hold plugin commits, and checks after each run what landed under
-`src`, `skills`, `hooks` and both manifests, naming the runs it reached. Isolation was measured and is still open:
-a session started in a worktree at `v0.48.15` saw main's `provision_caches` text, because the tracked settings load
-the plugin from the main checkout; `--plugin-dir <worktree>` with `--setting-sources user`, and from a directory
-outside the repository, showed no plugin tools at all (the debug log lists the plugin's hooks but starts no server
-for it), cause not found. The tester's `--plugin-dir` sessions this week, all from outside the repository, did get a
-server every time; from inside the repository or a worktree the tracked `./` marketplace enables the same plugin
-name, which may be what blocked mine. A round's cwd must stay the repository, so that is no fix for the benchmark.
-Next: find why my outside-the-repository probe started no server where the tester's did.
 ---
-
-## F121 — when the seats restart together, every one of them starts without the plugin, and stays without it
-
-**Found:** 2026-11-07, by the tester seat, twice in one day · **Severity:** medium · **Status:** open, a
-surface item: each repair below is a decision.
-
-The plugin runs from this checkout, and every seat session starts its own server with
-`uv run --no-dev --project . just-module-creator stdio`. Claude Code gives a server 30 s to answer
-`initialize`. When the machine is quiet, the server answers in 7.7 s. Measured at 14:40 UTC: the sync
-check takes 0.03 s, `import just_module_creator.server` 2.2 s, and `build_server()` 2.4 s. That is about
-4× headroom, and both real restarts used all of it:
-
-- **13:51 UTC**: every repo's sessions and watchdogs restarted at once (the kit's pin moved to v0.1.140).
-  The liaison's server timed out (`a85b4db8`). The tester's session started at 13:58 and never tried: it has
-  no connect log at all, because the host keys a cached failure to the project.
-- **16:22 UTC**, after a reboot (kernel 7.2.12 → 7.2.15): the lead (`a8d51777`), the tester (`4d89cf0e`) and
-  the liaison (`a85b4db8`) resumed within two seconds of each other. All three of this server's connects
-  timed out at 30 s, on a cold page cache with three imports of the toolchain running at once.
-
-The host message says *"retries automatically in 15 min"*, and no retry was logged in 46 min. A session cannot
-type `/mcp`, so until v0.1.141 of the seats kit (`watchdog.sh reload --mcp`) the person was the only way back.
-The cost is a whole unattended stretch spent by every seat without the product, which is exactly when the seats
-are meant to work. The logs are under
-`~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`.
-They record the host's side only: no server stderr, so where the 30 s went is not recorded.
-
-Candidate repairs, none applied, each with its cost:
-- **Raise `MCP_TIMEOUT`** in the clone's tracked settings. This is one line. It hides a start that has become
-  slow, and it is the person's setting, not ours.
-- **Answer `initialize` before importing the toolchain** (lazy imports behind the listing). This wins the race
-  under any load, but the tool listing is generated from the live models, so the listing itself would still
-  wait. It also sits against the "never an inline import" rule (§2), so it needs a decision first.
-- **The kit retries a failed server at resume** (`reload --mcp` from the resume hook). This repairs it for every
-  repo, so it belongs on the kit's issues if it is wanted.
-
-**Lead, 2026-11-07:** the third is filed as kit #300 (the resume hook queues `reload --mcp` for a seat whose
-plugin server failed, or spreads one clone's resumes). The first is the person's setting and the second needs
-§2 reopened, so neither is taken while the kit's answer is pending. Until then a seat that finds the server
-missing runs `watchdog.sh reload --mcp` itself (kit v0.1.141).
-
-**Measurement (lead, 2026-11-15):** first `initialize` after a long test run took 35 s, then 15.7 s, then 6.0 s
-warm. That fits the cold-cache reading above. The cause is not established: the lead first named a dev-group
-resync by `uv run`, then withdrew it, because `uv run --no-dev` syncs inexactly, left pytest and ruff installed,
-and its stderr showed no install or uninstall.
-
-**A headless session hits it too (tester, 2026-11-18, just after 0.48.14 shipped):** `claude -p --plugin-dir` this
-checkout reported the server `CONNECT_TIMEOUT` after 30 s and ran without its tools. A retry 15 s later failed at once:
-the host caches a failed connect for about 15 minutes, so one slow first start costs every session on that
-configuration a quarter of an hour. Measured right after, by hand, `initialize` answered in 2.5 s and 2.9 s. Same
-shape as above: slow once, fast after, cause not established.
-A second occurrence, 2026-11-18 evening, on main 069e6a9 with no release in between: the first headless session
-since about 12:40 timed out after 30 s, and a by-hand `initialize` straight after answered in 3.8 s. So it is not
-tied to a release; the common factor so far is the first start after a long idle gap.
-**Lead, 2026-11-24:** the lead's session still reported `CONNECT_TIMEOUT` after each of the day's `/reload-plugins`
-(kit pins v0.1.266 to v0.1.273), so a reload brings the cached failure along rather than retrying it. By hand, straight
-after: `initialize` in 16.7 s, then 2.4 s. Kit #300 is still unanswered; the session queued `watchdog.sh reload --mcp`, and its `/mcp reconnect all` brought the server back (v0.48.20).
 
 ## F86 — LitVar2 is the rsID↔CAID bridge we lack, and it is DEFERRED to upstream's 0.7
 
@@ -604,23 +519,6 @@ time, not one *column* at a time.
 **Status (2026-09-25): partly addressed.** `record_override` (RM16) logs a hand edit to `logs/authoring.log`, and `prune_rows` (`F104`, 0.39.0) is the first write tool shaped around a decision: it applies an author's keep-list and logs it. No tool writes a `provenance_quote` or checks it against the fetched text before writing, which is the tool this entry proposed.
 
 **Decided (lead, 2026-12-15):** the proposed tool is built as RM149 (`docs/ROADMAP.md`), `unattended`; this entry moves when it lands.
-
-## F107 — a session's MCP server dies mid-run when `uv sync` swaps its venv, and nothing says so until the next call
-
-Same day, on the session that adopted fastmcp 4. The plugin's server process imports lazily, so
-after `uv sync` replaced fastmcp 3 with 4 under it, every tool answered *No module named
-'fastmcp.server.tasks.routing'* — a message about a package, from a tool the caller asked about a
-module. `/reload-plugins` fixes it and the rule is simply *reload after a sync*; the finding is that
-the error names nothing the caller can act on. The workaround that let the run continue is worth
-keeping: a forty-line script that builds the server in-process and drives tools through
-`fastmcp.client.Client(server, mode="legacy")` is the whole product surface without the host, and
-it is what the unattended run used for every call above.
-
-**Status 2026-09-24: documented, not fixed.** `SYMPTOMS.md` now maps the message to the cause and to
-`/reload-plugins`, so an agent that looks it up has the repair. The message itself is unchanged: a
-middleware translating `ModuleNotFoundError` would run inside the same swapped environment and can
-fail the same way, so it is not worth building on a guess. The durable fix would be a host-side
-notice that the plugin's venv changed — a Claude Code / Codex behaviour, not ours.
 
 ## F111 — a published card says 24 quotes were read and missed when none could be checked (upstream `S109`)
 
