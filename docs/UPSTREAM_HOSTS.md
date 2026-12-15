@@ -25,6 +25,21 @@ and a version past the mark is read from the host's release notes against the li
     reader, VS Code, web and self-hosted runner items.
 - **Codex 0.177.4** (read 2026-12-15): its release page has an empty body (published 2026-12-12, commit `50c90d2`,
   compare `rust-v0.177.3...rust-v0.177.4`); nothing to read against our manifest.
+  - *Measured on 0.177.4 by the tester, 2026-12-15* (`c723d0d`, `assets/codex_first_install`), the three left open below:
+    **0.172**, on a new install the server starts with the session, not at the first call, and the cold build fits the
+    300 s budget if the session stays open (87 s under heavy load); a lazy start from a cached tool list was not seen.
+    **0.173**, after 10 s without an answer to `server/discover` Codex sends `initialize` on the same connection, ours
+    refuses it (-32022), and a second start lands on the 2026-07-28 wire: it works, for one extra start. **0.175**,
+    whether a shell patch is recorded twice: still unmeasured, the hooks never ran (F266).
+  - *Breaks us (F266, the lead's):* hook approval is bound to every file of the installed copy
+    (`plugin_content_hash`, the same on their `main`, 2026-12-15), on purpose since #54619, so a push to `main` that moves
+    only docs voids it. Nothing to post upstream: `.git` in the hash is openai/codex#56793 (open; #63133 closed as its
+    duplicate), the missing review action is #67571, running sessions losing hooks #66711. Excluding `.git` would not
+    save us while the install follows `main`; a ref that moves only at a release would.
+  - *Breaks us (F265), and the cause is uv's, not Codex's:* a package whose `.dist-info` arrived before its files reads as
+    installed for good. Reproduced here on uv 0.13.15 with SIGINT, SIGTERM and SIGKILL; `uv sync` and `--check` then exit
+    0, `--reinstall-package` repairs it. astral-sh/uv#21968 is the open issue; a comment with our real case waits on the
+    person at desk #837 (default: not posted).
 - **Claude Code 2.1.346** (read 2026-12-12 from the public `CHANGELOG.md` of `anthropics/claude-code`).
   - *Breaks us, measured 2026-12-12 (the tester's F217, `c48fe77`):* "results of background MCP tools over 50,000 characters" are now saved to a
     file, unless a tool raises the cap with `anthropic/maxResultSizeChars` (none of ours declares it). Our `task=True`
