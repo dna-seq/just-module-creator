@@ -44,11 +44,14 @@ class AlleleAnswer:
     caid: str | None = None
     title: str | None = None
     external_records: list[str] = None  # type: ignore[assignment]
+    rsids: list[str] = None  # type: ignore[assignment]
     detail: str | None = None
 
     def __post_init__(self) -> None:
         if self.external_records is None:
             object.__setattr__(self, "external_records", [])
+        if self.rsids is None:
+            object.__setattr__(self, "rsids", [])
 
 
 def _outcome_from_error(status: int, payload: dict) -> tuple[str, str]:
@@ -134,7 +137,29 @@ def lookup_allele(service: HttpService, expression: str) -> AlleleAnswer:
         caid=caid,
         title=_title(payload.get("communityStandardTitle")),
         external_records=sorted(str(k) for k in external),
+        rsids=_dbsnp_rsids(external),
     )
+
+
+def _dbsnp_rsids(external: object) -> list[str]:
+    """The rsIDs the registry's dbSNP record links to the allele, as `rs<N>`.
+
+    The record is a list of `{"@id": ".../snp/80357914", "rs": 80357914}` (measured on
+    CA003783, 2026-12-15). Naming only the database left a caller who had a name and no
+    rsID one call short of `lookup_variant` (F86). An entry without an integer `rs` is
+    skipped rather than guessed from its URL.
+    """
+    if not isinstance(external, dict):
+        return []
+    records = external.get("dbSNP") or []
+    if isinstance(records, dict):
+        records = [records]
+    found: set[int] = set()
+    for record in records:
+        number = record.get("rs") if isinstance(record, dict) else None
+        if isinstance(number, int) and not isinstance(number, bool) and number > 0:
+            found.add(number)
+    return [f"rs{n}" for n in sorted(found)]
 
 
 def _title(value: object) -> str | None:

@@ -120,7 +120,9 @@ Send every candidate reading in one call. `collapsed: true` means they named one
 
 **Five outcomes, and the tool keeps them apart because they mean different things:**
 
-- **`registered`** — the registry holds it and names it (`caid`).
+- **`registered`** — the registry holds it and names it (`caid`). Its `rsids` are the dbSNP ids the
+  registry links to it: the next call is `lookup_variant(rsid=...)` for the loci and ClinVar's calls. An
+  rsID names a position, so it does not tell this allele from another one there; the CAID does.
 - **`unregistered`** — well-formed, not held. **Not "does not exist"**: 9 of 20 resolved identities
   in the survey carried no external cross-reference at all. Registration is not fame.
 - **`reference_mismatch`** — the base you called reference is not the one at that position. This is

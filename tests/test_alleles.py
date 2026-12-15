@@ -268,3 +268,57 @@ def test_the_service_is_built_once_and_shares_no_budget_with_ncbi() -> None:
     assert first is second
     assert len(services._extra) == 1
     assert isinstance(first.gate, ServiceGate)
+
+
+#: The dbSNP record as the live registry sends it for CA003783 (BRCA1 c.68_69del),
+#: frozen 2026-12-15: a list of objects whose `rs` is an integer.
+_BRCA1_185DEL_EXTERNAL = {
+    "dbSNP": [{"@id": "http://www.ncbi.nlm.nih.gov/snp/80357914", "rs": 80357914}],
+    "ClinVarVariations": [{"@id": "http://www.ncbi.nlm.nih.gov/clinvar/variation/17662"}],
+}
+
+
+def test_a_registered_allele_names_the_rsid_dbsnp_links_to_it() -> None:
+    """F86: the answer named `dbSNP` and dropped its identifier, so a name led to a CAID only."""
+    service = _Canned(
+        {"NM_007294.4:c.68_69del": (200, _registered("CA003783", external=_BRCA1_185DEL_EXTERNAL))}
+    )
+    answer = alleles.lookup_allele(service, "NM_007294.4:c.68_69del")  # type: ignore[arg-type]
+    assert answer.external_records == ["ClinVarVariations", "dbSNP"]
+    assert answer.rsids == ["rs80357914"]
+
+
+def test_no_dbsnp_record_gives_no_rsid_and_a_malformed_one_is_not_guessed() -> None:
+    """Empty when the registry links none; an entry with no integer `rs` is skipped, not parsed."""
+    service = _Canned(
+        {
+            "NM_000551.3:c.499C>T": (200, _registered("CA020450", external={"COSMIC": [{}]})),
+            "NM_000551.3:c.500G>A": (
+                200,
+                _registered(
+                    "CA020451",
+                    external={
+                        "dbSNP": [{"@id": "http://www.ncbi.nlm.nih.gov/snp/5030820"}, {"rs": "x"}]
+                    },
+                ),
+            ),
+        }
+    )
+    assert alleles.lookup_allele(service, "NM_000551.3:c.499C>T").rsids == []  # type: ignore[arg-type]
+    assert alleles.lookup_allele(service, "NM_000551.3:c.500G>A").rsids == []  # type: ignore[arg-type]
+
+
+async def test_the_tool_hands_over_the_rsid_for_lookup_variant(make_client, monkeypatch) -> None:
+    """End to end: the rsID reaches the wire, so the next call is `lookup_variant(rsid=...)`."""
+    from just_module_creator.tools import research
+
+    canned = _Canned(
+        {"NM_007294.4:c.68_69del": (200, _registered("CA003783", external=_BRCA1_185DEL_EXTERNAL))}
+    )
+    monkeypatch.setattr(research, "_allele_service", lambda _services: canned)
+    networked = Settings(offline=False, _env_file=None)  # type: ignore[call-arg]
+    async with make_client(networked) as client:
+        result = await client.call_tool(
+            "lookup_allele_identity", {"expressions": ["NM_007294.4:c.68_69del"]}
+        )
+    assert result.structured_content["answers"][0]["rsids"] == ["rs80357914"]

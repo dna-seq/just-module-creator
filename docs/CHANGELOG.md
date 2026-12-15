@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_allele_identity` names the rsID the registry links to an allele** (F86, the tester's 2026-12-15 corroboration): a registered answer listed `dbSNP` among `external_records` and dropped its identifier, so a variant known only by name (BRCA1 `NM_007294.4:c.68_69del`, CA003783) stopped at the CAID. New `rsids` reads the registry's dbSNP record (`rs80357914` there), so the next call is `lookup_variant(rsid=...)`; an entry with no integer `rs` is skipped, not parsed from its URL. Tried live on CA003783. LitVar2's reverse join (rsID → CAID) stays unwrapped.
+
 ## [0.48.37] — 2026-12-15
 
 - **`remote_draft` no longer teaches an upload a local call avoids** (F238): its description said four of its sources had no local drafter, and `module-101` said the plugin had three, while every source has had a `draft_from_*` tool since 0.34.0. The description now names each local drafter and says the route is for a source whose lane this machine lacks.

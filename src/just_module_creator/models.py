@@ -1823,6 +1823,14 @@ class AlleleIdentity(BaseModel):
         default_factory=list,
         description="Which external databases carry it. Absence is not evidence against.",
     )
+    rsids: list[str] = Field(
+        default_factory=list,
+        description=(
+            "The dbSNP rsIDs the registry links to this allele. Ask `lookup_variant(rsid=...)` "
+            "for its loci and ClinVar calls. Empty means the registry links none, not that "
+            "dbSNP lacks it. An rsID names a position, so its other alleles share it."
+        ),
+    )
     detail: str | None = Field(default=None, description="What the outcome means for this row.")
 
 

@@ -1879,6 +1879,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         reference is not there, which is how an inverted ref/alt is caught, and the
         opposite expression is the one the locus can host. `malformed` means no
         allele was asked about, so no negative may be recorded from it.
+        A registered answer's `rsids` are the dbSNP ids to pass to `lookup_variant`.
 
         **This asks; it does not decide.** Constructing the expressions is yours,
         and so is choosing between two that both register — the survey this comes
@@ -1902,6 +1903,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                     caid=a.caid,
                     title=a.title,
                     external_records=a.external_records,
+                    rsids=a.rsids,
                     detail=a.detail,
                 )
                 for a in answers
