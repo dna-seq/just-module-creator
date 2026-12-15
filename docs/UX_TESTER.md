@@ -123,7 +123,9 @@ and shows `refused: null` where the real run refuses), both ours, to the lead; a
 `assets/prune_rows_one_key_column`. The lead's uncommitted F230 holds that number. F228's upstream half: the liaison's
 pane is still on the "another account" dialog at 01:32Z (desk #803), nothing pressed. `lookup_allele_identity` on
 the founder HGVS, 01:37Z: holds, and corroborates F86 (CAIDs registered with `dbSNP` named, its rsID and every
-coordinate dropped). Next: the supplementary chain on one GWAS paper, `check_literature_coverage`. `backup.sh` lost
+coordinate dropped). Corrected 01:45Z (advisor read): BRCA2 c.5946del is 13:32340300, not 32340629 (count stays 10); `lookup_variant` by
+coordinate does name the rsID, but the drafter drops it on purpose (RM449, re-drafted on 0.48.34 as `r56_hfe_draft`);
+the "first 50" cut is in the schema. Next: the supplementary chain on one GWAS paper, `check_literature_coverage`. `backup.sh` lost
 its exec bit: run it as `bash backup.sh`.
 
 **Local-only work has a remote (2026-12-14, the person's correction, relayed by the bosun).** `~/.local/state/agent-seat-blueprints/just-module-creator-tester/backup.sh` copies the scratchpad, this session's handoffs and the tester's `data/interim` probe copies (`r*`, `t*`, `test_*`, `probe_*`, `recheck_*`, `para_probe*`) and pushes them, token-scanned, to the private overlay `fogbank-isles/agent-seat-blueprints`, branch `just-module-creator/tester/local` (first push 4e7e726, 1216 files). Run it again after any probe worth keeping; `r39_hfe_facts` (F220's dated rows) cannot be re-made.

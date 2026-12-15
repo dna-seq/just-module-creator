@@ -4,7 +4,7 @@ A reference example from the tester seat, 2026-12-15 01:33-01:35Z (the log's and
 installed copy, host MCP, unattended. `prune_rows` had three mentions in the tester's notes and no recorded probe
 since it shipped (0.39.0, F104).
 
-Subjects, both drafts that `draft_from_clinvar` wrote under 0.48.32/0.48.33:
+Subjects, drafts that `draft_from_clinvar` wrote (HFE under 0.48.33, BRCA under 0.48.31, HFE again under 0.48.34):
 
 - HFE, `significance=[likely_pathogenic, pathogenic]`: `data/interim/r53_hfe_short` (13 `variants.csv` rows, 8 with
   an rsID and 5 keyed only by `chrom`/`start`/`ref`/`alts`; 36 `studies.csv` rows). Copies `r55_prune` and
@@ -22,10 +22,18 @@ Subjects, both drafts that `draft_from_clinvar` wrote under 0.48.32/0.48.33:
 | `r55_prune_filled` | `validate_module`, strict and not | `study_variant_orphan` warning in both: ten keys, six rsIDs and four `chrom:start:ref` |
 | `r55_prune_filled` | `prune_rows(studies.csv, keep=[rs1800562, rs111033563])` | kept 6 of 36 |
 | `r55_prune_filled` | `prune_rows(variants.csv, keep=[rs1800562])`, a second trim | both `variants.csv` records stay in `provenance.json` and the log; `review_queue` lists three `table_scope` entries |
-| `r55_prune_brca` | `key_column=start`, `keep=[43124027, 43057062, 32340629]` (BRCA1 c.68_69del, c.5266dup; BRCA2 c.5946del), `dry_run` | kept **10**, dropped 6,569, `dropped_keys` 50 values, no count of distinct keys and no truncation mark, `blank_key_rows` 1,230 |
+| `r55_prune_brca` | `key_column=start`, `keep=[43124027, 43057062, 32340300]` (BRCA1 c.68_69del, c.5266dup; BRCA2 c.5946del), `dry_run` | kept **10**, dropped 6,569, `dropped_keys` 50 values (the schema says "first 50"; the answer has no count of distinct keys), `blank_key_rows` 1,230 |
 
 None of the three founder variants has an rsID in the draft (`grep` on rs80357914, rs80357906, rs80359550: 0 rows);
-by position they are there, with five other alleles at 17:43124027 and two others at 13:32340629.
+by position they are there, with five other alleles at 17:43124027 and two others at 13:32340300. Each position was
+checked by genomic HGVS through `lookup_allele_identity`: `NC_000017.11:g.43124028_43124029del` CA003783,
+`g.43057063dup` CA003404, `NC_000013.11:g.32340301del` CA023403 (c.5946del). A first version of this table used
+13:32340629, which is c.6276del (CA023810); the count was 10 there too.
+
+`lookup_variant(17, 43124027, ACT, A)` answers `rsid_candidates: [rs80357914]`, so the rsID can be found per row. The
+drafter removed it deliberately: a fresh `draft_from_clinvar(HFE, non_commercial, [likely_pathogenic, pathogenic])`
+on 0.48.34 into `data/interim/r56_hfe_draft` writes the same 13 rows, 5 positional, and warns that multi-allelic and
+indel rsIDs are "written with their full coordinate, since an rsID row's genotype names no frame" (RM449).
 
 ## What it found (in `docs/dogfooding.md`)
 
@@ -34,12 +42,12 @@ by position they are there, with five other alleles at 17:43124027 and two other
   no rsID. One call names one shape and drops the other as `blank_key_rows`, so a mixed panel cannot be applied, and a
   positional variant is reachable only by `start`, which keeps every allele there.
 - **F232.** The trim orphans the companion `studies.csv` rows (30 of 36) and nothing says so outside `validate_module`'s
-  warning. The dry run the guide asks you to read cuts `dropped_keys` at 50 unmarked, and says `refused: null` where
-  the real run refuses.
+  warning. The dry run the guide asks you to read cuts `dropped_keys` at 50 (said only in the schema), and says
+  `refused: null` where the real run refuses.
 
 ## What held
 
 The unmatched-value refusal touches nothing. The capture is outside the spec directory and byte-identical to the
 original. Each trim is one log line and one `provenance.json` record, a second trim of the same table included, and
-`review_queue` lists them as table-scope. `provenance.json` is in the registry's recognised spec files
-(`just_dna_registry.specfiles.PROVENANCE_FILE`).
+`review_queue` lists them as table-scope. `provenance.json` is in `just_dna_registry.specfiles.RECOGNIZED_SPEC_FILES`
+(checked on the installed 0.38 client).
