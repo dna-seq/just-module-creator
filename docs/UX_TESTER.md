@@ -121,8 +121,10 @@ installed models one for one; a `module:`-only spec has no spec error (`r64_spec
 (`r64_spec_ns`); `version: v2` coerced and reported (`r64_spec_v2`). `module_signature`'s `defaults:` fold holds
 (`r64_sig_d` = `_e`; the first control `_c` was void, the model's own defaults being those values). **F246** (ours,
 low): its note says "authored content only", and a licence, title or `weighting:` edit leaves it unmoved
-(`r64_sig_*`). Asset `assets/module_signature_scope`. Next: the release recheck of F235-F246; the liaison's F234 S id
-(reply-by 03:30Z, 650172718).
+(`r64_sig_*`); the `reverse` round-trip it names holds (`r64_rev`). **F247** (ours, low): the stamped-key refusal
+offers `--strip-identity`, absent from `cli_map.FLAGS` (`r64_spec_ns`). Asset `assets/module_signature_scope`; lead
+told 650187003 (F246; F247 follows). Next: the release recheck of F235-F247; the liaison's F234 S id (reply-by
+03:30Z, 650172718).
 
 **`verify_artifact`, 2026-12-15 03:08-03:09Z, 0.48.36, host MCP, unattended** (after a /clear; the next low-count tool
 fit for unattended work: the account and org tools stay struck). Copies `data/interim/r63_va_*` of the polygon HFE

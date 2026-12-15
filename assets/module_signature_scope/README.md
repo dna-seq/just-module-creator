@@ -39,8 +39,8 @@ whether two specs are the same content."* `licensing.csv`/`sources.csv` is autho
 `hand_authored: true`), and so are `module.title` and `weighting:`; a change to any of them leaves the signature where
 it was. Upstream's own `spec_tables` docstring says so of the licence table in so many words (*"neither renaming it nor
 editing a cell in it moves `content_signature`"*, hashed by `integrity.source_signature` instead), and
-`skills/module-diff/GUIDE.md` says *"'authored' and 'in `content_signature`' are different sets"*. The tool's answer is
-the one place that says the opposite, and it names no table it read. An agent asking "did my licence correction or my
+`skills/module-diff/GUIDE.md` says *"'authored' and 'in `content_signature`' are different sets"*. The tool's note says
+the opposite, and it names no table it read. An agent asking "did my licence correction or my
 `weighting:` change the module?" gets "same content".
 
 Not a defect of the hash: the scope is upstream's design and the skills (module-diff, module-revise, module-publish)
@@ -52,6 +52,19 @@ Its keys and the `module:` block match `ModuleSpecConfig` / `ModuleInfo` in the 
 *"A spec carrying nothing but `module:` validates"*: `data/interim/r64_spec_min` (four `module:` keys, nothing else)
 gets no spec error, only *"module has no recognized table"*. A `namespace:` under `module:` (`r64_spec_ns`) is refused
 by name as registry-stamped; `version: v2` on the HFE copy (`r64_spec_v2`) validates with *"module.version 'v2' was
-read as SemVer '2.0.0'"*, as the key's description says. Not filed: that refusal also offers *"the compiler CLI's
+read as SemVer '2.0.0'"*, as the key's description says. First left unfiled (F247, below): that refusal also offers *"the compiler CLI's
 --strip-identity"*, which nothing on this surface wraps, and `on_this_surface` translates only `close`. Omitting the
 key, its first remedy, is the one an author needs.
+
+## Added 03:18Z: the `reverse` round-trip, and the flag refusal filed after all
+
+**Round-trip holds.** `reverse_module(parquet_dir=r60_f230_out, output_dir=r64_rev)` (the compile of `r60_f230`, an
+overlay row, `defaults:`, the deprecated `sources.csv`; manifest hash unchanged after): `lost: []`, and
+`module_signature(r64_rev)` is `40e7b0cf…`, the original's and the manifest's. The reversed `module_spec.yaml` differs
+from the original only in key order, carries no registry-stamped key, and the licence table comes back as
+`licensing.csv`, the preferred spelling.
+
+**The `--strip-identity` line above is now F247.** The refusal's second remedy names a CLI flag and a
+`validate_spec(..., authority_keys=...)` path; `cli_map.FLAGS` maps flags upstream messages name (F204, F222, F223)
+and has no entry for this one, so `on_this_surface` says only `close`. Nothing in `docs/just-dna-format-pending-fixes.md`
+gives a reason for not wrapping it.
