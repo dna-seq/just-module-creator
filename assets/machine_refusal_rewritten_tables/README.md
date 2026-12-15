@@ -58,3 +58,11 @@ value an author can only type, erased on the next run.
 
 The text came in with d0e73ce (RM15, "the machine-sidecar refusal was over-broad and contradicted our own refresh"):
 a fix written against `resolution.csv`, which has since been applied to every sidecar, including the seven refresh refuses.
+
+## Recheck on 0.48.38 (2026-12-15 18:20-18:24Z, host MCP, installed copy)
+
+F253 holds as fixed: `describe_machine_table` on both pair tables answers *"rewritten whole rather than merged … the
+table has no `source` column to mark one with … Your judgement about a contested subject goes in `overrides.csv`"*;
+`resolution.csv` keeps the merge text. Only the pair lacks a `source` column among the installed compiler's
+`DERIVED_TABLE_MODELS`, so the merge text is not served where it is false. Residual F255: `create-module`'s re-run row
+still says *"every sidecar merges rather than clobbers"*.

@@ -88,3 +88,9 @@ Our descriptions: `DraftArchiveReport.already_present` *"Rows the spec already c
 the drafter's *"Rows the source proposed that you already had"*, and `module-draft`/`module-refresh` *"inert …
 Ignore it"*; `remote_draft`'s *"`already_present` and `differs` are how that shows up"* (drafting twice into one
 tree). Whether the 218 repeats carry cells that differ from the row kept was not checked.
+
+## Recheck on 0.48.38 (2026-12-15 18:22Z, installed copy)
+
+F252 holds as fixed, by description: both `already_present` fields name a key the spec held or an earlier row of
+the same draft, dropped without comparing cells; `module-draft`'s table says a repeat is not inert. Upstream's S207
+answer (RM562): every CIViC repeat differs.

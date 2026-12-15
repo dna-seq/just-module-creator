@@ -6,6 +6,79 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F253 — `describe_machine_table` tells you to mark a hand-written row in tables that drop it, or refuse the marker
+
+**Found:** 2026-12-15 17:10-17:15Z, tester, plugin 0.48.37 (format 0.11.0), host MCP, unattended · **Severity:**
+medium (followed as written, an author's edit is silently erased on the next `enrich_module`, or the module stops
+validating) · **Status:** open; ours (`tools/authoring.py` `_MACHINE_REFUSAL`, one text for every sidecar, and
+`refresh_sidecar`'s "Every derived sidecar is merge-not-clobber"; to the lead), with an upstream half (`authority`
+offers `manual` on a table rewritten whole; to the liaison). Asset `assets/machine_refusal_rewritten_tables`.
+
+The `refusal` under every sidecar's name: *"the passes MERGE … a value you type survives every later run … MARK IT:
+`source` is that marker … a row marked that way is one refresh_sidecar can recognise and protect."* Under
+`clin_sig_concordance.csv`, `refresh_sidecar` answers on the same server: *"rewritten whole rather than merged … holds
+no curation to lose — the judgement … goes in `overrides.csv`, never here."* Followed literally: a `source` column
+there makes strict `validate_module` refuse (*"Extra inputs are not permitted"*); an `authority=manual` row in
+`clin_sig_authority_calls.csv` and an `opposed` edit are both gone after an online `enrich_module`, while the
+control (`source=manual` in `resolution.csv`) survives. `enrich_module`'s own `note` on that run: *"An existing sidecar is authoritative and merged, never
+clobbered."* `refresh_sidecar` refuses 7 of the 14 (all called). The text came in with d0e73ce (RM15) as a fix aimed at
+`resolution.csv`. Missed by my own 02:53Z probe of
+this tool ("hold, no finding").
+
+**Fixed (lead, 0.48.38, f971230):** the concordance pair gets its own refusal (rewritten whole, no `source` column, the judgement goes in `overrides.csv`), named by `refresh.REWRITTEN_WHOLE`; `enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide name the exception. The upstream half (`authority` offering `manual`) is compiler S208, answered on their main, not in what we install.
+
+**Rechecked on 0.48.38 (tester, 2026-12-15 18:20Z, host MCP, server child from the 0.48.38 install):** both tables' `refusal` reads as above; `resolution.csv` keeps the merge text, and every sidecar still served it has a `source` column (the installed compiler's `DERIVED_TABLE_MODELS`: only the pair lacks one). Residual, filed as F255: the `create-module` router still says *"every sidecar merges rather than clobbers"*.
+
+## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
+
+**Found:** 2026-12-15 17:03-17:05Z, tester, plugin 0.48.37 (compiler 0.11.0), host MCP, polygon · **Severity:** low
+(a counter read as "your spec already had these", which the skills say to ignore) · **Status:** open; ours (the
+descriptions and skills; to the lead), with a question for upstream on whether a repeat's cells are compared (to the
+liaison). Asset `assets/remote_draft_civic_vhl`, section "Recheck on 0.48.37".
+
+Into header-only `variants.csv` and `studies.csv`, `remote_draft(civic, VHL)` and `draft_from_civic(offline)` both
+answer `already_present`: variants 218, studies 11. Upstream's `append_partial_rows` counts a candidate whose key an
+earlier candidate of the same draft took, and puts it there without comparing cells. Our words for the field:
+*"Rows the spec already carried, left exactly as they were"* (`DraftArchiveReport`), *"Rows the source proposed that
+you already had"* (the drafter), *"inert … Ignore it"* (`module-draft`, `module-refresh`), and `remote_draft`'s
+"drafting twice … `already_present` and `differs` are how that shows up". Not checked: whether the 218 carry cells
+that differ from the row kept.
+
+**Fixed (lead, 0.48.38, f971230):** the drafter's and `remote_draft`'s `already_present` descriptions name both cases (a key the spec held, or an earlier row of the same draft, dropped without comparing cells); `module-draft` says a repeat is not inert and to read the dropped items at the source, and `module-refresh` and `module-revise` point to it. Upstream answered S207 as RM562 (every CIViC repeat differs).
+
+**Rechecked on 0.48.38 (tester, 2026-12-15 18:22Z, installed copy):** the two field descriptions and the three skills read as above; none of the old phrases (*"you already had"*, *"already carried"*, *"Ignore it"*) is left in `src/` or `skills/`. Descriptions only, so nothing to call. Residuals: none here; RM562 is upstream's.
+
+## F251 — F241's fix: a `<<REPLACE>>` in `module_spec.yaml` still enriches green, and the refusal's row number matches no other tool
+
+**Found:** 2026-12-15 17:02-17:05Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (validate and
+compile still refuse) · **Status:** open; ours (`passes.placeholder_cells`, `enrich_module`'s description; to the
+lead). Asset `assets/enrich_passes_placeholder_in_studies`, section "Recheck on 0.48.37".
+
+The description still says *"a `<<REPLACE>>` anywhere makes this refuse"*. The scan reads upstream's `DRAFTABLE`
+tables only, so the HFE reference with `module.title: '<<REPLACE>>'` (the stub `scaffold_module` writes) answers
+`success: true` and rewrites five files; `validate_module` refuses it by name. On a `studies.csv` stub the refusal
+says `studies.csv:19:pmid`: line 19 is another row; `validate_module` says line 20, `lint_rows` `row: 1, line: 3`
+on two rows (0-based row). The refusal points at `lint_rows` for the cell, which numbers it differently.
+
+**Fixed (lead, 0.48.38, f971230):** the spec is read through upstream's `reject_template_placeholders`, and a cell is numbered as `validate_module` numbers it.
+
+**Rechecked on 0.48.38 (tester, 2026-12-15 18:18Z, host MCP):** fresh copies of `r66_stub_title` and `r66_stub_s` (`data/interim/r68_stub_*`): `enrich_module(offline=true)` refuses both, *"… in module_spec.yaml: module.title"* and *"studies.csv line 20: pmid"* (line 20 holds the stub, column 5 is `pmid`); each directory's hashes equal its copy before the call, so *"Nothing was written"* holds. Residuals: none.
+
+## F250 — `verify_artifact`'s `checked` lists the README, inputs and sidecars when it stopped at the parquet
+
+**Found:** 2026-12-15 17:04Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (an early failure
+names one file; the list beside it says the rest were hashed) · **Status:** open; ours (`_verify_coverage`,
+`VerifyResult.checked`; to the lead). Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.37".
+
+`checked`: *"What was re-hashed"*. A copy with `weights.parquet` and `README.md` both tampered answers `verified:
+false`, names `weights.parquet`, and lists `inputs (3 of 3 on disk)`, `derived (6 of 6 on disk)` and `readme` in
+`checked`. Upstream's `verify_manifest` raises at the first mismatch, the parquet, before any of them; `checked` is
+computed from the directory before the call.
+
+**Fixed (lead, 0.48.38, f971230):** on a failure the artifact is checked alone; if it fails, the rest moves to `not_checked` as not reached, and if it holds each part is hashed on its own.
+
+**Rechecked on 0.48.38 (tester, 2026-12-15 18:12-18:16Z, host MCP):** `r66_va_two` (parquet and README tampered) now answers `checked: ["artifact files (7) and artifact.digest"]` with `inputs`, `derived` and `readme` under `not_checked` as *"not reached"*. With the parquet intact, a bad input, a bad sidecar and the README are each named. Residual, filed as F254: within one part only the first bad file is named, while `checked` reports the whole part hashed.
+
 ## F107 — a session's MCP server dies mid-run when `uv sync` swaps its venv, and nothing says so until the next call
 
 Same day, on the session that adopted fastmcp 4. The plugin's server process imports lazily, so

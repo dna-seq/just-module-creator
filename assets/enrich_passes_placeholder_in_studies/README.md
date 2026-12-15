@@ -56,3 +56,9 @@ written", and every file's hash is unchanged. F241 holds for the tables.
    the file is `rs1256311452,…,28492532`; the stub is on line 20, which `validate_module` names (*"studies.csv line
    20"*). `lint_rows` on the same two rows names it `row: 1, line: 3` (0-based row, 1-based line). The refusal says
    "`lint_rows` names each", and `table:N:column` reads as a file and line.
+
+## Recheck on 0.48.38 (2026-12-15 18:18Z, host MCP, installed copy)
+
+F251 holds as fixed. Fresh copies `r68_stub_title` and `r68_stub_s`: `enrich_module(offline=true)` refuses
+*"unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.title"* and *"studies.csv line 20:
+pmid"*, each with *"Nothing was written"*, and each directory's sha256 list equals the one taken before the call.

@@ -50,3 +50,21 @@ message names `weights.parquet` only, and `checked` lists `"inputs (3 of 3 on di
 disk)"` and `"readme"`. Upstream's `verify_manifest` raises at the first mismatch, the parquet, before any of those
 is hashed; `checked` is computed from what is on disk (`_verify_coverage`), before the call. Its description: *"What
 was re-hashed"*. A reader who repairs the parquet takes the README as verified.
+
+## Recheck on 0.48.38 (2026-12-15 18:12-18:17Z, host MCP, installed copy)
+
+**F250 holds as fixed.** `r66_va_two` answers `checked: ["artifact files (7) and artifact.digest"]`, and `inputs`,
+`derived` and `readme` sit under `not_checked`: *"not reached: verification stops at the first mismatch, and the
+artifact failed before this was hashed"*.
+
+**F254.** Past the artifact, one file per part. Copies of `r66_va_oneinput` (`studies.csv` deleted):
+
+| copy | tampered beside the missing `studies.csv` | message names | `checked` |
+|---|---|---|---|
+| `r66_va_oneinput` | nothing | `studies.csv` missing | inputs 2 of 3, derived 6 of 6, readme |
+| `r68_va_missread` | `README.md` | `studies.csv` missing, `README.md` | same |
+| `r68_va_multi` | `variants.csv`, `resolution.csv`, `README.md` | `variants.csv`, `resolution.csv`, `README.md`; **not** `studies.csv` | same |
+| `r68_va_twoderived` | `resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv` | `studies.csv` missing, `resolution.csv` only | same |
+
+Each tamper is a CRLF appended (a line for the README). The description says *"Past the artifact, every bad file is
+named"*; `checked` lists `derived (6 of 6 on disk)` where the check stopped at the first.
