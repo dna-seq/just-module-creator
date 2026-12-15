@@ -1,6 +1,6 @@
 # search_trait_terms: `replacement_checked: "obsolete"` beside a successor the same answer lists as current (F243)
 
-Probe of 2026-12-15 02:58-03:00Z, tester, plugin 0.48.36, host MCP, OLS4 live, unattended. Written 2026-12-15T02:59Z.
+Probe of 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, OLS4 live, unattended. Written 2026-12-15T02:59Z.
 
 ## Call
 

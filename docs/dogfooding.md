@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
 
-**Found:** 2026-12-15 02:58-03:00Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
+**Found:** 2026-12-15 02:57-02:59Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
 reads as the opposite of what it carries; the tester misread it) · **Status:** open; ours (`TermHit`,
 `traitsearch.search_terms`; to the lead). Asset `assets/trait_search_replacement_checked`.
 
