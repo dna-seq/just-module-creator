@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`registry_caches` says what a lane's `remote_reason` is about** (F240): it called the sentence "why the instance lacks it", while upstream's `route_reason` says why nobody can pull or build the lane, so five lanes the polygon holds carried one and read as missing. Each row now carries `remote_route` (`pullable`, `buildable`, `none`), the subject of that sentence, and the description says it is about acquiring the lane. The docstring no longer counts the lanes.
+
 - **The registry-stamped-key refusal's `--strip-identity` is translated** (F247): upstream's refusal of an authored `namespace`, `owner` or `canonical_id` offers the compiler CLI's `--strip-identity`, which no tool here takes, and `on_this_surface` said nothing of it. It now says the flag is the publishing consumer's step and to delete the keys from `module_spec.yaml`, naming them from upstream's set.
 
 - **`enrich_module` refuses a `<<REPLACE>>` in any authored table, as it says** (F241): upstream stops only on one in `variants.csv`, so a stub in `studies.csv` or `allele_function.csv` enriched green and wrote sidecars over the half-filled spec, while this tool and `get_template` promised a refusal. The tool now scans every authored table first and refuses, naming each cell as `table:row:column`, before anything is written.

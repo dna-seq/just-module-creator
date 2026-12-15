@@ -3465,11 +3465,19 @@ class LaneStatus(BaseModel):
         "rather than overwrite, so reporting it as absent would send an operator to run "
         "a pull that is going to decline.",
     )
+    remote_route: str | None = Field(
+        default=None,
+        description="How the lane would arrive at the instance, as it reports it: `pullable` "
+        "(published), `buildable` (built there) or `none`; null if it was not asked. The "
+        "subject of `remote_reason`.",
+    )
     remote_reason: str | None = Field(
         default=None,
-        description="Why the instance lacks it, in the sentence recorded beside the lane "
-        "upstream — including `licence_skip`, which makes a pull futile however often it "
-        "is run.",
+        description="Why the instance would decline to acquire the lane (`licence_skip`, "
+        "futile however often a pull is run), or else why nobody can pull or build it "
+        "(upstream's `route_reason`), in the sentence recorded beside the lane upstream. "
+        "It is about acquiring the lane, not about whether it is held: beside "
+        "`remote: present` it says the instance holds a lane nobody can fetch again.",
     )
     env_var: str | None = Field(
         default=None,

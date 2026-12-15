@@ -104,6 +104,7 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
                 serves=lane.serves,
                 local=lane.resolve() is not None,
                 remote=getattr(far, "state", None) if far is not None else None,
+                remote_route=getattr(far, "route", None) if far is not None else None,
                 remote_reason=_reason(far),
                 env_var=lane.env_var,
                 build_command=lane.build_command,
@@ -475,12 +476,12 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         """Which snapshot lanes this machine holds, and which the registry holds for you.
 
         **Ask this first if a lookup or an enrichment behaved unexpectedly.** The
-        enricher's answers come from snapshot caches — fifteen lanes, the Ensembl one
-        about 14 GB — and a machine holding none of them cannot place an rsID at all. A
-        registry that holds them can answer instead, which is what makes a laptop a
-        usable authoring seat; `JMC_SNAPSHOT_ROUTE` decides whether that happens, and it
-        decides **per lane**, so holding three of fifteen is a normal state rather than a
-        broken one.
+        enricher's answers come from snapshot caches, one row per lane the installed
+        enricher declares, the Ensembl one about 14 GB, and a machine holding none of them
+        cannot place an rsID at all. A registry that holds them can answer instead, which
+        is what makes a laptop a usable authoring seat; `JMC_SNAPSHOT_ROUTE` decides
+        whether that happens, and it decides **per lane**, so holding a few of them is a
+        normal state rather than a broken one.
 
         `target` is required, like every other catalog read: this reports on one
         deployment and a rehearsal read back against the other tells you about the wrong

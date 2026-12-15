@@ -31,7 +31,7 @@ from just_dna_registry.client import RegistryClient, VersionMismatchError
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
 
-from just_module_creator import routing
+from just_module_creator import models, routing
 from just_module_creator.settings import Settings
 from just_module_creator.tools import proxy, research
 
@@ -305,6 +305,44 @@ async def test_registry_caches_reports_0_32s_sizes_and_live_legs(make_client, mo
     assert (row.approx_mb, row.provision_lanes, row.provision_mb) == (120, [lane], 120)
     assert found.proxy_live_legs and found.proxy_live_legs[0]["upstream"] == "gnomad"
     assert found.proxy_live_legs[0]["open"] is False
+
+
+async def test_registry_caches_says_what_a_held_lanes_reason_is_about(make_client, monkeypatch):
+    """F240: upstream's `route_reason` says why nobody can pull a lane, and a held lane carries
+    one (the polygon holds pharmvar, refused by its licence). The row carries the lane's
+    `route` beside it, and the description no longer calls it why the instance lacks it."""
+    held, missing = routing.CACHE_LANES[0].name, routing.CACHE_LANES[1].name
+    reason = "refused: the licence is personal and non-transferable"
+    report = registry_api.CacheStatusReport(
+        enricher_available=True,
+        declared_use="research",
+        lanes=[
+            registry_api.CacheLaneStatus(
+                name=held, serves="test", state="present", route="none", route_reason=reason
+            ),
+            registry_api.CacheLaneStatus(
+                name=missing, serves="test", state="absent", route="pullable"
+            ),
+        ],
+    )
+
+    class _Status:
+        def cache_status(self):
+            return report
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Status())
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    rows = {r.lane: r for r in found.lanes}
+    assert (rows[held].remote, rows[held].remote_route, rows[held].remote_reason) == (
+        "present",
+        "none",
+        reason,
+    )
+    assert (rows[missing].remote, rows[missing].remote_route) == ("absent", "pullable")
+    assert rows[missing].remote_reason is None
+    description = models.LaneStatus.model_fields["remote_reason"].description or ""
+    assert "remote: present" in description and "lacks it" not in description
 
 
 # --------------------------------------------------------------------------- #

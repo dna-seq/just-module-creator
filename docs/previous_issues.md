@@ -6,6 +6,26 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F240 — `registry_caches` says `remote_reason` is "why the instance lacks it", and five lanes it holds carry one
+
+**Found:** 2026-12-15 02:38-02:45Z, tester, plugin 0.48.36, host MCP, polygon, unattended · **Severity:** low
+(wording; a reader cannot tell "held, not pullable" from "not held") · **Status:** resolved here (`LaneStatus`, `proxy._lane_rows`). Asset `assets/remote_draft_civic_vhl`.
+
+`LaneStatus.remote_reason`'s description: *"Why the instance lacks it, in the sentence recorded beside the lane
+upstream"*. `registry_caches(target="test")` answers `remote: "present"` beside a `remote_reason` for `pharmvar`
+(*"refused: … personal and non-transferable"*), `pubmind` (*"refused: … NoDerivatives forbids sharing"*), `mane` and
+`acmg` (*"unestablished: …"*) and `mitomap_miss` (*"derived, not downloaded …"*); `ipd_imgt_hla`, the one lane the
+polygon lacks and could pull, has a null reason. `_lane_rows._reason` fills the field from `licence_skip` or else
+`route_reason`, and the installed registry client defines `route_reason` as *"Why a stage is missing … (`unpublished`
+/ `unbuilt`)"*: why nobody can **pull** the lane, not why the instance lacks it. The lane's `route`
+(`pullable`/`buildable`/`none`), which says which of the two the sentence is about, is not carried. The docstring
+also says *"fifteen lanes"*; the answer lists 20.
+
+**Fixed (lead, 2026-12-15):** `LaneStatus.remote_route` carries the lane's `route` (`pullable`/`buildable`/`none`), the
+subject of `remote_reason`, whose description now says it is about acquiring the lane, not whether it is held. The
+docstring counts no lanes ("one row per lane the installed enricher declares"). Test
+`test_registry_caches_says_what_a_held_lanes_reason_is_about`, built from upstream's models; it failed on the old code.
+
 ## F247 — the registry-stamped-key refusal offers `--strip-identity`, and `on_this_surface` says nothing of it
 
 **Found:** 2026-12-15 03:14-03:18Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (an upstream
