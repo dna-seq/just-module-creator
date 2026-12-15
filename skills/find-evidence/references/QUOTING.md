@@ -213,7 +213,8 @@ because that list transports upstream's own strings and this finding is ours; ea
 
 ### `quotes_unchecked` is not a failure
 
-It means there was nothing retrievable to check against. And an abstract *miss* is not a verdict:
+It means there was nothing retrievable to check against. The quote-level count is `quotes_checked`:
+read `quotes_found` against it, never against `quotes_authored`. And an abstract *miss* is not a verdict:
 Europe PMC returns abstracts for paywalled records, so a claim absent from the abstract may well be
 in the paper.
 

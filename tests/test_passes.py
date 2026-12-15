@@ -35,6 +35,7 @@ from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
 from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.pubmind_draft import PubMindDraftResult
@@ -284,6 +285,33 @@ async def test_every_drafter_and_pass_is_registered(make_client) -> None:
             "enrich_literature_pass",
             "enrich_gwas_effects",
         } <= names
+
+
+async def test_the_literature_pass_reports_the_quotes_a_text_settled(
+    make_client, monkeypatch, tmp_path
+) -> None:
+    """F111: `quotes_found` is read against `quotes_checked` (upstream RM256), never against the
+    authored count. Seven authored, two settled by a retrieved text, one of them found: without the
+    denominator the report read "1 of 7" and the five nothing settled looked like misses."""
+    from just_module_creator.tools import passes
+
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    def enrich_literature(*_: object, **__: object) -> LiteratureResult:
+        return LiteratureResult(
+            rows=[], quotes_authored=7, quotes_found=1, quotes_checked=2, quotes_unchecked=5
+        )
+
+    monkeypatch.setattr(passes, "enrich_literature", enrich_literature)
+    async with make_client(offline_settings()) as client:
+        data = (
+            await client.call_tool("enrich_literature_pass", {"spec_dir": str(spec)})
+        ).structured_content or {}
+
+    assert (data["quotes_authored"], data["quotes_checked"], data["quotes_found"]) == (7, 2, 1)
+    assert data["quotes_unchecked"] == 5
 
 
 async def test_an_unknown_fact_pass_names_the_valid_ones(make_client, tmp_path) -> None:

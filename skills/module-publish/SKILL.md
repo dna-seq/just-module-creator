@@ -162,9 +162,10 @@ in place of loose files; an instance older than registry 0.27 refuses it, and `r
 what each one runs.
 
 **Read the rehearsal back.** What came back is what a consumer sees; the card, the readme projection and
-the resolution facets are all server-side. On the card, `quotes_found: 0` and `quotes_unchecked: 0` beside
-`abstract_only_count` above zero means no quote was checked against a full text, not that the quotes
-were looked for and missed.
+the resolution facets are all server-side. On the card, read `quotes_found` against `quotes_checked`,
+never against `quotes_authored`: the difference between authored and checked is how many quotes no
+retrieved text settled either way, not quotes that were looked for and missed. A card compiled before
+`quotes_checked` existed shows it null; there, `abstract_only_count` above zero is the only sign.
 
 **Give the author the link.** Every successful `registry_publish` returns `data.page_url`, the module's
 page in that registry's web console: polygon for a rehearsal, catalog for a promotion. Paste it into

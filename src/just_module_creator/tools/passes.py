@@ -1627,6 +1627,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             doi_conflicts=[str(c) for c in result.doi_conflicts],
             quotes_authored=result.quotes_authored,
             quotes_found=result.quotes_found,
+            quotes_checked=result.quotes_checked,
             quotes_unchecked=result.quotes_unchecked,
             titles_as_quotes=titles_as_quotes,
             coverage=str(getattr(result, "coverage", "") or ""),

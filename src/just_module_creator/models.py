@@ -2469,7 +2469,17 @@ class LiteratureReport(BaseModel):
         ),
     )
     quotes_authored: int = Field(default=0, description="provenance_quote cells you wrote.")
-    quotes_found: int = Field(default=0, description="Of those, located in retrievable text.")
+    quotes_found: int = Field(
+        default=0,
+        description="Of those, located in retrievable text. Read it against `quotes_checked`.",
+    )
+    quotes_checked: int = Field(
+        default=0,
+        description=(
+            "Of `quotes_authored`, how many a retrieved text settled, found or missed: the "
+            "denominator for `quotes_found`. The rest were never established either way."
+        ),
+    )
     quotes_unchecked: int = Field(
         default=0,
         description="**Not failures** — nothing retrievable to check them against.",

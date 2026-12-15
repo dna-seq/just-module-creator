@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`enrich_literature_pass` reports `quotes_checked`** (F111): upstream's RM256 added the denominator `quotes_found` is read against, on the pass result and the manifest, and our report dropped it, so a pass where only abstracts could be read showed `quotes_found: 0` beside the authored count with nothing saying how many were settled. The report carries it now, and `module-publish`'s read-back step and the quoting guide read `quotes_found` against it instead of inferring from `abstract_only_count`.
+
 - **`lookup_allele_identity` names the rsID the registry links to an allele** (F86, the tester's 2026-12-15 corroboration): a registered answer listed `dbSNP` among `external_records` and dropped its identifier, so a variant known only by name (BRCA1 `NM_007294.4:c.68_69del`, CA003783) stopped at the CAID. New `rsids` reads the registry's dbSNP record (`rs80357914` there), so the next call is `lookup_variant(rsid=...)`; an entry with no integer `rs` is skipped, not parsed from its URL. Tried live on CA003783. LitVar2's reverse join (rsID → CAID) stays unwrapped.
 
 ## [0.48.37] — 2026-12-15
