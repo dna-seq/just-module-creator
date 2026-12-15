@@ -137,6 +137,9 @@ def _module_card(card: dict) -> RegistryModule:
         version=str(version) if version else None,
         title=pick("title"),
         description=pick("description"),
+        # The subtitle overrides what the catalog's card renders; without it a subtitle set by
+        # `registry_set_subtitle` never showed on a search's read-back (F226).
+        short_description=pick("short_description"),
         genes=list(pick("genes", default=[]) or []),
         # The catalog truncates `genes` to the first few alphabetically and reports the real
         # total separately. Dropping it made a three-gene sample read as a complete list — a

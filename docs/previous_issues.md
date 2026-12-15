@@ -6,6 +6,22 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F226 — `registry_search` drops the subtitle `registry_set_subtitle` sets, so reading the card back shows the change as not taken
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of the no-bump edit
+tools · **Severity:** low · **Status:** open; ours (`tools/research.py`, `_module_card`; to the lead). Asset
+`assets/subtitle_unseen_in_search_hfe`.
+
+`registry_set_subtitle` says the subtitle "overrides what the card renders". After setting one on
+`test-sheep/test_hfe_hemochromatosis`, `registry_search` (by `namespace` and `query`, and again by `group` and `gene`)
+returned the card with the authored `description` and no subtitle, though the polygon's own listing carried the new
+`short_description` in the same answer. `_module_card` has no field for it. `registry_get_module`, the read-back
+`module-publish` teaches, does show it, so this misleads someone reading a listing, not an author following the skill. The registry refused an over-long and a
+two-line subtitle as promised, `clear=true` restored `null`, and the changelog and readme amends held (digest
+unchanged, the manifest's readme hash follows, the download verifies).
+
+**Resolved here 2026-12-15:** `RegistryModule` carries `short_description`, and `_module_card` reads it from the catalog's card, so `registry_search` shows a subtitle `registry_set_subtitle` set. Test: `tests/test_registry_targets.py::test_a_card_carries_the_subtitle_registry_set_subtitle_sets`.
+
 ## F225 — `registry_yank` says "new installs land on the previous good version" when it yanked the only version, and the registry then answers "no published version"
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of

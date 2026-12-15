@@ -2006,6 +2006,11 @@ class RegistryModule(BaseModel):
     version: str | None = Field(default=None, description="Latest version.")
     title: str | None = Field(default=None, description="Display title.")
     description: str | None = Field(default=None, description="One-line description.")
+    short_description: str | None = Field(
+        default=None,
+        description="The subtitle `registry_set_subtitle` set, which the catalog's card shows "
+        "in place of `description`; null when none is set.",
+    )
     genes: list[str] = Field(
         default_factory=list,
         description="Genes covered — **a sample, not the set**. The catalog cuts this to the "

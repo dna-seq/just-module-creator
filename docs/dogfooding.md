@@ -103,22 +103,6 @@ edit, `subjects: 5`, four copies), whose warning says the leg "runs again in ful
 
 ---
 
-## F226 — `registry_search` drops the subtitle `registry_set_subtitle` sets, so reading the card back shows the change as not taken
-
-**Found:** 2026-12-14, tester, plugin 0.48.33 (registry 0.38.0), host MCP, unattended, first probe of the no-bump edit
-tools · **Severity:** low · **Status:** open; ours (`tools/research.py`, `_module_card`; to the lead). Asset
-`assets/subtitle_unseen_in_search_hfe`.
-
-`registry_set_subtitle` says the subtitle "overrides what the card renders". After setting one on
-`test-sheep/test_hfe_hemochromatosis`, `registry_search` (by `namespace` and `query`, and again by `group` and `gene`)
-returned the card with the authored `description` and no subtitle, though the polygon's own listing carried the new
-`short_description` in the same answer. `_module_card` has no field for it. `registry_get_module`, the read-back
-`module-publish` teaches, does show it, so this misleads someone reading a listing, not an author following the skill. The registry refused an over-long and a
-two-line subtitle as promised, `clear=true` restored `null`, and the changelog and readme amends held (digest
-unchanged, the manifest's readme hash follows, the download verifies).
-
----
-
 ## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·

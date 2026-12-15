@@ -713,6 +713,30 @@ def test_a_card_carries_the_gene_count_that_says_its_gene_list_is_a_sample() -> 
     assert len(card.genes) < card.gene_count, "the fixture should model a truncated list"
 
 
+def test_a_card_carries_the_subtitle_registry_set_subtitle_sets() -> None:
+    """F226: the card had no field for `short_description`, so a search never showed a subtitle.
+
+    The catalog's listing carried it in the same answer; `registry_get_module` showed it.
+    """
+    from just_dna_registry.models.api import ModuleCard
+
+    from just_module_creator.tools.research import _module_card
+
+    assert "short_description" in ModuleCard.model_fields, "the catalog's card names the field"
+    subtitle = "Iron overload risk from two common HFE variants"
+    card = _module_card(
+        {
+            "namespace": "test-sheep",
+            "name": "test_hfe_hemochromatosis",
+            "latest_version": "0.1.0",
+            "description": "HFE C282Y and H63D hemochromatosis risk",
+            "short_description": subtitle,
+        }
+    )
+    assert card.short_description == subtitle
+    assert card.description == "HFE C282Y and H63D hemochromatosis risk"
+
+
 # --------------------------------------------------------------------------- #
 # A listing is narrower than the instance (F14/F20, D15)
 # --------------------------------------------------------------------------- #

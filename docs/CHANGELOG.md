@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`registry_search` shows a module's subtitle** (F226): each card now carries `short_description`, so a subtitle set with `registry_set_subtitle` reads back from a search as well as from `registry_get_module`.
+
 - **`registry_yank` no longer promises a previous version** (F225): yanking a module's only version said new installs "land on the previous good version" when there was none. The message now says new installs get the newest version not yanked, and that a module's only version yanked leaves `latest` with no published version.
 
 - **`review_logs` withholds a credential's value and knows the current key shapes** (F227): a flag reprinted a short credential line whole, and the `sk-` pattern missed Anthropic's and OpenAI's hyphenated keys. Every matched value is now replaced by `‹withheld›` before the line is shown; GitHub, Hugging Face, AWS key-id and zuliprc `key=` shapes are recognised too.
