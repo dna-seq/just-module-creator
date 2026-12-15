@@ -4,14 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15, after 0.48.39 (session 0f37a48c):**
+**State at 2026-12-15 evening, after the four fixes that followed 0.48.39 (session 66e0d006):**
 
-- **Released 0.48.39** (tag `v0.48.39`, 301d0e1): F22, F66, F179, F254-F257, F259 (all but point 4), F260. 1322 passed,
-  polygon `release_check` verdict true, installed at project scope, announced to the tester. **Its recheck is owed**;
-  when it lands, see that each finding moved to `previous_issues.md`. F257 was never published live: the tester does it.
-- **Next, in order:** F262 (medium: `describe_table` answers `clin_sig` twice on a bin table, and two dossiers teach
-  the wrong one), F261 (low: `compare_to_published`'s false "removed since"; do it with RM150, same code), RM150 (read,
-  nothing written), RM152 (the F44 finding), RM149, RM153 (read compiler S210's answer first), RM151.
+- **On main, unreleased:** F262 (fc87859), F263 and F264 (1231830), RM150 with F261 (5159e7c). One release
+  a day: cut 0.48.40 on or after 2026-12-16 unless something urgent lands.
+- **0.48.39 rechecked** by the tester on the installed copy (c46db79): all nine fixes hold, F257's live publish too.
+- **Next, in order:** RM152 (the F44 finding), RM149, RM153 (read compiler S210's answer first), RM151. Each is a
+  fresh design: the advisor or a critic before writing.
+- **For the tester to probe:** `compare_to_published` on `data/interim/longevitymap` against its polygon 1.0.0 reads
+  `resolution.csv: moved` with `content: same`; 0.48.39 reads the same. The local file predates the publish by two
+  minutes, so either the registry re-enriched while publishing or a fact field changed since format 0.7; not settled.
+  If the registry did it, the fact's `reading` lacks that cause.
+- **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
+  it is in our lock.
 - **Upstream, the liaison's:** compiler S207 → RM562, S208, S209 (F258, fixed on their main as RM564), S210 (Atlas
   cancel and late `max_rows`); registry S42 (the polygon's validate and publish disagree on another account's rows).
 - **-lite's lead** (650469577) was told its sessions run plugin 0.43.0; on 2026-12-15 three such servers still ran.
