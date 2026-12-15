@@ -209,8 +209,9 @@ an honest gap is worse than what it refused (title-as-quote, §11).
   reproducible build mean *reproducible*, not *right*.
 - **Never expose a path to `resolve_with_ensembl=False`.** It is the master switch for *all*
   resolution, injected `resolution.csv` included, and compiles every row with `chrom=None`
-  **successfully**. `compile_module` pins it `True` with `ensembl_cache=None`; upstream refused the
-  rename (`S14`), so the pin is permanent.
+  **successfully**. `_shared.compile_pinned` is the only call to upstream's compile and pins it `True`
+  with `ensembl_cache=None` (a test holds it to one call site); upstream refused the rename (`S14`), so
+  the pin is permanent.
 - **Never let a module carry two spellings of one sidecar.** `licensing.csv` and `sources.csv` are
   one table; both read, only the preferred one is created, both present is an **error**. Route writes
   through `layout.sidecar_write_path` and read `layout.preferred_spelling` /
@@ -784,7 +785,7 @@ answers a question over a number written here.*
   names (the camelCase aliases work at runtime but pyright rejects them); SDK 1.x dropped a
   snake_case hint silently, so `test_every_tool_hint_reaches_the_wire` reads them off the wire. `ctx.elicit` needs a
   `response_type` (`bool` for a yes/no). History: memory `fastmcp-pinned-below-4.md`.
-- **Three mitigations are kept on purpose**: `ServiceGate`'s lock, `compile_module`'s
+- **Three mitigations are kept on purpose**: `ServiceGate`'s lock, `compile_pinned`'s
   `resolve_with_ensembl=True` pin, and `research._module_card`'s defensive projection (`get_module` is
   not version-guarded, so an older server answers unchecked).
 - **Upstream answers within hours.** After filing, re-check the tree before quoting our mitigation as

@@ -205,10 +205,12 @@ sees two recorded files. What it adds is the case refresh cannot serve: two stat
 run produced — two versions, or a local spec against a downloaded one.
 
 **`compare_to_published` asks "am I ahead of the catalog" from the published manifest alone**, with no
-download: `content`, each authored file's digest, every fact signature (recomputed here over the rows a
-compile hashes, after `overrides.csv`), and the check records. A fact it cannot rebuild that way (literature
-rows no study cites) is `unknown` with the reason, never `moved`; a fact's `reading` names what besides a
-source moves it. For which rows, `registry_download` the version and run `compare_modules`.
+download: `content`, each authored file's digest, every fact signature, and the check records. Your
+side's signatures come from one compile into a scratch folder, removed afterwards. While the spec does not
+compile, they are replayed from its files (`signature_source: replayed`), `unknown` names the refusal, and a
+fact the replay cannot rebuild is `unknown`, never `moved`. A fact's `reading` names what besides a source
+moves it. A sidecar that is published and absent here may never have been here: the registry enriches while
+publishing. For which rows, `registry_download` the version and run `compare_modules`.
 
 ## What needs a pilot, and what you may simply fix
 

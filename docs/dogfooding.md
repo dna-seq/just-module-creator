@@ -14,16 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F261 — `compare_to_published` says a sidecar was "removed or emptied since" when the directory it was published from never had it
-
-**Found:** 2026-12-15 18:48Z, tester, plugin 0.48.38, polygon, host MCP, unattended · **Severity:** low (a false history, no wrong verdict) · **Status:** open, the lead's (`compare.py`, the published-only arm of the fact loop, and the check count in `next_step`). Asset `assets/compare_published_server_made_sidecars`.
-
-A spec published without a local enrich, compared with its own published version a minute later and unchanged, answers for `licensing.csv` and `resolution.csv`: *"published, and absent from this directory: removed or emptied since, so there is nothing to compare"*. Neither was ever in the directory: the registry enriched the spec while publishing and wrote both. An author reading this looks for a file they lost. The opposite arm already hedges (*"added or filled since, or empty then"*); this one has no word for the third cause, that the registry made it.
-
-In the same result `next_step` says *"9 check record(s) differ … read their counts in `checks`"*. All nine are `right_only`: this side has no record, so nothing differs.
-
-`content: same` and the per-file verdicts are right.
-
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
 **Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.

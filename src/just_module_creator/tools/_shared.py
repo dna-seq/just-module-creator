@@ -22,6 +22,8 @@ from typing import Any
 
 from fastmcp import Context
 from fastmcp.exceptions import ToolError
+from just_dna_compiler import compiler
+from just_dna_compiler.models import CompilationResult
 from just_dna_enricher.answer_store import StoreSetting, answer_run
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
@@ -88,6 +90,18 @@ def resolve_dir(raw: str, settings: Settings, *, must_exist: bool = True) -> Pat
     if must_exist and not path.is_dir():
         raise ToolError(f"{path} is not an existing directory.")
     return path
+
+
+def compile_pinned(spec_dir: Path, output_dir: Path, *, strict: bool) -> CompilationResult:
+    """The one call this package makes to upstream's compile, with resolution held on.
+
+    `resolve_with_ensembl` stays True with no cache: despite the name it is the master switch
+    for ALL resolution, an injected `resolution.csv` included. Turning it off compiles every
+    row with `chrom=None` and still succeeds (CLAUDE.md §2, upstream `S14`).
+    """
+    return compiler.compile_module(
+        spec_dir, output_dir, resolve_with_ensembl=True, ensembl_cache=None, strict=strict
+    )
 
 
 def resolve_source(raw: str, settings: Settings) -> Path:

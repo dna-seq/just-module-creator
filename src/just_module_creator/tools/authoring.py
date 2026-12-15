@@ -72,6 +72,7 @@ from just_module_creator.models import (
 )
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    compile_pinned,
     jsonable,
     known_kind,
     narrate,
@@ -1548,18 +1549,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         if ctx:
             await narrate(ctx, f"Compiling {source.name} -> {out}")
 
-        # resolve_with_ensembl stays True with no cache: despite the name it is
-        # the master switch for ALL resolution, injected resolution.csv included.
-        # Turning it off compiles every row with chrom=None and still succeeds.
-        result = await run_sync(
-            lambda: compiler.compile_module(
-                source,
-                out,
-                resolve_with_ensembl=True,
-                ensembl_cache=None,
-                strict=strict,
-            )
-        )
+        result = await run_sync(lambda: compile_pinned(source, out, strict=strict))
 
         manifest = result.manifest
         comp = getattr(manifest, "compilation", None) if manifest else None

@@ -3231,7 +3231,12 @@ class DerivedComparison(BaseModel):
     verdict: str = Field(description="`same` | `moved` | `unknown`.")
     left_signature: str | None = None
     right_signature: str | None = None
-    signature_source: str = Field(description="`recomputed` here — read from the files on disk.")
+    signature_source: str = Field(
+        description="Where this side's signature came from. `recomputed`: the file on disk "
+        "(`compare_modules`). In `compare_to_published`, `compiled`: a scratch compile's "
+        "manifest; `replayed`: rebuilt from the file because that compile refused; "
+        "`unavailable`: this side has none."
+    )
     rows_left: int | None = None
     rows_right: int | None = None
     reading: str | None = Field(
@@ -3388,8 +3393,9 @@ class FileDelta(BaseModel):
 class PublishedComparison(BaseModel):
     """This spec directory against one published version's manifest. No download.
 
-    One or two bounded GETs and nothing else: `resolve_version` when the version
-    is `latest`, then the manifest. It never fetches the published module's
+    Over the network, one or two bounded GETs and nothing else: `resolve_version` when the version
+    is `latest`, then the manifest. One local compile into a scratch folder gives
+    this side's fact signatures. It never fetches the published module's
     authored rows, so it can say *whether* content differs and never *which rows*
     — the handover for that is named in `next_step`.
     """
@@ -3418,7 +3424,7 @@ class PublishedComparison(BaseModel):
         default_factory=list,
         description=(
             "Every fact signature the published manifest carries (right) against this spec's "
-            "own (left), recomputed over the rows a compile hashes. A moved fact signature with "
+            "own (left), over the rows a compile hashes. A moved fact signature with "
             "unchanged content is the canary: a source revised an answer under you, unless the "
             "row's `reading` names what else moves it."
         ),

@@ -1,9 +1,9 @@
 """ESSENTIALS — comparing two spec directories offline, and one against the catalog.
 
 `RM19`, built from `docs/DESIGN-version-compare.md`. **Essentials because the cost
-is bounded by the two directories the caller named** — no network, no compile, no
-parquet, and nothing here is sized by a corpus. The largest reference example
-compares in under a fifth of a second.
+is bounded by the two directories the caller named** — no network, and nothing here is
+sized by a corpus. `compare_modules` compiles nothing; the largest reference example
+compares in under a fifth of a second. `compare_to_published` runs one local compile (RM150).
 
 It is also the tool the taught workflow needs: `module-diff`'s standing advice is
 *download both versions and diff the CSVs*, which is a shell recipe an author in a
@@ -22,6 +22,7 @@ for that is named in the result rather than escalated to a tier of its own.
 from __future__ import annotations
 
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from anyio.to_thread import run_sync
 from fastmcp import FastMCP
@@ -52,7 +53,7 @@ from just_module_creator.targets import (
     describe,
     instance_note,
 )
-from just_module_creator.tools._shared import resolve_dir
+from just_module_creator.tools._shared import compile_pinned, resolve_dir
 from just_module_creator.tools.refresh import ROSTER
 
 log = get_logger()
@@ -151,6 +152,8 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
         log.info("compared %s <-> %s: content %s", left.name, right.name, result.content)
         return result
 
+    # Read-only though it compiles: nothing the caller has or can see is written. The scratch
+    # folder is this server's own, outside the spec, and gone before the answer returns.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Compare a spec against its published version",
@@ -170,10 +173,13 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
 
         Reads the published version's **manifest** and compares what a manifest
         carries for free: `content_signature`, each authored file's recorded
-        digest, every fact signature (recomputed here over the rows a compile
-        hashes, after `overrides.csv`), the check records (`checks`), and the
-        metadata that sits outside every hash. `namespace` and `name` default
-        from `module_spec.yaml`.
+        digest, every fact signature, the check records (`checks`), and the
+        metadata that sits outside every hash. This side's fact signatures come
+        from one compile into a scratch folder outside the spec, removed
+        afterwards: usually under a second, ten or more on a large module. A
+        spec that does not compile yet has them replayed from its files, and
+        `unknown` names the refusal. `namespace` and `name` default from
+        `module_spec.yaml`.
 
         **Read `content` first and let it govern.** It is the exact verdict on
         whether anything an author typed has changed. The per-file byte
@@ -226,7 +232,12 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
 
         return await run_sync(
             lambda: _compare_published(
-                local, build, f"{ns}/{mod}@{resolved_version}", target, manifest
+                local,
+                build,
+                f"{ns}/{mod}@{resolved_version}",
+                target,
+                manifest,
+                scratch_root(settings),
             )
         )
 
@@ -350,17 +361,48 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
     )
 
 
+def scratch_root(settings: Settings) -> Path:
+    """Where a throwaway compile goes: inside the workspace when one is set, else the cache."""
+    root = (
+        Path(settings.workspace).expanduser() / ".jmc-scratch"
+        if settings.workspace
+        else Path.home() / ".cache" / "just-module-creator" / "scratch"
+    )
+    return resolve_dir(str(root), settings, must_exist=False)
+
+
+def _compiled_manifest(local: Path, scratch: Path) -> tuple[object | None, str | None]:
+    """This directory's own manifest from a scratch compile, or the refusal (RM150).
+
+    Best-effort whatever mode the published version used: `strict` only adds refusals and moves
+    no fact signature, so it would lose the comparison of every spec not yet enriched here.
+    """
+    try:
+        scratch.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=scratch, prefix="compare-") as out:
+            result = compile_pinned(local, Path(out), strict=False)
+    except (OSError, ValueError) as exc:
+        return None, str(exc)
+    if not result.success or result.manifest is None:
+        errors = list(result.errors) or ["the compile gave no reason"]
+        more = f" (and {len(errors) - 1} more)" if len(errors) > 1 else ""
+        return None, f"{errors[0]}{more}"
+    return result.manifest, None
+
+
 def _compare_published(
     local: Path,
     build: str | None,
     canonical: str,
     target: str,
     manifest: object,
+    scratch: Path,
 ) -> PublishedComparison:
-    """The pure half: a local spec directory against a fetched manifest.
+    """The half with no network: a local spec directory against a fetched manifest.
 
     Separated from the tool so the network is the only thing the tool adds, which
-    is what lets this be tested against a real manifest with no socket open.
+    is what lets this be tested against a real manifest with no socket open. It writes
+    only under `scratch`, and removes what it wrote.
     """
     unknown: list[Unknown] = []
 
@@ -469,8 +511,18 @@ def _compare_published(
     # The canary. A moved fact signature under unchanged content is a source that revised
     # an answer, unless the table's `reading` says what else moves it. Every signature the
     # manifest carries is read (F230's twin of F224), over the rows a compile hashes.
+    compiled, refusal = _compiled_manifest(local, scratch)
+    if refusal is not None:
+        unknown.append(
+            Unknown(
+                subject="compile (local)",
+                reason="This directory could not be compiled, so each fact signature marked "
+                "`replayed` was rebuilt from its own file instead of read from a compile. "
+                f"The refusal: {refusal}",
+            )
+        )
     fact_diffs, fact_notes = compare.published_facts(
-        local, manifest, {**ROSTER, **compare.SIGNED_ONLY}
+        local, manifest, {**ROSTER, **compare.SIGNED_ONLY}, compiled
     )
     unknown += [Unknown(subject=s, reason=r) for s, r in fact_notes]
     facts = [
@@ -479,7 +531,7 @@ def _compare_published(
             verdict=f.verdict,
             left_signature=f.local,
             right_signature=f.published,
-            signature_source="recomputed" if f.local else "unavailable",
+            signature_source=f.source,
             rows_left=f.rows_local,
             rows_right=f.rows_published,
             reading=f.block.reading,
@@ -512,12 +564,14 @@ def _compare_published(
             )
         )
     compilation = getattr(manifest, "compilation", None)
+    compiled_here = getattr(compiled, "compilation", None)
     published_compiler = _text(getattr(compilation, "compiler_version", None))
     if published_compiler:
         metadata.append(
             MetadataDelta(
                 what="compiler_version",
-                left="(this spec is not compiled here)",
+                left=_text(getattr(compiled_here, "compiler_version", None))
+                or "(this spec does not compile here yet)",
                 right=published_compiler,
             )
         )
@@ -530,10 +584,9 @@ def _compare_published(
         metadata.append(
             MetadataDelta(
                 what="toolchain",
-                left="(this spec is not compiled here; `compile_module` reports this install's)",
-                right=", ".join(f"{lib} {release}" for lib, release in sorted(toolchain.items()))
-                if toolchain
-                else "(not recorded: compiled before just-dna 0.8)",
+                left=_libraries(getattr(compiled_here, "toolchain", None))
+                or "(this spec does not compile here yet)",
+                right=_libraries(toolchain) or "(not recorded: compiled before just-dna 0.8)",
             )
         )
 
@@ -580,7 +633,10 @@ def _published_next_step(
         "directory. This tool deliberately does not download."
     )
     moved_facts = [f.csv for f in facts if f.verdict == "moved"]
-    moved_checks = [c.check for c in checks if c.verdict in ("moved", "left_only", "right_only")]
+    moved_checks = [c.check for c in checks if c.verdict == "moved"]
+    # One side holding no record is not a difference between two records (F261).
+    only_published = [c.check for c in checks if c.verdict == "right_only"]
+    only_here = [c.check for c in checks if c.verdict == "left_only"]
     said: list[str] = []
     if content == "same":
         said.append("Every authored row matches what was published.")
@@ -595,9 +651,20 @@ def _published_next_step(
             f"{len(moved_checks)} check record(s) differ ({', '.join(moved_checks)}): read "
             "their counts in `checks`."
         )
+    if only_published:
+        said.append(
+            f"{len(only_published)} check record(s) are in the published version only "
+            f"({', '.join(only_published)}): this directory holds no record of them, so nothing "
+            "was compared. A registry runs its own checks while publishing."
+        )
+    if only_here:
+        said.append(
+            f"{len(only_here)} check record(s) are in this directory only "
+            f"({', '.join(only_here)}): the published version carries none to compare with."
+        )
     if content != "same" or moved_facts:
         said.append(download)
-    elif not moved_checks:
+    elif not (moved_checks or only_published or only_here):
         said.append("Nothing to chase.")
     return " ".join(said)
 
@@ -616,6 +683,13 @@ def _check_rows(diffs: list[compare.CheckDiff]) -> list[CheckComparison]:
         )
         for c in diffs
     ]
+
+
+def _libraries(toolchain: object) -> str | None:
+    """`polars 2.1.0, python 3.14.0`, or None where a compile recorded nothing."""
+    if not isinstance(toolchain, dict) or not toolchain:
+        return None
+    return ", ".join(f"{lib} {release}" for lib, release in sorted(toolchain.items()))
 
 
 def _text(value: object) -> str | None:

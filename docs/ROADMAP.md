@@ -375,31 +375,6 @@ instead of a hand edit. F45 then moves to `previous_issues.md`.
 
 ---
 
-## RM150 — `compare_to_published` reads fact signatures from a scratch compile, the replay only as a named substitute
-
-**State:** unattended (decided by the lead 2026-12-15, on format S201's answer) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
-
-Since 0.48.35 (F230) `compare_to_published` replays the compile's view of each derived table with upstream's public
-pieces (`apply_overrides`, `split_cited_literature`, each `*_FACT_FIELDS` signature), and answers `unknown` where it
-cannot reach: `literature.csv` rows cited from a table other than `studies.csv`, and an overlay step a later compiler
-changes. Our replay agrees with the compile because it reads the same functions, not because anything holds it to
-the same arguments. S201 asked for a public `fact_signatures(spec_dir)`; upstream answered with the producer's own
-path instead: compile into a scratch folder and read `manifest.json` (1.2 s on HFE, every signature a publish
-carries, including the cross-table citations).
-
-**Decided:** compile first, into a resolved cache path (never the spec directory), in the mode the published manifest
-records (`--strict` for `resolution_mode: strict`), with `compile_module`'s `resolve_with_ensembl=True` pin. A spec
-that does not compile, the common state mid-revision when an author compares, falls back to the replay, and the
-result says so: the compile's refusal verbatim and each signature marked as replayed, never silent (§2: refuse, or
-name the substitute). Rejected: compile only (a half-edited spec would lose the whole comparison) and replay only (the
-drift S201 was about, and both `unknown`s stay).
-
-**Done when** the literature case that answers `unknown` today gets a signature from the compile, a refusing spec
-returns the replay with the refusal named, a test compares the compile's and the replay's signatures on a reference
-example (two independent producers), and the docstring says what a call costs (one compile).
-
----
-
 ## RM151 — an rsID's ClinGen allele ids, through upstream's LitVar client
 
 **State:** unattended (decided by the lead 2026-12-15, F86's residual) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15

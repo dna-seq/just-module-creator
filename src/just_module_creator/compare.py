@@ -677,10 +677,15 @@ _LICENCE_TABLE = SignedTable(DERIVED_TABLE_MODELS["licensing.csv"], integrity.so
 
 @dataclass
 class PublishedFact:
-    """One fact signature: this directory's, recomputed as a compile would, and the manifest's."""
+    """One fact signature: this directory's and the published manifest's.
+
+    `source` says where this directory's came from: `compiled` (a scratch compile's manifest),
+    `replayed` (rebuilt from the file, where that compile refused) or `unavailable`.
+    """
 
     block: FactBlock
     verdict: str
+    source: str
     local: str | None
     published: str | None
     rows_local: int | None
@@ -769,27 +774,49 @@ def _as_compiled(
     return table.signature(rows), len(rows), None
 
 
+def _block_values(manifest: object, fb: FactBlock) -> tuple[str | None, int | None]:
+    """One fact's signature and row count off a manifest, published or compiled here."""
+    block = _attr(manifest, fb.block)
+    signature = _attr(block, fb.field)
+    rows = _attr(block, fb.rows_field) if fb.rows_field else None
+    return (
+        None if signature is None else str(signature),
+        rows if isinstance(rows, int) else None,
+    )
+
+
 def published_facts(
-    spec_dir: Path, manifest: object, roster: Mapping[str, Any]
+    spec_dir: Path, manifest: object, roster: Mapping[str, Any], compiled: object = None
 ) -> tuple[list[PublishedFact], list[tuple[str, str]]]:
     """Each fact signature the manifest carries or this directory would, side by side.
 
-    `roster` maps a table to its row model and signature function (the tool passes
-    `refresh.ROSTER` with `SIGNED_ONLY`); the licence table is added here.
+    `compiled` is the manifest of a scratch compile of this directory, read the same way as the
+    published one: the producer's own answer, every citing table included (RM150). Without it
+    (the directory does not compile yet) each table is replayed by `_as_compiled`.
+
+    `roster` maps a table to its row model and signature function, for the replay (the tool
+    passes `refresh.ROSTER` with `SIGNED_ONLY`); the licence table is added here.
     """
     tables = {**roster, "licensing.csv": _LICENCE_TABLE}
-    overrides, overrides_why = _load_overrides(spec_dir)
+    overrides, overrides_why = _load_overrides(spec_dir) if compiled is None else ([], None)
     out: list[PublishedFact] = []
     unknown: list[tuple[str, str]] = []
     for fb in FACT_BLOCKS:
-        published_block = _attr(manifest, fb.block)
-        published = _attr(published_block, fb.field)
-        published = None if published is None else str(published)
-        rows_published = _attr(published_block, fb.rows_field) if fb.rows_field else None
+        published, rows_published = _block_values(manifest, fb)
         path, why = _locate(spec_dir, fb.csv)
         local: str | None = None
         rows_local: int | None = None
-        if path is not None and why is None:
+        if compiled is not None:
+            local, rows_local = _block_values(compiled, fb)
+            if local is None and published is None:
+                continue  # neither compile hashed the table: one fact, nothing to report
+            if local is None and path is not None:
+                why = (
+                    "present here, and a compile of this directory publishes no signature for "
+                    "it: no row in it is one a compile hashes (a header-only table, or "
+                    "literature nothing cites)"
+                )
+        elif path is not None and why is None:
             table = tables.get(fb.csv)
             if table is None:
                 why = "no signature function is paired with it here"
@@ -818,17 +845,21 @@ def published_facts(
             else:
                 unknown.append((
                     fb.csv,
-                    "published, and absent from this directory: removed or emptied since, so "
-                    "there is nothing to compare",
+                    "published, and absent from this directory, so there is nothing to compare. "
+                    "Either it was removed since, or it was never here: a registry enriches a "
+                    "spec while publishing and writes tables its author did not send",
                 ))
         out.append(
             PublishedFact(
                 block=fb,
                 verdict=verdict,
+                source="unavailable"
+                if local is None
+                else ("replayed" if compiled is None else "compiled"),
                 local=local,
                 published=published,
                 rows_local=rows_local,
-                rows_published=rows_published if isinstance(rows_published, int) else None,
+                rows_published=rows_published,
             )
         )
     return out, unknown

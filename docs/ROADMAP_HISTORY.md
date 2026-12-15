@@ -9,6 +9,47 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM150 — DONE 2026-12-15 (unreleased) — `compare_to_published` reads fact signatures from a scratch compile
+
+**Ended:** done in the commit that moved this section, residuals: none.
+
+This side's fact signatures come from one compile into a scratch folder (the workspace's, else the user
+cache), read off its manifest the way the published ones are; `signature_source` says `compiled`, `replayed`
+or `unavailable`. F261 went with it: an absent sidecar is no longer called removed, and a check record held
+by one side only is no longer called different.
+
+**One thing changed in building.** The item said to compile in the published manifest's mode. It compiles
+best-effort always: `strict` only adds refusals, and on six specs (hfe, sirt6 run a, shox_par,
+fto_bmi_atlas, longevity_2026, mt3243) no fact signature differed between the modes, so strict would have sent
+every spec not yet enriched here to the replay. **Measured before building:** over 60 spec directories of
+`assets/` and `data/interim`, 43 compiled in 0.06 to 10.8 s and the replay agreed with the compile on every
+signature; 17 were refused, which is what the replay is kept for.
+
+### As it stood on the roadmap
+
+**State:** unattended (decided by the lead 2026-12-15, on format S201's answer) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+Since 0.48.35 (F230) `compare_to_published` replays the compile's view of each derived table with upstream's public
+pieces (`apply_overrides`, `split_cited_literature`, each `*_FACT_FIELDS` signature), and answers `unknown` where it
+cannot reach: `literature.csv` rows cited from a table other than `studies.csv`, and an overlay step a later compiler
+changes. Our replay agrees with the compile because it reads the same functions, not because anything holds it to
+the same arguments. S201 asked for a public `fact_signatures(spec_dir)`; upstream answered with the producer's own
+path instead: compile into a scratch folder and read `manifest.json` (1.2 s on HFE, every signature a publish
+carries, including the cross-table citations).
+
+**Decided:** compile first, into a resolved cache path (never the spec directory), in the mode the published manifest
+records (`--strict` for `resolution_mode: strict`), with `compile_module`'s `resolve_with_ensembl=True` pin. A spec
+that does not compile, the common state mid-revision when an author compares, falls back to the replay, and the
+result says so: the compile's refusal verbatim and each signature marked as replayed, never silent (§2: refuse, or
+name the substitute). Rejected: compile only (a half-edited spec would lose the whole comparison) and replay only (the
+drift S201 was about, and both `unknown`s stay).
+
+**Done when** the literature case that answers `unknown` today gets a signature from the compile, a refusing spec
+returns the replay with the refusal named, a test compares the compile's and the replay's signatures on a reference
+example (two independent producers), and the docstring says what a call costs (one compile).
+
+---
+
 ## RM31 — SHIPPED 0.48.14, 2026-11-18 — the provenance ledger
 
 A host hook (Claude Code and Codex) records a session's searches, fetched articles by hash and table edits into `logs/trace/`; `trace_module` joins every row back to it (traced, contradicted, not_traceable) and reads stated decisions as anchored, declared or recalled; `record_decision` states what no edit shows; `module-check` carries the brief for an independent reviewer. Tried by hand first (`docs/DESIGN-traceability.md` §10), measured (§11), built in three parts, each probed by the tester; F161, F162 and F163 fixed before release. **Still open, as new items when taken up:** an author's decisions captured from the question tool (decision 4's approved paraphrase), and a live Codex run. The section as it stood follows.

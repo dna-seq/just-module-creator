@@ -6,12 +6,13 @@ upstream's own functions** — `compiler.content_signature` and
 hand-written. A typed-out manifest would only prove the comparison agrees with
 whatever was typed.
 
-Nothing here opens a socket: `_compare_published` is the pure half, which is the
-whole reason the tool's network work is a separate two lines.
+Nothing here opens a socket: `_compare_published` is the half with no network, which is
+the whole reason the tool's network work is a separate two lines.
 """
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import platform
 import shutil
@@ -81,7 +82,18 @@ def manifest_of(spec_dir: Path) -> ModuleManifest:
 
 
 def compare(spec_dir: Path, manifest: ModuleManifest):
-    return _compare_published(spec_dir, "GRCh38", "ns/m@1.0.0", "prod", manifest)
+    scratch = spec_dir.parent / "scratch"
+    result = _compare_published(spec_dir, "GRCh38", "ns/m@1.0.0", "prod", manifest, scratch)
+    assert not list(scratch.iterdir()), "the scratch compile was left behind"
+    return result
+
+
+def _break_compile(spec_dir: Path) -> None:
+    """An authored cell a compile refuses, outside every derived table: mid-revision's state."""
+    path = spec_dir / "module_spec.yaml"
+    text = path.read_text(encoding="utf-8")
+    title = next(line for line in text.splitlines() if line.strip().startswith("title:"))
+    path.write_text(text.replace(title, "  title: '<<REPLACE>>'", 1), encoding="utf-8")
 
 
 def test_a_spec_against_its_own_manifest_is_same_everywhere(spec: Path) -> None:
@@ -139,7 +151,9 @@ def test_a_formatting_only_edit_moves_the_bytes_and_not_the_content(spec: Path) 
 def test_a_different_build_is_the_whole_answer(spec: Path) -> None:
     """Coordinates in two assemblies are not comparable, whatever the counts say."""
     published = manifest_of(spec)
-    result = _compare_published(spec, "GRCh37", "ns/m@1.0.0", "prod", published)
+    result = _compare_published(
+        spec, "GRCh37", "ns/m@1.0.0", "prod", published, spec.parent / "scratch"
+    )
 
     assert result.frame.verdict == "moved"
     assert "not comparable" in result.frame.note
@@ -360,6 +374,11 @@ async def test_a_correction_in_overrides_is_not_a_source_revising_its_answer(
     assert getattr(getattr(published, block.block), block.field) != raw
 
     assert _facts(compare(spec, published))[table] == "same"
+    # The replay, where the spec does not compile, lays the same overlay.
+    _break_compile(spec)
+    replayed = compare(spec, published)
+    assert _facts(replayed)[table] == "same"
+    assert {f.signature_source for f in replayed.facts if f.csv == table} == {"replayed"}
 
 
 async def test_an_overrides_file_that_does_not_load_is_unknown_never_moved(
@@ -393,6 +412,17 @@ async def test_both_licence_spellings_and_an_empty_table_compare_nothing(
     reasons = {u.subject: u.reason for u in result.unknown}
     assert "both licensing.csv and sources.csv" in reasons["licensing.csv"]
     assert "header only" in reasons["gwas_effects.csv (local)"]
+    # The pair is also what a compile refuses, so every other fact here was replayed.
+    assert "same table in two places" in reasons["compile (local)"]
+
+    # With one spelling left the compile answers, and the empty table is its answer to give.
+    (spec / "licensing.csv").unlink()
+    result = compare(spec, published)
+    assert _facts(result)["licensing.csv"] == "same"
+    assert _facts(result)["gwas_effects.csv"] == "unknown"
+    reasons = {u.subject: u.reason for u in result.unknown}
+    assert "compile (local)" not in reasons
+    assert "publishes no signature for it" in reasons["gwas_effects.csv (local)"]
 
 
 async def test_a_moved_fact_cell_moves_its_signature_and_a_fetched_at_does_not(
@@ -474,10 +504,10 @@ async def test_a_check_that_compared_nothing_on_one_side_has_moved(
     assert {v for c, v in verdicts.items() if c != first.check} == {"same"}
 
 
-async def test_uncited_literature_is_unknown_never_moved(
+async def test_uncited_literature_is_unknown_in_the_replay_never_moved(
     client, spec: Path, tmp_path: Path
 ) -> None:
-    """A compile hashes only the cited rows; the subset is not rebuilt here, so say so.
+    """A compile hashes only the cited rows; the replay does not rebuild the subset, and says so.
 
     One row for a PMID hfe's studies cite (every other cell unchecked), and one real row
     from the sirt6 reference that nothing in hfe cites.
@@ -492,6 +522,10 @@ async def test_uncited_literature_is_unknown_never_moved(
     published = await _compiled(client, spec, tmp_path / "out")
     assert published.literature is not None and published.literature.row_count == 1
 
+    # The compile keeps the same subset the published one did.
+    assert _facts(compare(spec, published))["literature.csv"] == "same"
+
+    _break_compile(spec)
     result = compare(spec, published)
     assert _facts(result)["literature.csv"] == "unknown"
     notes = [u.reason for u in result.unknown if u.subject == "literature.csv (local)"]
@@ -500,3 +534,116 @@ async def test_uncited_literature_is_unknown_never_moved(
     # And with the uncited row gone, the comparison is made.
     (spec / "literature.csv").write_text("\n".join([header, cited]) + "\n")
     assert _facts(compare(spec, published))["literature.csv"] == "same"
+
+
+async def test_literature_a_bin_table_alone_cites_gets_its_signature(
+    client, tmp_path: Path
+) -> None:
+    """RM150's case: the replay reads `studies.csv` citations only, the compile every table's.
+
+    The reference's own bins cite PMID 29735722; its study row is pointed at another real paper
+    so the bins are the only thing citing that one.
+    """
+    spec = tmp_path / "spec"
+    shutil.copytree(REFERENCE_EXAMPLES.parent / "mt3243_heteroplasmy", spec)
+    studies = spec / "studies.csv"
+    text = studies.read_text(encoding="utf-8")
+    assert text.count("29735722") == 1
+    studies.write_text(text.replace("29735722", "11788828"), encoding="utf-8")
+    assert "29735722" in (spec / "heteroplasmy.csv").read_text(encoding="utf-8")
+    header = (REFERENCE.parents[1] / "benchmarks/sirt6/reference/literature.csv").read_text(
+        encoding="utf-8"
+    ).splitlines()[0]
+    (spec / "literature.csv").write_text(f"{header}\n29735722{',' * header.count(',')}\n")
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.literature is not None and published.literature.row_count == 1
+
+    result = compare(spec, published)
+    fact = next(f for f in result.facts if f.csv == "literature.csv")
+    assert (fact.verdict, fact.signature_source) == ("same", "compiled")
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        "reference_examples/hfe_hemochromatosis",
+        "reference_examples/cyp2c19_star_alleles",
+        "benchmarks/sirt6/reference",
+    ],
+)
+async def test_the_replay_and_the_compile_give_one_signature(
+    client, tmp_path: Path, reference: str
+) -> None:
+    """Two producers: upstream's manifest builder, and the replay of its steps made here."""
+    spec = tmp_path / "spec"
+    shutil.copytree(REFERENCE_EXAMPLES.parent / reference, spec)
+    published = await _compiled(client, spec, tmp_path / "out")
+    compiled = compare(spec, published)
+    assert compiled.facts, "nothing was compared"
+    assert {f.signature_source for f in compiled.facts} == {"compiled"}
+
+    _break_compile(spec)
+    replayed = compare(spec, published)
+    assert {f.signature_source for f in replayed.facts} == {"replayed"}
+    assert {f.csv: f.left_signature for f in replayed.facts} == {
+        f.csv: f.left_signature for f in compiled.facts
+    }
+    named = [u.reason for u in replayed.unknown if u.subject == "compile (local)"]
+    assert named and "<<REPLACE>>" in named[0], "the refusal is quoted, not summarised"
+
+
+async def test_a_sidecar_the_registry_made_is_not_called_removed(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """F261: published from a spec with no sidecars, the registry wrote them while publishing."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.verification is not None and published.verification.checks
+    for name in ("resolution.csv", "sources.csv", "verification.json"):
+        (spec / name).unlink()
+
+    result = compare(spec, published)
+    assert result.content == "same"
+    reasons = {u.subject: u.reason for u in result.unknown}
+    for csv_name in ("resolution.csv", "licensing.csv"):
+        assert "it was never here" in reasons[csv_name], reasons
+    assert {c.verdict for c in result.checks} == {"right_only"}
+    count = len(published.verification.checks)
+    assert f"{count} check record(s) are in the published version only" in result.next_step
+    assert "differ" not in result.next_step and "Nothing to chase" not in result.next_step
+
+
+async def test_a_compile_that_cannot_write_falls_back_and_says_so(
+    client, spec: Path, tmp_path: Path
+) -> None:
+    """An unwritable scratch folder costs the compile, never the comparison."""
+    published = await _compiled(client, spec, tmp_path / "out")
+    blocked = tmp_path / "a-file"
+    blocked.write_text("not a directory")
+    result = _compare_published(
+        spec, "GRCh38", "ns/m@1.0.0", "prod", published, blocked / "scratch"
+    )
+    assert {f.signature_source for f in result.facts} == {"replayed"}
+    assert set(_facts(result).values()) == {"same"}
+    assert any(u.subject == "compile (local)" for u in result.unknown)
+
+
+def test_one_function_holds_the_resolution_pin() -> None:
+    """A second call to upstream's compile is a second place to lose `resolve_with_ensembl=True`,
+    and losing it compiles every row with no position, successfully. Read off the syntax tree, so
+    neither an import alias of the function nor the call's layout hides one."""
+    src = Path(compare_mod.__file__).parent
+    calls: dict[str, list[ast.Call]] = {}
+    for path in src.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("just_dna"):
+                assert "compile_module" not in {a.name for a in node.names}, path.name
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+            if name == "compile_module":
+                calls.setdefault(path.name, []).append(node)
+    assert set(calls) == {"_shared.py"} and len(calls["_shared.py"]) == 1
+    keywords = {k.arg: k.value for k in calls["_shared.py"][0].keywords}
+    pin = keywords["resolve_with_ensembl"]
+    assert isinstance(pin, ast.Constant) and pin.value is True

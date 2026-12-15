@@ -6,6 +6,18 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F261 — `compare_to_published` says a sidecar was "removed or emptied since" when the directory it was published from never had it
+
+**Found:** 2026-12-15 18:48Z, tester, plugin 0.48.38, polygon, host MCP, unattended · **Severity:** low (a false history, no wrong verdict) · **Status:** resolved here. Asset `assets/compare_published_server_made_sidecars`.
+
+A spec published without a local enrich, compared with its own published version a minute later and unchanged, answers for `licensing.csv` and `resolution.csv`: *"published, and absent from this directory: removed or emptied since, so there is nothing to compare"*. Neither was ever in the directory: the registry enriched the spec while publishing and wrote both. An author reading this looks for a file they lost. The opposite arm already hedges (*"added or filled since, or empty then"*); this one has no word for the third cause, that the registry made it.
+
+In the same result `next_step` says *"9 check record(s) differ … read their counts in `checks`"*. All nine are `right_only`: this side has no record, so nothing differs.
+
+`content: same` and the per-file verdicts are right.
+
+**Fixed** (2026-12-15, with RM150): the published-only arm says the table was removed since or was never here, because the registry enriches while publishing; nothing on disk tells the two apart. `next_step` counts records held by one side apart from those that moved. `tests/test_compare_published.py::test_a_sidecar_the_registry_made_is_not_called_removed`; the old code gives both wrong sentences on that fixture. Run live on the polygon against `r71_yank_b` and 0.2.0: both sentences right.
+
 ## F264 — the interval dry run tells you to set `min_score` when you already have
 
 **Found:** 2026-12-15 19:33Z, tester, plugin 0.48.39, host MCP, unattended, rechecking F259 · **Severity:** low · **Status:** resolved here. Asset `assets/atlas_dry_run_queries_hfe`, "Recheck on 0.48.39".
