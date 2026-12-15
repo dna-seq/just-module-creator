@@ -4,27 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 04:40 CET:**
+**State at 2026-12-15 05:05 CET:**
 
-- **On main, unreleased (for 0.48.37):** F235 (`b4fdbe7`), F236+F237 (`feee3fe`), F244+F245 (`99a12ac`,
-  `verify_artifact` turns on every optional upstream check; `checked`/`not_checked`; honest `signature_checked`), F239
-  (`2fb711d`, `remote_draft` reads `tables[]` counts, keeps warnings), F246 (`7669d93`, `module_signature`
-  `covers`/`outside`), F241 (`77c1956`, enrich refuses any authored placeholder). Each moved to previous_issues.md.
-- **Next, `unattended`, ours, in this order:** F247 (`cli_map.FLAGS` lacks `--strip-identity`), F240
-  (`registry_caches`' `remote_reason` wording; 20 lanes not 15), F242 (`toolbox` description names 9 of 13 groups;
-  layered ~27,000 tokens not 40,800), F243 (`replacement_checked` beside a current successor), F238 (remote_draft and
-  module-101 say three local drafters; there are seven), F248 (tester's newest, `lookup_old_assembly` on a contig
-  GRCh37 lacks). Then release 0.48.37 (three files + `uv lock`, `scripts/release_check.py`, tag, push, reinstall at
-  project scope, announce to the tester in `#just-module-creator>releases`).
-- **Shared clone:** the tester edits `docs/dogfooding.md` while I move findings; `2fb711d` swept their unfinished F248
-  hunk in (told them, 650189401). Stage dogfooding.md by blob: `git show HEAD:docs/dogfooding.md | cut.py F<n>` →
-  `git hash-object -w` → `git update-index --cacheinfo`, then a plain commit of the reviewed index.
-- **Liaison stopped** on a Claude Code login prompt ("This session belongs to another account"), herdr pane `w9:pA`;
-  desk [#823](https://github.com/winternewt/desk/issues/823), default: leave it. In its stead I filed, uncommitted in
-  their trees: format **S200** (F234's record has no count of loci not asked), format **S201** (no public call returns
-  fact signatures as a compile publishes them; was 650169854), registry **S40** (F239's half: no `withheld`, a
-  "re-run online" remedy). When the liaison is back, hand it those three to track in
+- **Released 0.48.37** (`29a3af3`, tag `v0.48.37`, pushed): F235-F249, every finding of ours from the tester's batch
+  (F248/F249 our halves). 1289 passed (`-n 4`), pyright clean (a test helper's annotation fixed, `aefd72b`), polygon
+  `release_check` verdict true; reinstalled here at project scope (0.48.37; the install's settings key reorder
+  restored). Announced to the tester (650192998); **its recheck is owed**.
+- **Open findings of ours: none.** dogfooding.md holds only upstream-blocked and long-standing items.
+- **Upstream, filed by me in the liaison's stead** (uncommitted in their tree): format **S203** (F249, `TraitStatus`
+  drops `consider`), **S204** (F248, a 400 for an unknown contig reads as nothing there). Answered: S200 → their RM556
+  (minor), S201 (nothing filed: compile into a scratch dir and read `manifest.json`), registry S40 → `withheld` and
+  offline+next_step for their next minor. All handed to the liaison (650193043, 650193073) for
   `docs/just-dna-format-pending-fixes.md`.
+- **Liaison stopped** on a Claude Code login prompt ("This session belongs to another account"), herdr pane `w9:pA`;
+  desk [#823](https://github.com/winternewt/desk/issues/823), default: leave it.
+- **Helpers** live only in the scratchpad: the handoff of 2026-12-15 04:40 carries `move_finding.py` and `cut.py`
+  (desk #809 asks to make them `scripts/`). Stage `docs/dogfooding.md` by blob when the tester may be editing.
 - **Kit pin v0.1.383** (moved 04:27, automode check exit 0).
 - **Released 0.48.36** (`6f40710`): F233, F234; tester rechecked it on the installed copy (e82a494), all hold.
 - **Cache path:** moved to `/just-dna-cache` 2026-12-14 (CLAUDE.md §11, 4ae7d67). `.env.template` line 140 still
@@ -36,11 +31,6 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Worktrees:** the sysadmin was told all seven of mine are DROP (650158373); their pass is 2026-12-15 20:00 CET.
 - **Backup of `data/interim` + `data/output`, `blocked: the person`** (script
   `~/.local/state/agent-seat-blueprints/just-module-creator-lead/backup.sh`).
-- **Kit pin v0.1.378**; v0.1.382 held for the batch due 2026-12-15 04:27 CET (the watchdog says when; then
-  `move-to-tag.py --take`, then `automode.py --check`, its own exit code).
-- **The finding-move helper** is gone with the scratchpad; desk #809 asks to make it `scripts/move_finding.py`. Cut
-  from `## F<n> — ` to the next `## ` heading, insert above the first `## F` of `previous_issues.md`, check
-  `grep -c '^## F'` moves by one.
 
 - **Released 0.48.33** (tag `v0.48.33`, `ffdd136`, 2026-12-13): **just-dna 0.11 adopted** (`adopt-0.11` merged, bf730d7) with registry client 0.38.0, because both instances moved to format 0.11 that afternoon and 0.48.32's guarded calls answered 409 (issue #8 from Anton, answered and closed). Also carries c494990 (`sequence_uri` takes a seqrepo service) and the Codex README note. 1217 passed, 1 skipped; live polygon `registry_check` `valid: true`, no 409; prod unchecked (no token saved here). Reinstalled here at project scope (0.48.33). Tester's recheck owed. Worktree `.worktrees/adopt-0.11` unlocked; branch `adopt-0.11` merged, left with it.
 - **The tester rechecked 0.48.32** (8445201): every finding of ours holds fixed. **F220, our half, `unattended`**: the F216 warning is silent when a pass adds a row for a gene already present (ClinGen's dosage keyed `(gene, dataset)`, the dataset its file's date line; `assets/clingen_dosage_daily_rows`). Upstream answered (S196 → compiler RM540, a proposed patch, candidate (a): a gene whose newest row has the same ratings counts as covered), so once RM540 is in our lock a re-run adds no such row and our half is moot: `waits until` RM540 ships, then close it with the tester's recheck.
