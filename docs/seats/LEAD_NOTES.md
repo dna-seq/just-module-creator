@@ -14,8 +14,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   the install's `gitCommitSha`), F121 (kit L62), F107.
 - **Waiting:** the tester's recheck of 0.48.38, then move F250-F253, F86, F111 (paragraphs per the old handoff:
   commits F250 d04054f, F251 2767a63, F252 552cef6 + 48bdeb2, F253 c2bb1d8; F252/F253 keep upstream halves S207 →
-  RM562, S208). The liaison (650466851, reply-by 21:30 CET): close the F179 pending-fixes row, file F34 on the
-  registry (`gather_spec_files` uploads `published.json`); F34's dogfooding entry moves once filed.
+  RM562, S208). The liaison closed F179's pending-fixes row and filed F34 as registry S41 (51f53b1); F34 stays in
+  dogfooding.md as upstream's (b84dd2c).
 - **Handed to -lite's lead (650469577):** its three sessions run this plugin at 0.43.0 from a local-scope install.
 - **Next build, in order:** RM150, RM149. F184 stays open (RM495, 0.12).
 - **Released 0.48.38** (tag `v0.48.38`, `f971230`), installed at project scope, announced (650459885).
