@@ -4,20 +4,14 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 19:35 CET:**
+**State at 2026-12-15 19:45 CET:**
 
-- **On main, unreleased:** `8ed07af` F86's half (`lookup_allele_identity` gives `rsids` from the registry's dbSNP
-  record; tried live on CA003783 → rs80357914) and `5091d05` F111 (`enrich_literature_pass` reports
-  `quotes_checked`, RM256; skills read `quotes_found` against it). Both with changelog lines, tests failing on the old
-  code, 1293 pass. The liaison's weekly bump `e471ab6` is on main too. Neither finding is moved in the docs yet.
-- **The tester's 0.48.37 recheck landed** (392cc3e, 650449624): F235-F240 and F242-F249 hold. **New, ours, to fix
-  next, then a patch release:** F250 (low, `verify_artifact`'s `checked` lists readme/inputs/derived when it stopped
-  at the parquet), F251 (low, F241's `<<REPLACE>>` scan skips `module_spec.yaml`; its `studies.csv:19` matches neither
-  validate's line nor lint's row), F252 (low, `already_present` counts repeats within one draft: 218 into an empty
-  VHL spec), F253 (medium, 79ff804: `describe_machine_table`'s one `_MACHINE_REFUSAL` says every sidecar merges and
-  a `source` row is protected, while `clin_sig_concordance`/`authority_calls` are rewritten whole; `refresh_sidecar`'s
-  description opens "Every derived sidecar is merge-not-clobber" and refuses 7 of 14). Reproductions in the assets'
-  "Recheck on 0.48.37" sections and `assets/machine_refusal_rewritten_tables`.
+- **Released 0.48.38** (tag `v0.48.38`, `f971230`): F250 (d04054f), F251 (2767a63), F252 (552cef6, its text shortened
+  for the drafting group's size), F253 (c2bb1d8, `refresh.REWRITTEN_WHOLE`), plus F86's half and F111. 1298 pass,
+  polygon `release_check` true, reinstalled at project scope (installed_plugins says 0.48.38), announced in
+  `#just-module-creator>releases` (650459885); the tester's recheck is owed. **None of F250-F253, F86, F111 is moved
+  in the docs yet**: they wait for that recheck, then go to previous_issues with the rest below. F252 and F253 keep
+  upstream halves (compiler S207 → RM562, S208), so their entries stay or are noted as such when moved.
 - **The old-findings sweep, verified 2026-12-15 against code and installed 0.11, moves not yet written** (the
   tester's recheck has landed, so `docs/dogfooding.md` is free to edit, staged by blob):
   - **Move to previous_issues:** F128 (the user-scope enable is gone; only the GitHub `just-dna` source is declared;
