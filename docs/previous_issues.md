@@ -6,6 +6,112 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F111 — a published card says 24 quotes were read and missed when none could be checked (upstream `S109`)
+
+**Found:** 2026-09-24, reading back `test-sheep/test_late_onset_alzheimers_kunkle2019@0.1.0` ·
+**Severity:** medium · **Status:** resolved here (0.48.38); was format-tree `S109`, accepted 2026-09-24 as
+their `RM256`, which shipped; its root on the fetch side is `S110` (`F108`).
+**2026-09-27:** format 0.7.1 (installed) shipped only RM264, the descriptions: `quotes_found` and
+`quotes_unchecked` now send a reader to `abstract_only_count`. The shape is kept for 0.7.x, so
+`skills/module-publish/SKILL.md`'s read-back step now carries the sentence.
+
+`enrich_literature_pass` reported `quotes_unchecked: 24`. The manifest it fed reports
+`quotes_found: 0, quotes_unchecked: 0`, because an abstract-only row stores `quotes_found=0` rather
+than null, and the compiler counts only nulls as unchecked. Our tool reports the pass's own number,
+which is right. The published record doesn't match it, and only `abstract_only_count: 1` beside it
+says why. Nothing to change on our side. `module-publish`'s read-back step is where an author would
+notice, so if upstream keeps the shape, add one sentence there.
+
+**Fixed (lead, 0.48.38, 5091d05):** upstream's RM256 shipped the denominator (`quotes_checked`, on the pass result
+and the manifest), and `enrich_literature_pass` now reports it; `module-publish`'s read-back step and the quoting
+guide read `quotes_found` against it instead of inferring from `abstract_only_count`.
+
+## F86 — LitVar2 is the rsID↔CAID bridge we lack, and it is DEFERRED to upstream's 0.7
+
+**Not a defect. A probed capability, parked deliberately on 2026-09-01** so the notes are not
+re-measured. Upstream is building it as **`RM167`**; the right move here is to consume theirs rather
+than ship a second client. **Do not start this without checking `RM167`'s state first** — and check
+the *installed* package, not their tree.
+
+> **Checked 2026-09-03: BUILT in their `0.7` branch, and NOT installable.**
+> `enricher/src/just_dna_enricher/litvar.py` exists on branch `0.7` with 31 tests, a recorded fixture
+> slice and a `just-dna-enricher litvar coverage` CLI command. **But 0.7.0 is in-tree only** — the
+> newest tag is `v0.6.6`, PyPI's newest is `0.6.6`, and `from just_dna_enricher import litvar` raises
+> in our venv. This is §8's *fixed in tree ≠ released* state, so nothing can be wrapped yet.
+>
+> **It covers everything below and more.** `LitvarClient` is the reusable primitive: `node(id)` returns
+> the raw record where `clingen_ids` lives (rsID → CAID), `allele_node(caid).rsid` goes the other way,
+> `pmids(node_id)` is the literature axis, and `gene_nodes(gene)` wraps the repr route through
+> `ast.literal_eval`. Both of our corrections are independently theirs, and their `LITVAR_API_BASE`
+> comment records the same wrong-base trap costing them two hours.
+>
+> **Two things a consumer must not assume.** The field is `clingen_ids` **plural** on `variant/get`
+> and `clingen_id` **singular** on `autocomplete`; `LitvarNode.parse` reads only the singular, so
+> `position_node(rsid).clingen_id` is `None` and the conversion runs through `node()`'s raw dict —
+> which their docstring states outright. And their entry point `check_literature_coverage` is a
+> **coverage checker that writes an attestation and no rows**, not a conversion tool: it answers
+> *allele-resolved / position-only / absent* per locus. The client is what we would wrap; the pass is
+> not.
+>
+> **No overlap with our 0.30.0 work.** Their `ClingenAlleleClient.resolve()` is CAID → coordinates;
+> our `lookup_allele_identity` is HGVS → CAID. Opposite directions, and both are wanted.
+
+**Why it was worth probing at all.** `lookup_allele_identity` (0.30.0) answers *what allele does this
+HGVS name*, in CAIDs. `lookup_variant` answers *what is at this rsID*. **Nothing joins the two**, and
+LitVar2 does: `variant/get/litvar@rs1801133##` returns `clingen_ids: ["CA170990"]` beside the rsID,
+the gene, `hgvs: c.677C>T` and `1:11796321`. That is the conversion the identity work left open, plus
+a literature axis — 8,951 PMIDs on that rsID, variants indexed *as mentioned in papers*, which a
+keyword search does not reach.
+
+**What the probe established, all against the live service:**
+
+- **The base URL is `https://www.ncbi.nlm.nih.gov/research/litvar2-api`.** The `bionlp/litvar2/api`
+  path 404s; `bionlp/litvar/api/v1/` exists, is a *different* Django app, and its `entity/` routes
+  502 or time out. Its `health/` answers `{"healthcheck": "OK"}` while `entity/search` is down, so
+  **that health endpoint does not cover the routes anyone would call.**
+- **A LitVar id has SLOTS**, `litvar@<clingen_id>#<rsid>#<gene_id>`, unfilled ones collapsing to a
+  bare `#`. So `litvar@rs1800562##` is the **position** node and `litvar@CA113795#rs1800562##` is the
+  **allele** node beside it — two records, not one id with a suffix. Reading the trailing `##` as
+  decoration is the misreading upstream's own earlier draft made, and it produced the opposite
+  conclusion about whether the source is adoptable.
+- **The tiers answer differently and the answerable tier is a property of the locus.** BRAF
+  `rs113488022` carries three CAIDs — three ALTs at one position. HFE `rs1800562`'s allele node
+  returns `clingen_ids: None` and `data_clinical_significance: None` where its position node returns
+  both.
+- **`data_clinical_significance` is position-level only.** Populated on position nodes, `None` on
+  every allele node measured. It is a verdict channel, and it is **not usable as an allele
+  authority** — on a multi-allelic rsID it is not a claim about the author's allele. It would also
+  land in `clin_sig`, which `enricher.clinical.verify_clin_sig` checks against ClinVar, so writing it
+  from here makes that check compare a convention against itself.
+- **`variant/search/gene/<GENE>` returns line-delimited Python `repr()`** — single-quoted keys —
+  under `Content-Type: application/json`. `.json()` raises `JSONDecodeError`. MTHFR: 1,526 lines.
+  The other endpoints are well-formed JSON. **Pinned before anyone writes a client.**
+- **`variant/get/<id>/publications` returns `{pmids, pmcids, pmids_count}`** — bare id lists, 8,951
+  and 4,585 for `rs1801133`. Corpus-sized, and a PMID list is not a table kind.
+
+**Terms are NCBI's policy rather than a licence**, so there is no `licensing.csv` row to write from
+it and no gating axis to declare — which is itself a thing to state rather than leave blank.
+
+**Status (2026-09-25): partly addressed.** 0.7 is installed now (enricher 0.7.2, `just_dna_enricher/litvar.py` under `.venv/site-packages`), and the coverage pass is wrapped as `check_literature_coverage` (`tools/checks.py`, commit `c8c1076`). The rsID↔CAID join through `LitvarClient.node()` / `allele_node()` is still not on our surface: `lookup_allele_identity` goes from HGVS to CAID only.
+
+**Corroborated 2026-12-15 (tester, 0.48.34, host MCP), with a case where the join is the only way forward.** F231's
+three BRCA founder variants have no rsID in the `draft_from_clinvar` rows. `lookup_allele_identity` on
+`NM_007294.4:c.68_69del`, `NM_007294.4:c.5266dup` and `NM_000059.4:c.5946del` registers all three (CA003783,
+CA003404, CA023403), each with `dbSNP` in `external_records`. The answer names the database and drops its
+identifier, and it gives no coordinate either: `alleles.py` keeps only the names of `externalRecords`
+(`sorted(str(k) for k in external)`). Going from a name to an rsID still works on our surface by a second route:
+the coordinate from the draft row, then `lookup_variant` (17:43124027 ACT>A gives `rsid_candidates: [rs80357914]`).
+The allele tool alone, given only a name, stops at the CAID.
+The rest of the call held: `185delAG` is `malformed` with "not a negative", `NM_000410.4:c.845A>G` is
+`reference_mismatch` naming G, the `delAG` spelling collapses onto the same CAID as `del`, and four distinct
+alleles give `collapsed: false` with the judgement note.
+
+**Fixed (lead, 0.48.38, 8ed07af):** the half the tester's corroboration hit. `lookup_allele_identity` now returns
+`rsids`, read from the registry's dbSNP record of the allele (CA003783 → `rs80357914`), so a variant known only by
+name reaches `lookup_variant(rsid=...)` in one more call; an entry without an integer `rs` is skipped, not parsed from
+its URL. Tried live on CA003783. Residual: the other direction, rsID → CAID through upstream's
+`LitvarClient.node()`, is still not on our surface; it is RM151.
+
 ## F253 — `describe_machine_table` tells you to mark a hand-written row in tables that drop it, or refuse the marker
 
 **Found:** 2026-12-15 17:10-17:15Z, tester, plugin 0.48.37 (format 0.11.0), host MCP, unattended · **Severity:**
