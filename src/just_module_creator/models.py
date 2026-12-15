@@ -3103,6 +3103,23 @@ class DerivedComparison(BaseModel):
     rows_right: int | None = None
 
 
+class CheckComparison(BaseModel):
+    """One `verification.json` record on each side: what the check compared and found."""
+
+    check: str
+    verdict: str = Field(
+        description="`same` | `moved` | `left_only` | `right_only`, over subjects, findings and "
+        "skipped only. `moved` is not a source revising an answer: a check that compared ten "
+        "rows on one side and none on the other moved too. Read the counts."
+    )
+    left_subjects: int | None = None
+    right_subjects: int | None = None
+    left_findings: int | None = None
+    right_findings: int | None = None
+    left_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
+    right_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
+
+
 class MetadataDelta(BaseModel):
     """Something that moved which no identity records."""
 
@@ -3134,6 +3151,7 @@ class ModuleComparison(BaseModel):
     right_content_signature: str | None = None
     tables: list[TableComparison] = Field(default_factory=list)
     derived: list[DerivedComparison] = Field(default_factory=list)
+    checks: list[CheckComparison] = Field(default_factory=list)
     metadata: list[MetadataDelta] = Field(default_factory=list)
     unknown: list[Unknown] = Field(default_factory=list)
     note: str

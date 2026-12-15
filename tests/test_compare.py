@@ -18,11 +18,17 @@ import io
 import shutil
 from pathlib import Path
 
+import just_dna_format.verification as upstream_verification
 import pytest
 from conftest import REFERENCE_EXAMPLES
+from just_dna_compiler.compiler import authored_input_entries
+from just_dna_compiler.hints import DERIVED_TABLE_MODELS
+from just_dna_enricher.verification import read_verification
 
+from just_module_creator import compare
 from just_module_creator.compare import _window
 from just_module_creator.tools.comparison import _compare
+from just_module_creator.tools.refresh import ROSTER
 
 REFERENCE = REFERENCE_EXAMPLES / "hfe_hemochromatosis"
 
@@ -94,6 +100,11 @@ def test_a_module_against_an_identical_copy_moves_nothing(pair):
     assert (variants.unchanged, variants.added, variants.removed) == (13, 0, 0)
     assert variants.changed == []
     assert all(d.verdict == "same" for d in report.derived)
+    assert {"clin_sig_authority_calls.csv", "clin_sig_concordance.csv"} <= {
+        d.csv for d in report.derived
+    }, "F224: the two clin_sig tables are read, not skipped"
+    assert len(report.checks) == 9, "every record of the reference's verification.json"
+    assert all(c.verdict == "same" for c in report.checks)
     assert report.unknown == []
 
 
@@ -274,3 +285,99 @@ def test_an_example_shows_the_difference_rather_than_the_head():
 
 def test_short_values_are_shown_whole():
     assert _window("risk", "neutral") == ["risk", "neutral"]
+
+
+# --------------------------------------------------------------------------- #
+# F224: every derived table is read or named, and the check records are compared
+# --------------------------------------------------------------------------- #
+def test_every_derived_table_is_read_by_one_section() -> None:
+    """Upstream's roster against ours: the refresh roster, the signed-only tables and the
+    licence table's two spellings (compared as an authored table) cover it exactly."""
+    assert "resolution.csv" in DERIVED_TABLE_MODELS, "the anchor: upstream's roster is read"
+    ours = set(ROSTER) | set(compare.SIGNED_ONLY) | {"licensing.csv", "sources.csv"}
+    assert ours == set(DERIVED_TABLE_MODELS)
+    assert not set(ROSTER) & set(compare.SIGNED_ONLY), "one table, one reader"
+
+
+def test_a_moved_authority_call_is_reported(pair):
+    """F224: `clin_sig_authority_calls.csv` moved its ClinVar label and the report said
+    nothing. A fact cell edited on one side now moves its recomputed signature."""
+    left, right = pair
+    _rewrite(
+        right / "clin_sig_authority_calls.csv",
+        lambda rs: rs[0].update(clin_sig="likely_pathogenic"),
+    )
+    report = _compare(left, right, 12, 2)
+    calls = next(d for d in report.derived if d.csv == "clin_sig_authority_calls.csv")
+    assert calls.verdict == "moved"
+    assert calls.rows_left == calls.rows_right
+
+
+def test_a_derived_table_no_section_reads_is_named_in_unknown(pair, monkeypatch):
+    """The net under the roster: a table upstream names and nothing here reads is a line in
+    `unknown[]`, never a silent skip under a note that promises `unknown[]` is complete."""
+    left, right = pair
+    monkeypatch.setattr(
+        compare,
+        "SIGNED_ONLY",
+        {k: v for k, v in compare.SIGNED_ONLY.items() if k != "clin_sig_concordance.csv"},
+    )
+    report = _compare(left, right, 12, 2)
+    assert "clin_sig_concordance.csv" not in {d.csv for d in report.derived}
+    [line] = [u for u in report.unknown if u.subject == "clin_sig_concordance.csv"]
+    assert "read by no section" in line.reason
+
+
+@pytest.fixture
+def cheap_proof_of_work(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`attest` mines at this difficulty and `attestation_failure` reads the constant at call
+    time, so the two agree; the reference's own 20-bit attestation still passes."""
+    monkeypatch.setattr(upstream_verification, "VERIFICATION_DIFFICULTY_BITS", 4)
+
+
+def _reattest(spec: Path, **changes: dict) -> None:
+    """Rewrite `spec`'s verification.json with records changed, bound to its own bytes."""
+    path = spec / "verification.json"
+    doc = read_verification(path)
+    records = [r.model_copy(update=changes.get(r.check, {})) for r in doc.records]
+    upstream_verification.write_verification(
+        upstream_verification.attest(
+            records,
+            upstream_verification.module_binding(authored_input_entries(spec)),
+            producer="just-dna-enricher 0.11.0",
+            produced_at="2026-12-14T21:59:00Z",
+            difficulty=4,
+        ),
+        path,
+    )
+
+
+def test_a_check_that_compared_nothing_on_one_side_is_moved(pair, cheap_proof_of_work):
+    """F224, the tester's HFE pair: `placement_agreement` compared 10 placements on the
+    original and 0 (`nothing_to_check`) after a re-enrich, and the report said
+    `unknown: []`. A release string moving alone is not a move."""
+    left, right = pair
+    _reattest(
+        right,
+        placement_agreement={"subjects": 0, "skipped": "nothing_to_check"},
+        reference_allele={"release": "GRCh38.p14 2026-12"},
+    )
+    report = _compare(left, right, 12, 2)
+    by_check = {c.check: c for c in report.checks}
+    placement = by_check["placement_agreement"]
+    assert placement.verdict == "moved"
+    assert (placement.left_subjects, placement.right_subjects) == (10, 0)
+    assert placement.right_skipped == "nothing_to_check"
+    assert by_check["reference_allele"].verdict == "same", "a release string is not compared"
+    assert [c.check for c in report.checks if c.verdict != "same"] == ["placement_agreement"]
+
+
+def test_records_over_other_bytes_are_named_and_not_compared(pair):
+    """F138's rule: a side whose attestation no longer binds its bytes describes another
+    module, so none of its records is set against the other side's."""
+    left, right = pair
+    _rewrite(right / "variants.csv", lambda rs: rs[0].update(weight="0.5"))
+    report = _compare(left, right, 12, 2)
+    assert report.checks == []
+    [line] = [u for u in report.unknown if u.subject == "verification.json (right)"]
+    assert "describe other bytes" in line.reason

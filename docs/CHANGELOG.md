@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`compare_modules` reads every derived table and compares check records** (F224): it read seven derived sidecars of the fourteen upstream names and no `verification.json`, with `unknown: []`. The other seven (the two `clin_sig_*` tables, `colocalisations`, `consequences`, `expression_effects`, `ld_pairs`, `locus_to_gene`) are now compared on their fact signatures, a derived table nothing reads is named in `unknown[]`, and a new `checks[]` section sets each check record's subjects, findings and skip reason side by side, so a check that compared ten rows on one side and none on the other reads `moved`.
+
 - **A check that compared nothing for want of a re-derive names the route** (F223): after an authored edit or a `reverse_module`, `enrich_module` writes `placement_agreement` back under its own name over 0 subjects, because upstream compares recorded `resolution.csv` rows only under `--rederive`. `enrich_module` now warns when a check it recorded was skipped that way, `audit_module`'s `checks_that_never_ran` and every upstream line naming `--rederive` say that here it is `refresh_sidecar(sidecar='resolution.csv')`, and `reverse_module`'s `next`, `verification.md` and `module-refresh` say so.
 
 - **`registry_search` shows a module's subtitle** (F226): each card now carries `short_description`, so a subtitle set with `registry_set_subtitle` reads back from a search as well as from `registry_get_module`.

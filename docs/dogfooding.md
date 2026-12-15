@@ -103,26 +103,6 @@ edit, `subjects: 5`, four copies), whose warning says the leg "runs again in ful
 
 ---
 
-## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
-
-**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·
-**Severity:** low · **Status:** open; ours (`tools/comparison.py`, `compare.compare_derived`; to the lead). Asset
-`assets/compare_modules_unread_files_hfe`.
-
-The answer's note says *"`unknown[]` says what this report is not telling you"*. From the HFE original
-(`r40_hfe_rev`) to its reversed, re-enriched, closed copy (`r46_close_enrich`) it returned `content: same`, two
-derived sidecars `same`, and `unknown: []`, while `verification.json` differs on both sides (`placement_agreement`
-10 → 0 subjects, `skipped: nothing_to_check`; producer 0.7.3 → 0.11.0) and `clin_sig_authority_calls.csv` moved
-its ClinVar release label. `derived[]` is `refresh.ROSTER`'s seven sidecars; upstream's `hints.DERIVED_TABLE_MODELS`
-names sixteen; `licensing.csv`/`sources.csv` are compared as authored tables, which leaves seven derived tables
-unread (`clin_sig_authority_calls`, `clin_sig_concordance`, `colocalisations`, `consequences`,
-`expression_effects`, `ld_pairs`, `locus_to_gene`); the two `clin_sig_*` are shown here, the other five are read
-off the code. `clin_sig_concordance`'s manifest block carries a fact signature. Taking `DERIVED_TABLE_MODELS` whole
-as the roster would report the licence table twice. RM19 and the 0.12.0 changelog record no decision to leave
-`verification.json` out. The cheap repair is
-an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
-source's answer), so it is the lead's to decide, not to infer.
-
 ## F220 — `enrich_facts` re-run after ClinGen's file date moved adds a second, identical dosage row per gene and blanks the licence row's release; the strict compile ships both
 
 **Found:** 2026-12-12, tester, plugin 0.48.32 (enricher 0.10.0), host MCP, unattended, rechecking F216 ·

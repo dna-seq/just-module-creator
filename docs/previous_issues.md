@@ -6,6 +6,28 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F224 — `compare_modules` reads seven derived sidecars and no `verification.json`, skips the rest without a line, and says `unknown[]` lists what it is not telling you
+
+**Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F223 ·
+**Severity:** low · **Status:** open; ours (`tools/comparison.py`, `compare.compare_derived`; to the lead). Asset
+`assets/compare_modules_unread_files_hfe`.
+
+The answer's note says *"`unknown[]` says what this report is not telling you"*. From the HFE original
+(`r40_hfe_rev`) to its reversed, re-enriched, closed copy (`r46_close_enrich`) it returned `content: same`, two
+derived sidecars `same`, and `unknown: []`, while `verification.json` differs on both sides (`placement_agreement`
+10 → 0 subjects, `skipped: nothing_to_check`; producer 0.7.3 → 0.11.0) and `clin_sig_authority_calls.csv` moved
+its ClinVar release label. `derived[]` is `refresh.ROSTER`'s seven sidecars; upstream's `hints.DERIVED_TABLE_MODELS`
+names sixteen; `licensing.csv`/`sources.csv` are compared as authored tables, which leaves seven derived tables
+unread (`clin_sig_authority_calls`, `clin_sig_concordance`, `colocalisations`, `consequences`,
+`expression_effects`, `ld_pairs`, `locus_to_gene`); the two `clin_sig_*` are shown here, the other five are read
+off the code. `clin_sig_concordance`'s manifest block carries a fact signature. Taking `DERIVED_TABLE_MODELS` whole
+as the roster would report the licence table twice. RM19 and the 0.12.0 changelog record no decision to leave
+`verification.json` out. The cheap repair is
+an `unknown[]` line per file present and unread; comparing check records is a design question (an outcome, not a
+source's answer), so it is the lead's to decide, not to infer.
+
+**Resolved here 2026-12-15:** `compare_modules` now reads every derived table upstream names: `refresh.ROSTER`'s seven plus `compare.SIGNED_ONLY`, the other seven paired with upstream's signature functions (hand-kept, held to `hints.DERIVED_TABLE_MODELS` by a test), and a table nothing reads is a line in `unknown[]`. `verification.json` is compared in a new `checks[]` section, my call on the design question: what each check compared and found (subjects, findings, skip reason), never its release or producer, so `placement_agreement` 10 → 0 shows as `moved`; a side whose records no longer bind its bytes is named in `unknown[]` and not compared (F138's rule). Tests in `tests/test_compare.py` (the F224 block), each failing on the old code. `compare_to_published` reads six manifest fact blocks and no check records: a separate item, the lead's.
+
 ## F223 — after `reverse_module`, re-running `enrich_module` restores `placement_agreement` by name with nothing compared; only `refresh_sidecar` brings it back whole
 
 **Found:** 2026-12-14, tester, plugin 0.48.33 (just-dna 0.11.0), host MCP, unattended, finishing F212's re-attest

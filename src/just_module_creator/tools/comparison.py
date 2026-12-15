@@ -34,6 +34,7 @@ from just_module_creator import compare
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     ChangeGroupOut,
+    CheckComparison,
     ComparedSide,
     DerivedComparison,
     FileDelta,
@@ -123,7 +124,10 @@ def register_comparison(mcp: FastMCP, settings: Settings) -> None:
         **`derived[]` is separate on purpose** — the authored side answers *did somebody
         edit this module*, the derived side *did a source say something different* — and
         sidecars are compared on fact signatures recomputed from disk, so a fresh
-        `fetched_at` is excluded by construction rather than by filtering.
+        `fetched_at` is excluded by construction rather than by filtering. `checks[]` is
+        a third question, read from `verification.json`: what each recorded check
+        compared and found (subjects, findings, skip reason), so a check that compared
+        ten rows on one side and none on the other shows as `moved`.
 
         **What it will not do, and none of it is "not yet".** No write path and no
         parameter that could become one. It never says which side is right: a later
@@ -267,8 +271,28 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
             )
         )
 
-    derived_diffs, derived_notes = compare.compare_derived(left, right, ROSTER)
+    roster = {**ROSTER, **compare.SIGNED_ONLY}
+    derived_diffs, derived_notes = compare.compare_derived(left, right, roster)
     unknown += [Unknown(subject=s, reason=r) for s, r in derived_notes]
+    read = set(roster) | {
+        t.spelling for tables in (left_tables, right_tables) for t in tables.values()
+    }
+    unknown += [Unknown(subject=s, reason=r) for s, r in compare.unread_derived(left, right, read)]
+    check_diffs, check_notes = compare.compare_checks(left, right)
+    unknown += [Unknown(subject=s, reason=r) for s, r in check_notes]
+    checks = [
+        CheckComparison(
+            check=c.check,
+            verdict=c.verdict,
+            left_subjects=c.left.subjects if c.left else None,
+            right_subjects=c.right.subjects if c.right else None,
+            left_findings=c.left.findings if c.left else None,
+            right_findings=c.right.findings if c.right else None,
+            left_skipped=c.left.skipped if c.left else None,
+            right_skipped=c.right.skipped if c.right else None,
+        )
+        for c in check_diffs
+    ]
     derived = [
         DerivedComparison(
             csv=d.csv,
@@ -321,11 +345,14 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
         right_content_signature=right_sig,
         tables=tables,
         derived=derived,
+        checks=checks,
         metadata=metadata,
         unknown=unknown,
         note=(
-            "What moved, never which side is right. `metadata[]` carries what moved that no "
-            "identity records, and `unknown[]` says what this report is not telling you. "
+            "What moved, never which side is right. `checks[]` says what each recorded check "
+            "compared and found, which is neither an edit nor a source's answer. `metadata[]` "
+            "carries what moved that no identity records, and `unknown[]` says what this report "
+            "is not telling you. "
             "`artifact.digest` is deliberately absent: comparing it needs both manifests, and "
             "across two compiler versions it differs for a reason nobody asked about."
         ),

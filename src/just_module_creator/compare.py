@@ -29,14 +29,19 @@ Two rules the implementation turns on:
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 from just_dna_compiler import compiler, draft
-from just_dna_format import layout
+from just_dna_compiler.compiler import authored_input_entries
+from just_dna_compiler.hints import DERIVED_TABLE_MODELS
+from just_dna_enricher.verification import read_verification
+from just_dna_format import integrity, layout
+from just_dna_format.manifest import VerificationRecord
+from just_dna_format.verification import attestation_failure, module_binding
 from pydantic import BaseModel
 
 #: Authored tables whose edits move `sources.signature` rather than
@@ -393,6 +398,116 @@ def _read_sidecar(path: Path, sidecar: Any, name: str) -> tuple[str | None, int 
     if errors:
         return None, None, errors[0]
     return sidecar.signature(rows), len(rows), None
+
+
+@dataclass(frozen=True)
+class SignedTable:
+    """A derived table read by its fact signature that no refresh pass re-derives."""
+
+    model: type[BaseModel]
+    signature: Callable[[Sequence[BaseModel]], str]
+
+
+#: F224: the derived tables `refresh.ROSTER` does not carry, each with upstream's signature
+#: function. Hand-kept because the compiler pairs table and function inside its manifest
+#: builder and enumerates the pairing nowhere public; the model is upstream's own
+#: (`hints.DERIVED_TABLE_MODELS`), and `test_every_derived_table_is_read_by_one_section`
+#: holds these keys, `ROSTER` and the authored spellings to that roster.
+_SIGNATURES: dict[str, Callable[[Sequence[BaseModel]], str]] = {
+    "clin_sig_authority_calls.csv": integrity.clin_sig_authority_call_signature,
+    "clin_sig_concordance.csv": integrity.clin_sig_concordance_signature,
+    "colocalisations.csv": integrity.colocalisation_signature,
+    "consequences.csv": integrity.consequence_signature,
+    "expression_effects.csv": integrity.expression_effect_signature,
+    "ld_pairs.csv": integrity.ld_pair_signature,
+    "locus_to_gene.csv": integrity.locus_to_gene_signature,
+}
+SIGNED_ONLY: dict[str, SignedTable] = {
+    name: SignedTable(DERIVED_TABLE_MODELS[name], fn) for name, fn in _SIGNATURES.items()
+}
+
+
+def unread_derived(
+    left_dir: Path, right_dir: Path, read: set[str]
+) -> list[tuple[str, str]]:
+    """Derived tables upstream names that sit on disk and no section of the report read.
+
+    The net under the roster: a table upstream adds lands here, named, rather than being
+    skipped without a line while the note promises `unknown[]` says what is not told.
+    """
+    return [
+        (
+            name,
+            "a derived table upstream names, present here and read by no section of this "
+            "report: nothing is said of whether it moved",
+        )
+        for name in sorted(DERIVED_TABLE_MODELS)
+        if name not in read and ((left_dir / name).is_file() or (right_dir / name).is_file())
+    ]
+
+
+@dataclass
+class CheckDiff:
+    """One check record on each side: what it compared and what it found, not its source."""
+
+    check: str
+    verdict: str
+    left: VerificationRecord | None
+    right: VerificationRecord | None
+
+
+def _records(spec_dir: Path) -> tuple[dict[str, VerificationRecord] | None, str | None]:
+    """A side's check records by name; `{}` when it has no file; None with why when unusable."""
+    path = spec_dir / layout.VERIFICATION_JSON
+    if not path.is_file():
+        return {}, None
+    try:
+        doc = read_verification(path)
+    except (ValueError, OSError) as exc:
+        return None, f"could not be read: {exc}"
+    # F138's rule, as `audit.checks_that_never_ran` reads it: records attested over other
+    # bytes describe another module, so comparing them would report on neither side.
+    stale = attestation_failure(doc, module_binding(authored_input_entries(spec_dir)))
+    if stale is not None:
+        return None, f"its records describe other bytes, so none is compared: {stale}"
+    return {r.check: r for r in doc.records}, None
+
+
+def _outcome(record: VerificationRecord) -> tuple[int, int, str | None]:
+    return record.subjects, record.findings, record.skipped
+
+
+def compare_checks(
+    left_dir: Path, right_dir: Path
+) -> tuple[list[CheckDiff], list[tuple[str, str]]]:
+    """Compare the two sides' `verification.json` records, check by check (F224).
+
+    A third question beside the other two: not *did somebody edit this* nor *did a source
+    answer differently*, but *what did each check compare, and what did it find*. So the
+    verdict reads `subjects`, `findings` and `skipped` only. `release`, `checked_at`,
+    `producer` and `detail` move on an innocent re-run and are not compared. A record over
+    0 subjects where the other side compared ten is `moved`, which is the case F223 hid.
+    """
+    left, left_why = _records(left_dir)
+    right, right_why = _records(right_dir)
+    unknown = [
+        (f"{layout.VERIFICATION_JSON} ({side})", why)
+        for side, why in (("left", left_why), ("right", right_why))
+        if why
+    ]
+    if left is None or right is None:
+        return [], unknown
+    out: list[CheckDiff] = []
+    for check in sorted(set(left) | set(right)):
+        a, b = left.get(check), right.get(check)
+        if a is None:
+            verdict = "right_only"
+        elif b is None:
+            verdict = "left_only"
+        else:
+            verdict = "same" if _outcome(a) == _outcome(b) else "moved"
+        out.append(CheckDiff(check=check, verdict=verdict, left=a, right=b))
+    return out, unknown
 
 
 def compare_derived(

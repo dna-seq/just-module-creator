@@ -176,6 +176,11 @@ dangerous answer.
 and `licensing.csv` is authored and **outside `content_signature`**, so a licence edit that looks
 invisible is not: it moves `sources.signature` alone.
 
+**`checks[]` is a third question**, beside *did somebody edit this* and *did a source answer
+differently*: what each `verification.json` record compared and found. A `moved` there is not a source
+revision; `placement_agreement` at 10 subjects on one side and 0 (`nothing_to_check`) on the other is
+a check that stopped comparing, after an authored edit, until `refresh_sidecar` re-derives.
+
 For two published versions, the acquisition is still yours and the comparison is not:
 
 ```
