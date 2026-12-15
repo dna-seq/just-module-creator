@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
 
-**Found:** 2026-12-15 02:56-03:00Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
+**Found:** 2026-12-15 02:55-02:57Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
 **Severity:** low (wording in a `CORE` description; `toolbox()` itself lists all thirteen) · **Status:** open; ours
 (`toolbox.py`'s description; to the lead). Asset `assets/toolbox_docstring_roster`.
 
