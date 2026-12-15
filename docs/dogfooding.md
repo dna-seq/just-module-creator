@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F243 — `search_trait_terms` sets `replacement_checked: "obsolete"` beside a successor the same answer lists as current
+
+**Found:** 2026-12-15 02:58-03:00Z, tester, plugin 0.48.36, host MCP, unattended · **Severity:** low (a field that
+reads as the opposite of what it carries; the tester misread it) · **Status:** open; ours (`TermHit`,
+`traitsearch.search_terms`; to the lead). Asset `assets/trait_search_replacement_checked`.
+
+On "hereditary hemochromatosis", EFO_0006513 comes back `replaced_by: MONDO_0021001, replacement_checked: "obsolete"`
+while MONDO_0021001 sits in the same answer's `current` (and `lookup_identifier` says `current`); likewise
+MONDO_0016363 → MONDO_0006507. The field's description makes the value the obsolete term's own state, the same on
+every row, so it says only that the question was put; beside `replaced_by` it reads as "the successor is obsolete",
+against `next_step`'s *"`replaced_by` names its current successor"*. Nothing checks the successor's state.
+
 ## F242 — `toolbox`'s description names nine of its thirteen groups, and a layered size neither listing has
 
 **Found:** 2026-12-15 02:55-02:57Z, tester, plugin 0.48.36, host MCP and this checkout in process, unattended ·
