@@ -402,7 +402,7 @@ nothing was measured.
   *"'gene_metrics.csv' is not an authored table of this format. Known: [...]"* — over the same
   thirteen kinds. `frequencies.md` quotes the library form; both are right for the surface each
   names.) It appears in `list_tables()` only under `sidecars`. Use
-  `authoring_reference` instead — see below.
+  `describe_machine_table` instead — see below.
 - **No missense confidence interval.** `oe_lof`/`oe_lof_lower`/`loeuf` carry the LoF interval;
   `oe_mis` has neither bound. Deliberate scope, not an oversight.
 - **No `lof_hc_lc.*` or `mis_pphen.*` columns.** "refinements of the same two axes, and carrying all
@@ -496,15 +496,10 @@ Two more asks aimed elsewhere, kept separate because they are not lite's:
 ## Ask the live schema
 
 `describe_table` and `table_requirements` **refuse this table** — it is not in `draft.DRAFTABLE`.
-Use these instead:
+Use this instead:
 
 ```
-# The generated description, including GeneMetricsRow and the dosage vocabulary:
-authoring_reference()                    # → models["GeneMetricsRow"], vocabularies["dosage_sensitivity"]
-authoring_reference(schemas=true)        # → raw JSON Schema
-
-# Verified: reference._ALL_MODELS contains GeneMetricsRow,
-# which is what makes the above true and what makes `status` enforced.
+describe_machine_table("gene_metrics.csv")   # every column, with its type, category and vocabulary
 ```
 
 ```python

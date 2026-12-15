@@ -714,3 +714,14 @@ def test_every_table_upstream_names_has_a_dossier():
         assert table in tables, f"{table} left upstream's sets; drop it from _COVERED_INSIDE"
         text = (references / f"{host}.md").read_text(encoding="utf-8")
         assert f"{table}.csv" in text, f"{host}.md no longer names {table}.csv"
+
+
+def test_no_skill_passes_describe_spec_file_an_argument() -> None:
+    """F256: four lines taught `describe_spec_file("overrides.csv")`; the tool takes none."""
+    calls = [
+        (path.relative_to(SKILLS), call)
+        for path in SKILLS.rglob("*.md")
+        for call in re.findall(r"describe_spec_file\([^)]*\)", path.read_text(encoding="utf-8"))
+    ]
+    assert calls  # the instrument: the skills do name the call
+    assert [c for c in calls if c[1] != "describe_spec_file()"] == []

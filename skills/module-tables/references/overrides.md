@@ -5,8 +5,7 @@
 > `RECOGNIZED_SPEC_FILES` in registry 0.25.0 (our `S19`), which is the pair of facts that makes it
 > safe to teach: the compiler drafts it, and a server-side rebuild carries it instead of dropping
 > it. Anchor on symbol names — `overrides.OVERRIDABLE_TABLES`, `overrides.apply_overrides` — not on
-> `file:line`. **Neither release is cut**: both are installed here from sibling checkouts, so
-> confirm with `describe_spec_file("overrides.csv")` before acting on any specific cell.
+> `file:line`. Confirm with `describe_table("overrides.csv")` before acting on any specific cell.
 
 ## In one paragraph
 
@@ -24,7 +23,7 @@ said.** Those are now two different questions with two different answers.
 |---|---|
 | Model + module | `just_dna_format.overrides.OverrideRow` (`schema/src/just_dna_format/overrides.py`) |
 | Parquet | `overrides.parquet` — in `ARTIFACT_PARQUETS`, so in `artifact.digest` |
-| Natural / dedup key | `(table, subject, member, field)` — the model's own `_KEY_FIELDS`; ask `describe_spec_file` rather than trusting this line |
+| Natural / dedup key | `(table, subject, member, field)` — the model's own `_KEY_FIELDS`; ask `describe_table("overrides.csv")` rather than trusting this line |
 | Authored or machine-produced | **authored.** An `AuthoredModel`, `extra="forbid"` |
 | Who writes it | you. The compiler's drafter can scaffold one; nothing fetches one |
 | In `content_signature`? | **Yes**, and only by its value cells — `table`/`subject`/`member`/`field`/`operation`/`value`. `reason`/`decided_by`/`decided_at` are excluded (format `S87`/`RM180`, ours) |
@@ -52,7 +51,7 @@ those three via `base.content_identity_exclusions(OverrideRow)`.
 
 ### 2. The three operations are not symmetric, and `member` is where they differ
 
-Ask `describe_spec_file("overrides.csv")` for the operation vocabulary; what the tool cannot tell
+Ask `describe_table("overrides.csv")` for the operation vocabulary; what the tool cannot tell
 you is the asymmetry, so it is here:
 
 - **`update`** corrects one field of one derived row. It is the **only** operation that may go
@@ -162,7 +161,7 @@ a source that disagrees with it** — see `module-weights` and the discriminator
 
 ## How to write one
 
-`describe_spec_file("overrides.csv")` for the live columns and the operation vocabulary, then
+`describe_table("overrides.csv")` for the live columns and the operation vocabulary, then
 `lint_rows` and `validate_module` — the overlay's file-level rules run in both. Two of those rules
 are newer than the column list and are worth knowing before you hit them:
 

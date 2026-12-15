@@ -123,6 +123,6 @@ re-run; [`module-refresh`](../../module-refresh/GUIDE.md) owns that procedure.
 
 ```
 describe_machine_table("locus_to_gene.csv")
-describe_spec_file("overrides.csv")        # how a correction names subject and member
+describe_table("overrides.csv")            # how a correction names subject and member
 provision_caches()                         # is the opentargets lane here, and what it costs
 ```

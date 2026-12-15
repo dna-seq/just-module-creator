@@ -144,7 +144,7 @@ against format/compiler 0.6.1. Baseline: `artifact.digest sha256:6c6e103d14f9…
 
 Required unconditionally. `ModuleSpecConfig` requires exactly one thing: `module:`, and inside it
 `title`, `description`, `report_title`, `name`. Everything else is defaulted or optional
-(`authoring_reference()['models']['ModuleSpecConfig']`).
+(`describe_spec_file()`).
 
 What it drags in: nothing directly, but it *decides* what the rest of the directory means.
 `genome_build` decides the identity key of every variant row (see Gotcha 2) and gates whether the
@@ -303,8 +303,8 @@ Ordered by how likely a first-timer is to hit them.
 
 ## What does not exist
 
-- **No `describe_table` for this file.** The tool surface covers CSV kinds only; `authoring_reference()`
-  is the sole route (see the last section). Not a documented deferral — just a gap.
+- **No `describe_table` for this file.** It covers CSV kinds, and answers `module_spec.yaml` by naming
+  `describe_spec_file()`, which describes every key and block here (see the last section).
 - **No SPDX validation on `license:`.** Any string is accepted. The compiler compares it to
   `licensing.csv` for *equality* and nothing more; an SPDX compatibility matrix was refused as
   *"world-knowledge that would go stale, and the compiler is not the tier that should hold it"*.
@@ -436,11 +436,14 @@ by nothing in the annotation path. `defaults`, `authorship`, `panel`, `report_ti
 ## Ask the live schema
 
 Nothing in this file that is a *value* is stable across releases; everything quoted above is stamped
-format 0.6.1. **`describe_table` / `table_requirements` / `get_template` do not accept
-`module_spec.yaml`** — they take CSV kinds only and will answer *"Unknown table kind"*. Use:
+format 0.6.1. Use:
 
 ```
-authoring_reference()          # the whole DSL, generated from the live models. Carries
+describe_spec_file()           # this file: every top-level key and every block it carries,
+                               # with each block's keys, roles and kinds. One ordinary result
+
+authoring_reference()          # the whole DSL: far past a host's result limit, so only for what
+                               # the call above lacks. Carries
                                #   models: ModuleSpecConfig, ModuleInfo, Defaults, Display,
                                #           Weighting, Contribution, GenePanelSpec
                                #   registry_stamped_keys  — the three keys you must not author,

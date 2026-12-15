@@ -382,12 +382,10 @@ through `draft.DRAFTABLE`, which holds authored tables only, and raise
 the file is unreadable or that its rows are untouchable — `describe_machine_table("resolution.csv")`
 answers it in full. (Nor is a hand-written row here forbidden: `source` documents
 `manual` for exactly that, and `refresh_sidecar` recognises and protects such rows. What is wrong is an
-**unmarked** cell, which nothing downstream can tell from a fetched fact.) The other live-schema routes:
+**unmarked** cell, which nothing downstream can tell from a fetched fact.)
 
 ```
-authoring_reference()                      # JSON; ["models"]["ResolutionRow"] has every column,
-                                           # type, category (required/defaulted/optional) and description
-authoring_reference(schemas=true)           # raw JSON Schema, incl. the vocabulary annotations
+describe_machine_table("resolution.csv")   # every column, type, category and description
 list_tables()                              # names resolution.csv under `sidecars`
 ```
 

@@ -338,7 +338,7 @@ Use them like this:
   `vocab.RECOMMENDED_AUTHOR_KINDS` — a human ladder plus `ai` with a scale tag). A joint human+AI
   contribution is **two entries**, each with its own `kind`; there is deliberately no `hybrid` tag,
   and that was refused with a reason: *hybrid what — a human plus a small model, or a certified expert
-  plus a SOTA swarm?* (`vocab.py`). Call `authoring_reference` for the live members; do not
+  plus a SOTA swarm?* (`vocab.py`). Call `describe_spec_file` for the live members; do not
   quote this paragraph's vocabulary in a module.
 - **What was checked, and did it pass → `verification.json`.** Written by the enricher, bound to the
   authored bytes by `module_hash`, and **dropped wholesale by the compiler when the binding no longer
@@ -509,7 +509,7 @@ print(aggregate_logs.__doc__)                       # trust this over SCHEMAS.md
 ```
 
 For the three *structured* homes a claim about who-did-what belongs in, use the tools rather than this
-file: `authoring_reference()` for the `authorship:` block's live roles and kinds, and
+file: `describe_spec_file()` for the `authorship:` block's live roles and kinds, and
 
 ```python
 from just_dna_format.vocab import VALID_AUTHOR_ROLES, RECOMMENDED_AUTHOR_KINDS
