@@ -26,7 +26,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from mcp.types import ToolAnnotations
 
-from just_module_creator import overrides
+from just_module_creator import overrides, prune
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import OverrideResult, PruneResult, ReviewQueue
 from just_module_creator.settings import Settings
@@ -36,6 +36,37 @@ from just_module_creator.tools.refresh import capture_dir, capture_now, finalize
 log = get_logger()
 
 AUTHORING_LOG = "logs/authoring.log"
+
+#: How many dropped keys a `prune_rows` answer lists; `dropped_distinct` counts them all.
+DROPPED_KEYS_SHOWN = 50
+
+
+def _prune_refusal(
+    table: str,
+    unmatched: list[str],
+    ambiguous: dict[str, list[str]],
+    allow_unmatched: bool,
+    kept_rows: list[dict[str, str]],
+    unkeyed_kept: int,
+) -> str | None:
+    """Why a real `prune_rows` run touches nothing, or `None`. A dry run answers the same text."""
+    if ambiguous:
+        named = "; ".join(f"{v} reaches {', '.join(a)}" for v, a in ambiguous.items())
+        return (
+            f"{len(ambiguous)} keep value(s) name more than one allele in {table} ({named}). "
+            "Which one was meant is your call: name each allele you keep by its key. "
+            "Nothing was touched."
+        )
+    if unmatched and not allow_unmatched:
+        return (
+            f"{len(unmatched)} keep value(s) match no row in {table} "
+            f"({', '.join(unmatched[:10])}). A typo there drops the row it meant to "
+            "keep. Fix the list, or pass allow_unmatched=true if they are meant to be "
+            "absent. Nothing was touched."
+        )
+    if len(kept_rows) == unkeyed_kept:
+        return "The keep-list keeps no row. Nothing was touched."
+    return None
 
 
 def move_line(record: overrides.OverrideRecord, replaced: bool) -> str:
@@ -218,9 +249,15 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
     # module-curate says in bold that no tool makes it. That still holds: the keep-list is
     # the decision and it arrives as an argument; this applies it and decides nothing —
     # "making decision != executing it", in the owner's words (CLAUDE.md §10). Hence the
-    # refusal on unmatched keep values: guessing that a typo meant the nearby rsID would be
-    # the tool deciding. Rows are destroyed, so the capture-then-verify rule from
-    # refresh_sidecar applies, reusing its capture root outside the spec directory.
+    # refusals on an unmatched keep value and on one reaching several alleles: guessing that a
+    # typo meant the nearby rsID, or which allele at a position was meant, would be the tool
+    # deciding. Rows are destroyed, so the capture-then-verify rule from refresh_sidecar
+    # applies, reusing its capture root outside the spec directory.
+    #
+    # F231: one `key_column` could not name both shapes `draft_from_clinvar` writes into one
+    # variants.csv (rsID rows and positional rows, RM449), so by default a value is matched
+    # against the row's variant identity (`prune.identities`). F232: the dry run answers the
+    # refusal the real run gives, and a trim of a locus table says which studies it orphaned.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Apply an author's keep-list to one authored table",
@@ -236,27 +273,28 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
         reason: str,
         recorded_by: str,
         source_name: str,
-        key_column: str = "rsid",
+        key_column: str | None = None,
         allow_unmatched: bool = False,
         dry_run: bool = False,
     ) -> PruneResult:
-        """Keep only the rows of one authored table whose `key_column` is in `keep`.
+        """Keep only the rows of one authored table that `keep` names.
 
         **The keep-list is the curation decision, and it is yours; this tool makes
-        none.** It applies the list it is handed — trimming a drafted
-        `pharm_variants.csv` to a panel's rsIDs, say — and logs the trim as one
-        table-scope record (`field="rows"`, counts in `authored_value`, your `reason`
-        saying how the list was derived). A keep value that matches no row is usually a
-        typo that would drop the row it meant, so a real run **refuses** on any unless
-        `allow_unmatched=true`; `dry_run` shows the counts, the dropped keys and the
-        unmatched values and writes nothing.
+        none.** By default a value names a row by its variant identity: an rsID,
+        `chrom:start:ref:alts` (one allele, as `validate_module` prints it),
+        `chrom:start:ref`, or a `variant_key`, so one list can mix rsID and positional
+        rows. A value reaching several alleles, or matching no row, is refused
+        (`allow_unmatched=true` lets the second through); rows naming no variant are
+        kept. In a table without `alts` (`studies.csv`) an allele key also matches its
+        position, so the list that trimmed `variants.csv` trims its studies.
+        `key_column` matches one column exactly instead, for a table with no identity.
 
-        Before rewriting, the table's bytes are copied **outside** the spec directory,
-        read back and hash-verified; a capture that does not verify means nothing is
-        touched, and `capture` says where the old rows are. Derived sidecars are refused
-        — re-derive those with `refresh_sidecar` — and so is a trim that keeps nothing,
-        which is removing the file: do that by hand and log it with `record_override`
-        (`field="file"`). `reason` and `recorded_by` publish verbatim in the log.
+        `dry_run` writes nothing and answers the same refusal a real run gives.
+        Trimming a locus table reports the `studies.csv` rows it orphaned. The old
+        table is copied **outside** the spec directory and hash-verified before
+        rewriting. Derived sidecars are refused (use `refresh_sidecar`), and so is a
+        trim that keeps nothing. One table-scope record is logged; `reason` and
+        `recorded_by` publish verbatim.
         """
         target = resolve_dir(spec_dir, settings)
         path = target / table
@@ -278,49 +316,78 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
             newline = "\r\n" if b"\r\n" in raw.split(b"\n", 1)[0] + b"\n" else "\n"
             reader = csv.DictReader(io.StringIO(text, newline=""))
             header = list(reader.fieldnames or [])
-            if key_column not in header:
-                raise ToolError(
-                    f"{table} has no column {key_column!r}; its columns are {', '.join(header)}."
-                )
             rows = list(reader)
-            wanted = {k.strip() for k in keep if k.strip()}
-            kept_rows = [r for r in rows if (r.get(key_column) or "").strip() in wanted]
-            gone = [r for r in rows if (r.get(key_column) or "").strip() not in wanted]
-            present = {(r.get(key_column) or "").strip() for r in rows}
-            unmatched = sorted(wanted - present)
-            dropped_keys = sorted({(r.get(key_column) or "").strip() for r in gone} - {""})
+            wanted = sorted({k.strip() for k in keep if k.strip()})
+            if key_column is None:
+                if not prune.identity_mode(header):
+                    raise ToolError(
+                        f"{table} carries no variant identity (rsid, or chrom and start); name "
+                        f"the column to match with key_column. Its columns are {', '.join(header)}."
+                    )
+                label = prune.IDENTITY_LABEL
+                chosen = prune.select(rows, header, wanted)
+                kept_rows, gone = chosen.kept, chosen.gone
+                unmatched, ambiguous = chosen.unmatched, chosen.ambiguous
+                unkeyed_kept, blank = chosen.unkeyed_kept, 0
+                gone_keys = {prune.allele(r) or "" for r in gone} - {""}
+            else:
+                if key_column not in header:
+                    raise ToolError(
+                        f"{table} has no column {key_column!r}; "
+                        f"its columns are {', '.join(header)}."
+                    )
+                label = key_column
+                wanted_set = set(wanted)
+                kept_rows = [r for r in rows if (r.get(key_column) or "").strip() in wanted_set]
+                gone = [r for r in rows if (r.get(key_column) or "").strip() not in wanted_set]
+                present = {(r.get(key_column) or "").strip() for r in rows}
+                unmatched, ambiguous, unkeyed_kept = sorted(wanted_set - present), {}, 0
+                blank = sum(1 for r in gone if not (r.get(key_column) or "").strip())
+                gone_keys = {(r.get(key_column) or "").strip() for r in gone} - {""}
+            dropped_keys = sorted(gone_keys)
+            orphans, orphans_why = (
+                prune.orphaned_studies(target, table, rows, kept_rows) if gone else ([], None)
+            )
             result = PruneResult(
                 table=table,
-                key_column=key_column,
+                key_column=label,
                 dry_run=dry_run,
                 rows_before=len(rows),
                 kept=len(kept_rows),
                 dropped=len(gone),
-                dropped_keys=dropped_keys[:50],
-                blank_key_rows=sum(1 for r in gone if not (r.get(key_column) or "").strip()),
+                dropped_keys=dropped_keys[:DROPPED_KEYS_SHOWN],
+                dropped_distinct=len(dropped_keys),
+                dropped_keys_truncated=len(dropped_keys) > DROPPED_KEYS_SHOWN,
+                blank_key_rows=blank,
+                unkeyed_kept=unkeyed_kept,
                 unmatched_keep=unmatched,
+                ambiguous_keep=ambiguous,
+                orphaned_studies=None if orphans is None else len(orphans),
+                orphaned_study_keys=sorted(set(orphans or []))[:DROPPED_KEYS_SHOWN],
+                orphans_not_counted=orphans_why,
             )
-            if dry_run:
-                return result
-            if unmatched and not allow_unmatched:
-                result.refused = (
-                    f"{len(unmatched)} keep value(s) match no row in {table} "
-                    f"({', '.join(unmatched[:10])}). A typo there drops the row it meant to "
-                    "keep. Fix the list, or pass allow_unmatched=true if they are meant to be "
-                    "absent. Nothing was touched."
+            if orphans:
+                result.next_step = (
+                    f"{len(orphans)} studies.csv row(s) now cite a variant this trim removed "
+                    "(validate_module warns study_variant_orphan). To drop them, run prune_rows "
+                    "on studies.csv with the same keep list: an allele key matches its position "
+                    "there, and a study row naming no variant is kept. Pass allow_unmatched=true "
+                    "if a kept variant has no study row."
                 )
+            refusal = _prune_refusal(
+                table, unmatched, ambiguous, allow_unmatched, kept_rows, unkeyed_kept
+            )
+            if refusal:
+                result.refused = refusal
                 return result
-            if not kept_rows:
-                result.refused = "The keep-list keeps no row. Nothing was touched."
-                return result
-            if not gone:
+            if dry_run or not gone:
                 return result
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
             directory = capture_dir(settings, target, f"prune-{table}")
             capture, verified = capture_now(
                 directory,
                 path,
-                {"table": table, "rows": len(rows), "captured_at": stamp, "key": key_column},
+                {"table": table, "rows": len(rows), "captured_at": stamp, "key": label},
             )
             if not verified:
                 result.capture = str(capture)
@@ -335,19 +402,15 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
             writer.writerows(kept_rows)
             path.write_text(out.getvalue(), encoding="utf-8", newline="")
             result.capture = str(finalize_capture(directory, stamp))
+            summary = f"kept {len(kept_rows)} of {len(rows)} by {label}; dropped {len(gone)}"
             record = overrides.OverrideRecord(
                 variant_key=table,
                 field="rows",
-                authored_value=(
-                    f"kept {len(kept_rows)} of {len(rows)} by {key_column}; "
-                    f"dropped {len(gone)}"
-                ),
+                authored_value=summary,
                 source_name=source_name,
                 reason=reason,
                 recorded_by=recorded_by,
-                value_sha256=overrides.value_digest(
-                    f"kept {len(kept_rows)} of {len(rows)} by {key_column}; dropped {len(gone)}"
-                ),
+                value_sha256=overrides.value_digest(summary),
             )
             _, replaced = overrides.upsert(target, record)
             result.logged_to = str(append_move(target, move_line(record, replaced)))

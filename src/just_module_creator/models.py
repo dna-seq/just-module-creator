@@ -2947,20 +2947,39 @@ class PruneResult(BaseModel):
     """A keep-list applied to one authored table: what stayed, what went, where it is kept."""
 
     table: str = Field(description="The authored table the keep-list was applied to.")
-    key_column: str = Field(description="The column the keep-list was matched against.")
+    key_column: str = Field(
+        description=(
+            "What the keep-list was matched against: `variant identity` (rsID, "
+            "`chrom:start:ref[:alts]` or `variant_key`), or the one column named."
+        )
+    )
     dry_run: bool = Field(description="True when nothing was captured, written or logged.")
     rows_before: int = Field(description="Rows in the table before the trim.")
-    kept: int = Field(description="Rows whose key is in the keep-list.")
+    kept: int = Field(description="Rows kept: those the keep-list names, plus `unkeyed_kept`.")
     dropped: int = Field(description="Rows removed, or that a real run would remove.")
     dropped_keys: list[str] = Field(
         default_factory=list,
-        description="Distinct keys of the dropped rows, sorted, first 50.",
+        description=(
+            "Distinct keys of the dropped rows (by identity: the rsID, else the allele key), "
+            "sorted, at most 50; `dropped_keys_truncated` says when there are more."
+        ),
+    )
+    dropped_distinct: int = Field(default=0, description="How many distinct keys were dropped.")
+    dropped_keys_truncated: bool = Field(
+        default=False, description="True when `dropped_keys` lists only the first 50."
     )
     blank_key_rows: int = Field(
         default=0,
         description=(
-            "Dropped rows with an empty key cell. No keep-list can name them, so they go; "
-            "counted apart in case that was not what the list meant."
+            "With `key_column`: dropped rows with an empty key cell. No keep-list can name "
+            "them, so they go; counted apart in case that was not what the list meant."
+        ),
+    )
+    unkeyed_kept: int = Field(
+        default=0,
+        description=(
+            "By identity: rows naming no variant (a study citing the module as a whole), "
+            "kept because a list of variants does not decide them."
         ),
     )
     unmatched_keep: list[str] = Field(
@@ -2970,6 +2989,28 @@ class PruneResult(BaseModel):
             "to keep, so a real run refuses on any of these unless `allow_unmatched`."
         ),
     )
+    ambiguous_keep: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "Keep values that reach more than one allele (`chrom:start:ref` at a multi-allelic "
+            "position), each with the alleles. Always refused: name the allele you keep."
+        ),
+    )
+    orphaned_studies: int | None = Field(
+        default=None,
+        description=(
+            "`studies.csv` rows this trim leaves citing no row of any locus table, matched "
+            "as `validate_module`'s `study_variant_orphan` joins. `null` when not counted "
+            "(see `orphans_not_counted`), never zero."
+        ),
+    )
+    orphaned_study_keys: list[str] = Field(
+        default_factory=list, description="The variants those studies cite, sorted, at most 50."
+    )
+    orphans_not_counted: str | None = Field(
+        default=None, description="Why `orphaned_studies` is null."
+    )
+    next_step: str | None = Field(default=None, description="What the trim leaves to do.")
     capture: str | None = Field(
         default=None,
         description=(
@@ -2984,7 +3025,11 @@ class PruneResult(BaseModel):
         default=None, description="The table-scope record written, when one was."
     )
     refused: str | None = Field(
-        default=None, description="Why nothing was touched, when nothing was."
+        default=None,
+        description=(
+            "Why nothing was touched. A dry run answers here what the real run would refuse; "
+            "a capture that fails to verify is known only on a real run."
+        ),
     )
 
 

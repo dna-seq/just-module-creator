@@ -71,54 +71,6 @@ extensions and sizes, and every URL fetched. `fetch_supplementary` saved the wor
 "Supplementary Data 2" pads every row to `width` 27 under a two-level header, pages on `last_populated_row` 96 (of
 `total_rows` 99), and ends `truncated: false`. The HFE C282Y and H63D rows read cell for cell.
 
-## F231 — `prune_rows` keys on one column, so it cannot apply a panel to the `variants.csv` that `draft_from_clinvar` writes
-
-**Found:** 2026-12-15, tester, plugin 0.48.34, host MCP, unattended, first real probe of `prune_rows` ·
-**Severity:** medium · **Status:** open; ours (to the lead). Asset `assets/prune_rows_one_key_column`.
-
-`module-curate` says `prune_rows` "applies it to one authored table: it keeps the rows whose `key_column` (default
-`rsid`) is in the list". Our own `draft_from_clinvar` writes two key shapes into one `variants.csv`: rows with an rsID
-and no position, and rows with a position and no rsID (5 of 13 for HFE; 5,349 of 6,579 for BRCA1/2). Each call can
-name only one shape and drops every row of the other as `blank_key_rows`:
-
-- A panel that mixes the shapes (C282Y `rs1800562` plus 6:26091590 G>A) cannot be applied. A trim by `rsid` drops the
-  positional rows, and a later trim by `start` would then drop the rsID rows.
-- A positional variant can be named only by `start`, which keeps every allele at that position on any chromosome. The
-  three Ashkenazi founder variants (BRCA1 c.68_69del, c.5266dup; BRCA2 c.5946del), all rsID-less in the draft, keep
-  **10** rows by `start` (six alleles at 17:43124027, one at 17:43057062, three at 13:32340300). Each founder's
-  position was checked by its genomic HGVS through `lookup_allele_identity` (CA003783, CA003404, CA023403).
-
-So the drafted-then-trimmed path the guide teaches cannot express the best-known BRCA panel. The drafter drops the
-rsID from these rows on purpose: a fresh HFE draft on 0.48.34 (`data/interim/r56_hfe_draft`, the same 13 rows, 5
-positional) says multi-allelic and indel rsIDs are "written with their full coordinate, since an rsID row's genotype
-names no frame" (RM449). `lookup_variant` by coordinate would name the rsID back (17:43124027 ACT>A gives
-`rs80357914`), but writing it in to trim by `rsid` undoes that decision. The key these rows carry is
-`chrom:start:ref:alts`, which `validate_module` already prints and `prune_rows` cannot take. `validate_module` already names
-these rows as `chrom:start:ref` (`6:26091040:AG`).
-
-## F232 — after a trim, nothing says the companion `studies.csv` rows are orphaned, and a dry run under-reports what a real run does
-
-**Found:** 2026-12-15, tester, plugin 0.48.34, host MCP, unattended, same probe as F231 · **Severity:** low ·
-**Status:** open; ours (to the lead). Asset `assets/prune_rows_one_key_column`.
-
-- **Orphans.** Trimming the HFE draft's `variants.csv` from 13 rows to 2 left 30 of `studies.csv`'s 36 rows citing
-  variants that are gone. The result, the docstring and `module-curate` say nothing of it. `validate_module` reports
-  `study_variant_orphan`, which stays a warning under strict. A second `prune_rows` on `studies.csv` with the same keep
-  list clears them in one call, but nothing points there.
-- **The dry run the guide asks for.** "Run it with `dry_run=true` first and read `dropped_keys`": on BRCA, 6,569 rows
-  dropped and `dropped_keys` lists 50 values. Only the field's schema description says "first 50"; the answer gives
-  no count of distinct keys and nothing in it marks the list as cut. A dry
-  run with an unmatched keep value answers `refused: null`, and the real run with the same arguments refuses. Only
-  `unmatched_keep` hints at that.
-
-Holds: the refusal on an unmatched value leaves every file byte-identical. The capture outside the spec directory is
-byte-identical to the original. `logs/authoring.log` and `provenance.json` keep one record per trim, two trims of one
-table included, and `review_queue` lists them as `table_scope`.
-
-**Corrected 2026-12-15 (second commit):** the first version put BRCA2 c.5946del at 13:32340629, which is c.6276del
-(CA023810); the dry run at the right position also keeps 10 rows, so the count stands. It also said the cut was
-unmarked; the schema does say "first 50".
-
 ---
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer

@@ -356,12 +356,21 @@ A defensible way to decide:
    into 21.
 
 **Deciding the keep-list is the curation; applying it is not.** Once the list exists, `prune_rows`
-applies it to one authored table: it keeps the rows whose `key_column` (default `rsid`) is in the list,
-copies the old table outside the spec directory and verifies the copy before rewriting, and logs the
-trim as one table-scope record — `field="rows"`, the counts in `authored_value`, your `reason` saying
-how the list was derived. It makes no choice of its own: a keep value that matches no row refuses the
-run, because the likeliest cause is a typo that would drop the row it meant. Run it with `dry_run=true`
-first and read `dropped_keys`. `review_queue` lists the record as table-scope.
+applies it to one authored table, copies the old table outside the spec directory and verifies the copy
+before rewriting, and logs the trim as one table-scope record — `field="rows"`, the counts in
+`authored_value`, your `reason` saying how the list was derived.
+
+A keep value names a variant the way the module does: an rsID, or `chrom:start:ref:alts` for a row
+with no rsID (the key `validate_module` prints; a ClinVar draft writes indels and multi-allelic sites
+this way). One list may mix both. Name an allele, not a position: a `chrom:start:ref` that reaches two
+alleles is refused with the alleles listed, because which one you meant is your call. A value that
+matches no row refuses too, since the likeliest cause is a typo that would drop the row it meant.
+`key_column` matches one named column instead, for a table that carries no variant.
+
+Run it with `dry_run=true` first: it answers the same refusal the real run would, `dropped_keys`
+(`dropped_distinct` counts them all), and `orphaned_studies`, the `studies.csv` rows the trim leaves
+citing nothing. Then run the same keep list on `studies.csv`; there an allele key matches its position,
+and a study naming no variant is kept. `review_queue` lists each trim as table-scope.
 
 Removing a whole table is still a hand move: delete the file and log it with `record_override`,
 `variant_key` the file name and `field="file"`, which is the same convention `prune_rows` writes.

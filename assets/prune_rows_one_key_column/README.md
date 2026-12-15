@@ -51,3 +51,12 @@ The unmatched-value refusal touches nothing. The capture is outside the spec dir
 original. Each trim is one log line and one `provenance.json` record, a second trim of the same table included, and
 `review_queue` lists them as table-scope. `provenance.json` is in `just_dna_registry.specfiles.RECOGNIZED_SPEC_FILES`
 (checked on the installed 0.38 client).
+
+## Fixed (lead, 2026-12-15)
+
+`brca_founder_positions.csv` is 13 rows of `r40_brca_big/variants.csv` (the three rsID rows first in the draft, and
+the ten at the founder positions), kept here because `data/interim` does not travel. On the old behaviour a dry run by
+`start` kept all ten; `tests/test_prune.py` now keeps one row per founder by its allele key (`17:43124027:ACT:A`,
+`17:43057062:T:TG`, `13:32340300:GT:G`). The mixed panel and the orphan count are tested on
+`assets/reference_examples/hfe_hemochromatosis`, whose two alleles at 6:26091590 make `6:26091590:G` ambiguous.
+

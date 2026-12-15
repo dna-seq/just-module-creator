@@ -104,3 +104,163 @@ async def test_a_missing_key_column_names_the_real_ones(make_client, spec: Path)
     async with make_client(offline_settings(workspace=str(spec.parent))) as client:
         with pytest.raises(ToolError, match="columns are rsid, gene"):
             await client.call_tool("prune_rows", _args(spec, key_column="variant_key"))
+
+
+# --------------------------------------------------------------------------- #
+# F231: a keep value names a row by its variant identity, so one list can mix the
+# rsID rows and positional rows `draft_from_clinvar` writes into one variants.csv.
+# F232: the dry run answers the real run's refusal, and a trim names the studies it
+# orphans. Fixtures: the HFE reference example (rsID rows plus two alleles at
+# 6:26091590, G>A and G>T) and the BRCA draft rows at the three Ashkenazi founder
+# positions (`assets/prune_rows_one_key_column`).
+# --------------------------------------------------------------------------- #
+HFE = (
+    Path(__file__).resolve().parent.parent / "assets" / "reference_examples" / "hfe_hemochromatosis"
+)
+BRCA = (
+    Path(__file__).resolve().parent.parent
+    / "assets"
+    / "prune_rows_one_key_column"
+    / "brca_founder_positions.csv"
+)
+#: c.68_69del, c.5266dup (BRCA1) and c.5946del (BRCA2), by the allele key the draft carries.
+FOUNDERS = ["17:43124027:ACT:A", "17:43057062:T:TG", "13:32340300:GT:G"]
+#: The pinned prefix of upstream's `study_variant_orphan` warning (`@warning-text-is-api`).
+ORPHAN = "Studies reference variants not in variants.csv"
+
+
+@pytest.fixture
+def hfe(tmp_path: Path) -> Path:
+    spec = tmp_path / "hfe"
+    shutil.copytree(HFE, spec)
+    return spec
+
+
+@pytest.fixture
+def brca(tmp_path: Path) -> Path:
+    spec = tmp_path / "brca"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("schema_version: '1.0'\nmodule:\n  name: brca\n")
+    shutil.copy(BRCA, spec / "variants.csv")
+    return spec
+
+
+def _hfe_args(spec: Path, table: str, keep: list[str], **extra) -> dict:
+    return {
+        "spec_dir": str(spec),
+        "table": table,
+        "keep": keep,
+        "reason": "C282Y and the G>A allele at 6:26091590",
+        "recorded_by": "test-suite",
+        "source_name": "clinvar",
+        **extra,
+    }
+
+
+async def test_one_list_keeps_an_rsid_row_and_a_positional_allele(make_client, hfe: Path) -> None:
+    rows = _rows(hfe / "variants.csv")
+    want = [
+        r for r in rows if r["rsid"] == "rs1800562" or (r["start"], r["alts"]) == ("26091590", "A")
+    ]
+    assert {r["rsid"] for r in want} == {"rs1800562", ""}, "the fixture must mix both shapes"
+    async with make_client(offline_settings(workspace=str(hfe.parent))) as client:
+        out = (
+            await client.call_tool(
+                "prune_rows",
+                _hfe_args(hfe, "variants.csv", ["rs1800562", "6:26091590:G:A"]),
+            )
+        ).data
+    assert out.refused is None and out.key_column == "variant identity"
+    assert _rows(hfe / "variants.csv") == want
+    assert "6:26091590:G:T" in out.dropped_keys
+
+
+async def test_a_position_reaching_two_alleles_is_refused_dry_and_real(
+    make_client, hfe: Path
+) -> None:
+    before = (hfe / "variants.csv").read_bytes()
+    args = _hfe_args(hfe, "variants.csv", ["rs1800562", "6:26091590:G"])
+    async with make_client(offline_settings(workspace=str(hfe.parent))) as client:
+        dry = (await client.call_tool("prune_rows", {**args, "dry_run": True})).data
+        real = (await client.call_tool("prune_rows", args)).data
+    assert dry.ambiguous_keep == {"6:26091590:G": ["6:26091590:G:A", "6:26091590:G:T"]}
+    assert dry.refused and dry.refused == real.refused
+    assert (hfe / "variants.csv").read_bytes() == before
+
+
+async def test_a_dry_run_answers_the_refusal_an_unmatched_value_gets(
+    make_client, spec: Path
+) -> None:
+    args = _args(spec, keep=["rs391829", "rs55886062"])
+    async with make_client(offline_settings(workspace=str(spec.parent))) as client:
+        dry = (await client.call_tool("prune_rows", {**args, "dry_run": True})).data
+        real = (await client.call_tool("prune_rows", args)).data
+    assert real.refused and "match no row" in real.refused
+    assert dry.refused == real.refused
+
+
+async def test_the_founders_keep_one_row_each_where_start_kept_ten(make_client, brca: Path) -> None:
+    rows = _rows(brca / "variants.csv")
+    starts = {k.split(":")[1] for k in FOUNDERS}
+    assert sum(1 for r in rows if r["start"] in starts) == 10
+    async with make_client(offline_settings(workspace=str(brca.parent))) as client:
+        out = (
+            await client.call_tool(
+                "prune_rows",
+                {
+                    "spec_dir": str(brca),
+                    "table": "variants.csv",
+                    "keep": FOUNDERS,
+                    "reason": "the three Ashkenazi founder variants",
+                    "recorded_by": "test-suite",
+                    "source_name": "clinvar",
+                    "dry_run": True,
+                },
+            )
+        ).data
+    assert out.refused is None and out.unmatched_keep == []
+    assert out.kept == len(FOUNDERS)
+    assert out.dropped == len(rows) - len(FOUNDERS)
+    assert out.dropped_distinct == len(out.dropped_keys) and not out.dropped_keys_truncated
+
+
+async def test_a_trim_names_the_studies_it_orphans_as_validate_does(make_client, hfe: Path) -> None:
+    keep = ["rs1800562", "6:26091590:G:A"]
+    async with make_client(offline_settings(workspace=str(hfe.parent))) as client:
+        dry = (
+            await client.call_tool("prune_rows", _hfe_args(hfe, "variants.csv", keep, dry_run=True))
+        ).data
+        real = (await client.call_tool("prune_rows", _hfe_args(hfe, "variants.csv", keep))).data
+        report = (await client.call_tool("validate_module", {"spec_dir": str(hfe)})).data
+    assert dry.orphaned_studies == real.orphaned_studies
+    assert real.orphaned_studies and real.next_step and "studies.csv" in real.next_step
+    orphan_warnings = [w for w in report.warnings if ORPHAN in w]
+    assert len(orphan_warnings) == 1, "upstream's own orphan check is the independent producer"
+    for key in real.orphaned_study_keys:
+        assert f"'{key}'" in orphan_warnings[0]
+    cited = {
+        r["rsid"] or f"{r['chrom']}:{r['start']}:{r['ref']}" for r in _rows(hfe / "studies.csv")
+    }
+    assert set(real.orphaned_study_keys) == cited - {"rs1800562", "6:26091590:G"}
+
+
+async def test_the_same_list_then_trims_the_studies_and_nothing_is_orphaned(
+    make_client, hfe: Path
+) -> None:
+    keep = ["rs1800562", "6:26091590:G:A"]
+    studies = _rows(hfe / "studies.csv")
+    kept_studies = [
+        r
+        for r in studies
+        if r["rsid"] == "rs1800562" or (r["start"], r["ref"]) == ("26091590", "G")
+    ]
+    assert kept_studies and len(kept_studies) < len(studies)
+    async with make_client(offline_settings(workspace=str(hfe.parent))) as client:
+        await client.call_tool("prune_rows", _hfe_args(hfe, "variants.csv", keep))
+        between = (await client.call_tool("validate_module", {"spec_dir": str(hfe)})).data
+        out = (await client.call_tool("prune_rows", _hfe_args(hfe, "studies.csv", keep))).data
+        after = (await client.call_tool("validate_module", {"spec_dir": str(hfe)})).data
+    assert out.refused is None and out.orphans_not_counted
+    assert _rows(hfe / "studies.csv") == kept_studies
+    assert any(ORPHAN in w for w in between.warnings), "the instrument must see the orphans first"
+    assert not any(ORPHAN in w for w in after.warnings)
