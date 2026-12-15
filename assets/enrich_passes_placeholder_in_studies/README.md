@@ -29,3 +29,12 @@ Nothing wrong ships: lint, validate and compile all refuse the row. What breaks 
 the gates, and the order the skills teach from it ("curate before you enrich"): a studies table started from
 `get_template` with its PMIDs still to find enriches cleanly, and the author learns of the stub only at validate.
 Only `studies.csv` was tried; which other tables enrich does not load is not measured here.
+
+## Widened, 2026-12-15 03:04-03:06Z
+
+A copy of \`assets/reference_examples/cyp2c19_star_alleles\` (\`r62_stub_af\`) with \`allele_function.csv\` line 3's
+\`allele\` (\`*10\`) set to \`<<REPLACE>>\`, a cell \`get_template(allele_function.csv, stub=true)\` marks:
+\`validate_module\` refuses it (line 3, \`allele\`); \`enrich_module(offline=true)\` answers \`success: true\`,
+\`resolved: 35\`, no word of the stub. So the gap is not one table: of the three placements tried, only
+\`variants.csv\` stops enrich. No upstream document was found making the promise (\`../just-dna-format/docs\`, the
+enricher's \`--help\`): the claim is ours.

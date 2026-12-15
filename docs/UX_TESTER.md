@@ -122,7 +122,7 @@ F236, F237 hold on main** (b4fdbe7, feee3fe), by the in-process driver (scratchp
 `data/interim/r62_prune_brca` (from `r40_brca_big`: 4,457 distinct, truncated flag) and `r62_cmp` (from `r60_f230`:
 nine checks listed `unknown`, `next_step` names the two moved facts); the installed-copy recheck waits for the release.
 **F241** (ours, low): `enrich_module` goes green over a `<<REPLACE>>` pmid in `studies.csv` and writes sidecars,
-against `get_template`'s and its own docstring (`r62_stub_s`; `r62_stub_v`'s genotype stub is refused). **F242**
+against `get_template`'s and its own docstring (`r62_stub_s`; `r62_stub_v`'s genotype stub is refused; widened to `allele_function.csv`, `r62_stub_af`, green too). **F242**
 (ours, low): `toolbox`'s description names 9 of 13 groups and a 40,800-token layered size (measured as the test does, ÷4: 26,966; first sent as 28,218, from `json.dumps`).
 **F243** (ours, low): `replacement_checked: "obsolete"` beside a successor listed as current. Hold, no finding:
 `describe_machine_table` (all 14 sidecars, three redirects), `registry_is_published` (a renamed copy `r62_rename` still

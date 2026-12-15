@@ -52,7 +52,9 @@ to the placeholder `get_template(stub=true)` marks: in `variants.csv` (`genotype
 refuses, naming it; in `studies.csv` (`pmid`) it answers `success: true`, `resolved: 12`, says nothing of the stub,
 and writes `resolution.csv`, both ClinVar sidecars, the ClinVar licence row's `dataset` and `verification.json` over
 the half-filled spec. `lint_rows`, `validate_module` and `compile_module` (best-effort too) all refuse the same row.
-Only `studies.csv` was tried.
+Widened 03:04-03:06Z: an `allele` stub in the CYP2C19 reference's `allele_function.csv` also enriches green
+(`resolved: 35`; `r62_stub_af`). Of three placements only `variants.csv` stops enrich. The promise is ours alone (no
+upstream document makes it).
 
 ## F240 — `registry_caches` says `remote_reason` is "why the instance lacks it", and five lanes it holds carry one
 
