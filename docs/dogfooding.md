@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
 
-**Found:** 2026-12-15 18:24Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** open; ours (`skills/create-module/SKILL.md`, the re-run row; to the lead).
+**Found:** 2026-12-15 18:24Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed on main, unreleased (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
 
 F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide stop saying every sidecar merges"*. The router's row for *"re-running something that already ran"* still reads *"every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly"*. A plain `enrich_module` re-run rewrites `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` whole (F253's asset), so for those two a re-run refreshes everything, and a row typed there is gone.
 

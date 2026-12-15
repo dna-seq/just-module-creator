@@ -129,7 +129,7 @@ still gates is a **token**, and only for registry writes.
 | You are | Load | Because |
 |---|---|---|
 | opening a module again — second pass or twenty-fifth | `module-revise` | which kind of pass it is decides what it invalidates. There is **no versioning contract**: `2.0.0` does not mean reviewed and no agent may withhold a publish waiting for a milestone that does not exist |
-| re-running something that already ran | [`module-refresh`](../module-refresh/GUIDE.md) | every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly |
+| re-running something that already ran | [`module-refresh`](../module-refresh/GUIDE.md) | a sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly; the concordance pair (`clin_sig_concordance.csv`, `clin_sig_authority_calls.csv`) is rewritten whole, so a row typed there is gone |
 | asking what actually moved | [`module-diff`](../module-diff/GUIDE.md) | and one reading there is the only way to detect an upstream source revising its answer |
 
 ## What does not change, whichever arrow you entered on

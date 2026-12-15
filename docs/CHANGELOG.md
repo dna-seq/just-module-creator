@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The `create-module` router names the sidecars a re-run rewrites whole** (F255): its re-run row still said every sidecar merges after F253's fix had named the exception, so it routed an author to expect a typed row in `clin_sig_concordance.csv` or `clin_sig_authority_calls.csv` to survive a plain re-run.
+
 - **`verify_artifact` names every bad file of a part, not the first** (F254): upstream's check stops at the first mismatch within a part as well, so after F250's per-part pass three tampered sidecars still named one, and a tampered `variants.csv` hid a deleted `studies.csv`, while `checked` said the whole part was hashed. A part that fails is now hashed again one file at a time, each through upstream's `verify_manifest` on a copy of the manifest listing that file alone. Each of those calls re-hashes the parquet set too, a cost paid only on a failure.
 
 - **`lint_rows` stops echoing rows that read exactly as you sent them** (F66): `normalized_csv` came back whole on every call, doubling the response on a large table. It is now null when the loader's rows hold exactly the caller's cells, row lengths included, so needless quoting alone no longer returns it, while a repair upstream does not report (a short row padded) or any alteration still returns the whole text. Measured on the 106 CSVs under `assets/` with no alteration: 102 echoed byte for byte, 4 differed by quoting only, none by a cell.
