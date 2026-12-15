@@ -11,6 +11,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
   five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
   always-run tier still unread.
+- **F265 in progress (2026-12-15 ~22:30 CET, session bad815a6):** `src/just_module_creator/launch.py` is committed but
+  **not wired** to either manifest yet. Measured in `data/interim/f265/` (scripts `matrix.sh`, `kills.py`, `call.py`):
+  `uv sync --reinstall-package` repairs every damage kind (missing file, truncated, dist-info without RECORD or
+  METADATA); plain sync repairs none. Six real group kills of a cold `uv run`: the RECORD size check flagged exactly the
+  sha256 check's set every time (mostly "no RECORD"). Old command on a real kill reproduced `PyDataFrame`; the launcher
+  repaired it on the next start and `compile_module` on `assets/fto_bmi` succeeded; warm start 4.6 s vs 4.4 s old. Two
+  launchers at once (empty and broken venv): both fine, uv's lock serialises. **Open:** no `pyvenv.cfg` -> server dies
+  `No module named 'just_module_creator'` and the launcher does not repair it (sync exits 0); decide: treat a missing
+  `pyvenv.cfg` as "remove .venv and sync", or say not covered. Then: wire the three surfaces (`.claude-plugin`,
+  `.codex-plugin`, `.mcp.json`: `uv run --no-project python -I src/just_module_creator/launch.py stdio`, Claude with
+  `${CLAUDE_PLUGIN_ROOT}/...`), move the `--no-dev`/console-script pins in `tests/test_plugin_manifest.py` onto
+  `launch.SYNC`/`SERVE`, add a test that cuts a real install short and asserts the walk sees damage before the second
+  start and `compile_module` works after (run it against the old manifest first), a test that the dev venv walks clean
+  (false-positive guard), README "Reconnect" text, changelog, F265 to previous_issues, uv's half stays upstream's.
 - **Next, in order:**
   1. **F265** (high, ours: a first install cut short stays broken). uv's cause, reproduced by the liaison: a package
      whose `.dist-info` landed before its files reads as installed for good; `uv sync` and `--check` exit 0,
