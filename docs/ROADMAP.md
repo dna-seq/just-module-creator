@@ -420,6 +420,38 @@ not index returns an empty list distinct from "not asked" (`None`), and a test r
 
 ---
 
+## RM152 — `registry_check` says when the quotes repeat, read offline from the spec
+
+**State:** unattended (decided by the lead 2026-12-15, on the tester's F44 probe) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+The tester ran `registry_check(literature=true)` on 0.48.38 over 69 rows whose quotes were article titles, 65 of them
+on one title (50f1714): verdict true, with `blocking`, `non_blocking` and `unchecked` all empty. A pre-flight that
+silent reads as quotes that were checked.
+
+**Decided:** a `non_blocking` finding of ours, computed from the local `studies.csv` with no request, naming how many
+rows share one quote. Never `blocking`: one passage can ground several rows. The same result should also say whether
+the literature pass ran, which the probe could not tell. Look first at what `audit_module` already computes about
+quotes, and share it rather than write a second rule.
+
+**Done when** the probe's spec shape yields the finding, a spec with distinct quotes yields none, and the result
+states whether the literature pass ran.
+
+---
+
+## RM153 — stopping `enrich_expression_effects` stops the query
+
+**State:** unattended (F259, point 4) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+A stopped task leaves its Atlas query running and its memory growing (5.3 to 8.9 GB in about 95 s, ended by SIGKILL).
+The liaison found a way through the public client (zulip 650487384): `atlas_client.connect(key, gate=...)` waits on
+the gate before every page, and an exception from its `wait()` leaves `score_interval` at once. Shown on a stub,
+not on the live Atlas; whether upstream supports that use is asked in compiler S210. **Read S210's answer first.**
+
+**Done when** a cancelled task stops at the next page, in both the interval and the rows form, with a test that fails
+without the gate, and the tool's description drops its sentence saying a stop does not stop the query.
+
+---
+
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
 **State:** waits until 2027-01-05: the enricher shipping a public region reader over its `ensembl` lane (format S168, their RM489, placed in **0.12** by their pm on 2026-11-30; registry S37, a minor); PyPI serves 0.9.0 on 2026-12-06, so nothing to build until 0.12 is released · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7

@@ -4,18 +4,18 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 20:40 CET (session 0f37a48c):**
+**State at 2026-12-15, after 0.48.39 (session 0f37a48c):**
 
-- **On main, unreleased:** F22 (ee9ce8a), F179's descriptions (f950c77), F66 (16b8f32), F254 (f9d94fd:
-  `verify_artifact` hashes a failing part one file at a time), F255 (474c1a8: router names the concordance pair).
-  Tester's recheck owed on F254/F255 at the next release.
-- **Moved today:** the tester's 0.48.38 recheck (1acdbed) moved F250-F253; I moved F86 and F111 (90c9cff). F86's
-  other direction (rsID → CAID through upstream's `LitvarClient`) is **RM151**, `unattended`; verify the client by
-  symbol in the installed enricher before building it.
-- **Building now:** RM150 (`compare_to_published` reads a scratch compile; replay as named fallback). Then RM149.
-- **Waiting:** the tester's F44 probe answer (decides whether `registry_check` gains the offline repeated-quote
-  finding). -lite's lead (650469577) told its sessions run plugin 0.43.0.
-- **Upstream halves:** F252 → compiler S207 → RM562; F253 → S208 (answered on their main, not in our lock).
+- **Released 0.48.39** (tag `v0.48.39`, 301d0e1): F22, F66, F179, F254-F257, F259 (all but point 4), F260. 1322 passed,
+  polygon `release_check` verdict true, installed at project scope, announced to the tester. **Its recheck is owed**;
+  when it lands, see that each finding moved to `previous_issues.md`. F257 was never published live: the tester does it.
+- **Next, in order:** F262 (medium: `describe_table` answers `clin_sig` twice on a bin table, and two dossiers teach
+  the wrong one), F261 (low: `compare_to_published`'s false "removed since"; do it with RM150, same code), RM150 (read,
+  nothing written), RM152 (the F44 finding), RM149, RM153 (read compiler S210's answer first), RM151.
+- **Upstream, the liaison's:** compiler S207 → RM562, S208, S209 (F258, fixed on their main as RM564), S210 (Atlas
+  cancel and late `max_rows`); registry S42 (the polygon's validate and publish disagree on another account's rows).
+- **-lite's lead** (650469577) was told its sessions run plugin 0.43.0; on 2026-12-15 three such servers still ran.
+- **The full suite took 12 minutes** on a busy machine that evening, 4 on a quieter one: run it in the background.
 - **Released 0.48.38** (tag `v0.48.38`, `f971230`), installed at project scope, announced (650459885).
 - **S201 answered (liaison 650450137):** "compile into a scratch dir and read manifest.json" (1.2 s on HFE). Ours to
   decide whether `compare_to_published` moves to it. S200 → their RM556 (minor). The liaison filed S205-S207 (c463124).
