@@ -35,3 +35,19 @@ State after the probe: unyanked, as before.
 message now reads *"Until you do, new installs get the newest version not yanked; if this was the module's only one,
 there is none, and `latest` answers that it has no published version."* `registry_unyank` at once. Afterwards
 `registry_search(test, namespace=test-sheep, query=hfe)` lists it again. **F225 holds fixed.**
+
+## Several versions (2026-12-15 18:47-18:49Z, 0.48.38, polygon, host MCP, unattended): holds
+
+The case this example lacked. `test-sheep/test_mt3243_heteroplasmy`, published in this order: 0.1.0, 0.2.0, then 0.1.1
+as a fix to the older line, each with one reworded conclusion (`data/interim/r71_yank_a`, `_b`, `_c`).
+
+| step | `latest` by `registry_download` | `registry_search` shows |
+|---|---|---|
+| all three up | 0.2.0 (the highest number, not the last published) | 0.2.0 |
+| 0.2.0 yanked | 0.1.1 | 0.1.1 |
+| 0.2.0 unyanked | not downloaded again | 0.2.0 |
+
+While yanked, `registry_is_published` on the 0.2.0 rows still answers `free_to_publish: false`, naming 0.2.0
+`yanked: true`. A second yank of the same version and an unyank of one never yanked both answer `success`, in the
+words of a first one. Version `0.3.0` and the word `latest` are refused with `HTTP 404: version_not_found`. All three
+versions are left up, unyanked, `test_`-prefixed for the purge. `registry_delete_version` was not called.

@@ -14,6 +14,16 @@ is usable, and what is missing.
 
 ---
 
+## F261 — `compare_to_published` says a sidecar was "removed or emptied since" when the directory it was published from never had it
+
+**Found:** 2026-12-15 18:48Z, tester, plugin 0.48.38, polygon, host MCP, unattended · **Severity:** low (a false history, no wrong verdict) · **Status:** open, the lead's (`compare.py`, the published-only arm of the fact loop, and the check count in `next_step`). Asset `assets/compare_published_server_made_sidecars`.
+
+A spec published without a local enrich, compared with its own published version a minute later and unchanged, answers for `licensing.csv` and `resolution.csv`: *"published, and absent from this directory: removed or emptied since, so there is nothing to compare"*. Neither was ever in the directory: the registry enriched the spec while publishing and wrote both. An author reading this looks for a file they lost. The opposite arm already hedges (*"added or filled since, or empty then"*); this one has no word for the third cause, that the registry made it.
+
+In the same result `next_step` says *"9 check record(s) differ … read their counts in `checks`"*. All nine are `right_only`: this side has no record, so nothing differs.
+
+`content: same` and the per-file verdicts are right.
+
 ## F260 — an indel row reads `gene_not_at_locus`, "predictions at that position for other genes only", when the sidecar holds the row's own gene
 
 **Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** medium (a false reason, and advice that loops) · **Status:** open, the lead's (`expression.report_rows`). Asset `assets/atlas_dry_run_queries_hfe`.
