@@ -4279,6 +4279,18 @@ class LocusCoverageRow(BaseModel):
     node_id: str | None = None
 
 
+class UnaskedLocusRow(BaseModel):
+    """A locus the module authors by coordinate alone, which an rsID-keyed pass never asked."""
+
+    locus: str = Field(description="`chrom:start`, as the authored row states it.")
+    tables: list[str] = Field(description="The authored tables naming it with no rsID.")
+    resolved_rsids: list[str] = Field(
+        default_factory=list,
+        description="rsIDs `resolution.csv` holds at this coordinate. The pass did not use "
+        "them: it asks the rsIDs the authored tables name.",
+    )
+
+
 class LiteratureCoverageReportModel(BaseModel):
     """Which papers a variant-literature index holds for this module's alleles.
 
@@ -4290,7 +4302,10 @@ class LiteratureCoverageReportModel(BaseModel):
     """
 
     spec_dir: str
-    total_loci: int = Field(description="Loci the module offered to the index.")
+    total_loci: int = Field(
+        description="Loci the pass asked: the distinct rsIDs the authored tables it read "
+        "name. A locus authored by coordinate alone is not among them; see `not_asked`."
+    )
     answered: int = Field(
         description="Loci the index gave an answer about — the denominator any coverage "
         "number is out of. `total_loci - answered` were never established either way."
@@ -4314,6 +4329,12 @@ class LiteratureCoverageReportModel(BaseModel):
     tables_read: list[str] = Field(default_factory=list)
     tables_not_read: dict[str, str] = Field(
         default_factory=dict, description="Table → why it was not read."
+    )
+    not_asked: list[UnaskedLocusRow] = Field(
+        default_factory=list,
+        description="Loci the module authors by coordinate with no rsID, in the tables read. "
+        "The pass is keyed on rsIDs, so these were never asked and are in no count above, "
+        "nor in the record's `subjects`.",
     )
     loci: list[LocusCoverageRow] = Field(
         default_factory=list, description="Per locus; empty unless `detail=true`."

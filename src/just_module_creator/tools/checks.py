@@ -76,6 +76,7 @@ from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
 from mcp.types import ToolAnnotations
 
+from just_module_creator import litcov
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     AcmgReportModel,
@@ -91,6 +92,7 @@ from just_module_creator.models import (
     LocusCoverageRow,
     PgxCheckReport,
     RepeatBandReport,
+    UnaskedLocusRow,
 )
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
@@ -293,6 +295,34 @@ def _record(target: Path, check: str) -> dict | None:
 def _recorded(target: Path, check: str) -> bool:
     """Whether `verification.json` now carries a record for `check` (see `_record`)."""
     return _record(target, check) is not None
+
+
+def _coverage_gaps(not_asked: list[litcov.UnaskedLocus], not_read: dict[str, str]) -> str:
+    """What the literature-coverage counts leave out, said beside them (F234).
+
+    A table that is simply absent is no gap; one present and unreadable hides its loci.
+    """
+    gaps = ""
+    if not_asked:
+        named = ", ".join(
+            locus.locus + (f" ({'/'.join(locus.resolved_rsids)})" if locus.resolved_rsids else "")
+            for locus in not_asked[:5]
+        )
+        more = f" and {len(not_asked) - 5} more" if len(not_asked) > 5 else ""
+        gaps += (
+            f" {len(not_asked)} locus/loci authored by coordinate with no rsID were not asked "
+            f"({named}{more}): the pass asks by rsID only, so they are in no count here and not "
+            "in the record's `subjects`; nothing about their literature is established. "
+            "`literature_search(rsid=...)` asks one by hand where `resolution.csv` names an rsID."
+        )
+    unread = {name: why for name, why in sorted(not_read.items()) if why != "not present"}
+    if unread:
+        gaps += (
+            " Not read, so their loci are counted nowhere: "
+            + "; ".join(f"`{name}` ({why})" for name, why in unread.items())
+            + "."
+        )
+    return gaps
 
 
 def _edited_draft_note(spec_dir: Path, source: str, dataset: str | None) -> str:
@@ -825,6 +855,9 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
     # ----------------------------------------------------------------------- #
     # LitVar coverage
     # ----------------------------------------------------------------------- #
+    # F234: upstream asks by rsID only, so a locus authored by coordinate is in no count
+    # it returns, and "N of N loci" read as the module's loci. `litcov.unasked_loci`
+    # lists them; the record's own missing count is upstream's (to the liaison).
     # Wrapped 0.35.0; new in enricher 0.7 and unwrapped until now.
     @mcp.tool(
         annotations=ToolAnnotations(
@@ -853,7 +886,9 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         source; what it writes is the attestation that the question was put. **Read
         `answered` as the denominator**: `total_loci - answered` were never established
         either way, and an `offline` run answers none of them, so a coverage number
-        from one measures nothing.
+        from one measures nothing. `total_loci` counts the rsIDs asked: a locus
+        authored by coordinate alone is never asked and is listed in `not_asked`, and
+        a table that could not be read is in `tables_not_read`.
 
         `position_only_residue` is the number worth reading — papers on a position node
         and on no allele node, meaning the index knows the site and not the allele.
@@ -867,6 +902,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             raise ToolError(f"the literature-coverage check could not run: {exc}") from exc
 
         attested, note = _attest(list(litvar_records(report)), target)
+        not_asked = await run_sync(lambda: litcov.unasked_loci(target, list(report.tables_read)))
         tiers: dict[str, int] = {}
         for locus in report.loci:
             tiers[locus.tier or "unchecked"] = tiers.get(locus.tier or "unchecked", 0) + 1
@@ -881,6 +917,12 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             degraded=[str(locus.rsid) for locus in report.degraded if locus.rsid],
             tables_read=list(report.tables_read),
             tables_not_read=dict(report.tables_not_read),
+            not_asked=[
+                UnaskedLocusRow(
+                    locus=locus.locus, tables=locus.tables, resolved_rsids=locus.resolved_rsids
+                )
+                for locus in not_asked
+            ],
             loci=(
                 [
                     LocusCoverageRow(
@@ -901,12 +943,15 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             attested=attested,
             attestation_note=note,
             next_step=(
-                "Every locus is `unchecked` because the run was offline — that is not "
-                "coverage of zero, it is no measurement. Re-run with the ceiling clear."
-                if report.offline
-                else f"{answered} of {len(report.loci)} loci were answered. PMIDs found "
-                "here are candidates: take each one through `lookup_citation` before it "
-                "reaches a row, because existence never settles identity."
+                (
+                    "Every locus is `unchecked` because the run was offline — that is not "
+                    "coverage of zero, it is no measurement. Re-run with the ceiling clear."
+                    if report.offline
+                    else f"{answered} of the {len(report.loci)} rsIDs asked were answered. "
+                    "PMIDs found here are candidates: take each one through `lookup_citation` "
+                    "before it reaches a row, because existence never settles identity."
+                )
+                + _coverage_gaps(not_asked, dict(report.tables_not_read))
             ),
         )
 

@@ -9,6 +9,7 @@ happen again silently.
 
 from __future__ import annotations
 
+import csv
 import json
 import shutil
 from pathlib import Path
@@ -890,3 +891,92 @@ async def test_a_pgx_module_with_no_variants_table_is_checked_from_its_own_table
     assert data.tables_read == ["diplotypes.csv", "haplotypes.csv"]
     assert data.attestation_note != NOT_APPLICABLE
     assert data.gene_tally.checked == len(_upstream_report().genes)
+
+
+# --------------------------------------------------------------------------- #
+# F234: a locus authored by coordinate is never asked, and the answer says so
+# --------------------------------------------------------------------------- #
+HFE_REFERENCE = REFERENCE_EXAMPLES / "hfe_hemochromatosis"
+
+
+@pytest.fixture
+def hfe_spec(tmp_path: Path) -> Path:
+    target = tmp_path / "hfe"
+    shutil.copytree(HFE_REFERENCE, target)
+    return target
+
+
+def _rows(spec: Path, table: str) -> list[dict[str, str]]:
+    with (spec / table).open(newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _write_rows(spec: Path, table: str, rows: list[dict[str, str]]) -> None:
+    with (spec / table).open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+async def test_literature_coverage_lists_the_locus_authored_by_coordinate(
+    make_client, hfe_spec: Path
+) -> None:
+    """F234, the tester's HFE probe: 11 loci, 10 by rsID and 6:26091590 (G>A, G>T) by
+    coordinate (in `variants.csv` and `studies.csv`); `resolution.csv` resolves it to
+    rs773443949. The pass asks the ten, and the old answer read "10 of 10 loci" with the
+    eleventh in no list."""
+    rows = _rows(hfe_spec, "variants.csv") + _rows(hfe_spec, "studies.csv")
+    rsids = {row["rsid"] for row in rows if row["rsid"]}
+    positional = {f"{row['chrom']}:{row['start']}" for row in rows if not row["rsid"]}
+    assert positional == {"6:26091590"}  # the instrument: the fixture holds the case
+
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool("check_literature_coverage", {"spec_dir": str(hfe_spec)})
+        ).data
+
+    assert report.total_loci == len(rsids)
+    assert [locus.locus for locus in report.not_asked] == ["6:26091590"]
+    assert report.not_asked[0].tables == ["studies.csv", "variants.csv"]
+    assert report.not_asked[0].resolved_rsids == ["rs773443949"]
+    assert "6:26091590 (rs773443949)" in report.next_step
+    assert "not asked" in report.next_step
+
+
+async def test_literature_coverage_names_a_table_it_could_not_read(
+    make_client, hfe_spec: Path
+) -> None:
+    """F234, seen in passing on the unfilled draft: `variants.csv` held `<<REPLACE>>`, was
+    not read, and the answer still read "8 of 8 loci"."""
+    text = (hfe_spec / "variants.csv").read_text()
+    (hfe_spec / "variants.csv").write_text(text.replace(",risk", ",<<REPLACE>>", 1))
+
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool("check_literature_coverage", {"spec_dir": str(hfe_spec)})
+        ).data
+
+    assert "variants.csv" in report.tables_not_read
+    # The coordinate locus is still named by `studies.csv`, which was read.
+    assert [locus.tables for locus in report.not_asked] == [["studies.csv"]]
+    assert "`variants.csv`" in report.next_step
+    assert "counted nowhere" in report.next_step
+
+
+async def test_literature_coverage_on_a_module_keyed_by_rsid_lists_nothing_unasked(
+    make_client, hfe_spec: Path
+) -> None:
+    """The positive control: with the coordinate rows gone there is nothing to list."""
+    rows = [row for row in _rows(hfe_spec, "variants.csv") if row["rsid"]]
+    _write_rows(hfe_spec, "variants.csv", rows)
+    studies = [row for row in _rows(hfe_spec, "studies.csv") if row["rsid"]]
+    _write_rows(hfe_spec, "studies.csv", studies)
+
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool("check_literature_coverage", {"spec_dir": str(hfe_spec)})
+        ).data
+
+    assert report.total_loci == len({row["rsid"] for row in rows})
+    assert report.not_asked == []
+    assert "not asked" not in report.next_step

@@ -6,6 +6,47 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F234 — `check_literature_coverage` says "10 of 10 loci were answered" on a module with 11, and the published record says the same
+
+**Found:** 2026-12-15 01:47-01:51Z (the records' `checked_at`), tester, plugin 0.48.34, host MCP, unattended ·
+**Severity:** medium · **Status:** our half resolved here; the record's missing count is upstream's
+(to the liaison). Asset `assets/litcov_coordinate_locus_unasked`.
+
+The docstring says "Report LitVar's literature coverage per locus" and "**Read `answered` as the denominator**:
+`total_loci - answered` were never established either way". On a copy of the HFE reference example
+(`data/interim/r57_litcov`) the answer is `total_loci: 10`, `answered: 10`, `next_step` "10 of 10 loci were answered",
+with `tables_read` naming `resolution.csv`. The module has 11 loci. Ten are authored by rsID. The eleventh is
+authored by coordinate (6:26091590 G>A and G>T, two `variants.csv` rows), and `resolution.csv`, which the tool says
+it read, names it `rs773443949`, `resolved`. That locus was not asked, and nothing in the answer counts it:
+`total_loci`, `degraded` and `tables_not_read` leave it out alike. So `total_loci - answered` is 0 while one locus
+was never established either way, the case that field exists to show.
+
+The `literature_coverage` record written to `verification.json` says `subjects: 10, skipped: null`, and every compile
+publishes that file. Upstream's `module_loci` skips the row on purpose ("a coordinate-keyed row; this pass is keyed
+on rsIDs, so it has nothing to add there"), though this row carries an rsID. Choosing which loci to ask is
+upstream's call. What is missing, upstream, is a count of the loci the pass did not ask. What is ours is a sentence
+and a docstring that read `len(report.loci)` as the module's loci.
+
+How far it goes: `draft_from_clinvar` writes indel and multi-allelic loci by coordinate on purpose (RM449), so the
+gap grows on the taught path. HFE's fresh draft has 5 of 13 rows positional, and BRCA1/2's has 5,349 of 6,579. The
+BRCA share is F231's arithmetic, not run here. On HFE nothing real was lost: `literature_search(rsid=rs773443949)`
+finds no paper in any source that answered (Semantic Scholar was rate-limited, so its share is unchecked). The
+count is what is wrong.
+
+Holds: offline on a fresh copy answers `answered: 0` and writes `skipped: "offline"`. An offline run over a copy
+holding the online record leaves that record byte-identical (`checked_at` unchanged). Seen in passing, same shape: on
+the unfilled HFE draft (`r57_litcov_draft`), `variants.csv` is in `tables_not_read` (its `<<REPLACE>>` cells), yet
+`next_step` says "8 of 8 loci were answered" and the record says `subjects: 8, skipped: null`.
+
+**Fixed, our half (lead, 2026-12-15):** `check_literature_coverage` returns `not_asked`, every coordinate an
+rsID-bearing table it read names with no rsID, with the tables naming it and any rsID `resolution.csv` holds there
+(`litcov.unasked_loci`, over upstream's own `rsid_bearing_tables` and `load_csv_rows`). On the HFE reference example
+it lists `6:26091590` in `studies.csv` and `variants.csv`, resolved to rs773443949. `total_loci` is described as the
+rsIDs asked; `next_step` reads "N of the M rsIDs asked were answered", names the loci not asked, and names a table
+present but unreadable (the draft's `<<REPLACE>>` case). `tests/test_checks.py`, three new tests, all failing on the
+old code. **Still upstream's (to the liaison):** the `literature_coverage` record's `subjects` counts the asked loci
+only, and the report has no count of the ones it did not ask.
+
 ## F233 — `describe_supplementary`'s `table_titles` finds only the phrase "Supplementary Table", so a workbook titled "Supplementary Data" returns cross-references as its titles
 
 **Found:** 2026-12-15 ~01:45Z (the workbook's mtime), tester, plugin 0.48.34, host MCP, unattended, the supplementary
