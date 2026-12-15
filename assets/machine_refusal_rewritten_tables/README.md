@@ -22,12 +22,12 @@ name, and it speaks of "this file" and "here":
   extension is answered as `resolution.csv`; every answer carries `hand_authored: false`.
 - On `resolution.csv` the text is right: a `source=manual` row survives an online `enrich_module` (control below).
 
-## Where each sentence fails (read from the installed models and `refresh.UNREFRESHABLE`, then called)
+## Where each sentence fails (read from the installed models and `refresh.UNREFRESHABLE`; all seven refusals then called)
 
 | sentence | fails on |
 |---|---|
 | "the passes MERGE" | `clin_sig_concordance.csv`, `clin_sig_authority_calls.csv`: upstream's `write_concordance_tables` says "rewritten whole rather than merged" |
-| "`source` is that marker" | the same two have no `source` column; `ld_pairs.csv` (ensembl) and `literature.csv` (pubmed, pmc-idconv, europepmc) document no `manual` value |
+| "`source` is that marker" | the same two have no `source` column (elsewhere `source` is open, and refresh counts any value outside the fresh fetch as the marker, so a sidecar whose vocabulary lists no `manual` is not a failure; withdrawn from the first report) |
 | "refresh_sidecar can recognise and protect" | refused outright for 7 of 14: the concordance pair, `expression_effects.csv`, `locus_to_gene.csv`, `colocalisations.csv`, `consequences.csv`, `ld_pairs.csv` |
 
 ## Recipe and results
@@ -46,8 +46,15 @@ name, and it speaks of "this file" and "here":
    After: the `manual` authority row is gone, `opposed` is false again, every `checked_at` reads
    2026-12-15T17:14:19Z and ClinVar's `dataset` moved clinvar_2026-06-27 → clinvar_2026-11-29 (so the leg did consult
    the authorities). The control kept `source=manual` (its file re-sorted, nothing else moved in that column).
+   The same result's `note`: *"An existing sidecar is authoritative and merged, never clobbered."*
 
 ## Upstream half (to the liaison)
 
 `ClinSigAuthorityCallRow.authority` offers `manual` on a table its producer replaces whole and never writes `manual`
-into (`concordance.py` has no such string): a value an author can only type, erased on the next run.
+into: every call site (`clinical.py`, three) takes its authority from `AUTHORITY_ORDER = (clinvar, pubmind)`. A
+value an author can only type, erased on the next run.
+
+## Origin
+
+The text came in with d0e73ce (RM15, "the machine-sidecar refusal was over-broad and contradicted our own refresh"):
+a fix written against `resolution.csv`, which has since been applied to every sidecar, including the seven refresh refuses.

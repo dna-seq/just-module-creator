@@ -28,8 +28,9 @@ The `refusal` under every sidecar's name: *"the passes MERGE … a value you typ
 no curation to lose — the judgement … goes in `overrides.csv`, never here."* Followed literally: a `source` column
 there makes strict `validate_module` refuse (*"Extra inputs are not permitted"*); an `authority=manual` row in
 `clin_sig_authority_calls.csv` and an `opposed` edit are both gone after an online `enrich_module`, while the
-control (`source=manual` in `resolution.csv`) survives. No `source` column on either concordance table; no `manual`
-in `ld_pairs.csv`'s or `literature.csv`'s; `refresh_sidecar` refuses 7 of the 14. Missed by my own 02:53Z probe of
+control (`source=manual` in `resolution.csv`) survives. `enrich_module`'s own `note` on that run: *"An existing sidecar is authoritative and merged, never
+clobbered."* `refresh_sidecar` refuses 7 of the 14 (all called). The text came in with d0e73ce (RM15) as a fix aimed at
+`resolution.csv`. Missed by my own 02:53Z probe of
 this tool ("hold, no finding").
 
 ## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
