@@ -153,3 +153,29 @@ async def test_every_tampered_part_is_named_when_the_artifact_holds(client, out:
     assert "README.md" in result.message and "variants.csv" in result.message
     assert "readme" in result.checked
     assert any(part.startswith("inputs (") for part in result.checked)
+
+
+async def test_every_tampered_sidecar_of_one_part_is_named(client, out: Path) -> None:
+    """F254: upstream stops at the first bad file of a part, so on 0.48.38 three tampered
+    sidecars named only the first, while `checked` said the part was hashed whole."""
+    manifest = json.loads((out / "manifest.json").read_text())
+    present = [e["name"] for e in manifest["derived"] if (out / e["name"]).is_file()]
+    assert len(present) >= 2, present  # the instrument: two sidecars to tamper
+    for name in present:
+        (out / name).write_bytes((out / name).read_bytes() + b"\r\n")
+    result = await _verify(client, out)
+    assert result.verified is False
+    for name in present:
+        assert name in result.message, name
+
+
+async def test_a_bad_input_does_not_hide_a_missing_one(client, out: Path) -> None:
+    """F254: a tampered variants.csv beside a deleted studies.csv named variants.csv only."""
+    assert (out / "studies.csv").is_file()
+    (out / "studies.csv").unlink()
+    variants = out / "variants.csv"
+    text = variants.read_text(encoding="utf-8")
+    variants.write_text(text.replace(",risk", ",protective", 1), encoding="utf-8")
+    result = await _verify(client, out)
+    assert result.verified is False
+    assert "variants.csv" in result.message and "studies.csv" in result.message

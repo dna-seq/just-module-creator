@@ -22,7 +22,7 @@ F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMA
 
 ## F254 — `verify_artifact` names only the first bad file of each part, and `checked` says the whole part was hashed
 
-**Found:** 2026-12-15 18:14-18:17Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** open; ours (`verify_artifact`'s per-part pass after F250's fix, its description; to the lead). Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
+**Found:** 2026-12-15 18:14-18:17Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed on main, unreleased (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
 
 The description: *"Past the artifact, every bad file is named."* On copies of `r66_va_oneinput` (`studies.csv` deleted, otherwise intact): with three derived sidecars tampered (`resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv`, a CRLF appended to each), the message names `studies.csv` missing and `resolution.csv` only, and `checked` lists `"derived (6 of 6 on disk)"`. With `variants.csv` tampered beside the missing `studies.csv`, the message names `variants.csv`, `resolution.csv` and `README.md`, and drops `studies.csv`, which on its own copy fails by name (*"input file missing on disk: studies.csv"*). Upstream's check stops at the first mismatch, and each part is now one call. Copies `data/interim/r68_va_*`.
 

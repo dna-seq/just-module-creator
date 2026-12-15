@@ -34,7 +34,7 @@ from just_dna_compiler import compiler, draft, hints, scaffold
 from just_dna_enricher.derivation_records import rederive_reasons
 from just_dna_format import layout, reference
 from just_dna_format.integrity import IntegrityError, verify_manifest
-from just_dna_format.manifest import read_manifest
+from just_dna_format.manifest import ModuleManifest, read_manifest
 from just_dna_format.spec import ModuleSpecConfig, StudyRow, extract_pmids
 from just_dna_registry.specfiles import RECOGNIZED_SPEC_FILES
 from mcp.shared.exceptions import MCPError
@@ -159,6 +159,10 @@ _VERIFY_SWITCHES = {
 }
 
 
+#: The parts the manifest records as a list of files; the others are one file each.
+_LISTED_PARTS = ("inputs", "derived", "logs")
+
+
 def _verify_coverage(
     target: Path, manifest: object
 ) -> tuple[str, dict[str, str], dict[str, str]]:
@@ -168,7 +172,7 @@ def _verify_coverage(
     not_checked: dict[str, str] = {}
     files = list(getattr(getattr(manifest, "artifact", None), "files", None) or [])
     artifact_label = f"artifact files ({len(files)}) and artifact.digest"
-    for part in ("inputs", "derived", "logs"):
+    for part in _LISTED_PARTS:
         entries = list(getattr(manifest, part, None) or [])
         if not entries:
             continue
@@ -1752,14 +1756,19 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         artifact_label, parts, not_checked = _verify_coverage(target, manifest)
         checked = [artifact_label, *parts.values()]
 
-        def run(with_key: str | None, only: frozenset[str] | None = None) -> str | None:
+        def run(
+            with_key: str | None,
+            only: frozenset[str] | None = None,
+            subject: ModuleManifest = manifest,
+        ) -> str | None:
             # `only` None hashes every part on disk; a set hashes those parts alone.
+            # `subject` is the manifest, or a copy whose one part lists a single file.
             chosen = set(parts) if only is None else set(only)
             switches = {flag: part in chosen for part, flag in _VERIFY_SWITCHES.items()}
             try:
                 verify_manifest(
                     target,
-                    manifest,
+                    subject,
                     require_marketplace=require_marketplace,
                     public_key=with_key,
                     **switches,
@@ -1793,7 +1802,24 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
                         "artifact failed before this was hashed"
                     )
                 return base
-            failures = [f for p in parts if (f := run(None, frozenset({p}))) is not None]
+            failures: list[str] = []
+            for part in parts:
+                failure = run(None, frozenset({part}))
+                if failure is None:
+                    continue
+                entries = list(getattr(manifest, part, None) or []) if part in _LISTED_PARTS else []
+                if len(entries) < 2:
+                    failures.append(failure)
+                    continue
+                # F254: upstream stops at the first bad file of a part too, so a part that
+                # failed is hashed again one file at a time, each against upstream's own
+                # check on a copy listing that file alone. Each call re-hashes the parquet
+                # set as well: the cost of naming every file is paid only on a failure.
+                for entry in entries:
+                    single = manifest.model_copy(update={part: [entry]})
+                    one = run(None, frozenset({part}), single)
+                    if one is not None:
+                        failures.append(one)
             return "; ".join(failures) or None
 
         failure = await run_sync(lambda: run(None))
