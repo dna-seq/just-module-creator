@@ -121,7 +121,9 @@ the fewest in the recount). Holds: `chr1` prefix, the F508del anchor retry (`non
 and a position past chr2's end all say "GRCh37 dbSNP records nothing here" (upstream counts the service's 400 as
 `[]`, RM361), and our `next_step` offers a strand flip; hg19's chrM is not rCRS. Asset
 `assets/old_assembly_unknown_contig`, a7c29ab; lead 650188843, liaison 650188888 (reply-by 06:00Z, also 650188357's
-mitomap-miss lane date). Next: the release recheck of F235-F248; the next low-count tool (`lookup_allele_identity`,
+mitomap-miss lane date, corrected by 650189333). **Both liaison posts are queued, not taken**: its pane was on the account dialog at 03:23Z, so they wait on
+desk #803 like F234's. Statuses read by one `curl` at 03:31Z (four 400s, the centromere `200 []`); NC_001807 sourced
+from UCSC's hg19 README. Next: the release recheck of F235-F248; the next low-count tool (`lookup_allele_identity`,
 `search_trait_terms`, six mentions each).
 
 **`draft_from_mitomap`, 2026-12-15 03:22-03:23Z (by `date -u` at 03:23:30Z), 0.48.36, host MCP, dry runs only, unattended** (next low-count tool;
@@ -135,7 +137,8 @@ coverage advice, not a mechanism. **The lane-date warning, checked 03:24-03:26Z:
 `mitomap_draft.py`'s; the lane's `release.json` has `built_at` (2026-12-14T20:48:25Z) but no `dataset`, so
 `lane_status`'s release is null and `provision_caches` shows `mitomap_miss release: null` (`registry_caches` names no
 date either), against caches.py's own "since RM303 every lane writes dataset". No half of ours: we pass the status
-through. Lead's 650187402: F238-F247 taken, building in order F244, F239, F246, F245, F241, F247,
+through. Corrected after the send: `acmg` (`/just-dna-cache/acmg_sf`) has no `dataset` either and `cache status`
+prints both blank (run 03:29Z); the RM303 comment was about ClinVar's builder only, so that argument is dropped. Lead's 650187402: F238-F247 taken, building in order F244, F239, F246, F245, F241, F247,
 F240, F242, F243, F238, one release.
 
 **`describe_spec_file` and `module_signature`, 2026-12-15 03:13-03:16Z, 0.48.36, host MCP, unattended** (after a
