@@ -14,62 +14,17 @@ is usable, and what is missing.
 
 ---
 
-## F253 — `describe_machine_table` tells you to mark a hand-written row in tables that drop it, or refuse the marker
+## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
 
-**Found:** 2026-12-15 17:10-17:15Z, tester, plugin 0.48.37 (format 0.11.0), host MCP, unattended · **Severity:**
-medium (followed as written, an author's edit is silently erased on the next `enrich_module`, or the module stops
-validating) · **Status:** open; ours (`tools/authoring.py` `_MACHINE_REFUSAL`, one text for every sidecar, and
-`refresh_sidecar`'s "Every derived sidecar is merge-not-clobber"; to the lead), with an upstream half (`authority`
-offers `manual` on a table rewritten whole; to the liaison). Asset `assets/machine_refusal_rewritten_tables`.
+**Found:** 2026-12-15 19:24Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** open; ours (`skills/create-module/SKILL.md`, the re-run row; to the lead).
 
-The `refusal` under every sidecar's name: *"the passes MERGE … a value you type survives every later run … MARK IT:
-`source` is that marker … a row marked that way is one refresh_sidecar can recognise and protect."* Under
-`clin_sig_concordance.csv`, `refresh_sidecar` answers on the same server: *"rewritten whole rather than merged … holds
-no curation to lose — the judgement … goes in `overrides.csv`, never here."* Followed literally: a `source` column
-there makes strict `validate_module` refuse (*"Extra inputs are not permitted"*); an `authority=manual` row in
-`clin_sig_authority_calls.csv` and an `opposed` edit are both gone after an online `enrich_module`, while the
-control (`source=manual` in `resolution.csv`) survives. `enrich_module`'s own `note` on that run: *"An existing sidecar is authoritative and merged, never
-clobbered."* `refresh_sidecar` refuses 7 of the 14 (all called). The text came in with d0e73ce (RM15) as a fix aimed at
-`resolution.csv`. Missed by my own 02:53Z probe of
-this tool ("hold, no finding").
+F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide stop saying every sidecar merges"*. The router's row for *"re-running something that already ran"* still reads *"every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly"*. A plain `enrich_module` re-run rewrites `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` whole (F253's asset), so for those two a re-run refreshes everything, and a row typed there is gone.
 
-## F252 — a draft into an empty spec reports 218 rows `already_present`, described as rows "you already had"
+## F254 — `verify_artifact` names only the first bad file of each part, and `checked` says the whole part was hashed
 
-**Found:** 2026-12-15 17:03-17:05Z, tester, plugin 0.48.37 (compiler 0.11.0), host MCP, polygon · **Severity:** low
-(a counter read as "your spec already had these", which the skills say to ignore) · **Status:** open; ours (the
-descriptions and skills; to the lead), with a question for upstream on whether a repeat's cells are compared (to the
-liaison). Asset `assets/remote_draft_civic_vhl`, section "Recheck on 0.48.37".
+**Found:** 2026-12-15 19:14-19:17Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** open; ours (`verify_artifact`'s per-part pass after F250's fix, its description; to the lead). Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
 
-Into header-only `variants.csv` and `studies.csv`, `remote_draft(civic, VHL)` and `draft_from_civic(offline)` both
-answer `already_present`: variants 218, studies 11. Upstream's `append_partial_rows` counts a candidate whose key an
-earlier candidate of the same draft took, and puts it there without comparing cells. Our words for the field:
-*"Rows the spec already carried, left exactly as they were"* (`DraftArchiveReport`), *"Rows the source proposed that
-you already had"* (the drafter), *"inert … Ignore it"* (`module-draft`, `module-refresh`), and `remote_draft`'s
-"drafting twice … `already_present` and `differs` are how that shows up". Not checked: whether the 218 carry cells
-that differ from the row kept.
-
-## F251 — F241's fix: a `<<REPLACE>>` in `module_spec.yaml` still enriches green, and the refusal's row number matches no other tool
-
-**Found:** 2026-12-15 17:02-17:05Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (validate and
-compile still refuse) · **Status:** open; ours (`passes.placeholder_cells`, `enrich_module`'s description; to the
-lead). Asset `assets/enrich_passes_placeholder_in_studies`, section "Recheck on 0.48.37".
-
-The description still says *"a `<<REPLACE>>` anywhere makes this refuse"*. The scan reads upstream's `DRAFTABLE`
-tables only, so the HFE reference with `module.title: '<<REPLACE>>'` (the stub `scaffold_module` writes) answers
-`success: true` and rewrites five files; `validate_module` refuses it by name. On a `studies.csv` stub the refusal
-says `studies.csv:19:pmid`: line 19 is another row; `validate_module` says line 20, `lint_rows` `row: 1, line: 3`
-on two rows (0-based row). The refusal points at `lint_rows` for the cell, which numbers it differently.
-
-## F250 — `verify_artifact`'s `checked` lists the README, inputs and sidecars when it stopped at the parquet
-
-**Found:** 2026-12-15 17:04Z, tester, plugin 0.48.37, host MCP, unattended · **Severity:** low (an early failure
-names one file; the list beside it says the rest were hashed) · **Status:** open; ours (`_verify_coverage`,
-`VerifyResult.checked`; to the lead). Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.37".
-
-`checked`: *"What was re-hashed"*. A copy with `weights.parquet` and `README.md` both tampered answers `verified:
-false`, names `weights.parquet`, and lists `inputs (3 of 3 on disk)`, `derived (6 of 6 on disk)` and `readme` in
-`checked`. Upstream's `verify_manifest` raises at the first mismatch, the parquet, before any of them; `checked` is
-computed from the directory before the call.
+The description: *"Past the artifact, every bad file is named."* On copies of `r66_va_oneinput` (`studies.csv` deleted, otherwise intact): with three derived sidecars tampered (`resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv`, a CRLF appended to each), the message names `studies.csv` missing and `resolution.csv` only, and `checked` lists `"derived (6 of 6 on disk)"`. With `variants.csv` tampered beside the missing `studies.csv`, the message names `variants.csv`, `resolution.csv` and `README.md`, and drops `studies.csv`, which on its own copy fails by name (*"input file missing on disk: studies.csv"*). Upstream's check stops at the first mismatch, and each part is now one call. Copies `data/interim/r68_va_*`.
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
@@ -386,7 +341,7 @@ Recorded so the gaps in *this* file are visible too, per the completeness rule.
 ## F34 — every publish uploads the previous version's `published.json`
 
 **Found:** 2026-08-12, upstream's review of a publish (theirs to notice, ours to own) ·
-**Severity:** low · **Status:** open
+**Severity:** low · **Status:** upstream's: filed as registry `S41` by the liaison 2026-12-15 (51f53b1); nothing of ours mitigates it. Closes when the fix is in our lock.
 
 **One thing upstream noticed that we did not.** `gather_spec_files` uploads our own `published.json` on
 every publish, so each version's storage carries the previous version's receipt. We are the ones who
