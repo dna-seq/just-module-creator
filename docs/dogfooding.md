@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F256 — two dossiers tell you to call `describe_spec_file("overrides.csv")`, which takes no argument; `module_spec.md` says no such tool exists
+
+**Found:** 2026-12-15 18:30-18:33Z, tester, plugin 0.48.38, unattended · **Severity:** medium (a taught call that always fails, and a one-call answer hidden behind a 260k-character one) · **Status:** open, the lead's (skills text).
+
+Probing `authoring_reference`. Its content holds: on the installed copy, every column of every table in `list_tables` matches `describe_table` / `describe_machine_table` with no difference in a shared field. What fails is who points where.
+
+1. **An impossible call, four times.** `overrides.md` (*"confirm with `describe_spec_file("overrides.csv")` before acting on any specific cell"*, *"Ask `describe_spec_file("overrides.csv")` for the operation vocabulary"*, and "How to write one") and `locus_to_gene.md` ("Ask the live schema"). The tool has no parameters, so the call returns *"Unexpected keyword argument"*. `describe_table("overrides.csv")` answers it, `operation`'s options included. `overrides.md`'s key row names the same wrong tool without the argument, and that call succeeds with `module_spec.yaml`, which says nothing of overrides.
+2. **`module_spec.md` denies the tool that answers it.** *"No `describe_table` for this file … `authoring_reference()` is the sole route … just a gap"*, and that `describe_table` *"will answer 'Unknown table kind'"*. `describe_spec_file()` returns the whole file in one call, and `describe_table("module_spec.yaml")` redirects to it by name. The dossier never mentions it, nor does `module-start`, the stage that writes the file: it sends the reader to `authoring_reference` for `authorship:`'s roles (`logs.md` does too, twice), which `describe_spec_file` lists with `kind`'s seeds.
+3. **What following them costs.** `authoring_reference()` returned 259,613 characters on this host: over the result limit, spilled to a file as one JSON string inside another. `schemas=true` is larger (326,488 characters). `gene_metrics.md` ("Ask the live schema": *"Use these instead"*) and `resolution.md` ("The other live-schema routes") also end on it, while their own headers name `describe_machine_table`, which answers in one ordinary result.
+
+Not a pointer fault, so separate: `verification.json` has no other route. `describe_machine_table("verification.json")` is *"Unknown table"*, so `verification.md` is right to name `authoring_reference`, and its fields and 28 check names can only be had from the spilled file.
+
 ## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
 
 **Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed on main, unreleased (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
