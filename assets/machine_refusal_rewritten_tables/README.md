@@ -66,3 +66,9 @@ table has no `source` column to mark one with … Your judgement about a contest
 `resolution.csv` keeps the merge text. Only the pair lacks a `source` column among the installed compiler's
 `DERIVED_TABLE_MODELS`, so the merge text is not served where it is false. Residual F255: `create-module`'s re-run row
 still says *"every sidecar merges rather than clobbers"*.
+
+## Recheck on 0.48.39 (2026-12-15 19:31-19:34Z, host MCP, installed copy)
+
+F255 holds: `create-module`'s re-run row names the pair as rewritten whole. **F263**: `module-refresh/GUIDE.md`, which
+that row links to, still opens with *"Every derived sidecar is merge-not-clobber"* and names neither table. Read, not
+re-run: the rewrite itself is the measurement above, on 0.48.37.

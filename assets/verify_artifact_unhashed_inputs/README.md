@@ -68,3 +68,9 @@ artifact failed before this was hashed"*.
 
 Each tamper is a CRLF appended (a line for the README). The description says *"Past the artifact, every bad file is
 named"*; `checked` lists `derived (6 of 6 on disk)` where the check stopped at the first.
+
+## Recheck on 0.48.39 (2026-12-15 19:31-19:34Z, host MCP, installed copy)
+
+**F254 holds as fixed.** `r68_va_multi` names `variants.csv`, `studies.csv` (missing), `resolution.csv` and
+`README.md`; `r68_va_twoderived` names `studies.csv` (missing), `resolution.csv`, `gwas_effects.csv` and
+`clin_sig_concordance.csv`.

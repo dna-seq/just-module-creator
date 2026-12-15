@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F264 — the interval dry run tells you to set `min_score` when you already have
+
+**Found:** 2026-12-15 19:33Z, tester, plugin 0.48.39, host MCP, unattended, rechecking F259 · **Severity:** low · **Status:** open, the lead's (`_expression_interval_plan` in `tools/passes.py` is not given `min_score`). Asset `assets/atlas_dry_run_queries_hfe`, "Recheck on 0.48.39".
+
+`enrich_expression_effects(gene="HFE", min_score=0.4, dry_run=true)` answers word for word what it answers without `min_score`: *"That is over max_rows (50,000), which is tested only after the query has been paid for: narrow the interval or set min_score first."* An author who follows the advice and prices again is told to do what they just did, and cannot tell whether it was taken. Upstream filters by `min_score` before it tests `max_rows`, so the 3,104,745 compared with the cap is not the number the cap will see; how many rows 0.4 leaves is not knowable without the query, and the plan could say so.
+
+## F263 — `module-refresh` says every derived sidecar merges, and never names the pair that is rewritten whole
+
+**Found:** 2026-12-15 19:29Z, tester, plugin 0.48.39, installed copy, unattended, rechecking F255 · **Severity:** medium (the guide that owns re-runs; a row typed in the pair is lost) · **Status:** open, the lead's (`skills/module-refresh/GUIDE.md`, "The one fact that governs everything here"). Asset `assets/machine_refusal_rewritten_tables`.
+
+The guide opens: *"A re-run does not refresh anything already recorded"* and *"Every derived sidecar is **merge-not-clobber**: an existing row is authoritative and a re-run adds to it rather than replacing it … the rule that makes these tables human-overridable"*. `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` are rewritten whole by every `enrich_module` (F253's asset, run on 0.48.37; not re-run here). Neither name, nor "concordance", appears anywhere in the guide. The router's row (fixed in F255) and `module-enrich` (*"`module-refresh` owns all of it"*) both name the exception and then send the author here, where it is denied. F255's entry called the stage guides right; that was wrong about this one.
+
 ## F262 — `describe_table` says ClinVar checks `clin_sig` on a bin table, and in the same answer that nothing does; two dossiers teach the first
 
 **Found:** 2026-12-15 18:52Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** medium (a green run reads as agreement with ClinVar on a cell nothing compared) · **Status:** open, the lead's (`describe_table` in `tools/authoring.py`, and the dossiers). Asset `assets/describe_table_two_answers_clin_sig`.
@@ -34,73 +46,11 @@ In the same result `next_step` says *"9 check record(s) differ … read their co
 
 `content: same` and the per-file verdicts are right.
 
-## F260 — an indel row reads `gene_not_at_locus`, "predictions at that position for other genes only", when the sidecar holds the row's own gene
-
-**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** medium (a false reason, and advice that loops) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: `allele_not_scored`); the tester's recheck owed. Asset `assets/atlas_dry_run_queries_hfe`.
-
-`enrich_expression_effects(rows=true)` on the HFE reference scores 11 of 13 rows and puts rs765804978 (ACC>A) and rs1199530060 (GGCACTACGTCTTA>G) under `gene_not_at_locus`. `top_expression_effects(module_rows_only=true)` then says *"the sidecar holds predictions at that position for other genes only … the row's own gene, which may never have been asked; enrich_expression_effects with rows=true asks each row's own gene"*. The sidecar's 990 rows are all HFE, three of them at each of those two positions, and `rows=true` is the call that had just run.
-
-What is missing is the allele: every row the Atlas returned is a single-base change, so a deletion matches none. The status is given whenever the position is present and the exact key is not, with no look at which genes are there. An author reads "ask again", and nothing says this pass returned no score for a deletion. F140's fix wrote this wording for the case it does describe.
-
-## F259 — `enrich_expression_effects(dry_run=true)` runs the whole Atlas query in the interval form, up to 47 minutes of it, and stopping the task does not stop it
-
-**Found:** 2026-12-15 18:37-18:41Z, tester, plugin 0.48.38, live Atlas, host MCP, unattended · **Severity:** high (the call made to learn the cost spends it, and the server's memory grows until it is killed) · **Status:** points 1, 2, 3 and 5 fixed in 0.48.39 (lead, 2026-12-15), the tester's recheck owed; point 4, stopping a sent query, is only documented here and needs a hook upstream (the liaison's). Asset `assets/atlas_dry_run_queries_hfe`.
-
-The description: *"`dry_run=true` reports the cost and writes nothing"*, for a pass it prices at about 47 minutes a gene. With `rows=true` that holds. With `gene` it passes `write=not dry_run` to upstream's `enrich_expression`, which skips only the write.
-
-1. **It queries, and reports no cost.** A 21 bp window came back with `candidates: 63`, **`written: 63`**, `rows: null`, and *"Cost only; nothing was written."* No field holds a duration or an SNV count: upstream's estimate goes to the log, which the host does not show.
-2. **A whole gene is the expensive case and the natural one to price first.** `gene="HFE", dry_run=true` was still running when I stopped it two minutes in.
-3. **A forgotten `end` becomes the whole gene, silently.** `chrom` and `start` without `end` is not refused: upstream uses the interval only when all three are given, and otherwise widens the gene's span by 512 kb each side. Nothing in the answer could say so, since it was still running too.
-4. **Stopping the task does not stop the query.** After both were stopped, the server's resident memory went from 5.3 GB to 8.9 GB in about 95 seconds, roughly 35 MB a second and still climbing. It ignored SIGTERM for 6 seconds and needed SIGKILL, which took the plugin's tools out of the session. How far it would have grown is not known.
-5. **A failed dry run says it was not one.** With `start` above `end` the Atlas refused the query and the result reads `dry_run: false`, with a warning that a data table may have been left on disk.
-
-What holds: `use="commercial"` is refused before any fetch; the rows form's plan asks nothing; the live rows run took 8 s for 6 windows and accounts for every candidate.
-
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
 **Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
 
 With `state` set to `harmful` on rs776994377's only row, `validate_module` reports the bad cell, drops the row, and then warns *"resolution.csv places 1 identity(ies) no table in this module names: ['rs776994377']. Delete those rows"*. The variant is in `variants.csv`; its row only failed to load. Three more warnings follow from the same dropped row (`clinical_assertions.csv`, `gwas_effects.csv`, `studies.csv`), but this is the one that instructs a deletion, and a `source=manual` placement deleted on its word is not re-derived. The check already withholds itself when a locus table *"loaded no row"*, for this reason; a table that loaded some of its rows is not covered.
-
-## F257 — `registry_publish` refuses a new version of the same module when its rows did not change, so the review pass `module-revise` teaches cannot be published
-
-**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38, polygon 0.38.3, host MCP, unattended · **Severity:** high (a taught route is closed, on both targets: the guard does not look at `target`) · **Status:** fixed in 0.48.39 (lead, 2026-12-15); the tester's recheck owed, a live review-pass publish on the polygon above all. Asset `assets/publish_review_pass_refused`.
-
-`module-revise` says the duplicate gate *"exempts a later version of the same module — which is what makes a pure review pass publishable at all"*. On a copy of the spec published as `test-sheep/test_hfe_hemochromatosis@0.1.1`, with one `authorship` entry appended and every CSV byte-identical, `registry_publish(version="0.1.2")` answers *"Not published: … already holds this exact authored data as … version='0.1.1' … Change the rows, or publish a new version of the module that already has them."* Publishing a new version of that module is the call it just refused, and changing a row to get past it would be worse than the refusal.
-
-The server allows it. Its `_reject_duplicate_content`: *"A collision under the *same* module (a later version with unchanged data) is fine and allowed"*. Our pre-flight in `registry_publish` stops on any hit from `client.is_published(spec)`, which knows no module name, so the call never reaches the server. (Read in the registry's checkout and shown by its own `would_publish_module_level: true` on this spec; the publish itself was not seen to succeed, since our guard is in front of it.)
-
-Three more places say the same wrong thing:
-
-- **`registry_validate` and `registry_check` contradict themselves in one result**: `module_level_clear: true` and *"Nothing module-level blocks this"* beside `blocking: ["… a publish would 409 duplicate_content, and on production that claim is permanent"]`. `_project` builds that line from `published_as`, which the server's model calls *"Informational: a hit here does not by itself predict a `409`"*; `published_elsewhere`, the subset that does, is in the installed client and unused here.
-- **`registry_is_published`**: `free_to_publish: false`, and `published_as`'s description says *"Non-empty means a publish would 409"*. The tool is not told which module is asking, so it can only say who holds the data.
-- The refusal prints the client's raw object (`namespace='test-sheep' name=… yanked=False`) where the other tools print `test-sheep/test_hfe_hemochromatosis@0.1.1`.
-
-What holds: the same rows under another name are blocked, and rightly; a name mismatch is blocked by name; an invalid spec is `valid: false` with the line.
-
-## F256 — two dossiers tell you to call `describe_spec_file("overrides.csv")`, which takes no argument; `module_spec.md` says no such tool exists
-
-**Found:** 2026-12-15 18:30-18:33Z, tester, plugin 0.48.38, unattended · **Severity:** medium (a taught call that always fails, and a one-call answer hidden behind a 260k-character one) · **Status:** fixed in 0.48.39 (lead, 2026-12-15); the tester's recheck owed.
-
-Probing `authoring_reference`. Its content holds: on the installed copy, every column of every table in `list_tables` matches `describe_table` / `describe_machine_table` with no difference in a shared field. What fails is who points where.
-
-1. **An impossible call, four times.** `overrides.md` (*"confirm with `describe_spec_file("overrides.csv")` before acting on any specific cell"*, *"Ask `describe_spec_file("overrides.csv")` for the operation vocabulary"*, and "How to write one") and `locus_to_gene.md` ("Ask the live schema"). The tool has no parameters, so the call returns *"Unexpected keyword argument"*. `describe_table("overrides.csv")` answers it, `operation`'s options included. `overrides.md`'s key row names the same wrong tool without the argument, and that call succeeds with `module_spec.yaml`, which says nothing of overrides.
-2. **`module_spec.md` denies the tool that answers it.** *"No `describe_table` for this file … `authoring_reference()` is the sole route … just a gap"*, and that `describe_table` *"will answer 'Unknown table kind'"*. `describe_spec_file()` returns the whole file in one call, and `describe_table("module_spec.yaml")` redirects to it by name. The dossier never mentions it, nor does `module-start`, the stage that writes the file: it sends the reader to `authoring_reference` for `authorship:`'s roles (`logs.md` does too, twice), which `describe_spec_file` lists with `kind`'s seeds.
-3. **What following them costs.** `authoring_reference()` returned 259,613 characters on this host: over the result limit, spilled to a file as one JSON string inside another. `schemas=true` is larger (326,488 characters). `gene_metrics.md` ("Ask the live schema": *"Use these instead"*) and `resolution.md` ("The other live-schema routes") also end on it, while their own headers name `describe_machine_table`, which answers in one ordinary result.
-
-Not a pointer fault, so separate: `verification.json` has no other route. `describe_machine_table("verification.json")` is *"Unknown table"*, so `verification.md` is right to name `authoring_reference`, and its fields and 28 check names can only be had from the spilled file.
-
-## F255 — the `create-module` router still says every sidecar merges, after F253's fix named the exception
-
-**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, installed copy, unattended · **Severity:** low (a routing line; the stage guides it routes to are right) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: the row names the concordance pair as rewritten whole); the tester's recheck owed.
-
-F253's fix says *"`enrich_module`'s note, `refresh_sidecar`'s description, `DOMAIN.md` and the enrich guide stop saying every sidecar merges"*. The router's row for *"re-running something that already ran"* still reads *"every sidecar merges rather than clobbers, so a plain re-run refreshes **nothing** and says so quietly"*. A plain `enrich_module` re-run rewrites `clin_sig_concordance.csv` and `clin_sig_authority_calls.csv` whole (F253's asset), so for those two a re-run refreshes everything, and a row typed there is gone.
-
-## F254 — `verify_artifact` names only the first bad file of each part, and `checked` says the whole part was hashed
-
-**Found:** 2026-12-15 17:45-18:16Z, tester, plugin 0.48.38, host MCP, unattended · **Severity:** low (every bad part is named, so `verified: false` is right; which files to repair is not) · **Status:** fixed in 0.48.39 (lead, 2026-12-15: a failing part is hashed again one file at a time); the tester's recheck owed. Asset `assets/verify_artifact_unhashed_inputs`, section "Recheck on 0.48.38".
-
-The description: *"Past the artifact, every bad file is named."* On copies of `r66_va_oneinput` (`studies.csv` deleted, otherwise intact): with three derived sidecars tampered (`resolution.csv`, `gwas_effects.csv`, `clin_sig_concordance.csv`, a CRLF appended to each), the message names `studies.csv` missing and `resolution.csv` only, and `checked` lists `"derived (6 of 6 on disk)"`. With `variants.csv` tampered beside the missing `studies.csv`, the message names `variants.csv`, `resolution.csv` and `README.md`, and drops `studies.csv`, which on its own copy fails by name (*"input file missing on disk: studies.csv"*). Upstream's check stops at the first mismatch, and each part is now one call. Copies `data/interim/r68_va_*`.
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 

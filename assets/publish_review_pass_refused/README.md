@@ -17,3 +17,18 @@ Base: `data/interim/r60_f230`, published on the polygon as `test-sheep/test_hfe_
 
 To recheck F257: append an `authorship` entry to a spec already on the polygon, change no CSV, and publish it as the
 next version of the same module. It should go through; under another name it should still be refused.
+
+## Recheck on 0.48.39 (2026-12-15 19:31-19:34Z, host MCP, installed copy)
+
+**F257 holds as fixed.**
+
+| spec | call (target `test`) | answer |
+|---|---|---|
+| `r69_rv_review` | `registry_validate` under its own name | `blocking: []`, `published_elsewhere: []`; `non_blocking` names `@0.1.1` as this same module, "that is a review pass" |
+| `r69_rv_review` | `registry_publish(version="0.1.2")` | published, signature `40e7b0cf…` unchanged; the receipt reads `owner: sheep` (F22) |
+| `r69_rv_renamed` | `registry_publish` as `test_hfe_renamed_copy@0.1.0` | the server's 409 `duplicate_content`, naming 0.1.1 and 0.1.2 |
+| `r69_rv_review` | `registry_is_published`, unnamed / named as itself | `free_to_publish` null / true |
+| `r69_rv_renamed` | `registry_is_published`, named as the copy | `free_to_publish` null |
+
+`test-sheep/test_hfe_hemochromatosis@0.1.2` is left on the polygon for the purge. Production was not tried: this seat
+has no account there.
