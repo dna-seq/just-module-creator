@@ -115,7 +115,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**Low-count tools and a main recheck, 2026-12-15 02:53-03:01Z, 0.48.36, host MCP, unattended** (after a /clear;
+**Low-count tools and a main recheck, 2026-12-15 02:53-03:00Z, 0.48.36, host MCP, unattended** (after a /clear;
 picked from a recount of mentions: `registry_stats`, `describe_machine_table`, `registry_reviews`,
 `registry_namespace_available`, `toolbox`, `get_template`, `search_trait_terms`, `registry_is_published`). **F235,
 F236, F237 hold on main** (b4fdbe7, feee3fe), by the in-process driver (scratchpad `drive_main.py`) on
