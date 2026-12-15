@@ -115,6 +115,17 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`draft_from_mitomap`, 2026-12-15 03:22-03:23Z (by `date -u` at 03:23:30Z), 0.48.36, host MCP, dry runs only, unattended** (next low-count tool;
+nothing written). Scaffold `data/interim/r65_mt_mm_only` (variants, rows=0; no ClinVar draft) and its unused twin
+`r65_mt_cv_first`. MT-TL1: 37 candidates, 31 withheld as ClinVar's (`photocopy`), 6 `unrated_miss`, 0 rows. Eight
+genes (ND1, ND4, ND5, ND6, ATP6, TK, CYB, RNR1): 467 candidates, 290 photocopy, 172 unrated, 4 unmintable, **one** row
+(MT:961 T>CC, RNR1, "Reported [LB]", indefinite in the source; `source_findings` says so, a genotype placeholder named)
+plus 21 studies. Holds: the ClinVar withholding works with no ClinVar rows in the spec, so "draft ClinVar first" is
+coverage advice, not a mechanism. **Open, not filed**: a warning says "rebuild the mitomap-miss lane if yours predates
+2026-09-27" while the answer states no lane build date; check whether `registry_caches`/`provision_caches` names it
+before calling it a finding. Lead's 650187402: F238-F247 taken, building in order F244, F239, F246, F245, F241, F247,
+F240, F242, F243, F238, one release.
+
 **`describe_spec_file` and `module_signature`, 2026-12-15 03:13-03:16Z, 0.48.36, host MCP, unattended** (after a
 /clear; the two least-mentioned tools in notes, findings and log). `describe_spec_file` holds: keys match the
 installed models one for one; a `module:`-only spec has no spec error (`r64_spec_min`); `namespace:` refused by name
