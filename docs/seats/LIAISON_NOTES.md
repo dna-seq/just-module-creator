@@ -20,7 +20,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 - Nothing (2026-12-15 19:52 UTC). Compiler read to `v0.11.0` (0.12.0 unpublished), registry 0.38.3, fastmcp 4.2.10,
   Claude Code 2.1.347 (2.1.348 runs here, no changelog entry yet: read it when one appears), Codex 0.177.4 (empty notes).
-- **Filed 2026-12-15, unanswered:** registry S41 (F34, `published.json` uploaded) and S42 (the polygon's dry run counts
+- **Filed 2026-12-15, unanswered:** compiler S212 (F268, `enrich` drops leftover rows unsaid); registry S41 (F34, `published.json` uploaded) and S42 (the polygon's dry run counts
   other accounts' duplicates).
 - **Desk #837 (mine, S4):** post our real case on astral-sh/uv#21968 (F265); default, not posted. Draft whole on the desk.
 - Codex: nothing to post for F266, openai/codex#56793 and #67571 hold it. 0.175's shell-patch question waits on the tester.
