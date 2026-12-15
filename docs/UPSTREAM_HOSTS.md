@@ -11,6 +11,20 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.347** (read 2026-12-15 from the public `CHANGELOG.md`; 2.1.348 runs here, and the changelog has no
+  entry for it yet: read it when one appears).
+  - *Touches us:* MCP tasks now run in forks and in subagents (VS Code, Claude Desktop) too; our `task=True` tools
+    reach those callers as background tasks, so F217's 50,000-character file cut applies there as well. A first
+    `tools/list` cut off, or changed while loading, no longer leaves a session with a stale list (our reveal on
+    `toolbox`). `$N` in skills and commands is now one digit, and `$N` after capitals stays as written: none of our
+    skills or manifests use `$N` or `$ARGUMENTS` (grep, 2026-12-15).
+  - *For the person, not the plugin:* `/logout` and `claude auth logout` now ask MCP servers to revoke recent logins,
+    some signing out other computers too. A destructive step under the person's own rule; nothing of ours calls it.
+  - *Nothing for us:* skills from MCP servers on the clouds, the marketplace-removal warning (we declare no saved
+    options), `SessionStart`/`CLAUDE_ENV_FILE` and hook fixes (the kit's, not ours), worktree, teammate, screen
+    reader, VS Code, web and self-hosted runner items.
+- **Codex 0.177.4** (read 2026-12-15): its release page has an empty body (published 2026-12-12, commit `50c90d2`,
+  compare `rust-v0.177.3...rust-v0.177.4`); nothing to read against our manifest.
 - **Claude Code 2.1.346** (read 2026-12-12 from the public `CHANGELOG.md` of `anthropics/claude-code`).
   - *Breaks us, measured 2026-12-12 (the tester's F217, `c48fe77`):* "results of background MCP tools over 50,000 characters" are now saved to a
     file, unless a tool raises the cap with `anthropic/maxResultSizeChars` (none of ours declares it). Our `task=True`
