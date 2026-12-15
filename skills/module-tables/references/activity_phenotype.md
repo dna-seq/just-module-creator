@@ -63,7 +63,8 @@ Column by column. As of format 0.6.1 — run `describe_table` for the live list.
 | `measure_tiling` | **author — and on this kind the right answer is almost always to leave it empty.** See gotcha 2. |
 | `unresolved` | **author.** `stub_template` stamps the sentinel row for you (`draft.py`, `_unresolved_cell` `:312`); nothing else ever writes it. |
 | `direction`, `phenotype`, `trait_efo_id` | **author.** `direction` is a closed vocabulary and an axis, not a magnitude — `describe_table` returns the members; do not restate them here, the set moves. |
-| `clin_sig` | **author, and no tool may fill it** — `hints.REDUNDANCY_BEARING["clin_sig"]` (`compiler/src/just_dna_compiler/hints.py`) registers it against `enricher.clinical.verify_clin_sig`, which compares the authored call against ClinVar's. Filling it from ClinVar makes that comparison compare ClinVar with itself. |
+| `clin_sig` | **author, from your own reading: nothing checks it on this table.** `enricher.clinical.verify_clin_sig` reads `variants.csv` only (see "The columns that carry judgement"). |
+| `doi` | **author.** Nothing compares it here either: the DOI cross-check reads `studies.csv` only. |
 | `pmid` | **author, and no tool may fill it** — `REDUNDANCY_BEARING["pmid"]` = *"enricher.literature (authored pmid vs PubMed's record: LiteratureRow.exists)"*. A lookup reports the id with `applied: false` and its refusal; preserve both. |
 | `source_field`, `source_element` | **author.** Declarative VCF pointers, never expressions. |
 | `module` (parquet only) | **compiler-stamped.** Not on the model, so `extra="forbid"` refuses it in a CSV. |
@@ -168,14 +169,12 @@ the "moves the digest and no signature" row that derived sidecars have has no in
 - **`pmid`** — grounds *this boundary*, which is a different question from what grounds the module.
   The rule is: **the bin row cites, `studies.csv` describes** (RM47). It carries a pointer only —
   population, effect size and the provenance quote stay in `studies.csv`. Redundancy-bearing.
-- **`clin_sig`** — closed VEP vocabulary, redundancy-bearing. Rarely the right column on a
+- **`clin_sig`** — closed VEP vocabulary, compared with nothing on this table. Rarely the right column on a
   metabolizer bin; `phenotype` + `direction` usually carry the meaning.
 
-  ⚠️ **The `clin_sig` checker cannot run here, and `describe_table` now says which tables it does
-  read.** `hints.REDUNDANCY_BEARING` is keyed on a **bare column name**, so the advisory printed on
-  every table carrying the column; `enricher.clinical.verify_clin_sig` walks `VariantRow`s and a bin
-  row is never handed to it. Upstream scoped the explanation in 0.6.6 (`REDUNDANCY_BEARING_TABLES`,
-  their RM123) and our `describe_table` appends it to the entry. **Author the cell yourself as before,
+  ⚠️ **The `clin_sig` checker cannot run here, and `describe_table` says which tables it does
+  read.** `enricher.clinical.verify_clin_sig` walks `VariantRow`s and a bin row is never handed to
+  it. **Author the cell yourself as before,
   and do not read a green compile as agreement with ClinVar on a binning table** — nothing compared
   them. The same holds for the `clin_sig` advisories on the PGx tables.
 

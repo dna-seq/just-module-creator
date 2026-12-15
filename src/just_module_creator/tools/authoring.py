@@ -470,6 +470,34 @@ def _echo_if_it_differs(csv_text: str, csv_out: list[str]) -> str | None:
     return echoed
 
 
+def _scoped_redundancy(csv_name: str, columns: set[str]) -> dict[str, str]:
+    """Column -> the check that later reads it, saying so where that check never opens this table.
+
+    A check is only as wide as the table it reads, and `REDUNDANCY_BEARING` is keyed on a bare
+    column name: `clin_sig` on a binning kind used to be answered with the reason
+    `verify_clin_sig` gives, and that checker takes `list[VariantRow]` and never sees the row.
+    Right advice, false reason, and a false reason implies a green run was an agreement.
+    `REDUNDANCY_BEARING_TABLES` (upstream 0.6.6, our `S59` / their RM123) scopes the EXPLANATION;
+    an absent key means unscoped, which is the honest answer for more columns than not. The
+    advice does not soften: nothing cross-examines the cell, so an independently authored value
+    is more load-bearing here, not less.
+    """
+    out: dict[str, str] = {}
+    for col, why in hints.REDUNDANCY_BEARING.items():
+        if col not in columns:
+            continue
+        reads = hints.REDUNDANCY_BEARING_TABLES.get(col)
+        if reads is None or csv_name in reads:
+            out[col] = why
+            continue
+        out[col] = (
+            f"{why} — but that checker does not read {csv_name}: it loads "
+            f"{', '.join(sorted(reads))} only. Nothing cross-examines this column here, "
+            "so an independent reading is the ONLY thing standing behind the cell."
+        )
+    return out
+
+
 def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     """Register the always-on authoring tools, a resource, and a prompt."""
 
@@ -747,29 +775,16 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             for c in described.get("columns", [])
             if isinstance(c, dict) and c.get("name")
         }
-        # A check is only as wide as the table it reads, and `REDUNDANCY_BEARING` is
-        # keyed on a bare column name — so `clin_sig` on a binning kind used to be
-        # answered with the reason `verify_clin_sig` gives, and that checker takes
-        # `list[VariantRow]` and never sees the row. Right advice, false reason, and a
-        # false reason implies a green run was an agreement. `REDUNDANCY_BEARING_TABLES`
-        # (upstream 0.6.6, our `S59` / their RM123) scopes the EXPLANATION; an absent key
-        # means unscoped, which is the honest answer for more columns than not. The
-        # advice itself does not soften: nothing cross-examines the cell, so an
-        # independently authored value is more load-bearing here, not less.
-        scopes = getattr(hints, "REDUNDANCY_BEARING_TABLES", {})
-        redundancy = {}
-        for col, why in getattr(hints, "REDUNDANCY_BEARING", {}).items():
-            if str(col) not in present:
-                continue
-            reads = scopes.get(col)
-            note = str(why)
-            if reads is not None and name not in reads:
-                note = (
-                    f"{note} — but that checker does not read {name}: it loads "
-                    f"{', '.join(sorted(reads))} only. Nothing cross-examines this column here, "
-                    "so an independent reading is the ONLY thing standing behind the cell."
-                )
-            redundancy[str(col)] = note
+        redundancy = _scoped_redundancy(name, present)
+        # Copied rather than mutated: upstream's dict is its answer, and its column entry
+        # carries the unscoped reason, which beside the scoped map is a second answer to one
+        # question (F262).
+        columns = [
+            {**column, "redundancy_bearing": redundancy.get(str(column["name"]))}
+            if "redundancy_bearing" in column
+            else column
+            for column in jsonable(described.get("columns", []))
+        ]
         attestation = sorted(
             str(col)
             for col in getattr(hints, "ATTESTATION_BEARING", frozenset())
@@ -778,7 +793,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         return TableDescription(
             csv=described.get("csv", name),
             model=str(described.get("model", "")),
-            columns=jsonable(described.get("columns", [])),
+            columns=columns,
             requirements=jsonable(described.get("requirements", {})),
             key=jsonable(described.get("key", {})),
             redundancy_bearing=redundancy,

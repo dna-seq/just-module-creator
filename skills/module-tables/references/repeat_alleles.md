@@ -66,7 +66,8 @@ authoring it: unlike `variants.csv`, nothing arrives pre-filled and nothing can 
 | `measure_kind` | **author**, defaulted to `repeat_count` and pinned by `_EXPECTED_KIND` (`binning.py`); a mismatch is rejected. |
 | `unresolved` | **author.** `scaffold_module` stubs one `true` row for you (measured below). |
 | `direction`, `phenotype`, `trait_efo_id` | **author.** Intent-bearing: only the author knows which trait these bins are about. |
-| `clin_sig` | **author, and no tool may fill it** — `hints.REDUNDANCY_BEARING["clin_sig"] = "enricher.clinical.verify_clin_sig (authored call vs ClinVar's)"`. Filling it from ClinVar makes that comparison compare ClinVar with itself. |
+| `clin_sig` | **author, from your own reading: nothing checks it on this table.** `enricher.clinical.verify_clin_sig` compares authored calls with ClinVar's on `variants.csv` only, so a green run is not agreement with ClinVar about a repeat band. `describe_table` says so in the column's entry. |
+| `doi` | **author.** Nothing compares it here either: the DOI cross-check reads `studies.csv` only. |
 | `pmid` | **author, and no tool may fill it** — `hints.REDUNDANCY_BEARING["pmid"] = "enricher.literature (authored pmid vs PubMed's record: LiteratureRow.exists)"`. `lookup_citation` reports a PMID with `applied: false`; carry that through as the provider's own answer. |
 | `source_field`, `source_element` | **author.** Declarative pointers, not derivable — see the gotchas. |
 | `module` (parquet only) | **compiler-stamped** at build (`compiler._build_table:461`, `{"module": module_name, …}`). Not an authored column; it exists so `reverse_module` can recover the module name from any parquet. |
@@ -76,13 +77,10 @@ authoring it: unlike `variants.csv`, nothing arrives pre-filled and nothing can 
 this model** — those live on `StudyRow`. So this table carries a citation *pointer* and never an
 attestation: it can say *which paper*, never *that anybody read it*. (Who the reader was is
 `authorship`'s business, and may be an agent — `RM15`, 2026-08-20.) `describe_table` confirms the
-split, reporting `redundancy_bearing` on `clin_sig` and `pmid` and `null` on the other thirteen
-columns (run it; measured against format 0.6.1).
+split: each column's `redundancy_bearing` names its check, says when that check never opens this
+table, and is `null` where there is none.
 
-**Nobody, ever:** nothing. Every column is reachable by an author, and 14 of the model's **15**
-fields appear filled somewhere in the two-module corpus (`measure_tiling` and `unresolved`-with-a-`pmid` are the
-unexercised ones). Measured: `len(RepeatAlleleRow.model_fields) == 15`, all 15 authored, no stamped
-columns — which is also what `describe_table` reports as 2 redundancy-bearing + 13 null.
+**Nobody, ever:** nothing. Every column is reachable by an author, and none is stamped.
 
 ## What moving this table moves
 
@@ -163,7 +161,7 @@ module compiles **closed**).
   is the one error in this table that yields a confidently wrong clinical answer.
 - **`measure_tiling`** — leave it empty unless you mean to depart from `quantised`. Writing the
   default explicitly is semantically a no-op and **moves `content_signature`** (measured).
-- **`clin_sig`** — a closed VEP vocabulary, and redundancy-bearing. Note the oddity: this is a
+- **`clin_sig`** — a closed VEP vocabulary, and compared with nothing on this table. Note the oddity: this is a
   *threshold band*, not a variant, and `htt_repeat_expansion` still labels `27–35` as
   `uncertain_significance`. That is a convention, not a schema requirement.
 

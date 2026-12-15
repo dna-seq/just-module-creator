@@ -279,6 +279,55 @@ async def test_a_redundancy_reason_says_when_its_checker_cannot_see_this_table(
     assert "does not read" not in unscoped.data.redundancy_bearing["clin_sig"]
 
 
+#: Each column whose named check never opens the table, typed from the tester's asset
+#: (`assets/describe_table_two_answers_clin_sig`) rather than derived from the map under test.
+_UNREAD_PAIRS = [
+    *(
+        (table, "clin_sig")
+        for table in (
+            "activity_phenotype", "copynumbers", "diplotypes", "heteroplasmy", "repeat_alleles"
+        )
+    ),
+    *(
+        (table, "doi")
+        for table in (
+            "activity_phenotype", "copynumbers", "heteroplasmy", "meta", "model_organisms",
+            "pharm_variants", "repeat_alleles",
+        )
+    ),
+    ("diplotypes", "evidence_level"),
+]
+
+
+@pytest.mark.parametrize(("table", "column"), _UNREAD_PAIRS)
+async def test_a_columns_own_entry_says_when_its_checker_cannot_see_this_table(
+    client, table: str, column: str
+) -> None:
+    """F262: the top-level map was scoped while the column's entry kept the bare reason.
+
+    An agent filling a row reads the entry beside the column, so the false half was the one
+    delivered where it mattered.
+    """
+    csv_name = f"{table}.csv"
+    described = (await client.call_tool("describe_table", {"csv_name": csv_name})).data
+    entry = next(c for c in described.columns if c["name"] == column)
+    assert f"does not read {csv_name}" in entry["redundancy_bearing"]
+    assert entry["redundancy_bearing"] == described.redundancy_bearing[column]
+
+
+@pytest.mark.parametrize(
+    ("csv_name", "column"), [("variants.csv", "clin_sig"), ("heteroplasmy.csv", "pmid")]
+)
+async def test_a_columns_own_entry_keeps_a_reason_whose_checker_does_read_it(
+    client, csv_name: str, column: str
+) -> None:
+    described = (await client.call_tool("describe_table", {"csv_name": csv_name})).data
+    entries = {c["name"]: c["redundancy_bearing"] for c in described.columns}
+    assert entries[column] and "does not read" not in entries[column]
+    # And a column no check reads stays null rather than gaining a reason.
+    assert entries["conclusion"] is None
+
+
 async def test_describe_table_answers_what_an_append_collides_on(client):
     """The `key` block upstream's `describe_table` has promised since 0.5, passed through.
 

@@ -86,24 +86,14 @@ authored value, because nothing on it is compiler-owned identity.
 
 ### The cells no tool may fill, and the exact refusal
 
-Two of this table's columns are on `hints.REDUNDANCY_BEARING` (`hints.py`), so a lookup reports
-them and refuses to write them. Measured by running `hints.inspect_rows("diplotypes.csv", …)` on a
-two-row fixture; both came back as `Finding(row=None, level="info")`:
+`clin_sig` and `evidence_level` carry a named check (`describe_table("diplotypes.csv")`,
+`redundancy_bearing`), and a lookup reports them without writing them.
 
-- `clin_sig` — *"left to the author on purpose: `enricher.clinical.verify_clin_sig` (authored call vs
-  ClinVar's) compares it against a source, and filling it from that same source would make the check
-  vacuous"*.
-- `evidence_level` — same sentence, checker `enricher.clinpgx` (authored level vs the ClinPGx snapshot).
+⚠️ **Neither check sees a diplotype row, and both `describe_table` and `lint_rows` say so.**
+`enricher.clinical.verify_clin_sig` reads `variants.csv`, and the ClinPGx level check reads
+`pharm_variants.csv`.
 
-⚠️ **Neither of those checkers sees a diplotype row, and `describe_table` says so as of 0.6.6.**
-`hints.REDUNDANCY_BEARING` is keyed on a **bare column name**, so the advisory printed wherever the
-column appeared: `verify_clin_sig` is driven from `variants.csv` and the ClinPGx leg keys out of the
-PGx annotation tables. `REDUNDANCY_BEARING_TABLES` (upstream RM123) scopes the *explanation* — the
-refusal stays column-keyed on purpose, since whether a provider should start filling `clin_sig` on a
-diplotype row is a separate decision nobody has taken. Our `describe_table` appends the scope to the
-entry, so the reason no longer outruns the checker.
-
-**The advice is unchanged and it matters more here, not less:** author both cells yourself. Combined
+**So author both cells yourself; it matters more here, not less.** Combined
 with gotcha 12 below — `enrich-pgx` never opens `diplotypes.csv` — **nothing cross-examines either
 cell**, so an independent reading is the only thing standing behind them, and a green enrich is not
 agreement with ClinVar or ClinPGx.
@@ -111,15 +101,6 @@ agreement with ClinVar or ClinPGx.
 `hints.ATTESTATION_BEARING` is `{provenance_quote, provenance_regex}` (`hints.py`) — **neither column
 exists on this table**, so nothing here is attestation-bearing. This table carries no citation and no
 quoted passage; grounding for a diplotype module lives nowhere (see *What does not exist*).
-
-**But read the two refusals with a caveat, because their stated reason does not hold here.** Verified
-by reading both passes: `enricher/clinical.py` is typed against `just_dna_format.spec.VariantRow` and
-loads no other table; `enricher/clinpgx.py` loads `pharm_variants.csv` and nothing else, and
-keys every comparison on `row.rsid` — which a `DiplotypeRow` does not have. So on *this* CSV both
-info lines name a check that can never run. The **withholding is still correct** — a machine writing
-`evidence_level` from ClinPGx onto a diplotype row is filling a checked-looking cell from a source —
-but do not read the info line as "a check will catch it if I get this wrong". Nothing will. Flagged
-below as a probable upstream defect.
 
 The one thing that *does* read `DiplotypeRow.clin_sig` is `_cross_validate_phase_ambiguity`, which
 includes it in the disagreement tuple `(conclusion, phenotype, direction, clin_sig)`

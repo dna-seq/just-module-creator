@@ -77,22 +77,18 @@ Every column here is **author**. There is no drafter and no pass. Measured: `gre
 - **nobody, ever** — none permanently unwritten, but `modifier_cn` is a column you should
   **stop** writing (deprecated 0.6, removed at 1.0).
 
-**Cells no tool may fill, and why.** `describe_table("copynumbers.csv")` returns
-`redundancy_bearing = {clin_sig, pmid}` and `attestation_bearing = []` (measured — this table has
-neither `provenance_quote` nor `provenance_regex`, so `hints.ATTESTATION_BEARING` is empty here).
-`lint_rows` emits, per column, `info: "<col> is left to the author on purpose: <checker> compares it
-against a source, and filling it from that same source would make the check vacuous"` — measured on
-a real file for both columns.
+**Cells left to the author, and why.** `describe_table("copynumbers.csv")` names them under
+`redundancy_bearing`, each with its check, and says where that check never opens this table.
+`attestation_bearing` is empty: the table has neither `provenance_quote` nor `provenance_regex`.
+`lint_rows` says the same in an `info` line per empty column.
 
 - `pmid` — the refusal is honest and load-bearing. `enricher.literature` asks PubMed whether the
   **authored** pmid resolves and reports the record's title; filling it from NCBI's id converter
   would compare NCBI with itself. Any lookup reports it as an advisory with `applied: false`.
-- `clin_sig` — **the refusal is stated but the check behind it does not exist for this table.**
-  `enricher.clinical.verify_clin_sig(variants: list[VariantRow], …)` takes `VariantRow` only
-  (`enricher/clinical.py`), so a `clin_sig` on a bin row is never compared with anything. The
-  advisory is keyed on a global map (`hints._flag_advisory_columns` intersects `REDUNDANCY_BEARING`
-  with the model's columns) and over-promises here. Author it from independent reading anyway — but
-  know that nothing will catch you.
+- `clin_sig` and `doi` — **no check behind either reads this table.**
+  `enricher.clinical.verify_clin_sig` takes `VariantRow` only and the DOI cross-check reads
+  `studies.csv`, so neither cell on a bin row is ever compared with anything. Author them from
+  independent reading, and know that nothing will catch you.
 
 ## What moving this table moves
 

@@ -105,13 +105,16 @@ NARP → Leigh syndrome).
 - **nobody, ever — nothing.** Every column here is authorable or stamped; there is no permanently
   unwritten column.
 
-**Cells no tool may fill.** Of this table's 22 authored columns, seven are in
-`hints.REDUNDANCY_BEARING` (verified against the installed `just_dna_compiler.hints`): `clin_sig`,
-`pmid`, `rsid`, `chrom`, `start`, `ref`, `alts`. `describe_table("heteroplasmy.csv")` prints the
-reason per column — e.g. `clin_sig` → *"enricher.clinical.verify_clin_sig (authored call vs
-ClinVar's)"*, `pmid` → *"enricher.literature (authored pmid vs PubMed's record: LiteratureRow.exists)"*,
-`ref` → *"enricher.sequences.verify_reference_alleles (authored ref vs the genome)"*. Fill one of
-those from the source that later checks it and the check compares a convention against itself. A
+**Cells a later check compares.** `describe_table("heteroplasmy.csv")` names them and gives the
+reason per column, under `redundancy_bearing`: e.g. `pmid` → *"enricher.literature (authored pmid vs
+PubMed's record: LiteratureRow.exists)"*, `ref` → *"enricher.sequences.verify_reference_alleles
+(authored ref vs the genome)"*. Fill one of those from the source that later checks it and the check
+compares a convention against itself.
+
+**`clin_sig` and `doi` are on that list and nothing checks them here.** Their checkers read
+`variants.csv` and `studies.csv` only, and each entry says so. A pathogenic bin at MT:3243 A>G goes
+through `enrich_module` with no ClinVar comparison made, so a green run is not agreement with ClinVar:
+your own reading of the evidence is all that stands behind the cell. A
 `lookup_variant` / `lookup_citation` result reports the value with `applied: false` and a `refusal`;
 carry the refusal, do not write the cell.
 `hints.ATTESTATION_BEARING` is `{provenance_quote, provenance_regex}` and has **no intersection with

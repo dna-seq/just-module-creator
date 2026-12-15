@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`describe_table` gives one answer about a check that never opens the table** (F262): the top-level `redundancy_bearing` said ClinVar's check does not read `heteroplasmy.csv`, while the `clin_sig` entry in `columns[]`, the one read while filling the cell, named that check as if it ran. Both now come from one function, across the thirteen table and column pairs affected (`clin_sig`, `doi`, `evidence_level`). Five dossiers are corrected with it: `heteroplasmy.md`, `repeat_alleles.md` and `activity_phenotype.md` taught the bare reason, `copynumbers.md` and `diplotypes.md` quoted a `lint_rows` line that has since been scoped, and their hand-kept column counts are gone.
+
 ## [0.48.39] — 2026-12-15
 
 - **An interval dry run of `enrich_expression_effects` asks the Atlas nothing** (F259): `dry_run=true` with a `gene` ran the whole query, about 47 minutes for a gene, and skipped only the write, then reported no cost. It now runs upstream's pass up to the query, through its public `client` argument, and returns `interval`, `estimated_snvs` and `estimated_minutes`, saying when that is over `max_rows`, which upstream tests only after the query. `chrom`, `start` and `end` are given together or refused: without `end` the query silently widened to the whole gene. The description says that stopping the task does not stop a query already sent; that half needs a hook upstream.
