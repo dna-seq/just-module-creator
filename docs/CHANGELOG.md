@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.37] — 2026-12-15
+
 - **`remote_draft` no longer teaches an upload a local call avoids** (F238): its description said four of its sources had no local drafter, and `module-101` said the plugin had three, while every source has had a `draft_from_*` tool since 0.34.0. The description now names each local drafter and says the route is for a source whose lane this machine lacks.
 
 - **`lookup_old_assembly` no longer reads an unknown contig as a confident absence** (F248): the GRCh37 service refuses a contig it lacks or a position past a contig's end, upstream reads that as nothing there, and our next step then offered a strand flip, so hg19's `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) read as "records nothing". Every `none` now says to check the place first, and `chrM`/`M` says hg19's chrM is NC_001807, not GRCh37's `MT` (the rCRS), and to ask at `MT` by the `m.` number. Upstream's half is format S204.
