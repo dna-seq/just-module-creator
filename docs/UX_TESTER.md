@@ -115,17 +115,18 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**`remote_draft`, 2026-12-15 02:38-02:46Z, 0.48.36, host MCP, polygon, unattended** (four mentions, none a run; picked
-from the tool recount). Twin fresh VHL scaffolds (`data/interim/r61_vhl_local`, `r61_vhl_remote`), civic, commercial:
-**F239** (ours, to the lead): local 204 rows, remote 120 on the same snapshot, counters 0 on dry and real runs (the
-proxy reads top-level `added`, the registry nests counts under `tables[]`), the report's `warnings` dropped; pubmind
-on `r61_param` corroborates (15 NC rows, no licence word). **F238** (ours): the docstring and `module-101` say four
-local drafters do not exist. **F240** (ours, low): `remote_reason` "why the instance lacks it" carries the registry's
-`route_reason` on five held lanes. Stray-parameter refusal (clinvar + `min_evidence_level`) holds. Asset
-`assets/remote_draft_civic_vhl`; committed 5e54be9 and pushed; lead told (650181774). The lead fixed F235-F237
-(feee3fe, b4fdbe7) and releases with F238. Whether the 84 missing rows are the registry's (a live Allele Registry
-leg?) is for the liaison once F239 makes the report readable. Next: recheck F235-F240 at that release; liaison's
-F234 S id (reply-by 03:30Z, 650172718).
+**`remote_draft`, 2026-12-15 02:38-02:49Z, 0.48.36, host MCP, polygon, unattended** (four mentions, none a run; picked
+from the tool recount). Three fresh VHL scaffolds, civic, commercial (`data/interim/r61_vhl_local`, `_offline`,
+`_remote`): the remote tree is **byte-identical to the local offline draft** (120 rows; the online draft's extra 84
+are 138 `caid_unresolved` candidates). **F239** (ours, medium): counters 0 on dry and real runs (top-level `added` read,
+registry 0.38.0 nests under `tables[]`), the report's `warnings` dropped; registry half (no `withheld`, "re-run online"
+advice) to the liaison 650182315. First written as "84 rows lost by the registry" and sent so to the lead; corrected
+in df44be3 and told (650182289) after the advisor asked for the offline control. **Lesson: twin a snapshot-only
+server against the offline local path, not the online one.** **F238** (ours): four local drafters said not to exist.
+**F240** (ours, low): `remote_reason` on five held lanes. Stray-parameter refusal holds. pubmind remotely under
+commercial: 15 NC rows, no licence word (local not re-run). Asset `assets/remote_draft_civic_vhl`. The lead fixed
+F235-F237 (feee3fe, b4fdbe7), releasing with F238. Next: recheck F235-F240 at that release; liaison's F234 S id
+(reply-by 03:30Z, 650172718).
 
 **Release 0.48.36 (6f40710, tag v0.48.36), rechecked 2026-12-15 02:29-02:36Z on the installed copy, host MCP,
 unattended** (0.48.35's recheck folded in: 0.48.36 shipped before it ran, and carries F230-F232 too). Session server
