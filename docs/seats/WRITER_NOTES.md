@@ -109,8 +109,7 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   install unusable until remove/add) sits under the paper's "installs in two commands" (Method's install paragraph and
   the Conclusion). Still true as a count of commands; if F265 is open when a venue is chosen, a caveat is new text and
   goes to the person as a proposal.
-- **Daily line owed** at the first turn of 2026-12-16 (`daily` topic, `#just-module-creator`): work landed on
-  2026-12-15 (3394eb0, the companion's timing now three call sets).
+- **Daily line** for 2026-12-15's work posted 2026-12-16 (zulip 650561917).
 
 ## Blind spots
 
