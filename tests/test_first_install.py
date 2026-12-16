@@ -72,6 +72,35 @@ def test_bytecode_is_compiled_once_per_set_of_packages(tmp_path: Path, monkeypat
     assert asked == [("--compile-bytecode",)] * 2
 
 
+def test_a_folder_without_pyvenv_cfg_is_judged_only_after_a_sync(tmp_path: Path, monkeypatch):
+    """Another start's install makes `.venv` about 100 ms before its `pyvenv.cfg`.
+
+    Judged before syncing, that window read as a broken environment and the install in progress
+    was deleted. After a sync, uv's lock has waited for it.
+    """
+    env = tmp_path / ".venv"
+    env.mkdir()
+    syncs: list[tuple[str, ...]] = []
+
+    def other_install_finishes(*extra: str) -> int:
+        syncs.append(extra)
+        (env / "pyvenv.cfg").write_text("home = /usr/bin\n")
+        return 0
+
+    monkeypatch.setattr(launch, "sync", other_install_finishes)
+    monkeypatch.setattr(launch, "compile_once", lambda _env: None)
+    assert launch.prepare(env) == 0
+    assert syncs == [()] and env.is_dir()
+
+    (env / "pyvenv.cfg").unlink()
+    (env / "stale").write_text("")
+    syncs.clear()
+    monkeypatch.setattr(launch, "sync", lambda *extra: syncs.append(extra) or 0)
+    assert launch.prepare(env) == 0
+    assert syncs == [(), ()], "a folder still without it after a sync is rebuilt"
+    assert not (env / "stale").exists()
+
+
 def _project_copy(tmp_path: Path) -> Path:
     """What an installed plugin needs to build and serve: the working tree's, not a commit's."""
     root = tmp_path / "plugin"
