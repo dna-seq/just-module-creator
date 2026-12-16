@@ -11,7 +11,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
   five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
   always-run tier still unread.
-- **F265 in progress (2026-12-15 ~22:30 CET, session bad815a6):** `src/just_module_creator/launch.py` is committed but
+- **F265, branch `f265-launcher` (pushed, 2026-12-16 ~02:00 CET):** the three start configurations point at the
+  launcher; uv runs detached (survives the host's 30 s give-up, measured), `--compile-bytecode` (first start 217 s -> 12 s),
+  missing `pyvenv.cfg` rebuilt; manifest tests moved onto `launch.SYNC`/`SERVE` (10 pass). **Left before merging to
+  main:** `tests/test_first_install.py` (unit test of `incomplete_packages` on a fake tree; a real install cut short with
+  `uv sync` killed as a group once `polars_runtime_32*.dist-info` exists, assert the walk sees damage, start via the
+  Codex manifest command in a copy (pyproject, uv.lock, README.md, LICENSE, src/), `compile_module` on `assets/fto_bmi`
+  succeeds, walk clean; pass `JUST_DNA_PIPELINES_CACHE_DIR`, the server's cwd has no `.env`; run once against the old
+  args first), README first-launch section (Reconnect works after the detached install ends; Claude caches a failure
+  15 min; warm-up becomes `uv run --no-project python -I <root>/src/just_module_creator/launch.py prepare`), changelog,
+  full suite, F265 to previous_issues. The tester's Claude Code run is 7da2c8d.
+- **F265 earlier state (2026-12-15 ~22:30 CET):** `src/just_module_creator/launch.py` is committed but
   **not wired** to either manifest yet. Measured in `data/interim/f265/` (scripts `matrix.sh`, `kills.py`, `call.py`):
   `uv sync --reinstall-package` repairs every damage kind (missing file, truncated, dist-info without RECORD or
   METADATA); plain sync repairs none. Six real group kills of a cold `uv run`: the RECORD size check flagged exactly the
