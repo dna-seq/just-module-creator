@@ -14,6 +14,14 @@ is usable, and what is missing.
 
 ---
 
+## F269 — `module-publish` says `registry_profile` sets the name a card shows; no card shows it
+
+**Found:** 2026-12-16 00:43-01:05Z, tester, plugin 0.48.39, polygon 0.38.4, host MCP, unattended · **Severity:** low (a success with nothing visible changed) · **Status:** open, the lead's (`skills/module-publish/SKILL.md`, the profile row; `registry_profile`'s description if it should say where the name shows). Asset `assets/profile_name_not_on_card`.
+
+The skill's table: *"the name and funding link a card shows for you | `registry_profile`"*. The funding link holds: `author_funding_url` carries it and the polygon's UI renders "support the author". The name does not. With `display_name="Sheep Probe"` set, the module record carries `owner: "sheep"` and no display name, and the polygon's live `app.js` renders the card's author as `m.owner`, the handle. The display name shows only in the signed-in account's own panel. An author asked to set the name their cards show gets `success: true` and unchanged cards.
+
+Same call, smaller: `display_name="   "` is stored as three spaces, where the registry's own profile form trims the input and sends `null`. Our description says `""` clears a field; a blank one is passed through as a name.
+
 ## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
 
 **Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** open; upstream's for the deletion and the validator's sentence (to the liaison), ours for `enrich_module`'s `note`. Asset `assets/resolution_leftover_rows_longevitymap`.
