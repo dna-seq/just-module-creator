@@ -6,6 +6,18 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F276 — `describe_supplementary` returns no title for a workbook whose ten sheets each open with "ESM Table n: …"
+
+**Found:** 2026-12-16 11:32Z, tester, plugin 0.48.39, host MCP · **Severity:** low (the sheet names still come back; the subject of each does not) · **Status:** resolved here 2026-12-16 (`supplementary._TITLE`, and a note when nothing matched). Asset `assets/supplementary_superscripts_chen2019`.
+
+The description: *"The sheets in a downloaded workbook, and what they call themselves."* On Chen 2019's workbook (Diabetologia, PMID 31049640) `table_titles` is `[]` and `note` is null, while cell A1 of every sheet is a title ("ESM Table 3: T2D susceptibility loci with combined Zulu and AADM meta-analysis …"). "ESM" is not a label the pattern knows: F233 again, on another label. An empty list with no note reads as an untitled workbook.
+
+## F275 — `read_supplementary` joins a superscript footnote mark to the cell's text, so the gene INS comes back as `INSb`
+
+**Found:** 2026-12-16 11:31-11:34Z, tester, plugin 0.48.39, host MCP · **Severity:** medium (a wrong gene symbol that looks like one, in the column an agent copies) · **Status:** resolved here 2026-12-16 (`supplementary._rich_text`; text stored inline still joins). Asset `assets/supplementary_superscripts_chen2019`.
+
+The description: *"Rows come back as the sheet has them."* In the same workbook the sheet shows INS, KCNQ1 (twice) and HMGA2 each with a superscript b; the tool returns `INSb`, `KCNQ1b`, `HMGA2b`. The footnote says "Nearest genes are MIR4686 and ASCL2", so the mark qualifies the gene. Exponents flatten too: `1.8×10-7`. The file keeps the formatting and openpyxl reads it with `rich_text=True`. Keep the mark apart (`INS^b`) or list the cells; dropping it would lose the footnote. Of ten cached workbooks scanned, this is the one with marks on gene cells. Downstream, at 11:46Z (the copy's file times): `lint_rows` passes a `gene` cell `INSb` with no finding, strict `validate_module` passes a spec whose one gene cell reads `HFEb` (`genes: ["HFE", "HFEb"]`), and `check_identifiers` flags it `gene HFEb: unknown` (copy `data/interim/r76_gene_mark`). So the network check catches a mark on a gene cell; nothing offline does, and a mark on any other cell is not checked.
+
 ## F273 — `registry_stats` says "Totals over namespace X" when the server also filtered by `group`
 
 **Found:** 2026-12-16 01:17-01:20Z, tester, plugin 0.48.39, polygon, host MCP, unattended · **Severity:** low (a namespace's totals read as zero when a group filter emptied them, unsaid in the sentence; `data.group` echoes it) · **Status:** resolved here 2026-12-16 (`registry_stats`). Asset `assets/registry_stats_scope_drops_group`.

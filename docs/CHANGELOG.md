@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`read_supplementary` keeps a superscript apart, and "ESM Table" counts as a title** (F275, F276): a footnote mark was joined to the gene beside it, so INS came back as `INSb` and KCNQ1 as `KCNQ1b`; they read `INS^b` and `10^-7` now, in files Excel saved (text stored inline still joins). `describe_supplementary` finds "ESM Table n" titles, and says so when no known label was found. Checked on the tester's workbook: all ten titles, every marked gene.
+
 - **`paper_citations` says how many works cite a paper** (F270): it gave the length of its own list, so a paper cited 21 times and one cited 3,972 times both read 20. `truncated` says the list was cut, `total` gives the whole count (a second request, null when rate-limited), a `limit` over 1000 is refused before asking, and a list the publisher withholds is no longer "0 references". Its description no longer calls it a corpus-sized traversal.
 
 - **The README says what an update does to the Codex approval** (F266): each change of this repository replaces the installed plugin, which cancels the `/hooks` approval in silence, and nothing is recorded until it is given again. The hook's own description says so too.

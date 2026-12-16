@@ -620,3 +620,26 @@ def test_a_bot_challenge_page_is_not_saved_as_the_file(monkeypatch, tmp_path) ->
     assert got.retrieved is False
     assert got.path is None
     assert "web page" in (got.note or "")
+
+
+def test_a_superscript_footnote_mark_stays_apart_from_the_gene() -> None:
+    """F275: Chen 2019 shows INS with a superscript b, and the reader returned `INSb`.
+
+    On the cell as openpyxl hands it over: the files openpyxl writes keep text inline, where its
+    read-only reader joins the runs itself, so a round trip would not test this.
+    """
+    up, down = InlineFont(vertAlign="superscript"), InlineFont(vertAlign="subscript")
+    assert S._cell(CellRichText("INS", TextBlock(up, "b"))) == "INS^b"
+    assert S._cell(CellRichText("10", TextBlock(up, "-"), TextBlock(up, "7"))) == "10^-7"
+    assert S._cell(CellRichText("H", TextBlock(down, "2"), "O")) == "H2O"
+
+
+def test_esm_table_is_a_title(tmp_path: Path) -> None:
+    """F276: "ESM" is a label too."""
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet["A1"] = "ESM Table 3: T2D susceptibility loci"
+    path = tmp_path / "esm.xlsx"
+    book.save(path)
+    assert S.workbook_sheets(path)[1] == ["ESM Table 3: T2D susceptibility loci"]

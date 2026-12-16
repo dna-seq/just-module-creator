@@ -31,6 +31,7 @@ from urllib.parse import quote
 from xml.etree import ElementTree
 
 from openpyxl import load_workbook
+from openpyxl.cell.rich_text import CellRichText, TextBlock
 
 from just_module_creator.net import HttpService, ServiceUnavailable
 
@@ -243,7 +244,7 @@ def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
 #: "Supplementary Table S8: …", "SUPPLEMENTARY DATA 2: …", "Additional file 3 - …",
 #: "Table S1. …". A number closed by ")" is a citation's tail, not a title.
 _TITLE = re.compile(
-    r"(?:(?:supplementa(?:ry|l)|suppl\.?|additional)\s+(?:tables?|data(?:sets?)?|files?)"
+    r"(?:(?:supplementa(?:ry|l)|suppl\.?|additional|esm|electronic\s+supplementary\s+material)\s+(?:tables?|data(?:sets?)?|files?)"
     r"|table)\s*S?\d+[a-z]?\b(?!\s*\))",
     re.IGNORECASE,
 )
@@ -346,7 +347,7 @@ def workbook_rows(path: Path, sheet: str, offset: int = 0, limit: int = 200) -> 
             f"{path.name} is not an xlsx workbook. A legacy .xls, a PDF or a CSV is not read "
             "here — that is a limit of this reader, not a statement that the file has no rows."
         )
-    book = load_workbook(path, read_only=True, data_only=True)
+    book = load_workbook(path, read_only=True, data_only=True, rich_text=True)
     try:
         names = list(book.sheetnames)
         if sheet not in names:
@@ -383,11 +384,29 @@ def workbook_rows(path: Path, sheet: str, offset: int = 0, limit: int = 200) -> 
 
 
 def _cell(value: object) -> Cell:
+    if isinstance(value, CellRichText):
+        return _rich_text(value)
     if isinstance(value, datetime | date):
         return value.isoformat()
     if isinstance(value, str | int | float | bool) or value is None:
         return value
     return str(value)
+
+
+def _rich_text(value: CellRichText) -> str:
+    """The cell's text with each superscript opened by ``^``: ``INS^b``, ``1.8×10^-7``.
+
+    Joined without it, a footnote mark became part of the gene symbol beside it (F275). Runs
+    of one superscript share one mark; a subscript reads on as plain text. Excel's files only:
+    in text stored inline, openpyxl's read-only reader joins the runs before we see them.
+    """
+    text, raised = "", False
+    for run in value:
+        up = isinstance(run, TextBlock) and run.font.vertAlign == "superscript"
+        part = run.text if isinstance(run, TextBlock) else str(run)
+        text += f"^{part}" if up and not raised and part.strip() else part
+        raised = up
+    return text
 
 
 def inventory(

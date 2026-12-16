@@ -1841,7 +1841,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         `sheet` exactly as that inventory spells it; a wrong name lists the real ones
         rather than guessing at the nearest.
 
-        **Rows come back as the sheet has them**, from row 0: a title line, a blank,
+        **Rows come back as the sheet has them**, a superscript opened by `^` (`INS^b` is
+        INS with footnote b, `10^-7` a power), from row 0: a title line, a blank,
         a two-level header and then the data, in order. Which row is the header is
         yours to read off them — a guess followed silently is worse than no guess.
         Every row is padded to `width`, so zipping against a header cannot shift
@@ -2213,7 +2214,14 @@ def _describe_workbook(path: str, settings: Settings) -> SupplementaryDescriptio
             ),
         )
     return SupplementaryDescription(
-        path=str(resolved), is_workbook=True, sheets=sheets, table_titles=titles
+        path=str(resolved),
+        is_workbook=True,
+        sheets=sheets,
+        table_titles=titles,
+        note=None
+        if titles
+        else "No cell opens with a table label this reader knows, which does not mean the sheets "
+        "are untitled: read the first rows of each with `read_supplementary`.",
     )
 
 
