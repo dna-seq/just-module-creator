@@ -111,10 +111,16 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **F274 read against the benchmark 2026-12-16** (`list_supplementary` said `none_published` of papers with files; fixed
   on main, unreleased). By its mechanism it misses our two supplementary papers: their Springer journal numbers are
   11357 (ARDS) and 40246 (centenarian), no leading zero to lose. Read from the DOIs, not from the run transcripts.
-- **F275 not yet read against the benchmark** (2026-12-16; `read_supplementary` glues a superscript footnote mark to a
-  cell, `INS` read as `INSb`; open, the lead's). The tester found marks in one of ten cached workbooks (Chen 2019,
-  Diabetologia). Next: check whether the centenarian (Raj 2025) and ARDS (Dinh 2026) workbooks carry such marks on
-  gene or rsID cells; the paper's scope counts are of variants, so a mark on a gene symbol would not move them.
+- **F275 read against the benchmark 2026-12-16** (`read_supplementary` glues a superscript footnote mark to a cell):
+  it does not touch the paper. None of the 11 workbooks of the ARDS and centenarian papers (the copies in
+  `~/data/bench-iso/papers/`) holds a superscript, by openpyxl's rich text over every cell and by the workbook XML;
+  the XML scan finds 82 in Chen 2019, where the tester saw them.
+- **Unattended pass 2026-12-16** (18:06 CET): desk #553 #369 #484 #485 #524 open, no new comment; no co-author commit;
+  F266-F273 and F276-F279 touch no sentence (the paper does not describe what they correct). Paper 1's two edits of the
+  day change no figure we quote, but one led here: the loop's module is on the production catalog since 09:29Z
+  (`just-dna-seq/longevitymap` 3.0.1), so two sentences had gone out of date and were corrected (the checkpoint
+  paragraph of `sec:loop`, Limitations); facts in the record's `loop_module_status`. The section's counts stay those of
+  16 and 18 November; moving them to 3.0.1 (172 loci) would be new text and waits with the rest after #553.
 - **Daily line** for 2026-12-15's work posted 2026-12-16 (zulip 650561917).
 
 ## Blind spots
