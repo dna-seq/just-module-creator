@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import os
 import re
 import shutil
@@ -76,10 +77,17 @@ def incomplete_packages(env: Path) -> list[str]:
         name = re.sub(r"[-_.]+", "-", info.name.split("-")[0]).lower()
         try:
             with (info / "RECORD").open(newline="", encoding="utf-8") as record:
-                rows = [row for row in csv.reader(record) if len(row) == 3 and row[2]]
-            if any((info.parent / path).stat().st_size != int(size) for path, _, size in rows):
+                text = record.read()
+            rows = list(csv.reader(io.StringIO(text, newline="")))
+            # A cut RECORD (F283) is empty, stops mid-row, or stops before the row naming itself.
+            # One cut exactly between two later rows still reads as whole: nothing here tells.
+            whole = text.endswith("\n") and all(len(row) == 3 for row in rows)
+            listed = {row[0].replace("\\", "/") for row in rows if row}
+            if not whole or info.name + "/RECORD" not in listed:
+                raise ValueError("a cut RECORD")
+            if any((info.parent / p).stat().st_size != int(size) for p, _, size in rows if size):
                 short.add(name)
-        except (OSError, ValueError):  # no RECORD, half a RECORD, or a file it lists is not there
+        except (OSError, ValueError):  # no RECORD, a cut one, or a file it lists is not there
             short.add(name)
     return sorted(short)
 
@@ -114,7 +122,7 @@ def prepare(env: Path) -> int:
         code = sync()
     if code:
         return code
-    short = incomplete_packages(env)
+    short = still = incomplete_packages(env)
     if short:
         say("an earlier install was cut short; reinstalling " + ", ".join(short))
         code = sync(*[arg for name in short for arg in ("--reinstall-package", name)])
@@ -128,6 +136,8 @@ def prepare(env: Path) -> int:
                 " may fail. Try: " + " ".join([*SYNC, "--no-cache", "--reinstall"])
             )
     compile_once(env)
+    if not still:
+        say("the environment is complete")
     return 0
 
 
@@ -164,10 +174,7 @@ def prepare_detached() -> int:
 def main(arguments: list[str]) -> int:
     """Prepare the environment, then become the server (or stop, for `prepare`)."""
     if arguments == ["prepare"]:
-        code = prepare(environment())
-        if code == 0:
-            say("the environment is complete")
-        return code
+        return prepare(environment())
     code = prepare_detached()
     if code:
         say("uv could not install the dependencies (exit " + str(code) + "); its message is above")

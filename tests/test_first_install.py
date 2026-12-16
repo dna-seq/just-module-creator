@@ -53,6 +53,39 @@ def test_the_walk_names_exactly_the_packages_an_interrupted_install_left_short(t
     assert launch.incomplete_packages(tmp_path / "absent") == []
 
 
+def test_a_cut_record_is_not_a_complete_one(tmp_path: Path):
+    """F283: the file a cut `RECORD` no longer lists is gone, and only the cut can say so."""
+    site = tmp_path / "lib" / "python3.14" / "site-packages"
+    _package(site, "certifi", {"certifi/a.py": b"x"}, {"certifi/a.py": 1, "certifi/cacert.pem": 9})
+    (site / "certifi" / "cacert.pem").write_bytes(b"123456789")
+    record = site / "certifi-1.0.dist-info" / "RECORD"
+    full = record.read_text()
+    assert launch.incomplete_packages(tmp_path) == []
+
+    (site / "certifi" / "cacert.pem").unlink()
+    first_row = full.index("\n") + 1
+    for cut in ("", full[:first_row], full[: first_row + 12]):  # emptied, between rows, mid-row
+        record.write_text(cut)
+        assert launch.incomplete_packages(tmp_path) == ["certifi"], repr(cut)
+
+
+def test_the_all_clear_is_not_said_over_a_package_still_short(tmp_path: Path, monkeypatch, capsys):
+    """F283: "still incomplete" was followed by "the environment is complete"."""
+    site = tmp_path / "lib" / "python3.14" / "site-packages"
+    _package(site, "short", {}, {"short/a.py": 6})
+    (tmp_path / "pyvenv.cfg").write_text("home = /usr/bin\n")
+    monkeypatch.setattr(launch, "sync", lambda *extra: 0)  # a reinstall that repairs nothing
+    assert launch.prepare(tmp_path) == 0, "it starts anyway"
+    said = capsys.readouterr().err
+    assert "still incomplete after a reinstall: short" in said
+    assert "the environment is complete" not in said
+
+    (site / "short").mkdir()
+    (site / "short" / "a.py").write_bytes(b"x = 1\n")
+    assert launch.prepare(tmp_path) == 0
+    assert "the environment is complete" in capsys.readouterr().err
+
+
 def test_bytecode_is_compiled_once_per_set_of_packages(tmp_path: Path, monkeypatch):
     """uv rereads every file when asked to compile: 19 s of a host's 30 on a cold page cache.
 
