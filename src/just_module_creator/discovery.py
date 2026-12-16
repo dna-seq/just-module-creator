@@ -793,8 +793,13 @@ class Discovery:
         )
         return parse_semantic_scholar(payload)
 
-    def citations(self, paper_id: str, direction: str, limit: int) -> list[LiteratureCandidate]:
-        """Papers citing this one, or cited by it. The 'has it been replicated' question."""
+    def citations(
+        self, paper_id: str, direction: str, limit: int
+    ) -> tuple[list[LiteratureCandidate], bool]:
+        """Papers citing this one, or cited by it, and whether Semantic Scholar holds more.
+
+        Its answer carries `next` exactly when the list was cut at `limit`.
+        """
         edge = "citations" if direction == "citing" else "references"
         wrapper = "citingPaper" if direction == "citing" else "citedPaper"
         payload = (
@@ -805,6 +810,9 @@ class Discovery:
             )
             .json()
         )
+        if payload.get("data") is None:
+            # Feder 1996's references: `data: null` and a notice that the publisher elided them.
+            raise ServiceUnavailable(SEMANTICSCHOLAR, "the publisher withholds this list there")
         unwrapped = {
             "data": [
                 item[wrapper]
@@ -812,7 +820,16 @@ class Discovery:
                 if isinstance(item, dict) and isinstance(item.get(wrapper), dict)
             ]
         }
-        return parse_semantic_scholar(unwrapped)
+        return parse_semantic_scholar(unwrapped), payload.get("next") is not None
+
+    def citation_total(self, paper_id: str, direction: str) -> int | None:
+        """How many works the whole list holds, from the paper's own record."""
+        field = "citationCount" if direction == "citing" else "referenceCount"
+        payload = (
+            self.service(SEMANTICSCHOLAR).get(f"paper/{paper_id}", {"fields": field}).json()
+        )
+        total = payload.get(field)
+        return total if isinstance(total, int) else None
 
     # -- arXiv ----------------------------------------------------------- #
     def preprints(self, query: str, limit: int) -> list[LiteratureCandidate]:
@@ -1697,7 +1714,7 @@ def citation_graph(
     """
     discovery = Discovery(services=services)
     try:
-        found = discovery.citations(paper_id, direction, limit)
+        found, more = discovery.citations(paper_id, direction, limit)
     except ServiceUnavailable as exc:
         return CitationGraph(
             paper_id=paper_id,
@@ -1713,9 +1730,19 @@ def citation_graph(
                 )
             ],
         )
+    # A list that ended by itself is its own total. A cut one costs a second request, and that
+    # one failing leaves the total unknown and the papers in hand.
+    total: int | None = None if more else len(found)
+    if more:
+        try:
+            total = discovery.citation_total(paper_id, direction)
+        except ServiceUnavailable as exc:
+            log.warning("citation total unavailable for %s: %s", paper_id, exc)
     return CitationGraph(
         paper_id=paper_id,
         direction=direction,
+        total=total,
+        truncated=more,
         papers=found,
         sources=[SourceStatus(source=SEMANTICSCHOLAR, queried=True, results=len(found))],
         withheld=doi_refusals(found),

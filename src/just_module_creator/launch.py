@@ -23,8 +23,8 @@ So, four things, measured on real interrupted installs (2026-12-15, `docs/CHANGE
 3. Bytecode is compiled there too, not by the server's first import, and only when the installed
    packages changed: uv rereads every file each time it is asked, which took 19 s of Claude Code's
    30 on a cold page cache.
-4. An environment with no `pyvenv.cfg` is rebuilt: uv takes one for usable and the server then
-   cannot import itself.
+4. An environment with no `pyvenv.cfg` after a sync is rebuilt: uv takes one for usable and the
+   server then cannot import itself.
 
 `launch.py prepare` by hand is the warm-up the README gives.
 """
@@ -104,10 +104,14 @@ def compile_once(env: Path) -> None:
 
 def prepare(env: Path) -> int:
     """Sync, then repair what an interrupted install left. Returns uv's exit code."""
-    if env.is_dir() and not (env / "pyvenv.cfg").is_file():
+    code = sync()
+    if code == 0 and not (env / "pyvenv.cfg").is_file():
+        # Judged after a sync, never before: uv makes the folder some 100 ms ahead of this file,
+        # and a start judging in that window deleted another start's install (3 of 3 aimed runs).
+        # uv's lock has made us wait for any other install by the time this runs.
         say("the environment at " + str(env) + " has no pyvenv.cfg; rebuilding it")
         shutil.rmtree(env)
-    code = sync()
+        code = sync()
     if code:
         return code
     short = incomplete_packages(env)

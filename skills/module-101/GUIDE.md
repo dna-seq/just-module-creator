@@ -278,7 +278,7 @@ match.
 | re-derive a sidecar without losing curation | `refresh_sidecar` | one name costs more — see below |
 | get an account and a token | `registry_register` | **no token needed — it mints one** |
 | draft the PGx tables | `draft_from_cpic`, `draft_from_clinpgx` | a corpus sizes it |
-| has this finding been replicated | `paper_citations` | a corpus sizes it |
+| has this finding been replicated | `paper_citations` | read `total`; `limit` sizes the answer |
 | fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects` | a corpus sizes it |
 | refresh `gwas_effects.csv` | `refresh_sidecar` on that name | a corpus sizes it |
 | ask whether it would publish, cost-free | `registry_check`, `registry_validate` | gated |

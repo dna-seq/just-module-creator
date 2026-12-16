@@ -632,7 +632,8 @@ _LICENCE_READING = (
 )
 _RESOLUTION_READING = (
     "carries rows an author placed by hand (`source=\"manual\"`) beside a source's, so a move "
-    "is a source's answer or a hand placement"
+    "is a source's answer, a hand placement, or a row left behind here for a variant the module no "
+    "longer names, which a registry's own copy lacks: `validate_module` names such rows"
 )
 
 #: Every fact signature `ModuleManifest` carries, with the table each is computed over.

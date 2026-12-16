@@ -1945,7 +1945,18 @@ class CitationGraph(BaseModel):
 
     paper_id: str = Field(description="What was asked about.")
     direction: str = Field(description="citing | cited_by.")
-    papers: list[LiteratureCandidate] = Field(description="The neighbours.")
+    total: int | None = Field(
+        default=None,
+        description="How many works the whole list holds at Semantic Scholar: **the number to "
+        "judge replication by**, not the length of `papers`. Null when it could not be asked, "
+        "often a rate limit: `citation_count` from `literature_search` then answers.",
+    )
+    truncated: bool | None = Field(
+        default=None,
+        description="True when `papers` stops at `limit` and more exist; null when nothing "
+        "answered.",
+    )
+    papers: list[LiteratureCandidate] = Field(description="At most `limit` of them.")
     sources: list[SourceStatus] = Field(default_factory=list, description="Who answered.")
     withheld: list[LintAlteration] = Field(default_factory=list, description="DOIs, with refusals.")
 

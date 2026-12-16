@@ -28,7 +28,7 @@ instead of hiding the tool from the sessions most likely to need it.
   its own budget; a fact pass rewrites many rows rather than answering about one.
 * ``register_artifact_reads`` — ``registry_download`` and ``reverse_module``:
   getting somebody else's published module onto disk, the entry point to a review.
-* ``register_citation_graph`` — ``paper_citations``, whose work the corpus sizes.
+* ``register_citation_graph`` — ``paper_citations``: who cites a paper, and how many do.
 * ``register_caches``     — ``provision_caches``: what the snapshot lanes would cost
   on this machine, and building the five nothing publishes.
 * ``register_refresh``    — ``refresh_sidecar``: capture, delete, re-derive,

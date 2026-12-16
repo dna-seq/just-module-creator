@@ -271,6 +271,19 @@ def test_metadata_reports_what_no_hash_records(pair):
     assert report.content == "same", "the readme is outside every identity"
 
 
+def test_a_build_edit_is_not_filed_as_something_no_hash_records(pair):
+    """F272: `genome_build` is in the content hash, so `metadata[]` was the wrong place for it."""
+    left, right = pair
+    spec = right / "module_spec.yaml"
+    text = spec.read_text()
+    assert "genome_build: GRCh38" in text
+    spec.write_text(text.replace("genome_build: GRCh38", "genome_build: GRCh37"))
+    report = _compare(left, right, 12, 2)
+    assert report.content == "moved"
+    assert report.frame.verdict == "moved"
+    assert [m.what for m in report.metadata] == []
+
+
 # --------------------------------------------------------------------------- #
 # The example window
 # --------------------------------------------------------------------------- #

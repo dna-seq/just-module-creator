@@ -321,7 +321,8 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
             )
 
     metadata: list[MetadataDelta] = []
-    for key in sorted(set(left_module) | set(right_module)):
+    # `genome_build` is in the content hash and `frame` reports it, so it is no metadata (F272).
+    for key in sorted((set(left_module) | set(right_module)) - {"genome_build"}):
         a, b = left_module.get(key), right_module.get(key)
         if a != b:
             metadata.append(
