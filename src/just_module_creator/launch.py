@@ -13,18 +13,20 @@ not defined` from a polars without its engine).
 
 So, four things, measured on real interrupted installs (2026-12-15, `docs/CHANGELOG.md`):
 
-1. uv runs in a session of its own, writing to a log this process relays. A host that gives up
-   stops this process and its group; the install goes on and finishes, so the next start finds it
-   whole instead of cutting it short again.
+1. The preparation (this file again, as `launch.py prepare`) runs in a session of its own. A host
+   that gives up stops this process and its group; the install, the repair and the compile go on,
+   so the next start finds them done instead of cutting them short again.
 2. After uv's own sync, every file each package's `RECORD` lists is checked for presence and size,
    and a package that comes up short is reinstalled (`--reinstall-package`: a plain sync repairs
    none of these). Sizes, not hashes: a size walk found the same packages as a sha256 walk on six
    real kills, in a tenth of a second. It says nothing of a file changed at the same length.
-3. Bytecode is compiled in that same detached install, not by the server's first import.
+3. Bytecode is compiled there too, not by the server's first import, and only when the installed
+   packages changed: uv rereads every file each time it is asked, which took 19 s of Claude Code's
+   30 on a cold page cache.
 4. An environment with no `pyvenv.cfg` is rebuilt: uv takes one for usable and the server then
    cannot import itself.
 
-`launch.py prepare` does all but serve, and exits: the warm-up the README gives.
+`launch.py prepare` by hand is the warm-up the README gives.
 """
 
 from __future__ import annotations
@@ -37,14 +39,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-# `--compile-bytecode` moves the first import's cost into the detached install: a fresh
-# environment's first start took 217 s under load without it, 12 s with it; 0.3 s once done.
-SYNC = ["uv", "sync", "--project", str(PROJECT), "--no-dev", "--inexact", "--compile-bytecode"]
+SYNC = ["uv", "sync", "--project", str(PROJECT), "--no-dev", "--inexact"]
 SERVE = ["uv", "run", "--project", str(PROJECT), "--no-dev", "--no-sync", "just-module-creator"]
+#: Inside the environment, so it goes when the environment goes, and Codex does not fingerprint it.
+COMPILED = ".jmc-compiled"
 
 
 def say(message: str) -> None:
@@ -61,12 +62,17 @@ def environment() -> Path:
     return PROJECT / os.environ.get("UV_PROJECT_ENVIRONMENT", ".venv")
 
 
+def installed_packages(env: Path) -> list[Path]:
+    """Every installed package's `.dist-info` folder, in a stable order."""
+    found = [*env.glob("lib/python*/site-packages/*.dist-info")]
+    found += env.glob("Lib/site-packages/*.dist-info")  # Windows
+    return sorted(found)
+
+
 def incomplete_packages(env: Path) -> list[str]:
     """The installed packages with a file missing or of another size than their `RECORD` says."""
     short = set()
-    installed = [*env.glob("lib/python*/site-packages/*.dist-info")]
-    installed += env.glob("Lib/site-packages/*.dist-info")  # Windows
-    for info in installed:
+    for info in installed_packages(env):
         name = re.sub(r"[-_.]+", "-", info.name.split("-")[0]).lower()
         try:
             with (info / "RECORD").open(newline="", encoding="utf-8") as record:
@@ -78,48 +84,22 @@ def incomplete_packages(env: Path) -> list[str]:
     return sorted(short)
 
 
-def _relay(log: Path, offset: int) -> int:
-    """Copy what uv wrote since `offset` to stderr; return the new offset."""
-    try:
-        with log.open("rb") as handle:
-            handle.seek(offset)
-            chunk = handle.read()
-    except OSError:
-        return offset
-    if chunk:
-        try:
-            sys.stderr.write(chunk.decode("utf-8", "replace"))
-            sys.stderr.flush()
-        except OSError:
-            pass
-    return offset + len(chunk)
-
-
 def sync(*extra: str) -> int:
-    """`uv sync` detached from this process, so a host that stops us does not stop the install.
+    """`uv sync`, with everything it says on stderr."""
+    return subprocess.run(
+        [*SYNC, *extra], stdin=subprocess.DEVNULL, stdout=sys.stderr, check=False
+    ).returncode
 
-    uv's own lock serialises two starts; the second waits for the first's install and finds it
-    done. Its output goes to a log outside the plugin copy (Codex fingerprints every file there but
-    `.venv`, and a new file would void the author's hook approval, F266) and is relayed to stderr.
-    """
-    key = hashlib.sha256(str(PROJECT).encode()).hexdigest()[:12]
-    name = "just-module-creator-sync-" + key + "-" + str(os.getpid()) + ".log"
-    log = Path(tempfile.gettempdir()) / name
-    with log.open("wb") as out:
-        child = subprocess.Popen(
-            [*SYNC, *extra],
-            stdin=subprocess.DEVNULL,
-            stdout=out,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-    offset = 0
-    while child.poll() is None:
-        time.sleep(0.2)
-        offset = _relay(log, offset)
-    _relay(log, offset)
-    log.unlink(missing_ok=True)
-    return child.returncode
+
+def compile_once(env: Path) -> None:
+    """Compile bytecode unless this exact set of installed packages was compiled before."""
+    state = [info.name + " " + str(info.stat().st_mtime_ns) for info in installed_packages(env)]
+    key = hashlib.sha256("\n".join(state).encode()).hexdigest()
+    marker = env / COMPILED
+    if marker.is_file() and marker.read_text(encoding="utf-8") == key:
+        return
+    if sync("--compile-bytecode") == 0:
+        marker.write_text(key, encoding="utf-8")
 
 
 def prepare(env: Path) -> int:
@@ -131,31 +111,63 @@ def prepare(env: Path) -> int:
     if code:
         return code
     short = incomplete_packages(env)
-    if not short:
-        return 0
-    say("an earlier install was cut short; reinstalling " + ", ".join(short))
-    code = sync(*[arg for name in short for arg in ("--reinstall-package", name)])
-    if code:
-        return code
-    still = incomplete_packages(env)
-    if still:
-        # Started anyway: a `RECORD` that is itself wrong must not take a working install down.
-        say(
-            "still incomplete after a reinstall: " + ", ".join(still) + ". Tools that use them may"
-            " fail. Try: " + " ".join([*SYNC, "--no-cache", "--reinstall"])
-        )
+    if short:
+        say("an earlier install was cut short; reinstalling " + ", ".join(short))
+        code = sync(*[arg for name in short for arg in ("--reinstall-package", name)])
+        if code:
+            return code
+        still = incomplete_packages(env)
+        if still:
+            # Started anyway: a `RECORD` that is itself wrong must not take a working install down.
+            say(
+                "still incomplete after a reinstall: " + ", ".join(still) + ". Tools that use them"
+                " may fail. Try: " + " ".join([*SYNC, "--no-cache", "--reinstall"])
+            )
+    compile_once(env)
     return 0
+
+
+def prepare_detached() -> int:
+    """Run `prepare` in a session of its own, relaying what it says; return its exit code.
+
+    It writes to a file with no name, not to our stderr: a host that hangs up closes that pipe, and
+    uv would die on its next line. Nothing is left in the plugin copy, where Codex fingerprints
+    every file but `.venv` and a new one would void the author's hook approval (F266).
+    """
+    command = [sys.executable, "-I", str(Path(__file__).resolve()), "prepare"]
+    if os.name == "nt":  # no sessions and no `pread` there: the plain way, unprotected
+        return subprocess.run(
+            command, stdin=subprocess.DEVNULL, stdout=sys.stderr, check=False
+        ).returncode
+    with tempfile.TemporaryFile() as log:
+        child = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True
+        )
+        offset, running = 0, True
+        while running:
+            try:
+                child.wait(timeout=0.1)
+                running = False
+            except subprocess.TimeoutExpired:
+                pass
+            chunk = os.pread(log.fileno(), 1 << 20, offset)
+            offset += len(chunk)
+            sys.stderr.write(chunk.decode("utf-8", "replace"))
+            sys.stderr.flush()
+    return child.returncode
 
 
 def main(arguments: list[str]) -> int:
     """Prepare the environment, then become the server (or stop, for `prepare`)."""
-    code = prepare(environment())
+    if arguments == ["prepare"]:
+        code = prepare(environment())
+        if code == 0:
+            say("the environment is complete")
+        return code
+    code = prepare_detached()
     if code:
         say("uv could not install the dependencies (exit " + str(code) + "); its message is above")
         return code
-    if arguments == ["prepare"]:
-        say("the environment is complete")
-        return 0
     command = [*SERVE, *arguments]
     if os.name == "nt":  # no exec there: the parent would exit and the host would see a dead server
         return subprocess.run(command, check=False).returncode

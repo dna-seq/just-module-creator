@@ -15,6 +15,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from just_module_creator import launch
 
 REPO = Path(__file__).resolve().parent.parent
 CODEX_MANIFEST = REPO / ".codex-plugin" / "plugin.json"
+LAUNCHER = "src/just_module_creator/launch.py"
 FTO_BMI = REPO / "assets" / "fto_bmi"
 
 
@@ -49,6 +51,25 @@ def test_the_walk_names_exactly_the_packages_an_interrupted_install_left_short(t
 
     assert launch.incomplete_packages(tmp_path) == ["missing-file", "no-record", "truncated"]
     assert launch.incomplete_packages(tmp_path / "absent") == []
+
+
+def test_bytecode_is_compiled_once_per_set_of_packages(tmp_path: Path, monkeypatch):
+    """uv rereads every file when asked to compile: 19 s of a host's 30 on a cold page cache.
+
+    So a start that changed nothing must not ask, and one that installed something must.
+    """
+    asked: list[tuple[str, ...]] = []
+    monkeypatch.setattr(launch, "sync", lambda *extra: asked.append(extra) or 0)
+    site = tmp_path / "lib" / "python3.14" / "site-packages"
+    _package(site, "whole", {}, {})
+
+    launch.compile_once(tmp_path)
+    launch.compile_once(tmp_path)
+    assert asked == [("--compile-bytecode",)]
+
+    _package(site, "added", {}, {})
+    launch.compile_once(tmp_path)
+    assert asked == [("--compile-bytecode",)] * 2
 
 
 def _project_copy(tmp_path: Path) -> Path:
@@ -91,6 +112,35 @@ def _call(
     raise AssertionError(
         f"the server exited ({proc.wait()}) before answering {method}: {log.read_text()[-1500:]}"
     )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the preparation is not detached on Windows")
+def test_a_host_that_gives_up_does_not_stop_the_preparation(tmp_path: Path):
+    """Claude Code stops a start at 30 s; the install must finish without it."""
+    done = tmp_path / "done"
+    root = tmp_path / "plugin"
+    script = root / "src" / "just_module_creator" / "launch.py"
+    script.parent.mkdir(parents=True)
+    shutil.copy2(REPO / LAUNCHER, script)
+    fake = tmp_path / "bin" / "uv"  # stands for a slow install: the detachment is what is tested
+    fake.parent.mkdir()
+    fake.write_text(f'#!/bin/sh\necho started >&2\nsleep 2\necho more >&2\ntouch "{done}"\n')
+    fake.chmod(0o755)
+    env = {**os.environ, "PATH": f"{fake.parent}{os.pathsep}{os.environ['PATH']}"}
+    host = subprocess.Popen(
+        [sys.executable, "-I", str(script), "stdio"], env=env, start_new_session=True,
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+    )
+    assert host.stderr
+    assert host.stderr.readline() == "started\n"
+    os.killpg(host.pid, signal.SIGKILL)
+    host.wait()
+    host.stderr.close()
+    assert not done.exists(), "the install ended before the host gave up; nothing was tested"
+    deadline = time.monotonic() + 60
+    while not done.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert done.exists(), "stopping the host stopped the install"
 
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="drives a real uv install")
