@@ -6,6 +6,29 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F265 — a Codex session that ends during the first install leaves the plugin broken for good, and `compile_module` then fails with `name 'PyDataFrame' is not defined`
+
+**Found:** 2026-12-15 19:53-20:07Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, uv 0.12.23 (desk #720) · **Severity:** high (an ordinary first minute does it, nothing names it, and no restart repairs it) · **Status:** resolved here 2026-12-16 (`src/just_module_creator/launch.py`, started by both manifests and `.mcp.json`; guard `tests/test_first_install.py`); uv's half is upstream's, astral-sh/uv#21968, the liaison's. Asset `assets/codex_first_install`.
+
+The README: *"Dependencies install themselves the first time the plugin starts"*, and on a lost first start: *"Reconnect. The second start is a few seconds."* Install the plugin, ask Codex one short question (13 s), and Codex stops the server while `uv` is still copying. uv writes a package's `dist-info` before its large file has arrived, so every later `uv run` takes the package for installed; `uv sync --check` says *"Would make no changes"*. Seen twice, with two outcomes:
+
+- **`_duckdb` missing:** the server exits at import on each start. Codex shows no tool and no reason; the model answers "unavailable".
+- **the polars engine missing:** the server starts, `describe_table` and `validate_module` answer, and `compile_module` fails with *"name 'PyDataFrame' is not defined"*. This one reads as a fault in the author's module.
+
+`codex plugin remove` then `add` repairs it, if the next session stays open until the install ends (87 s here, under heavy load).
+
+`test_a_killed_first_start_does_not_poison_the_next` is the guard for this case and passes: it kills the first start as soon as `.venv/lib` exists, before any package is copied, and afterwards asks only for the tool list.
+
+**Claude Code, 2026-12-15 23:36Z to 2026-12-16 00:37Z, tester, 0.48.39 exported to a folder and loaded with `--plugin-dir`, Claude Code 2.1.348, its own uv cache, load average 90-145.** The same, and none of the README's three remedies repairs it:
+
+- A `claude -p` that answered "ok" in 5 s left 12 packages marked installed, 3 of them incomplete (`typing_extensions` and `fastmcp` with no `RECORD`, `pyyaml` without its files). A session kept open does no better: Claude Code gives up at 30 s (*"connection timed out after 30000ms"*) and `uv` is gone within about 10 s of that.
+- **"Reconnect":** each later start meets the same 30 s and stops `uv` again. Fourteen sessions in 18 minutes made three starts (the rest were skipped, next point): the venv reached 31 of 110 packages, the damaged set grew to 4 (the polars engine joined it), and no start reached `initialize`.
+- After one timeout Claude Code does not try again for 15 minutes: a new session answers *"Skipping connection (recent failure cached retries automatically in 15 min, or edit the plugin config to retry now)"*. The entry is per configuration, not per name: a complete copy at another path was still tried during it (and timed out under load), whatever folder the session was opened in.
+- **"Or warm it yourself"** (`uv sync --project …`): exit 0 after 11.5 min, all 110 packages, `uv sync --check` *"Would make no changes"*, and the same 13 files missing. The server then dies at import: *"No module named 'typing_extensions'"*. `import yaml` succeeds on the damaged copy, as an empty namespace package, so an import probe is no test of completeness.
+- **`MCP_TIMEOUT=120000`** was not tried; it helps only a first start that has not yet been cut short.
+
+Runs, debug logs and the RECORD walk: `data/interim/claude-probe/runs/`; section "Claude Code" in `assets/codex_first_install/README.md`.
+
 ## F44 — the full network pre-flight cannot tell a module whose every quote is the article's title from one where the quotes are honest
 
 **Found:** 2026-08-20, remediating `aggression_anger`'s quotes on the polygon · **Severity:** high ·

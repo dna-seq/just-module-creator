@@ -53,15 +53,19 @@ Needs [`uv`](https://docs.astral.sh/uv/) on your PATH and Python 3.13 or newer. 
 <details>
 <summary><strong>If the first launch times out</strong></summary>
 
-Expected once, on a cold install. `uv` builds the environment the first time, and a host that allows about 30 seconds for a server to come up can lose that race. Reconnect. The second start is a few seconds.
+Expected once, on a cold install. The plugin builds its environment the first time it starts, which takes one to three minutes. A host that allows about 30 seconds for a server to come up gives up first, but the install carries on without it. Start a new session a few minutes later. If Claude Code answers *"Skipping connection (recent failure cached …)"*, it tries again by itself after 15 minutes; editing the plugin config makes it try now.
+
+A start also finds the packages an earlier install left half-copied, when a session ended partway through it, and reinstalls them.
 
 Codex allows 300 seconds for this first start, so it is mostly a Claude Code issue.
 
 Or warm it yourself right after installing:
 
 ```bash
-uv sync --project ~/.claude/plugins/cache/dna-seq/just-module-creator/<version>
+uv run --no-project python -I ~/.claude/plugins/cache/dna-seq/just-module-creator/<version>/src/just_module_creator/launch.py prepare
 ```
+
+It ends with "the environment is complete". A plain `uv sync` in that folder is not enough: it can exit 0 with files missing.
 
 `MCP_TIMEOUT=120000 claude` raises the limit from Claude Code's own environment. The plugin manifest cannot set that for you.
 

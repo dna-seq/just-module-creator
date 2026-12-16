@@ -41,8 +41,8 @@ import time
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
-# `--compile-bytecode` moves the first import's cost into the detached install: a fresh environment's
-# first start took 217 s under load without it and 12 s with it; the compile is 0.3 s once done.
+# `--compile-bytecode` moves the first import's cost into the detached install: a fresh
+# environment's first start took 217 s under load without it, 12 s with it; 0.3 s once done.
 SYNC = ["uv", "sync", "--project", str(PROJECT), "--no-dev", "--inexact", "--compile-bytecode"]
 SERVE = ["uv", "run", "--project", str(PROJECT), "--no-dev", "--no-sync", "just-module-creator"]
 
@@ -103,7 +103,8 @@ def sync(*extra: str) -> int:
     `.venv`, and a new file would void the author's hook approval, F266) and is relayed to stderr.
     """
     key = hashlib.sha256(str(PROJECT).encode()).hexdigest()[:12]
-    log = Path(tempfile.gettempdir()) / ("just-module-creator-sync-" + key + "-" + str(os.getpid()) + ".log")
+    name = "just-module-creator-sync-" + key + "-" + str(os.getpid()) + ".log"
+    log = Path(tempfile.gettempdir()) / name
     with log.open("wb") as out:
         child = subprocess.Popen(
             [*SYNC, *extra],

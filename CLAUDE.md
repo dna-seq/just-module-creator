@@ -878,6 +878,10 @@ answers a question over a number written here.*
   hosts ledger, `docs/UPSTREAM_HOSTS.md`, read 2026-12-10). So §10's "tell the user to start a new
   session" after a reinstall is no longer needed; a code change after `uv sync` still wants
   `/reload-plugins`. §10 keeps the person's words as they were said.
+- **Both hosts start `src/just_module_creator/launch.py`, not the console script (F265, 2026-12-16).** It is
+  standard library only and runs under `uv run --no-project python -I`: uv detached (a host that gives up does not
+  stop the install), a `RECORD` size walk with `--reinstall-package` for what came up short, bytecode compiled in the
+  sync. Keep it stdlib-only; `tests/test_first_install.py` cuts a real install short and compiles through it.
 - **Codex reinstall is `codex plugin remove just-module-creator@dna-seq` then `codex plugin add`
   (2026-10-22)**; the UI has no control for it. Codex installs from git into
   `~/.codex/plugins/cache/dna-seq/just-module-creator/<version>/`, drops symlinks (`AGENTS.md`

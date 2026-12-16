@@ -57,7 +57,7 @@ def test_the_manifest_launches_the_console_script_pyproject_declares(manifest):
     # Every host starts the stdlib launcher (F265), which syncs, repairs and then runs the
     # console script; so the command it serves is pinned on `launch.SERVE`, not on the manifest.
     assert args[:4] == ["run", "--no-project", "python", "-I"], args
-    assert "${CLAUDE_PLUGIN_ROOT}/" + LAUNCHER in args, "the launcher path must stay plugin-relative"
+    assert "${CLAUDE_PLUGIN_ROOT}/" + LAUNCHER in args, "the launcher must stay plugin-relative"
     assert (REPO / LAUNCHER).is_file()
     assert "just-module-creator" in launch.SERVE
     # The runtime install must NOT sync the `dev` group — pypandoc-binary, tecto,
