@@ -14,6 +14,14 @@ is usable, and what is missing.
 
 ---
 
+## F279 — `draft_from_cpic` without `drugs` drafts no recommendation and no clinical context, while saying every one is drafted
+
+**Found:** 2026-12-16 14:16-14:18Z, tester, plugin 0.48.39, local CPIC snapshot, host MCP, dry runs · **Severity:** medium (a drug-response module drafted as taught has no drug in it, and the run says nothing) · **Status:** open, the lead's (the description, `module-draft`'s CPIC paragraph; the silence in the result may be upstream's `pgx_draft`, for the lead to place). Asset `assets/cpic_no_drug_no_context`.
+
+The description: *"Every clinical context is drafted … Leave it unset to get them all."* CYP2C19 with `alleles=["*2"]` drafts 3 diplotype rows, phenotypes only; with `drugs=["clopidogrel"]` it drafts 12, three contexts each. Neither the description nor a skill says what `drugs` does, and the run without it names none of the 14 drugs the gene has recommendations for.
+
+*"An unrecognised value is an error"* is not so either. `population="paediatric"` is ignored without a word when no drug is named, and with one it is a warning on a run that succeeds. Held: `alleles` over all three tables, the reference allele kept (DPYD's `Reference` too), an unpublished allele refused with the list.
+
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.

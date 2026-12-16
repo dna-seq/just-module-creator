@@ -115,6 +115,8 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`draft_from_cpic`'s filters, 2026-12-16 14:16-14:18Z, 0.48.39, offline dry runs, host MCP.** **F279** (ours, medium; perhaps half upstream's): no `drugs`, no clinical context, unsaid; an unknown `population` is a warning or ignored, not an error. Asset `assets/cpic_no_drug_no_context`. `alleles` holds. Add F277-F279 to the 0.48.40 recheck list below where the release claims them. Next: `check_pgx`'s three-way claims on a gene where PharmVar and CPIC differ.
+
 **`registry_lane_lookup`, 2026-12-16 14:10-14:12Z, 0.48.39, polygon, host MCP.** **F277** (both, medium): `licence: null` on lanes with a known licence (the registry serves the enricher's declared-use gate as the terms). **F278** (upstream, low): MITOMAP's `start` key is unusable. Asset `assets/lane_lookup_terms_null`. `truncated`, `compares` and the refusals hold. The liaison was stalled on its usage limit when told, so check that both reached the registry's inbox. F265-F267 and F269-F274 are fixed on main, untagged: recheck all at 0.48.40, with F261-F264, F268's note, F275, F276 and F44.
 
 **`describe_supplementary` and `read_supplementary` on Chen 2019, 2026-12-16 11:31-11:34Z, 0.48.39, host MCP.** **F275** (ours, medium): superscript footnote marks joined to gene symbols (`INSb`). **F276** (ours, low): "ESM Table n" titles not found, no note. Asset `assets/supplementary_superscripts_chen2019`. Paging and refusals hold. `check_identifiers` catches a marked gene (`HFEb: unknown`); `lint_rows` and strict `validate_module` do not (11:46Z, `data/interim/r76_gene_mark`). Next: a claim not yet tested. The 0.48.40 recheck list below gains F275 and F276.
