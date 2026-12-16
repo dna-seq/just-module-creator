@@ -50,7 +50,8 @@ Title and name are labelled truly. The build edit moved `content_signature`, and
   `r46_close_enrich` (01:14Z): `placement_agreement` 10 subjects against 0 and `dataset_currency` 0 against 2 are
   both `moved`, the rest `same`; the `sources.csv`/`licensing.csv` spellings pair as one table.
 
-## Not probed
+## `compare_to_published` does not share it
 
-`compare_to_published` builds its own `metadata[]` (readme, closure, compiler, toolchain); whether it lists the
-build was not tried. `read_build` on `origin/main` at d1dfb2c is unchanged from 0.48.39.
+`compare_to_published(target="test", spec_dir=r75_cmp_build, namespace="test-sheep",
+name="test_hfe_hemochromatosis")` against the polygon's 0.1.2 (01:15Z): `frame` `moved`, `content` `moved`, and its
+`metadata[]` holds only `compiler_version` and `toolchain`; the build is not mislabelled there. `read_build` on `origin/main` at d1dfb2c is unchanged from 0.48.39.
