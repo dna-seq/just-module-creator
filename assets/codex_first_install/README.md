@@ -61,3 +61,33 @@ path contains the plugin's name.
 F265: remove and add the plugin, run `codex exec "Reply with the single word ok."` in a home signed in, then
 `compile_module` in the next session: it should compile, or the start should say the install is incomplete and repair it.
 F266: approve the hooks, push any commit, start a session, edit a module table: `logs/trace/` should have a line.
+
+## Claude Code (2026-12-15 23:36Z to 2026-12-16 00:37Z, tester)
+
+The same plugin release, 0.48.39, exported with `git archive` to `data/interim/claude-probe/plug` and loaded with
+`claude -p --plugin-dir` from an empty folder outside every repository, user settings off (`--setting-sources project`),
+Claude Code 2.1.348. A private `UV_CACHE_DIR`, primed once by a complete sync of a second copy, so the shared `/data/uv`
+was never touched by a killed `uv`. Load average 90-145. Each run kept `--debug-file`; a 0.5 s poll logged the server's
+processes and the venv's `dist-info` count; a walk of every `RECORD` checked each file's presence and sha256.
+
+| run | state before | what the session did | result |
+|---|---|---|---|
+| `a_cold_short` | no venv | "Reply with the single word ok.", 5 s | `uv` gone with the session: 12 packages marked installed, 3 damaged (`fastmcp`, `typing_extensions` with no `RECORD`; `pyyaml` without its files) |
+| `b_second` | that venv | stayed open 108 s | *"connection timed out after 30000ms"* at 30 s; `uv` gone by 41 s; 17 packages, the same 3 damaged |
+| `d_samefolder`, `e_re1`-`e_re9` | that venv, within 15 min | opened | no start at all: *"Skipping connection (recent failure cached retries automatically in 15 min, or edit the plugin config to retry now)"*, in any folder |
+| `e_re10` | 15 min later | opened | timed out at 30 s again: 31 packages, **4 damaged** (the polars engine joined) |
+| `f_prime` | the complete copy, another path, cache entry live | opened | started, then timed out at 30 s under load. The cache entry carries an `id` that differs between the two paths (07ce3896… vs e4db8fc8…), so it is per configuration, not per name |
+| README warm-up | the damaged venv | `uv sync --project …` | exit 0 after 11.5 min, 110 packages, `--check` "Would make no changes", **the same 13 files missing**; the server dies at import: `No module named 'typing_extensions'` |
+
+`import yaml` and `import _polars_runtime_32` both succeed on the damaged venv: a folder without `__init__.py` imports
+as an empty namespace package. A completeness check has to read `RECORD`, not try an import.
+
+Not tried: `MCP_TIMEOUT=120000` (the README's third remedy; it can only help a first start not yet cut short), and the
+lead's launcher (c6becb7, not wired).
+
+### To recheck on Claude Code
+
+On the release that wires the launcher: export it the same way, run `a_cold_short`, then open sessions until one
+connects; `compile_module` on `assets/fto_bmi` must succeed, and the walk must find nothing missing. Delete
+`plugin:just-module-creator:just-module-creator` from the failure cache between runs only if the 15-minute wait is
+not what is being measured (`~/.claude/mcp-needs-auth-cache.json` holds it; editing it is the person's file).

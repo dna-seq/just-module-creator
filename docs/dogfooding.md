@@ -53,7 +53,17 @@ The README: *"Dependencies install themselves the first time the plugin starts"*
 
 `codex plugin remove` then `add` repairs it, if the next session stays open until the install ends (87 s here, under heavy load).
 
-`test_a_killed_first_start_does_not_poison_the_next` is the guard for this case and passes: it kills the first start as soon as `.venv/lib` exists, before any package is copied, and afterwards asks only for the tool list. Not tried: Claude Code, whose shorter start limit stops the same install the same way; the README's "Reconnect" advice is for that host.
+`test_a_killed_first_start_does_not_poison_the_next` is the guard for this case and passes: it kills the first start as soon as `.venv/lib` exists, before any package is copied, and afterwards asks only for the tool list.
+
+**Claude Code, 2026-12-15 23:36Z to 2026-12-16 00:37Z, tester, 0.48.39 exported to a folder and loaded with `--plugin-dir`, Claude Code 2.1.348, its own uv cache, load average 90-145.** The same, and none of the README's three remedies repairs it:
+
+- A `claude -p` that answered "ok" in 5 s left 12 packages marked installed, 3 of them incomplete (`typing_extensions` and `fastmcp` with no `RECORD`, `pyyaml` without its files). A session kept open does no better: Claude Code gives up at 30 s (*"connection timed out after 30000ms"*) and `uv` is gone within about 10 s of that.
+- **"Reconnect":** each later start meets the same 30 s and stops `uv` again. Fourteen sessions in 18 minutes made three starts (the rest were skipped, next point): the venv reached 31 of 110 packages, the damaged set grew to 4 (the polars engine joined it), and no start reached `initialize`.
+- After one timeout Claude Code does not try again for 15 minutes: a new session answers *"Skipping connection (recent failure cached retries automatically in 15 min, or edit the plugin config to retry now)"*. The entry is per configuration, not per name: a complete copy at another path was still tried during it (and timed out under load), whatever folder the session was opened in.
+- **"Or warm it yourself"** (`uv sync --project …`): exit 0 after 11.5 min, all 110 packages, `uv sync --check` *"Would make no changes"*, and the same 13 files missing. The server then dies at import: *"No module named 'typing_extensions'"*. `import yaml` succeeds on the damaged copy, as an empty namespace package, so an import probe is no test of completeness.
+- **`MCP_TIMEOUT=120000`** was not tried; it helps only a first start that has not yet been cut short.
+
+Runs, debug logs and the RECORD walk: `data/interim/claude-probe/runs/`; section "Claude Code" in `assets/codex_first_install/README.md`.
 
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
