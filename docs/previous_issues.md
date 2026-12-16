@@ -6,6 +6,16 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F274 — `list_supplementary` says `none_published` of papers whose supplementary files are on the host it asked
+
+**Found:** 2026-12-16 10:33-10:37Z, tester, plugin 0.48.39, live Europe PMC and Springer, host MCP · **Severity:** high (a false fact about the paper, from the verdict taught as the trustworthy one; it ends the search for the per-variant table) · **Status:** resolved here 2026-12-16 (`supplementary.esm_stem`, `inventory`, `research._supplementary_list`); rerun live on the asset's papers, every one found. Asset `assets/supplementary_none_published_leading_zero`.
+
+The description: *"`none_published` says the paper has no supplementary material."* Two Human Genetics papers not in PMC (PMIDs 32772156, 23354976) come back `none_published`, `notes: []`; Springer serves `439_2020_2213_MOESM1_ESM.xlsx` (235 KB) and `439_2013_1267_MOESM1_ESM.docx`. The tool asked for `00439_…`: `esm_stem` strips the article number's leading zeros and not the journal's, so every Springer journal numbered from `0` misses (Human Genetics, Diabetologia). The stem test's one `10.1007` case is journal `11357`.
+
+The same paper also gets two answers. Chen 2019 (Diabetologia) is `found` with two files by `pmid=31049640` and `none_published` by its DOI; Wojczynski 2013 (BMC Med Genet) is `found` with four by `pmid=23870195` and `none_published` by its DOI. A `doi`-only call never looks up the PMCID, against *"When the article is in Europe PMC its fulltext XML names every file"*, and does not say the rung was skipped. The old BMC form `1471-2350-14-75` then parses by accident, with half the ISSN as the year.
+
+The caveat that this rung guesses is attached to `found` only. Read in the code, not reproduced: an unreachable Springer host is counted as absent indices too, which the PLOS branch avoids. Fixing the stem alone leaves `none_published` resting on a guess.
+
 ## F265 — a Codex session that ends during the first install leaves the plugin broken for good, and `compile_module` then fails with `name 'PyDataFrame' is not defined`
 
 **Found:** 2026-12-15 19:53-20:07Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, uv 0.12.23 (desk #720) · **Severity:** high (an ordinary first minute does it, nothing names it, and no restart repairs it) · **Status:** resolved here 2026-12-16 (`src/just_module_creator/launch.py`, started by both manifests and `.mcp.json`; guard `tests/test_first_install.py`); uv's half is upstream's, astral-sh/uv#21968, the liaison's. Asset `assets/codex_first_install`.

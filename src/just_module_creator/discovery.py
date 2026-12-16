@@ -1484,7 +1484,7 @@ def _pubmed_ids(
     return pmcid, doi
 
 
-def _doi_ids(
+def doi_ids(
     services: NetworkServices, doi: str, findings: list[LintFinding]
 ) -> tuple[str | None, str | None]:
     """The PMID and PMCID of the PubMed record carrying `doi`, or `(None, None)`.
@@ -1545,7 +1545,7 @@ def fulltext(
     asked_pubmed = False
 
     if doi and not pmid and not pmcid:
-        pmid, pmcid = _doi_ids(services, doi, findings)
+        pmid, pmcid = doi_ids(services, doi, findings)
         asked_pubmed = True
 
     if pmid:

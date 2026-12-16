@@ -14,16 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F274 — `list_supplementary` says `none_published` of papers whose supplementary files are on the host it asked
-
-**Found:** 2026-12-16 10:33-10:37Z, tester, plugin 0.48.39, live Europe PMC and Springer, host MCP · **Severity:** high (a false fact about the paper, from the verdict taught as the trustworthy one; it ends the search for the per-variant table) · **Status:** open, the lead's (`supplementary.esm_stem`, `inventory`'s last return, `_probe_one`, `research._supplementary_list`). Asset `assets/supplementary_none_published_leading_zero`.
-
-The description: *"`none_published` says the paper has no supplementary material."* Two Human Genetics papers not in PMC (PMIDs 32772156, 23354976) come back `none_published`, `notes: []`; Springer serves `439_2020_2213_MOESM1_ESM.xlsx` (235 KB) and `439_2013_1267_MOESM1_ESM.docx`. The tool asked for `00439_…`: `esm_stem` strips the article number's leading zeros and not the journal's, so every Springer journal numbered from `0` misses (Human Genetics, Diabetologia). The stem test's one `10.1007` case is journal `11357`.
-
-The same paper also gets two answers. Chen 2019 (Diabetologia) is `found` with two files by `pmid=31049640` and `none_published` by its DOI; Wojczynski 2013 (BMC Med Genet) is `found` with four by `pmid=23870195` and `none_published` by its DOI. A `doi`-only call never looks up the PMCID, against *"When the article is in Europe PMC its fulltext XML names every file"*, and does not say the rung was skipped. The old BMC form `1471-2350-14-75` then parses by accident, with half the ISSN as the year.
-
-The caveat that this rung guesses is attached to `found` only. Read in the code, not reproduced: an unreachable Springer host is counted as absent indices too, which the PLOS branch avoids. Fixing the stem alone leaves `none_published` resting on a guess.
-
 ## F273 — `registry_stats` says "Totals over namespace X" when the server also filtered by `group`
 
 **Found:** 2026-12-16 01:17-01:20Z, tester, plugin 0.48.39, polygon, host MCP, unattended · **Severity:** low (a namespace's totals read as zero when a group filter emptied them, unsaid in the sentence; `data.group` echoes it) · **Status:** open, the lead's (`research.registry_stats`' `scope`). Asset `assets/registry_stats_scope_drops_group`.

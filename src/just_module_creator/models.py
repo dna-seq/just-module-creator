@@ -1741,9 +1741,9 @@ class SupplementaryList(BaseModel):
     verdict: str = Field(
         description=(
             "`found` | `none_published` | `not_determinable`. **`not_determinable` is not "
-            "`none_published`**: it means no rung could answer — usually that we hold no URL "
-            "pattern for this publisher — and it is never evidence the article has no "
-            "supplementary material."
+            "`none_published`**: it means no rung could answer — we hold no URL pattern for "
+            "this publisher, or no file answered under the names we guess — and it "
+            "is never evidence the article has no supplementary material."
         )
     )
     rung: str = Field(

@@ -31,6 +31,11 @@ from just_module_creator.tools import research
         ("10.1186/s40246-025-00772-3", "40246_2025_772"),
         ("10.1038/s41598-025-24018-3", "41598_2025_24018"),
         ("10.1038/s41467-018-03242-8", "41467_2018_3242"),
+        # F274: the journal number loses its zeros too, and the check character may be a letter.
+        # The first and third answer 200 on the host under these stems.
+        ("10.1007/s00439-020-02213-8", "439_2020_2213"),
+        ("10.1007/s00125-019-4880-7", "125_2019_4880"),
+        ("10.1038/s41588-018-0183-z", "41588_2018_183"),
     ],
 )
 def test_the_stem_strips_leading_zeros_and_expands_the_year(doi: str, expected: str) -> None:
@@ -45,6 +50,8 @@ def test_the_stem_strips_leading_zeros_and_expands_the_year(doi: str, expected: 
 
 def test_an_unparseable_doi_yields_no_stem_rather_than_a_wrong_one() -> None:
     assert S.esm_stem("10.5281/zenodo.1234567") is None
+    # BMC's older form is an ISSN, a volume and an article; it once parsed as `1471_2350_14`.
+    assert S.esm_stem("10.1186/1471-2350-14-75") is None
 
 
 def test_the_path_keeps_the_doi_encoded_inside_the_art_segment() -> None:
@@ -516,6 +523,67 @@ def test_an_unreachable_plos_is_not_determinable_never_none_published(monkeypatc
     result = S.inventory(doi=_PLOS_DOI, xml=None, xml_base_url=None, probe=probe)
     assert result.verdict == "not_determinable"
     assert result.files == []
+
+
+_HUMAN_GENETICS = "10.1007/s00439-020-02213-8"
+
+
+def test_a_springer_paper_is_found_under_the_journal_number_without_zeros(monkeypatch) -> None:
+    """F274: the host's key is `439_…`; asked for `00439_…` it read as a paper with no files."""
+    url = S.esm_url(_HUMAN_GENETICS, "439_2020_2213", 1, "xlsx")
+    probe = _host({url: httpx.Response(200)}, monkeypatch)
+    result = S.inventory(doi=_HUMAN_GENETICS, xml=None, xml_base_url=None, probe=probe)
+    assert [f.name for f in result.files] == ["439_2020_2213_MOESM1_ESM.xlsx"]
+
+
+def test_guessed_names_that_miss_say_nothing_about_the_paper(monkeypatch) -> None:
+    """Only the article's own text, read and listing none, makes it `none_published`."""
+    probe = _host({}, monkeypatch)
+    guessed = S.inventory(doi=_HUMAN_GENETICS, xml=None, xml_base_url=None, probe=probe)
+    assert probe.asked, "nothing was asked, so the verdict below rests on nothing"  # type: ignore[attr-defined]
+    assert guessed.verdict == "not_determinable"
+    assert "439_2020_2213" in (guessed.why_not or "")
+
+    read = S.inventory(
+        doi=_HUMAN_GENETICS, xml="<article/>", xml_base_url="https://europepmc.org/x", probe=probe
+    )
+    assert (read.verdict, read.rung) == ("none_published", "europepmc_xml")
+
+
+def test_an_unreachable_springer_is_not_an_absent_file(monkeypatch) -> None:
+    monkeypatch.setattr(net, "_JITTER", lambda _state: 0.0)
+
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    probe = HttpService(name="fake", base_url=S.ESM_HOST, gate=ServiceGate(interval=0.0))
+    probe._client = httpx.Client(transport=httpx.MockTransport(down))
+    for xml in (None, "<article/>"):
+        result = S.inventory(
+            doi=_HUMAN_GENETICS, xml=xml, xml_base_url="https://europepmc.org/x", probe=probe
+        )
+        assert result.verdict == "not_determinable"
+        assert "could not be reached" in (result.why_not or "")
+
+
+def test_a_doi_alone_reaches_the_articles_own_file_list(monkeypatch, tmp_path) -> None:
+    """F274: a DOI-only call never looked up the PMCID, so one paper had two answers."""
+    doi, pmcid = "10.1007/s00125-019-4880-7", "PMC6560001"
+    name = "125_2019_4880_MOESM2_ESM.xlsx"
+    xml = f'<supplementary-material><media xlink:href="{name}"/></supplementary-material>'
+    services = build_services(offline_settings(workspace=str(tmp_path)))
+    host = _host(
+        {
+            f"{S.ESM_HOST}/{pmcid}/fullTextXML": httpx.Response(200, text=xml),
+            S.resolve_url(doi, name) or "": httpx.Response(200),
+        },
+        monkeypatch,
+    )
+    monkeypatch.setattr(research, "doi_ids", lambda _services, asked, _f: ("31049640", pmcid))
+    monkeypatch.setattr(services, "register", lambda _service: host)
+    result = research._supplementary_list(services, doi, None, None)
+    assert (result.verdict, result.rung, result.pmcid) == ("found", "europepmc_xml", pmcid)
+    assert [f.name for f in result.files] == [name]
 
 
 def _fetch_with(routes: dict[str, httpx.Response], url: str, monkeypatch, tmp_path: Path):

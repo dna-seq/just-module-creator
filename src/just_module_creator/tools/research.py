@@ -50,6 +50,7 @@ from mcp.types import ToolAnnotations
 from just_module_creator import alleles, routing, supplementary, traitsearch
 from just_module_creator.discovery import (
     DEFAULT_EUROPEPMC_BASE,
+    doi_ids,
     fulltext,
     open_access,
     search_literature,
@@ -64,6 +65,7 @@ from just_module_creator.models import (
     IdentifierStatus,
     InstanceHealth,
     LintAlteration,
+    LintFinding,
     LiteratureSearchResult,
     NamespaceAvailability,
     OldAssemblyRecovery,
@@ -1759,8 +1761,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         host serves.
 
         **Read `verdict` as three-valued.** `none_published` says the paper has no
-        supplementary material. `not_determinable` says no rung could answer —
-        usually that no URL pattern is known for this publisher — and it is never
+        supplementary material: its own text lists none, or PLOS's numbered endpoint
+        has none. `not_determinable` says no rung could answer — no URL pattern for
+        this publisher, or nothing under the names we guess — and it is never
         evidence of absence. `notes` says what the answer is bounded by: the
         pattern rung stops enumerating on a guess, so its file list is a floor.
         """
@@ -2074,6 +2077,12 @@ def _supplementary_list(
         record = client.lookup([pmid]).get(pmid) or {}
         pmcid = pmcid or record.get("pmcid")
         doi = doi or record.get("doi")
+    notes: list[str] = []
+    if doi and not pmid and not pmcid:
+        # The article's own file list is reached by PMCID alone, so a DOI is joined to it first.
+        asked: list[LintFinding] = []
+        _, pmcid = doi_ids(services, doi, asked)
+        notes += [finding.message for finding in asked if finding.level == "warning"]
 
     xml: str | None = None
     xml_base: str | None = None
@@ -2091,6 +2100,10 @@ def _supplementary_list(
             xml_base = f"https://europepmc.org/articles/{pmcid}/bin"
         except ServiceUnavailable as exc:
             log.warning("fullTextXML unavailable for %s: %s", pmcid, exc)
+            notes.append(
+                f"Europe PMC's text of {pmcid}, which would name every file, could not be read "
+                f"({exc.reason}), so this answer is not from it."
+            )
 
     result = supplementary.inventory(
         doi=doi, xml=xml, xml_base_url=xml_base, probe=_esm_service(services)
@@ -2102,7 +2115,7 @@ def _supplementary_list(
         rung=result.rung,
         publisher=result.publisher,
         why_not=result.why_not,
-        notes=result.notes,
+        notes=[*notes, *result.notes],
         files=[
             SupplementaryFileInfo(
                 name=f.name,

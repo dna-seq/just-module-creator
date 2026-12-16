@@ -72,8 +72,9 @@ optional dimension record.
 producer left: the ARDS paper's `ST9` spans 1000 and holds 266.
 
 **Read `verdict` as three-valued and never as a boolean.** `found`; `none_published` — the paper has
-none; `not_determinable` — no rung could answer, which for now usually means *no URL pattern is known
-for this publisher*. The third is a gap in our coverage and is **never** evidence a paper has no
+none, said only when its own text in Europe PMC lists none or PLOS's numbered endpoint has none;
+`not_determinable` — no rung could answer: no URL pattern is known for this publisher, or no file
+answered under the names we guess (open the article page then). The third is a gap in our coverage and is **never** evidence a paper has no
 supplementary material. Two agents recorded exactly that inference as a fact about the world.
 
 `notes` says what the answer is bounded by. The pattern rung stops enumerating on a guess, so its file
@@ -157,11 +158,12 @@ For the Springer Nature family every ESM sits on one open host, addressed by DOI
 https://static-content.springer.com/esm/art%3A<url-encoded DOI>/MediaObjects/<stem>_MOESM<n>_ESM.<ext>
 ```
 
-The `<stem>` is `{journal}_{year}_{article}`, **leading zeros stripped from the article number**:
+The `<stem>` is `{journal}_{year}_{article}`, **leading zeros stripped from the journal and the article number**:
 
 | DOI | stem |
 |---|---|
 | `10.1038/s41467-018-03242-8` | `41467_2018_3242` |
+| `10.1007/s00439-020-02213-8` | `439_2020_2213` |
 
 Probe with a range request so a miss costs one byte, not a file:
 

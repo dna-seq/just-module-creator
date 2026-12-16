@@ -68,10 +68,11 @@ _PLOS_INDEX = re.compile(r"\.(s\d{3})(?:\.|$)")
 #: another, and a peer-review file sits at `MOESM3` on a third.
 CANDIDATE_EXTENSIONS = ("xlsx", "pdf", "docx", "csv", "txt", "zip", "xls", "doc")
 
-#: Springer's suffix: ``s41467-018-03242-8`` → journal 41467, year 2018, article
-#: 3242. Leading zeros are stripped from the article number and the two-digit year
-#: is expanded, giving ``41467_2018_3242``.
-_SUFFIX = re.compile(r"^s?(\d+)-(\d{2,4})-(\d+)(?:-\d+)?$")
+#: Springer's suffix: ``s00439-020-02213-x`` → journal 439, year 2020, article 2213, and a
+#: check character that may be a letter. Leading zeros go from the journal and the article
+#: (F274: Human Genetics is ``439_…`` on the host). The ``s`` is required: the older BMC form
+#: ``1471-2350-14-75`` is an ISSN, a volume and an article, and parsed here by accident.
+_SUFFIX = re.compile(r"^s(\d+)-(\d{3})-(\d+)(?:-[0-9a-z])?$", re.IGNORECASE)
 
 
 class SupplementaryError(RuntimeError):
@@ -113,8 +114,7 @@ def esm_stem(doi: str) -> str | None:
     if not match:
         return None
     journal, year, article = match.groups()
-    full_year = int(year) if len(year) == 4 else 2000 + int(year)
-    return f"{journal}_{full_year}_{int(article)}"
+    return f"{int(journal)}_{2000 + int(year)}_{int(article)}"
 
 
 def esm_path(doi: str, stem: str, index: int, extension: str) -> str:
@@ -407,6 +407,7 @@ def inventory(
     when somebody is writing a module about it.
     """
     notes: list[str] = []
+    xml_lists_none = False
     if xml and xml_base_url:
         files = parse_jats_supplementary(xml, xml_base_url)
         if files:
@@ -432,6 +433,7 @@ def inventory(
                 doi=doi,
                 notes=notes,
             )
+        xml_lists_none = True
         notes.append(
             "The article is in Europe PMC and its fulltext XML lists no supplementary file."
         )
@@ -525,8 +527,14 @@ def inventory(
 
     files: list[SupplementaryFile] = []
     misses = 0
+    cut_short = False
     for index in range(1, max_index + 1):
-        hit = _probe_one(probe, doi, stem, index)
+        try:
+            hit = _probe_one(probe, doi, stem, index)
+        except ServiceUnavailable:
+            cut_short = True
+            notes.append(f"{publisher} stopped answering, so the list may be incomplete.")
+            break
         if hit is None:
             misses += 1
             # Two consecutive absent indices ends it. A guess, and named as one:
@@ -551,25 +559,40 @@ def inventory(
             publisher=publisher,
             notes=notes,
         )
+    if xml_lists_none and not cut_short:
+        return Inventory(
+            verdict="none_published",
+            rung="europepmc_xml",
+            doi=doi,
+            publisher=publisher,
+            notes=notes,
+        )
+    # Every URL asked was one we built, so silence is as much about our guess as about the paper.
     return Inventory(
-        verdict="none_published",
-        rung="publisher_pattern",
+        verdict="not_determinable",
+        rung="none",
         doi=doi,
         publisher=publisher,
         notes=notes,
+        why_not=(
+            f"{publisher}'s file host could not be reached."
+            if cut_short
+            else f"No file answered under the names we guess for {publisher} "
+            f"({stem}_MOESM1_ESM and the next). That is not evidence the paper has none: look at "
+            "the article page."
+        ),
     )
 
 
 def _probe_one(probe: HttpService, doi: str, stem: str, index: int) -> SupplementaryFile | None:
-    """One index across the candidate extensions. 403 on this host means no key."""
+    """One index across the candidate extensions. 403 on this host means no key.
+
+    An unreachable host raises: unknown for this index, never absent. Throttling and outages
+    were already retried in net.py.
+    """
     for extension in CANDIDATE_EXTENSIONS:
         url = esm_url(doi, stem, index, extension)
-        try:
-            response = probe.head(url)
-        except ServiceUnavailable:
-            # Throttling and outages already retried in net.py. Reaching here means
-            # the host stayed unreachable: unknown for this index, never absent.
-            return None
+        response = probe.head(url)
         if response.status_code < 400:
             return SupplementaryFile(
                 name=f"{stem}_MOESM{index}_ESM.{extension}",
