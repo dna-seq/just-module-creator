@@ -24,8 +24,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Kit pin v0.1.385** (2026-12-16 22:07).
 - **/data is reformatted at the person's next sitting** (sysadmin 650876124): `/data/sources` is copied, every `.venv` and
   the caches are not: `uv sync` after. Nothing of ours lives only in the caches.
+- **F283 fixed on main, unreleased** (2026-12-16 23:00): `launch.py` sees a cut `RECORD`. Only `test_first_install` and
+  `test_plugin_manifest` were run for it (17 passed); the full suite is owed before 0.48.41. The tester's F265 recheck holds;
+  its `claude -p` and Codex halves are still the tester's to do.
+- **Cold import, first numbers (2026-12-16, load about 55, this clone's `.venv` on `/data`, one round, stopped by me):** warm 3.7 s
+  wall, 3.4 s CPU; cold 241 s wall, 5.2 s CPU; cold after reading the 4880 files it opens (372 MB, 289 of it `.so`) with 16
+  threads: 60 s + 9 s. So it waits on the disk, and a lazy import of duckdb (0.3 s) is not the fix; reading ahead in
+  parallel from `launch.py` is the candidate, and needs no inline import. **Not yet shown where it counts:** the installed
+  plugin is on `/` (sda2, ext4), not `/data`. Next: the same three timings on
+  `~/.claude/plugins/cache/just-dna/just-module-creator/0.48.40/.venv`, several rounds, then file the roadmap item.
 - **Next, in order:**
-  1. To file and weigh: the server's cold import (polars, duckdb) against the 30 s, `unattended`; `list_supplementary` on a
+  1. The cold import, as above, `unattended`; `list_supplementary` on a
      PMC author manuscript lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
   2. `enrich_module`'s `note` (F268's half of ours).
 - **October shuts down Fri 2026-12-18 08:20 CET** for power cuts: push everything before.
