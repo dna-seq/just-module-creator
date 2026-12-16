@@ -14,6 +14,14 @@ is usable, and what is missing.
 
 ---
 
+## F272 — `compare_modules` files a `genome_build` edit under "no hash will tell you", in the report where it moved `content_signature`
+
+**Found:** 2026-12-16 01:09-01:11Z, tester, plugin 0.48.39, host MCP, offline, unattended · **Severity:** low (the one spec edit that changes what every coordinate means is told to the reader as unhashed metadata; `frame` and `content` still say it moved) · **Status:** open, the lead's (`compare.read_build` grafts `genome_build` into the `module:` keys that become `MetadataDelta`). Asset `assets/compare_modules_build_in_hash_hfe`.
+
+`MetadataDelta.in_hash`: *"False throughout: the field exists to say **this moved and no hash will tell you**."* The report's `note`: *"`metadata[]` carries what moved that no identity records."* On copies of the HFE revision spec differing from the base in one edit each: a `module.title` edit and a `module.name` edit give `content: same`, `content_signature` equal, and a `metadata[]` line with `in_hash: false`, truly. A `genome_build: GRCh38` → `GRCh37` edit gives `content: moved`, `content_signature` `44ad4449…` → `5b46e7b1…`, and the same `metadata[]` line, `module_spec.yaml:genome_build`, `in_hash: false`. The build is hashed; the report says no hash records it.
+
+Held in the same run: `frame` says `moved` and "not comparable" on the build edit; three one-column edits and one two-column edit come back as two groups by column set; a genotype (key) edit is one removed and one added, unpaired; every `fetched_at` moved in two sidecars leaves `content`, every `derived[]` signature and every `checks[]` record `same`; a group cut by `max_groups` is named in `unknown[]`; a check that compared 10 rows on one side and 0 on the other is `moved`. Scope: `compare_modules` only; `compare_to_published` on the same copy against the polygon's 0.1.2 lists no build line in `metadata[]` and says `frame: moved`.
+
 ## F271 — `literature_search(pmids=…)` asks PubMed whatever `sources` names
 
 **Found:** 2026-12-16 00:52Z, tester, plugin 0.48.39, host MCP · **Severity:** low (an id read-back answered by a source the caller left out, unsaid) · **Status:** open, the lead's (the description's `sources` sentence, or the result saying which path ran).
