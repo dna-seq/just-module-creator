@@ -1,0 +1,5 @@
+gene,allele,activity_value,function_status,suballele,copy_number,sv_type,hybrid_orientation
+DPYD,Reference,1,normal_function,,,,
+DPYD,c.1679T>G(*13),0,no_function,,,,
+DPYD,c.1905+1G>A(*2A),0,no_function,,,,
+DPYD,c.2846A>T,0.5,decreased_function,,,,
