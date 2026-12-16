@@ -14,6 +14,14 @@ is usable, and what is missing.
 
 ---
 
+## F273 — `registry_stats` says "Totals over namespace X" when the server also filtered by `group`
+
+**Found:** 2026-12-16 01:17-01:20Z, tester, plugin 0.48.39, polygon, host MCP, unattended · **Severity:** low (a namespace's totals read as zero when a group filter emptied them, unsaid in the sentence; `data.group` echoes it) · **Status:** open, the lead's (`research.registry_stats`' `scope`). Asset `assets/registry_stats_scope_drops_group`.
+
+The description: *"Totals over the modules a listing shows … for one `namespace` or listing `group`."* Both are accepted and sent together, and the server applies both: `registry_stats(namespace="test-sheep")` gives 23 modules, `registry_stats(namespace="test-sheep", group="curated")` gives 0, and its message is *"Totals over namespace test-sheep … what that listing shows, never more."* The `scope` conditional takes the namespace and never names the group. Name both, or refuse the pair as the "or" suggests.
+
+Held in the same run: `registry_star` (star, a repeat star, unstar, a repeat unstar, all idempotent; a missing module 404s by name; the namespace's `stars` total follows) and `registry_reviews` (empty list; a missing version and a missing module 404 by name).
+
 ## F272 — `compare_modules` files a `genome_build` edit under "no hash will tell you", in the report where it moved `content_signature`
 
 **Found:** 2026-12-16 01:09-01:11Z, tester, plugin 0.48.39, host MCP, offline, unattended · **Severity:** low (the one spec edit that changes what every coordinate means is told to the reader as unhashed metadata; `frame` and `content` still say it moved) · **Status:** open, the lead's (`compare.read_build` grafts `genome_build` into the `module:` keys that become `MetadataDelta`). Asset `assets/compare_modules_build_in_hash_hfe`.
