@@ -11,20 +11,25 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
   five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
   always-run tier still unread.
-- **2026-12-16 ~12:30 CET (session bad815a6).** On main: **F265** (d45d7c4, 1e4ca4c; `launch.py`, full suite 1371) and
-  **F274** (fdbc1fc). On branch `queue-f266-f273` (pushed): F266's wording, F267, F269-F273, changelog, findings moved.
-- **F265, measured in Claude Code 2.1.348:** a cold session timed out at 30 s and its install finished alone, 5,339 files
-  whole. The next session timed out too, at load 126: the server's own cold import is 24 s there, the launcher 0.8 s, the
-  old command no faster (31-46 s against 22-40 s, page cache evicted). **No Claude Code session has compiled a module
-  through the launcher yet**; by hand it does every time. Background run `bdximwfcw` was trying it warm; read its
-  output or rerun `claude -p` with `--plugin-dir data/interim/f265/cc2`, 15 min after the last timeout.
+- **2026-12-16 ~18:30 CET (session bad815a6).** On main, pushed, unreleased: F265 whole (2211652: `pyvenv.cfg` judged
+  after a sync; before it a second start deleted the first's install), F266, F267, F269-F274. Full suite 1386 before
+  2211652 and the merge, 326 of the affected files after. **F265 is proven in Claude Code 2.1.348**: a cut-short install finished alone, and a
+  later session compiled `assets/fto_bmi` through the launcher (connected in 5.4 s). The 200 s waits were the account's
+  API rate limit. A cold start at load 100+ can still miss the 30 s: 24 s is the server's own import.
+- **Branch `queue-f275-f279` (pushed):** F275, F276 done, affected tests pass, full suite not run.
 - **Next, in order:**
-  1. Full suite on `queue-f266-f273`; merge to main; delete the branch.
-  2. **Release 0.48.40**: three version files, `uv lock`, `scripts/release_check.py`, tag, reinstall, announce; the tester
-     rechecks F44/RM152, F261-F267, F269-F274, and F265 on both hosts.
-  3. New item to file: the server's cold import (polars and duckdb, 240 MB) against Claude Code's 30 s: lazy imports.
-     Another: for a PMC author manuscript `list_supplementary` lists NIHMS names with no URL while Springer serves the
-     same paper's `MOESM` files (10.1038/s41588-018-0183-z); probe the pattern when the XML's files have no host.
+  1. On that branch: **F279** (description and `module-draft`: `drugs` names what recommendations are drafted for; without
+     it, phenotype rows only; `population` without `drugs` unused; a note in the result when no drug is named, with the
+     gene's drugs if the snapshot gives them cheaply). **F277, our half:** `LaneLookup.licence`'s text and
+     `registry_lane_lookup`: null means no use is refused, or none stated; never "no licence"; same for the fallback in
+     `tools/proxy.py`. The registry half and F278 are the liaison's.
+  2. Full suite, merge, delete the branch (origin first, then `-d`).
+  3. **Release 0.48.40**: three version files, `uv lock`, `scripts/release_check.py`, tag, reinstall, announce; the tester
+     rechecks F44/RM152, F261-F267, F269-F276.
+  4. To file: the server's cold import (polars, duckdb) against 30 s; `list_supplementary` on a PMC author manuscript
+     lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
+- **October shuts down Fri 2026-12-18 08:20 CET** for power cuts: push everything before.
+- Helper: `data/interim/move_finding.py F# "status"` (this machine only).
   4. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
 - **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
   it is in our lock.
