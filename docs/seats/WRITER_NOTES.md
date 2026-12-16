@@ -111,6 +111,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **F274 read against the benchmark 2026-12-16** (`list_supplementary` said `none_published` of papers with files; fixed
   on main, unreleased). By its mechanism it misses our two supplementary papers: their Springer journal numbers are
   11357 (ARDS) and 40246 (centenarian), no leading zero to lose. Read from the DOIs, not from the run transcripts.
+- **F275 not yet read against the benchmark** (2026-12-16; `read_supplementary` glues a superscript footnote mark to a
+  cell, `INS` read as `INSb`; open, the lead's). The tester found marks in one of ten cached workbooks (Chen 2019,
+  Diabetologia). Next: check whether the centenarian (Raj 2025) and ARDS (Dinh 2026) workbooks carry such marks on
+  gene or rsID cells; the paper's scope counts are of variants, so a mark on a gene symbol would not move them.
 - **Daily line** for 2026-12-15's work posted 2026-12-16 (zulip 650561917).
 
 ## Blind spots
