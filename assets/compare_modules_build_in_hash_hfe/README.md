@@ -1,11 +1,12 @@
 # `compare_modules` says a `genome_build` edit moves no hash, in the same report where it moved `content_signature`
 
-F272, found 2026-12-16 01:05-01:11Z by the tester, plugin 0.48.39, host MCP, offline, unattended.
+F272, found 2026-12-16 01:09-01:11Z (the copies' mtimes) by the tester, plugin 0.48.39, host MCP, offline, unattended.
 
 ## What was run
 
 Seven copies of the HFE revision spec `data/interim/r40_hfe_rev` (13 variant rows, rsid-only, `genome_build: GRCh38`),
-as `data/interim/r75_cmp_<case>`. Each differs from `r75_cmp_base` in one way, checked with `diff -rq`:
+as `data/interim/r75_cmp_<case>`, made by `data/interim/r75_edit.py` (Python's `csv`, `\n` line ends) for
+`build`, `rows`, `key` and `fetch`, and by `sed` for `title` and `name`. Each differs from `r75_cmp_base` in one way, checked with `diff -rq`:
 
 | Case | The one edit |
 |---|---|
@@ -40,5 +41,16 @@ Title and name are labelled truly. The build edit moved `content_signature`, and
 - `rows`: two groups, `["conclusion"]` × 3 and `["conclusion", "phenotype"]` × 1, with examples.
 - `key`: `added: 1, removed: 1, changed: []`; the rows are not paired.
 - `fetch`: `content: same`, every `derived[]` signature equal, `checks[]` all `same`.
-- On every edited case, `unknown[]` says the right side's `verification.json` describes other bytes, and `checks[]`
-  are `unknown` rather than `same`.
+- On every case that moved `content_signature` (`build`, `rows`, `key`) and on `title` and `name`, `unknown[]` says
+  the right side's `verification.json` describes other bytes, and `checks[]` are `unknown` rather than `same`. On
+  `fetch` (derived sidecars only) `unknown[]` is empty and every `checks[]` record is `same`.
+- `max_groups=1` on `rows` (01:14Z): one group listed, and `unknown[]` says *"1 further group(s) covering 1 row(s)
+  are not listed"*, the counts including it.
+- `checks[]` across two real directories whose records each match their own bytes, `r40_hfe_rev` against
+  `r46_close_enrich` (01:14Z): `placement_agreement` 10 subjects against 0 and `dataset_currency` 0 against 2 are
+  both `moved`, the rest `same`; the `sources.csv`/`licensing.csv` spellings pair as one table.
+
+## Not probed
+
+`compare_to_published` builds its own `metadata[]` (readme, closure, compiler, toolchain); whether it lists the
+build was not tried. `read_build` on `origin/main` at d1dfb2c is unchanged from 0.48.39.
