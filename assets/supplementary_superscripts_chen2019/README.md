@@ -28,7 +28,7 @@ Nine other cached workbooks were scanned the same way: one had superscripts (2 c
 Expected: the mark stays distinguishable from the text (`INS^b`, `1.8×10^-7`), or the result lists the cells where a
 superscript was joined. Dropping the mark would lose the footnote.
 
-Not checked: whether a later step (`lint_rows`, the gene checks) catches `INSb` in a `gene` cell.
+Checked afterwards (11:42Z): `lint_rows` gives no finding on `INSb` in a `gene` cell; strict `validate_module` passes a copy of the HFE revision spec with one gene cell set to `HFEb`; `check_identifiers` on that copy reports `gene HFEb: unknown`. The network check is the only one that catches it.
 
 ## F276: titles
 
