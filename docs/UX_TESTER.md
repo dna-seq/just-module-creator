@@ -141,17 +141,8 @@ venv, 21:36-21:42:38Z) was made and repaired in place, and the lead was told (65
 of its own**, because a reinstall in `codex-probe-home` can move the `trusted_content_hash` that desk
 #720 waits on.
 
-**Superseded first note.** The session's server child is 0.48.40
-(`launch.py stdio` → `uv run --no-sync`), so the reload took. First datum only: a `launch.py prepare`
-on a clean export of v0.48.40 at load ~50 took **188 s** to exit 0 with 206 site-packages entries —
-with the shared `/data/uv` cache warm, so it is a floor, not the cold figure, and it is six times
-Claude Code's 30 s. That is the number the detached preparation exists to survive. Export kept at
-`data/interim/r79_first_install/` (`plugin` prepared, `plugin_kill` untouched for the kill run).
-Not yet done, and the method the next session should use: give each run its own `UV_CACHE_DIR` inside
-that folder, or the measurement is of a warm cache; drive the real hosts (`claude -p --plugin-dir`,
-and Codex remove/add in a CODEX_HOME of its own) rather than only `launch.py`; show the damage with a
-non-empty RECORD walk before claiming a start repaired it; and tell a 15-minute skipped connection
-from a real timeout in the debug log.
+Probe tree: `data/interim/r79_first_install/` — `plugin` (prepared, then damaged and repaired),
+`plugin_kill` (the killed cold run), `uvcache_25` (that run's own empty cache), `logs/`.
 
 Probes: `data/interim/r78_pgx_{2c19,2c19_edit,dpyd,dpyd_edit,3a4,4f2}`, assets
 `pgx_unassigned_is_a_conflict`, `pgx_two_legs_one_answer`, `pgx_cpic_name_round_trip`. Not probed: the HLA
