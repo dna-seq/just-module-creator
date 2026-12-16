@@ -287,6 +287,15 @@ async def test_a_profile_edit_sends_only_the_fields_passed(make_client, monkeypa
     assert "(cleared: funding_url)" in payload["message"]
 
 
+async def test_a_blank_name_clears_it_rather_than_becoming_one(make_client, monkeypatch):
+    """F269: three spaces were stored as a name; the registry's own form trims to empty."""
+    _seed("test", "sheep", "mk_sheep_aaaa", ["test-sheep"])
+    stub = _PeopleStub()
+    payload = await _profile(make_client, monkeypatch, stub, {"display_name": "   "})
+    assert stub.calls == [("update_profile", {"display_name": ""})]
+    assert "(cleared: display_name)" in payload["message"]
+
+
 async def test_an_org_profile_goes_to_the_org_route(make_client, monkeypatch):
     _seed("test", "sheep", "mk_sheep_aaaa", ["test-sheep"])
     stub = _PeopleStub()
@@ -430,6 +439,11 @@ class _StatsStub:
         ),
         ({"group": "test"}, ("catalog_stats", None, "test"), "listing group test"),
         ({}, ("catalog_stats", None, None), "the default listing"),
+        (  # F273: the server applies both, and the sentence named one.
+            {"namespace": "test-sheep", "group": "curated"},
+            ("catalog_stats", "test-sheep", "curated"),
+            "namespace test-sheep and listing group curated",
+        ),
     ],
 )
 async def test_totals_name_the_listing_they_were_counted_over(

@@ -6,6 +6,64 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F273 — `registry_stats` says "Totals over namespace X" when the server also filtered by `group`
+
+**Found:** 2026-12-16 01:17-01:20Z, tester, plugin 0.48.39, polygon, host MCP, unattended · **Severity:** low (a namespace's totals read as zero when a group filter emptied them, unsaid in the sentence; `data.group` echoes it) · **Status:** resolved here 2026-12-16 (`registry_stats`). Asset `assets/registry_stats_scope_drops_group`.
+
+The description: *"Totals over the modules a listing shows … for one `namespace` or listing `group`."* Both are accepted and sent together, and the server applies both: `registry_stats(namespace="test-sheep")` gives 23 modules, `registry_stats(namespace="test-sheep", group="curated")` gives 0, and its message is *"Totals over namespace test-sheep … what that listing shows, never more."* The `scope` conditional takes the namespace and never names the group. Name both, or refuse the pair as the "or" suggests.
+
+Held in the same run: `registry_star` (star, a repeat star, unstar, a repeat unstar, all idempotent; a missing module 404s by name; the namespace's `stars` total follows) and `registry_reviews` (empty list; a missing version and a missing module 404 by name).
+
+## F272 — `compare_modules` files a `genome_build` edit under "no hash will tell you", in the report where it moved `content_signature`
+
+**Found:** 2026-12-16 01:09-01:11Z, tester, plugin 0.48.39, host MCP, offline, unattended · **Severity:** low (the one spec edit that changes what every coordinate means is told to the reader as unhashed metadata; `frame` and `content` still say it moved) · **Status:** resolved here 2026-12-16 (`tools/comparison.py`). Asset `assets/compare_modules_build_in_hash_hfe`.
+
+`MetadataDelta.in_hash`: *"False throughout: the field exists to say **this moved and no hash will tell you**."* The report's `note`: *"`metadata[]` carries what moved that no identity records."* On copies of the HFE revision spec differing from the base in one edit each: a `module.title` edit and a `module.name` edit give `content: same`, `content_signature` equal, and a `metadata[]` line with `in_hash: false`, truly. A `genome_build: GRCh38` → `GRCh37` edit gives `content: moved`, `content_signature` `44ad4449…` → `5b46e7b1…`, and the same `metadata[]` line, `module_spec.yaml:genome_build`, `in_hash: false`. The build is hashed; the report says no hash records it.
+
+Held in the same run: `frame` says `moved` and "not comparable" on the build edit; three one-column edits and one two-column edit come back as two groups by column set; a genotype (key) edit is one removed and one added, unpaired; every `fetched_at` moved in two sidecars leaves `content`, every `derived[]` signature and every `checks[]` record `same`; a group cut by `max_groups` is named in `unknown[]`; a check that compared 10 rows on one side and 0 on the other is `moved`. Scope: `compare_modules` only; `compare_to_published` on the same copy against the polygon's 0.1.2 lists no build line in `metadata[]` and says `frame: moved`.
+
+## F271 — `literature_search(pmids=…)` asks PubMed whatever `sources` names
+
+**Found:** 2026-12-16 00:52Z, tester, plugin 0.48.39, host MCP · **Severity:** low (an id read-back answered by a source the caller left out, unsaid) · **Status:** resolved here 2026-12-16 (`literature_search`'s description).
+
+The description: *"`sources` narrows which services are asked, never widening what `JMC_LITERATURE_SOURCES` permits."* `literature_search(pmids=["8696333"], sources=["openalex","semanticscholar"])` asked PubMed alone and answered from it (`found_in: ["pubmed"]`), with no word that the two named sources were skipped. The code means it (`search_literature`: an id read-back is "its own path … only PubMed can answer it"), and that path skips the `JMC_LITERATURE_SOURCES` check as well. One sentence in the description, or a line in the result, would cover it.
+
+## F270 — `paper_citations` gives no total and caps the list unsaid, so it cannot tell one paper from forty, the thing it claims only it can do
+
+**Found:** 2026-12-16 00:50-00:53Z, tester, plugin 0.48.39, live Semantic Scholar and OpenAlex, host MCP, unattended · **Severity:** medium (the replication judgement behind `weight` and `state` is taught to rest on this call, and the number it gives reads as the answer) · **Status:** resolved here 2026-12-16 (`discovery.citation_graph`, `CitationGraph.total` and `truncated`). Asset `assets/paper_citations_no_total_hfe`.
+
+The description: *"This is how you ask whether a finding was replicated … One paper reporting an association and forty papers reporting it are different evidence, and no other call here distinguishes them."* On Feder 1996 (PMID 8696333, the HFE paper) the default call returns 20 papers, all from 2026, and `results: 20`. `limit=1000` returns 1,000 back to 2010 and `results: 1000`. Neither says the list was cut, and `results` is the only number in the result. A paper cited 21 times reads the same as this one. `literature_search` through OpenAlex gives this paper `citation_count: 3972`, so another call does tell them apart, and this one does not.
+
+The cost claim is wrong too: *"Its size is set by the corpus, not by you … a traversal follows whatever is there"*, and `find-evidence`: *"follows a citation graph as large as the paper is cited"*. It is one request, capped by `limit` and by Semantic Scholar's 1,000 a page. The real cost is the size of the answer: 1.5 MB at 1,000 with abstracts, over the host's result ceiling. Smaller: `limit=1001` comes back `results: null`, `HTTP 400`, which reads as an outage. That limit can be refused locally, as the tool already refuses a bad `direction`.
+
+## F269 — `module-publish` says `registry_profile` sets the name a card shows; no card shows it
+
+**Found:** 2026-12-16 00:43-01:05Z, tester, plugin 0.48.39, polygon 0.38.4, host MCP, unattended · **Severity:** low (a success with nothing visible changed) · **Status:** resolved here 2026-12-16 (`module-publish`, `registry_profile`). Asset `assets/profile_name_not_on_card`.
+
+The skill's table: *"the name and funding link a card shows for you | `registry_profile`"*. The funding link holds: `author_funding_url` carries it and the polygon's UI renders "support the author". The name does not. With `display_name="Sheep Probe"` set, the module record carries `owner: "sheep"` and no display name, and the polygon's live `app.js` renders the card's author as `m.owner`, the handle. The display name shows only in the signed-in account's own panel. An author asked to set the name their cards show gets `success: true` and unchanged cards.
+
+Same call, smaller: `display_name="   "` is stored as three spaces, where the registry's own profile form trims the input and sends `null`. Our description says `""` clears a field; a blank one is passed through as a name.
+
+## F267 — `compare_to_published` calls a leftover row "a source that answered differently"
+
+**Found:** 2026-12-15 20:27Z, tester, on the lead's question (650503693), plugin 0.48.39, polygon, host MCP · **Severity:** low (a false cause; the signatures are right) · **Status:** resolved here 2026-12-16 (`compare._RESOLUTION_READING` names the leftover row; `rows_right` stays null). Asset `assets/resolution_leftover_rows_longevitymap`.
+
+`data/interim/longevitymap` against its own published version: `content: same`, `resolution.csv: moved`, and *"Under unchanged authored content that is a source that answered differently, unless the fact's `reading` names what else moves it"*. The `reading` names a source's answer or a hand placement. The cause is neither: one local row for a variant that left the module before it was published, which the registry's copy lacks. Delete the line and it reads `same`.
+
+The clue is in hand and not shown: `rows_left: 528, rows_right: null`, where the published table has 527. `validate_module` names the row on the same directory, so the `reading` could send the author there.
+
+## F266 — in Codex, every push to `main` replaces the installed plugin: the environment is rebuilt, and the approved edit log stops without a word
+
+**Found:** 2026-12-15 20:10-20:17Z, tester, plugin 0.48.39 from GitHub, Codex 0.177.4, a throwaway `CODEX_HOME` (desk #720) · **Severity:** high (the provenance ledger is off for a Codex author who approved it) · **Status:** resolved here 2026-12-16 (the README's Codex section and `hooks/codex-hooks.json` state it; which ref Codex installs from is desk #838). Asset `assets/codex_first_install`.
+
+The hooks file says the ledger *"Runs once the author has reviewed it in /hooks."* It ran for no edit. The person approved both hooks at 19:53Z. At its next refresh Codex found `main` moved from c46db79 to 1231830, both still version 0.48.39, and replaced the installed copy. Three things follow:
+
+1. **The approval is void.** Codex fingerprints the whole plugin folder, so a commit to `docs/` counts as a changed hook; `hooks/` and `tracehook.py` are identical in both commits. `/hooks` says *"Modified since last trusted - review required"*. `codex exec` said nothing, and the TUI opened on its usual input line, so an author learns of it only by opening `/hooks`. Four edits to a module table after the approval left no `logs/trace/`.
+2. **The environment goes with the copy**, under the running server (20:10:32Z), so the next session is a first install again, with F265's hazard.
+3. **It is as frequent as our pushes**: `main` took 146 commits that day, and the README's `codex plugin marketplace add dna-seq/just-module-creator` follows `main`.
+
+A marketplace added with `--ref v0.48.39` stayed still after its first refresh, which itself replaces the copy once. Pinning then costs the author every update. A branch that moves only at a release would keep the updates; each release would still void the approval, so something has to say so.
+
 ## F274 — `list_supplementary` says `none_published` of papers whose supplementary files are on the host it asked
 
 **Found:** 2026-12-16 10:33-10:37Z, tester, plugin 0.48.39, live Europe PMC and Springer, host MCP · **Severity:** high (a false fact about the paper, from the verdict taught as the trustworthy one; it ends the search for the per-variant table) · **Status:** resolved here 2026-12-16 (`supplementary.esm_stem`, `inventory`, `research._supplementary_list`); rerun live on the asset's papers, every one found. Asset `assets/supplementary_none_published_leading_zero`.

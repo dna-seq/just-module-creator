@@ -67,15 +67,15 @@ cannot tell you the evidence was any good.
 literature_search(gene="MCM6", trait="lactase persistence")   # candidates, with titles
 lookup_open_access(pmid="11788828")                           # where may I read it, on what terms
 fetch_fulltext(pmid="11788828")                               # the document — never a passage
-paper_citations(...)                                          # a corpus sizes it. replicated, or one paper?
+paper_citations(...)                                          # `total` first. replicated, or one paper?
 enrich_literature_pass(spec_dir="spec")                       # a corpus sizes it. after you author the rows
 ```
 
 `fetch_fulltext`'s `text_source` names what came back: `fulltext` (Europe PMC), `pmc_bioc` (PMC's
 copy, asked when Europe PMC has none), `abstract`, or null for nothing — which is unchecked, not empty.
 
-**All five are always there.** Mind the **cost**: `paper_citations` follows a citation graph as large as
-the paper is cited, and `enrich_literature_pass` spends at least one request per citation in the
+**All five are always there.** Mind the **cost**: `paper_citations` returns an abstract for every
+paper up to `limit` (read its `total` for the count), and `enrich_literature_pass` spends at least one request per citation in the
 module, so on a module with hundreds of studies it is a long run rather than a lookup. Weigh it,
 then run it.
 

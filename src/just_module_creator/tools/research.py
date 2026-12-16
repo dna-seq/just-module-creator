@@ -747,7 +747,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         checks pass for it, so only a title settles identity. Pass `pmids=[...]` to read
         back the titles of ids you already hold. Combine `query` with `gene`, `rsid` and
         `trait` — they are ANDed — and `sources` narrows which services are asked, never
-        widening what `JMC_LITERATURE_SOURCES` permits. **Read `sources` before
+        widening what `JMC_LITERATURE_SOURCES` permits. Neither applies to `pmids`: an id
+        read-back asks PubMed alone, the only source that can answer it. **Read `sources` before
         believing an empty `papers`**: a source that could not answer reports
         `results=null`, only one that found nothing reports `0`, and a miss is not
         evidence of absence. Three deliberate refusals: `doi` comes back in `withheld`
@@ -1026,7 +1027,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         target: RegistryTarget, namespace: str | None = None, group: str | None = None
     ) -> OpResult:
         """Totals over the modules a listing shows: modules, downloads, stars, views, reviews,
-        curated, variants, studies and genes, for one `namespace` or listing `group`.
+        curated, variants, studies and genes, for a `namespace`, a listing `group`, or what
+        is in both.
 
         Without either it is the instance's listing as a whole. `target` is required:
         `prod` for the catalog, `test` for the polygon.
@@ -1043,13 +1045,10 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 message=f"{describe(target, settings)} refused the totals: {exc}",
                 data={"target": target},
             )
-        scope = (
-            f"namespace {namespace}"
-            if namespace
-            else f"listing group {group}"
-            if group
-            else "the default listing"
-        )
+        # The server applies both filters when both are passed, so both are named (F273).
+        named = [f"namespace {namespace}"] if namespace else []
+        named += [f"listing group {group}"] if group else []
+        scope = " and ".join(named) or "the default listing"
         return OpResult(
             success=True,
             message=f"Totals over {scope} on {describe(target, settings)}: what that listing "

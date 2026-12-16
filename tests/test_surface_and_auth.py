@@ -70,7 +70,6 @@ AUTHORING_LOOP = {
 # it, and `test_the_corpus_sized_tools_say_what_they_cost` is what keeps that
 # sentence from drifting away from the tool.
 CORPUS_SIZED = {
-    "paper_citations",
     "draft_from_cpic",
     "draft_from_clinpgx",
     "enrich_facts",

@@ -1,10 +1,8 @@
 """The citation graph, and getting somebody else's module onto disk.
 
-``register_citation_graph`` holds one tool: ``paper_citations`` traverses a graph
-whose size the corpus decides rather than the caller. It used to be the whole
-content of the extended tier, and that tier is gone (0.21.0) — the cost is real,
-so it is said in the docstring where the caller reads it, instead of behind a
-flag that hid the tool from the sessions most likely to need it.
+``register_citation_graph`` holds one tool, ``paper_citations``: one page of a paper's
+citations, sized by the caller's ``limit``, and the whole list's total. It used to be
+described as a traversal the corpus sizes, and it never was one (F270).
 
 ``register_artifact_reads`` holds ``reverse_module`` and ``registry_download``,
 which moved out of the tier on 2026-08-22 when the clause that put them there —
@@ -51,7 +49,7 @@ log = get_logger()
 
 
 def register_citation_graph(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
-    """Register ``paper_citations``: one tool, and the corpus sizes its work."""
+    """Register ``paper_citations``: one tool, sized by its `limit`."""
 
     # ----------------------------------------------------------------- #
     # Reading a paper
@@ -88,21 +86,18 @@ def register_citation_graph(mcp: FastMCP, settings: Settings, services: NetworkS
         still works so nothing scripted against it breaks. If you want "was this
         replicated", you want **`citing`**.
 
-        This is how you ask **whether a finding was replicated**, which is most of
-        the `weight` and `state` judgement. One paper reporting an association and
-        forty papers reporting it are different evidence, and no other call here
-        distinguishes them.
+        This is where you start on **whether a finding was replicated**, which is most
+        of the `weight` and `state` judgement. `total` says how many works cite it;
+        `papers` holds at most `limit` of them, and `truncated` says when more exist.
+        A citation is not a replication: read the titles and abstracts.
 
         Semantic Scholar only — it is the source that publishes the graph. Coverage
         is uneven for older clinical literature, so a short list is weak evidence
         of little citation rather than proof of none.
 
-        **Its size is set by the corpus, not by you.** A well-cited paper has
-        thousands of citing works, and a traversal follows whatever is there —
-        unlike every lookup beside it, which is bounded by the one thing you
-        named. Budget for it: this was the whole content of the extended tier
-        until 0.21.0, and the tier is gone because hiding it never made a
-        traversal cheaper.
+        **What it costs is the size of the answer**: one request, two when the list
+        was cut, and abstracts for every paper, about 1.5 MB at the `limit` ceiling
+        of 1000. Raise `limit` for the papers you will read, not for the count.
 
         A rate limit or outage comes back as `results=null`, never an empty list:
         "S2 could not answer" and "nobody cited this" are different facts, and the
@@ -124,6 +119,9 @@ def register_citation_graph(mcp: FastMCP, settings: Settings, services: NetworkS
                 "(the papers it cites; also spelled 'cites' or 'cited_by')."
             )
         direction = "cited_by" if direction in backwards else direction
+        # Semantic Scholar answers 400 above this, which came back reading like an outage (F270).
+        if not 1 <= limit <= 1000:
+            raise ToolError("`limit` runs from 1 to 1000, the most Semantic Scholar gives at once.")
         _require_network("Citation lookup")
         identifier = (
             f"PMID:{pmid}"

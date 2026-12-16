@@ -2027,7 +2027,9 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         """Edit your own registry profile, or with `org` the profile of an organisation you own.
 
         Only the fields you pass are sent, and `""` clears one. `funding_url` is the link
-        a module card shows beside its author. Pass `email` only when the author gives it.
+        a module card shows beside its author. The card names that author by account handle:
+        `display_name` shows on the profile alone (`registry_rename_account` changes the
+        handle). Pass `email` only when the author gives it.
         """
         fields = {
             "display_name": display_name,
@@ -2035,7 +2037,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             "avatar_url": avatar_url,
             "email": email,
         }
-        sent = {k: v for k, v in fields.items() if v is not None}
+        # Trimmed as the registry's own form does, so a blank clears rather than being a name.
+        sent = {k: v.strip() for k, v in fields.items() if v is not None}
         if not sent:
             raise ToolError(
                 "Pass at least one of `display_name`, `funding_url`, `avatar_url` or `email`."
