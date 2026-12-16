@@ -777,6 +777,66 @@ async def test_pgx_check_calls_a_copied_leg_a_copy_and_not_a_comparison(
     assert "nothing records how many" not in report.next_step, "F228: no edit, no such line"
 
 
+async def test_pgx_check_tells_a_disagreement_from_silence_and_from_a_miss(
+    make_client, pgx_spec: Path, monkeypatch
+) -> None:
+    """F280-F282: one allele differs on both legs, one has no function at PharmVar, one is not
+    found under its spelling. One cell is a disagreement; the other two are named as what they
+    are, where the answer was three conflicts and "none differs" said nothing of the miss."""
+    table = pgx_spec / "allele_function.csv"
+    header = table.read_text().splitlines()[0]
+    assert header == "gene,allele,function_status"
+    table.write_text(
+        f"{header}\nCYP2C19,*17,normal_function\nCYP2C19,*2,no_function\n"
+        "CYP2C19,*3(x),no_function\n"
+    )
+
+    class Cpic(CpicSnapshotClient):
+        def __init__(self) -> None:
+            self.release = SnapshotRelease(dataset="cpic_snapshot_test")
+
+        def alleles_for_gene(self, gene: str) -> list[CpicAllele]:
+            return [CpicAllele(gene="CYP2C19", allele="*17", function_status="increased_function")]
+
+        def close(self) -> None:
+            return None
+
+    class PharmVar(PharmVarSnapshotClient):
+        def __init__(self) -> None:
+            self.release = SnapshotRelease(dataset="pharmvar_snapshot_test")
+
+        def alleles_for_gene(self, gene: str) -> list[PharmVarAllele]:
+            return [
+                PharmVarAllele(gene="CYP2C19", allele="*17", function="increased function"),
+                PharmVarAllele(gene="CYP2C19", allele="*2", function="function not assigned"),
+            ]
+
+        def close(self) -> None:
+            return None
+
+    real = upstream_pgx.enrich_pgx
+    monkeypatch.setattr(
+        checks,
+        "enrich_pgx",
+        lambda spec, **kw: real(spec, cpic_client=Cpic(), pharmvar_client=PharmVar(), **kw),
+    )
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_pgx", {"spec_dir": str(pgx_spec), "use": "non_commercial"}
+            )
+        ).data
+
+    assert sorted((c.allele, c.source) for c in report.conflicts) == [
+        ("*17", "cpic"),
+        ("*17", "pharmvar"),
+    ]
+    assert [(c.allele, c.reported) for c in report.unassigned] == [("*2", "function_not_assigned")]
+    assert report.next_step.startswith("1 authored function(s) differ from cpic, pharmvar.")
+    assert "1 allele(s) in `unassigned`" in report.next_step
+    assert "1 more authored function(s) were not checked" in report.next_step
+
+
 async def test_a_leg_that_compared_after_one_edit_says_the_rest_are_copies(
     make_client, pgx_spec: Path, monkeypatch
 ) -> None:

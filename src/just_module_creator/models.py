@@ -4519,10 +4519,10 @@ class FunctionConflictRow(BaseModel):
 class PgxCheckReport(BaseModel):
     """Authored allele functions against PharmVar and CPIC, and which leg answered.
 
-    **Reports, never fills.** A difference is a decision for a pilot: CPIC and PharmVar
-    are two authorities that themselves disagree, and a module drafted from one of them
-    is compared against the other. What is written is `licensing.csv` (a row per source
-    consulted, merge-never-clobber) and `verification.json`, both by upstream's own pass.
+    **Reports, never fills.** A difference is a decision for a pilot. The legs are not two
+    opinions: PharmVar displays CPIC's function for each allele (F281). What is written is
+    `licensing.csv` (a row per source consulted, merge-never-clobber) and `verification.json`,
+    both by upstream's own pass.
     """
 
     spec_dir: str
@@ -4532,6 +4532,11 @@ class PgxCheckReport(BaseModel):
         "that everything agreed; `routes`, `skipped` and `skipped_offline` say why."
     )
     conflicts: list[FunctionConflictRow] = Field(default_factory=list)
+    unassigned: list[FunctionConflictRow] = Field(
+        default_factory=list,
+        description="Alleles a source names and says it assigned no function to (`reported` is "
+        "its own wording). Not a disagreement: the source never spoke about the cell.",
+    )
     routes: dict[str, str] = Field(
         default_factory=dict,
         description="`source -> snapshot | live` for each leg that answered. A leg absent "

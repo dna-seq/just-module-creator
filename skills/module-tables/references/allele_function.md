@@ -191,6 +191,10 @@ leg genuinely runs again — verified: the same module with one cell changed rep
 
 ### 2. This check warns under `--strict`, and `mode` is dead code
 
+**The two legs are one opinion.** PharmVar displays the function CPIC assigned (its CYP2C19 GeneFocus,
+PMID 32602114, says so), so PharmVar agreeing with a CPIC-drafted module confirms names, not functions.
+An allele it has no function for comes back in `check_pgx`'s `unassigned`, not in `conflicts`.
+
 The pass warns in both modes on purpose: *"PharmVar and CPIC genuinely disagree about some alleles …
 Failing a compile over that would make the format arbitrate a scientific disagreement between the two
 authorities it depends on"* (`pgx.py`). It joins the ClinVar `clin_sig` exception. Verified by

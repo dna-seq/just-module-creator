@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`check_pgx` says what it compared and what it did not** (F280, F281, F282, our halves): an allele PharmVar names without a function came back as a conflict on every run, and is now in a new `unassigned` list; authored functions no source was found for are counted in `next_step`, where "none differs" passed over them; and the same difference on both legs counts as one. The description no longer calls PharmVar and CPIC two authorities that disagree: PharmVar displays CPIC's function, so its agreement with a CPIC draft confirms names only. `compared` and `verification.json` still count as upstream counts.
+
 ## [0.48.40] — 2026-12-16
 
 - **`draft_from_cpic` says what `drugs` does** (F279): recommendations are drafted only for the drugs named, and no text said so, so a drug-response module drafted as taught held phenotypes and no drug. A run without `drugs` now says it drafted no recommendation, `population` without `drugs` is refused instead of ignored, and the description and `module-draft` no longer promise every clinical context or an error on a typo (it is a warning).

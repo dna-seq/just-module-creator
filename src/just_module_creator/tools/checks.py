@@ -74,9 +74,11 @@ from just_dna_enricher.strchive import (
 from just_dna_enricher.strchive import check_repeat_bands as check_repeat_bands_
 from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
+from just_dna_format.pgx import VALID_FUNCTION_STATUS, AlleleFunctionRow
+from just_dna_format.spelling import gene_key
 from mcp.types import ToolAnnotations
 
-from just_module_creator import litcov
+from just_module_creator import compare, litcov
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     AcmgReportModel,
@@ -367,6 +369,64 @@ def _legs_that_compared(record: dict | None, routes: dict[str, str]) -> list[str
         return []
     source = record.get("source")
     return [source] if source else sorted(routes)
+
+
+def _functions_stated(spec_dir: Path) -> int | None:
+    """How many alleles state a function, `defaults:` folded in. None: the table is unreadable."""
+    table = compare.authored_tables(spec_dir).get("allele_function.csv")
+    if table is None or not table.readable:
+        return None
+    return len(
+        {
+            (gene_key(row.gene), row.allele)
+            for row in table.rows
+            if isinstance(row, AlleleFunctionRow) and row.function_status is not None
+        }
+    )
+
+
+def _pgx_next_step(
+    *,
+    compared: int,
+    stated: int | None,
+    conflicts: list[FunctionConflictRow],
+    unassigned: list[FunctionConflictRow],
+    legs: list[str],
+) -> str:
+    """What the comparison found, and what it did not reach (F280, F282)."""
+    if not compared:
+        return (
+            "Nothing was compared — read `skipped`, `skipped_offline` and `warnings`. An empty "
+            "conflicts list here is not agreement."
+        )
+    against = ", ".join(legs)
+    if conflicts:
+        # One cell, however many legs answered: PharmVar repeats CPIC's function (F281).
+        cells = {(c.gene, c.allele) for c in conflicts}
+        said = (
+            f"{len(cells)} authored function(s) differ from "
+            f"{', '.join(sorted({c.source for c in conflicts}))}. Neither side is authoritative: "
+            "check both, and change a cell only on evidence that outranks the source — "
+            "`record_override` keeps the reason."
+        )
+    elif unassigned:
+        said = f"No source that states a function differs ({compared} put to {against})."
+    else:
+        said = f"{compared} authored function(s) compared against {against} and none differs."
+    if unassigned:
+        named = ", ".join(sorted({f"{c.gene} {c.allele}" for c in unassigned})[:10])
+        said += (
+            f" {len({(c.gene, c.allele) for c in unassigned})} allele(s) in `unassigned` are "
+            f"named there with no function ({named}): neither agreement nor disagreement, though "
+            "`compared` and `verification.json` count them as checked, the latter as findings."
+        )
+    if stated is not None and stated > compared:
+        said += (
+            f" {stated - compared} more authored function(s) were not checked: no source read "
+            "states a function for an allele spelled that way. CPIC's own spelling may differ "
+            "(it writes `c.1905+1G>A (*2A)` with a space, the drafter without)."
+        )
+    return said
 
 
 def _by_gene(verdicts: object) -> list[AcmgVerdictRow]:
@@ -986,11 +1046,13 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
 
         **Reads `allele_function.csv` and `haplotypes.csv`, and never opens
         `diplotypes.csv`** — a green run says nothing about a diplotype's phenotype.
-        A difference is reported and never applied: the two authorities disagree with
-        each other, and a module drafted from CPIC is compared against its own source
-        on that leg, which upstream names (`tautology`) rather than counting as
-        agreement. Read `compared` as the denominator and `routes` for who answered;
-        `next_step` names only the legs that compared and calls a copy a copy.
+        A difference is reported and never applied. **The two legs are one opinion, not
+        two**: PharmVar shows CPIC's own function for each allele, so they differ only
+        when one snapshot is older, and PharmVar agreeing with a CPIC-drafted module
+        confirms the names, not the functions. On the CPIC leg such a module meets its
+        own source, which upstream names (`tautology`). Read `compared` as the
+        denominator; `next_step` says what fell outside it, and `unassigned` lists
+        alleles PharmVar names without a function, which is no disagreement.
 
         **`use` is required**: both sources carry a no-sale clause, so `unstated` skips
         them and `commercial` is refused. Each leg reads a built snapshot first and
@@ -1017,7 +1079,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         except (PgxEnrichmentError, LicenseRefusal) as exc:
             raise ToolError(f"the PGx allele-function check could not run: {exc}") from exc
 
-        conflicts = [
+        answers = [
             FunctionConflictRow(
                 gene=c.gene,
                 allele=c.allele,
@@ -1027,7 +1089,12 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             )
             for c in result.conflicts
         ]
+        # F282: PharmVar's "function not assigned" reaches upstream's comparison as a value. No
+        # authored cell can hold it, so every such allele came back as a disagreement.
+        conflicts = [c for c in answers if c.reported in VALID_FUNCTION_STATUS]
+        unassigned = [c for c in answers if c.reported not in VALID_FUNCTION_STATUS]
         record = _record(target, "allele_function")
+        stated = await run_sync(lambda: _functions_stated(target))
         compared_legs = _legs_that_compared(record, result.routes)
         copies = sorted(set(result.routes) - set(compared_legs))
         copy_note = (
@@ -1052,6 +1119,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             spec_dir=str(target),
             compared=result.compared,
             conflicts=conflicts,
+            unassigned=unassigned,
             routes=dict(result.routes),
             skipped=list(result.skipped),
             skipped_offline=list(result.skipped_offline),
@@ -1059,19 +1127,14 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             licence_rows=len(result.rows),
             declared_use=result.declared_use,
             attested=record is not None,
-            next_step=(
-                f"{len(conflicts)} allele function(s) differ from "
-                f"{', '.join(sorted({c.source for c in conflicts}))}. "
-                "Neither side is authoritative: check both, and change a cell only on "
-                "evidence that outranks the source — `record_override` keeps the reason."
-                + copy_note
-                if conflicts
-                else f"{result.compared} authored function(s) compared against "
-                f"{', '.join(compared_legs)} and none differs." + copy_note
-                if result.compared
-                else "Nothing was compared — read `skipped`, `skipped_offline` and "
-                "`warnings`. An empty conflicts list here is not agreement."
-            ),
+            next_step=_pgx_next_step(
+                compared=result.compared,
+                stated=stated,
+                conflicts=conflicts,
+                unassigned=unassigned,
+                legs=compared_legs,
+            )
+            + (copy_note if result.compared else ""),
         )
 
     # ----------------------------------------------------------------------- #

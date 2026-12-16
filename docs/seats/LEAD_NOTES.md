@@ -18,6 +18,12 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Read pytest's own exit code:** `...; tail` reports tail's. That is how the false claim got in.
 - **F265 in Claude Code 2.1.348:** a cut-short install finished alone and a later session compiled. A cold start at load
   100 can still miss the 30 s: 24 s is the server's own import.
+- **On main since 0.48.40, unreleased:** F280-F282, our halves (`check_pgx`: `unassigned`, the shortfall in `next_step`, one
+  opinion not two). Full suite 1391 passed; rerun on the tester's five modules on the real snapshots. Upstream halves
+  handed to the liaison. Next release on or after 2026-12-17.
+- **Kit pin v0.1.385** (2026-12-16 22:07).
+- **/data is reformatted at the person's next sitting** (sysadmin 650876124): `/data/sources` is copied, every `.venv` and
+  the caches are not: `uv sync` after. Nothing of ours lives only in the caches.
 - **Next, in order:**
   1. To file and weigh: the server's cold import (polars, duckdb) against the 30 s, `unattended`; `list_supplementary` on a
      PMC author manuscript lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
