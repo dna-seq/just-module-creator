@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
+
+**Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.
+
+`registry_lane_lookup`: *"it returns the lane's tables and the key columns each answers by."* For `mitomap-mmutation` and `mitomap-rtmutation` that list is `gene`, `allele`, `start`. `start: [3243]` answers 422, "a position key is chrom and start together", and adding `chrom` answers 422, "has no column chrom".
+
+## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
+
+**Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
+
+The description: *"The lane's `licence`, its notice and its `redistribution` status come with every answer."* The field: *"Null means none is stated for this lane."* A MITOMAP row comes back with `licence: null`; the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0, "Attribution is the one condition". The registry passes on `CacheLane.terms`, which the enricher documents as *"the declared-use gate, not the licence"*: null where the licence refuses no declared use. So null means "nothing to refuse" on these lanes and "nobody has stated any" on `mane` and `acmg`, and the tool gives both the second reading.
+
 ## F276 — `describe_supplementary` returns no title for a workbook whose ten sheets each open with "ESM Table n: …"
 
 **Found:** 2026-12-16 11:32Z, tester, plugin 0.48.39, host MCP · **Severity:** low (the sheet names still come back; the subject of each does not) · **Status:** open, the lead's (`supplementary._TITLE`). Asset `assets/supplementary_superscripts_chen2019`.
