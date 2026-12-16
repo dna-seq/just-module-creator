@@ -23,5 +23,9 @@ verification.json detail: "... 2 authored claim(s) name an allele no consulted a
 **What it breaks on the old behaviour.** Half the rows are outside the comparison and the tool's own
 answer says only that none differs; the shortfall upstream wrote into `detail` is dropped on the way
 out. Before any edit the same module answers honestly (`compared 0`, "Nothing was compared"), so the
-misleading sentence arrives exactly when curation has started. Fourteen CPIC DPYD alleles carry a
-space in their name and all fourteen are graded.
+misleading sentence arrives exactly when curation has started.
+
+The edited cell is itself one of the unmatched rows: `c.1905+1G>A(*2A)` was set to `normal_function`
+against CPIC's `no_function`, and the run reported none differs. Fourteen of DPYD's 84 CPIC alleles
+carry a space in their name and all fourteen are graded; the other seventy match, which is what makes
+the shortfall easy to read past.

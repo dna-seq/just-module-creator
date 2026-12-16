@@ -33,8 +33,8 @@ is not in `VALID_FUNCTION_STATUS`, so **no authored cell can ever equal it** —
 not been given a function for is a guaranteed conflict, and counted in the denominator as a comparison
 that was put. CPIC's own absence on the same allele is `None` and is correctly silent.
 
-The reader's cost: a module over a gene with no CPIC guideline (CYP1A2, CYP2A6, CYP2C8, CYP3A4, CYP4F2
-in this snapshot — 5 of PharmVar's 15 genes state no function for any allele) reports one finding per
+The reader's cost: a module over a gene with no CPIC guideline (CYP1A2, CYP2A6, CYP2A13, CYP2C8, CYP3A4, CYP4F2
+in this snapshot — 6 of PharmVar's 15 genes state no function for any allele) reports one finding per
 row and no agreement, with nothing saying the panel never spoke.
 
 ## F281 — `check_pgx` presents PharmVar and CPIC as two authorities; PharmVar publishes CPIC's own answer
@@ -85,11 +85,18 @@ allele no consulted authority states a function for, so they were not checked"*.
 the same shortfall is honest (`compared 0`, *"Nothing was compared"*), so the misleading shape appears
 exactly when someone has started curating.
 
+**The cell edited to make the leg run was one of the two unmatched rows.** `c.1905+1G>A(*2A)` was
+set to `normal_function`, against CPIC's `no_function`, and the answer was *"none differs"*: the
+deliberately wrong value was never put to the source it came from. The edit still breaks the drafter's
+digest, so the leg leaves its tautology skip and reports on the rows that do match — a module can
+therefore show a CPIC comparison that structurally cannot see the row somebody changed.
+
 This is F124's cousin, in the other field: that one named a leg that answered with a copy, this one
 drops the shortfall sentence upstream already wrote. The repair is ours — carry `detail`'s unchecked
 count into `next_step` — and the name mismatch is upstream's drafter against upstream's checker.
-Fourteen CPIC DPYD alleles carry a space, and all fourteen are graded, so the whole gene round-trips
-unmatched.
+Fourteen of DPYD's 84 CPIC alleles carry a space in their name and all fourteen are graded; the other
+seventy spell the same in both, so the gene round-trips in part — which is what makes the shortfall
+easy to miss.
 
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 

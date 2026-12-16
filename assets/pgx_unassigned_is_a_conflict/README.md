@@ -24,7 +24,8 @@ compared: 1          verification.json: subjects 1, findings 1
 value: `_read_pharmvar` maps only an *empty* string to `None`. `function_not_assigned` is not in
 `VALID_FUNCTION_STATUS`, so no authored cell can equal it and every ungraded allele is a certain
 conflict, counted in the denominator as a comparison that was put. CPIC's absence on the same allele
-is `None` and is silent, which is the behaviour the docstring promises for both.
+is `None` and is silent, which is the behaviour the docstring promises for both. Six of PharmVar's
+fifteen genes state no function for any allele: CYP1A2, CYP2A6, CYP2A13, CYP2C8, CYP3A4, CYP4F2.
 
 Both statuses were read from the literature, not from either panel: CYP3A4\*22 (rs35599367) from
 PMID 21903774 and PMID 26488616, CYP4F2\*3 (V433M) from PMID 19297519.

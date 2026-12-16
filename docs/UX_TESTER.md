@@ -116,7 +116,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **`check_pgx`'s two legs, 2026-12-16 19:22-19:28Z, 0.48.39, snapshots local, host MCP.** Three findings.
-**F282**: PharmVar's `function not assigned` (all of CYP3A4, CYP4F2, and five of its fifteen genes) arrives as a
+**F282**: PharmVar's `function not assigned` (all of CYP3A4, CYP4F2, and six of its fifteen genes) arrives as a
 value, not an absence, so an ungraded allele is a certain conflict and is counted in `compared`; CPIC's `None` on
 the same allele is silent, as the docstring promises for both. **F281**: the legs are not independent — PharmVar
 publishes CPIC's clinical function (its own GeneFocus, PMID 32602114), 528 alleles join across nine genes with
@@ -125,6 +125,21 @@ is upstream's first (`pgx.py`'s "different expert panels", the per-leg tautology
 **F280**: `draft_from_cpic` strips the space CPIC puts in `c.1905+1G>A (*2A)`, so a drafted DPYD row cannot be
 matched back; after one edit the answer reads "2 compared ... none differs" while two of four rows were never put,
 a shortfall only `verification.json` states.
+
+Sharpest line of F280: the cell edited to make the CPIC leg run is itself one of the unmatched rows,
+so a deliberately wrong `*2A` came back as "none differs".
+
+**F265 recheck, started 2026-12-16 21:31Z, not finished.** The session's server child is 0.48.40
+(`launch.py stdio` → `uv run --no-sync`), so the reload took. First datum only: a `launch.py prepare`
+on a clean export of v0.48.40 at load ~50 took **188 s** to exit 0 with 206 site-packages entries —
+with the shared `/data/uv` cache warm, so it is a floor, not the cold figure, and it is six times
+Claude Code's 30 s. That is the number the detached preparation exists to survive. Export kept at
+`data/interim/r79_first_install/` (`plugin` prepared, `plugin_kill` untouched for the kill run).
+Not yet done, and the method the next session should use: give each run its own `UV_CACHE_DIR` inside
+that folder, or the measurement is of a warm cache; drive the real hosts (`claude -p --plugin-dir`,
+and Codex remove/add in a CODEX_HOME of its own) rather than only `launch.py`; show the damage with a
+non-empty RECORD walk before claiming a start repaired it; and tell a 15-minute skipped connection
+from a real timeout in the debug log.
 
 Probes: `data/interim/r78_pgx_{2c19,2c19_edit,dpyd,dpyd_edit,3a4,4f2}`, assets
 `pgx_unassigned_is_a_conflict`, `pgx_two_legs_one_answer`, `pgx_cpic_name_round_trip`. Not probed: the HLA
