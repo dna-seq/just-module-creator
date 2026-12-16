@@ -14,6 +14,36 @@ is usable, and what is missing.
 
 ---
 
+## F283 — the first-install repair reads a cut `RECORD` as a complete one, and says the environment is complete right after saying it is not
+
+**Found:** 2026-12-16 21:31-21:52Z, 0.48.40, clean export of the tag, load ~50 (`data/interim/r79_first_install`) ·
+**Severity:** low · **Status:** open · **Asset:** `assets/first_install_repair_walk/`
+
+Both of F265's claims hold on recheck (see that entry). Two states still pass `launch.py`'s walk:
+
+1. **A cut `RECORD` is read as a complete one.** `incomplete_packages` catches a *missing* `RECORD`
+   through `OSError`, and its comment claims it also catches *"half a `RECORD`"*. It does not: a row
+   cut mid-line fails `len(row) == 3` and is dropped without error, and `any(...)` over the rows that
+   survive — none, for an emptied file — is `False`. Put to `certifi` three ways, each time with a
+   file the full `RECORD` lists deleted from disk: cut at a row boundary, cut mid-row, emptied. All
+   three answer *complete*, and the missing file is never seen. The state matters because it is the
+   neighbour of one a real kill did produce on 2026-12-15 (*"`typing_extensions` and `fastmcp` with
+   no `RECORD`"*): a kill during the write of a `RECORD`, rather than before it, lands here, and this
+   is the one damaged shape the walk was built to catch and does not.
+
+2. **"Still incomplete" and "the environment is complete", one line apart.** When the reinstall does
+   not repair a package, `prepare` says *"still incomplete after a reinstall: X. Tools that use them
+   may fail"* and then returns 0, so `main` prints *"the environment is complete"* over it and the
+   server starts. Starting anyway is a decision the code states and argues ("a `RECORD` that is
+   itself wrong must not take a working install down"); the all-clear sentence is what contradicts
+   it, and it is the last thing a reader sees.
+
+**How far this was put.** The second state was reached by damaging uv's cache entry, which a host
+kill cannot do (see the asset's last section — uv hardlinks, so an in-place truncation shortens the
+cache copy and every venv sharing it). Whether a real start reaches it is open: it needs uv's own
+cache entry to be short. The first state needs no such help — a cut `RECORD` is a plain file write
+interrupted, and all three cuts were read as complete.
+
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.

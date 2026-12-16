@@ -129,7 +129,19 @@ a shortfall only `verification.json` states.
 Sharpest line of F280: the cell edited to make the CPIC leg run is itself one of the unmatched rows,
 so a deliberately wrong `*2A` came back as "none differs".
 
-**F265 recheck, started 2026-12-16 21:31Z, not finished.** The session's server child is 0.48.40
+**F265 recheck, 2026-12-16 21:31-21:52Z: the Claude Code mechanism holds; Codex's host half is not re-run.**
+A group kill 25 s into a cold install (its own empty cache, 2 of 206 packages) left the detached
+preparation running, and it finished alone 466 s later with a clean walk. A deleted file and a short
+file are both repaired. Residuals filed as F283: a cut `RECORD` passes the walk three ways, and the
+all-clear sentence prints over "still incomplete". **The rake, for whoever probes next: uv hardlinks
+from its cache** — a venv file here had 207 links — so damaging one in place damages the shared store
+and every venv on the machine; copy, damage the copy, move it over. One such injury (this clone's own
+venv, 21:36-21:42:38Z) was made and repaired in place, and the lead was told (650885135, corrected in
+650886831). Left to do: `claude -p --plugin-dir` end to end, and Codex's remove/add **in a CODEX_HOME
+of its own**, because a reinstall in `codex-probe-home` can move the `trusted_content_hash` that desk
+#720 waits on.
+
+**Superseded first note.** The session's server child is 0.48.40
 (`launch.py stdio` → `uv run --no-sync`), so the reload took. First datum only: a `launch.py prepare`
 on a clean export of v0.48.40 at load ~50 took **188 s** to exit 0 with 206 site-packages entries —
 with the shared `/data/uv` cache warm, so it is a floor, not the cold figure, and it is six times
