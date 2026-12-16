@@ -16,10 +16,23 @@ repeats: it decided at startup, for everybody, that a tool did not exist.
 
 from __future__ import annotations
 
+import pytest
 from conftest import offline_settings
+from fastmcp.server.transforms.search.regex import RegexSearchTransform
 
 from just_module_creator.auth import GATED_TOOLS
 from just_module_creator.tool_search import ALWAYS_VISIBLE
+
+
+@pytest.fixture(autouse=True)
+def _search_without_a_clock(monkeypatch):
+    """fastmcp's regex search stops after one second and returns what it has, even nothing.
+
+    On a loaded machine that failed the suite with `[]` (2026-12-16). What these tests hold is
+    which tools a search can reach, not how fast. The name is asserted, so a rename is heard.
+    """
+    assert RegexSearchTransform._search_time_budget == 1.0
+    monkeypatch.setattr(RegexSearchTransform, "_search_time_budget", 600.0)
 
 
 async def _names(client) -> set[str]:

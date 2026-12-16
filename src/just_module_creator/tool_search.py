@@ -15,7 +15,9 @@ Which strategy:
 
 * ``regex`` — case-insensitive substring match over name, description and
   parameter docs. Deterministic, no index, and blunt: a search for "publish"
-  also matches every tool whose description mentions publishing.
+  also matches every tool whose description mentions publishing. It stops after one
+  second and returns what it found by then, which on a busy machine can be nothing;
+  only the server's log says so.
 * ``bm25``  — Okapi BM25 relevance ranking over the same text, with a lazily
   built in-memory index. Better for a natural-language query.
 
