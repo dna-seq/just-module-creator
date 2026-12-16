@@ -118,9 +118,12 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Unattended pass 2026-12-16** (18:06 CET): desk #553 #369 #484 #485 #524 open, no new comment; no co-author commit;
   F266-F273 and F276-F279 touch no sentence (the paper does not describe what they correct). Paper 1's two edits of the
   day change no figure we quote, but one led here: the loop's module is on the production catalog since 09:29Z
-  (`just-dna-seq/longevitymap` 3.0.1), so two sentences had gone out of date and were corrected (the checkpoint
-  paragraph of `sec:loop`, Limitations); facts in the record's `loop_module_status`. The section's counts stay those of
-  16 and 18 November; moving them to 3.0.1 (172 loci) would be new text and waits with the rest after #553.
+  (`just-dna-seq/longevitymap` 3.0.1), so two statements had gone out of date: the checkpoint paragraph of
+  `sec:loop` now speaks of the two weeks only, and Limitations lost its clause on production waiting. Saying that 3.0.1
+  is published is new text: a proposal in the record's `loop_module_status`, after #553, as is moving the section's
+  counts (16 and 18 November) to 3.0.1's 172 loci.
+- **Daily line** for 2026-12-16's work owed at the first turn of 2026-12-17.
+- **October shuts down** Fri 2026-12-18 08:20 CET for power cuts (the sysadmin, zulip 650756919).
 - **Daily line** for 2026-12-15's work posted 2026-12-16 (zulip 650561917).
 
 ## Blind spots

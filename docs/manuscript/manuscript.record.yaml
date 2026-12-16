@@ -344,7 +344,10 @@ loop_module_status:
     (longevity-loci docs/CHANGELOG.md), so the paper says production catalog and never first published.
   applied: Two sentences that had gone out of date, an evidence-backed fix by the writer seat. The checkpoint
     paragraph said every version so far is a rehearsal and now says so of the two weeks described; Limitations
-    said production waits on the maintainer's review and now gives the catalog version and date.
+    said production waits on the maintainer's review, a clause now deleted. Both listed here and in git:
+    manuscript.changes.xlsx is the October run's output and holds no edit made since.
+  proposed: New text, for the person, after the journal (desk issue 553). In Limitations, after "independent
+    human curation.", add "The module reached the production catalog on 16 December 2026, as version 3.0.1."
   unchanged: The rows are still not compared with an independent human curation; the review that put 3.0.0 on
     hold was just-dna-curation's model-reviewer, a model. The section's counts stay those of 16 and 18 November
     (164 rows); 3.0.1 reports 172 loci.
