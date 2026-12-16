@@ -11,23 +11,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
   five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
   always-run tier still unread.
-- **2026-12-16 ~18:30 CET (session bad815a6).** On main, pushed, unreleased: F265 whole (2211652: `pyvenv.cfg` judged
-  after a sync; before it a second start deleted the first's install), F266, F267, F269-F274. Full suite 1386 before
-  2211652 and the merge, 326 of the affected files after. **F265 is proven in Claude Code 2.1.348**: a cut-short install finished alone, and a
-  later session compiled `assets/fto_bmi` through the launcher (connected in 5.4 s). The 200 s waits were the account's
-  API rate limit. A cold start at load 100+ can still miss the 30 s: 24 s is the server's own import.
-- **Branch `queue-f275-f279` (pushed):** F275, F276 done, affected tests pass, full suite not run.
+- **Released 0.48.40** (tag `v0.48.40`, `dd62cfd`, 2026-12-16): RM150, RM152, F44, F261-F267, F269-F276, F279, and our half
+  of F277. Full suite 1390 passed (81e1f80's message claims a pass it did not have; corrected in the next commit); polygon
+  `release_check` verdict true; reinstalled at project scope from GitHub, warmed with `launch.py prepare`, and
+  `assets/fto_bmi` compiled through the installed copy. **The tester's recheck is owed.**
+- **Read pytest's own exit code:** `...; tail` reports tail's. That is how the false claim got in.
+- **F265 in Claude Code 2.1.348:** a cut-short install finished alone and a later session compiled. A cold start at load
+  100 can still miss the 30 s: 24 s is the server's own import.
 - **Next, in order:**
-  1. On that branch: **F279** (description and `module-draft`: `drugs` names what recommendations are drafted for; without
-     it, phenotype rows only; `population` without `drugs` unused; a note in the result when no drug is named, with the
-     gene's drugs if the snapshot gives them cheaply). **F277, our half:** `LaneLookup.licence`'s text and
-     `registry_lane_lookup`: null means no use is refused, or none stated; never "no licence"; same for the fallback in
-     `tools/proxy.py`. The registry half and F278 are the liaison's.
-  2. Full suite, merge, delete the branch (origin first, then `-d`).
-  3. **Release 0.48.40**: three version files, `uv lock`, `scripts/release_check.py`, tag, reinstall, announce; the tester
-     rechecks F44/RM152, F261-F267, F269-F276.
-  4. To file: the server's cold import (polars, duckdb) against 30 s; `list_supplementary` on a PMC author manuscript
-     lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
+  1. To file and weigh: the server's cold import (polars, duckdb) against the 30 s, `unattended`; `list_supplementary` on a
+     PMC author manuscript lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
+  2. `enrich_module`'s `note` (F268's half of ours).
 - **October shuts down Fri 2026-12-18 08:20 CET** for power cuts: push everything before.
 - Helper: `data/interim/move_finding.py F# "status"` (this machine only).
   4. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
