@@ -25,10 +25,10 @@
       "command": "uv",
       "args": [
         "run",
-        "--no-dev",
-        "--project",
-        "${CLAUDE_PLUGIN_ROOT}",
-        "just-module-creator",
+        "--no-project",
+        "python",
+        "-I",
+        "${CLAUDE_PLUGIN_ROOT}/src/just_module_creator/launch.py",
         "stdio"
       ],
       "env": {

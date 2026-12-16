@@ -2,7 +2,7 @@
   "mcpServers": {
     "just-module-creator": {
       "command": "uv",
-      "args": ["run", "--no-dev", "just-module-creator", "stdio"],
+      "args": ["run", "--no-project", "python", "-I", "src/just_module_creator/launch.py", "stdio"],
       "cwd": "."
     }
   }

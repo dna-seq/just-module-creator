@@ -20,9 +20,12 @@ from pathlib import Path
 
 import pytest
 
+from just_module_creator import launch
+
 REPO = Path(__file__).resolve().parent.parent
 MANIFEST = REPO / ".claude-plugin" / "plugin.json"
 CODEX_MANIFEST = REPO / ".codex-plugin" / "plugin.json"
+LAUNCHER = "src/just_module_creator/launch.py"
 
 
 @pytest.fixture(scope="module")
@@ -51,13 +54,19 @@ def test_the_manifest_launches_the_console_script_pyproject_declares(manifest):
     `[project.scripts]` actually installs.
     """
     args = manifest["mcpServers"]["just-module-creator"]["args"]
-    assert "just-module-creator" in args
-    assert "${CLAUDE_PLUGIN_ROOT}" in args, "the project path must stay plugin-relative"
+    # Every host starts the stdlib launcher (F265), which syncs, repairs and then runs the
+    # console script; so the command it serves is pinned on `launch.SERVE`, not on the manifest.
+    assert args[:4] == ["run", "--no-project", "python", "-I"], args
+    assert "${CLAUDE_PLUGIN_ROOT}/" + LAUNCHER in args, "the launcher path must stay plugin-relative"
+    assert (REPO / LAUNCHER).is_file()
+    assert "just-module-creator" in launch.SERVE
     # The runtime install must NOT sync the `dev` group — pypandoc-binary, tecto,
     # grpcio-tools, pyright etc. are ~350 MB the stdio server never touches. `uv run`
-    # syncs default groups (dev among them) unless told otherwise, so the launch line
-    # carries `--no-dev`. Found on an installed 0.41.1 whose .venv was 735 MB.
-    assert "--no-dev" in args, "the plugin launch must skip the dev group"
+    # syncs default groups (dev among them) unless told otherwise. Found on an installed
+    # 0.41.1 whose .venv was 735 MB. The launcher syncs, then serves without syncing.
+    assert "--no-dev" in launch.SYNC, "the plugin install must skip the dev group"
+    assert "--no-dev" in launch.SERVE and "--no-sync" in launch.SERVE
+    assert launch.PROJECT == REPO
 
     pyproject = (REPO / "pyproject.toml").read_text()
     assert 'just-module-creator = "just_module_creator.server:cli_app"' in pyproject
@@ -156,8 +165,7 @@ def test_the_codex_mcp_config_launches_this_checkout(codex_manifest):
     assert server["args"], "an empty args list would make the check below vacuous"
     assert not any("${" in arg for arg in server["args"]), "Codex never expands args"
     assert "--project" not in server["args"], "uv finds the project from cwd"
-    assert "just-module-creator" in server["args"]
-    assert "--no-dev" in server["args"], "the codex launch must skip the dev group too"
+    assert LAUNCHER in server["args"], "Codex starts the same launcher, relative to cwd"
     # Codex, unlike Claude Code, reads a per-server timeout from the plugin declaration. Its
     # 30 s default loses the cold-install race (uv builds the venv on first launch) and its
     # 300 s tool default is shorter than a corpus-sized enrich pass.
@@ -173,7 +181,7 @@ def test_the_repo_mcp_json_launches_from_its_own_directory():
     """
     server = json.loads((REPO / ".mcp.json").read_text())["mcpServers"]["just-module-creator"]
     assert server["cwd"] == "."
-    assert "--no-dev" in server["args"]
+    assert LAUNCHER in server["args"]
 
 
 # --------------------------------------------------------------------------- #
