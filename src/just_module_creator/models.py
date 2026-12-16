@@ -3644,8 +3644,10 @@ class LaneLookup(BaseModel):
     licence: str | None = Field(
         default=None,
         description=(
-            "The lane's licence as `terms_from` states it (SPDX). Null means none is stated "
-            "for this lane, which is not permission."
+            "The terms that restrict a declared use of the lane, as `terms_from` states them "
+            "(SPDX). **Null does not mean the source has no licence**: a lane whose licence "
+            "refuses no use reads null too, attribution still owed (MITOMAP is CC BY), and so "
+            "does one nobody stated. The source's own row in `licensing.csv` has its licence."
         ),
     )
     licence_notice: str | None = Field(

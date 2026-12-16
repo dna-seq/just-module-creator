@@ -399,9 +399,11 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         0.33, `release` names the lane release that answered and `revision` the commit a
         remote read was pinned to.
 
-        Nothing is uploaded and no token is needed. The lane's `licence`, its notice and its
-        `redistribution` status come with every answer: some lanes are NonCommercial or not
-        redistributable, and a module leaning on their rows owes a `licensing.csv` row. These
+        Nothing is uploaded and no token is needed. Terms that restrict a use (`licence`, its
+        notice) and the `redistribution` status come with every answer: some lanes are
+        NonCommercial or not redistributable. A null `licence` is not "unlicensed": the source
+        may still ask for attribution. A module leaning on any lane's rows owes a
+        `licensing.csv` row. These
         rows check a cell; they are not a value to copy into one.
         """
         if offline_for(settings, False):

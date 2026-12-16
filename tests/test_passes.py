@@ -2610,6 +2610,32 @@ async def test_an_unindexed_fasta_or_another_scheme_is_refused_before_the_run(
             )
 
 
+async def test_a_cpic_draft_with_no_drug_says_it_drafted_no_recommendation(
+    make_client, tmp_path, monkeypatch
+):
+    """F279: CYP2C19 drafted as taught gave phenotypes only, unsaid, and dropped `population`."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    asked: list[tuple] = []
+
+    def _draft(*_a, drugs=(), population=None, **_k):
+        asked.append((drugs, population))
+        return PgxDraftResult()
+
+    monkeypatch.setattr(passes, "draft_gene", _draft)
+    call = {"spec_dir": str(spec), "use": "non-commercial", "offline": True, "gene": "CYP2C19"}
+    async with make_client(offline_settings()) as client:
+        bare = (await client.call_tool("draft_from_cpic", call)).data
+        named = (await client.call_tool("draft_from_cpic", {**call, "drugs": ["clopidogrel"]})).data
+        with pytest.raises(ToolError, match="Pass `drugs`"):
+            await client.call_tool("draft_from_cpic", {**call, "population": "pediatrics"})
+
+    assert any("No drug was named" in w and "CYP2C19" in w for w in bare.warnings)
+    assert not any("No drug was named" in w for w in named.warnings)
+    assert asked == [((), None), (("clopidogrel",), None)], "the refusal never reached upstream"
+
+
 @pytest.mark.parametrize(
     ("tool", "upstream", "args", "result"),
     [

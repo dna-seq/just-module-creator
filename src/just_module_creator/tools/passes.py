@@ -1403,12 +1403,12 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         upstream (ClinPGx, CPIC, PharmVar) is CC BY-SA **plus a no-sale clause**, so
         none of them is sellable. Do not read a bare "CC BY-SA" as permission.
 
-        `population` **filters, it does not decide.** Every clinical context is
-        drafted and kept apart by `clinical_context`, so the consumer picks at
-        query time — the right owner, since which indication a patient is being
-        treated for is knowable then and not at authoring time. Leave it unset to
-        get them all. An unrecognised value is an error listing what CPIC
-        publishes, so a typo cannot quietly draft nothing.
+        **`drugs` names the drugs whose recommendations are drafted, and without it
+        none are**: `diplotypes.csv` then holds phenotypes alone. For each drug named,
+        every clinical context is drafted and kept apart by `clinical_context`, so the
+        consumer picks at query time. `population` narrows that to one context, and is
+        refused without `drugs`. A drug or population CPIC does not publish drafts no
+        recommendation and is named in `warnings`.
 
         **Budget: a whole-source draft, not one question.** It pulls every allele
         CPIC publishes for the gene and writes three tables from it, so the work
@@ -1426,6 +1426,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `seqrepo+https://` service, as `enrich_module` takes it, is read online only.
         """
         declared = _check_use(use)
+        # Upstream reads `population` inside each drug's recommendations, so with no drug it is
+        # dropped in silence, a typo included (F279).
+        if population is not None and not drugs:
+            raise ToolError(
+                "`population` narrows the recommendations of the `drugs` you name, and none is "
+                "named, so it would do nothing. Pass `drugs`, or leave `population` out."
+            )
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
         sequences = await _host_sequences(
@@ -1459,6 +1466,12 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         report.warnings[:0] = await run_sync(
             lambda: _unread_contigs(sequences, offline=eff_offline)
         )
+        if not drugs and not report.skipped:
+            report.warnings.append(
+                f"No drug was named, so no recommendation for {gene} was drafted: the rows give "
+                "each diplotype's phenotype and nothing about any drug. Run again with `drugs` "
+                "to add them, one set of rows per clinical context."
+            )
         return report
 
     @mcp.tool(

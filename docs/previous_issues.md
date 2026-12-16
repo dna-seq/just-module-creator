@@ -6,6 +6,14 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F279 — `draft_from_cpic` without `drugs` drafts no recommendation and no clinical context, while saying every one is drafted
+
+**Found:** 2026-12-16 14:16-14:18Z, tester, plugin 0.48.39, local CPIC snapshot, host MCP, dry runs · **Severity:** medium (a drug-response module drafted as taught has no drug in it, and the run says nothing) · **Status:** resolved here 2026-12-16 (`draft_from_cpic`, `module-draft`). The gene's drugs are not listed: upstream's client has no public call for them. Asset `assets/cpic_no_drug_no_context`.
+
+The description: *"Every clinical context is drafted … Leave it unset to get them all."* CYP2C19 with `alleles=["*2"]` drafts 3 diplotype rows, phenotypes only; with `drugs=["clopidogrel"]` it drafts 12, three contexts each. Neither the description nor a skill says what `drugs` does, and the run without it names none of the 14 drugs the gene has recommendations for.
+
+*"An unrecognised value is an error"* is not so either. `population="paediatric"` is ignored without a word when no drug is named, and with one it is a warning on a run that succeeds. Held: `alleles` over all three tables, the reference allele kept (DPYD's `Reference` too), an unpublished allele refused with the list.
+
 ## F276 — `describe_supplementary` returns no title for a workbook whose ten sheets each open with "ESM Table n: …"
 
 **Found:** 2026-12-16 11:32Z, tester, plugin 0.48.39, host MCP · **Severity:** low (the sheet names still come back; the subject of each does not) · **Status:** resolved here 2026-12-16 (`supplementary._TITLE`, and a note when nothing matched). Asset `assets/supplementary_superscripts_chen2019`.

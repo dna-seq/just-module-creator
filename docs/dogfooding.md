@@ -14,14 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F279 — `draft_from_cpic` without `drugs` drafts no recommendation and no clinical context, while saying every one is drafted
-
-**Found:** 2026-12-16 14:16-14:18Z, tester, plugin 0.48.39, local CPIC snapshot, host MCP, dry runs · **Severity:** medium (a drug-response module drafted as taught has no drug in it, and the run says nothing) · **Status:** open, the lead's (the description, `module-draft`'s CPIC paragraph; the silence in the result may be upstream's `pgx_draft`, for the lead to place). Asset `assets/cpic_no_drug_no_context`.
-
-The description: *"Every clinical context is drafted … Leave it unset to get them all."* CYP2C19 with `alleles=["*2"]` drafts 3 diplotype rows, phenotypes only; with `drugs=["clopidogrel"]` it drafts 12, three contexts each. Neither the description nor a skill says what `drugs` does, and the run without it names none of the 14 drugs the gene has recommendations for.
-
-*"An unrecognised value is an error"* is not so either. `population="paediatric"` is ignored without a word when no drug is named, and with one it is a warning on a run that succeeds. Held: `alleles` over all three tables, the reference allele kept (DPYD's `Reference` too), an unpublished allele refused with the list.
-
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.
@@ -30,7 +22,7 @@ The description: *"Every clinical context is drafted … Leave it unset to get t
 
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
-**Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
+**Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
 
 The description: *"The lane's `licence`, its notice and its `redistribution` status come with every answer."* The field: *"Null means none is stated for this lane."* A MITOMAP row comes back with `licence: null`; the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0, "Attribution is the one condition". The registry passes on `CacheLane.terms`, which the enricher documents as *"the declared-use gate, not the licence"*: null where the licence refuses no declared use. So null means "nothing to refuse" on these lanes and "nobody has stated any" on `mane` and `acmg`, and the tool gives both the second reading.
 

@@ -207,11 +207,12 @@ found five CPIC positions off Ensembl's on CYP2D6).
   is dead. Warned, not blocked — leaning on an external caller's definitions is legitimate.
 - **CPIC recommendations are keyed by (phenotype, drug, *population*)**, and the populations disagree:
   the same Poor Metabolizer diplotype is `strong` in one clinical context and `moderate` in another.
-  **Every clinical context is drafted**, kept apart by `clinical_context`, and the **consumer** picks at
-  query time — which is the right owner, since which indication a patient is being treated for is
-  knowable then and not at authoring time. So `population` **filters, it does not decide**: leave it
-  unset to get them all. An unrecognised value is an error listing what CPIC actually publishes, so a
-  typo cannot quietly draft nothing.
+  **Recommendations are drafted only for the `drugs` you name**; without any, `diplotypes.csv` holds
+  each pair's phenotype and nothing about a drug, and the result says so. For a named drug every
+  clinical context is drafted, kept apart by `clinical_context`, and the **consumer** picks at query
+  time, since which indication a patient is being treated for is knowable then and not at authoring
+  time. `population` narrows that to one context, and is refused without `drugs`. A drug or a
+  population CPIC does not publish is a warning, and its rows are missing: read `warnings`.
 - **`recommendation_strength` is CPIC's; `evidence_level` is PharmGKB/ClinPGx's.** Different axes — fill
   only the one your source states.
 - **CPIC activity scores are inequality strings (`"≥3.0"`), not numbers**, so they do not drop into
