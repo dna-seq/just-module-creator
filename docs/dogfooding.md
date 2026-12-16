@@ -14,6 +14,20 @@ is usable, and what is missing.
 
 ---
 
+## F271 — `literature_search(pmids=…)` asks PubMed whatever `sources` names
+
+**Found:** 2026-12-16 00:52Z, tester, plugin 0.48.39, host MCP · **Severity:** low (an id read-back answered by a source the caller left out, unsaid) · **Status:** open, the lead's (the description's `sources` sentence, or the result saying which path ran).
+
+The description: *"`sources` narrows which services are asked, never widening what `JMC_LITERATURE_SOURCES` permits."* `literature_search(pmids=["8696333"], sources=["openalex","semanticscholar"])` asked PubMed alone and answered from it (`found_in: ["pubmed"]`), with no word that the two named sources were skipped. The code means it (`search_literature`: an id read-back is "its own path … only PubMed can answer it"), and that path skips the `JMC_LITERATURE_SOURCES` check as well. One sentence in the description, or a line in the result, would cover it.
+
+## F270 — `paper_citations` gives no total and caps the list unsaid, so it cannot tell one paper from forty, the thing it claims only it can do
+
+**Found:** 2026-12-16 00:50-00:53Z, tester, plugin 0.48.39, live Semantic Scholar and OpenAlex, host MCP, unattended · **Severity:** medium (the replication judgement behind `weight` and `state` is taught to rest on this call, and the number it gives reads as the answer) · **Status:** open, the lead's (`paper_citations`, `CitationGraph`, `find-evidence`'s cost line). Asset `assets/paper_citations_no_total_hfe`.
+
+The description: *"This is how you ask whether a finding was replicated … One paper reporting an association and forty papers reporting it are different evidence, and no other call here distinguishes them."* On Feder 1996 (PMID 8696333, the HFE paper) the default call returns 20 papers, all from 2026, and `results: 20`. `limit=1000` returns 1,000 back to 2010 and `results: 1000`. Neither says the list was cut, and `results` is the only number in the result. A paper cited 21 times reads the same as this one. `literature_search` through OpenAlex gives this paper `citation_count: 3972`, so another call does tell them apart, and this one does not.
+
+The cost claim is wrong too: *"Its size is set by the corpus, not by you … a traversal follows whatever is there"*, and `find-evidence`: *"follows a citation graph as large as the paper is cited"*. It is one request, capped by `limit` and by Semantic Scholar's 1,000 a page. The real cost is the size of the answer: 1.5 MB at 1,000 with abstracts, over the host's result ceiling. Smaller: `limit=1001` comes back `results: null`, `HTTP 400`, which reads as an outage. That limit can be refused locally, as the tool already refuses a bad `direction`.
+
 ## F269 — `module-publish` says `registry_profile` sets the name a card shows; no card shows it
 
 **Found:** 2026-12-16 00:43-01:05Z, tester, plugin 0.48.39, polygon 0.38.4, host MCP, unattended · **Severity:** low (a success with nothing visible changed) · **Status:** open, the lead's (`skills/module-publish/SKILL.md`, the profile row; `registry_profile`'s description if it should say where the name shows). Asset `assets/profile_name_not_on_card`.
