@@ -14,6 +14,83 @@ is usable, and what is missing.
 
 ---
 
+## F282 — `check_pgx` reports an allele neither panel grades as a disagreement with PharmVar, and counts it as checked
+
+**Found:** 2026-12-16 19:24Z, 0.48.39, host MCP, `data/interim/r78_pgx_3a4` and `r78_pgx_4f2` ·
+**Severity:** medium · **Status:** open · **Asset:** `assets/pgx_unassigned_is_a_conflict/`
+
+The docstring promises silence where either side is unknown: *"A difference is reported and never
+applied"*, with `compared` as the denominator, and upstream's `_compare` says *"Silence where either is
+unknown"*. PharmVar does not grade CYP3A4 or CYP4F2 at all — every allele of both reads `function not
+assigned` in the built snapshot. A one-row module authoring `CYP3A4 *22 decreased_function` gets:
+
+> `conflicts: [{gene: CYP3A4, allele: *22, authored: decreased_function, reported: function_not_assigned, source: pharmvar}]`, `compared: 1`
+
+and `verification.json` records `subjects 1, findings 1`. Same for `CYP4F2 *3`. The absence is read as
+an opinion: `_read_pharmvar` only maps an *empty* string to `None`, so PharmVar's own words for "no
+assignment" arrive as the value `function_not_assigned` and reach `_compare` as a statement. That string
+is not in `VALID_FUNCTION_STATUS`, so **no authored cell can ever equal it** — every allele PharmVar has
+not been given a function for is a guaranteed conflict, and counted in the denominator as a comparison
+that was put. CPIC's own absence on the same allele is `None` and is correctly silent.
+
+The reader's cost: a module over a gene with no CPIC guideline (CYP1A2, CYP2A6, CYP2C8, CYP3A4, CYP4F2
+in this snapshot — 5 of PharmVar's 15 genes state no function for any allele) reports one finding per
+row and no agreement, with nothing saying the panel never spoke.
+
+## F281 — `check_pgx` presents PharmVar and CPIC as two authorities; PharmVar publishes CPIC's own answer
+
+**Found:** 2026-12-16 19:24Z, 0.48.39, `data/interim/r78_pgx_2c19*` · **Severity:** medium ·
+**Status:** open; the claim is upstream's and ours both · **Asset:** `assets/pgx_two_legs_one_answer/`
+
+Our docstring: *"the two authorities disagree with each other"*. Upstream's `pgx.py`: *"PharmVar and CPIC
+genuinely disagree about some alleles — they are different expert panels applying different evidence
+criteria, and CPIC assigns a clinical function while PharmVar assigns a molecular one"*, and the per-leg
+tautology skip rests on *"PharmVar's leg is an independent authority"*.
+
+PharmVar says otherwise, in its own GeneFocus (PMID 32602114, `PharmVar GeneFocus: CYP2C19`, Botton MR,
+*Clin Pharmacol Ther* 2021, confirmed by `lookup_citation`):
+
+> "PharmVar displays CPIC allele clinical function, using respective CPIC terms (increased, normal,
+> decreased or no function or uncertain or unknown function. Alleles that have not been assigned
+> function by CPIC are shown 'not available'."
+
+Measured on this host's two built snapshots, which are three months apart (`cpic_snapshot_b0ffd4c6f010`,
+built 2026-09-02; `pharmvar_snapshot_9885ab99972d`, built 2026-12-14): of the alleles both name, **528
+join across nine genes and 0 differ**. Seen through the product: editing `CYP2C19 *17` to
+`normal_function` returns two conflicts carrying the identical `reported: increased_function`, one per
+leg — one answer delivered twice, which `next_step` renders as *"2 allele function(s) differ from cpic,
+pharmvar"*.
+
+So the PharmVar leg is not a second opinion on a CPIC-drafted module; it is the same opinion, and can
+differ only by release lag. What survives: PharmVar is the naming authority, and the two legs really do
+catch a spelling that has moved. What does not: the sentence telling an author the check puts two
+panels to the row, and the tautology design built on that independence (upstream's half). F282 is the
+other end of the same reading — PharmVar's "not available" is CPIC's absence, not a molecular verdict.
+
+## F280 — `draft_from_cpic` writes DPYD allele names that `check_pgx` cannot match back, and the summary says none differs
+
+**Found:** 2026-12-16 19:24Z, 0.48.39, `data/interim/r78_pgx_dpyd*` · **Severity:** medium ·
+**Status:** open · **Asset:** `assets/pgx_cpic_name_round_trip/`
+
+CPIC publishes the DPYD allele as `c.1905+1G>A (*2A)`, with a space. The drafter strips every space
+(`pgx_draft.py`, `re.sub(r"\s+", "", …)`) and writes `c.1905+1G>A(*2A)`. `_read_cpic` keys on CPIC's own
+spelling, so the drafter's own row no longer matches the release it was copied from. Drafting
+`--alleles` of four and editing one cell to make the leg run:
+
+> `compared: 2`, `conflicts: []`, `next_step: "2 authored function(s) compared against cpic, pharmvar and none differs."`
+
+Two of the four rows — both the ones whose names carry a parenthetical star — fell out of the comparison
+with no mention in the tool's answer. Only `verification.json` says it: *"2 authored claim(s) name an
+allele no consulted authority states a function for, so they were not checked"*. On the unedited draft
+the same shortfall is honest (`compared 0`, *"Nothing was compared"*), so the misleading shape appears
+exactly when someone has started curating.
+
+This is F124's cousin, in the other field: that one named a leg that answered with a copy, this one
+drops the shortfall sentence upstream already wrote. The repair is ours — carry `detail`'s unchecked
+count into `next_step` — and the name mismatch is upstream's drafter against upstream's checker.
+Fourteen CPIC DPYD alleles carry a space, and all fourteen are graded, so the whole gene round-trips
+unmatched.
+
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.

@@ -115,6 +115,21 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**`check_pgx`'s two legs, 2026-12-16 19:22-19:28Z, 0.48.39, snapshots local, host MCP.** Three findings.
+**F282**: PharmVar's `function not assigned` (all of CYP3A4, CYP4F2, and five of its fifteen genes) arrives as a
+value, not an absence, so an ungraded allele is a certain conflict and is counted in `compared`; CPIC's `None` on
+the same allele is silent, as the docstring promises for both. **F281**: the legs are not independent — PharmVar
+publishes CPIC's clinical function (its own GeneFocus, PMID 32602114), 528 alleles join across nine genes with
+none differing over a three-month release gap, and an edited `*17` returns the same `reported` twice. The claim
+is upstream's first (`pgx.py`'s "different expert panels", the per-leg tautology skip) and ours after it.
+**F280**: `draft_from_cpic` strips the space CPIC puts in `c.1905+1G>A (*2A)`, so a drafted DPYD row cannot be
+matched back; after one edit the answer reads "2 compared ... none differs" while two of four rows were never put,
+a shortfall only `verification.json` states.
+
+Probes: `data/interim/r78_pgx_{2c19,2c19_edit,dpyd,dpyd_edit,3a4,4f2}`, assets
+`pgx_unassigned_is_a_conflict`, `pgx_two_legs_one_answer`, `pgx_cpic_name_round_trip`. Not probed: the HLA
+grammar leg, a live PharmVar route (no key here), `check_pgx` over `diplotypes.csv` (it never opens it).
+
 **`draft_from_cpic`'s filters, 2026-12-16 14:16-14:18Z, 0.48.39, offline dry runs, host MCP.** **F279** (ours, medium; perhaps half upstream's): no `drugs`, no clinical context, unsaid; an unknown `population` is a warning or ignored, not an error. Asset `assets/cpic_no_drug_no_context`. `alleles` holds. Add F277-F279 to the 0.48.40 recheck list below where the release claims them. Next: `check_pgx`'s three-way claims on a gene where PharmVar and CPIC differ.
 
 **`registry_lane_lookup`, 2026-12-16 14:10-14:12Z, 0.48.39, polygon, host MCP.** **F277** (both, medium): `licence: null` on lanes with a known licence (the registry serves the enricher's declared-use gate as the terms). **F278** (upstream, low): MITOMAP's `start` key is unusable. Asset `assets/lane_lookup_terms_null`. `truncated`, `compares` and the refusals hold. The liaison was stalled on its usage limit when told, so check that both reached the registry's inbox. F265-F267 and F269-F274 are fixed on main, untagged: recheck all at 0.48.40, with F261-F264, F268's note, F275, F276 and F44.
