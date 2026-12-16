@@ -11,44 +11,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
   five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
   always-run tier still unread.
-- **F265, branch `f265-launcher` (pushed, 2026-12-16 ~02:00 CET):** the three start configurations point at the
-  launcher; uv runs detached (survives the host's 30 s give-up, measured), `--compile-bytecode` (first start 217 s -> 12 s),
-  missing `pyvenv.cfg` rebuilt; manifest tests moved onto `launch.SYNC`/`SERVE` (10 pass). **Left before merging to
-  main:** `tests/test_first_install.py` (unit test of `incomplete_packages` on a fake tree; a real install cut short with
-  `uv sync` killed as a group once `polars_runtime_32*.dist-info` exists, assert the walk sees damage, start via the
-  Codex manifest command in a copy (pyproject, uv.lock, README.md, LICENSE, src/), `compile_module` on `assets/fto_bmi`
-  succeeds, walk clean; pass `JUST_DNA_PIPELINES_CACHE_DIR`, the server's cwd has no `.env`; run once against the old
-  args first), README first-launch section (Reconnect works after the detached install ends; Claude caches a failure
-  15 min; warm-up becomes `uv run --no-project python -I <root>/src/just_module_creator/launch.py prepare`), changelog,
-  full suite, F265 to previous_issues. The tester's Claude Code run is 7da2c8d.
-- **F265 earlier state (2026-12-15 ~22:30 CET):** `src/just_module_creator/launch.py` is committed but
-  **not wired** to either manifest yet. Measured in `data/interim/f265/` (scripts `matrix.sh`, `kills.py`, `call.py`):
-  `uv sync --reinstall-package` repairs every damage kind (missing file, truncated, dist-info without RECORD or
-  METADATA); plain sync repairs none. Six real group kills of a cold `uv run`: the RECORD size check flagged exactly the
-  sha256 check's set every time (mostly "no RECORD"). Old command on a real kill reproduced `PyDataFrame`; the launcher
-  repaired it on the next start and `compile_module` on `assets/fto_bmi` succeeded; warm start 4.6 s vs 4.4 s old. Two
-  launchers at once (empty and broken venv): both fine, uv's lock serialises. **Open:** no `pyvenv.cfg` -> server dies
-  `No module named 'just_module_creator'` and the launcher does not repair it (sync exits 0); decide: treat a missing
-  `pyvenv.cfg` as "remove .venv and sync", or say not covered. Then: wire the three surfaces (`.claude-plugin`,
-  `.codex-plugin`, `.mcp.json`: `uv run --no-project python -I src/just_module_creator/launch.py stdio`, Claude with
-  `${CLAUDE_PLUGIN_ROOT}/...`), move the `--no-dev`/console-script pins in `tests/test_plugin_manifest.py` onto
-  `launch.SYNC`/`SERVE`, add a test that cuts a real install short and asserts the walk sees damage before the second
-  start and `compile_module` works after (run it against the old manifest first), a test that the dev venv walks clean
-  (false-positive guard), README "Reconnect" text, changelog, F265 to previous_issues, uv's half stays upstream's.
+- **2026-12-16 ~12:30 CET (session bad815a6).** On main: **F265** (d45d7c4, 1e4ca4c; `launch.py`, full suite 1371) and
+  **F274** (fdbc1fc). On branch `queue-f266-f273` (pushed): F266's wording, F267, F269-F273, changelog, findings moved.
+- **F265, measured in Claude Code 2.1.348:** a cold session timed out at 30 s and its install finished alone, 5,339 files
+  whole. The next session timed out too, at load 126: the server's own cold import is 24 s there, the launcher 0.8 s, the
+  old command no faster (31-46 s against 22-40 s, page cache evicted). **No Claude Code session has compiled a module
+  through the launcher yet**; by hand it does every time. Background run `bdximwfcw` was trying it warm; read its
+  output or rerun `claude -p` with `--plugin-dir data/interim/f265/cc2`, 15 min after the last timeout.
 - **Next, in order:**
-  1. **F265** (high, ours: a first install cut short stays broken). uv's cause, reproduced by the liaison: a package
-     whose `.dist-info` landed before its files reads as installed for good; `uv sync` and `--check` exit 0,
-     `--reinstall-package` repairs it (astral-sh/uv#21968, a comment waits at desk #837). Plan: a stdlib-only launcher
-     both manifests start, trusting the venv only when a completion marker is there, written after a sync that exited 0
-     and keyed to the lock; without it, rebuild, then exec the server, all of uv's output on stderr. First break a
-     complete venv by hand (delete `_duckdb*.so`) and see which uv command repairs it. The test kills after a
-     `dist-info` exists and then calls `compile_module`, not the tool list. Check first that `test_codex_install` runs
-     on this machine's `/data/uv` cache. Claude Code starts the same way: cover it, or say it was not run.
-  2. **F266** (high): the README and the hooks file's description say an update cancels the `/hooks` approval and
-     nothing is recorded until it is given again; buildable now. Which ref Codex installs from is the desk question
-     [desk #838](https://github.com/fogbank-isles/desk/issues/838); default: no branch, the README warning alone.
-  3. **F267** (low, `compare.py`): `resolution.csv: moved` from a leftover local row; name that cause in the fact's
-     `reading` and fill `rows_right`. **F268** is compiler S212, but `enrich_module`'s `note` ("never clobbered") is ours.
+  1. Full suite on `queue-f266-f273`; merge to main; delete the branch.
+  2. **Release 0.48.40**: three version files, `uv lock`, `scripts/release_check.py`, tag, reinstall, announce; the tester
+     rechecks F44/RM152, F261-F267, F269-F274, and F265 on both hosts.
+  3. New item to file: the server's cold import (polars and duckdb, 240 MB) against Claude Code's 30 s: lazy imports.
+     Another: for a PMC author manuscript `list_supplementary` lists NIHMS names with no URL while Springer serves the
+     same paper's `MOESM` files (10.1038/s41588-018-0183-z); probe the pattern when the XML's files have no host.
   4. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
 - **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
   it is in our lock.
