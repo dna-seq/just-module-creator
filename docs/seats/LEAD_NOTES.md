@@ -4,6 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 07:05 CET (session f076ae5c):**
+
+- **Released 0.48.42** (tag `v0.48.42`, `503d54b`): RM153 (7e7e7e8), the busy registry (ea413ed), RM149, F268's half,
+  `list_supplementary`'s publisher fallback. Suite 1415 passed, polygon `release_check` verdict true, reinstalled at
+  project scope, `launch.py prepare` complete, `fto_bmi` compiles through the installed copy. Announced (652014194):
+  **the tester's recheck is owed**. Its 0.48.41 rerun holds (3fb0573).
+- **RM153 done:** `net.StoppableGate` + `new_atlas_client`, `passes._until_stopped` (abandon the thread, set `stop` on
+  cancel). Proven on a stub only, never the live Atlas.
+- **The busy 503:** `targets.instance_note` reads `503 spec_memory_busy` (registry 0.38.5); liaison told (652012795).
+- **Claude Code 2.1.349** no longer installs a project-declared plugin on open: README already installs explicitly;
+  CLAUDE.md §11 line added (ea413ed).
+- Compiling through the installed copy: use `uv run --no-dev --project <install>`; without `--no-dev` it added 12 dev
+  packages to that copy's venv (harmless).
+- **Next, in order:** RM151, RM154 (docs/ROADMAP.md); rerun F274's two cases when Europe PMC answers
+  (`data/interim/f274_live.py`); retro items when the person is away (#812, #809 first).
+
 **State at 2026-12-19 06:40 CET (session f1f3d6bd):**
 
 - **RM149 done on main, unreleased: 626dbfc** `write_provenance_quote` (F45 moved to `previous_issues.md`). Verbatim test is upstream's `quote_matches`; title from `lookup_citation`, compared on letters and digits (the live Sherloc title has an en dash, PubMed a hyphen); abstract miss, nothing retrieved and unread title refuse as unchecked; re-read under a `FileLock` in the capture dir after the network. Live-tried on an HFE copy (PMID 28492532). Full suite 1410 passed; pushed. **Unreleased now: 38344d5, ab6be0c, 626dbfc**: release with the next batch.
