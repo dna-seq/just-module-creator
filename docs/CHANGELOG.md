@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.41] — 2026-12-19
+
 - **The start-up repair sees a cut `RECORD`, and gives the all-clear only when it is true** (F283): a package whose file list was emptied, cut mid-row or cut before the row naming itself was taken for complete, so a file missing from it went unseen. Such a package is now reinstalled. A list cut exactly between two later rows still passes. "The environment is complete" no longer follows "still incomplete after a reinstall". None of the 2704 real `RECORD`s in 33 environments here reads as cut.
 
 - **`check_pgx` says what it compared and what it did not** (F280, F281, F282, our halves): an allele PharmVar names without a function came back as a conflict on every run, and is now in a new `unassigned` list; authored functions no source was found for are counted in `next_step`, where "none differs" passed over them; and the same difference on both legs counts as one. The description no longer calls PharmVar and CPIC two authorities that disagree: PharmVar displays CPIC's function, so its agreement with a CPIC draft confirms names only. `compared` and `verification.json` still count as upstream counts.
