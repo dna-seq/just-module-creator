@@ -472,7 +472,8 @@ operator's sweep, a build hook, or only a deployment calls it. Say which.
     first.
   - **A search can't be floored, so anchor it**: check the name you're most sure of first; if it's
     missing, the instrument is wrong, not the subject.
-- **Never claim a test "would have caught" a bug** without running it against the buggy code.
+- **Never claim a test "would have caught" a bug** without running it against the buggy code: `uv run python scripts/red_against_head.py FILE... -- <pytest args>` runs it against
+  HEAD's version of the files and puts them back.
 - `from conftest import ...`, not `from tests.conftest import ...` — a dependency ships a `tests`
   package that shadows ours.
 - **Never mark a test `@pytest.mark.anyio`.** `asyncio_mode = "auto"` already runs every
