@@ -115,6 +115,15 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**F265's Codex half, 2026-12-19 04:56Z, Codex 0.179, plugin 0.48.42 — holds.** The liaison asked for it
+(652010204). A cold install in a throwaway `CODEX_HOME` on the home disk (`/data` was at 100 % busy and the
+sysadmin had asked for quiet), the server started with the command `codex mcp list` resolved, then `SIGKILL`
+to the whole process group 0.3 s in: the detached `prepare` and its `uv sync` survived, finished alone 56 s
+later (206 packages, no incomplete), and the next start answered `initialize` in 3.0 s of Codex's 300 s.
+**The limit:** Codex pulled no trigger, because a throwaway home has no credentials; the signal was the same
+one at the same version, sent by hand. Closing that gap needs an authenticated Codex home, and the probe home
+`data/interim/codex-probe-home` is the wrong one to use while desk #720 waits on its hook approval.
+
 **0.48.41 rerun of the five PGx probes and F283's walk, 2026-12-19 04:40-04:45Z, host MCP, server child
 confirmed 0.48.41.** The lead's fixes hold, measured on `data/interim/r78_pgx_*` unchanged since 16 Dec:
 **F282** — `unassigned` carries CYP3A4 `*22` and CYP4F2 `*3`, `conflicts` empty, and `next_step` admits that

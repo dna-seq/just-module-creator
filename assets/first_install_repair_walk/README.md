@@ -37,3 +37,23 @@ shortened the cache copy too, so `--reinstall-package` relinked the same short b
 like a failure of the repair and was not. A host kill cannot do that. **Never write in place inside a
 uv venv on this machine**: copy, damage the copy, move it over, as the `anyio` row above does. The
 file was restored over the same inode from a clean 4.16.0 install, byte-identical.
+
+## The Codex half, measured 2026-12-19 on Codex 0.179 and plugin 0.48.42
+
+Codex 0.178 and later kill a stdio server's **whole process group** after a failed start
+(dna-seq#66779), which is a harder end than the single process the suite's
+`test_a_killed_first_start_does_not_poison_the_next` sends. Put to a real cold install: a throwaway
+`CODEX_HOME`, the plugin installed through `codex plugin add` from this repo at `origin/main`, and
+the server started with the command, args, cwd and env **Codex itself resolved** (`codex mcp list`).
+
+| | |
+|---|---|
+| killed | `SIGKILL` to the process group, 0.3 s in, with 2 entries in `site-packages` |
+| survived the kill | the detached `launch.py prepare` **and** its `uv sync`, both still running |
+| finished | by themselves, 56 s later: 206 packages, `pyvenv.cfg`, no incomplete package |
+| next start | `initialize` answered in **3.0 s**, 102 tools listed, against Codex's 300 s budget |
+
+**What this does not measure:** Codex pulled no trigger of its own. A throwaway `CODEX_HOME` holds no
+credentials, so no session could be run in it, and the kill was sent by hand — the same signal to the
+same group, at the version and manifest Codex resolved, but not by Codex. The uv cache was warm, so
+56 s is a floor for the install. Log: the probe keeps one, outside the repo and outside `/data`.
