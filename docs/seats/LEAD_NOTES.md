@@ -15,8 +15,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `scripts/move_finding.py` + test (9555940), #810 `scripts/commit_check.sh` (a5e2331), #813
   `scripts/reinstall_plugin.py` (405c04f; its first whole run is the next release). CLAUDE.md names each.
   **New scripts committed with `git commit --only` lose the exec bit**: stage with `--chmod=+x` and commit plain.
-- **Next, in order:** release 0.48.44 (F284 + scripts) once the tester's RM151 report lands, or at 09:45 CET as
-  told (652045679); use `scripts/reinstall_plugin.py` for the reinstall. Then the tester's recheck.
+- **0.48.44 half released**: bump 8ff0b12, tag `v0.48.44` pushed, suite 1452 passed on fc5bd91, polygon
+  `release_check` verdict true (`data/interim/release_check_0.48.44.log`). **Still to do:** the reinstall,
+  `uv run python scripts/reinstall_plugin.py` (its first whole run: read its settings line and version line),
+  `fto_bmi` compiled through the installed copy, then announce in `#just-module-creator>releases` asking the
+  tester's recheck. Held until the tester's RM151 report or 09:45 CET, as told (652045679): the reinstall deletes
+  the copy the tester's server runs from.
+- Liaison filed F284's compiler half as **S220** (652046553).
 - `/data` writes ran at ~1 MB/s this morning (sysadmin, 652036895): a fast-forward took 7 minutes. Long timeouts.
 
 **State at 2026-12-19 ~08:20 CET (session 1e01a4d9):**
