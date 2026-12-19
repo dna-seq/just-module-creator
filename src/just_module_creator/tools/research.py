@@ -76,6 +76,7 @@ from just_module_creator.models import (
     RegistryModule,
     RegistrySearchResult,
     RouteInfo,
+    RsidAlleleIdsModel,
     SupplementaryDescription,
     SupplementaryFetch,
     SupplementaryFileInfo,
@@ -505,6 +506,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         ambiguity: bool = False,
         frequencies: bool = False,
         offline: bool = False,
+        allele_ids: bool = False,
     ) -> VariantLookup:
         """Look up one variant: its loci, alleles, ClinVar calls and rsID currency.
 
@@ -521,7 +523,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         missing snapshot lane sends the question to a registry that holds one, which
         reports no rsID currency, and `local_online_after_registry_miss` means it could
         not serve the call (an rsID its snapshots do not place counts) and the live
-        service was asked. The first
+        service was asked. `allele_ids=true` also asks LitVar, live, which ClinGen
+        allele ids its node for the rsID lists (`clingen_alleles`), without saying which
+        ALT each is; none is a value to write. The first
         call on a fresh server opens the local snapshots and has taken minutes; later
         calls take seconds.
         """
@@ -651,6 +655,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             cost=ProxyCost(**cost) if cost else None,
             routes=fields["routes"],
             answer_usage=usage,
+            clingen_alleles=(
+                await _allele_ids(services, rsid, eff_offline) if allele_ids else None
+            ),
         )
 
     @mcp.tool(
@@ -1931,6 +1938,32 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             collapsed=len(ids) == 1,
             note=note,
         )
+
+
+async def _allele_ids(
+    services: NetworkServices, rsid: str | None, offline: bool
+) -> RsidAlleleIdsModel:
+    """`lookup_variant`'s `clingen_alleles`: LitVar asked by rsID, or why it was not (RM151).
+
+    LitVar is no snapshot lane, so this is always a live NCBI request and never routed:
+    the answer names its source rather than borrowing `route`, which describes the locus.
+    """
+    if offline or not rsid:
+        answer = alleles.RsidAlleleIds(
+            rsid=rsid or "",
+            state="unchecked",
+            caids=None,
+            reason="offline" if offline else "no_rsid",
+        )
+    else:
+        answer = await run_sync(lambda: alleles.litvar_allele_ids(services.litvar(), rsid))
+    return RsidAlleleIdsModel(
+        state=answer.state,
+        caids=answer.caids,
+        node_id=answer.node_id,
+        reason=answer.reason,
+        refusal=alleles.CAID_REFUSAL,
+    )
 
 
 def _ols_service(services: NetworkServices) -> HttpService:

@@ -1,0 +1,30 @@
+{
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/autocomplete/?query=rs146519482": {
+    "file": "autocomplete_rs146519482.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/autocomplete/?query=rs1800562": {
+    "file": "autocomplete_rs1800562.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/autocomplete/?query=rs776994377": {
+    "file": "autocomplete_rs776994377.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/autocomplete/?query=rs9366637": {
+    "file": "autocomplete_rs9366637.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/get/litvar%40rs146519482%23%23": {
+    "file": "node_rs146519482.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/get/litvar%40rs1800562%23%23": {
+    "file": "node_rs1800562.json",
+    "status": 200
+  },
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/get/litvar%40rs9366637%23%23": {
+    "file": "node_rs9366637.json",
+    "status": 200
+  }
+}

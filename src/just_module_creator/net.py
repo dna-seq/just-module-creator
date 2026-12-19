@@ -34,6 +34,7 @@ from just_dna_enricher.expression import (
 )
 from just_dna_enricher.grch37 import Grch37Client, Grch37Settings
 from just_dna_enricher.literature import CrossrefClient, EuropePmcClient
+from just_dna_enricher.litvar import LitvarClient
 from just_dna_enricher.locations import env_value
 from just_dna_enricher.lookup import LookupClients
 from just_dna_enricher.net import PacingGate, attempt_floor
@@ -310,6 +311,11 @@ class NetworkServices:
     lookup_clients: LookupClients
     eutils_settings: EutilsSettings
     grch37: Grch37Client
+    #: LitVar's pacing, held for the server's life. The client itself is built per call
+    #: (`litvar()`), because upstream's caches its answers for its own lifetime.
+    litvar_gate: ServiceGate
+    #: Opened on the first LitVar call, never at build time: building the server opens nothing.
+    _litvar_http: httpx.Client | None = field(default=None, repr=False)
     _extra: list[HttpService] = field(default_factory=list, repr=False)
 
     def register(self, service: HttpService) -> HttpService:
@@ -334,12 +340,26 @@ DEFAULT_CONTACT_EMAIL`, so a source needing a contact can no longer report itsel
         """
         return self.eutils_settings.email or DEFAULT_CONTACT_EMAIL
 
+    def litvar(self) -> LitvarClient:
+        """Upstream's LitVar client for one call, on the server's gate and connection.
+
+        Not held: `LitvarClient` caches every node it read for as long as it lives
+        ("per-run, per-client"), so a server-lifetime client would answer a later call
+        from an earlier one's reading. The pacing state that must survive is the gate.
+        """
+        if self._litvar_http is None:
+            self._litvar_http = new_litvar_http(self.contact_email())
+        return LitvarClient(client=self._litvar_http, gate=self.litvar_gate)
+
     def close(self) -> None:
         for service in self._extra:
             service.close()
         self._extra.clear()
         self.lookup_clients.close()
         self.grch37.close()
+        if self._litvar_http is not None:
+            self._litvar_http.close()
+            self._litvar_http = None
 
 
 def new_grch37_client() -> Grch37Client:
@@ -350,6 +370,32 @@ def new_grch37_client() -> Grch37Client:
     mock transport.
     """
     return Grch37Client(gate=ServiceGate(interval=Grch37Settings().interval))
+
+
+def litvar_gate(ncbi_gate: ServiceGate) -> ServiceGate:
+    """LitVar's gate: NCBI's unkeyed budget, shared with E-utilities when that is unkeyed too.
+
+    LitVar is NCBI's and its requests carry no API key, so NCBI's three-a-second ceiling
+    for keyless traffic applies to it. Without a key E-utilities runs on that same ceiling
+    from the same address, so the two share one gate and one budget. With a key
+    E-utilities runs ten a second on the key's budget, which a keyless LitVar request does
+    not get, so LitVar keeps a gate of its own at the keyless interval. The interval is
+    upstream's, read through public `EutilsSettings` with the key set empty.
+    """
+    keyless = EutilsSettings(api_key="", email=DEFAULT_CONTACT_EMAIL).min_request_interval
+    if keyless is None:  # derived in __post_init__ whenever it is not given
+        raise RuntimeError("EutilsSettings derived no request interval for keyless traffic")
+    if ncbi_gate.interval >= keyless:
+        return ncbi_gate
+    return ServiceGate(interval=keyless)
+
+
+def new_litvar_http(contact: str) -> httpx.Client:
+    """The connection LitVar is asked over, named as ours. A function so a test can swap it."""
+    return httpx.Client(
+        follow_redirects=True,
+        headers={"User-Agent": f"just-module-creator (mailto:{contact})"},
+    )
 
 
 def build_services(settings: Settings) -> NetworkServices:
@@ -398,4 +444,5 @@ def build_services(settings: Settings) -> NetworkServices:
         lookup_clients=clients,
         eutils_settings=eutils_settings,
         grch37=new_grch37_client(),
+        litvar_gate=litvar_gate(ncbi_gate),
     )

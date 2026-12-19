@@ -1176,6 +1176,30 @@ class ProxyCost(BaseModel):
     )
 
 
+class RsidAlleleIdsModel(BaseModel):
+    """The ClinGen allele ids LitVar's position node lists for an rsID (RM151)."""
+
+    source: str = Field(
+        default="litvar",
+        description="Who answered: NCBI's LitVar2, asked live whatever `route` says of the rest.",
+    )
+    state: str = Field(
+        description="listed | indexed_without_ids (a node that lists none) | not_indexed "
+        "(no node for this rsID) | unchecked (nothing established; `reason` says why)."
+    )
+    caids: list[str] | None = Field(
+        description="The CAIDs the node lists, sorted. Empty when LitVar answered with none; "
+        "null when unchecked. Which ALT each id is, LitVar does not say."
+    )
+    node_id: str | None = Field(default=None, description="The LitVar node read, verbatim.")
+    reason: str | None = Field(
+        default=None,
+        description="Why unchecked: offline, no_rsid (a coordinate key), index_unreachable, "
+        "index_retired.",
+    )
+    refusal: str = Field(description="Why these ids are not a value to write.")
+
+
 class VariantLookup(BaseModel):
     """What is known about one variant — and what of it stays the author's to write."""
 
@@ -1246,6 +1270,11 @@ class VariantLookup(BaseModel):
         description="Per lane read remotely rather than from a snapshot on the answering "
         "host: `route` (`hf`, `proxy`), `release`, `revision` (the hub commit), "
         "`served_from`. Null when no lane was read remotely.",
+    )
+    clingen_alleles: RsidAlleleIdsModel | None = Field(
+        default=None,
+        description="With `allele_ids=true`: the CAIDs LitVar lists for the rsID. "
+        "Null when not asked.",
     )
     answer_usage: list[str] = Field(default_factory=list, description=ANSWER_USAGE)
 

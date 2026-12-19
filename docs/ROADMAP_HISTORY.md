@@ -9,6 +9,37 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM151 — DONE 2026-12-19 (unreleased) — an rsID's ClinGen allele ids, through upstream's LitVar client
+
+**State:** unattended (decided by the lead 2026-12-15, F86's residual) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+F86's corroborated half shipped in 0.48.38: `lookup_allele_identity` returns the rsID the registry links to an
+allele, so a name reaches an rsID. The other direction does not exist on our surface: given an rsID, which CAIDs
+(one per ALT; BRAF `rs113488022` carries three) does it stand for. Upstream's `just_dna_enricher.litvar.LitvarClient`
+does it (`node(id)`'s raw `clingen_ids`, plural; the parsed `LitvarNode` reads only the singular and returns `None`),
+and nothing of ours calls it. Parity is the default (§5), and no reason to abstain has been written.
+
+**Decided:** wrap the client, not the coverage pass (`check_literature_coverage` already wraps that), as a field on
+an existing lookup rather than a new tool where one fits, through a `ServiceGate` in `net.build_services`. The
+position node's `data_clinical_significance` is never surfaced as an allele's verdict (F86: position-level only,
+and `clin_sig` is checked against ClinVar). Rejected: leaving it unwrapped with no reason.
+
+**Done when** an rsID returns its CAIDs with the source named, a multi-allelic rsID returns each, an rsID LitVar does
+not index returns an empty list distinct from "not asked" (`None`), and a test runs on a recorded LitVar answer.
+
+**Done:** a field on `lookup_variant`, `allele_ids=true` → `clingen_alleles` (`alleles.litvar_allele_ids`), with
+`source: "litvar"` and `route` left to the locus. Upstream's `LitvarClient` is built per call
+(`NetworkServices.litvar()`: it caches every node for its lifetime) on a held connection with our User-Agent and a
+gate at NCBI's keyless interval, read through public `EutilsSettings(api_key="")`; shared with E-utilities when that
+is keyless too (`net.litvar_gate`). The ids come sorted, with `state` `listed`, `indexed_without_ids`, `not_indexed` or
+`unchecked` (`offline`, `no_rsid`, `index_unreachable`, `index_retired`). Carries a refusal: `_matching_caids` takes a
+recorded CAID found in this same list as the match without the registry, so a copied one would agree with itself.
+`tests/test_allele_ids.py` replays upstream's recording (`assets/litvar_rsid_nodes/`, from tag v0.11.0) by exact URL;
+the three tool-level tests fail against the previous `research.py`. Tried live 2026-12-19 through `build_services`:
+BRAF rs113488022 lists CA123643, CA16602736, CA281998; the four recorded rsIDs answer as recorded.
+
+---
+
 ## RM153 — DONE 2026-12-19 (unreleased) — stopping `enrich_expression_effects` stops the query
 
 **State:** unattended (F259, point 4) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15

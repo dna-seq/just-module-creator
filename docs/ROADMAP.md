@@ -351,26 +351,6 @@ Codex: whether it has a question tool and what its hook calls it is measured bef
 none means an abstention written into the design. A live run needs a person at a session; until then the
 item reads "built and tested against a recorded payload", never done.
 
-## RM151 — an rsID's ClinGen allele ids, through upstream's LitVar client
-
-**State:** unattended (decided by the lead 2026-12-15, F86's residual) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
-
-F86's corroborated half shipped in 0.48.38: `lookup_allele_identity` returns the rsID the registry links to an
-allele, so a name reaches an rsID. The other direction does not exist on our surface: given an rsID, which CAIDs
-(one per ALT; BRAF `rs113488022` carries three) does it stand for. Upstream's `just_dna_enricher.litvar.LitvarClient`
-does it (`node(id)`'s raw `clingen_ids`, plural; the parsed `LitvarNode` reads only the singular and returns `None`),
-and nothing of ours calls it. Parity is the default (§5), and no reason to abstain has been written.
-
-**Decided:** wrap the client, not the coverage pass (`check_literature_coverage` already wraps that), as a field on
-an existing lookup rather than a new tool where one fits, through a `ServiceGate` in `net.build_services`. The
-position node's `data_clinical_significance` is never surfaced as an allele's verdict (F86: position-level only,
-and `clin_sig` is checked against ClinVar). Rejected: leaving it unwrapped with no reason.
-
-**Done when** an rsID returns its CAIDs with the source named, a multi-allelic rsID returns each, an rsID LitVar does
-not index returns an empty list distinct from "not asked" (`None`), and a test runs on a recorded LitVar answer.
-
----
-
 ## RM154 — `registry_check` drops what the always-run tier says about placement and alleles
 
 **State:** unattended (decided by the lead 2026-12-15, found building RM152) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15

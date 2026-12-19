@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`lookup_variant(allele_ids=true)` names the ClinGen allele ids an rsID stands for** (RM151, F86's residual): `lookup_allele_identity` went from a name to an rsID, and nothing went back. LitVar's node for the rsID lists them, one per ALT it knows (HFE rs146519482 two, rs1800562 one), through upstream's `LitvarClient` on NCBI's keyless budget, shared with E-utilities when that runs without a key. `clingen_alleles` keeps four outcomes apart: listed, a node listing none, no node, and unchecked (offline, a coordinate key, LitVar unreachable or retired). LitVar does not say which ALT each id is, and the coverage check accepts a recorded id found in this same list, so the answer carries a refusal rather than a value to write. The node's position-level clinical labels are not passed on.
+
 ## [0.48.42] — 2026-12-19
 
 - **A memory-busy registry says it is busy, and when to retry**: registry 0.38.5 answers `/validate`, `/check`, `/derived` and `/drafts` with `503 spec_memory_busy` and a `Retry-After` when it has no room for another spec. `registry_validate`, `registry_check`, `remote_derive` and `remote_draft` now say the instance is busy, that the refusal spent no token, and to re-run after the wait it named. `remote_derive` had read any 503 as a missing lane snapshot.

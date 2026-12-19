@@ -19,10 +19,16 @@ than trusted from the prose.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from urllib.parse import quote
 
+from just_dna_enricher.litvar import LitvarClient, LitvarError
+from just_dna_enricher.net import RETIRED, could_not_ask_reason
+
 from just_module_creator.net import HttpService, ServiceUnavailable
+
+log = logging.getLogger(__name__)
 
 #: Read-only and credential-free. One request per second is the courtesy budget
 #: the handout used and is not a published limit.
@@ -190,4 +196,61 @@ def collapse(answers: list[AlleleAnswer]) -> tuple[list[str], str | None]:
         f"{len(ids)} of these expressions name DIFFERENT alleles, so the readings are not "
         "spellings of one thing and choosing between them is a judgement about this row. "
         "Registration alone does not rank them: keep every candidate beside whatever settles it."
+    )
+
+
+# ── The other direction: which CAIDs an rsID stands for (RM151) ─────────────────────────────
+
+#: Why the ids are not a value to write. `check_literature_coverage` (upstream's
+#: `_matching_caids`) takes a `resolution.csv` CAID that appears in this same LitVar
+#: list as the module's allele without asking the registry, so a CAID copied from here
+#: makes that check agree with itself, and on an rsID with several ALTs it can agree on
+#: the wrong one (§2, a value filled from the source that checks it).
+CAID_REFUSAL = (
+    "Not a value for `resolution.csv`'s `caid`: the literature-coverage check accepts a "
+    "recorded CAID found in this same LitVar list as the module's allele without asking the "
+    "allele registry, so a copied one makes that check agree with itself, and with several "
+    "ids it can agree on the wrong ALT. LitVar lists the ids without saying which ALT each is."
+)
+
+
+@dataclass(frozen=True)
+class RsidAlleleIds:
+    """What LitVar's position node for one rsID lists as its ClinGen allele ids.
+
+    `caids` is None when nothing was established (`state` "unchecked", `reason` why) and
+    an empty list when LitVar answered with none, which `state` splits into two facts: no
+    node for the rsID, or a node that lists no id.
+    """
+
+    rsid: str
+    state: str
+    caids: list[str] | None
+    node_id: str | None = None
+    reason: str | None = None
+
+
+def litvar_allele_ids(client: LitvarClient, rsid: str) -> RsidAlleleIds:
+    """Ask LitVar which CAIDs its position node for `rsid` lists, keeping four outcomes apart.
+
+    Only the node's `clingen_ids` is read. Its `data_clinical_significance` is the
+    position's, not an allele's, and is never passed on: `clin_sig` is checked against
+    ClinVar, and a position-level label would read as an allele's verdict (F86).
+    """
+    try:
+        node = client.position_node(rsid)
+        if node is None:
+            return RsidAlleleIds(rsid=rsid, state="not_indexed", caids=[])
+        detail = client.node(node.node_id) or {}
+    except LitvarError as exc:
+        log.warning("LitVar could not answer for %s (%s)", rsid, exc)
+        reason = "index_retired" if could_not_ask_reason(exc) == RETIRED else "index_unreachable"
+        return RsidAlleleIds(rsid=rsid, state="unchecked", caids=None, reason=reason)
+    raw = detail.get("clingen_ids") or []
+    caids = sorted({str(c).strip().upper() for c in raw if str(c).strip()})
+    return RsidAlleleIds(
+        rsid=rsid,
+        state="listed" if caids else "indexed_without_ids",
+        caids=caids,
+        node_id=node.node_id,
     )
