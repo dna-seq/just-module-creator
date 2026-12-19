@@ -351,6 +351,20 @@ loop_module_status:
   unchanged: The rows are still not compared with an independent human curation; the review that put 3.0.0 on
     hold was just-dna-curation's model-reviewer, a model. The section's counts stay those of 16 and 18 November
     (164 rows); 3.0.1 reports 172 loci.
+title_quote_refusal:
+  checked: '2026-12-19'
+  fact: The lead's 626dbfc (RM149, F45, on main after 0.48.41, unreleased when read) adds write_provenance_quote,
+    which re-reads the paper and refuses a passage not verbatim there, or equal to the article's title or a piece
+    of it, then writes the cell and curator and logs the move. Before it, a quote was a hand edit nothing checked
+    before it landed.
+  unchanged: Every sentence of the master still holds. The design section says the assistant may locate a
+    verbatim quote and that a curator field records who did; the Results paragraph reports the 3,668 title-quotes
+    of the audit and that the quote check never ran on them. Neither says what the plugin does against a title
+    quote now, so no applied edit.
+  proposed: New text, for the person, after the journal (desk issue 553), and only once a release carries the
+    tool (name its version then). In Results, after "The quote check had never run on them.", add "Since version
+    <release>, the plugin writes a quote through a tool that reads the paper again and refuses a passage that is
+    not verbatim in it, or that repeats its title." Appendix tables stay at 0.27.0 (desk issue 369's default).
 publication_sequence:
 - Recover paper2 later-round raw outputs and tie the printed table to exact prompt/reference/model/host/plugin/server-build/attempt
   identifiers before posting. Git distinguishes this round from the committed preparation corpus; no numerical
