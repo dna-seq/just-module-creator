@@ -115,6 +115,19 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**RM151's `clingen_alleles`, 2026-12-19 06:32-06:35Z, 0.48.43, host MCP — holds, nothing filed.** The four
+outcomes come back distinct and correctly labelled: `listed` with one id for HFE rs1800562 (CA113795) and two
+for rs146519482 (CA346923, CA354214), both as the changelog says; `unchecked` with `reason: "offline"` under
+`offline=true`; `unchecked` with `reason: "no_rsid"` for a coordinate key; and `not_indexed` with `caids: []`
+for rs2152382691, which LitVar does not index. The refusal travels on every one of them, including the empty
+ones, and says why a copied id would make the coverage check agree with itself. rs146519482 has three alts and
+two ids, which is exactly the case the refusal warns about, and the answer does not guess the pairing.
+
+Beside it, **F191 still reproduces on 0.48.43** (it is open and upstream's, S186): `lookup_variant` answers
+`rsid_state: "live"` for rs2152382691, which dbSNP holds as `unsupported_snapshot_data`. The offline call is
+honest by contrast — `rsid_state: null` with "offline: rsID currency and frequencies were not checked",
+rather than a stale "live".
+
 **RM154 and the unresolved causes, 2026-12-19 05:33-05:40Z, 0.48.43, polygon.** The new surface holds:
 `unresolved_causes` names `allele_mismatch_other_strand` (rs429358, authored as its own complement) and
 `allele_mismatch` (rs2152382691), each with the registry's remedy, in `blocking` under strict and in
