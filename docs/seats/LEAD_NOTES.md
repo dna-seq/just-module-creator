@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 06:20 CET (session cc0583cf):**
+
+- **On main, unreleased: 38344d5 and ab6be0c.** ab6be0c is F268's half: `enrich_module` names each `resolution.csv`
+  row a run dropped (`resolution_rows_dropped`, null when not counted) and prints a `source=manual` one whole in
+  `warnings`; the `note`, `cli_map`'s `--rederive` sentence and `module-enrich` say what runs. Tried live offline on an
+  HFE copy with S212's two rows: 15 lines to 13, both named. F268 stays open in `dogfooding.md` as upstream's (S212:
+  their sentence fixed on main, RM569 proposed, none released). Release both with the next batch. Full suite 1399 passed; pushed.
+- **F274 rerun (2026-12-19 05:5x):** the Nature case (10.1038/s41588-018-0183-z) now `publisher_pattern`, as expected.
+  Springer 31049640 and BMC 10.1186/1471-2350-14-75 met Europe PMC 503 again (curl timed out too): unchecked, not
+  passed. Springer fell back to the pattern with the same two files; BMC's legacy DOI has no ESM stem, so
+  `not_determinable` with its reason, which is honest (old BMC ESM names are not derivable from the DOI). Rerun those
+  two when Europe PMC answers: `uv run python data/interim/f274_live.py > data/interim/f274_after.log`.
+- **Run suites off `/data`** (sysadmin 651995288: `/data` at 100 % busy; `/tmp` is a 65 GB ext4 elsewhere, and
+  `~/data/sources/just-module-creator` is an SSD copy, at 7d1cf9b, not ours to drive without asking the sysadmin).
+
 **State at 2026-12-19 05:55 CET (session 389583a6):**
 
 - **On main, unreleased: 38344d5** `list_supplementary` asks the publisher's pattern when no listed file is served
@@ -32,7 +47,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Kit pin v0.1.387.** Helper: `data/interim/move_finding.py F# "status"` (this machine only).
 - **Next, in order:**
   1. ~~`list_supplementary` NIHMS~~: done in 38344d5.
-  2. `enrich_module`'s `note` (F268's half of ours). Plan (2026-12-19): snapshot `resolution.csv` by
+  2. ~~`enrich_module`'s `note` (F268's half of ours)~~: done in ab6be0c. Plan (2026-12-19): snapshot `resolution.csv` by
      `hints.key_fields("resolution.csv")` (`variant_key`) before the run, read it after, report the dropped keys in a
      new `EnrichReport.resolution_rows_dropped` with status/source, a warning that prints a `source=manual` row whole
      so it can be restored, and reword `_REGENERATE_NOTE` and `skills/module-enrich/GUIDE.md` line ~258 (a row no
