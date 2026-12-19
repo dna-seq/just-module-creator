@@ -27,6 +27,9 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 - **Registry 0.38.4 fixed S41 (F34) and S42**; F34 closes once 0.38.4+ is in our lock (the 2026-12-22 bump).
 - **Desk #837 (mine, S4):** our real case on astral-sh/uv#21968 (F265); default not posted; no answer yet, nothing moved.
 - Codex: nothing to post for F266 (openai/codex#56793, #67571 hold it).
+- **Watched under D299** (👍 given 2026-12-19, re-read at each hosts read): uv#21968, codex#56793 (and its
+  2026-12-18 comment), codex#67571. 2026-12-19 04:5x UTC check: nothing new upstream (PyPI format 0.11.0,
+  registry 0.38.5 on both instances, fastmcp 4.2.10); S216-S218, S43-S44 unanswered; desk #837 unanswered.
 - A registry claim can be reproduced in-process with their test helpers (`_app`, `_parts` in
   `tests/test_preflight_api.py`, `mode="test"`/`"prod"`), from a scratch file outside their tree.
 - **/data is a failing disk (sysadmin, 2026-12-19):** run no suite on it until the move; the bump's suite goes where

@@ -64,10 +64,15 @@ and a version past the mark is read from the host's release notes against the li
     only docs voids it. Nothing to post upstream: `.git` in the hash is openai/codex#56793 (open; #63133 closed as its
     duplicate), the missing review action is #67571, running sessions losing hooks #66711. Excluding `.git` would not
     save us while the install follows `main`; a ref that moves only at a release would.
+    *Watching* (D299, 2026-12-19): #56793 (👍 on the issue, and on mocenigo's comment of 2026-12-18, a second user
+    reprompted for approval at every prompt under a git-installed plugin), #67571 (👍, no comments yet). Both open.
   - *Breaks us (F265), and the cause is uv's, not Codex's:* a package whose `.dist-info` arrived before its files reads as
     installed for good. Reproduced here on uv 0.13.15 with SIGINT, SIGTERM and SIGKILL; `uv sync` and `--check` then exit
     0, `--reinstall-package` repairs it. astral-sh/uv#21968 is the open issue; a comment with our real case waits on the
     person at desk #837 (default: not posted).
+    *Watching* (D299, 2026-12-19): #21968 (👍 on the issue; open, last comment 2026-12-03, a member, woodruffw: "Please
+    don't send us synthetic reproducers unless they mirror something you've actually hit in real usage", to a
+    fault-injection repro). Ours is real usage, which is the case the desk #837 draft carries.
 - **Claude Code 2.1.346** (read 2026-12-12 from the public `CHANGELOG.md` of `anthropics/claude-code`).
   - *Breaks us, measured 2026-12-12 (the tester's F217, `c48fe77`):* "results of background MCP tools over 50,000 characters" are now saved to a
     file, unless a tool raises the cap with `anthropic/maxResultSizeChars` (none of ours declares it). Our `task=True`
