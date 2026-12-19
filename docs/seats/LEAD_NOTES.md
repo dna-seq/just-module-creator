@@ -4,6 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 ~23:00 CET (session df6edd68):**
+
+- **On main, unreleased: 4913c75**: the F284 `blocking` line and F171's `compile_module` next step no longer quote
+  the compiler clause RM584 removes (liaison 652246274); both read under 0.11 and RM584. Suite 1452 passed.
+- **Desk #885, #886 built and withdrawn** (D327 hand run, agents-kit/builder 652936544): `scripts/suite.sh`
+  (75ce8b0) and `scripts/release.sh VERSION "summary"` + `scripts/installed_compile.py` (41d1a52). **Release with
+  `scripts/release.sh`**; its first whole run is the next release. Announcement, notes and state stay by hand.
+- **Desk #808, #884 adopted and withdrawn, my habits now:** a held kit release gets a reaction, no status line, and
+  the batch's move is reported once when it lands; a stop report at the usage limit is 8 lines at most.
+- **Kit v0.1.389** (supersedes v0.1.388) is held for the daily Claude batch, due 2026-12-20 03:37 CET:
+  `bin/move-to-tag.py --take v0.1.389` when the watchdog says.
+- Registry 0.38.6 live on both (S44/F278 fixed); the liaison's 2026-12-22 bump takes the client.
+- **`/data` now mounts with `fmask=0022`**: files a checkout writes are 664, so `scripts/*` lost their x bit on disk
+  (git's index still says 100755). `chmod +x` restored them here. `/data/sources/CLAUDE.md` still says every file
+  looks executable; that file is the person's.
+
 **State at 2026-12-19 07:30 CET (session 8cd608eb):**
 
 - **F284 fixed on main, unreleased** (c32091c, fc5bd91): under strict, a `blocking` line right under the errors line
