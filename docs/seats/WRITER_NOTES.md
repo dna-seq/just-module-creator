@@ -122,9 +122,12 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   `sec:loop` now speaks of the two weeks only, and Limitations lost its clause on production waiting. Saying that 3.0.1
   is published is new text: a proposal in the record's `loop_module_status`, after #553, as is moving the section's
   counts (16 and 18 November) to 3.0.1's 172 loci.
-- **Daily line** for 2026-12-16's work owed at the first turn of 2026-12-17.
-- **October shuts down** Fri 2026-12-18 08:20 CET for power cuts (the sysadmin, zulip 650756919).
-- **Daily line** for 2026-12-15's work posted 2026-12-16 (zulip 650561917).
+- **Pass 2026-12-19** (03:40 CET, after october's shutdown): desk #553 #369 #484 #485 #524 unchanged, no co-author
+  commit, paper 1's text unmoved since fbc6106 (its RECORD and CLAIMS only). v0.48.40 is out and F265 holds on it
+  (002f039): the install sentence needs no caveat, no edit made. Daily line for 2026-12-16 posted (zulip 651967698).
+- **October shuts down** Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
+  reformatted (the sysadmin, zulip 651754929, 651966653, 650876124): `sources` is in the copy, so `reviews/` travels.
+  Keep writes on /data small; everything of this seat's is on origin/main.
 
 ## Blind spots
 
