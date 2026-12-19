@@ -280,6 +280,7 @@ uv sync
 uv run pytest                                  # -vvv when diagnosing
 nice -n 18 uv run pytest -n 4                  # pytest-xdist: the whole suite in ~1.5 min, not ~8
 scripts/suite.sh                               # the same, log and pytest's exit code in data/interim/; PASS/FAIL from that code; refuses an unsynced bump
+scripts/release.sh X.Y.Z "what it carries"     # the lead's release: suite, bump, polygon rehearsal, push, tag, reinstall, installed compile; stops at the first failure
 uv run ruff check . && uv run pyright
 uv run just-module-creator stdio
 uv run just-module-creator http --port 3011
