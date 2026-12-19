@@ -42,7 +42,7 @@ from mcp.types import ClientCapabilities, ElicitationCapability, ToolAnnotations
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult
 from pydantic import BaseModel
 
-from just_module_creator import audit, authored_checks, logscan, trace
+from just_module_creator import audit, authored_checks, dryrun, logscan, trace
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     AuditReport,
@@ -435,8 +435,8 @@ def _machine_kind(name: str) -> str:
 # plain compile ships a row the registry's strict compile refuses. The repair that exists
 # here is placing the row with the network on. Matched on the refusal's own wording because
 # upstream gives it no code; `tests/test_pipeline.py` drives the real compiler to produce it,
-# so a reworded refusal fails that test instead of silently dropping this line.
-_UNPLACED_REFUSAL = "unresolved genomic positions after resolution"
+# so a reworded refusal fails that test instead of silently dropping this line. The anchor is
+# `dryrun.UNPLACED_REFUSAL`, shared with `registry_check` (F284).
 _UNPLACED_NEXT_STEP = (
     "This tool does not take `ensembl_cache=`, and a non-strict compile ships the rows the "
     "registry's strict compile refuses. Place them with the network on: `enrich_module` if "
@@ -448,7 +448,7 @@ _UNPLACED_NEXT_STEP = (
 
 def _unplaced_next_step(errors: list[str]) -> str | None:
     """Our repair for upstream's strict unplaced-row refusal, or None when it did not fire."""
-    return _UNPLACED_NEXT_STEP if any(_UNPLACED_REFUSAL in e for e in errors) else None
+    return _UNPLACED_NEXT_STEP if any(dryrun.UNPLACED_REFUSAL in e for e in errors) else None
 
 
 # F172. `record_decision`'s approval question, asked as an input request on the 2026-07-28 wire:

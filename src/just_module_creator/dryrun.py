@@ -421,10 +421,13 @@ def _vrs(block: VrsCoverage, out: AlwaysRunReading) -> None:
 #: an answer the same sources give again.
 TRANSIENT_CAUSES: frozenset[str] = frozenset({"unreachable", "unanchored"})
 
-#: The remedy the compiler's strict refusal prescribes for every unplaced row
-#: (`just_dna_compiler.compiler.resolution_step.unplaced_refusal`). A test builds the
-#: refusal with that function, so a rewording upstream fails there rather than here.
-CACHE_REMEDY = "ensembl_cache="
+#: The compiler's strict refusal of rows left with no position
+#: (`just_dna_compiler.compiler.resolution_step.unplaced_refusal`), which upstream gives no code,
+#: so it is matched on its wording. One anchor for both readers of it: `compile_module`'s
+#: next step (F171, `tools/authoring.py`) and `registry_check`'s line beside it (F284).
+#: `tests/test_pipeline.py` drives the real compiler to produce it and `tests/test_dryrun.py`
+#: builds it with that function, so a rewording upstream fails there.
+UNPLACED_REFUSAL = "unresolved genomic positions after resolution"
 
 
 def cache_remedy_misapplied(
@@ -439,7 +442,7 @@ def cache_remedy_misapplied(
     the registry compiles strict at publish whatever the dry run asked, and the sources gave
     their answer. Upstream's sentence stays verbatim in `errors`; this line sits beside it.
     """
-    if not any(CACHE_REMEDY in e for e in errors):
+    if not any(UNPLACED_REFUSAL in e for e in errors):
         return None
     named = sorted(
         {

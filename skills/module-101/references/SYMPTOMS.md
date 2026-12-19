@@ -300,6 +300,8 @@ pins it off ([`module-compile`](../../module-compile/GUIDE.md), "the two traps")
 the rows with the network on: `enrich_module` if there is no `resolution.csv`,
 `refresh_sidecar(sidecar="resolution")` if there is one. An offline pass can leave a row unplaced that a
 live source places. A row still unplaced online is a curation decision (its rsID, or the row).
+On `registry_check`, a row with an `unresolved:` line already has its cause from the registry's own
+sources: fix that row as the line says; a `blocking` line under `errors` names those rows.
 `compile_module` returns the same repair in `next_step`.
 
 **`validate` says `valid` and `compile` then refuses**

@@ -474,7 +474,7 @@ def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_ca
         for rsid in ("rs1801133", "rs6567160")
     ]
     refusal = unplaced_refusal(rows)
-    assert refusal and dryrun.CACHE_REMEDY in refusal[0], "the anchor left upstream's sentence"
+    assert refusal and dryrun.UNPLACED_REFUSAL in refusal[0], "the anchor left upstream's sentence"
 
     out = _check_with(
         {
