@@ -26,8 +26,15 @@ from typing import Any
 
 import httpx
 from just_dna_enricher.eutils import EutilsClient, EutilsSettings
+from just_dna_enricher.expression import (
+    ATLAS_CLIENT_AVAILABLE,
+    AtlasUnavailable,
+    ExpressionUnavailable,
+    connect,
+)
 from just_dna_enricher.grch37 import Grch37Client, Grch37Settings
 from just_dna_enricher.literature import CrossrefClient, EuropePmcClient
+from just_dna_enricher.locations import env_value
 from just_dna_enricher.lookup import LookupClients
 from just_dna_enricher.net import PacingGate, attempt_floor
 from tenacity import RetryCallState, retry, retry_if_exception_type, wait_exponential_jitter
@@ -64,6 +71,52 @@ class ServiceGate(PacingGate):
     def wait(self) -> None:
         with self.lock:
             super().wait()
+
+
+#: Seconds between Atlas requests on the gate we inject. Upstream's own default is zero "on a
+#: measurement" (`atlas_client.ATLAS_REQUEST_INTERVAL`) and it asks an injecting caller to choose;
+#: we keep theirs. Not imported from there because that module is the guarded half of the
+#: `atlas` extra; `tests/test_passes.py` compares the two.
+ATLAS_INTERVAL = 0.0
+
+
+class QueryStopped(Exception):
+    """The caller stopped the tool; raised from a gate so the query ends before its next request."""
+
+
+@dataclass
+class StoppableGate(ServiceGate):
+    """A ``ServiceGate`` that refuses the next request once ``stop`` is set (RM153).
+
+    Upstream's Atlas client waits on its gate before every attempt, the next page included,
+    and an exception from ``wait()`` is neither retried nor translated (compiler S210's answer:
+    "lean on it"). So setting ``stop`` from the event loop ends a running interval query at
+    its next page, and what it had collected is dropped with it.
+    """
+
+    stop: threading.Event = field(default_factory=threading.Event, repr=False, compare=False)
+
+    def wait(self) -> None:
+        if self.stop.is_set():
+            raise QueryStopped("the caller stopped this query before its next request")
+        super().wait()
+
+
+def new_atlas_client(gate: StoppableGate) -> Any:
+    """Upstream's Atlas client on a gate the tool can stop, or None to let upstream refuse.
+
+    None when no client can be built (no ``ALPHAGENOME_API_KEY``, no ``atlas`` bindings):
+    ``enrich_expression`` then refuses with its own message before any query. The key is
+    read as upstream's own connect reads it, through public ``env_value``. A handshake that
+    fails is upstream's ``ExpressionUnavailable``, the error its own connect would raise.
+    """
+    key = env_value("ALPHAGENOME_API_KEY") or ""
+    if not ATLAS_CLIENT_AVAILABLE or not key:
+        return None
+    try:
+        return connect(key, gate=gate)
+    except AtlasUnavailable as exc:
+        raise ExpressionUnavailable(f"the Atlas did not answer the handshake: {exc}") from exc
 
 
 def _retry_after_seconds(response: httpx.Response) -> float | None:

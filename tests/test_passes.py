@@ -16,7 +16,10 @@ import shutil
 import time
 from dataclasses import fields
 from pathlib import Path
+from types import SimpleNamespace
 
+import anyio
+import just_dna_enricher.expression as upstream_expression
 import just_dna_format.verification as upstream_verification
 import pytest
 import yaml
@@ -31,6 +34,7 @@ from just_dna_compiler.draft import (
     stub_template,
 )
 from just_dna_enricher.answer_store import AnswerUsage
+from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
@@ -46,8 +50,10 @@ from just_dna_enricher.vrs import MintResult
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
 
+from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
 from just_module_creator.models import DraftResult
+from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes
 from just_module_creator.tools.passes import (
@@ -3156,3 +3162,79 @@ async def test_enrich_module_counts_zero_dropped_rather_than_nothing(
     async with make_client(offline_settings()) as client:
         failed = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
     assert not failed.success and failed.resolution_rows_dropped is None
+
+
+# --------------------------------------------------------------------------- #
+# RM153 — stopping enrich_expression_effects stops the Atlas query
+# --------------------------------------------------------------------------- #
+class _EndlessAtlas:
+    """The list RPC, answering every page with another token, as a whole gene's query does.
+
+    Its pages carry no variant, so upstream's covered-interval stop never ends the walk
+    either; `cap` is there only so a regression ends the test rather than the suite.
+    """
+
+    cap = 400
+
+    def __init__(self) -> None:
+        self.pages = 0
+
+    def ListDenseVariantScores(self, _request, metadata=None):  # noqa: N802 - the gRPC stub's name
+        self.pages += 1
+        time.sleep(0.01)
+        token = "" if self.pages >= self.cap else f"page-{self.pages}"
+        return SimpleNamespace(variant_scores=[], next_page_token=token)
+
+
+@pytest.fixture
+def endless_atlas(monkeypatch) -> _EndlessAtlas:
+    """Upstream's own `AtlasClient` over the stub, on whatever gate our code injects."""
+    stub = _EndlessAtlas()
+    monkeypatch.setenv("ALPHAGENOME_API_KEY", "stub-key")
+    def _connect(key: str, *, gate=None) -> AtlasClient:
+        return AtlasClient(stub, api_key=key, gate=gate)
+
+    monkeypatch.setattr(net, "connect", _connect)
+    # Upstream's own connect too, so a path that injects no client meets the stub, not the Atlas.
+    monkeypatch.setattr(upstream_expression, "connect", _connect)
+    return stub
+
+
+async def _cancel_midway(endless: _EndlessAtlas, **arguments: object) -> tuple[int, int]:
+    """Run the tool's own function, cancel it once pages flow, and count pages after."""
+    tool = await build_server(settings=_online_settings()).get_tool("enrich_expression_effects")
+    with anyio.move_on_after(5):
+        async with anyio.create_task_group() as group:
+            group.start_soon(lambda: tool.fn(**arguments))
+            while endless.pages < 5:
+                await anyio.sleep(0.01)
+            group.cancel_scope.cancel()
+    at_stop = endless.pages
+    await anyio.sleep(0.3)
+    return at_stop, endless.pages
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        {"gene": "HFE", "chrom": "6", "start": 26087508, "end": 26087528},
+        {"rows": True},
+    ],
+    ids=["interval", "rows"],
+)
+async def test_a_cancelled_expression_pass_stops_at_the_next_page(
+    tmp_path, endless_atlas, form
+):
+    """F259 point 4: a stopped task left its Atlas query running, memory climbing."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    at_stop, later = await _cancel_midway(endless_atlas, spec_dir=str(spec), **form)
+    assert at_stop >= 5, "the query never started, so nothing was stopped"
+    assert later <= at_stop + 1, f"{later - at_stop} pages asked after the stop"
+    assert later < _EndlessAtlas.cap
+    assert not (spec / "expression_effects.csv").exists()
+
+
+def test_the_injected_atlas_gate_keeps_upstreams_interval():
+    """`net.ATLAS_INTERVAL` restates a number the guarded `atlas_client` owns."""
+    assert net.ATLAS_INTERVAL == ATLAS_REQUEST_INTERVAL

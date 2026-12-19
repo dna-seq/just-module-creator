@@ -9,6 +9,22 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM153 — DONE 2026-12-19 (unreleased) — stopping `enrich_expression_effects` stops the query
+
+**State:** unattended (F259, point 4) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+A stopped task leaves its Atlas query running and its memory growing (5.3 to 8.9 GB in about 95 s, ended by SIGKILL).
+The liaison found a way through the public client (zulip 650487384): `atlas_client.connect(key, gate=...)` waits on
+the gate before every page, and an exception from its `wait()` leaves `score_interval` at once. Shown on a stub,
+not on the live Atlas; whether upstream supports that use is asked in compiler S210. **Read S210's answer first.**
+
+**Done when** a cancelled task stops at the next page, in both the interval and the rows form, with a test that fails
+without the gate, and the tool's description drops its sentence saying a stop does not stop the query.
+
+**Done:** compiler S210 answered "lean on it": the gate is waited on before every attempt, and what it raises is neither retried nor translated. `net.StoppableGate` refuses the next request once its `stop` is set, `net.new_atlas_client` builds upstream's client on it, and `passes._until_stopped` runs the pass on an abandoned worker thread and sets `stop` when the task is cancelled. Both forms inject that client (the rows form one client for every window). `test_a_cancelled_expression_pass_stops_at_the_next_page` runs upstream's `AtlasClient` over an endless stub of the list RPC: at most one page after the stop, nothing written; against the previous `passes.py` both forms ran all 400 pages. Not measured against the live Atlas.
+
+---
+
 ## RM149 — DONE 2026-12-19 (unreleased) — write a located `provenance_quote` through a tool that checks and logs it
 
 **State:** unattended (decided by the lead 2026-12-15, from F45; no fork: the shape is F45's own) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15

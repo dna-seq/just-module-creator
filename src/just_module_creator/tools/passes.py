@@ -41,7 +41,7 @@ import io
 import re
 import time
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -150,7 +150,12 @@ from just_module_creator.models import (
     NearbyGeneOut,
     RankedExpressionEffect,
 )
-from just_module_creator.net import NetworkServices
+from just_module_creator.net import (
+    ATLAS_INTERVAL,
+    NetworkServices,
+    StoppableGate,
+    new_atlas_client,
+)
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     answered,
@@ -2533,8 +2538,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `dry_run` returns the plan and asks nothing, in either form: for an interval,
         `interval`, `estimated_snvs` and `estimated_minutes`. Give all of `chrom`,
         `start` and `end` or none; with none, the whole gene is the interval.
-        **Stopping this task does not stop a query already sent**: it runs on, holding
-        memory, so price a whole gene before starting one.
+        Stopping this task stops the query at its next page and writes nothing; a page
+        already asked finishes first.
 
         **This makes the module non-commercial and there is no way to run it otherwise.**
         AlphaGenome **Atlas** output is non-commercial-only, so `use` defaults to
@@ -2625,18 +2630,21 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         # Narrow-first: `ExpressionUnavailable` subclasses `ExpressionError`, so a
         # parent-first pair would make the outage arm dead code that raises nothing.
         # `tests/test_passes.py` walks the AST for exactly this.
+        gate = StoppableGate(interval=ATLAS_INTERVAL)
         try:
-            result = await run_sync(
+            result = await _until_stopped(
+                gate,
                 lambda: enrich_expression(
                     target,
                     gene,
                     chrom=chrom,
                     start=start,
                     end=end,
+                    client=new_atlas_client(gate),
                     min_score=min_score,
                     max_rows=max_rows,
                     declared_use=declared,
-                )
+                ),
             )
         except ExpressionUnavailable as exc:
             return ExpressionReport(
@@ -2902,6 +2910,22 @@ def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
     )
 
 
+async def _until_stopped[T](gate: StoppableGate, work: Callable[[], T]) -> T:
+    """Run `work` on a worker thread; a cancelled caller ends its Atlas query at the next page.
+
+    RM153: `run_sync`'s default waits for the thread, so a stopped task held its query (5.3
+    to 8.9 GB in 95 s, F259). Abandoning the thread lets the cancellation unwind here at
+    once, and setting the gate's `stop` makes the thread's next request raise, which upstream
+    neither retries nor translates (S210): it leaves `score_interval` before anything is
+    written. A query whose last page had already come back still writes.
+    """
+    try:
+        return await run_sync(work, abandon_on_cancel=True)
+    except anyio.get_cancelled_exc_class():
+        gate.stop.set()
+        raise
+
+
 class _NothingAsked(tuple):
     """An empty answer upstream does not read as "the Atlas scored nothing here".
 
@@ -3032,6 +3056,16 @@ async def _expression_for_rows(
     # F141: measured, because the plan's figure is a best case. One 21 bp window took
     # from 4 s to 3 min across five calls, with no cause known.
     durations: list[float] = []
+    # One client for every window, on a gate a cancelled task stops (RM153); built on the
+    # first window's worker thread, because the handshake blocks.
+    gate = StoppableGate(interval=ATLAS_INTERVAL)
+    atlas: list[Any] = []
+
+    def _atlas() -> Any:
+        if not atlas:
+            atlas.append(new_atlas_client(gate))
+        return atlas[0]
+
     if not dry_run:
         for gene, chrom, start, end in windows:
             if ctx:
@@ -3039,18 +3073,20 @@ async def _expression_for_rows(
                 await ctx.report_progress(progress=ran, total=planned)
             began = time.monotonic()
             try:
-                result = await run_sync(
+                result = await _until_stopped(
+                    gate,
                     lambda g=gene, c=chrom, s=start, e=end: enrich_expression(
                         target,
                         g,
                         chrom=c,
                         start=s,
                         end=e,
+                        client=_atlas(),
                         min_score=min_score,
                         max_rows=max_rows,
                         declared_use=declared,
                         write=True,
-                    )
+                    ),
                 )
             except ExpressionUnavailable as exc:
                 durations.append(time.monotonic() - began)
