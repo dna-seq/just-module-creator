@@ -53,7 +53,7 @@ verification record over these citations) and it is not a provenance ledger (`li
 | `rsid` / `chrom` / `start` / `ref` | **author**, or **drafter** (same function; it copies whichever identity the matching `variants.csv` row got, or the coordinate when the rsID is multi-allelic) |
 | `population`, `p_value`, `p_value_num`, `conclusion`, `study_design`, `stat_significance`, `effect_size`, `effect_measure`, `effect_allele`, `trait_efo_id` | **author only.** No drafter and no enricher pass has ever written one. `_study_rows` constructs `StudyRow(rsid=…, pmid=…, **coordinate)` and nothing else (`clinvar_draft.py`) |
 | `doi` | **author.** The literature pass *reads* PubMed's DOI and writes it onto `literature.csv`, never here — `literature.py`: *"Neither is ever written back into `studies.csv` — the enricher does not edit authored files, because `content_signature` is defined as reference-independent"* |
-| `provenance_quote`, `provenance_regex` | **author only**, and see the refusals below |
+| `provenance_quote`, `provenance_regex` | **author only**, and see the refusals below. A quote is written through `write_provenance_quote`, which checks it against the paper and logs the move |
 | `module` (parquet only) | **compiler-stamped** from the module name (`compiler.py`); stripped again by `_write_studies_csv`, so a reverse round-trip never authors it |
 | `neg_log10_p` (parquet only) | **compiler-derived** from `p_value_num` (`spec.py`, materialized `compiler.py`). Deliberately absent from the CSV writer (`compiler.py`) — re-emitting it would author a value the next compile recomputes |
 | registry-stamped | **none.** The registry stamps identity onto `module_spec.yaml`, never onto a data row |

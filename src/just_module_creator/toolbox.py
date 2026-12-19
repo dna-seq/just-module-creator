@@ -120,7 +120,8 @@ GROUPS: tuple[Group, ...] = (
     Group(
         "evidence",
         "Read a paper: a legal copy, its full text, who cited it, and the "
-        "supplementary tables its per-variant numbers are actually in.",
+        "supplementary tables its per-variant numbers are actually in; then write a "
+        "passage you located into provenance_quote, checked against it.",
         (
             "lookup_open_access",
             "fetch_fulltext",
@@ -129,8 +130,9 @@ GROUPS: tuple[Group, ...] = (
             "fetch_supplementary",
             "describe_supplementary",
             "read_supplementary",
+            "write_provenance_quote",
         ),
-        7100,
+        9265,
     ),
     Group(
         "identifiers",

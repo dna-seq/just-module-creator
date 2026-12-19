@@ -1,0 +1,2 @@
+981 npgopen Genetics in Medicine Genet Med PMC5632818 5632818 5632818 28492532 10.1038/gim.2017.37 Sherloc: a comprehensive refinement of the ACMG–AMP variant classification criteria
+While it is clear that a variant present in 5% of the population cannot be a cause of a rare, monogenic disease, this is also true for variants at much lower frequencies.

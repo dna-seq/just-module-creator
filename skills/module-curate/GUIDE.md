@@ -28,7 +28,7 @@ filling or correcting a cell is legitimate. What is owed is an honest split:
 | | |
 |---|---|
 | **evident and mechanical** — a rename, a deprecated spelling, a column that moved, a defaulted cell left empty | **apply it, say nothing** |
-| **checked or authored** — `genotype`, `weight`, `clin_sig`, `state`, `direction`, a `conclusion`, a `provenance_quote` | **never write it quietly. Surface it** |
+| **checked or authored** — `genotype`, `weight`, `clin_sig`, `state`, `direction`, a `conclusion`, a `provenance_quote` | **never write it quietly. Surface it** (a located `provenance_quote` goes in through `write_provenance_quote`, which checks it and logs the move) |
 
 **When you cannot tell which side a case is on, surface it.** Over-surfacing is recoverable; a silent
 wrong write is not.

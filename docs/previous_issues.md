@@ -6,6 +6,43 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F45 — no tool writes an authored cell, so no authoring move can go through the log that policy requires
+
+**Found:** 2026-08-20, editing 69 `provenance_quote` cells · **Severity:** high · **Status:** fixed 2026-12-19 on main, unreleased: `write_provenance_quote` (RM149) checks a located passage against the paper it fetches (verbatim, not the title), writes the cell and `curator` on the one row, and logs the move; `find-evidence` teaches it instead of a hand edit
+
+`CLAUDE.md` §2's counterstance has three parts, and the second is *"every authoring move goes
+through the log… there's a whole `logs/` surface for this and I would want to have every authoring
+move going through any tool logged"*, with the corollary *"a move the agent makes by hand is harder
+to capture, so make it go through a skill that logs"*.
+
+**There is no such tool and no such skill.** The write surface is `scaffold_module`, the drafters,
+the enrich passes, `compile_module` and `close_module`. Not one of them writes a cell an author
+chose. So the central authoring act — deciding what goes in a cell and putting it there — happens
+entirely outside the product, and therefore outside anything that could log it.
+
+**Measured by doing it.** Replacing the quotes meant `uv run python` with a `csv.DictWriter`, driven
+by hand. Per §7 that is the exercise stopping: I stepped outside the product, and I am recording it
+rather than presenting the script as a method. The log entry the policy asks for
+(`logs/quote-remediation.log`) I then *typed*, which is exactly the "harder to capture" case the
+corollary predicts — nothing verified it against what actually changed, and nothing would have
+noticed if I had written a different number.
+
+**What a fix looks like, and the ordering matters.** The smallest honest thing is not a general cell
+writer. It is a tool per *decided* authoring move, each of which appends its own log line: for this
+case, something like `write_provenance_quote(spec_dir, rsid, pmid, quote|null, located_by, reason)`
+that verifies the quote is verbatim in the retrieved text before writing, refuses a string equal to
+the article's title, and appends to `logs/`. That is small, it is auditable, and the log becomes a
+record of what happened rather than a note about it.
+
+**Why the general version is wrong.** A `write_cell(table, row, column, value)` tool would put the
+same tooling behind a `weight`, a `clin_sig` and a `conclusion` — the values §10 says an agent must
+put in the decision list rather than write. The write surface should widen one *decision* at a
+time, not one *column* at a time.
+
+**Status (2026-09-25): partly addressed.** `record_override` (RM16) logs a hand edit to `logs/authoring.log`, and `prune_rows` (`F104`, 0.39.0) is the first write tool shaped around a decision: it applies an author's keep-list and logs it. No tool writes a `provenance_quote` or checks it against the fetched text before writing, which is the tool this entry proposed.
+
+**Decided (lead, 2026-12-15):** the proposed tool is built as RM149 (`docs/ROADMAP.md`), `unattended`; this entry moves when it lands.
+
 ## F283 — the first-install repair reads a cut `RECORD` as a complete one, and says the environment is complete right after saying it is not
 
 **Found:** 2026-12-16 21:31-21:52Z, 0.48.40, clean export of the tag, load ~50 (`data/interim/r79_first_install`) ·

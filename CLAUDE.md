@@ -198,6 +198,10 @@ an honest gap is worse than what it refused (title-as-quote, §11).
      distribution of roles, never about moving liability.
   3. Honest attribution beats an empty column.
 
+  **The write goes through `write_provenance_quote`** (RM149): it re-reads the paper, refuses a
+  passage not verbatim there or equal to (a piece of) the title, and logs the move. It writes one
+  column, never a general cell writer: `weight`, `clin_sig` and `conclusion` stay the pilot's.
+
   **Physics that survives:** once a quote is lifted from a fulltext, `quotes_found` on that row is a
   citation-pairing check (catches a wrong PMID), not evidence the claim is in the literature. State
   that; never use it to refuse. Never write a passage that isn't verbatim in the retrieved text.

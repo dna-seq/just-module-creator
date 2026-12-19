@@ -181,6 +181,12 @@ nothing.
 is required is attribution, not abstention: locate it, quote it verbatim, and record who located it in
 `curator`. Never write a passage that is not verbatim in the retrieved text.
 
+**Write it with `write_provenance_quote`, never by hand.** It takes the spec directory, the row's
+variant and PMID, the passage, `curator` and a reason; it fetches the paper again, refuses a passage
+that is not verbatim there or that is the title (or a piece of it), writes the cell and `curator` on
+that row only, and logs the move to `logs/authoring.log`. A refusal names what to fix. `quote=null`
+clears a cell, with its reason. A hand edit skips both the check and the log.
+
 **Read [`references/QUOTING.md`](references/QUOTING.md) before filling one.** It carries the four
 rules and the sub-cases that decide real rows: the four kinds of honest empty cell and the fifth the
 counter cannot see, what to do when an article names your variant but reports a different trait (the

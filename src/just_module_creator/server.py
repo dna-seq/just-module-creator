@@ -191,7 +191,7 @@ def build_server(
     register_auth(mcp, settings)
     register_registry(mcp, settings)
     register_passes(mcp, settings, services)
-    register_provenance(mcp, settings)
+    register_provenance(mcp, settings, services)
     register_comparison(mcp, settings)
     # Always on. `registry_download` / `reverse_module` get a published module onto
     # disk, and `refresh_sidecar` re-derives one against its source; all three are

@@ -1057,9 +1057,7 @@ class SignatureResult(BaseModel):
     """The content signature of the authored data tables — no compile, no network."""
 
     spec_dir: str = Field(description="The spec directory.")
-    content_signature: str = Field(
-        description="sha256:… over the rows of the tables in `covers`."
-    )
+    content_signature: str = Field(description="sha256:… over the rows of the tables in `covers`.")
     covers: list[str] = Field(
         default_factory=list,
         description="The tables hashed, as upstream's `spec_tables` reads them.",
@@ -3160,6 +3158,54 @@ class OverrideResult(BaseModel):
     )
     record: OverrideRecord = Field(description="Exactly what was written.")
     note: str = Field(description="What this does and does not do.")
+
+
+class QuoteWriteResult(BaseModel):
+    """One `provenance_quote` written, cleared or refused (RM149, F45)."""
+
+    key: str = Field(description="The variant named, as given.")
+    pmid: str = Field(description="The PMID the row cites.")
+    rows_matched: int = Field(description="`studies.csv` rows citing that PMID for that variant.")
+    rows_written: int = Field(
+        default=0,
+        description="Rows whose cell changed. 0 on a refusal or when it already held this.",
+    )
+    refused: str | None = Field(
+        default=None, description="Why nothing was written. Null when the write went through."
+    )
+    text_source: str | None = Field(
+        default=None,
+        description="What the quote was checked against: `fulltext`, `pmc_bioc` or `abstract`, as "
+        "`fetch_fulltext` names it. Null for a clear, and when nothing was retrieved.",
+    )
+    verbatim: bool | None = Field(
+        default=None,
+        description="Whether the quote is in that text, whitespace- and case-insensitively, the "
+        "test `quotes_found` applies. Null when it was not asked (a clear, nothing retrieved).",
+    )
+    title: str | None = Field(
+        default=None, description="The article's title as PubMed gives it. Null when not read."
+    )
+    previous_quotes: list[str] = Field(
+        default_factory=list,
+        description="The distinct non-empty quotes the written rows held before. They are in the "
+        "capture too.",
+    )
+    curator: str | None = Field(
+        default=None, description="The `curator` cell as written on the matched rows."
+    )
+    capture: str | None = Field(
+        default=None,
+        description="The verified copy of `studies.csv` taken before it was rewritten, outside the "
+        "spec directory.",
+    )
+    logged_to: str | None = Field(
+        default=None, description="The authoring log, when a line went in."
+    )
+    findings: list[LintFinding] = Field(
+        default_factory=list, description="What the fulltext and title lookups said on the way."
+    )
+    note: str = Field(default="", description="What this write does and does not show.")
 
 
 class ReviewQueue(BaseModel):

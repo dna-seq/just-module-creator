@@ -23,19 +23,26 @@ from pathlib import Path
 from anyio.to_thread import run_sync
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from filelock import FileLock
 from just_dna_compiler import hints
+from just_dna_enricher import lookup as enricher_lookup
 from mcp.types import ToolAnnotations
 
-from just_module_creator import overrides, prune
+from just_module_creator import overrides, prune, quotes
+from just_module_creator.discovery import fulltext
 from just_module_creator.logging_setup import get_logger
-from just_module_creator.models import OverrideResult, PruneResult, ReviewQueue
+from just_module_creator.models import OverrideResult, PruneResult, QuoteWriteResult, ReviewQueue
+from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
-from just_module_creator.tools._shared import resolve_dir
+from just_module_creator.tools._shared import offline_for, resolve_dir, to_findings
 from just_module_creator.tools.refresh import capture_dir, capture_now, finalize_capture
 
 log = get_logger()
 
 AUTHORING_LOG = "logs/authoring.log"
+
+#: The lock beside a module's quote captures, outside the spec directory: one quote write at a time.
+LOCK_NAME = "write.lock"
 
 #: How many dropped keys a `prune_rows` answer lists; `dropped_distinct` counts them all.
 DROPPED_KEYS_SHOWN = 50
@@ -128,7 +135,45 @@ def append_move(spec_dir: Path, line: str) -> Path:
     # justified.
 
 
-def register_provenance(mcp: FastMCP, settings: Settings) -> None:
+def quote_line(
+    key: str,
+    pmid: str,
+    quote: str | None,
+    text_source: str | None,
+    change: quotes.Write,
+    curator: str,
+    reason: str,
+) -> str:
+    """The one line a quote move publishes in `logs/authoring.log`.
+
+    The quote itself is in `studies.csv`, which publishes too; the line binds it by digest and
+    says what it was checked against, so a reader can tell a verified passage from a typed one.
+    """
+    stamp = overrides.utc_now()
+    said, who = " ".join(reason.split()), " ".join(curator.split())
+    rows = change.written
+    # A replaced quote is named by digest, so the published log shows that one was overwritten.
+    replaced = "".join(f" replaced sha256={overrides.value_digest(old)}" for old in change.previous)
+    if quote is None:
+        return (
+            f"{stamp} quote {key} pmid={pmid} provenance_quote cleared rows={rows}{replaced} "
+            f"({said}) by={who}"
+        )
+    return (
+        f"{stamp} quote {key} pmid={pmid} provenance_quote sha256={overrides.value_digest(quote)} "
+        f"({len(quote)} chars, verbatim in {text_source}) rows={rows}{replaced} ({said}) by={who}"
+    )
+
+
+#: The sentence §2 says a written quote owes: what `quotes_found` means on that row afterwards.
+PAIRING_NOTE = (
+    "Located and checked here, so `quotes_found` on these rows is now a citation-pairing check "
+    "(it catches a quote filed under the wrong PMID), not independent evidence that the claim is "
+    "in the paper. The human author holds responsibility for the row either way."
+)
+
+
+def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Record why an authored value outranks a source",
@@ -422,6 +467,165 @@ def register_provenance(mcp: FastMCP, settings: Settings) -> None:
             return result
 
         return await run_sync(run)
+
+    # RM149, from F45: putting a located passage into `provenance_quote` was a hand edit with a
+    # typed log line, so nothing checked the passage before it landed and nothing tied the log to
+    # what changed. One tool per decided move, never a cell writer: `weight`, `clin_sig` and
+    # `conclusion` stay the pilot's, and a general `write_cell` would put this same tooling behind
+    # them. The passage is checked against the text this call retrieves, with upstream's own
+    # `quote_matches`, which is the test `quotes_found` runs; that is why the note says what the
+    # check means afterwards. The title is read from PubMed rather than guessed from the fulltext's
+    # first line, and an unread title refuses: the 3668 title-quotes of S54 are the case it exists
+    # for. Several rows for one variant and PMID (strata, populations) are refused unless the
+    # caller says the passage stands for each, since which row a passage supports is a reading.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Write a located provenance_quote, checked against the paper",
+            read_only_hint=False,
+            idempotent_hint=True,
+            destructive_hint=False,
+            open_world_hint=True,
+        )
+    )
+    async def write_provenance_quote(
+        spec_dir: str,
+        pmid: str,
+        key: str,
+        quote: str | None,
+        curator: str,
+        reason: str,
+        all_matching: bool = False,
+    ) -> QuoteWriteResult:
+        """Put a passage you located into `provenance_quote` on the `studies.csv` row that
+        cites `pmid` for the variant `key` names (an rsID, `chrom:start:ref`, or a
+        `variant_key`), and add `curator` to that row's `curator` cell.
+
+        It fetches the paper as `fetch_fulltext` does and refuses a quote that is not
+        verbatim in the retrieved text (whitespace and case folded, the test `quotes_found`
+        applies), a quote that is the article's title or a piece of it, and a call where
+        nothing was retrieved, only an abstract lacking the passage came back, or the title
+        could not be read: those three are unchecked, not verdicts. Several rows for that variant
+        and PMID are refused unless `all_matching=true` says the passage supports each.
+        Cost: one fulltext read and one PubMed title lookup per call. `quote=null` clears
+        the cell, offline, keeping `curator`.
+
+        `studies.csv` is copied outside the spec directory and verified before it is
+        rewritten, and one line goes to `logs/authoring.log`. `curator` and `reason` publish
+        verbatim with every compile: a name or model id, and a reason, never a path or a
+        paste. Once written, `quotes_found` on that row is a citation-pairing check, not
+        evidence that the claim is in the paper.
+        """
+        target = resolve_dir(spec_dir, settings)
+        path = target / quotes.STUDIES
+        if not path.is_file():
+            raise ToolError(f"{quotes.STUDIES} is not in {target.name}.")
+        if not curator.strip() or not reason.strip():
+            raise ToolError("Say who located the passage (`curator`) and why (`reason`).")
+        if quote is not None and not quote.strip():
+            raise ToolError("An empty quote writes nothing; pass quote=null to clear the cell.")
+        if quote is not None and offline_for(settings, False):
+            raise ToolError(
+                "Checking a quote needs the paper, and the server is configured offline "
+                "(JMC_OFFLINE). Clearing a cell (quote=null) works offline."
+            )
+
+        # Read once here for the refusals that cost no request; `write` reads again under the
+        # lock, after the network, so a quote written meanwhile by another call is not lost.
+        early = quotes.read(await run_sync(path.read_bytes))
+        indices = quotes.matching(early, key, pmid)
+        result = QuoteWriteResult(key=key, pmid=pmid, rows_matched=len(indices))
+        result.refused = quotes.match_refusal(early, indices, key, pmid, all_matching)
+        if result.refused:
+            return result
+
+        if quote is not None:
+            got = await run_sync(
+                lambda: fulltext(services, pmid=pmid, pmcid=None, doi=None, max_chars=None)
+            )
+            result.findings.extend(got.findings)
+            result.text_source = got.text_source
+            if not got.text:
+                result.refused = (
+                    f"Nothing was retrieved for PMID {pmid}, so the quote is unchecked, not "
+                    "refused on its content: the findings say why (an outage reads as one). "
+                    "Nothing was written; call again."
+                )
+                return result
+            found = quotes.verbatim(quote, got.text)
+            if not found and got.text_source == "abstract":
+                # An abstract miss is not a verdict: the passage may be in the body.
+                result.refused = (
+                    f"Only the abstract of PMID {pmid} came back, and the quote is not in it, so "
+                    "whether it is verbatim in the paper is unchecked. Nothing was written; call "
+                    "again when the fulltext answers."
+                )
+                return result
+            result.verbatim = found
+            if not result.verbatim:
+                result.refused = (
+                    f"The quote is not verbatim in the {got.text_source} retrieved for PMID "
+                    f"{pmid}. Copy the passage as the paper prints it; a paraphrase is not a "
+                    "provenance quote. Nothing was written."
+                )
+                return result
+            hint = await run_sync(
+                lambda: enricher_lookup.lookup_citation(
+                    pmid=pmid, doi=None, offline=False, clients=services.lookup_clients
+                )
+            )
+            result.title = getattr(hint, "title", None)
+            result.findings.extend(to_findings(getattr(hint, "findings", [])))
+            refusal = quotes.title_refusal(quote, result.title)
+            if refusal:
+                result.refused = refusal
+                return result
+
+        directory = capture_dir(settings, target, f"quote-{quotes.STUDIES}")
+
+        def write() -> QuoteWriteResult:
+            directory.mkdir(parents=True, exist_ok=True)
+            with FileLock(str(directory / LOCK_NAME)):
+                return write_locked()
+
+        def write_locked() -> QuoteWriteResult:
+            table = quotes.read(path.read_bytes())
+            rows = quotes.matching(table, key, pmid)
+            result.rows_matched = len(rows)
+            result.refused = quotes.match_refusal(table, rows, key, pmid, all_matching)
+            if result.refused:
+                return result
+            change = quotes.apply(table, rows, quote, curator)
+            result.previous_quotes = change.previous
+            result.curator = change.curator
+            if not change.written:
+                result.note = "Every matched row already held this; nothing was written or logged."
+                return result
+            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+            capture, verified = capture_now(
+                directory, path, {"table": quotes.STUDIES, "captured_at": stamp, "key": key}
+            )
+            if not verified:
+                result.capture = str(capture)
+                result.refused = (
+                    f"The capture at {capture} did not read back byte-identical, so "
+                    f"{quotes.STUDIES} was not rewritten."
+                )
+                return result
+            path.write_text(quotes.render(table), encoding="utf-8", newline="")
+            result.capture = str(finalize_capture(directory, stamp))
+            result.rows_written = change.written
+            line = quote_line(key, pmid, quote, result.text_source, change, curator, reason)
+            result.logged_to = str(append_move(target, line))
+            result.note = (
+                "Cleared. The rows keep their curator; the log says why."
+                if quote is None
+                else PAIRING_NOTE
+            )
+            return result
+
+        written = await run_sync(write)
+        log.info("provenance_quote %s pmid=%s rows=%d", key, pmid, written.rows_written)
+        return written
 
     @mcp.tool(
         annotations=ToolAnnotations(

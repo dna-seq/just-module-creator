@@ -137,7 +137,8 @@ retyped span is a fabricated one.
 **`studies.csv` has a `curator` column** — the field
 `VariantRow` always had, put on the table where the attestation lives. Optional free text: a name, a
 handle or a model id, resolvable against the module's `authorship`. **Fill it on every row whose quote
-you located**, with whatever identifies you as the one who did the reading.
+you located**, with whatever identifies you as the one who did the reading. `write_provenance_quote`
+writes it with the quote, adding your name beside any already there rather than replacing it.
 
 It is row-level because real work is mixed at row granularity — a human reads a review while an agent
 traverses its citations, in one module, in one pass — and it records the distribution of labour so a
