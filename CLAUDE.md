@@ -288,7 +288,8 @@ uv run manuscript manuscript                   # paper → .md + .pdf (§8)
 ```
 
 `just` is not installed on this box; read the `justfile` for recipes, don't invoke it (re-check with
-`just --version`). **Always run `uv run pytest` and `uv run ruff check .` after changing code.**
+`just --version`). **Always run `uv run pytest` and `uv run ruff check .` after changing code.** Before a commit,
+`scripts/commit_check.sh PATH...` runs ruff on the paths and prints what each changes against HEAD.
 Python ≥ 3.13.
 
 Every network CLI **prints its URL** in its first lines. Every CLI loads `.env` via `python-dotenv`
