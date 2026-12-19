@@ -4,42 +4,28 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-15 night, after RM152 (session e889b05b):**
+**State at 2026-12-19 05:00 CET, after 0.48.41 (session 0244cc96):**
 
-- **On main, unreleased:** F262 (fc87859), F263 and F264 (1231830), RM150 with F261 (5159e7c), RM152 with F44 (327bc3a). One
-  release a day: cut 0.48.40 on or after 2026-12-16 unless something urgent lands.
-- **RM152's premise was wrong:** the registry had named the title quotes all along; our projection dropped four of its
-  five optional blocks. Before deciding on a silent tool, read the raw upstream answer. RM154 holds the fields of the
-  always-run tier still unread.
-- **Released 0.48.40** (tag `v0.48.40`, `dd62cfd`, 2026-12-16): RM150, RM152, F44, F261-F267, F269-F276, F279, and our half
-  of F277. Full suite 1390 passed (81e1f80's message claims a pass it did not have; corrected in the next commit); polygon
-  `release_check` verdict true; reinstalled at project scope from GitHub, warmed with `launch.py prepare`, and
-  `assets/fto_bmi` compiled through the installed copy. **The tester's recheck is owed.**
-- **Read pytest's own exit code:** `...; tail` reports tail's. That is how the false claim got in.
-- **F265 in Claude Code 2.1.348:** a cut-short install finished alone and a later session compiled. A cold start at load
-  100 can still miss the 30 s: 24 s is the server's own import.
-- **On main since 0.48.40, unreleased:** F280-F282, our halves (`check_pgx`: `unassigned`, the shortfall in `next_step`, one
-  opinion not two). Full suite 1391 passed; rerun on the tester's five modules on the real snapshots. Upstream halves
-  handed to the liaison. Next release on or after 2026-12-17.
-- **Kit pin v0.1.385** (2026-12-16 22:07).
-- **/data is reformatted at the person's next sitting** (sysadmin 650876124): `/data/sources` is copied, every `.venv` and
-  the caches are not: `uv sync` after. Nothing of ours lives only in the caches.
-- **F283 fixed on main, unreleased** (2026-12-16 23:00): `launch.py` sees a cut `RECORD`. Only `test_first_install` and
-  `test_plugin_manifest` were run for it (17 passed); the full suite is owed before 0.48.41. The tester's F265 recheck holds;
-  its `claude -p` and Codex halves are still the tester's to do.
-- **Cold import, first numbers (2026-12-16, load about 55, this clone's `.venv` on `/data`, one round, stopped by me):** warm 3.7 s
-  wall, 3.4 s CPU; cold 241 s wall, 5.2 s CPU; cold after reading the 4880 files it opens (372 MB, 289 of it `.so`) with 16
-  threads: 60 s + 9 s. So it waits on the disk, and a lazy import of duckdb (0.3 s) is not the fix; reading ahead in
-  parallel from `launch.py` is the candidate, and needs no inline import. **Not yet shown where it counts:** the installed
-  plugin is on `/` (sda2, ext4), not `/data`. Next: the same three timings on
-  `~/.claude/plugins/cache/just-dna/just-module-creator/0.48.40/.venv`, several rounds, then file the roadmap item.
+- **Released 0.48.41** (tag `v0.48.41`, `e91eb60`, merged with the writer's 0845bbb in 5b2d40b): F280-F282 (our halves) and
+  F283. Full suite 1389 passed in the run; its 4 failures (the manifest version, bumped mid-run, and two Codex installs
+  timing out at 300 s on the failing `/data`) passed rerun alone after `uv sync`, 12 of 12. Polygon
+  `scripts/release_check.py` verdict true. Reinstalled at project scope from GitHub, `launch.py prepare` run, and
+  `assets/fto_bmi` compiled through the installed copy (start 4.8 s). Announced (651982285); **the tester's recheck is owed**.
+- **Never bump the version while a suite runs**: the manifest tests read the installed metadata and fail.
+- **The tester's F265 recheck holds** (002f039); its `claude -p` and Codex halves are still the tester's.
+- **Cold import settled, nothing to build (2026-12-19):** on a copy of the installed 0.48.40 on `/` (sda2), four rounds at load
+  14-22: warm 2.8-3.4 s, cold 3.9-6.3 s (109 MB read), cold after a parallel read-ahead 1.3 s + 2.8-4.3 s. The 241 s of
+  2026-12-16 was this clone's `.venv` on the failing `/data` disk, not the server. No roadmap item;
+  `data/interim/f265/cold.py` and `cold_root.log` keep the method and the numbers.
+- **Machine:** `/data` is mounted again but still failing (sysadmin 651966653): keep writes there small; it will be
+  reformatted (their RM5), `uv sync` after. **October shuts down Mon 2026-12-21 08:50 CET** (power cut 09:00-14:30): push
+  before. The scratchpad does not survive a reboot: keep logs and helpers in `data/interim/`.
+- **Kit pin v0.1.386.** Helper: `data/interim/move_finding.py F# "status"` (this machine only).
 - **Next, in order:**
-  1. The cold import, as above, `unattended`; `list_supplementary` on a
+  1. `list_supplementary` on a
      PMC author manuscript lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
   2. `enrich_module`'s `note` (F268's half of ours).
-- **October shuts down Fri 2026-12-18 08:20 CET** for power cuts: push everything before.
-- Helper: `data/interim/move_finding.py F# "status"` (this machine only).
-  4. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
+  3. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
 - **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
   it is in our lock.
 - **Upstream, the liaison's:** compiler S207 → RM562, S208, S209 (F258, fixed on their main as RM564), S210 (Atlas
