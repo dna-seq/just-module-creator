@@ -488,7 +488,7 @@ def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_ca
     assert out.errors == refusal, "upstream's sentence stays verbatim"
     assert out.blocking[0].startswith("1 validation error(s)")
     line = out.blocking[1]
-    assert "Neither applies to 1 of those rows: rs1801133." in line
+    assert "does not cure 1 of those rows: rs1801133." in line
     assert "rs6567160" not in line
 
     # Without the refusal, or with only a transient cause, nothing is added.

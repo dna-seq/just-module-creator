@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The F284 and F171 lines no longer quote a compiler clause that is going away**: `registry_check`'s `blocking` line quoted the strict refusal's "inject a complete Ensembl reference (ensembl_cache=) or compile without strict", which compiler RM584 replaces with a remedy per case. The line now says an Ensembl cache or a compile without strict does not cure the rows it names, whatever `errors` suggests, and `compile_module`'s next step says this tool takes no Ensembl cache. Both read under 0.11's wording and RM584's. The tests anchor on the pinned phrase, not on `ensembl_cache=` in upstream's text (the liaison, 652246274).
+
 ## [0.48.44] — 2026-12-19
 
 - **`registry_check` no longer leaves a wrong remedy standing first** (F284): under strict, `errors` carries the compiler's refusal, which tells every unplaced row to inject a complete Ensembl reference or compile without strict. For a row whose cause the registry gave (a genotype on the other strand, alleles the source does not offer, a withheld placement, a rejected reference) neither cures it: no tool here injects a cache, and the registry compiles strict at publish. A `blocking` line right under the errors line now names those rows and points at their `unresolved:` lines; transient rows keep the re-run remedy. Upstream's sentence stays verbatim. `compile_module`'s F171 next step and this line now read the refusal by one anchor, and `SYMPTOMS.md` says the same. Tried on the polygon with the tester's probe (`assets/registry_check_two_remedies`): the line names rs2152382691 and rs429358, and nothing else.

@@ -14,6 +14,8 @@ import pytest
 from conftest import REFERENCE_EXAMPLES
 from fastmcp.exceptions import ToolError
 
+from just_module_creator import dryrun
+
 
 async def test_validate_passes_on_a_complete_spec(client, spec_dir):
     """Lenient, because the fixture carries no `resolution.csv` and strict now says so.
@@ -159,10 +161,10 @@ async def test_a_strict_unplaced_refusal_names_the_repair_this_surface_has(
         "compile_module",
         {"spec_dir": str(spec_dir), "output_dir": str(tmp_path / "out"), "strict": True},
     )
-    assert any("ensembl_cache=" in e for e in result.data.errors)
+    assert any(dryrun.UNPLACED_REFUSAL in e for e in result.data.errors)
     step = result.data.next_step
     assert step is not None
-    assert "does not take `ensembl_cache=`" in step
+    assert "takes no Ensembl cache (`ensembl_cache=`)" in step
     listed = {t.name for t in await client.list_tools()}
     assert {"enrich_module", "refresh_sidecar"} <= listed
     assert "`enrich_module`" in step and "`refresh_sidecar(" in step

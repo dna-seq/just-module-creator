@@ -435,8 +435,10 @@ def cache_remedy_misapplied(
 ) -> str | None:
     """F284: the strict refusal's remedy, said not to apply where the registry gave the cause.
 
-    The compiler's sentence names every unplaced row and offers two cures: inject a complete
-    Ensembl reference, or compile without strict. It cannot see why a row was left unplaced.
+    The compiler's sentence names every unplaced row and, in 0.11, offers two cures: inject a
+    complete Ensembl reference, or compile without strict. It cannot see why a row was left
+    unplaced. Compiler RM584 names a remedy per case instead, so this line quotes neither
+    wording: it says what does not cure, which holds under both.
     For a row under an answered cause (an allele mismatch, a withheld placement, a rejected
     reference) neither cures it: no tool here injects a cache (`compile_pinned` pins it off),
     the registry compiles strict at publish whatever the dry run asked, and the sources gave
@@ -455,9 +457,9 @@ def cache_remedy_misapplied(
     if not named:
         return None
     return (
-        f"`errors` offers 'inject a complete Ensembl reference (ensembl_cache=) or compile "
-        f"without strict'. Neither applies to {len(named)} of those rows: {_listed(named)}. The "
-        "sources answered them, and the `unresolved:` lines say why; no tool here injects a "
+        f"An Ensembl cache or a compile without strict, whatever `errors` suggests, does not "
+        f"cure {len(named)} of those rows: {_listed(named)}. The sources answered them, and "
+        "the `unresolved:` lines say why; no tool here injects a "
         "cache, and the registry compiles with strict at publish. Fix those rows in the spec as "
         "the `unresolved:` lines say."
     )

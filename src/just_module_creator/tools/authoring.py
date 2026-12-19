@@ -430,7 +430,8 @@ def _machine_kind(name: str) -> str:
 
 
 # F171. Upstream's strict refusal of a row left with no position says to "inject a complete
-# Ensembl reference (ensembl_cache=) or compile without strict", and this server takes
+# Ensembl reference (ensembl_cache=) or compile without strict" (0.11; compiler RM584 drops
+# that clause, so the step says what this tool takes, not what `errors` said). This server takes
 # neither: `compile_module` pins `ensembl_cache=None` (module-compile, "the two traps"), and a
 # plain compile ships a row the registry's strict compile refuses. The repair that exists
 # here is placing the row with the network on. Matched on the refusal's own wording because
@@ -438,10 +439,11 @@ def _machine_kind(name: str) -> str:
 # so a reworded refusal fails that test instead of silently dropping this line. The anchor is
 # `dryrun.UNPLACED_REFUSAL`, shared with `registry_check` (F284).
 _UNPLACED_NEXT_STEP = (
-    "This tool does not take `ensembl_cache=`, and a non-strict compile ships the rows the "
-    "registry's strict compile refuses. Place them with the network on: `enrich_module` if "
-    'the module has no `resolution.csv`, `refresh_sidecar(sidecar="resolution")` if it has '
-    "one. An offline pass can leave a row unplaced that a live source places. A row still "
+    "This tool takes no Ensembl cache (`ensembl_cache=`), and a non-strict compile ships the "
+    "rows the registry's strict compile refuses. Place them with the network on: "
+    "`enrich_module` if the module has no `resolution.csv`, "
+    '`refresh_sidecar(sidecar="resolution")` if it has one.'
+    " An offline pass can leave a row unplaced that a live source places. A row still "
     "unplaced online is a curation decision: its rsID, or the row (module-curate)."
 )
 
