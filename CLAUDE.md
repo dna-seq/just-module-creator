@@ -879,7 +879,8 @@ answers a question over a number written here.*
   The tracked settings also enable `manuscript-skills@dna-seq` (the writer seat's revision tools,
   2026-11-19). A machine or clone without it reports "1 error during load" at every reload until
   `claude plugin install manuscript-skills@dna-seq --scope project` runs once there. The install
-  reorders the tracked settings' keys: noise to restore, not a change to commit.
+  reorders the tracked settings' keys: noise to restore, not a change to commit
+  (`scripts/reinstall_plugin.py` reinstalls at project scope and puts the order back).
 - **Since Claude Code 2.1.349 a project-declared marketplace no longer installs its plugin when a session opens**
   (the liaison's hosts ledger, read 2026-12-19). A fresh clone of this repository or a consumer's needs
   `claude plugin install just-module-creator@just-dna` once (or `/reload-plugins`); the README's install lines
