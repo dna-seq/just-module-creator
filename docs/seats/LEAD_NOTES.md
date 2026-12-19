@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 ~10:30 CET (session 8cd608eb):**
+
+- **F284 fixed on main, unreleased** (c32091c, fc5bd91): under strict, a `blocking` line right under the errors line
+  names the rows whose cause the registry gave and says the compiler's cache/no-strict remedy does not cure them.
+  One anchor for the refusal, `dryrun.UNPLACED_REFUSAL`, shared with F171's `compile_module` next step. Tried live
+  on the polygon with the tester's probe (`data/interim/f284_live.py`, `.log`): names rs2152382691 and rs429358
+  only. Moved to `previous_issues.md`. Compiler half handed to the liaison (652042966, pinged `wait:` 652045641).
+- **Retro items built** (desk updates posted): #812 `scripts/red_against_head.py` (73dca2a, f70b237), #809
+  `scripts/move_finding.py` + test (9555940), #810 `scripts/commit_check.sh` (a5e2331), #813
+  `scripts/reinstall_plugin.py` (405c04f; its first whole run is the next release). CLAUDE.md names each.
+  **New scripts committed with `git commit --only` lose the exec bit**: stage with `--chmod=+x` and commit plain.
+- **Next, in order:** release 0.48.44 (F284 + scripts) once the tester's RM151 report lands, or at 09:45 CET as
+  told (652045679); use `scripts/reinstall_plugin.py` for the reinstall. Then the tester's recheck.
+- `/data` writes ran at ~1 MB/s this morning (sysadmin, 652036895): a fast-forward took 7 minutes. Long timeouts.
+
 **State at 2026-12-19 ~08:20 CET (session 1e01a4d9):**
 
 - **Released 0.48.43** (tag `v0.48.43`, `0c3e748`): RM154 (eee9847) and RM151. Full suite 1446 passed + the one
@@ -171,15 +186,11 @@ queries exists); F141's cause (unknown).
 
 ## Retro items
 
-Owned by this seat, from retro questions that closed on their go-ahead default (rules/RETRO.md step 6). Each is
-`unattended`: built when the person is away, in this order.
+Owned by this seat, from retro questions that closed on their go-ahead default (rules/RETRO.md step 6).
 
-- **desk #812** a script that runs a new test against HEAD's version of a file and restores it whatever happens.
-- **desk #809** `scripts/move_finding.py`, tracked, refusing a move that would take an open finding with it.
-- **desk #810** a commit gate before each commit: ruff, and the diff stat of each named path.
-- **desk #813** the reinstall restores `.claude/settings.json`'s key order (content compared, as on 2026-12-19).
-- **desk #807** practice: after one auto-mode classifier refusal, stop and ask once; no retries around it.
-- **desk #811** practice: after the context nudge, reset only at a unit boundary (a commit pushed, notes current).
+- ~~#812, #809, #810, #813~~: built 2026-12-19 (see Now).
+- **desk #807** practice: after one auto-mode classifier refusal, stop and ask once; no retries around it. In Practice.
+- **desk #811** practice: after the context nudge, reset only at a unit boundary (a commit pushed, notes current). In Practice.
 - Waiting on tonight's retro (epic desk #883): #884 (stop reports, habit), #885 (release script), #886 (suite script);
   #808 still waits for a yes.
 
@@ -249,8 +260,9 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
   against the person's correction of 2026-11-26; `/seats-cleanup` lists them).
 - **An issue comment is drafted in the scratchpad and each claim checked against the code before posting** (retro
   desk #614: the issue #7 comment went out overstated and was rewritten after the author was notified).
-- **A test I add is run against the old code before I trust it**: copy the file aside, `git show HEAD:path > path`,
-  run the test, copy back. **A sweep of upstream for a symbol is `grep -r`**, never one directory level.
+- **A test I add is run against the old code before I trust it**: `scripts/red_against_head.py FILE... -- <pytest args>`.
+- **One auto-mode classifier refusal: stop and ask once**, no retry around it (desk #807).
+- **After the context nudge, reset only at a unit boundary**: a commit pushed, notes current (desk #811). **A sweep of upstream for a symbol is `grep -r`**, never one directory level.
 - **Diary**: `LEAD_DIARY.md`.
 
 ## Plan states (set 2026-11-05)
