@@ -877,6 +877,10 @@ answers a question over a number written here.*
   2026-11-19). A machine or clone without it reports "1 error during load" at every reload until
   `claude plugin install manuscript-skills@dna-seq --scope project` runs once there. The install
   reorders the tracked settings' keys: noise to restore, not a change to commit.
+- **Since Claude Code 2.1.349 a project-declared marketplace no longer installs its plugin when a session opens**
+  (the liaison's hosts ledger, read 2026-12-19). A fresh clone of this repository or a consumer's needs
+  `claude plugin install just-module-creator@just-dna` once (or `/reload-plugins`); the README's install lines
+  already install explicitly.
 - **Since Claude Code 2.1.339 (the ledger names 2.1.337 too), an open session loads a newly installed
   plugin itself** (the liaison's
   hosts ledger, `docs/UPSTREAM_HOSTS.md`, read 2026-12-10). So §10's "tell the user to start a new

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A memory-busy registry says it is busy, and when to retry**: registry 0.38.5 answers `/validate`, `/check`, `/derived` and `/drafts` with `503 spec_memory_busy` and a `Retry-After` when it has no room for another spec. `registry_validate`, `registry_check`, `remote_derive` and `remote_draft` now say the instance is busy, that the refusal spent no token, and to re-run after the wait it named. `remote_derive` had read any 503 as a missing lane snapshot.
+
 - **Stopping `enrich_expression_effects` stops its Atlas query** (RM153, F259 point 4): a stopped task kept its query running and its memory climbing (5.3 to 8.9 GB in 95 s, ended by SIGKILL). The pass now runs on a gate that refuses the next page once the task is cancelled, in the interval and the rows form, and writes nothing; a page already asked finishes first. The description no longer says a stop does not stop the query. Built on upstream's public `connect(gate=...)`, which compiler S210 confirmed as the way to stop one.
 
 - **`write_provenance_quote` puts a located passage into `studies.csv`, checked and logged** (RM149, F45): the quote was a hand edit, so nothing checked it before it landed and its log line was typed. The tool fetches the paper, refuses a passage that is not verbatim there (upstream's `quote_matches`, the test `quotes_found` runs) or that is the title or a piece of it, writes the cell and `curator` on the one row the variant and PMID name, captures `studies.csv` first, and logs the move. Several rows for one variant and PMID need `all_matching=true`; `quote=null` clears a cell offline. `find-evidence` teaches it instead of a hand edit.

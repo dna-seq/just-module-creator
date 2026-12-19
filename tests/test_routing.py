@@ -669,6 +669,37 @@ async def test_remote_derive_writes_over_the_deprecated_spelling_not_beside_it(
     assert report.capture_dir is not None, "the displaced file must have been captured first"
 
 
+async def test_a_busy_registry_reads_as_busy_through_remote_derive(
+    monkeypatch, make_client, tmp_path
+):
+    """A memory-busy 503 is not the missing snapshot the route's own 503 advice names."""
+    from just_dna_registry import RegistryError
+
+    from just_module_creator.tools import proxy
+
+    spec_dir = tmp_path / "module"
+    spec_dir.mkdir()
+    (spec_dir / "module_spec.yaml").write_text("module:\n  name: x\n")
+
+    class _Busy:
+        def derived(self, *_a, **_k):
+            raise RegistryError(
+                503, {"error": "spec_memory_busy"}, headers={"Retry-After": "30"}
+            )
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Busy())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    async with make_client(settings) as client:
+        with pytest.raises(ToolError) as refused:
+            await client.call_tool(
+                "remote_derive",
+                {"spec_dir": str(spec_dir), "namespace": "test-sheep", "name": "test_x"},
+            )
+    text = str(refused.value)
+    assert "spec_memory_busy" in text and "after about 30s" in text
+    assert "lacks that snapshot" not in text
+
+
 async def test_remote_derive_refuses_with_the_release_name_when_it_cannot_proxy(
     make_client,
 ):

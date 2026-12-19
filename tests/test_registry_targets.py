@@ -1188,6 +1188,25 @@ def test_a_busy_dry_run_gate_says_sequential_not_broken() -> None:
     assert throttle_note(RegistryError(503, "upstream_down"), "check") == ""
 
 
+def test_a_memory_busy_instance_says_busy_and_when_not_broken() -> None:
+    """Registry 0.38.5's `503 spec_memory_busy`: the instance's load, said with its wait."""
+    from just_dna_registry import RegistryError
+
+    from just_module_creator.targets import instance_note
+
+    busy = RegistryError(
+        503,
+        {"error": "spec_memory_busy", "message": "no room"},
+        headers={"Retry-After": "20"},
+    )
+    note = instance_note(busy)
+    assert "busy" in note and "after about 20s" in note
+    assert "spent no token" in note
+    assert "in a little while" in instance_note(RegistryError(503, "spec_memory_busy"))
+    # A 503 for a missing lane keeps the routes' own advice.
+    assert instance_note(RegistryError(503, "snapshot_unavailable: gnomad")) == ""
+
+
 def test_a_module_page_is_on_the_instance_its_target_names():
     settings = offline_settings()
     prod = module_page_url("prod", settings, namespace="eric-mods", name="lactose_tolerance")

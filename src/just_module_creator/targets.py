@@ -237,6 +237,20 @@ def instance_note(exc: BaseException) -> str:
             "it is the guard working. Check `target`: the polygon and production share no "
             "database, so a call aimed at one and answered by the other is never harmless."
         )
+    # Registry 0.38.5: with no memory room for another spec, `/validate`, `/check`,
+    # `/derived` and `/drafts` answer this, spending no token. Read here, not in
+    # `throttle_note`, because the two proxy routes append only this note, and their own
+    # advice for a 503 (a missing lane snapshot) would send the author to the wrong place.
+    if getattr(exc, "status_code", None) == 503 and "spec_memory_busy" in str(
+        getattr(exc, "detail", "") or ""
+    ):
+        wait = getattr(exc, "retry_after", None)
+        when = f"after about {wait}s" if wait is not None else "in a little while"
+        return (
+            " The instance is busy: it has no memory room for another spec right now. That is "
+            "its load, not your module, and the refusal spent no token. Re-run the same call "
+            f"{when}; nothing in the spec changes the answer."
+        )
     return ""
 
 
