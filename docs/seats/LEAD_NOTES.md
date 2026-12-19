@@ -4,7 +4,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-19 ~10:30 CET (session 8cd608eb):**
+**State at 2026-12-19 07:30 CET (session 8cd608eb):**
 
 - **F284 fixed on main, unreleased** (c32091c, fc5bd91): under strict, a `blocking` line right under the errors line
   names the rows whose cause the registry gave and says the compiler's cache/no-strict remedy does not cure them.
