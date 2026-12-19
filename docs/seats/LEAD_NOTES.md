@@ -22,7 +22,12 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   compiles strict through the installed copy, fully resolved 3/3 (`data/interim/fto_bmi_0.48.44.log`, driver
   `data/interim/call.py` with `JMC_PROBE_PROJECT=<install>`). Announced `wait:` (652048042): **the tester's F284
   recheck on the installed copy is owed.** F191 still reproduces on 0.48.43 (tester, d9f1a9f); upstream's.
-- Liaison filed F284's compiler half as **S220** (652046553).
+- Liaison filed F284's compiler half as **S220** (652046553); answered as their **RM584**, a patch proposed for
+  their pm to size (652049385). Our `blocking` line stays until RM584 is released and in our lock.
+- **17:05 CET:** the tester's session went idle after its 07:36 reload and never started the F284 recheck; woken
+  `wait:` 652212645, reply by 19:00 CET. If silent then: look at pane `w9:pB` again.
+- **Kit v0.1.388** is held for the daily Claude batch, due 2026-12-20 03:37 CET; the watchdog says when to take it
+  (`bin/move-to-tag.py --take v0.1.388`).
 - `/data` writes ran at ~1 MB/s this morning (sysadmin, 652036895): a fast-forward took 7 minutes. Long timeouts.
 
 **State at 2026-12-19 ~08:20 CET (session 1e01a4d9):**
