@@ -262,6 +262,11 @@ rewrites both tables whole, so never type a row there; a judgement on a conteste
 exceptions of their own; `module-refresh` lists all three.) The delete is the operation, and the delete is what costs
 you `source="manual"` rows.
 
+**A plain re-run does drop one kind of `resolution.csv` row**: the row of a variant no table names any more,
+`source="manual"` included. `enrich_module` names each in `resolution_rows_dropped` and prints a manual one whole in
+`warnings`. If the variant is set aside for good, that is the right outcome. If it comes back, the sources resolve it
+again, and a hand placement is gone unless you put its printed line back through a logged edit.
+
 **[`module-refresh`](../module-refresh/GUIDE.md) owns all of it**: what deleting each sidecar costs, `refresh_sidecar`, and the two
 passes that break on a second run (`enrich_gene_metrics`' `UnboundLocalError`, and the gene-metrics
 override that duplicates instead of overriding). Load it before re-running anything.

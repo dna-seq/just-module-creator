@@ -28,7 +28,7 @@ The description: *"The lane's `licence`, its notice and its `redistribution` sta
 
 ## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
 
-**Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** open; upstream's for the deletion and the validator's sentence (to the liaison), ours for `enrich_module`'s `note`. Asset `assets/resolution_leftover_rows_longevitymap`.
+**Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** open, upstream's: format S212, the validator's sentence fixed on their `main` (text only), the report and keeping `manual` rows filed as RM569 (a patch, proposed), none released. Our half done on main 2026-12-19, unreleased: `resolution_rows_dropped`, a manual row printed whole in `warnings`, the `note` and `cli_map` sentence corrected. Asset `assets/resolution_leftover_rows_longevitymap`.
 
 Three texts promise the opposite of what runs. The validator: *"Delete those rows: `enrich` keeps a row it is not asked about, so no run removes them"*. The enrich warning: *"A plain `enrich_module` re-run keeps every recorded row"*. Our `note`: *"An existing sidecar is authoritative and merged, never clobbered … you must DELETE it first, or stale rows persist silently"*. On three copies of longevitymap one offline run removed every row whose variant is in no table: one `not_found`, one `resolved` from the cache, one `resolved` with `source=manual`. Nothing in the result counts or names them.
 

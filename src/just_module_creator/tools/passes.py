@@ -37,6 +37,7 @@ whole task on it, which is what the flag did.
 from __future__ import annotations
 
 import csv
+import io
 import re
 import time
 from collections import Counter
@@ -52,6 +53,7 @@ from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler.draft import DRAFTABLE, DraftError
+from just_dna_compiler.hints import key_fields
 from just_dna_compiler.resolution import pseudoautosomal_twin
 from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
 from just_dna_enricher.answer_store import answer_run
@@ -166,13 +168,20 @@ log = get_logger()
 # is the hardcoded-vocabulary defect, and it stays a display string for that reason.
 VALID_USE = tuple(sorted(VALID_DECLARED_USE))
 
+# F268: this said every recorded row was kept, and upstream drops a resolution.csv row for a
+# variant no table names, `source=manual` included (format S212 → RM569, unreleased). The
+# sentence now says what runs, and `resolution_rows_dropped` names what went.
 _REGENERATE_NOTE = (
     "An existing sidecar is authoritative and merged, never clobbered, except the "
     "concordance pair (clin_sig_concordance.csv, clin_sig_authority_calls.csv), which "
     "this run replaces whole: a row typed there is gone, and the judgement belongs in "
-    "overrides.csv. To regenerate resolution.csv after changing the spec you must DELETE it first, "
-    "or stale rows persist silently. Moving it aside and re-enriching is also the "
-    "only way to ask whether an injected table still agrees with the sources."
+    "overrides.csv. In resolution.csv a row for a variant the module still names is kept "
+    "as recorded and not asked again, so a stale answer stays; a row for a variant no "
+    "table names is dropped, source=manual included, and `resolution_rows_dropped` names "
+    "each. To ask the sources again after changing the spec, or to see whether an "
+    "injected table still agrees with them, run refresh_sidecar(sidecar='resolution.csv'): "
+    "it captures the file, re-derives it, and restores the capture if the answer comes "
+    "back partial."
 )
 
 _REGENERATE = (
@@ -958,6 +967,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             )
 
         _ENRICHMENTS_IN_FLIGHT[target] = datetime.now(UTC).isoformat(timespec="seconds")
+        # Read inside the claim, so no other call of this tool writes between the two reads.
+        recorded_before = await run_sync(lambda: _resolution_rows(target))
         try:
             # Released in `finally` rather than on request cancellation, and that ordering
             # is the point: `run_sync` defaults to `abandon_on_cancel=False`, so the await
@@ -1161,6 +1172,25 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "logged edit (module-curate; resolution.md point 5)."
             )
         warnings += await run_sync(lambda: _checks_awaiting_a_rederive(target))
+        recorded_after = await run_sync(lambda: _resolution_rows(target))
+        dropped, restorable = _dropped_resolution_rows(recorded_before, recorded_after)
+        if dropped:
+            warnings.append(
+                f"{len(dropped)} resolution.csv row(s) were there before this run and are not "
+                "now: a recorded row for a variant no table names is dropped by an ordinary "
+                "enrich, and nothing else reports it (`resolution_rows_dropped`). Right for a "
+                "variant set aside for good; a variant you bring back is resolved again."
+                + (
+                    f" {len(restorable) - 1} of them "
+                    f"{'was' if len(restorable) == 2 else 'were'} source=manual, a placement "
+                    "no source re-derives. To restore one, append its line below to "
+                    "resolution.csv once the variant is back in a table, through a logged "
+                    "edit:\n"
+                    + "\n".join(restorable)
+                    if restorable
+                    else ""
+                )
+            )
         return EnrichReport(
             success=True,
             spec_dir=str(target),
@@ -1209,9 +1239,81 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 list(getattr(result, "build_diagnoses", []) or [])
             ),
             build_not_diagnosed=getattr(result, "build_not_diagnosed", None),
+            resolution_rows_dropped=dropped,
             warnings=warnings,
             note=_REGENERATE_NOTE,
         )
+
+
+#: A resolution.csv as read: its header, and each row under its merge key. None when nothing
+#: could be read or the kind declares no key, which is "not counted", never "none dropped".
+_RecordedRows = tuple[list[str], dict[tuple[str, ...], dict[str, str]]]
+
+
+def _resolution_rows(spec_dir: Path) -> _RecordedRows | None:
+    """`resolution.csv`'s rows by upstream's own merge key, for the before-and-after count (F268).
+
+    The key is `hints.key_fields`, the declaration every pass merges on, so a row counts as
+    the same row exactly when the enricher would treat it so. A missing file is an empty
+    table, an answer: nothing was there to drop.
+    """
+    key = key_fields("resolution.csv")
+    if key is None or not key.columns:
+        return None
+    path = spec_dir / "resolution.csv"
+    if not path.is_file():
+        return [], {}
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            rows = list(reader)
+            header = list(reader.fieldnames or [])
+    except (OSError, UnicodeDecodeError, csv.Error) as exc:
+        log.warning("resolution.csv not read for the drop count: %s", exc)
+        return None
+    if not set(key.columns) <= set(header):
+        return None
+    return header, {tuple(row.get(c) or "" for c in key.columns): row for row in rows}
+
+
+def _dropped_resolution_rows(
+    before: _RecordedRows | None, after: _RecordedRows | None
+) -> tuple[list[str] | None, list[str]]:
+    """Rows present before the run and absent after it, and the manual ones as restorable CSV.
+
+    Each dropped row reads `key (status, source=…)`, sorted; `(now under KEY)` is added when
+    its rsID is recorded again under another key, so a re-keyed row is not mistaken for a
+    lost one. The second list is the header then each `source=manual` row, whole, in the
+    file's own column order; empty when there is none. Either side unread gives None.
+    """
+    if before is None or after is None:
+        return None, []
+    header, rows_before = before
+    _, rows_after = after
+    rekeyed = {
+        row.get("rsid"): " / ".join(key) for key, row in rows_after.items() if row.get("rsid")
+    }
+    dropped: list[str] = []
+    manual: list[dict[str, str]] = []
+    for key in sorted(set(rows_before) - set(rows_after)):
+        row = rows_before[key]
+        line = (
+            f"{' / '.join(key)} ({row.get('status') or 'no status'}, "
+            f"source={row.get('source') or 'none'})"
+        )
+        rsid = row.get("rsid")
+        if rsid and rsid in rekeyed:
+            line += f" (now under {rekeyed[rsid]})"
+        dropped.append(line)
+        if row.get("source") == "manual":
+            manual.append(row)
+    if not manual:
+        return dropped, []
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=header, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(manual)
+    return dropped, buffer.getvalue().splitlines()
 
 
 def _checks_awaiting_a_rederive(spec_dir: Path) -> list[str]:

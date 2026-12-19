@@ -2057,6 +2057,14 @@ class EnrichReport(BaseModel):
         "`no_ref_mismatches` (nothing to ask) or `skipped_offline`. An empty list with this "
         "null means asked, and nothing pointed at another build.",
     )
+    resolution_rows_dropped: list[str] | None = Field(
+        default=None,
+        description="resolution.csv rows there before this run and gone after it, each as "
+        "`key (status, source=…)`: an ordinary enrich drops a recorded row for a variant no "
+        "table names, source=manual included. A `source=manual` one is printed whole in "
+        "`warnings` so it can be put back. Empty means none went; null means not counted "
+        "(the run failed, or the file could not be read).",
+    )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(description="What to do next, including how to regenerate.")
 

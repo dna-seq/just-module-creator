@@ -194,7 +194,9 @@ FLAGS: dict[str, tuple[str, str]] = {
         "`refresh_sidecar` here: it captures the table, re-derives it, and restores the capture "
         "if the answer comes back partial; for what `enrich_module` writes, "
         "`refresh_sidecar(sidecar='resolution.csv')`. A plain `enrich_module` re-run keeps "
-        "every recorded row and compares none of them",
+        "the recorded row of every variant the module still names and compares none of "
+        "them; a row for a variant no table names it drops, and `resolution_rows_dropped` "
+        "names it",
     ),
     # F247: the registry-stamped-key refusal offers "the compiler CLI's --strip-identity". Not
     # wrapped, on §5's deployment ground: stripping is the publishing consumer's step (the

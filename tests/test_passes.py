@@ -3052,3 +3052,107 @@ async def test_a_partial_or_reversed_interval_is_refused(
                 "enrich_expression_effects",
                 {"spec_dir": str(rows_spec), "gene": "HFE", **interval},
             )
+
+
+# --------------------------------------------------------------------------- #
+# F268 — an ordinary enrich drops resolution.csv rows no table names, unsaid
+# --------------------------------------------------------------------------- #
+# The two rows the liaison added for format S212: variants in no table of the HFE module.
+_LEFTOVER_ENSEMBL = "rs479744,rs479744,,,,,GRCh38,0,,,,ensembl,ensembl,not_found"
+_LEFTOVER_MANUAL = "rs4988235,rs4988235,2,135851076,G,A,GRCh38,0,,,,manual,,resolved"
+
+
+def _with_leftovers(tmp_path: Path) -> tuple[Path, list[str]]:
+    spec = tmp_path / "spec"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    path = spec / "resolution.csv"
+    header = path.read_text(encoding="utf-8").splitlines()[0].split(",")
+    added = []
+    for short in (_LEFTOVER_ENSEMBL, _LEFTOVER_MANUAL):
+        cells = short.split(",")
+        added.append(",".join(cells + [""] * (len(header) - len(cells))))
+    with path.open("a", encoding="utf-8", newline="") as handle:
+        handle.write("\n".join(added) + "\n")
+    return spec, added
+
+
+def _enrich_that_prunes(spec: Path, gone: set[str]):
+    """Rewrites resolution.csv without `gone`, as upstream's assembly loop does over subjects."""
+
+    class _Result:
+        rows: list = []
+        unresolved: list[str] = []
+        sources = ["cache"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        stale_rsids: list[str] = []
+        vrs = None
+
+    def _fake(*_a, **_k):
+        path = spec / "resolution.csv"
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            fields_ = list(reader.fieldnames or [])
+            kept = [row for row in reader if row["variant_key"] not in gone]
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields_, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(kept)
+        return _Result()
+
+    return _fake
+
+
+async def test_enrich_module_names_the_resolution_rows_a_run_dropped(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """Both leftovers go, and the result names each; the manual one comes back whole (F268).
+
+    Before, `success: true` with no count or name, and the note said stale rows persist.
+    """
+    spec, added = _with_leftovers(tmp_path)
+    header = (spec / "resolution.csv").read_text(encoding="utf-8").splitlines()[0]
+    authored = {
+        row["variant_key"]
+        for row in csv.DictReader((spec / "resolution.csv").open(encoding="utf-8", newline=""))
+    }
+    assert {"rs479744", "rs4988235"} <= authored and len(authored) == 14
+
+    monkeypatch.setattr(passes, "enrich", _enrich_that_prunes(spec, {"rs479744", "rs4988235"}))
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.success
+    assert report.resolution_rows_dropped == [
+        "rs479744 (not_found, source=ensembl)",
+        "rs4988235 (resolved, source=manual)",
+    ]
+    restore = [w for w in report.warnings if "resolution.csv row(s) were there before" in w]
+    assert len(restore) == 1
+    assert restore[0].startswith("2 resolution.csv row(s)")
+    tail = restore[0].splitlines()[-2:]
+    assert tail == [header, added[1]], "the manual row must come back byte for byte, header first"
+    assert added[0] not in restore[0], "only a manual row is printed whole"
+    assert "stale rows persist silently" not in report.note
+    assert "resolution_rows_dropped" in report.note
+
+
+async def test_enrich_module_counts_zero_dropped_rather_than_nothing(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """A run that keeps every row answers `[]`, an answer; a failed run answers null."""
+    spec, _ = _with_leftovers(tmp_path)
+    monkeypatch.setattr(passes, "enrich", _enrich_that_prunes(spec, set()))
+    async with make_client(offline_settings()) as client:
+        kept = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+    assert kept.success and kept.resolution_rows_dropped == []
+    assert not [w for w in kept.warnings if "were there before" in w]
+
+    def _refuse(*_a, **_k):
+        raise passes.EnrichmentError("refused for the test")
+
+    monkeypatch.setattr(passes, "enrich", _refuse)
+    async with make_client(offline_settings()) as client:
+        failed = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+    assert not failed.success and failed.resolution_rows_dropped is None
