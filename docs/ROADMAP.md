@@ -351,25 +351,6 @@ Codex: whether it has a question tool and what its hook calls it is measured bef
 none means an abstention written into the design. A live run needs a person at a session; until then the
 item reads "built and tested against a recorded payload", never done.
 
-## RM154 — `registry_check` drops what the always-run tier says about placement and alleles
-
-**State:** unattended (decided by the lead 2026-12-15, found building RM152) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
-
-RM152 projected the five optional passes. The tier that always runs also returns fields our result never reads:
-`allele_mismatches` (the source has the rsID, at alleles the genotype cannot sit on, with `strand_flip`),
-`unanchored_rsids`, `non_nucleotide_rsids`, `reference_rejected_loci`, `placement` (`contested`, `withheld`,
-`not_asked`), `spelling.findings`, `par_twins_dropped`, `vrs` and `sources`; from the validation half,
-`format_advisory`. Under strict an author reads "N position(s) did not resolve" and not which remedy applies, though
-the registry said: re-run, check the strand, or author the coordinate.
-
-**Build:** each into `blocking`, `non_blocking` or `unchecked` by what the registry does with it, the reason beside the
-unresolved count it explains, through upstream's typed models as `dryrun.py` does. Say which fields stay out and why.
-
-**Done when** a report carrying each field yields its line, a test compares `EnrichmentReport.model_fields` with the
-fields read plus a named list of those left out, and an unresolved position names its cause where the registry gave one.
-
----
-
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
 **State:** waits until 2027-01-05: the enricher shipping a public region reader over its `ensembl` lane (format S168, their RM489, placed in **0.12** by their pm on 2026-11-30; registry S37, a minor); PyPI serves 0.9.0 on 2026-12-06, so nothing to build until 0.12 is released · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7

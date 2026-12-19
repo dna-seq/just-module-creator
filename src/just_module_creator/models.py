@@ -2384,10 +2384,19 @@ class PublishPreflight(BaseModel):
     rerun_rather_than_fix: list[str] = Field(
         default_factory=list,
         description=(
-            "rsIDs live Ensembl could not be *asked* about, so their absence is unchecked rather "
-            "than established. **A false `verdict` alongside these means 're-run', not 'go fix "
-            "your spec'** — a strict publish against an unreachable Ensembl really does refuse, "
-            "but the variant may be perfectly findable."
+            "rsIDs whose failure a re-run may clear: live Ensembl could not be *asked* about "
+            "them, or answered an indel whose anchor base could not be read. **A false "
+            "`verdict` alongside these means 're-run', not 'go fix your spec'**, unless "
+            "`next_step` says other blockers stand too: a strict publish against an unreachable "
+            "Ensembl really does refuse, but the variant may be perfectly findable."
+        ),
+    )
+    unresolved_causes: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "Why positions did not resolve, where the registry said: cause -> rsIDs or loci. "
+            "`unreachable` and `unanchored` are transient (re-run); the rest are answers a re-run "
+            "repeats, each remedy in its `unresolved:` line."
         ),
     )
     passes: dict[str, str] = Field(

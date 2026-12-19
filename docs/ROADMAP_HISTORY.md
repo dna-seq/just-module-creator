@@ -9,6 +9,25 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM154 — DONE 2026-12-19 (unreleased) — `registry_check` drops what the always-run tier says about placement and alleles
+
+**State:** unattended (decided by the lead 2026-12-15, found building RM152) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15
+
+RM152 projected the five optional passes. The tier that always runs also returns fields our result never reads:
+`allele_mismatches` (the source has the rsID, at alleles the genotype cannot sit on, with `strand_flip`),
+`unanchored_rsids`, `non_nucleotide_rsids`, `reference_rejected_loci`, `placement` (`contested`, `withheld`,
+`not_asked`), `spelling.findings`, `par_twins_dropped`, `vrs` and `sources`; from the validation half,
+`format_advisory`. Under strict an author reads "N position(s) did not resolve" and not which remedy applies, though
+the registry said: re-run, check the strand, or author the coordinate.
+
+**Build:** each into `blocking`, `non_blocking` or `unchecked` by what the registry does with it, the reason beside the
+unresolved count it explains, through upstream's typed models as `dryrun.py` does. Say which fields stay out and why.
+
+**Done when** a report carrying each field yields its line, a test compares `EnrichmentReport.model_fields` with the
+fields read plus a named list of those left out, and an unresolved position names its cause where the registry gave one.
+
+**Done:** `dryrun.read_always_run`, typed on upstream's models, replaces the `getattr` block in `_preflight`. It adds no blocking line: upstream's `_would_publish` blocks on reference mismatches, withdrawn rsIDs and, under strict, any unresolved key, so the five answered causes (`allele_mismatch_other_strand`, `allele_mismatch`, `placement_withheld`, `non_nucleotide`, `reference_rejected`) ride with the unresolved line, each with the remedy upstream's `unresolved_hint` prints on the publish path; `unanchored` joins `unreachable` in `unchecked` and `rerun_rather_than_fix`. New `PublishPreflight.unresolved_causes` (cause -> rsIDs). No remainder is computed: `unresolved` holds variant keys and the causes rsIDs. `next_step` separates transient-only from mixed refusals. `placement.not_checked == "nothing_to_check"` is upstream's honest non-answer and lists nothing. Left out, each with its reason in `dryrun.py`: `mode`, `offline`, `sources`, `placement.compared`, `placement.notes`, `spelling.respelled`. Tests: the four models partitioned into read and left out, each field read yields a line alone, the recorded clean report lists no shortfall, the strand and transient cases. Proven on built reports and the recorded polygon answer, never on a live strict refusal.
+
 ## RM151 — DONE 2026-12-19 (unreleased) — an rsID's ClinGen allele ids, through upstream's LitVar client
 
 **State:** unattended (decided by the lead 2026-12-15, F86's residual) · **Owner:** just-module-creator/lead · **Opened** 2026-12-15

@@ -73,7 +73,12 @@ throttled call later, one at a time. The refusal names the bucket it hit.
   three gates and excludes the network tier entirely.
 - **`verdict: false` beside `rerun_rather_than_fix` means RE-RUN.** A strict publish against an
   unreachable Ensembl really does refuse, and the variants may be perfectly findable. **Changing the
-  spec here is how real rows get deleted.**
+  spec here is how real rows get deleted.** Unless `next_step` says other blockers stand too: then a
+  re-run clears only those rsIDs.
+- **An unresolved position names its cause in `unresolved_causes`**, where the registry gave one, and
+  each `unresolved:` line carries the remedy: a genotype on the other strand, alleles the source does
+  not offer, two authorities placing an indel differently (author the coordinate), no variation in
+  dbSNP. Those are answers, so a re-run repeats them; only `unreachable` and `unanchored` are transient.
 - **`unchecked` is worth reading on a green run.** A `clin_sig` check the operator has no snapshot for
   never blocks a publish and is not a passed check either.
 - **`passes` says which optional passes ran.** Silence about a pass means it found nothing only beside

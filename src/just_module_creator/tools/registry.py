@@ -324,44 +324,23 @@ def _preflight(
             "version with unchanged rows is allowed: that is a review pass."
         )
 
+    advisory = getattr(validation, "format_advisory", None)
+    if advisory:
+        # Context beside the errors, never a diagnosis of them: upstream derives it from the two
+        # version strings alone. On the validation half, so a bare validate carries it too.
+        non_blocking.append(f"format: {advisory}")
+
+    causes: dict[str, list[str]] = {}
+    settled = False
     if enrichment is not None:
-        rerun = [str(r) for r in getattr(enrichment, "unreachable_rsids", []) or []]
-        if getattr(enrichment, "ref_mismatches", None):
-            blocking.append(
-                f"{len(enrichment.ref_mismatches)} authored reference allele(s) disagree with the "
-                "genome — this blocks in both modes."
-            )
-        fatal = [s for s in getattr(enrichment, "stale_rsids", []) or [] if getattr(s, "fatal", 0)]
-        if fatal:
-            blocking.append(
-                f"{len(fatal)} rsID(s) have been withdrawn — this blocks in both modes."
-            )
-        unresolved = [str(u) for u in getattr(enrichment, "unresolved", []) or []]
-        if unresolved and getattr(validation, "strict", False):
-            blocking.append(
-                f"{len(unresolved)} position(s) did not resolve, which blocks under strict."
-            )
-        elif unresolved:
-            non_blocking.append(
-                f"{len(unresolved)} position(s) did not resolve — not blocking here, but the "
-                "registry compiles with strict, so it will block a real publish."
-            )
-        if rerun:
-            unchecked.append(
-                f"{len(rerun)} rsID(s) could not be ASKED about — live Ensembl did not answer, so "
-                "their absence is unchecked rather than established. Re-run before treating a "
-                "false verdict as something to fix in the spec."
-            )
-        not_checked = getattr(enrichment, "clin_sig_not_checked", None)
-        if not_checked:
-            unchecked.append(f"the ClinVar clin_sig cross-check did not run: {not_checked}")
-        if getattr(enrichment, "clin_sig_conflicts", None):
-            non_blocking.append(
-                f"{len(enrichment.clin_sig_conflicts)} clin_sig call(s) disagree with ClinVar — "
-                "never blocking, and worth reading: the compiler leaves your row alone."
-            )
-        for note in getattr(enrichment, "notes", []) or []:
-            unchecked.append(str(note))
+        strict = bool(getattr(validation, "strict", False))
+        reading = dryrun.read_always_run(enrichment, strict=strict)
+        blocking += reading.blocking
+        non_blocking += reading.non_blocking
+        unchecked += reading.unchecked
+        rerun = reading.rerun
+        causes = reading.causes
+        settled = reading.settled
 
     passes: dict[str, str] = {}
     if requested is not None:
@@ -382,10 +361,17 @@ def _preflight(
             "The dry run found nothing blocking. Read `non_blocking` and `unchecked` before "
             "publishing anyway — a clean verdict is not a claim that the module is good."
         )
+    elif verdict is False and rerun and (settled or errors or not name_ok or elsewhere):
+        next_step = (
+            "Would not publish, for two kinds of reason. A re-run may clear the rsIDs in "
+            "`rerun_rather_than_fix`; it repeats the rest of `blocking`, so fix that in the spec "
+            "and then re-run."
+        )
     elif verdict is False and rerun:
         next_step = (
-            "Would not publish — but some rsIDs could not be reached, so RE-RUN this before "
-            "changing the spec. A strict publish against an unreachable Ensembl really does "
+            "Would not publish — but some rsIDs failed for a reason a re-run may clear "
+            "(`rerun_rather_than_fix`), so RE-RUN this before changing the spec. A strict "
+            "publish against an unreachable Ensembl really does "
             "refuse; that says nothing about whether the variants exist."
         )
     elif verdict is False:
@@ -420,6 +406,7 @@ def _preflight(
         verdict=verdict,
         verdict_unavailable=str(skipped) if skipped else None,
         rerun_rather_than_fix=rerun,
+        unresolved_causes=causes,
         passes=passes,
         unchecked=unchecked,
         blocking=blocking,
@@ -626,7 +613,9 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         **Read `verdict` with `rerun_rather_than_fix` beside it.** A false verdict
         alongside unreachable rsIDs means *re-run*, not *go fix your spec* — a
         strict publish against an unreachable Ensembl really does refuse, and that
-        says nothing about whether the variants exist. And `verdict: null` means
+        says nothing about whether the variants exist. `unresolved_causes` names
+        why a position did not resolve where the registry said, and the
+        `unresolved:` lines give each cause's remedy. And `verdict: null` means
         the tier did not run at all, which is never a pass.
 
         **Expensive, and the cost is the operator's.** gnomAD is paced at roughly

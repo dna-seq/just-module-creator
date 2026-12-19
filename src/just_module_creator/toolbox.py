@@ -269,7 +269,7 @@ GROUPS: tuple[Group, ...] = (
             "registry_create_org",
             "registry_create_org_namespace",
         ),
-        9388,
+        11590,
     ),
     Group(
         "people",

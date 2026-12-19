@@ -1,14 +1,23 @@
-"""The optional passes of a registry dry run, projected whole.
+"""A registry dry run's enrichment tier, projected whole: the tier that always runs, and the
+optional passes.
 
 `registry_check` asks the registry for up to five passes beyond the publish gates. Until
 0.48.40 our projection read one of the five blocks that came back and dropped the rest, so
 `literature=true` on a module whose every quote was its article's title answered
 `verdict: true` with nothing beside it, while the registry's own answer named the three
-papers (`F44`, `assets/registry_check_title_quotes`). Everything here reports; none of it
-moves the verdict, because the registry's publish runs none of these passes.
+papers (`F44`, `assets/registry_check_title_quotes`). None of the optional passes moves the
+verdict, because the registry's publish runs none of them.
+
+The tier that always runs had the same gap (`RM154`): an author read "N position(s) did not
+resolve" while the registry had said, per rsID, which remedy applied (re-run, check the
+strand, author the coordinate). `read_always_run` carries those answers. It adds no blocking
+line of its own: what blocks is upstream's `_would_publish` (reference mismatches, withdrawn
+rsIDs, and under strict any unresolved key), and the causes explain the unresolved line.
 
 Typed against upstream's models on purpose, not read through ``getattr``: a default hides
 a field that was renamed or never read, which is the defect this module repairs.
+`tests/test_dryrun.py` holds every field of `EnrichmentReport`, `PlacementSummary`,
+`SpellingSummary` and `VrsCoverage` to "read here" or "left out, with the reason".
 """
 
 from __future__ import annotations
@@ -19,11 +28,15 @@ from typing import Any
 
 from just_dna_registry.models.api import (
     AcmgCheck,
+    AlleleMismatchEntry,
     EnrichmentReport,
     FrequencyCheck,
     IdentifierCheck,
     LiteratureCheck,
     PgxCheck,
+    PlacementSummary,
+    SpellingSummary,
+    VrsCoverage,
 )
 
 #: How many examples a line carries before it only counts the rest.
@@ -217,4 +230,281 @@ def read_passes(enrichment: EnrichmentReport | None, requested: Iterable[str]) -
                     f"{_listed(block.retired)} retired its endpoint; a re-run will not help."
                 )
         out.unchecked += [f"{name}: {line}" for line in unchecked]
+    return out
+
+
+# --------------------------------------------------------------------------- #
+# The tier that always runs
+# --------------------------------------------------------------------------- #
+
+#: `EnrichmentReport` fields `read_always_run` reads. The optional passes are `PASSES`.
+ALWAYS_RUN_READ: frozenset[str] = frozenset(
+    {
+        "unresolved",
+        "unreachable_rsids",
+        "unanchored_rsids",
+        "non_nucleotide_rsids",
+        "allele_mismatches",
+        "reference_rejected_loci",
+        "placement",
+        "spelling",
+        "ref_mismatches",
+        "clin_sig_conflicts",
+        "clin_sig_not_checked",
+        "stale_rsids",
+        "par_twins_dropped",
+        "vrs",
+        "notes",
+    }
+)
+
+#: `EnrichmentReport` fields left out, each with the reason.
+ALWAYS_RUN_LEFT_OUT: Mapping[str, str] = {
+    "mode": "the enricher's own mode; the grading an author reads is `strict`, from the "
+    "validation half",
+    "offline": "what offline cost (a snapshot not provisioned) is said in the tier's own `notes`, "
+    "which are read; offline with every snapshot in place costs nothing to report",
+    "sources": "the lanes the tier read, not a finding; `registry_url` names who answered",
+}
+
+#: `PlacementSummary` fields read, and those left out with the reason.
+PLACEMENT_READ: frozenset[str] = frozenset(
+    {"witnesses", "placed", "contested", "withheld", "undecided", "single_witness", "not_asked",
+     "not_checked"}
+)
+PLACEMENT_LEFT_OUT: Mapping[str, str] = {
+    "compared": "a count of rsIDs a second authority also placed; the lines name what was not "
+    "compared (`single_witness`), which is the actionable half",
+    "notes": "upstream's sentences restating the same classes, one per class",
+}
+
+#: `SpellingSummary` fields read, and those left out with the reason.
+SPELLING_READ: frozenset[str] = frozenset({"checked", "unknown", "findings"})
+SPELLING_LEFT_OUT: Mapping[str, str] = {
+    "respelled": "fills the registry's own run wrote left-aligned, not authored coordinates; a "
+    "local `enrich_module` writes the same fills",
+}
+
+#: `VrsCoverage` fields read. None is left out.
+VRS_READ: frozenset[str] = frozenset({"alleles", "identified", "complete", "unmintable_reasons"})
+
+
+@dataclass
+class AlwaysRunReading:
+    """What the always-run tier said, sorted by what the registry does with it."""
+
+    blocking: list[str] = field(default_factory=list)
+    non_blocking: list[str] = field(default_factory=list)
+    unchecked: list[str] = field(default_factory=list)
+    #: rsIDs whose failure a re-run may clear: unreachable, or an anchor base not read.
+    rerun: list[str] = field(default_factory=list)
+    #: Cause -> the rsIDs or loci the registry named for it. Each is in `unresolved`.
+    causes: dict[str, list[str]] = field(default_factory=dict)
+    #: Something a re-run repeats blocks the publish (so "re-run" is not the whole answer).
+    settled: bool = False
+
+
+def _mismatch(entry: AlleleMismatchEntry) -> str:
+    offered = "/".join(entry.offered) or "nothing"
+    return f"{entry.rsid} (genotype {entry.genotype}; the source offers {offered})"
+
+
+def _causes(e: EnrichmentReport) -> list[tuple[str, list[str], str]]:
+    """Why a key the sources answered was withheld, each with upstream's remedy.
+
+    The cases and their remedies are the registry's own (`services.enrich.unresolved_hint`,
+    which only the publish path prints): only `unanchored` is transient, so none of the
+    others may say re-run.
+    """
+    flipped = [m for m in e.allele_mismatches if m.strand_flip]
+    other = [m for m in e.allele_mismatches if not m.strand_flip]
+    withheld = e.placement.withheld if e.placement is not None else []
+    return [
+        (
+            "allele_mismatch_other_strand",
+            [_mismatch(m) for m in flipped],
+            "the source has the rsID, and the genotype fits only on the other strand. Write it "
+            "on the reference's strand",
+        ),
+        (
+            # `strand_flip` false is *not established*, never "established otherwise".
+            "allele_mismatch",
+            [_mismatch(m) for m in other],
+            "the source has the rsID, at alleles the authored genotype cannot sit on. Check the "
+            "genotype against the alleles it offers",
+        ),
+        (
+            "placement_withheld",
+            list(withheld),
+            "two authorities place the indel as different events, so neither placement was "
+            "written. A re-run asks the same sources; author chrom/start for the event you mean",
+        ),
+        (
+            "non_nucleotide",
+            list(e.non_nucleotide_rsids),
+            "every allele the sources give is not a base: dbSNP records no variation there. "
+            "Check the rsID, or author the coordinate",
+        ),
+        (
+            "reference_rejected",
+            list(e.reference_rejected_loci),
+            "the reference shows the indel at that locus is a different event of the same size "
+            "from the authored genotype. Check the genotype's spelling against the locus",
+        ),
+    ]
+
+
+def _placement(block: PlacementSummary, out: AlwaysRunReading) -> None:
+    contested = [r for r in block.contested if r not in set(block.withheld)]
+    if contested:
+        out.non_blocking.append(
+            f"placement: {len(contested)} rsID(s) have a placement two authorities disagree on, "
+            f"and another placement of theirs was written: {_listed(contested)}. Read which source "
+            "is right before trusting the locus."
+        )
+    if block.undecided:
+        out.unchecked.append(
+            f"placement: {len(block.undecided)} rsID(s) have a respelling nothing could settle: "
+            f"{_listed(block.undecided)}."
+        )
+    if block.not_asked:
+        out.unchecked.append(
+            f"placement: a second authority due to be asked about {len(block.not_asked)} rsID(s) "
+            f"did not answer: {_listed(block.not_asked)}. Re-run to compare them."
+        )
+    # `nothing_to_check` is upstream's honest non-answer (the module has no rsID to place;
+    # `just_dna_enricher.verdict`), not a comparison that fell short.
+    if block.not_checked and block.not_checked != "nothing_to_check":
+        out.unchecked.append(f"placement: the comparison did not run: {block.not_checked}")
+    elif block.placed and not block.witnesses:
+        out.unchecked.append(
+            f"placement: no second authority was loaded or asked, so none of the {block.placed} "
+            "placement(s) was compared."
+        )
+    elif block.single_witness:
+        out.unchecked.append(
+            f"placement: {len(block.single_witness)} of {block.placed} placed rsID(s) had no "
+            f"independent second authority, so agreement was not tested: "
+            f"{_listed(block.single_witness)}."
+        )
+
+
+def _spelling(block: SpellingSummary, out: AlwaysRunReading) -> None:
+    if block.findings:
+        out.non_blocking.append(
+            f"spelling: {len(block.findings)} of {block.checked} authored coordinate(s) differ "
+            f"from their leftmost spelling: {_listed(block.findings, '; ')}."
+        )
+    if block.unknown:
+        out.unchecked.append(
+            f"spelling: {block.unknown} of {block.checked} authored coordinate(s) the reference "
+            "could not settle."
+        )
+
+
+def _vrs(block: VrsCoverage, out: AlwaysRunReading) -> None:
+    # `complete` is None when there are no alleles: complete out of zero is vacuous, not False.
+    if block.complete is not False:
+        return
+    reasons = "; ".join(
+        f"{reason} ({count})" for reason, count in sorted(block.unmintable_reasons.items())
+    )
+    out.non_blocking.append(
+        f"vrs: {block.alleles - block.identified} of {block.alleles} allele(s) got no VRS id"
+        + (f": {reasons}" if reasons else "")
+        + ". Never blocks; a reason that names the registry's own reference is its limit, not "
+        "your row's."
+    )
+
+
+def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
+    """Project the tier every `registry_check` runs, whatever passes were asked for.
+
+    Under strict each unresolved key blocks a publish, so the causes go beside the unresolved
+    line in `blocking`; otherwise in `non_blocking`. Transient causes go to `unchecked` and
+    `rerun`, because an answer nobody got is not an answer.
+    """
+    out = AlwaysRunReading()
+    if e.ref_mismatches:
+        examples = [f"{m.variant_key} {m.claimed}>{m.actual}" for m in e.ref_mismatches]
+        out.blocking.append(
+            f"{len(e.ref_mismatches)} authored reference allele(s) disagree with the genome — this "
+            f"blocks in both modes: {_listed(examples)}."
+        )
+        out.settled = True
+    fatal = [s for s in e.stale_rsids if s.fatal]
+    if fatal:
+        out.blocking.append(
+            f"{len(fatal)} rsID(s) have been withdrawn — this blocks in both modes: "
+            f"{_listed([s.rsid for s in fatal])}."
+        )
+        out.settled = True
+    moved = [
+        f"{s.rsid} is {s.state}" + (f" (now {s.current})" if s.current else "")
+        for s in e.stale_rsids
+        if not s.fatal and s.state != "live"
+    ]
+    if moved:
+        out.non_blocking.append(
+            f"{len(moved)} rsID(s) are no longer current: {_listed(moved, '; ')}. Not a publish "
+            "gate; the current rsID is the one other sources will name."
+        )
+
+    answered = [(key, items, advice) for key, items, advice in _causes(e) if items]
+    unresolved_list = out.blocking if strict and e.unresolved else out.non_blocking
+    if e.unresolved:
+        why = " The lines beginning `unresolved:` say why, where the registry said." if (
+            answered or e.unanchored_rsids or e.unreachable_rsids
+        ) else ""
+        if strict:
+            out.blocking.append(
+                f"{len(e.unresolved)} position(s) did not resolve, which blocks under strict.{why}"
+            )
+        else:
+            out.non_blocking.append(
+                f"{len(e.unresolved)} position(s) did not resolve — not blocking here, but the "
+                f"registry compiles with strict, so it will block a real publish.{why}"
+            )
+    for key, items, advice in answered:
+        out.causes[key] = items
+        unresolved_list.append(f"unresolved: {len(items)} ({_listed(items, '; ')}): {advice}.")
+    if answered and strict and e.unresolved:
+        out.settled = True
+
+    if e.unreachable_rsids:
+        out.causes["unreachable"] = list(e.unreachable_rsids)
+        out.unchecked.append(
+            f"{len(e.unreachable_rsids)} rsID(s) could not be ASKED about — live Ensembl did not "
+            "answer, so their absence is unchecked rather than established. Re-run before "
+            "treating a false verdict as something to fix in the spec."
+        )
+    if e.unanchored_rsids:
+        out.causes["unanchored"] = list(e.unanchored_rsids)
+        out.unchecked.append(
+            f"unresolved: {len(e.unanchored_rsids)} ({_listed(e.unanchored_rsids)}): the sequence "
+            "service did not return the indel's anchor base, so no locus was written. Re-run once "
+            "before changing anything: this one is transient."
+        )
+    out.rerun = list(dict.fromkeys([*e.unreachable_rsids, *e.unanchored_rsids]))
+
+    if e.clin_sig_not_checked:
+        out.unchecked.append(
+            f"the ClinVar clin_sig cross-check did not run: {e.clin_sig_not_checked}"
+        )
+    if e.clin_sig_conflicts:
+        out.non_blocking.append(
+            f"{len(e.clin_sig_conflicts)} clin_sig call(s) disagree with ClinVar — never blocking, "
+            "and worth reading: the compiler leaves your row alone."
+        )
+    if e.par_twins_dropped:
+        out.non_blocking.append(
+            f"{len(e.par_twins_dropped)} pseudoautosomal spelling(s) were recorded once on X and "
+            f"their Y twin dropped: {_listed(e.par_twins_dropped)}."
+        )
+    if e.placement is not None:
+        _placement(e.placement, out)
+    if e.spelling is not None:
+        _spelling(e.spelling, out)
+    _vrs(e.vrs, out)
+    out.unchecked += [str(note) for note in e.notes]
     return out

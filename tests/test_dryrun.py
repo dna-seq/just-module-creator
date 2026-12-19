@@ -17,18 +17,27 @@ from typing import get_args
 import pytest
 from just_dna_registry.models.api import (
     AcmgCheck,
+    AlleleMismatchEntry,
     CheckReport,
+    ClinSigConflictEntry,
     EnrichmentReport,
     FrequencyCheck,
     FunctionConflictEntry,
     IdentifierCheck,
     LiteratureCheck,
     PgxCheck,
+    PlacementSummary,
+    RefMismatchEntry,
+    SpellingSummary,
+    StaleRsidEntry,
+    VrsCoverage,
 )
 from pydantic import BaseModel
 
+from just_module_creator import dryrun
 from just_module_creator.dryrun import PASSES, read_passes
 from just_module_creator.settings import Settings
+from just_module_creator.tools.registry import _preflight
 
 REPO = Path(__file__).resolve().parent.parent
 RECORD = REPO / "assets" / "registry_check_title_quotes" / "check_report.json"
@@ -251,3 +260,201 @@ async def test_a_studies_csv_that_will_not_decode_leaves_the_answer_to_the_regis
 
     assert payload["verdict"] is True
     assert not any("not by the registry" in line for line in payload["non_blocking"])
+
+
+# --------------------------------------------------------------------------- #
+# The tier that always runs (RM154)
+# --------------------------------------------------------------------------- #
+
+
+def _partition(model: type[BaseModel], read: set[str], left_out: set[str], anchor: str) -> None:
+    fields = set(model.model_fields)
+    assert anchor in fields, "the instrument no longer finds the field it was built for"
+    assert anchor in read
+    assert not read & left_out, "a field is both read and left out"
+    assert fields == read | left_out, (
+        f"{model.__name__}: unaccounted {sorted(fields - read - left_out)}, "
+        f"gone upstream {sorted((read | left_out) - fields)}"
+    )
+
+
+def test_every_field_of_the_always_run_tier_is_read_or_left_out_with_a_reason() -> None:
+    """A field upstream adds fails here, rather than being dropped the way RM154 found them."""
+    _partition(
+        EnrichmentReport,
+        set(dryrun.ALWAYS_RUN_READ) | set(PASSES),
+        set(dryrun.ALWAYS_RUN_LEFT_OUT),
+        "allele_mismatches",
+    )
+    assert not set(dryrun.ALWAYS_RUN_READ) & set(PASSES)
+    _partition(
+        PlacementSummary, set(dryrun.PLACEMENT_READ), set(dryrun.PLACEMENT_LEFT_OUT), "withheld"
+    )
+    _partition(
+        SpellingSummary, set(dryrun.SPELLING_READ), set(dryrun.SPELLING_LEFT_OUT), "findings"
+    )
+    _partition(VrsCoverage, set(dryrun.VRS_READ), set(), "unmintable_reasons")
+    for reason in [
+        *dryrun.ALWAYS_RUN_LEFT_OUT.values(),
+        *dryrun.PLACEMENT_LEFT_OUT.values(),
+        *dryrun.SPELLING_LEFT_OUT.values(),
+    ]:
+        assert len(reason) > 20, "a field left out carries its reason"
+
+
+_MISMATCH = AlleleMismatchEntry(
+    rsid="rs1801133", genotype="C/T", loci=["1:11796321 G>A"], offered=["G/A"], strand_flip=True
+)
+
+#: One populated value per field read: each alone must yield a line of its own.
+_ONE_EACH = {
+    "unresolved": ["rs1801133"],
+    "unreachable_rsids": ["rs6567160"],
+    "unanchored_rsids": ["rs1799945"],
+    "non_nucleotide_rsids": ["rs1800562"],
+    "allele_mismatches": [_MISMATCH],
+    "reference_rejected_loci": ["rs1800562 6:26092913"],
+    "placement": PlacementSummary(contested=["rs1800562"]),
+    "spelling": SpellingSummary(checked=3, findings=["variants.csv rs1800562 6:26092913"]),
+    "ref_mismatches": [
+        RefMismatchEntry(
+            variant_key="6:26092913:G:A", chrom="6", start=26092913, claimed="A", actual="G",
+            genome_build="GRCh38",
+        )
+    ],
+    "clin_sig_conflicts": [
+        ClinSigConflictEntry(
+            variant_key="6:26092913:G:A", chrom="6", start=26092913, authored="benign",
+            clinvar="pathogenic", opposed=True, confidence="reviewed by expert panel",
+        )
+    ],
+    "clin_sig_not_checked": "no_snapshot",
+    "stale_rsids": [
+        StaleRsidEntry(rsid="rs1800562", state="merged", current="rs1800563", fatal=False)
+    ],
+    "par_twins_dropped": ["rs2534636 Y:2786855"],
+    "vrs": VrsCoverage(
+        alleles=4, identified=3, complete=False, unmintable_reasons={"no refget table": 1}
+    ),
+    "notes": ["no local snapshot for ensembl; resolution used the live APIs instead"],
+}
+
+
+def _lines(reading: dryrun.AlwaysRunReading) -> list[str]:
+    return reading.blocking + reading.non_blocking + reading.unchecked
+
+
+@pytest.mark.parametrize("name", sorted(dryrun.ALWAYS_RUN_READ))
+def test_each_field_read_yields_a_line_of_its_own(name: str) -> None:
+    """Declared read is not read: an empty report against the same with one field filled."""
+    value = _ONE_EACH[name]
+    empty = _lines(dryrun.read_always_run(EnrichmentReport(), strict=True))
+    filled = _lines(dryrun.read_always_run(EnrichmentReport(**{name: value}), strict=True))
+    assert empty == [], "an empty report says nothing"
+    assert filled, f"{name} filled alone yields no line"
+
+
+def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:
+    """Under strict the author read only "N position(s) did not resolve"; the registry said more."""
+    report = EnrichmentReport(
+        unresolved=["rs1801133", "rs1800562", "rs1799945"],
+        allele_mismatches=[_MISMATCH],
+        placement=PlacementSummary(withheld=["rs1800562"], contested=["rs1800562"]),
+        unanchored_rsids=["rs1799945"],
+    )
+    reading = dryrun.read_always_run(report, strict=True)
+
+    assert reading.causes == {
+        "allele_mismatch_other_strand": [
+            "rs1801133 (genotype C/T; the source offers G/A)"
+        ],
+        "placement_withheld": ["rs1800562"],
+        "unanchored": ["rs1799945"],
+    }
+    blocking = " ".join(reading.blocking)
+    assert "3 position(s) did not resolve" in blocking
+    assert "other strand" in blocking and "author chrom/start" in blocking
+    # A withheld rsID is contested too; it is said once, as the cause.
+    assert not any(line.startswith("placement:") for line in reading.non_blocking)
+    # Only the transient cause says re-run, and it is not a blocker of its own.
+    assert reading.rerun == ["rs1799945"]
+    assert any("transient" in u for u in reading.unchecked)
+    assert "transient" not in blocking
+    assert reading.settled
+
+
+def test_causes_ride_with_the_unresolved_line_outside_strict() -> None:
+    report = EnrichmentReport(unresolved=["rs1801133"], allele_mismatches=[_MISMATCH])
+    reading = dryrun.read_always_run(report, strict=False)
+    assert reading.blocking == []
+    assert any(line.startswith("unresolved: 1 (rs1801133") for line in reading.non_blocking)
+    assert not reading.settled
+
+
+def _check_with(enrichment: dict, *, validation: dict | None = None, would_publish: bool):
+    recorded = _recorded()
+    assert recorded.enrichment is not None
+    report = recorded.model_copy(
+        update={
+            "enrichment": recorded.enrichment.model_copy(update=enrichment),
+            "validation": recorded.validation.model_copy(update=validation or {}),
+            "would_publish": would_publish,
+        }
+    )
+    return _preflight(
+        report,
+        spec_dir="/tmp/spec",
+        namespace="test-ns",
+        name="m",
+        target="test",
+        registry_url="https://polygon",
+        requested=(),
+    )
+
+
+def test_the_recorded_clean_report_lists_no_shortfall_of_the_always_run_tier() -> None:
+    """`nothing_to_check` and a complete VRS coverage are answers, not gaps."""
+    out = _check_with({}, would_publish=True)
+    joined = " ".join(out.unchecked + out.non_blocking)
+    assert "placement:" not in joined and "vrs:" not in joined and "spelling:" not in joined
+    assert out.unresolved_causes == {}
+
+
+def test_an_unanchored_refusal_says_rerun_and_a_mixed_one_says_both() -> None:
+    strict = {"strict": True}
+    only_transient = _check_with(
+        {"unresolved": ["rs1799945"], "unanchored_rsids": ["rs1799945"]},
+        validation=strict,
+        would_publish=False,
+    )
+    assert only_transient.rerun_rather_than_fix == ["rs1799945"]
+    assert "before changing the spec" in only_transient.next_step
+
+    mixed = _check_with(
+        {
+            "unresolved": ["rs6567160", "rs1801133"],
+            "unreachable_rsids": ["rs6567160"],
+            "allele_mismatches": [_MISMATCH],
+        },
+        validation=strict,
+        would_publish=False,
+    )
+    assert mixed.rerun_rather_than_fix == ["rs6567160"]
+    assert "before changing the spec" not in mixed.next_step
+    assert "two kinds of reason" in mixed.next_step
+
+
+def test_a_format_advisory_reaches_a_bare_validate() -> None:
+    validation = _recorded().validation.model_copy(
+        update={"format_advisory": "the caller runs just-dna-format 0.11.2, this instance 0.11.0"}
+    )
+    out = _preflight(
+        validation,
+        spec_dir="/tmp/spec",
+        namespace="test-ns",
+        name="m",
+        target="test",
+        registry_url="https://polygon",
+    )
+    assert out.verdict is None
+    assert any(line.startswith("format: the caller runs") for line in out.non_blocking)
