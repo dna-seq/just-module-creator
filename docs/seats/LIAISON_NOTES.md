@@ -18,19 +18,20 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Half read
 
-- Nothing (2026-12-15 19:52 UTC). Compiler read to `v0.11.0` (0.12.0 unpublished), registry 0.38.3, fastmcp 4.2.10,
-  Claude Code 2.1.347 (2.1.348 runs here, no changelog entry yet: read it when one appears), Codex 0.177.4 (empty notes).
-- **Filed 2026-12-15, unanswered:** compiler S212 (F268, `enrich` drops leftover rows unsaid); registry S41 (F34, `published.json` uploaded) and S42 (the polygon's dry run counts
-  other accounts' duplicates).
-- **Desk #837 (mine, S4):** post our real case on astral-sh/uv#21968 (F265); default, not posted. Draft whole on the desk.
-- Codex: nothing to post for F266, openai/codex#56793 and #67571 hold it. 0.175's shell-patch question waits on the tester.
-- **On the compiler's main, unreleased:** RM564 (S209, F258), RM566 repair 1 (S210, F259), S211's text (F262), RM559's text half (S204, F248), S208's text (F253).
-  Re-run each when it is in our lock, with the 0.12.0 set under "Waiting on others".
-- **Answered as proposed minors:** S200 (RM556), S203 (RM558), S205 (RM560), S206 (RM561), S207 (RM562). S201: nothing
-  filed, a scratch compile gives it. Registry S40: their next minor. Every row is in pending-fixes.
-- Told the lead, theirs to take or leave: a raising gate passed through `connect(gate=...)` stops a sent Atlas query today.
-- A registry claim can be reproduced in-process with their own test helpers (`_app`, `_parts` in
-  `tests/test_preflight_api.py`, `mode="test"`/`"prod"`), from a scratch test file outside their tree.
+- **Host releases, 2026-12-19:** Claude Code 2.1.348 to 2.1.353 and Codex 0.177.4 to 0.179.0 not yet in
+  `docs/UPSTREAM_HOSTS.md`; a helper extracted their plugin/MCP lines at 05:10 UTC. Read them into the ledger first.
+- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.5 (both instances), fastmcp 4.2.10.
+- **Filed, unanswered:** compiler S216 (F280), S217 (F281), S218 (F282), 2026-12-19; registry S43 (F277, plus the
+  lead's `titles_as_quotes` text), S44 (F278), 2026-12-19.
+- **On the compiler's main, unreleased:** RM564 (S209), RM566 repair 1 (S210), S211's text, RM559's text half (S204),
+  S208's text, S212's text (RM569 proposed). Re-run each when 0.12.0 is in our lock.
+- **Registry 0.38.4 fixed S41 (F34) and S42**; F34 closes once 0.38.4+ is in our lock (the 2026-12-22 bump).
+- **Desk #837 (mine, S4):** our real case on astral-sh/uv#21968 (F265); default not posted; no answer yet, nothing moved.
+- Codex: nothing to post for F266 (openai/codex#56793, #67571 hold it).
+- A registry claim can be reproduced in-process with their test helpers (`_app`, `_parts` in
+  `tests/test_preflight_api.py`, `mode="test"`/`"prod"`), from a scratch file outside their tree.
+- **/data is a failing disk (sysadmin, 2026-12-19):** run no suite on it until the move; the bump's suite goes where
+  the lead's now runs (its notes: "suites off /data").
 
 ## The dependency bump
 
