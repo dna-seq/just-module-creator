@@ -115,6 +115,17 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**RM154 and the unresolved causes, 2026-12-19 05:33-05:40Z, 0.48.43, polygon.** The new surface holds:
+`unresolved_causes` names `allele_mismatch_other_strand` (rs429358, authored as its own complement) and
+`allele_mismatch` (rs2152382691), each with the registry's remedy, in `blocking` under strict and in
+`non_blocking` without it. **F284** is what sits above them: the carried compiler error names the same two
+rsIDs and prescribes an Ensembl cache or dropping strict, neither of which can fix a strand. Measured both
+ways (87 s and 78 s). A first probe (`data/interim/r80_unresolved`, authored coordinates) never reached the
+new field at all — with `chrom`/`start`/`ref` written, the same mistakes come back as reference disagreements,
+so **an unresolved cause needs rsID-only rows**; that is the shape to reuse. Also seen: the model refuses a
+non-nucleotide allele (`del`) at lint, so of RM154's five causes that one cannot be reached from an authored
+cell. Not yet probed on this release: RM151's `clingen_alleles`, and the 0.48.42 list.
+
 **F265's Codex half, 2026-12-19 04:56Z, Codex 0.179, plugin 0.48.42 — holds.** The liaison asked for it
 (652010204). A cold install in a throwaway `CODEX_HOME` on the home disk (`/data` was at 100 % busy and the
 sysadmin had asked for quiet), the server started with the command `codex mcp list` resolved, then `SIGKILL`

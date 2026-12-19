@@ -1,0 +1,6 @@
+rsid,genotype,state,conclusion,gene,phenotype
+rs2152382691,A/G,neutral,"No noticeable difference is known for this locus; the row exists to ask what the archives say about an identifier dbSNP no longer supports.",,unspecified
+rs1801133,C/T,risk,"Carriers of one copy of the 677T allele have mildly reduced MTHFR enzyme activity and slightly higher homocysteine than people with two common-version copies, a difference usually unnoticed unless folate intake is low.",MTHFR,homocysteine level
+rs429358,A/G,neutral,"No noticeable difference is known for the pair of alleles named here; the e4-defining change at this position is spelled with other bases.",APOE,late-onset Alzheimer disease
+rs113993960,<DEL:3>/CTT,risk,"Two copies of the F508del allele cause cystic fibrosis; one copy makes a person a carrier, who would notice no difference themselves.",CFTR,cystic fibrosis
+rs5030655,<DEL:1>/A,risk,"One copy of this CYP2D6 deletion allele reduces how fast several common medicines are cleared compared with people carrying two working copies.",CYP2D6,drug metabolism
