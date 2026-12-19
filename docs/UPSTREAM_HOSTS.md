@@ -31,6 +31,10 @@ and a version past the mark is read from the host's release notes against the li
     after a failed start, escalating to `SIGKILL`. `launch.py` starts its sync with `start_new_session=True`, a group of
     its own, so the group kill does not reach it: the fix's premise (a host that gives up does not stop the sync) holds.
     Worth one measurement by the tester: a first install cut short in Codex 0.179, then the next start.
+    *Measured 2026-12-19 by the tester* (`19afe9f`, plugin 0.48.42): SIGKILL to the server's whole process group 0.3 s
+    into a cold install; the detached sync finished alone 56 s later (206 packages, `pyvenv.cfg`, nothing short) and
+    the next start answered `initialize` in 3.0 s. The signal was sent by hand to the group Codex resolved, in a home
+    without credentials; Codex itself pulled no trigger. Enough for the premise; not chased further.
   - *Helps us:* MCP tools restored on later turns after a temporary HTTP start failure (#67948, HTTP only); oversized and
     malformed MCP responses handled (`rmcp` 3.14, #68335; our F217-sized draft answers); skill discovery lighter
     (#66743, #66972); `codex exec --json` reports hook prompts and tool calls (#66906), which a test could read.
