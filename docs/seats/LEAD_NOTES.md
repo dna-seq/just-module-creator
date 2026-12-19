@@ -15,12 +15,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `scripts/move_finding.py` + test (9555940), #810 `scripts/commit_check.sh` (a5e2331), #813
   `scripts/reinstall_plugin.py` (405c04f; its first whole run is the next release). CLAUDE.md names each.
   **New scripts committed with `git commit --only` lose the exec bit**: stage with `--chmod=+x` and commit plain.
-- **0.48.44 half released**: bump 8ff0b12, tag `v0.48.44` pushed, suite 1452 passed on fc5bd91, polygon
-  `release_check` verdict true (`data/interim/release_check_0.48.44.log`). **Still to do:** the reinstall,
-  `uv run python scripts/reinstall_plugin.py` (its first whole run: read its settings line and version line),
-  `fto_bmi` compiled through the installed copy, then announce in `#just-module-creator>releases` asking the
-  tester's recheck. Held until the tester's RM151 report or 09:45 CET, as told (652045679): the reinstall deletes
-  the copy the tester's server runs from.
+- **Released 0.48.44** (bump 8ff0b12, tag `v0.48.44`): suite 1452 passed on fc5bd91, polygon `release_check`
+  verdict true (`data/interim/release_check_0.48.44.log`). Reinstalled 07:34 CET (session 747244a9) after the
+  tester's RM151 report (d9f1a9f: holds, nothing filed): `scripts/reinstall_plugin.py`'s first whole run exit 0,
+  settings key order put back, installed 0.48.44 = pyproject (`data/interim/reinstall_0.48.44.log`). `fto_bmi`
+  compiles strict through the installed copy, fully resolved 3/3 (`data/interim/fto_bmi_0.48.44.log`, driver
+  `data/interim/call.py` with `JMC_PROBE_PROJECT=<install>`). Announced `wait:` (652048042): **the tester's F284
+  recheck on the installed copy is owed.** F191 still reproduces on 0.48.43 (tester, d9f1a9f); upstream's.
 - Liaison filed F284's compiler half as **S220** (652046553).
 - `/data` writes ran at ~1 MB/s this morning (sysadmin, 652036895): a fast-forward took 7 minutes. Long timeouts.
 
