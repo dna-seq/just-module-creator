@@ -32,6 +32,5 @@
 - ✅ A located passage can be written as a study's quote by a tool that checks it is verbatim in the paper and not its title, and logs who found it; a registry check under strict says, per variant, why a position did not resolve and which remedy applies; a ClinGen allele id can be looked up from an rs-number (0.48.42 to 0.48.44).
 
 **Next**
-1. Recheck 0.48.44 on the installed copy. Tester; asked 2026-12-19 07:36 CET.
-2. Adopt just-dna 0.12. Lead; ⏸ waits until it is released and both registries serve it. It brings the region reader that searching variants by gene or region needs ([#7](https://github.com/dna-seq/just-module-creator/issues/7)).
-3. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
+1. Adopt just-dna 0.12. Lead; ⏸ waits until it is released and both registries serve it. It brings the region reader that searching variants by gene or region needs ([#7](https://github.com/dna-seq/just-module-creator/issues/7)).
+2. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
