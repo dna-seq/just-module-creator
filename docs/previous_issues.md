@@ -46,7 +46,7 @@ time, not one *column* at a time.
 ## F283 — the first-install repair reads a cut `RECORD` as a complete one, and says the environment is complete right after saying it is not
 
 **Found:** 2026-12-16 21:31-21:52Z, 0.48.40, clean export of the tag, load ~50 (`data/interim/r79_first_install`) ·
-**Severity:** low · **Status:** fixed 2026-12-16 on main, unreleased: an empty, mid-row or self-less `RECORD` counts as short, and the all-clear is said only when nothing is short. A `RECORD` cut exactly between two rows after its own still passes
+**Severity:** low · **Status:** fixed 2026-12-16, released in 0.48.41 and **rechecked 2026-12-19 04:45Z against the shipped copy**: an empty, mid-row or self-less `RECORD` counts as short, and the all-clear is said only when nothing is short. A `RECORD` cut exactly between two rows after its own still passes — put to it on the probe venv (cut after the RECORD's own line, a file listed only beyond the cut deleted: the package is not named), so the documented limit is real and not theoretical
 
 Both of F265's claims hold on recheck (see that entry). Two states still pass `launch.py`'s walk:
 
@@ -76,7 +76,7 @@ interrupted, and all three cuts were read as complete.
 ## F282 — `check_pgx` reports an allele neither panel grades as a disagreement with PharmVar, and counts it as checked
 
 **Found:** 2026-12-16 19:24Z, 0.48.39, host MCP, `data/interim/r78_pgx_3a4` and `r78_pgx_4f2` ·
-**Severity:** medium · **Status:** our half resolved here 2026-12-16 (`PgxCheckReport.unassigned`; upstream's half, the value that should be an absence, still counts in `compared` and `verification.json`) · **Asset:** `assets/pgx_unassigned_is_a_conflict/`
+**Severity:** medium · **Status:** our half resolved here 2026-12-16 (`PgxCheckReport.unassigned`; upstream's half, the value that should be an absence, still counts in `compared` and `verification.json`), **rechecked on 0.48.41 2026-12-19 04:40Z and holding**: CYP3A4 `*22` and CYP4F2 `*3` come back in `unassigned` with `conflicts` empty, and `next_step` says in its own words that `compared` and the record still count them. The attestation is unchanged — `subjects 1, findings 1` for an allele PharmVar grades not at all — so the upstream half is exactly what is left · **Asset:** `assets/pgx_unassigned_is_a_conflict/`
 
 The docstring promises silence where either side is unknown: *"A difference is reported and never
 applied"*, with `compared` as the denominator, and upstream's `_compare` says *"Silence where either is
@@ -99,7 +99,7 @@ row and no agreement, with nothing saying the panel never spoke.
 ## F281 — `check_pgx` presents PharmVar and CPIC as two authorities; PharmVar publishes CPIC's own answer
 
 **Found:** 2026-12-16 19:24Z, 0.48.39, `data/interim/r78_pgx_2c19*` · **Severity:** medium ·
-**Status:** our half resolved here 2026-12-16 (`check_pgx`'s description, `PgxCheckReport`, `module-check` and `allele_function.md` say the legs are one opinion; upstream's half, `pgx.py`'s claim and its tautology design, is open with the liaison) · **Asset:** `assets/pgx_two_legs_one_answer/`
+**Status:** our half resolved here 2026-12-16 (`check_pgx`'s description, `PgxCheckReport`, `module-check` and `allele_function.md` say the legs are one opinion; upstream's half, `pgx.py`'s claim and its tautology design, is open with the liaison), **rechecked on 0.48.41 2026-12-19 04:40Z and holding**: the edited `*17` still returns the identical `reported` from both legs, and `next_step` now counts it as one difference rather than two · **Asset:** `assets/pgx_two_legs_one_answer/`
 
 Our docstring: *"the two authorities disagree with each other"*. Upstream's `pgx.py`: *"PharmVar and CPIC
 genuinely disagree about some alleles — they are different expert panels applying different evidence
@@ -129,7 +129,7 @@ other end of the same reading — PharmVar's "not available" is CPIC's absence, 
 ## F280 — `draft_from_cpic` writes DPYD allele names that `check_pgx` cannot match back, and the summary says none differs
 
 **Found:** 2026-12-16 19:24Z, 0.48.39, `data/interim/r78_pgx_dpyd*` · **Severity:** medium ·
-**Status:** our half resolved here 2026-12-16 (the shortfall is in `next_step` (`checks._pgx_next_step`); upstream's half, the drafter's spelling against its checker's, is open with the liaison) · **Asset:** `assets/pgx_cpic_name_round_trip/`
+**Status:** our half resolved here 2026-12-16 (the shortfall is in `next_step` (`checks._pgx_next_step`); upstream's half, the drafter's spelling against its checker's, is open with the liaison), **rechecked on 0.48.41 2026-12-19 04:40Z and holding**: the DPYD run now reads "2 more authored function(s) were not checked: no source read states a function for an allele spelled that way" and names CPIC's space itself · **Asset:** `assets/pgx_cpic_name_round_trip/`
 
 CPIC publishes the DPYD allele as `c.1905+1G>A (*2A)`, with a space. The drafter strips every space
 (`pgx_draft.py`, `re.sub(r"\s+", "", …)`) and writes `c.1905+1G>A(*2A)`. `_read_cpic` keys on CPIC's own

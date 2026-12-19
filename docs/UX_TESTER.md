@@ -115,6 +115,26 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**0.48.41 rerun of the five PGx probes and F283's walk, 2026-12-19 04:40-04:45Z, host MCP, server child
+confirmed 0.48.41.** The lead's fixes hold, measured on `data/interim/r78_pgx_*` unchanged since 16 Dec:
+**F282** — `unassigned` carries CYP3A4 `*22` and CYP4F2 `*3`, `conflicts` empty, and `next_step` admits that
+`compared` and `verification.json` still count them (`subjects 1, findings 1`); that remainder is upstream's,
+and the liaison's S218 should carry it. **F281** — both legs still return the identical `reported` for the
+edited `*17`, now counted as one difference. **F280** — the DPYD run names the two it could not check and
+explains CPIC's space. **F283** — a `RECORD` cut at a boundary, mid-row or emptied is now caught; the one
+case the lead documented as still passing (cut after the `RECORD`'s own line) was put to the shipped copy and
+does still pass, with a file listed beyond the cut deleted and the package unnamed.
+
+Two things to carry: a **tool schema cached in a session survives `/reload-plugins`** — `check_pgx`'s
+description still read the old "two authorities disagree" wording here after the reload, while the shipped
+0.48.41 source read the new one, so read the installed file before believing a docstring finding. And the
+session's own server **timed out at 30 s on resume** (2026-12-19 02:32Z) with a complete environment at load
+~44, which is the load face of F265 rather than the damage face.
+
+Next: the rest of the 0.48.40/0.48.41 recheck — F275, F276, F277 (our half), F279, then F261-F274, F44 via
+RM152, RM150. `claude -p --plugin-dir` end to end and Codex's half (in a CODEX_HOME of its own) are still owed
+on F265.
+
 **`check_pgx`'s two legs, 2026-12-16 19:22-19:28Z, 0.48.39, snapshots local, host MCP.** Three findings.
 **F282**: PharmVar's `function not assigned` (all of CYP3A4, CYP4F2, and six of its fifteen genes) arrives as a
 value, not an absence, so an ungraded allele is a certain conflict and is counted in `compared`; CPIC's `None` on
