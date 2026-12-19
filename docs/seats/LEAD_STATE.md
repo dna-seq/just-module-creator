@@ -1,4 +1,4 @@
-**Where it stands (2026-12-15).** 0.48.37 runs on just-dna 0.11.0 and registry client 0.38.0; both registries serve format 0.11.0 (registry 0.38.3). The plugin's own findings from the latest test round (F235-F249) are fixed and being rechecked; older ones, ours and upstream's, stay open in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md). Held by the lead, acting for the pm.
+**Where it stands (2026-12-19).** 0.48.44 runs on just-dna 0.11.0; both registries serve format 0.11.0. Every finding of the plugin's own from the latest test rounds is fixed; the open ones, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), wait on upstream. Held by the lead, acting for the pm.
 
 **Results**
 - ✅ just-dna 0.8 shipped (0.48.7). Both registries accept it; a test-registry dry run of a real module passes.
@@ -29,8 +29,9 @@
 - ✅ Comparing with the published version now reads every derived table and every check record, and no longer says "nothing to chase" when facts moved (0.48.34, 0.48.35, 0.48.37).
 - ✅ Trimming a large panel takes variants named by rs-number or by position in one list, and counts the studies left without a variant (0.48.35, 0.48.37).
 - ✅ Answers that read as "all clear" when something was never asked now say what was not asked: literature coverage, old-genome lookups, ClinVar comparisons (0.48.31, 0.48.36, 0.48.37).
+- ✅ A located passage can be written as a study's quote by a tool that checks it is verbatim in the paper and not its title, and logs who found it; a registry check under strict says, per variant, why a position did not resolve and which remedy applies; a ClinGen allele id can be looked up from an rs-number (0.48.42 to 0.48.44).
 
 **Next**
-1. Recheck 0.48.37 on the installed copy. Tester; asked again 2026-12-15 18:05 CET.
+1. Recheck 0.48.44 on the installed copy. Tester; asked 2026-12-19 07:36 CET.
 2. Adopt just-dna 0.12. Lead; ⏸ waits until it is released and both registries serve it. It brings the region reader that searching variants by gene or region needs ([#7](https://github.com/dna-seq/just-module-creator/issues/7)).
 3. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
