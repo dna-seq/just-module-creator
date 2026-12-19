@@ -18,8 +18,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 ## Half read
 
-- **Host releases, 2026-12-19:** Claude Code 2.1.348 to 2.1.353 and Codex 0.177.4 to 0.179.0 not yet in
-  `docs/UPSTREAM_HOSTS.md`; a helper extracted their plugin/MCP lines at 05:10 UTC. Read them into the ledger first.
+- Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
 - Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.5 (both instances), fastmcp 4.2.10.
 - **Filed, unanswered:** compiler S216 (F280), S217 (F281), S218 (F282), 2026-12-19; registry S43 (F277, plus the
   lead's `titles_as_quotes` text), S44 (F278), 2026-12-19.

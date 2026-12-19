@@ -11,6 +11,34 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.353** (read 2026-12-19 from the public `CHANGELOG.md`, 2.1.348 to 2.1.353; 2.1.350 and 2.1.351 say
+  only "bug fixes").
+  - *Touches how consumers get the plugin (2.1.349):* interactive sessions stop loading an uninstalled plugin from a
+    project's `enabledPlugins` when its `extraKnownMarketplaces` are set up, and startup stops downloading one that only
+    the project's marketplace declares: "Install them, or run `/reload-plugins`". Our tracked `.claude/settings.json`
+    declares `just-dna` that way (CLAUDE.md §11), so a fresh clone no longer gets the plugin by opening a session; it
+    needs `claude plugin install just-module-creator@just-dna`. Told to the lead for the README's install lines.
+  - *Helps us:* `/reload-plugins` now restarts a plugin's local MCP server that failed to start (2.1.352), the path after
+    a first start that overran the 30 s (F265); tool-list changes no longer missed while a call runs, and late lists no
+    longer drop new tools (2.1.353), the `toolbox` reveal; an MCP server no longer loses every tool to one malformed one
+    on the newest protocol (2.1.349); stderr of stdio servers reaches the debug log (2.1.353).
+  - *Nothing for us:* skills from MCP servers made generally available (we ship skills as files), MCP event
+    subscriptions (opt-in beta), managed `pluginRedirects`, per-parameter deny rules on MCP tools, HTTP-server and
+    sign-in fixes (ours is stdio), MCP forms over HTTP, `mcp_tool` hooks' `onFailure` (our hooks are commands), skill
+    `!` lines in piped runs (our skills have none).
+- **Codex `codex-cli` 0.179.0** (read 2026-12-19 from the 0.178.0 and 0.179.0 release notes; no stable patch between).
+  - *Touches F265's design, checked safe:* 0.178 #66779 waits for a stdio server's **process group** at shutdown and
+    after a failed start, escalating to `SIGKILL`. `launch.py` starts its sync with `start_new_session=True`, a group of
+    its own, so the group kill does not reach it: the fix's premise (a host that gives up does not stop the sync) holds.
+    Worth one measurement by the tester: a first install cut short in Codex 0.179, then the next start.
+  - *Helps us:* MCP tools restored on later turns after a temporary HTTP start failure (#67948, HTTP only); oversized and
+    malformed MCP responses handled (`rmcp` 3.14, #68335; our F217-sized draft answers); skill discovery lighter
+    (#66743, #66972); `codex exec --json` reports hook prompts and tool calls (#66906), which a test could read.
+  - *Watch:* skill description length and deferral become per-model settings (#68032, #67076), after 0.176 hid
+    descriptions by default: the README's `omit_skill_descriptions` line may need a second look when a model's default
+    changes. "Additional context" now precedes `AGENTS.md` (#67353): nothing we write is additional context.
+  - *Nothing for us:* `/mcp login` completion, OAuth, hosted MCP cards, Apps catalog, remote plugin bundles, Cloud,
+    sandbox, TUI.
 - **Claude Code 2.1.347** (read 2026-12-15 from the public `CHANGELOG.md`; 2.1.348 runs here, and the changelog has no
   entry for it yet: read it when one appears).
   - *Touches us:* MCP tasks now run in forks and in subagents (VS Code, Claude Desktop) too; our `task=True` tools
