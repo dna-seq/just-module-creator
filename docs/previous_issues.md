@@ -6,6 +6,37 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F284 — `registry_check` gives two opposite remedies for the same unresolved rsIDs, and the misleading one is in `errors`
+
+**Found:** 2026-12-19 05:33-05:40Z, 0.48.43, polygon, host MCP (`data/interim/r81_unresolved`) ·
+**Severity:** medium · **Status:** fixed here (our half), unreleased: `registry_check` puts a `blocking` line right under the strict refusal naming the rows whose cause the registry gave, and saying the cache and no-strict remedies do not cure them; the sentence itself is the compiler's (`unplaced_refusal`), handed to the liaison to narrow ·
+**Asset:** `assets/registry_check_two_remedies/`
+
+RM154 works. Five rsID-only rows, two of whose genotypes cannot sit where the source puts them, come
+back with `unresolved_causes` mapping `allele_mismatch_other_strand` to rs429358 and `allele_mismatch`
+to rs2152382691, and with an `unresolved:` line each carrying the registry's own remedy. Under
+`strict=false` the same lines move to `non_blocking` with the warning that the registry compiles with
+strict, exactly as the release says.
+
+The defect is the line above them. The same strict answer carries, in `errors`:
+
+> "strict compile: 2 variant(s) have unresolved genomic positions after resolution: rs2152382691,
+> rs429358. A partial artifact would not be byte-reproducible; inject a complete Ensembl reference
+> (ensembl_cache=) or compile without strict."
+
+Two remedies, same two rsIDs, opposite directions. **Neither offered remedy can work here**: no
+Ensembl cache makes `A/G` sit on a `T>C` site, and dropping strict only hides it — measured on the
+same module, where `strict=false` returns `verdict: true` with `errors` empty. So the field an author
+reads first prescribes a re-run and a loosened gate for a spec error the next two lines diagnose
+correctly.
+
+The sentence is the compiler's (`resolution_step.py`), carried field-for-field, which is the right
+carriage; the accurate lines are ours (`dryrun.py`). Our half is that nothing says which of the two
+applies to these rsIDs — `unresolved_causes` already knows, since a cause of `allele_mismatch` is
+never cured by a cache. Upstream's half is a message that names one remedy for every cause of an
+unresolved position. Seen beside it and not filed: the registry answers for rs2152382691 as a live
+rsID offering `C>A`, where dbSNP holds it `unsupported_snapshot_data` (F191's subject, upstream's).
+
 ## F45 — no tool writes an authored cell, so no authoring move can go through the log that policy requires
 
 **Found:** 2026-08-20, editing 69 `provenance_quote` cells · **Severity:** high · **Status:** fixed 2026-12-19 on main, unreleased: `write_provenance_quote` (RM149) checks a located passage against the paper it fetches (verbatim, not the title), writes the cell and `curator` on the one row, and logs the move; `find-evidence` teaches it instead of a hand edit

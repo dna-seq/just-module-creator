@@ -15,6 +15,8 @@ from types import UnionType
 from typing import get_args
 
 import pytest
+from just_dna_compiler.compiler.resolution_step import unplaced_refusal
+from just_dna_format.spec import VariantRow
 from just_dna_registry.models.api import (
     AcmgCheck,
     AlleleMismatchEntry,
@@ -458,3 +460,37 @@ def test_a_format_advisory_reaches_a_bare_validate() -> None:
     )
     assert out.verdict is None
     assert any(line.startswith("format: the caller runs") for line in out.non_blocking)
+
+
+def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_cause() -> None:
+    """F284: `errors` prescribed a cache or a looser gate for rows the registry had diagnosed.
+
+    The refusal is the compiler's own (`unplaced_refusal`), so a rewording upstream fails here.
+    The tester's polygon run: rs429358 fits only on the other strand; a transient rsID beside it
+    keeps the re-run remedy and is not named.
+    """
+    rows = [
+        VariantRow(rsid=rsid, genotype="A/G", state="risk", conclusion="probe")
+        for rsid in ("rs1801133", "rs6567160")
+    ]
+    refusal = unplaced_refusal(rows)
+    assert refusal and dryrun.CACHE_REMEDY in refusal[0], "the anchor left upstream's sentence"
+
+    out = _check_with(
+        {
+            "unresolved": ["rs1801133", "rs6567160"],
+            "allele_mismatches": [_MISMATCH],
+            "unreachable_rsids": ["rs6567160"],
+        },
+        validation={"strict": True, "errors": refusal},
+        would_publish=False,
+    )
+    assert out.errors == refusal, "upstream's sentence stays verbatim"
+    assert out.blocking[0].startswith("1 validation error(s)")
+    line = out.blocking[1]
+    assert "Neither applies to 1 of those rows: rs1801133." in line
+    assert "rs6567160" not in line
+
+    # Without the refusal, or with only a transient cause, nothing is added.
+    assert dryrun.cache_remedy_misapplied([], out.unresolved_causes) is None
+    assert dryrun.cache_remedy_misapplied(refusal, {"unreachable": ["rs6567160"]}) is None

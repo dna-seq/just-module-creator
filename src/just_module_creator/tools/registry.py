@@ -341,6 +341,10 @@ def _preflight(
         rerun = reading.rerun
         causes = reading.causes
         settled = reading.settled
+        misapplied = dryrun.cache_remedy_misapplied(errors, causes)
+        if misapplied:
+            # Right under the errors line it qualifies (F284): `errors` is the field read first.
+            blocking.insert(1, misapplied)
 
     passes: dict[str, str] = {}
     if requested is not None:
