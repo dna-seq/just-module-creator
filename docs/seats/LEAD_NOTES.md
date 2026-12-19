@@ -4,6 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 ~07:50 CET (session d5febe93):**
+
+- **RM151 done on main, unreleased: bd25e12** `lookup_variant(allele_ids=true)` → `clingen_alleles` (LitVar's CAIDs
+  for an rsID, four states, a refusal since the coverage check accepts a recorded CAID from the same list). LitVar
+  connection opens lazily (`NetworkServices.litvar()`): the suite's socket guard counts an `httpx.Client` built at
+  server start as egress. Gate: NCBI keyless interval via `EutilsSettings(api_key="")`, shared with `ncbi_gate` when
+  that is keyless. Tried live (BRAF rs113488022: 3 CAIDs). 10210f4 fixes RM153's test for pyright (was 2 errors).
+  Suite 1426 passed. Merged the tester's 19afe9f (07e2557), pushed.
+- **Next:** RM154 (read: `dryrun.py`, `tools/registry.py::_preflight`, registry models `EnrichmentReport`,
+  `PlacementSummary`, `SpellingSummary`, `VrsCoverage`, `AlleleMismatchEntry`, `ValidationReport.format_advisory`).
+  Grepping `../just-dna-registry` for `would_publish =` timed out at 60 s on `/data`; read the field descriptions
+  instead, they say which are in `unresolved`. Then F274's rerun, retro items (#812, #809 first), release.
+
 **State at 2026-12-19 07:05 CET (session f076ae5c):**
 
 - **Released 0.48.42** (tag `v0.48.42`, `503d54b`): RM153 (7e7e7e8), the busy registry (ea413ed), RM149, F268's half,
