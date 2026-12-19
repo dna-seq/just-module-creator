@@ -25,6 +25,7 @@ import pytest
 import yaml
 from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from fastmcp.tools import FunctionTool
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.draft import (
     DraftError,
@@ -3203,6 +3204,7 @@ def endless_atlas(monkeypatch) -> _EndlessAtlas:
 async def _cancel_midway(endless: _EndlessAtlas, **arguments: object) -> tuple[int, int]:
     """Run the tool's own function, cancel it once pages flow, and count pages after."""
     tool = await build_server(settings=_online_settings()).get_tool("enrich_expression_effects")
+    assert isinstance(tool, FunctionTool), "the pass must be a function tool to call it directly"
     with anyio.move_on_after(5):
         async with anyio.create_task_group() as group:
             group.start_soon(lambda: tool.fn(**arguments))
