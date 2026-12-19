@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.42] — 2026-12-19
+
 - **A memory-busy registry says it is busy, and when to retry**: registry 0.38.5 answers `/validate`, `/check`, `/derived` and `/drafts` with `503 spec_memory_busy` and a `Retry-After` when it has no room for another spec. `registry_validate`, `registry_check`, `remote_derive` and `remote_draft` now say the instance is busy, that the refusal spent no token, and to re-run after the wait it named. `remote_derive` had read any 503 as a missing lane snapshot.
 
 - **Stopping `enrich_expression_effects` stops its Atlas query** (RM153, F259 point 4): a stopped task kept its query running and its memory climbing (5.3 to 8.9 GB in 95 s, ended by SIGKILL). The pass now runs on a gate that refuses the next page once the task is cancelled, in the interval and the rows form, and writes nothing; a page already asked finishes first. The description no longer says a stop does not stop the query. Built on upstream's public `connect(gate=...)`, which compiler S210 confirmed as the way to stop one.
