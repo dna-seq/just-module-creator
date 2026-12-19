@@ -92,6 +92,23 @@ Upstream halves, all the liaison's: S138/RM422 (F137's compile warning), S139/RM
 it redundant: re-read then. Not done on purpose: F140's split of never-asked from asked-and-empty (no record of the
 queries exists); F141's cause (unknown).
 
+
+## Retro items
+
+Owned by this seat, from retro questions that closed on their go-ahead default (rules/RETRO.md step 6). Each is
+`unattended`: built when the person is away, in this order.
+
+- **desk #812** a script that runs a new test against HEAD's version of a file and restores it whatever happens.
+- **desk #809** `scripts/move_finding.py`, tracked, refusing a move that would take an open finding with it.
+- **desk #810** a commit gate before each commit: ruff, and the diff stat of each named path.
+- **desk #813** the reinstall restores `.claude/settings.json`'s key order (content compared, as on 2026-12-19).
+- **desk #807** practice: after one auto-mode classifier refusal, stop and ask once; no retries around it.
+- **desk #811** practice: after the context nudge, reset only at a unit boundary (a commit pushed, notes current).
+- Waiting on tonight's retro (epic desk #883): #884 (stop reports, habit), #885 (release script), #886 (suite script);
+  #808 still waits for a yes.
+
+Diary: LEAD_DIARY.md
+
 ## The registry parity sweep: what each unwrapped client call becomes (2026-11-14)
 
 Measured against the installed client (just-dna-registry 0.31.0): 36 public methods no code here references.

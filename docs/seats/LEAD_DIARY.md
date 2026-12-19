@@ -17,3 +17,5 @@
 - 2026-12-12: released 0.48.32 with the tester's F201-F219 batch fixed; sequence_uri takes the registry's seqrepo.
 - 2026-12-13: released 0.48.33 on just-dna 0.11, so publishing works again on both registries (issue #8).
 - 2026-12-14: enrich_module can ask every source live (F222); the symptom guide quotes lint_rows' wordings (F221).
+- 2026-12-16: released 0.48.40 (first install cut short now finishes alone); check_pgx and the install repair fixed on main.
+- 2026-12-17: idle at the usage limit; no turn.
