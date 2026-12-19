@@ -4,6 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 05:55 CET (session 389583a6):**
+
+- **On main, unreleased: 38344d5** `list_supplementary` asks the publisher's pattern when no listed file is served
+  (the NIHMS author-manuscript case, item 1 below done). Full suite 1397 passed; tried live through the tool on
+  10.1038/s41588-018-0183-z: Springer's MOESM1/MOESM2 found, the deposit's names in `notes`. The six `f274_live.py`
+  cases: four unchanged; the BMC and Nature ones met a Europe PMC 503/timeout on that run, so rerun them
+  (`data/interim/f274_live.py`, baseline `f274_before.log`) when it answers. Release with the next batch.
+- **Desk #807, #809-#813 taken** (label `taken`, 2026-12-19); they are the Retro items below, still to build.
+
 **State at 2026-12-19 05:00 CET, after 0.48.41 (session 0244cc96):**
 
 - **Released 0.48.41** (tag `v0.48.41`, `e91eb60`, merged with the writer's 0845bbb in 5b2d40b): F280-F282 (our halves) and
@@ -20,11 +29,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Machine:** `/data` is mounted again but still failing (sysadmin 651966653): keep writes there small; it will be
   reformatted (their RM5), `uv sync` after. **October shuts down Mon 2026-12-21 08:50 CET** (power cut 09:00-14:30): push
   before. The scratchpad does not survive a reboot: keep logs and helpers in `data/interim/`.
-- **Kit pin v0.1.386.** Helper: `data/interim/move_finding.py F# "status"` (this machine only).
+- **Kit pin v0.1.387.** Helper: `data/interim/move_finding.py F# "status"` (this machine only).
 - **Next, in order:**
-  1. `list_supplementary` on a
-     PMC author manuscript lists NIHMS names without a URL while Springer serves `MOESM` files (10.1038/s41588-018-0183-z).
-  2. `enrich_module`'s `note` (F268's half of ours).
+  1. ~~`list_supplementary` NIHMS~~: done in 38344d5.
+  2. `enrich_module`'s `note` (F268's half of ours). Plan (2026-12-19): snapshot `resolution.csv` by
+     `hints.key_fields("resolution.csv")` (`variant_key`) before the run, read it after, report the dropped keys in a
+     new `EnrichReport.resolution_rows_dropped` with status/source, a warning that prints a `source=manual` row whole
+     so it can be restored, and reword `_REGENERATE_NOTE` and `skills/module-enrich/GUIDE.md` line ~258 (a row no
+     table names is dropped by enrich, not kept). Test with a faked `passes.enrich` that writes the file without the
+     orphan rows, as upstream does (asset `assets/resolution_leftover_rows_longevitymap`).
   3. RM149, RM153 (compiler S210 is fixed on their main, unreleased: read it first), RM151, RM154.
 - **F262's upstream half** is compiler S211 (the liaison, 650494299); `_scoped_redundancy`'s column half comes out when
   it is in our lock.
