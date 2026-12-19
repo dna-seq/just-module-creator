@@ -501,7 +501,8 @@ dogfooding — that is a test.
 - **The one who finds is not the one who fixes.** The tester seat finds and records; the lead seat
   fixes (`docs/seats/`). A session holding no seat keeps the same split.
 
-Findings carry stable `F#` IDs and **move**, never duplicate: `docs/dogfooding.md` (open) →
+Findings carry stable `F#` IDs and **move**, never duplicate (`scripts/move_finding.py F# "status"` moves
+one and refuses to carry another): `docs/dogfooding.md` (open) →
 `docs/previous_issues.md` (resolved here) or `docs/just-dna-format-pending-fixes.md` (blocked
 upstream). One mitigated here but still owed upstream may appear in two. The liaison seat keeps
 `docs/just-dna-format-pending-fixes.md`; the lead hands it what must be surfaced upstream.
