@@ -1,6 +1,6 @@
 manuscript: manuscript.tex
-updated: '2026-12-16'
-status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 6 are settled, 4 wait on desk questions (D4, D6, D14, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
+updated: '2026-12-19'
+status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 7 are settled (D14 on 2026-12-19), 3 wait on desk questions (D4, D6, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
 priority_provenance:
   paper1: Current author choices are in paper1-just-dna-lite.record.yaml and final October 2026 strategy
     section.
@@ -490,11 +490,13 @@ decisions_reading:
       Just-DNA-Lite and just-prs only, so the two no longer conflict.
     D16: the text says only what the runs showed (two placebo modules published side by side; the runs declined
       stop-gained, the cited study says intronic).
+    D14: settled on its default 2026-12-19, desk issue 369 closed unanswered by the desk's secretary, so Table 3 keeps the
+      three August runs on plugin 0.27.0, the appendix keeps 0.27.0's tool and skill counts, and Table 4 names its own
+      version (0.48.20). The master already says all of this; no edit followed.
   on_the_desk:
     D4: desk issue 485 (outside namespaces).
     D6: desk issue 553 (which journal; filed 2026-12-04, default no journal chosen). Settles format,
       declarations, figure widths, supplement.
-    D14: desk issue 369 (which release the paper describes; appendix counts pinned to 0.27.0 meanwhile).
     D17: the audit's four modules are unnamed and what was done about their quotes is unsaid; the repository's
       own record names them (the four antonkulaga/* modules, S54); the sentence is proposed on desk issue 524 (by
       default the paragraph stays as it is).
@@ -524,7 +526,7 @@ decisions_reading:
     D9: after D6 (desk issue 553).
     D7: waits until the companion paper (paper1) has a citable preprint, whose text settles which paper owns the
       format and the registry; until then contribution 2 stays as written.
-    D11: after the four open desk questions (369, 484, 485, 524) are answered, then to the desk as its own question
+    D11: after the four desk questions (369, 484, 485, 524) are answered (369 closed on its default 2026-12-19; three left), then to the desk as its own question
       (a caution for the behavioural and cognitive modules, or the research-only appendix as the whole answer;
       a caution adds hedging a referee may read as weakness, none leaves a reader of those modules unwarned).
     D12: after the same four, then to the desk (keep the Discussion's opening on conyngham2026rosie and
