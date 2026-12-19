@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.44] — 2026-12-19
+
 - **`registry_check` no longer leaves a wrong remedy standing first** (F284): under strict, `errors` carries the compiler's refusal, which tells every unplaced row to inject a complete Ensembl reference or compile without strict. For a row whose cause the registry gave (a genotype on the other strand, alleles the source does not offer, a withheld placement, a rejected reference) neither cures it: no tool here injects a cache, and the registry compiles strict at publish. A `blocking` line right under the errors line now names those rows and points at their `unresolved:` lines; transient rows keep the re-run remedy. Upstream's sentence stays verbatim. `compile_module`'s F171 next step and this line now read the refusal by one anchor, and `SYMPTOMS.md` says the same. Tried on the polygon with the tester's probe (`assets/registry_check_two_remedies`): the line names rs2152382691 and rs429358, and nothing else.
 
 ## [0.48.43] — 2026-12-19
