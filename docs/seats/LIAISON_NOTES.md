@@ -19,8 +19,8 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 ## Half read
 
 - Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
-- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.5 (both instances), fastmcp 4.2.10.
-- **Filed, unanswered:** compiler S220 (F284, the lead's handoff), 2026-12-19.
+- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.6 (both instances; S44/F278 fixed live), fastmcp 4.2.10.
+- **Filed, unanswered:** none. Compiler S220 (F284) → RM584, a patch proposed (`ae96a4d4`), unreleased.
 - **Answered 2026-12-19, unreleased:** compiler S216-S218 → RM582, RM580, RM581, patches proposed (`ff3b9211`); ship no
   earlier than 0.12.0. Registry S43 → doc fix in 0.38.6 plus compiler RM583 (their S219, a minor); S44 fixed in 0.38.6
   (`a89816f`); their correspondence says when 0.38.6 deploys.
