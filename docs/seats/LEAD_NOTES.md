@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 ~08:20 CET (session 1e01a4d9):**
+
+- **Released 0.48.43** (tag `v0.48.43`, `0c3e748`): RM154 (eee9847) and RM151. Full suite 1446 passed + the one
+  failure fixed (the `publish` group's size estimate, re-measured to 11590 with `data/interim/measure_groups.py`);
+  polygon `release_check` verdict true (`data/interim/release_check_0.48.43.log`); reinstalled at project scope,
+  `launch.py prepare` complete, `fto_bmi` compiles strict through the installed copy; `.claude/settings.json` key
+  order restored after the reinstall (content equal). Announced (652025741, `wait:`): **the tester's recheck is
+  owed**, RM154 proven only on built reports and the recorded polygon answer, never a live strict refusal.
+- **RM154 design**: `dryrun.read_always_run`; `unresolved` holds variant keys, the causes rsIDs, so no remainder is
+  computed. `placement.not_checked == "nothing_to_check"` lists nothing (upstream's honest non-answer).
+- **F274's owed rerun done** (Europe PMC up, 08:15): all six cases found (`data/interim/f274_after.log`); nothing
+  left on F274.
+- **Next, in order:** retro items when the person is away (#812, #809 first, "Retro items" below); the tester's
+  0.48.43 recheck when it lands.
+
 **State at 2026-12-19 ~07:50 CET (session d5febe93):**
 
 - **RM151 done on main, unreleased: bd25e12** `lookup_variant(allele_ids=true)` → `clingen_alleles` (LitVar's CAIDs
@@ -12,10 +27,6 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   server start as egress. Gate: NCBI keyless interval via `EutilsSettings(api_key="")`, shared with `ncbi_gate` when
   that is keyless. Tried live (BRAF rs113488022: 3 CAIDs). 10210f4 fixes RM153's test for pyright (was 2 errors).
   Suite 1426 passed. Merged the tester's 19afe9f (07e2557), pushed.
-- **Next:** RM154 (read: `dryrun.py`, `tools/registry.py::_preflight`, registry models `EnrichmentReport`,
-  `PlacementSummary`, `SpellingSummary`, `VrsCoverage`, `AlleleMismatchEntry`, `ValidationReport.format_advisory`).
-  Grepping `../just-dna-registry` for `would_publish =` timed out at 60 s on `/data`; read the field descriptions
-  instead, they say which are in `unresolved`. Then F274's rerun, retro items (#812, #809 first), release.
 
 **State at 2026-12-19 07:05 CET (session f076ae5c):**
 
