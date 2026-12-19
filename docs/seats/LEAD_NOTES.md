@@ -4,6 +4,14 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-19 06:40 CET (session f1f3d6bd):**
+
+- **RM149 done on main, unreleased: 626dbfc** `write_provenance_quote` (F45 moved to `previous_issues.md`). Verbatim test is upstream's `quote_matches`; title from `lookup_citation`, compared on letters and digits (the live Sherloc title has an en dash, PubMed a hyphen); abstract miss, nothing retrieved and unread title refuse as unchecked; re-read under a `FileLock` in the capture dir after the network. Live-tried on an HFE copy (PMID 28492532). Full suite 1410 passed; pushed. **Unreleased now: 38344d5, ab6be0c, 626dbfc**: release with the next batch.
+- **New, mine, `unattended`** (liaison 652009094): registry 0.38.5 (live on both) answers `/validate`, `/check`, `/derived`, `/drafts` with `503 spec_memory_busy` + `Retry-After` when out of memory, spending no token. Check `registry_validate`, `registry_check`, `remote_derive`, `remote_draft` say "busy, retry after N s", not a bare HTTP error.
+- Liaison filed compiler S216-S218 (F280-F282), registry S43 (F277 + the titles_as_quotes point), S44 (F278).
+- **Next, in order:** RM153 (read compiler S210 first), RM151, RM154, the 503 item above; rerun F274's two cases when Europe PMC answers; release; retro items when the person is away (#812, #809 first).
+- The server instructions are at 2050/2012 if one line is added: no room there; put detail in skills.
+
 **State at 2026-12-19 06:20 CET (session cc0583cf):**
 
 - **On main, unreleased: 38344d5 and ab6be0c.** ab6be0c is F268's half: `enrich_module` names each `resolution.csv`
