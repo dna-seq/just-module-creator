@@ -1749,7 +1749,9 @@ class SupplementaryList(BaseModel):
     rung: str = Field(
         description=(
             "`europepmc_xml` | `publisher_pattern` | `none`. The XML rung gives real names and "
-            "extensions; the pattern rung guesses extensions and stops enumerating on a guess."
+            "extensions; the pattern rung guesses extensions and stops enumerating on a guess. "
+            "`publisher_pattern` after an XML that listed files no host serves (an NIH author "
+            "manuscript's `NIHMS…` deposit) names those files in `notes`, not in `files`."
         )
     )
     publisher: str | None = Field(default=None, description="The family the DOI prefix names.")

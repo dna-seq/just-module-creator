@@ -1755,9 +1755,11 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         not guessable, and a peer-review PDF and a data workbook sit at adjacent
         indices. Otherwise the publisher's URL pattern is probed (Springer, BMC,
         Nature, PLOS), which is the common case for a paper published this month,
-        and exactly when somebody is writing a module about it. Every `url` listed
-        was checked before it was listed; a `null` one is a real file no reachable
-        host serves.
+        and exactly when somebody is writing a module about it. The pattern is also
+        asked when the XML lists files no host serves, as for an NIH author
+        manuscript (`NIHMS…` names); the listed names then go in `notes`. Every
+        `url` listed was checked before it was listed; a `null` one is a real file
+        no reachable host serves.
 
         **Read `verdict` as three-valued.** `none_published` says the paper has no
         supplementary material: its own text lists none, or PLOS's numbered endpoint

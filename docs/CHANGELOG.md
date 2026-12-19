@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`list_supplementary` reaches a publisher's own files when the PMC copy is an author manuscript**: the article's XML listed the NIH deposit's files (`NIHMS…`) with no URL, and the ladder stopped there while Springer served the paper's own. When no listed file is served and the publisher has a pattern, the pattern is asked too. The deposit's names move to `notes`, since nothing pairs them with the publisher's files. A deposit name is no longer addressed on the publisher's host. Tried on 10.1038/s41588-018-0183-z (PMC6128408): two NIHMS files before, Springer's MOESM1 and MOESM2 now.
+
 ## [0.48.41] — 2026-12-19
 
 - **The start-up repair sees a cut `RECORD`, and gives the all-clear only when it is true** (F283): a package whose file list was emptied, cut mid-row or cut before the row naming itself was taken for complete, so a file missing from it went unseen. Such a package is now reinstalled. A list cut exactly between two later rows still passes. "The environment is complete" no longer follows "still incomplete after a reinstall". None of the 2704 real `RECORD`s in 33 environments here reads as cut.

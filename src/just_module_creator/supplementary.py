@@ -75,6 +75,14 @@ CANDIDATE_EXTENSIONS = ("xlsx", "pdf", "docx", "csv", "txt", "zip", "xls", "doc"
 #: ``1471-2350-14-75`` is an ISSN, a volume and an article, and parsed here by accident.
 _SUFFIX = re.compile(r"^s(\d+)-(\d{3})-(\d+)(?:-[0-9a-z])?$", re.IGNORECASE)
 
+#: An author manuscript deposited with the NIH names its files after the deposit
+#: (``NIHMS977254-supplement-1.pdf``), not after the publisher's ESM. No publisher
+#: host serves that name, so it is never addressed there; the publisher's own files,
+#: when its pattern answers, are a separate set (10.1038/s41588-018-0183-z,
+#: 2026-12-19: two NIHMS files, a pdf and a docx, beside Springer's MOESM1 and
+#: MOESM2, both pdf, so no index pairs one with the other).
+_NIHMS = re.compile(r"^NIHMS\d+", re.IGNORECASE)
+
 
 class SupplementaryError(RuntimeError):
     """The ladder could not be run at all — never that a paper has no ESM."""
@@ -141,7 +149,7 @@ def resolve_url(doi: str | None, name: str) -> str | None:
     serves a bot-challenge page. The JATS *names* are the publisher's, so the file
     is addressed on the publisher's host instead (`F114`).
     """
-    if not doi:
+    if not doi or _NIHMS.match(name):
         return None
     prefix = doi.split("/", 1)[0]
     if prefix in _SPRINGER_FAMILY:
@@ -432,12 +440,23 @@ def inventory(
         if files:
             for f in files:
                 f.url = resolve_url(doi, f.name)
-            notes.append("Names and extensions are the publisher's own, not guessed.")
+            deposit = [f.name for f in files if _NIHMS.match(f.name)]
+            if deposit:
+                notes.append(
+                    "This is the author manuscript deposited with the NIH: its files carry "
+                    "the deposit's names (NIHMS…), which no publisher host serves."
+                )
+            else:
+                notes.append(_OWN_NAMES)
             if probe is not None:
                 _verify(probe, files)
             else:
                 notes.append("Offline: no URL was checked.")
             unserved = sum(f.url is None for f in files)
+            if probe is not None and files and unserved == len(files):
+                fallback = _pattern_fallback(doi, probe, max_index, files, notes)
+                if fallback is not None:
+                    return fallback
             if unserved:
                 notes.append(
                     f"{unserved} of {len(files)} file(s) are listed in the article but have no "
@@ -544,32 +563,12 @@ def inventory(
             why_not="Offline: the publisher pattern can only be answered by asking the host.",
         )
 
-    files: list[SupplementaryFile] = []
-    misses = 0
-    cut_short = False
-    for index in range(1, max_index + 1):
-        try:
-            hit = _probe_one(probe, doi, stem, index)
-        except ServiceUnavailable:
-            cut_short = True
-            notes.append(f"{publisher} stopped answering, so the list may be incomplete.")
-            break
-        if hit is None:
-            misses += 1
-            # Two consecutive absent indices ends it. A guess, and named as one:
-            # the host cannot be asked "how many are there".
-            if misses >= 2:
-                break
-            continue
-        misses = 0
-        files.append(hit)
+    files, cut_short = _probe_springer(probe, doi, stem, max_index)
+    if cut_short:
+        notes.append(f"{publisher} stopped answering, so the list may be incomplete.")
 
     if files:
-        notes.append(
-            "Found by probing the publisher pattern, so the set is bounded by a guess: "
-            "enumeration stops after two consecutive absent indices, and an extension we "
-            "did not try reads as absent. Prefer the Europe PMC inventory where it exists."
-        )
+        notes.append(_PATTERN_BOUND + " Prefer the Europe PMC inventory where it exists.")
         return Inventory(
             verdict="found",
             rung="publisher_pattern",
@@ -601,6 +600,103 @@ def inventory(
             "the article page."
         ),
     )
+
+
+#: Said of an XML list whose names are the publisher's.
+_OWN_NAMES = "Names and extensions are the publisher's own, not guessed."
+
+#: What a file list found by the pattern rung is bounded by.
+_PATTERN_BOUND = (
+    "Found by probing the publisher pattern, so the set is bounded by a guess: "
+    "enumeration stops after two consecutive absent indices, and an extension we "
+    "did not try reads as absent."
+)
+
+
+def _pattern_fallback(
+    doi: str | None,
+    probe: HttpService,
+    max_index: int,
+    listed: list[SupplementaryFile],
+    notes: list[str],
+) -> Inventory | None:
+    """The article's XML lists files and no host serves one: ask the publisher's pattern.
+
+    The common case is an author manuscript in PMC (its files named after the NIH
+    deposit) of a paper whose publisher serves its own files by pattern. Returns the
+    pattern's answer when it found files, with the listed names kept in a note
+    rather than in ``files``: the two sets are the same paper's, not known to be the
+    same files, and listing both would count one paper twice. Returns None when the
+    pattern cannot help (no DOI, no pattern for the prefix, an unparsed suffix,
+    nothing answered); then the caller keeps the XML's answer, and ``notes`` says
+    the pattern was tried.
+    """
+    publisher = PATTERNED_PREFIXES.get(doi.split("/", 1)[0]) if doi else None
+    if doi is None or publisher is None:
+        return None
+    if publisher == "PLOS":
+        files, cut_short = _probe_plos(probe, doi, max_index)
+    elif (stem := esm_stem(doi)) is not None:
+        files, cut_short = _probe_springer(probe, doi, stem, max_index)
+    else:
+        return None
+    if not files:
+        notes.append(
+            f"No listed file is served, so {publisher}'s own file pattern was asked too, and "
+            + (
+                "it stopped answering before it could say."
+                if cut_short
+                else "nothing answered under the names we guess."
+            )
+        )
+        return None
+    listed_names = ", ".join(
+        f"{f.name} ({_clip(f.caption)})" if f.caption else f.name for f in listed
+    )
+    pattern_notes = [
+        f"The article's own XML lists {len(listed)} file(s) no host we can reach serves: "
+        f"{listed_names}. So {publisher}'s own files were found by its pattern instead. "
+        "They are the same paper's supplementary material, not known to be the same files: "
+        "no index pairs one list with the other.",
+        _PATTERN_BOUND,
+    ]
+    if cut_short:
+        pattern_notes.append(f"{publisher} stopped answering, so the list may be incomplete.")
+    return Inventory(
+        verdict="found",
+        rung="publisher_pattern",
+        files=files,
+        doi=doi,
+        publisher=publisher,
+        # The listed names are in a note now; the files below are the pattern's guesses.
+        notes=[n for n in notes if n != _OWN_NAMES] + pattern_notes,
+    )
+
+
+def _probe_springer(
+    probe: HttpService, doi: str, stem: str, max_index: int
+) -> tuple[list[SupplementaryFile], bool]:
+    """``MOESM1``, ``MOESM2``… until two consecutive indices answer under no extension.
+
+    The flag is True when the host stopped answering, which is unknown, not absent.
+    """
+    files: list[SupplementaryFile] = []
+    misses = 0
+    for index in range(1, max_index + 1):
+        try:
+            hit = _probe_one(probe, doi, stem, index)
+        except ServiceUnavailable:
+            return files, True
+        if hit is None:
+            misses += 1
+            # Two consecutive absent indices ends it. A guess, and named as one:
+            # the host cannot be asked "how many are there".
+            if misses >= 2:
+                break
+            continue
+        misses = 0
+        files.append(hit)
+    return files, False
 
 
 def _probe_one(probe: HttpService, doi: str, stem: str, index: int) -> SupplementaryFile | None:

@@ -86,7 +86,11 @@ host.** The Europe PMC rung takes its *names* from Europe PMC and addresses them
 host. Europe PMC's own `/articles/<PMCID>/bin/` links answer 404 or 403, and PMC's serve a
 bot-challenge page, so neither is handed out. For a publisher with no pattern (Elsevier, `10.1016`),
 the files are listed with `url: null` and the verdict is still `found`: fetch those from the article
-page by hand. `fetch_supplementary` refuses a web page returned in place of the file rather than
+page by hand. When **no** listed file is served and the publisher has a pattern, the pattern is asked
+too. The usual case is an NIH author manuscript in PMC, whose files carry the deposit's `NIHMS…` names
+that no publisher host serves. The answer is then `publisher_pattern`, with the publisher's own files
+in `files` and the deposit's names in `notes`. The two lists are the same paper's material, but
+nothing pairs one file with another. `fetch_supplementary` refuses a web page returned in place of the file rather than
 saving it.
 
 They go through `net.py`'s `ServiceGate`, so pacing, retries on 429/503 and the contact header are

@@ -566,6 +566,94 @@ def test_an_unreachable_springer_is_not_an_absent_file(monkeypatch) -> None:
         assert "could not be reached" in (result.why_not or "")
 
 
+#: The Nature Genetics paper whose PMC copy is the NIH author manuscript (PMC6128408):
+#: its XML lists the deposit's two files, and Springer's store serves MOESM1 and MOESM2,
+#: both pdf (both measured 2026-12-19).
+_AUTHOR_MS_DOI = "10.1038/s41588-018-0183-z"
+_DEPOSIT_XML = "".join(
+    f"<supplementary-material><caption>Supplementary {kind}</caption>"
+    f'<media xlink:href="NIHMS977254-supplement-{i}.{ext}"/></supplementary-material>'
+    for i, ext, kind in ((1, "pdf", "Information"), (2, "docx", "Tables"))
+)
+_DEPOSIT_BASE = "https://europepmc.org/articles/PMC6128408/bin"
+
+
+def _moesm(index: int) -> str:
+    return S.esm_url(_AUTHOR_MS_DOI, "41588_2018_183", index, "pdf")
+
+
+def test_a_deposit_name_is_never_addressed_on_the_publishers_host() -> None:
+    assert S.resolve_url(_AUTHOR_MS_DOI, "NIHMS977254-supplement-1.pdf") is None
+    assert S.resolve_url(_AUTHOR_MS_DOI, "41588_2018_183_MOESM1_ESM.pdf") == _moesm(1)
+
+
+def test_an_author_manuscript_reaches_the_publishers_own_files(monkeypatch) -> None:
+    """The XML listed two deposit files no host serves, and the rung stopped there,
+    while Springer's store served the paper's own two."""
+    probe = _host({_moesm(1): httpx.Response(200), _moesm(2): httpx.Response(200)}, monkeypatch)
+    result = S.inventory(
+        doi=_AUTHOR_MS_DOI, xml=_DEPOSIT_XML, xml_base_url=_DEPOSIT_BASE, probe=probe
+    )
+    assert (result.verdict, result.rung, result.publisher) == (
+        "found",
+        "publisher_pattern",
+        "Nature Portfolio",
+    )
+    assert [(f.name, f.url) for f in result.files] == [
+        ("41588_2018_183_MOESM1_ESM.pdf", _moesm(1)),
+        ("41588_2018_183_MOESM2_ESM.pdf", _moesm(2)),
+    ]
+    listed = next(n for n in result.notes if "NIHMS977254-supplement-2.docx" in n)
+    assert "NIHMS977254-supplement-1.pdf (Supplementary Information)" in listed
+    assert any("author manuscript" in n for n in result.notes)
+    # Neither the publisher's-own-names claim nor the advice to prefer the rung that failed.
+    assert S._OWN_NAMES not in result.notes
+    assert not any("Prefer the Europe PMC" in n for n in result.notes)
+
+
+def test_listed_files_stay_the_answer_when_the_pattern_cannot_help(monkeypatch) -> None:
+    """No pattern for the prefix, no DOI, a suffix that does not parse, nothing answering:
+    each keeps the XML's `found` with its unserved names, never `not_determinable`."""
+    elsevier = '<supplementary-material><media xlink:href="mmc2.xlsx"/></supplementary-material>'
+    bmc = (
+        '<supplementary-material><media xlink:href="1471-2350-14-75-S1.xls"/>'
+        "</supplementary-material>"
+    )
+    cases = [
+        ("10.1016/j.ajhg.2018.11.008", elsevier),
+        (None, _DEPOSIT_XML),
+        ("10.1186/1471-2350-14-75", bmc),
+        (_AUTHOR_MS_DOI, _DEPOSIT_XML),
+    ]
+    for doi, xml in cases:
+        probe = _host({}, monkeypatch)
+        result = S.inventory(doi=doi, xml=xml, xml_base_url=_DEPOSIT_BASE, probe=probe)
+        assert (result.verdict, result.rung) == ("found", "europepmc_xml"), doi
+        assert result.files and all(f.url is None for f in result.files), doi
+    # The last case asked Springer and heard nothing, and says it asked.
+    assert probe.asked  # type: ignore[attr-defined]
+    assert any("nothing answered under the names we guess" in n for n in result.notes)
+
+
+def test_a_publisher_that_stops_answering_leaves_the_listed_files(monkeypatch) -> None:
+    monkeypatch.setattr(net, "_JITTER", lambda _state: 0.0)
+
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    probe = HttpService(name="fake", base_url=S.ESM_HOST, gate=ServiceGate(interval=0.0))
+    probe._client = httpx.Client(transport=httpx.MockTransport(down))
+    result = S.inventory(
+        doi=_AUTHOR_MS_DOI, xml=_DEPOSIT_XML, xml_base_url=_DEPOSIT_BASE, probe=probe
+    )
+    assert (result.verdict, result.rung) == ("found", "europepmc_xml")
+    assert [f.name for f in result.files] == [
+        "NIHMS977254-supplement-1.pdf",
+        "NIHMS977254-supplement-2.docx",
+    ]
+    assert any("stopped answering before it could say" in n for n in result.notes)
+
+
 def test_a_doi_alone_reaches_the_articles_own_file_list(monkeypatch, tmp_path) -> None:
     """F274: a DOI-only call never looked up the PMCID, so one paper had two answers."""
     doi, pmcid = "10.1007/s00125-019-4880-7", "PMC6560001"
