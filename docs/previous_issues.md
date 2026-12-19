@@ -9,7 +9,7 @@ are not copied.
 ## F284 — `registry_check` gives two opposite remedies for the same unresolved rsIDs, and the misleading one is in `errors`
 
 **Found:** 2026-12-19 05:33-05:40Z, 0.48.43, polygon, host MCP (`data/interim/r81_unresolved`) ·
-**Severity:** medium · **Status:** fixed here (our half), unreleased: `registry_check` puts a `blocking` line right under the strict refusal naming the rows whose cause the registry gave, and saying the cache and no-strict remedies do not cure them; the sentence itself is the compiler's (`unplaced_refusal`), handed to the liaison to narrow ·
+**Severity:** medium · **Status:** fixed here (our half), rechecked on the installed 0.48.44 2026-12-19 16:02-16:06Z: `registry_check` puts a `blocking` line right under the strict refusal naming the rows whose cause the registry gave, and saying the cache and no-strict remedies do not cure them; the sentence itself is the compiler's (`unplaced_refusal`), handed to the liaison to narrow (upstream S220, open) ·
 **Asset:** `assets/registry_check_two_remedies/`
 
 RM154 works. Five rsID-only rows, two of whose genotypes cannot sit where the source puts them, come
@@ -36,6 +36,16 @@ applies to these rsIDs — `unresolved_causes` already knows, since a cause of `
 never cured by a cache. Upstream's half is a message that names one remedy for every cause of an
 unresolved position. Seen beside it and not filed: the registry answers for rs2152382691 as a live
 rsID offering `C>A`, where dbSNP holds it `unsupported_snapshot_data` (F191's subject, upstream's).
+
+**Recheck on the installed 0.48.44, 2026-12-19 16:02-16:06Z, same probe** (`data/interim/r81_unresolved`,
+rsID-only, polygon, host MCP). Under `strict=true` the `blocking` list opens with the count of strict
+errors and then carries the new line: it quotes the remedy the errors offer, says neither half applies
+to two of those rows, names rs2152382691 and rs429358 and no others, and sends the reader to the
+`unresolved:` lines. Those two lines follow with the registry's own causes unchanged (other strand for
+rs429358, alleles the source does not offer for rs2152382691). Under `strict=false` the same module
+still returns `verdict: true` with `errors` empty, so the new line is not reached there; what stands in
+its place is the `non_blocking` line saying the registry compiles with strict and a real publish will
+block. The compiler's sentence itself is unchanged, as expected while S220 is open.
 
 ## F45 — no tool writes an authored cell, so no authoring move can go through the log that policy requires
 
