@@ -20,6 +20,7 @@ from types import SimpleNamespace
 
 import anyio
 import just_dna_enricher.expression as upstream_expression
+import just_dna_enricher.prs_supplement_draft as upstream_supplement
 import just_dna_format.verification as upstream_verification
 import pytest
 import yaml
@@ -3459,3 +3460,78 @@ async def test_draft_from_supplement_reports_upstreams_dispositions(make_client,
     assert result.withheld == {}
     assert "2 term(s) would be stubs to decide" in result.next_step
     assert not (spec / "model_terms.csv").exists(), "a dry run writes nothing"
+
+
+# Sites as Ensembl places them on GRCh38: the LCT -13910 SNV and CFTR's F508del (a three-base
+# deletion, published here on the minus strand so the drafter flips it and flags the indel).
+_SUPPLEMENT_SITES = {
+    "rs4988235": [{"chrom": "2", "start": 135851076, "ref": "G", "alts": "A"}],
+    "rs113993960": [{"chrom": "7", "start": 117559590, "ref": "ATCT", "alts": "A"}],
+}
+
+
+class _PlacingResolver:
+    """Ensembl's live answer for the two placed rsIDs, opened when none is injected."""
+
+    def resolve_rsids_batched(self, rsids):
+        for rsid in rsids:
+            yield rsid, (_SUPPLEMENT_SITES.get(rsid, []), None)
+
+    def close(self) -> None:
+        pass
+
+
+async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """`withheld` is the terms not written, and only those. Upstream's groups mix four kinds:
+    written (`forward`, `flipped`), refused (counted in `refused`), dropped for a zero
+    coefficient (counted apart), and a note on a written term (`indel event needs review`).
+    Held against upstream's own counters in its summary line, not against our name list."""
+    monkeypatch.setattr(upstream_supplement, "resolve_ensembl_reference", lambda: None)
+    monkeypatch.setattr(upstream_supplement.download, "ensure_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(upstream_supplement.ensembl, "EnsemblResolver", _PlacingResolver)
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    shutil.copy(REFERENCE_EXAMPLES.parent / "fto_bmi" / "module_spec.yaml", spec)
+    supplement = tmp_path / "supplement.tsv"
+    supplement.write_text(
+        "rsid\teffect_allele\tother_allele\teffect_weight\n"
+        "rs4988235\tA\tG\t0.12\n"  # forward, written
+        "rs4988235\tA\tG\t0.12\n"  # repeated locus, refused
+        "rs1801133\tN\tG\t0.05\n"  # non-ACGT allele, refused
+        "rs429358\tC\tT\t0\n"  # zero coefficient, dropped
+        "rs113993960\tT\tAGAT\t0.3\n",  # flipped indel, written and flagged for review
+        encoding="utf-8",
+    )
+    async with make_client(routed_settings()) as client:
+        result = (
+            await client.call_tool(
+                "draft_from_supplement",
+                {
+                    "spec_dir": str(spec),
+                    "file": str(supplement),
+                    "model": "lct_cftr_local",
+                    "source": "a supplement",
+                    "use": "unstated",
+                },
+            )
+        ).data
+    summary = result.source_findings[1]
+    counted = re.fullmatch(
+        r"forward (\d+) \(including \d+ no_witness\), flipped (\d+), stubbed (\d+), "
+        r"refused (\d+), zero dropped (\d+)",
+        summary,
+    )
+    assert counted, summary
+    forward, flipped, stubbed, refused, zero = map(int, counted.groups())
+    # The fixture reaches every kind, or the comparison below is vacuous.
+    assert (forward, flipped, stubbed, refused, zero) == (1, 1, 0, 2, 1)
+    assert any(line.startswith("indel event needs review: 1") for line in result.source_findings)
+    assert result.candidates == forward + flipped + stubbed + refused + zero
+    assert sum(result.withheld.values()) == refused + zero
+    assert "indel event needs review" not in result.withheld
+    assert result.withheld["zero coefficients dropped"] == zero
+    with (spec / "model_terms.csv").open(encoding="utf-8", newline="") as handle:
+        written = {row["rsid"] for row in csv.DictReader(handle)}
+    assert written == {"rs4988235", "rs113993960"}

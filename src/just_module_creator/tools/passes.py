@@ -200,6 +200,8 @@ _REGENERATE = (
 )
 
 _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
+# Upstream's prs_supplement_draft group for a zero coefficient: not written, not in `refused`.
+_ZERO_DROPPED = "zero coefficients dropped"
 
 #: The sidecar each fact pass merges into; `dosage` writes onto `gene_metrics.csv`.
 _FACT_SIDECAR = {
@@ -2593,9 +2595,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
         stub to decide, never guessed; `offline` reads local placements only. `withheld` counts
-        the terms refused, by reason; `source_findings` and `next_step` count the stubs. **The
-        supplement carries no licence terms**: `use` is recorded on the paper's licence row, so
-        check the article's own terms.
+        the terms not written (refused, or a zero coefficient), by reason; `source_findings`
+        and `next_step` count the stubs. **The supplement carries no licence terms**: `use` is
+        recorded on the paper's licence row, so check the article's own terms.
         """
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -2622,14 +2624,28 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        # `forward`, `flipped` and `no_witness` are written as read or reoriented, a stub reason
-        # is written as a stub to decide, and every other group is a refusal, never written.
+        # Upstream's groups mix four kinds with no public classification. `forward`, `flipped`
+        # and `no_witness` are written as read or reoriented, a stub reason is written as a stub
+        # to decide; `indel event needs review` is a note on a term ALSO in one of those, so it
+        # is written too. `zero coefficients dropped` is not written and not in `refused`; every
+        # other group is a refusal. Labels cannot tell them apart (a repeated locus carries the
+        # written term's rsID), so the names are held by a test against upstream's counters,
+        # and a disagreement at run time is said rather than reported as a count.
         written = {"forward", "flipped", "no_witness", *PRS_SUPPLEMENT_STUB_REASONS}
+        notes = {"indel event needs review"}
         withheld = {
             reason: len(rows)
             for reason, rows in sorted(result.groups.items())
-            if reason not in written and rows
+            if reason not in written and reason not in notes and rows
         }
+        dropped = len(result.groups.get(_ZERO_DROPPED, []))
+        findings = result.lines(dry_run)
+        if sum(withheld.values()) != result.refused + dropped:
+            findings.append(
+                f"just-module-creator: `withheld` sums to {sum(withheld.values())}, upstream "
+                f"counted {result.refused} refused and {dropped} dropped; a group this tool does "
+                "not classify was reported, so read the groups above rather than `withheld`."
+            )
         stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
         if dry_run:
             next_step = (
@@ -2657,7 +2673,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             candidates=result.rows_read,
             withheld=withheld,
-            source_findings=result.lines(dry_run),
+            source_findings=findings,
             next_step=next_step,
         )
 
