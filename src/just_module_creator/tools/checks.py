@@ -416,8 +416,9 @@ def _pgx_next_step(
         # does not name: both land here, and this sentence must not pick one cause.
         said += (
             f" {stated - compared} more authored function(s) were not checked: no source read "
-            "states a function for them. Either a source names the allele and grades no "
-            "function (PharmVar's `function not assigned`), or none names it spelled that way."
+            "states a function for them. A source may name the allele and grade no function "
+            "(PharmVar's `function not assigned`), state a word this check cannot read (named "
+            "in `warnings`), or name none of them spelled that way."
         )
     return said
 
@@ -908,9 +909,9 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
     # ----------------------------------------------------------------------- #
     # LitVar coverage
     # ----------------------------------------------------------------------- #
-    # F234: upstream asks by rsID only, so a locus authored by coordinate is in no count
-    # it returns, and "N of N loci" read as the module's loci. `litcov.unasked_loci`
-    # lists them; the record's own missing count is upstream's (to the liaison).
+    # F234: upstream asks by rsID, and since 0.12 (RM556) asks a coordinate row by the rsID
+    # its matching placement in `resolution.csv` gives; a coordinate with none is in no count
+    # it returns. `litcov.unasked_loci` lists those with the tables naming them.
     # Wrapped 0.35.0; new in enricher 0.7 and unwrapped until now.
     @mcp.tool(
         annotations=ToolAnnotations(
@@ -939,9 +940,9 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         source; what it writes is the attestation that the question was put. **Read
         `answered` as the denominator**: `total_loci - answered` were never established
         either way, and an `offline` run answers none of them, so a coverage number
-        from one measures nothing. `total_loci` counts the rsIDs asked: a locus
-        authored by coordinate alone is never asked and is listed in `not_asked`, and
-        a table that could not be read is in `tables_not_read`.
+        from one measures nothing. `total_loci` counts the rsIDs asked, a coordinate
+        row's included when `resolution.csv` places it; one it does not place is never
+        asked and is listed in `not_asked`, and a table not read is in `tables_not_read`.
 
         `position_only_residue` is the number worth reading — papers on a position node
         and on no allele node, meaning the index knows the site and not the allele.

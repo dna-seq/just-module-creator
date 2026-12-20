@@ -126,7 +126,8 @@ allele a source names with no function (PharmVar's `function not assigned`) is n
 leg answered, snapshot or live); `check_clinpgx` answers `compared` and `not_checked`, which is null
 exactly when the comparison ran. Zero compared beside zero conflicts is nothing measured.
 `check_literature_coverage` answers `answered` out of `total_loci`, the rsIDs it asked: a locus
-authored by coordinate alone is never asked, and is listed in `not_asked` rather than counted.
+authored by coordinate is asked by the rsID `resolution.csv` places it at, and one placed nowhere is
+listed in `not_asked` rather than counted, so `enrich_module` first is what gets it asked.
 
 The reference-base, `clin_sig` and rsID-currency checks are folded into `enrich_module` rather than
 living here — [`module-enrich`](../module-enrich/GUIDE.md) owns them, because only that tier holds a reference sequence.

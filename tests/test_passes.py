@@ -3074,6 +3074,28 @@ async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path
     assert not (spec / "expression_effects.csv").exists()
 
 
+def test_the_plan_drops_a_warning_upstream_really_gives(tmp_path):
+    """The positive anchor for the dry run's filter: upstream's own pass, handed the plan's
+    client, warns with exactly the prefix the plan drops. If upstream rewords the warning, the
+    prefix stops matching, the dry-run test above still passes, and this one fails."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    result = upstream_expression.enrich_expression(
+        spec,
+        "HFE",
+        chrom="6",
+        start=26092903,
+        end=26092923,
+        client=passes._PlanClient(),
+        declared_use="non_commercial",
+        write=False,
+    )
+    assert result.interval is not None
+    contig, first, last = result.interval
+    prefix = passes._nothing_scored_note("HFE", contig, first, last)
+    assert [w for w in result.warnings if w.startswith(prefix)], result.warnings
+
+
 async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
     make_client, tmp_path, monkeypatch
 ):

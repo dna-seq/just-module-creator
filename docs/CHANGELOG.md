@@ -11,7 +11,7 @@ on our side, so agents in sibling repos are not surprised.
   - `draft_from_civic`'s nothing-drafted note survives an unreadable CIViC lane (RM509), losing only the somatic count beside it.
   - F284's `blocking` line reads under the compiler's per-cause refusal (RM584) as it did under 0.11's.
   - `check_pgx`: one value both legs state against a cell is one conflict naming both (`also`, upstream RM580), where our projection kept only the first leg. An allele PharmVar names with no function is no longer compared upstream (RM581), so the `unassigned` list, our F282 half, is gone: `next_step` counts such an allele with the authored functions no source states one for, and says it may be either.
-  - `check_literature_coverage` asks a coordinate locus by the rsID `resolution.csv` gives it (upstream RM556, F234's half), so `not_asked` now lists only a coordinate nothing resolves.
+  - `check_literature_coverage` asks a coordinate locus by the rsID `resolution.csv` gives it (upstream RM556, F234's half), so `not_asked` now lists only a coordinate no matching `resolution.csv` placement gives an rsID.
   - `enrich_expression_effects(dry_run=true)` no longer carries the "attributed no scored variant" warning a plan always met under 0.12's paged query (RM566), and says the cap stops a run at the page that passes it instead of after the whole query.
   - The reference examples are unchanged at `v0.12.0` (diff empty); their README says so.
 

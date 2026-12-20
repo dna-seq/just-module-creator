@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
@@ -983,6 +984,12 @@ def _write_rows(spec: Path, table: str, rows: list[dict[str, str]]) -> None:
         writer.writerows(rows)
 
 
+def _upstream_unasked(spec: Path) -> set[str]:
+    """Upstream's own unasked places (0.12), cut to `chrom:start` as ours are keyed."""
+    report = upstream_litvar.check_literature_coverage(spec, offline=True)
+    return {":".join(key.split(":")[:2]) for key in report.not_asked}
+
+
 def _drop_resolution_rows(spec: Path, rsid: str) -> None:
     """Take a locus's rsID out of `resolution.csv`, so nothing ties its coordinate to an rsID."""
     rows = _rows(spec, "resolution.csv")
@@ -1032,6 +1039,7 @@ async def test_literature_coverage_lists_a_coordinate_locus_nothing_resolves(
 
     assert [locus.locus for locus in report.not_asked] == ["6:26091590"]
     assert report.not_asked[0].tables == ["studies.csv", "variants.csv"]
+    assert _upstream_unasked(hfe_spec) == {"6:26091590"}, "two producers, one set"
     assert report.not_asked[0].resolved_rsids == []
     assert report.total_loci >= len(rsids)
     assert "6:26091590" in report.next_step
@@ -1055,6 +1063,7 @@ async def test_literature_coverage_names_a_table_it_could_not_read(
 
     assert "variants.csv" in report.tables_not_read
     assert [locus.tables for locus in report.not_asked] == [["studies.csv"]]
+    assert _upstream_unasked(hfe_spec) == {locus.locus for locus in report.not_asked}
     assert "`variants.csv`" in report.next_step
     assert "counted nowhere" in report.next_step
 

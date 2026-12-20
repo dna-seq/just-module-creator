@@ -1,14 +1,16 @@
 """The loci a literature-coverage pass did not ask (F234).
 
 Upstream's LitVar pass is keyed on rsIDs: `module_loci` builds its roster from the rsIDs the
-authored tables name, and a row authored by coordinate alone is left out on purpose. Which loci to
-ask is upstream's call. What is ours is the count: our tool reported `len(report.loci)` as the
-module's loci and wrote "10 of 10 loci were answered" on a module with eleven, so `total_loci -
-answered`, the number the docstring tells a reader to trust, read 0 while one locus was never asked.
+authored tables name and, since 0.12 (RM556), from the rsID `resolution.csv` gives a coordinate row
+when a usable placement matches it. Which loci to ask is upstream's call. What is ours is the count:
+under 0.11 our tool wrote "10 of 10 loci were answered" on a module with eleven, so `total_loci -
+answered` read 0 while one locus was never asked.
 
 This reads the same tables upstream read (its `tables_read`, through upstream's own row loader) and
-lists every coordinate a row names with no rsID, beside any rsID `resolution.csv` already holds for
-it. It asks nothing and writes nothing.
+lists every coordinate a row names with no rsID whose resolved rsID, if any, was not asked, with the
+tables naming it. Upstream's own `LiteratureCoverageReport.not_asked` (0.12) lists the same places
+as `chrom:start:ref` keys without the tables; `tests/test_checks.py` holds the two to one set. It
+asks nothing and writes nothing.
 """
 
 from __future__ import annotations

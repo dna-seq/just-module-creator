@@ -4542,7 +4542,7 @@ class LocusCoverageRow(BaseModel):
 
 
 class UnaskedLocusRow(BaseModel):
-    """A locus the module authors by coordinate alone, which an rsID-keyed pass never asked."""
+    """A locus authored by coordinate alone that no `resolution.csv` placement gave an rsID."""
 
     locus: str = Field(description="`chrom:start`, as the authored row states it.")
     tables: list[str] = Field(description="The authored tables naming it with no rsID.")
@@ -4566,7 +4566,8 @@ class LiteratureCoverageReportModel(BaseModel):
     spec_dir: str
     total_loci: int = Field(
         description="Loci the pass asked: the distinct rsIDs the authored tables it read "
-        "name. A locus authored by coordinate alone is not among them; see `not_asked`."
+        "name, plus those `resolution.csv` gives coordinate rows. A coordinate it places "
+        "nowhere is not among them; see `not_asked`."
     )
     answered: int = Field(
         description="Loci the index gave an answer about — the denominator any coverage "
@@ -4594,9 +4595,10 @@ class LiteratureCoverageReportModel(BaseModel):
     )
     not_asked: list[UnaskedLocusRow] = Field(
         default_factory=list,
-        description="Loci the module authors by coordinate with no rsID, in the tables read. "
-        "The pass is keyed on rsIDs, so these were never asked and are in no count above, "
-        "nor in the record's `subjects`.",
+        description="Loci the module authors by coordinate with no rsID, in the tables read, "
+        "that no matching `resolution.csv` placement gave an rsID. The pass is keyed on "
+        "rsIDs, so these were never asked and are in no count above, nor in the record's "
+        "`subjects`.",
     )
     loci: list[LocusCoverageRow] = Field(
         default_factory=list, description="Per locus; empty unless `detail=true`."
