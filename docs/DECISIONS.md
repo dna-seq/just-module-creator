@@ -21,3 +21,11 @@ person, while the seats were being set up there, said the lead seat must be run 
 running only on the other machine, where it had run until then. Whether that second instance stops is open on the
 desk (antonkulaga/desk#109); until it is answered, both run. Recorded late, from the lead's transcript, by the D267
 backfill (2026-12-20).
+
+## D3 — The tester runs the benchmark rounds, on the previous round's model (2026-11-19)
+
+The authoring benchmark's rounds are run by the tester seat, not by a separate runner seat, and on the same model as
+the round before, so a change in the score can be read as drift in the plugin rather than in the model. The person,
+asked in this repository's chat whether a runner seat or the tester should run them: "ok, tester, same model for
+reproducibility/tracking of drift". **Rejected:** a separate runner seat for the benchmark. Recorded late, from the
+seat-builder's forward of the person's words (Zulip 653353108), by the D267 backfill (2026-12-20).
