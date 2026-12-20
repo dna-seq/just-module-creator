@@ -19,11 +19,11 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 ## Half read
 
 - Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
-- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.6 (both instances; S44/F278 fixed live), fastmcp 4.2.10.
-- **Filed, unanswered:** none. Compiler S220 (F284) → RM584, a patch proposed (`ae96a4d4`, its case list corrected to
-  seven readings in `01d094a1`), unreleased.
-- **Answered 2026-12-19, unreleased:** compiler S216-S218 → RM582, RM580, RM581, patches proposed (`ff3b9211`); ship no
-  earlier than 0.12.0. Registry S43 → doc fix in 0.38.6 plus compiler RM583 (their S219, a minor); S44 fixed in 0.38.6
+- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
+- **Filed, unanswered:** none. Compiler S220 (F284) → RM584 (`ae96a4d4`, seven readings in `01d094a1`), sized for 0.13
+  (`0522ac3f`, 2026-12-20). The lead's blocking line no longer quotes the clause RM584 removes (`4913c75`, unreleased).
+- **Answered 2026-12-19, unreleased:** compiler S216-S218 → RM582, RM580, RM581, sized 2026-12-20 as patches built
+  together after 0.12.0 is on PyPI (RM580 takes candidate 2: one finding keyed on (allele, value), the strict exception stays). Registry S43 → doc fix in 0.38.6 plus compiler RM583 (their S219, a minor); S44 fixed in 0.38.6
   (`a89816f`); their correspondence says when 0.38.6 deploys.
 - **On the compiler's main, unreleased:** RM564 (S209), RM566 repair 1 (S210), S211's text, RM559's text half (S204),
   S208's text, S212's text (RM569 proposed). Re-run each when 0.12.0 is in our lock.
