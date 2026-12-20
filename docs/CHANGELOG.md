@@ -5,6 +5,12 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Adopts just-dna 0.12** (branch `build/adopt-0.12`): format, compiler and enricher floors `>=0.12.0,<0.13`, with what the new releases moved on our side:
+  - `lookup_old_assembly` reads the enricher's new `place_unknown` (RM559): a contig the GRCh37 service lacks or a position past a contig's end is upstream's to explain now, hg19's `chrM` included, so our next step no longer repeats that caveat beside every `none`. For hg19's `chrM` it still sends the author to `MT` by `m.` number; for any other unknown place it adds nothing, and never a strand flip.
+  - A snapshot lane whose directory cannot be inspected (the enricher's `LaneInspectionError`, new in 0.12) is unknown, never absent, and no longer takes routing or `cache_status` down with it: the lane's row says `local: null` with the enricher's reason in `local_reason`, and a route names it apart from a missing lane. Found by the liaison's chmod-000 probe.
+  - `draft_from_civic`'s nothing-drafted note survives an unreadable CIViC lane (RM509), losing only the somatic count beside it.
+  - F284's `blocking` line reads under the compiler's per-cause refusal (RM584) as it did under 0.11's.
+
 - **`haplotype_sites_without_ref` gives the fill upstream recommends**: author `ref` at every site of the gene, not only the empty ones, from the reference allele's own row in the defining source (CPIC's `*1`), since the compiler's phase-ambiguity check reads only an authored `ref` (compiler S221, their RM596).
 
 - **`audit_module`'s description names every signal it runs** (F286, the tester): it counted five questions while the audit ran nine, three of them unnamed, `haplotype_sites_without_ref` among them. Each is now named, the count is gone, and a test compares the description with the signals the audit computes.

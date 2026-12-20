@@ -271,27 +271,33 @@ def _refusing(monkeypatch, error: str) -> None:
     )
 
 
-async def test_hg19s_chrm_is_named_as_not_grch37s_mt_and_no_strand_flip_is_offered(
+async def test_hg19s_chrm_is_place_unknown_and_our_step_asks_at_mt_by_m_number(
     make_client, monkeypatch
 ):
-    """F248: at `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) the service 400s, upstream
-    reads that as nothing there, and our step offered the other strand. hg19's chrM is
-    NC_001807, not the rCRS, so the step says that and sends the author to `MT` by `m.` number."""
+    """F248, then RM559: at `chrM:3243` A>G (m.3243A>G, rs199474657 at `MT`) the service 400s.
+    Since enricher 0.12 upstream asks whether it has the place and answers `place_unknown`, with
+    its own NC_001807 words. Our step is only the next ask, by `m.` number at `MT`, never the
+    other strand, and does not repeat upstream's sentence."""
     _refusing(monkeypatch, "No slice found for location chrM:3243-3243")
     async with make_client(settings=_online()) as client:
         result = await client.call_tool(
             "lookup_old_assembly", {"chrom": "chrM", "start": 3243, "ref": "A", "alts": "G"}
         )
     payload = result.structured_content or {}
-    assert payload["outcome"] == "none", "the instrument: upstream reads the 400 as nothing there"
+    assert payload["outcome"] == "place_unknown", "the instrument: upstream's RM559 verdict"
+    assert "NC_001807" in payload["message"], "upstream names hg19's chrM itself"
     step = payload["next_step"]
-    assert "NC_001807" in step and "`MT`" in step
+    assert "`m.` number" in step and "`MT`" in step
+    assert "NC_001807" not in step, "one fact, one home: upstream's message carries it"
     assert "other strand" not in step
 
 
-async def test_a_none_says_an_unknown_contig_answers_the_same(make_client, monkeypatch):
-    """F248: `chr99` and a position past a contig's end get the same `none` as a real empty
-    position, so every `none` says to check the place first, with or without alleles."""
+async def test_an_unknown_contig_is_upstreams_to_explain_and_offers_no_strand_flip(
+    make_client, monkeypatch
+):
+    """F248, then RM559: `chr99` gets `place_unknown`, and upstream's message says to check the
+    contig and the build. We add no step: a strand flip or a neighbour cannot answer a question
+    that named no GRCh37 place."""
     _refusing(monkeypatch, "No slice found for location chr99:3243-3243")
     async with make_client(settings=_online()) as client:
         bare = await client.call_tool("lookup_old_assembly", {"chrom": "chr99", "start": 3243})
@@ -300,6 +306,6 @@ async def test_a_none_says_an_unknown_contig_answers_the_same(make_client, monke
         )
     for result in (bare, typed):
         payload = result.structured_content or {}
-        assert payload["outcome"] == "none"
-        assert "a contig GRCh37 does not name" in payload["next_step"]
-    assert "other strand" in (typed.structured_content or {})["next_step"]
+        assert payload["outcome"] == "place_unknown"
+        assert "contig" in payload["message"]
+        assert payload["next_step"] is None

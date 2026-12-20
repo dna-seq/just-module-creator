@@ -1404,8 +1404,9 @@ class OldAssemblyRecovery(BaseModel):
     outcome: str = Field(
         description="Upstream's verdict, verbatim: `recovered` (one rs-number), `ambiguous` "
         "(several, reported and never picked), `none` (dbSNP records nothing starting here), "
-        "`unchecked` (the service could not be asked) or `skipped_offline`: neither is an "
-        "empty answer."
+        "`place_unknown` (the service has no such contig or position, so nothing is said "
+        "about dbSNP), `unchecked` (the service could not be asked) or `skipped_offline`: "
+        "neither of the last two is an empty answer."
     )
     rsids: list[str] = Field(
         default_factory=list, description="Every rs-number that starts exactly here."
@@ -3619,12 +3620,17 @@ class LaneStatus(BaseModel):
     )
     local: bool | None = Field(
         default=None,
-        description="Whether this machine holds it, or **null when that cannot be asked** "
-        "— an installed enricher predating the lane registry (0.7) answers no such "
-        "question, and null is not `false`: a pass there still finds whatever it finds. "
-        "Otherwise two-valued here and three-valued on the server: a directory holding a "
-        "half-downloaded snapshot resolves as present and then fails in the pass, which "
-        "is what `JMC_SNAPSHOT_ROUTE=registry` is for.",
+        description="Whether this machine holds it, or **null when that cannot be asked**: "
+        "its directory could not be inspected (`local_reason` says why), and null is not "
+        "`false`. A directory it can read gives present-or-not, where the server has a "
+        "third state: a directory holding a half-downloaded snapshot resolves as present "
+        "here and then fails in the pass, which is what `JMC_SNAPSHOT_ROUTE=registry` is for.",
+    )
+    local_reason: str | None = Field(
+        default=None,
+        description="Why `local` is null when it is: the lane's directory could not be "
+        "inspected here (a permission or I/O error), in the enricher's words naming the "
+        "directory. Not absent: fix the directory's access, or route to the registry.",
     )
     remote: str | None = Field(
         default=None,

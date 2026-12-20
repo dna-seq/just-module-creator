@@ -170,7 +170,57 @@ def test_local_presence_is_read_from_the_producers_own_resolver():
         "below would then hold over two empty sets and measure nothing"
     )
     assert set(presence) == {lane.name for lane in routing.CACHE_LANES}
-    assert all(isinstance(v, bool) for v in presence.values())
+    assert all(v is None or isinstance(v, bool) for v in presence.values())
+
+
+@pytest.fixture
+def unreadable_clinvar_lane(tmp_path, monkeypatch):
+    """The clinvar lane pointed at a directory nobody may read, as the liaison's chmod-000
+    probe found it (2026-12-20): enricher 0.12's resolver raises `LaneInspectionError` there."""
+    locked = tmp_path / "locked"
+    (locked / "clinvar").mkdir(parents=True)
+    locked.chmod(0)
+    monkeypatch.setenv("JUST_DNA_CLINVAR_CACHE", str(locked / "clinvar"))
+    yield locked
+    locked.chmod(0o755)
+
+
+def test_an_unreadable_lane_is_unknown_with_upstreams_reason_never_absent(unreadable_clinvar_lane):
+    """0.11 answered such a lane "absent"; 0.12 raises, which took every routed tool down.
+    Neither absent nor present is true of it, so it is null, with upstream's sentence."""
+    clinvar = next(lane for lane in routing.CACHE_LANES if lane.name == "clinvar")
+    held, reason = routing.lane_presence(clinvar)
+    assert held is None
+    assert reason is not None and "could not inspect" in reason and "clinvar" in reason
+    presence = routing.local_lane_presence()
+    assert presence["clinvar"] is None, "the map says unknown too, never False"
+
+
+def test_a_route_names_an_unreadable_lane_apart_from_a_missing_one(unreadable_clinvar_lane):
+    """Not held for routing (a pass could not read it either), so `auto` asks the registry,
+    and the reason says the lane is unreadable rather than absent."""
+    assert "clinvar" in routing.LANES_FOR["lookup_variant"], "the instrument: it reads clinvar"
+    route = routing.route_for(
+        "lookup_variant", snapshot_route="auto", offline=False, target="test"
+    )
+    assert "clinvar" not in route.lanes_local
+    assert route.answered_by == "registry"
+    assert "clinvar could not be inspected here" in route.why
+    offline = routing.route_for(
+        "lookup_variant", snapshot_route="auto", offline=True, target="test"
+    )
+    assert "clinvar could not be inspected here" in offline.why
+
+
+def test_the_lane_rows_carry_an_unreadable_lane_as_null_with_its_reason(unreadable_clinvar_lane):
+    """`cache_status`'s rows: the lane is listed, `local` null and the reason given, where the
+    0.12 resolver's error used to escape and fail the whole tool."""
+    rows = {row.lane: row for row in proxy._lane_rows("test", None)}
+    assert rows["clinvar"].local is None
+    assert rows["clinvar"].local_reason and "could not inspect" in rows["clinvar"].local_reason
+    readable = [row for row in rows.values() if row.local is not None]
+    assert readable, "the other lanes are still answered"
+    assert all(row.local_reason is None for row in readable)
 
 
 def test_the_miss_relabel_keeps_the_original_reason_and_adds_the_fall_back():

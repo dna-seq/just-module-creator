@@ -473,7 +473,9 @@ def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_ca
         VariantRow(rsid=rsid, genotype="A/G", state="risk", conclusion="probe")
         for rsid in ("rs1801133", "rs6567160")
     ]
-    refusal = unplaced_refusal(rows)
+    # Compiler 0.12 (RM584) words the refusal per cause and needs to know the table's state;
+    # the registry's dry run compiles with the resolution table it derived, which lacks these keys.
+    refusal = unplaced_refusal(rows, {})
     assert refusal and dryrun.UNPLACED_REFUSAL in refusal[0], "the anchor left upstream's sentence"
 
     out = _check_with(

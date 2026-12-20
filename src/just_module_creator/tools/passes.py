@@ -91,6 +91,7 @@ from just_dna_enricher.gene_metrics import (
 )
 from just_dna_enricher.grch37 import summarize_build_diagnoses
 from just_dna_enricher.gwas import GwasCatalogClient, GwasError, enrich_gwas
+from just_dna_enricher.lane_io import LaneInspectionError
 from just_dna_enricher.licensing import (
     CIVIC_TERMS,
     CLINPGX_TERMS,
@@ -571,7 +572,14 @@ def _civic_found_nothing(result: Any, genes: Sequence[str]) -> list[str]:
     total = (getattr(result, "withheld", {}) or {}).get("gene_not_requested")
     dataset = getattr(result, "dataset", None) or "the local snapshot"
     somatic = None
-    reference = resolve_civic_reference()
+    # Since enricher 0.12 (RM509) the resolver raises `LaneInspectionError` on a lane directory it
+    # cannot inspect. The count is a courtesy beside the sentence, so an unreadable lane costs the
+    # count and never the note: the note is the answer to a run that admitted nothing.
+    try:
+        reference = resolve_civic_reference()
+    except LaneInspectionError as exc:
+        log.warning("CIViC note without the somatic count: %s", exc)
+        reference = None
     if reference is not None:
         root = reference if reference.is_dir() else reference.parent.parent
         release = read_release(root)

@@ -48,7 +48,8 @@ from typing import Any, Literal
 #: Run 2026-09-12, verbatim: `15`. `LANES_KNOWN` and every `None`-means-unasked branch
 #: below it went with the guard — `local_lane_presence` had exactly one way to be
 #: unanswerable and it no longer exists.
-from just_dna_enricher.caches import CACHE_LANES
+from just_dna_enricher.caches import CACHE_LANES, CacheLane
+from just_dna_enricher.lane_io import LaneInspectionError
 
 from just_module_creator.logging_setup import get_logger
 
@@ -90,7 +91,24 @@ LANES_FOR: dict[str, tuple[str, ...]] = {
 }
 
 
-def local_lane_presence() -> dict[str, bool]:
+def lane_presence(lane: CacheLane) -> tuple[bool | None, str | None]:
+    """Whether this machine holds `lane`: true, false, or **null with the reason it could not
+    be asked**.
+
+    Since enricher 0.12, `CacheLane.resolve()` raises `LaneInspectionError` (an `OSError`)
+    when the lane's directory cannot be inspected, a permission refused or an I/O error,
+    where 0.11 answered "absent". Neither "absent" nor "present" is true of such a lane, and
+    letting the error out took `cache_status` and every routed tool down with it (the
+    liaison's chmod-000 probe, 2026-12-20). So it is null here, never `False`, and the reason
+    is upstream's own sentence, which names the directory.
+    """
+    try:
+        return lane.resolve() is not None, None
+    except LaneInspectionError as exc:
+        return None, f"unreadable: {exc}"
+
+
+def local_lane_presence() -> dict[str, bool | None]:
     """Which snapshot lanes this machine holds.
 
     `caches.CACHE_LANES` replaced a hand-kept list that had drifted three lanes behind
@@ -98,19 +116,18 @@ def local_lane_presence() -> dict[str, bool]:
     is the same resolver the pass itself calls, so this cannot disagree with what a pass
     would find.
 
-    **This used to be three-valued and no longer can be.** `None` meant *the installed
-    enricher predates the lane registry*, which the 0.7.0 floor makes impossible; every
-    caller's unasked branch went with it. The remaining states are both real answers, so
-    an empty map here means *this machine holds nothing*, which it is entitled to say.
+    **Three-valued again since enricher 0.12**: `None` is a lane whose directory could not be
+    inspected (`lane_presence`). It is not held for routing, since a pass could not read it
+    either, and a route names it apart from a lane that is simply missing.
 
-    **Two-valued here and three-valued on the server, and that difference stands.** The
-    registry's `/caches` reports `partial` for a directory holding something that is not
-    a readable snapshot, because provisioning *refuses* to act on that rather than
-    overwriting. `resolve()` gives us present-or-not, so a half-downloaded lane reads as
-    present and then fails in the pass. `JMC_SNAPSHOT_ROUTE=registry` is the override for
-    exactly that case, which is why it exists.
+    **Still not the server's three states.** The registry's `/caches` reports `partial` for a
+    directory holding something that is not a readable snapshot, because provisioning
+    *refuses* to act on that rather than overwriting. `resolve()` gives us present-or-not for
+    a directory it can read, so a half-downloaded lane reads as present and then fails in the
+    pass. `JMC_SNAPSHOT_ROUTE=registry` is the override for exactly that case, which is why it
+    exists.
     """
-    return {lane.name: lane.resolve() is not None for lane in CACHE_LANES}
+    return {lane.name: lane_presence(lane)[0] for lane in CACHE_LANES}
 
 
 #: The registry client's proxy surface, as the floor buys it. This layer calls five of the
@@ -201,7 +218,7 @@ def route_for(
     snapshot_route: SnapshotRoute,
     offline: bool,
     target: str | None,
-    presence: dict[str, bool] | None = None,
+    presence: dict[str, bool | None] | None = None,
 ) -> Route:
     """Decide where `tool`'s answer should come from, and say why in a sentence.
 
@@ -221,6 +238,13 @@ def route_for(
         presence = local_lane_presence()
     local = tuple(name for name in lanes if presence.get(name))
     missing = tuple(name for name in lanes if not presence.get(name))
+    unreadable = tuple(name for name in lanes if name in presence and presence[name] is None)
+    unread = (
+        f" Of those, {', '.join(unreadable)} could not be inspected here (its directory "
+        "is unreadable), which is not the same as absent."
+        if unreadable
+        else ""
+    )
 
     if not lanes:
         return Route(
@@ -247,6 +271,7 @@ def route_for(
                 + (
                     f"Missing {', '.join(missing)}, so any answer that needed them is "
                     "unchecked rather than absent."
+                    + unread
                     if missing
                     else "Every lane it needs is present."
                 )
@@ -294,6 +319,7 @@ def route_for(
             # fall-back, so it must still be true when the registry could not serve it (F195).
             f"missing {', '.join(missing)} on this machine, so the registry's snapshots were "
             "asked rather than fetching."
+            + unread
         ),
         offline=False,
         target=target,

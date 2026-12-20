@@ -2638,6 +2638,25 @@ async def test_a_draft_that_wrote_nothing_does_not_ask_to_curate_stubbed_cells(
     assert "germline evidence only" in line
 
 
+def test_an_unreadable_civic_lane_costs_the_count_and_never_the_note(tmp_path, monkeypatch):
+    """RM509: since enricher 0.12 `resolve_civic_reference` raises on a lane directory it cannot
+    inspect. The F189 note is the answer to a run that admitted nothing, so it survives; only
+    the somatic count beside it goes."""
+    locked = tmp_path / "locked"
+    (locked / "civic").mkdir(parents=True)
+    locked.chmod(0)
+    monkeypatch.setenv("JUST_DNA_CIVIC_CACHE", str(locked / "civic"))
+    empty = CivicDraftResult(
+        withheld={"gene_not_requested": 507}, candidates=0, dataset="civic_01-Nov-2026"
+    )
+    try:
+        lines = passes._civic_found_nothing(empty, ["EGFR"])
+    finally:
+        locked.chmod(0o755)
+    assert len(lines) == 1 and "holds nothing for EGFR" in lines[0]
+    assert "somatic rows were dropped" not in lines[0]
+
+
 def test_the_civic_snapshot_drops_somatic_rows_as_the_warning_says():
     """The F189 line says the snapshot is germline-only. That is the builder's design, not a
     schema fact we can generate, so this guards it: the moment the builder stops dropping

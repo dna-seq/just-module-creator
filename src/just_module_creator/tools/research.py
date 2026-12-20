@@ -380,32 +380,28 @@ def _allele_shape(ref: str | None, alts: str | None) -> str:
 def _old_assembly_next_step(
     outcome: str, *, chrom: str, start: int, ref: str | None, alts: str | None
 ) -> str | None:
-    """Our reading beside upstream's message: what a `none` may mean, then the base to ask next.
+    """Our reading beside upstream's message: the concrete ask to make next.
 
-    F248: the GRCh37 service refuses a contig it lacks and a position past a contig's end, and
-    upstream reads that refusal as "nothing there" on purpose (RM361), so a `none` is also what
-    a typo'd or foreign contig answers. hg19's `chrM` is such a contig: UCSC's hg19 chrM is
-    NC_001807, not GRCh37's MT (the rCRS), so neither "records nothing" nor a quiet fold to `MT`
-    is right, and a strand flip is no remedy for a question that named no GRCh37 place.
+    Since enricher 0.12 (RM559) upstream asks the service whether it has the place at all, and
+    answers `place_unknown` for a contig it lacks or a position past a contig's end, with its own
+    words for both, hg19's `chrM` (NC_001807, not the rCRS) among them. So the F248 caveat we
+    used to put beside every `none` is upstream's now, and a `none` means the place exists (or
+    that whether it does could not be checked, which upstream also says). What stays ours is
+    the next ask: for hg19's chrM the `m.` number at `MT`; for an unknown place nothing, since
+    no strand flip or neighbour can answer a question that named no GRCh37 place; for a `none`
+    the allele step.
     """
+    if outcome == "place_unknown":
+        contig = chrom.strip().removeprefix("chr").removeprefix("Chr").upper()
+        if contig == "M":
+            return (
+                "Take the variant's rCRS position (the `m.` number, as MITOMAP gives it) and ask "
+                "at `MT`; a position on hg19's chrM is not one on `MT`."
+            )
+        return None
     if outcome != "none":
         return None
-    contig = chrom.strip().removeprefix("chr").removeprefix("Chr").upper()
-    if contig == "M":
-        return (
-            f"`{chrom}` is hg19's mitochondrion, NC_001807, which is not GRCh37's `MT` (the "
-            "rCRS, NC_012920): the service has no such contig, so this `none` says nothing "
-            "about the variant. Take its rCRS position (the `m.` number, as MITOMAP gives it) "
-            "and ask at `MT`; a position on hg19's chrM is not one on `MT`."
-        )
-    caveat = (
-        "A `none` is also the answer for a contig GRCh37 does not name or a position past a "
-        "contig's end: the service refuses those and the answer reads as nothing there. Check "
-        f"that `{chrom}` is GRCh37's own name and {start} lies on it before reading this as "
-        "absence."
-    )
-    allele_step = _old_assembly_allele_step(start=start, ref=ref, alts=alts)
-    return f"{caveat} {allele_step}" if allele_step else caveat
+    return _old_assembly_allele_step(start=start, ref=ref, alts=alts)
 
 
 def _old_assembly_allele_step(*, start: int, ref: str | None, alts: str | None) -> str | None:

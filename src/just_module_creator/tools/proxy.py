@@ -98,11 +98,13 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     rows: list[LaneStatus] = []
     for lane in routing.CACHE_LANES:
         far = remote_by_name.get(lane.name)
+        local, local_reason = routing.lane_presence(lane)
         rows.append(
             LaneStatus(
                 lane=lane.name,
                 serves=lane.serves,
-                local=lane.resolve() is not None,
+                local=local,
+                local_reason=local_reason,
                 remote=getattr(far, "state", None) if far is not None else None,
                 remote_route=getattr(far, "route", None) if far is not None else None,
                 remote_reason=_reason(far),
