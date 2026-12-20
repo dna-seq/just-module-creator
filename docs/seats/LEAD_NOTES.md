@@ -14,7 +14,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `DERIVED_TABLE_MODELS` too, `compare` reads the table through `ROSTER` (out of `SIGNED_ONLY`). Tests red on HEAD,
   and the partial guard shown red with `unanswered=None`. Suite before compare's move: 2 failed (the registry roster,
   expected until client 0.39; compare's one-reader test, then fixed); compare + refresh + compare_published 94 passed
-  after. **Run `scripts/suite.sh` once on 972fd27**: expect only the registry roster failure.
+  after. Full suite on 972fd27: 1 failed (the registry roster only), 1487 passed (`data/interim/suite_20261220T224956Z.log` in the worktree).
 - **On main, unreleased:** f73429b (issue [#10](https://github.com/dna-seq/just-module-creator/issues/10):
   `registry_publish` returns this publish's receipt, appends, keeps the earlier as history; answered on the issue,
   left open until released), 61eb391 (D3 in `docs/DECISIONS.md`, from the seat-builder's forward 653353108,
