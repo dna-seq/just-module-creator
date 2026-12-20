@@ -3,3 +3,13 @@
 The calls settled with the maintainer, one section each, `## Dn — the call (date)`, newest last: what
 was decided, why, and the alternative it rejected. A call is never edited after the fact; a later one
 that changes it says which it amends.
+
+## D1 — A standing post is deleted and reposted, not edited in place (2026-12-05)
+
+For the topics that hold one up-to-date post (`state`, and `benchmark` where a repository keeps one), a refresh
+deletes the old post and posts the new one, so it shows as unread; an edit in place never does. The person, in the
+kron-dna topic (Zulip 647383256), to every lead: "Maybe you delete and repost instead? ... instruct other leads to do
+it with state and benchmark channels where we care only about one up to date post". The kit's wish for it is
+winternewt/agent-seat-blueprints#729. **Rejected:** keeping one post and editing it in place, which this lead did for
+`#just-module-creator>state` until then. A small correction may still be an edit. Recorded late, from the lead's
+transcript, by the D267 backfill (2026-12-20).
