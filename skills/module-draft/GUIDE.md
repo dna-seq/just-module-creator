@@ -148,6 +148,16 @@ to: the draft report prints the allele pair for the stubbed rows** (past fifty, 
 reason with a count; each row's own `ref` and `alts` name its pair), and `lookup_variant` gives you
 the same for a row you are writing by hand.
 
+## What a gene or window holds, when no drafter covers it
+
+A drafter writes the rows its source publishes. When the author names a gene or a region and wants to
+pick rows by hand, `variants_in_region(gene="CFTR")` (MANE's span) or `chrom`, `start`, `end` lists
+what this machine's Ensembl snapshot records there, one ALT per row with its rsID, spelled as
+`lookup_variant` spells it. Each is a **candidate**, not a row: being catalogued says nothing about the
+module's claim, so check each one you keep with `lookup_variant` and leave its genotype, weight and
+conclusion to [`module-curate`](../module-curate/GUIDE.md). A cut list says `truncated`. Without the
+`ensembl` lane it refuses and names `provision_caches`; no registry lists a window yet.
+
 ## The release you drafted from is recorded for you
 
 `draft_from_clinvar` writes it twice, and you write neither. The licence row's `dataset` names the

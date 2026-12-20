@@ -138,16 +138,17 @@ GROUPS: tuple[Group, ...] = (
         "identifiers",
         "Is this gene symbol / ontology CURIE current, which terms a trait name matches, does it "
         "agree with the row, and "
-        "what allele does a source's bare variant NAME denote, and which rs-number an hg19 "
-        "coordinate carries.",
+        "what allele does a source's bare variant NAME denote, which rs-number an hg19 "
+        "coordinate carries, and which variants the Ensembl snapshot records in a gene or window.",
         (
             "check_identifiers",
             "lookup_identifier",
             "search_trait_terms",
             "lookup_allele_identity",
             "lookup_old_assembly",
+            "variants_in_region",
         ),
-        6506,
+        8268,
     ),
     # The three checks that ask a catalogue about an authored cell and write only the
     # attestation. They are grouped by what they ask rather than by what they cost:

@@ -1202,6 +1202,40 @@ class RsidAlleleIdsModel(BaseModel):
     refusal: str = Field(description="Why these ids are not a value to write.")
 
 
+class RegionVariantRow(BaseModel):
+    """One ALT the Ensembl snapshot records in a window, spelled as `lookup_variant` does."""
+
+    rsid: str | None = Field(description="The snapshot record's identifier; null if it has none.")
+    chrom: str
+    start: int = Field(description="1-based GRCh38 position of the trimmed allele pair.")
+    ref: str
+    alt: str = Field(description="One ALT; a record with several ALTs gives one row each.")
+
+
+class RegionSearch(BaseModel):
+    """The Ensembl snapshot's records in a GRCh38 window: candidates to check, not cells."""
+
+    gene: str | None = Field(
+        default=None, description="The symbol asked for, when the window came from a gene."
+    )
+    mane_status: list[str] = Field(
+        default_factory=list,
+        description="The MANE rows the gene's span was taken from (e.g. `MANE Select`); empty "
+        "for a window given by coordinates.",
+    )
+    chrom: str
+    start: int = Field(description="The window's first base, 1-based, inclusive.")
+    end: int = Field(description="The window's last base, 1-based, inclusive.")
+    rows: list[RegionVariantRow]
+    limit: int
+    truncated: bool = Field(
+        description="True when more records lie in the window than `limit`: the rows are its first "
+        "part in position order, never the whole window."
+    )
+    route: RouteInfo
+    next_step: str | None = None
+
+
 class VariantLookup(BaseModel):
     """What is known about one variant — and what of it stays the author's to write."""
 
