@@ -20,7 +20,8 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 
 - Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
 - Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
-- **Filed, unanswered:** none. Compiler S220 (F284) → RM584 (`ae96a4d4`, seven readings in `01d094a1`), sized for 0.13
+- **Filed, unanswered:** compiler S221 (F285, issue #9: null `ref` on haplotype sites), 2026-12-20 ~13:30 UTC,
+  on the lead's handoff. Compiler S220 (F284) → RM584 (`ae96a4d4`, seven readings in `01d094a1`), sized for 0.13
   (`0522ac3f`, 2026-12-20). The lead's blocking line no longer quotes the clause RM584 removes (`4913c75`, unreleased).
 - **Answered 2026-12-19, unreleased:** compiler S216-S218 → RM582, RM580, RM581, sized 2026-12-20 as patches built
   together after 0.12.0 is on PyPI (RM580 takes candidate 2: one finding keyed on (allele, value), the strict exception stays). Registry S43 → doc fix in 0.38.6 plus compiler RM583 (their S219, a minor); S44 fixed in 0.38.6
