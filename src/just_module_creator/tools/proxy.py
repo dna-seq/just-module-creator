@@ -493,7 +493,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         route can produce them from a snapshot and a tool needing one either fetches live
         or reports that the question was not put. `remote` is three-valued, and `partial`
         is the state provisioning refuses to act on rather than overwrite. A null
-        `remote_count` means the instance was not asked, which is not zero.
+        `remote_count` means the instance was not asked, which is not zero. A lane held
+        here that still answers oddly may be damaged: `verify_caches` checks its files.
 
         Costs one anonymous request and no credential.
         """

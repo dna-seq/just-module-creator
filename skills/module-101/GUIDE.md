@@ -122,7 +122,9 @@ policy and `JMC_OFFLINE` outranks it, because routing out is egress.
 
 **Two limits to say plainly.** A lane *neither* side holds is not routed anywhere — the answer comes
 from a live service or reports the question as unasked, and `registry_caches` names those in
-`unreachable`. And **anything that uploads your module is never automatic**: reads route themselves,
+`unreachable`. A lane that is held but answers strangely may be damaged on disk: `verify_caches` checks
+its files against the lane's manifest or published release, and repairing one is the host's step. And
+**anything that uploads your module is never automatic**: reads route themselves,
 `remote_derive` and `remote_draft` are tools you call. The thin path needs the registry running
 `just-dna-registry` 0.25.0 or later; against an older instance those tools refuse with a sentence
 saying so rather than failing vaguely.
