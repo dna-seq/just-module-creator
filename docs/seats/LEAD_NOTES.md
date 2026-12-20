@@ -6,10 +6,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 **State at 2026-12-21 ~00:05 CET (session de59a2e1), the person away:**
 
-- **0.12 adoption, `build/adopt-0.12`, pushed at e885751** (worktree `.worktrees/build-adopt-0.12`). Full suite on
-  dfe92f0: 1 failed (the registry roster test, clears with registry client 0.39), 1481 passed
-  (`data/interim/suite_20261220T215317Z.log` in the worktree). e885751 ran its touched files only (312 passed).
-  Owed-before-merge items are done:
+- **0.12 adoption, `build/adopt-0.12`, pushed at d0dac1d** (worktree `.worktrees/build-adopt-0.12`). Full suite on
+  d0dac1d: 1 failed (the registry roster test, clears with registry client 0.39), 1485 passed
+  (`data/interim/suite_20261220T220645Z.log` in the worktree); whole-project pyright clean.
+  Owed-before-merge items are done, save registry 0.39 below:
   - c47c320: `draft_from_supplement`'s `withheld` counted upstream's `indel event needs review` note (a term that IS
     written) as refused; fixed, zero-coefficient drops counted as not written, a run whose total disagrees with
     upstream's `refused` + zero says so. Test red on HEAD. Group-classification gap handed to the liaison (653348461).
@@ -18,13 +18,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
     copy: `verified` against the pin. Offline says `unverifiable` with the digest, by upstream's rule.
   - e885751: **`verify_caches`** wraps `cache verify` by S226's safe route (explicit `lane.resolve()` directory per
     lane; RM612 fixes the CLI upstream). `lanes` required, offline refuses (Hub listing), no `--repair`. Liaison told
-    (653350336).
+    (653350336). d0dac1d: an `occupied`/`stale` lane (`resolve()` None) is checked where `cache status` looked
+    (`lane_state`), and the repair command pins the lane's variable (the bare CLI misses `.env`, S226). Run live
+    through the client: dbsnp_history `equal`, mane `cannot_say`, ensembl_rsid_index `absent`, `intact` null.
 - **Next, in order:**
   1. Registry client 0.39 (PyPI due 2026-12-22 12:00 UTC): drop `[tool.uv] override-dependencies`, `uv lock`, full
      suite, rehearse on the polygon once it serves 0.39 (2026-12-23 03:00 CET), tell the liaison "rehearsed", merge,
      release within the hour of production moving (backstop 2026-12-26 03:00 CET). Never merge with the override.
-     **Rehearsal caveat:** online `registry_check` caps at 500 subjects; `metaprs_cad` has 510 + 540 terms, so check
-     whether publish has the same cap before using it there (else rehearse a small module and dry-run it offline).
+     Whether `metaprs_cad` (510 + 540 terms, its compile says `resolution_subjects=0`) meets the 500-subject cap
+     online is unknown until tried; else rehearse a small module.
   2. Open item from the advisor: no door re-asks the Catalog for stored terms (`enrich` passes no `rederive`); the
      dossier says so; whether to expose it is a new item, unfiled.
   3. `verify_caches` is not yet named in any skill (module-start's cache text, `registry_caches`' docstring): small.
