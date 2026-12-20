@@ -4,117 +4,35 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-21 ~01:30 CET (session 3caae7a0), the person away:**
+**State at 2026-12-21 ~00:05 CET (session de59a2e1), the person away:**
 
-- **0.12 adoption on `build/adopt-0.12`, steps 3-5 done and pushed** (worktree `.worktrees/build-adopt-0.12`):
-  dcca55a the `declared_use` fork decided as (b): `enrich_module(use=)` required only when pgs.csv binds a Catalog
-  score, online; refresh's resolution pass the same (`SidecarPass.declared_use_when`); `catalog_scores` on
-  `EnrichReport`. Rejected (a) and the reversal recipe sit above `_shared.binds_catalog_scores`. e64e1c4 RM542
-  parity: `draft_from_supplement` (upstream `prs_supplement_draft`), three dossiers, compare pairs
-  `scoring.catalog_terms_signature`, cli_map/CLI.md. 6abe119 skill sweep (meta model columns, pgs binding, S222
-  anchor sentence, module-101 RM5). A last commit rewords `verified` (= the terms read hash to the pin, stored or
-  fetched; not "the Catalog still serves it") and adds a SYMPTOMS entry; check it landed (`git log` on the branch).
-- **Full suite on e64e1c4: 1 failed, 1478 passed** (`data/interim/suite_0.12_fifth.log`): only the registry roster
-  test, which clears with registry client 0.39 (PyPI due 2026-12-22 12:00 UTC). Then: drop the `[tool.uv]
-  override-dependencies` line, `uv lock`, suite, rehearse on the polygon (serves 0.39 from 2026-12-23 03:00 CET),
-  tell the liaison "rehearsed", merge, release within the hour of production moving (backstop 2026-12-26 03:00).
-- **Owed before merge (advisor):** (1) no test computes a Catalog signature: check whether format's v0.12.0 tag
-  ships a bound-score reference example (TABLES.md's CAD one, `metaprs_cad`/`hirisplex`); if small, copy per the
-  assets README and run own-compile round trip + validate + compile on it, and use it in the polygon rehearsal.
-  (2) `draft_from_supplement` reads upstream group names (`forward`, `flipped`, `no_witness`) off `lines()`'s
-  shape: hold them with a test against `result.refused`. (3) No door re-asks the Catalog for terms already stored
-  (enrich passes no `rederive`): the dossier now says so; whether to expose it is a new item.
-- **`cache verify`** abstains in cli_map; liaison filed S226 (F289) and found a public route
-  (`caches.lane_status(...)[0].looked_in` + `download.verify_lane`), same directory only by reading the code. Wrap
-  once S226 says so; my reply 653344891. S225 (F288, the supplement drafter's append report) filed too.
-- **D2 (c87e1a6, from another machine)**: this repository's lead also runs on the cluster machine; whether this
-  instance stops is open on antonkulaga/desk#109. Both run meanwhile: check origin before pushing the branch.
-
-**State at 2026-12-21 ~00:30 CET (session 85acb19a), the person away:**
-
-- **0.12 adoption on `build/adopt-0.12`, pushed at 5240d88** (worktree `.worktrees/build-adopt-0.12`). Since 54a1ba7:
-  00b7b1c names every shrunken result (check_pgx RM580 `also` + F282's `unassigned` removed under RM581; coverage
-  RM556; panel warning RM517; dry run RM566) and 5240d88 the follow-ups (coverage texts, ours == upstream's
-  `not_asked` in tests, dry-run filter anchored by a positive test, pgx third cause). Reference examples unchanged at
-  v0.12.0. Liaison told (653340040), with the ask for an `enrich_expression` plan entry point.
-- **Full suite on the branch: 9 failed, 1457 passed** (`data/interim/suite_0.12_third.log` in the worktree). Left:
-  - **step 3, a real design question, not yet decided**: 0.12's `enrich` takes `declared_use` (RM542 C2, upstream
-    7eec17fc) and writes it only as the PGS Catalog licence row, only when the module binds Catalog scores
-    (`catalog.licenses` from `prepare_catalog_terms`). `enrich_module` and refresh's `_run_resolution` pass none
-    today, so the cell would be upstream's default `unstated`. Before choosing, read `prepare_catalog_terms` /
-    `commit_catalog_terms` (does `unstated` gate materialisation?) and whether `pgs_client=None` opens a socket
-    outside `ServiceGate`. The fork: `records_declared_use=True` by signature (every resolution refresh and
-    `enrich_module` then need `use`), or `use` required only when the module binds Catalog scores (changes F201's
-    test meaning: record it with a reversal recipe). Build it with step 4, and surface `result.catalog_scores`.
-  - **step 4, RM542 parity** (8 tests): `list_tables` subjects (`model_terms.csv`, `score_references.csv`), three
-    dossiers, `cli_map` + `CLI.md` (`draft-model-terms`, `cache verify`), `prs_supplement_draft` (wrap or
-    `UNEXPOSED_DRAFTERS` with a reason), compare sections (derived table + manifest fact signature).
-  - **step 6**: `test_the_produced_roster_agrees_with_the_registry...` clears with registry client 0.39.
-  - **step 5**, skill sweep: authored fields (INTEGRATION_0_12.md §3), module-101 RM5 bullet, haplotypes.md S222.
-- Mitigation owed out later: `litcov.unasked_loci` duplicates upstream's 0.12 `not_asked` (only the per-locus
-  `tables` is ours); a test holds them equal meanwhile.
-
-**State at 2026-12-20 ~23:00 CET (session f83a428c), the person away:**
-
-- **0.12 adoption under way on `build/adopt-0.12`** (`.worktrees/build-adopt-0.12`, pushed to origin). Done in
-  0e490a0: floors `>=0.12.0,<0.13` + trial-only `[tool.uv] override-dependencies` for format (registry client 0.38.x
-  caps it; **remove the override before merging**, once client 0.39 is on PyPI, due 2026-12-22 12:00 UTC);
-  RM559 `place_unknown` (our next step keeps only the `m.`-number ask); `LaneInspectionError` mapped to
-  `local: null` + `local_reason` in `routing.lane_presence` / `registry_caches`, routes name an unreadable lane;
-  RM509 CIViC note survives an unreadable lane; RM584 dryrun test builds the refusal with a table. A door-level
-  test (registry_caches + offline lookup_variant with a locked lane) is uncommitted in the worktree, in
-  `tests/test_routing.py`, pending the full suite and pyright (`data/interim/suite_0.12_second.log`,
-  `pyright_0.12.log` in the worktree).
-- **15 failures left** under 0.12 (one-line reasons from `pytest --tb=line`):
-  - parity, RM542 prediction models: `list_tables` subjects for `model_terms.csv`, `score_references.csv`
-    (test_authoring); three dossiers `catalog_score_terms`, `model_terms`, `score_references` (test_skills);
-    `cli_map` + `CLI.md` for `draft-model-terms` and `cache verify` (test_cli_map, test_skills);
-    `prs_supplement_draft` wrap or abstain with a reason (test_surface_and_auth); compare sections for the new
-    derived table and manifest fact signature (test_compare, test_compare_published).
-  - registry roster: `catalog_score_terms.csv` unknown to the registry; their `0.39` branch (d4d0cf1) lacks all
-    three RM542 names. Handed to the liaison (653336769, `wait:`). Not ours to except.
-  - **name the 0.12 RM before re-pinning** (advisor: three got smaller, the lost-signal shape; check for a
-    renamed attribute read through `getattr(..., None)`): test_checks `assert 0 >= 3` (line 772), pgx leg
-    `('*17','pharmvar')` missing (830), literature coverage 11 vs 10 (998) and `tables_read` `[]` vs
-    `[['studies.csv']]` (1021); test_panelspec written block (117, RM517?); test_passes interval dry run (3072).
-  - test_refresh: `enrich` now `records_declared_use` upstream (RM519's dbSNP licence row?): if so
-    `enrich_module`/refresh owe a `use` argument, never defaulted, plus skill text.
-  - **first**: copy `assets/reference_examples/` from the format v0.12.0 tag (its README), then rerun, so nothing
-    is re-pinned against 0.11 fixtures.
-- **Registry 0.39 dates** (liaison 653334986): polygon 2026-12-23 03:00 CET, production at the first 03:00 CET after
-  the liaison's "ready, rehearsed" post, not before 2026-12-24 03:00; backstop 2026-12-26 03:00 CET (prod moves
-  without us). Our rehearsal must pass before then.
-- **Skill texts owed** (liaison 653333771, 653334816): module-101's RM5 bullet says symbolic alleles are outside
-  the grammar, format accepts `<DEL:5>` since 0.6; haplotypes.md item 6 gets the S222 anchor sentence (liaison's
-  wording in 653334816, compiler docs land in their first patch after 0.12.0). Do with the 0.12 skill sweep.
-
-**State at 2026-12-20 ~21:00 CET (session 970f8235), the person away:**
-
-- **NEXT: the just-dna 0.12 adoption, on a branch** (`build/adopt-0.12` in `.worktrees/`, made with the kit's
-  `bin/wt.sh`). The order is decided (my reply 653334013 to the liaison, keeping the 0.9-0.11 order): build now;
-  rehearse on the polygon once it serves format 0.12; the liaison tells the registry's correspondence "ready, move
-  production"; release within the hour of prod moving. Blocked on: registry client 0.39 (format 0.12), due on PyPI
-  2026-12-22 12:00 UTC (0.38.7 pins format <0.12). Use a trial-only override until then, as the liaison did.
-  What to build (liaison 653331372, 653333639, 653331641; their trial is `/tmp/jmc-liaison-try-0.12.0`, branch
-  `liaison/try-0.12.0`, 18 fails, all ours):
-  - RM559 `place_unknown` bypasses our hg19 chrM advice;
-  - RM584: `unplaced_refusal`'s signature and words changed (`dryrun.UNPLACED_REFUSAL`, test_dryrun);
-  - RM509 `resolve_civic_reference` can raise;
-  - **`LaneInspectionError` from `CacheLane.resolve()` on an unreadable lane**: `routing.local_lane_presence()`
-    and `tools/proxy.py` `LaneStatus.local`. Map it to the `unreadable` state, never let it raise. The trial missed
-    it; the liaison's chmod-000 probe found it;
-  - parity owed: RM542's three tables (prediction models), draft-model-terms, cache verify,
-    `prs_supplement_draft`, `match_rate_floor` deprecated;
-  - F282 meanwhile comes out (S218/RM581 is in 0.12.0);
-  - the rest are corrected derivations our tests pinned: re-pin from 0.12 output, not by hand;
-  - copy `assets/reference_examples/` from the v0.12.0 tag (its README); format floor `>=0.12.0,<0.13`;
-  - sweep the new authored fields into the skills (a floor bump is not adoption).
-- **Unreleased on main**: 46183fc, ce0abaf (F286), e140b10, 15a0f01 (remedy wording = upstream's interim fill).
-  They ride the 0.12 release, or a patch if that slips.
-- Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) stays open until compiler RM592 + RM593 are
-  in our lock (RM592/595/596 in the patch after 0.12.0, RM593 in 0.13).
-- An old `.worktrees/adopt-0.11` sits in the tree, not made this session; it is not touched.
-- **october shuts down Mon 2026-12-21 08:50 CET**: push the branch before then.
+- **0.12 adoption, `build/adopt-0.12`, pushed at e885751** (worktree `.worktrees/build-adopt-0.12`). Full suite on
+  dfe92f0: 1 failed (the registry roster test, clears with registry client 0.39), 1481 passed
+  (`data/interim/suite_20261220T215317Z.log` in the worktree). e885751 ran its touched files only (312 passed).
+  Owed-before-merge items are done:
+  - c47c320: `draft_from_supplement`'s `withheld` counted upstream's `indel event needs review` note (a term that IS
+    written) as refused; fixed, zero-coefficient drops counted as not written, a run whose total disagrees with
+    upstream's `refused` + zero says so. Test red on HEAD. Group-classification gap handed to the liaison (653348461).
+  - dfe92f0: `assets/reference_examples/metaprs_cad` from format v0.12.0 (binds PGS002262); compare's Catalog signature
+    measured on it (two producers + a tampered weight moves only that fact). Live online `enrich_module` on a scratch
+    copy: `verified` against the pin. Offline says `unverifiable` with the digest, by upstream's rule.
+  - e885751: **`verify_caches`** wraps `cache verify` by S226's safe route (explicit `lane.resolve()` directory per
+    lane; RM612 fixes the CLI upstream). `lanes` required, offline refuses (Hub listing), no `--repair`. Liaison told
+    (653350336).
+- **Next, in order:**
+  1. Registry client 0.39 (PyPI due 2026-12-22 12:00 UTC): drop `[tool.uv] override-dependencies`, `uv lock`, full
+     suite, rehearse on the polygon once it serves 0.39 (2026-12-23 03:00 CET), tell the liaison "rehearsed", merge,
+     release within the hour of production moving (backstop 2026-12-26 03:00 CET). Never merge with the override.
+     **Rehearsal caveat:** online `registry_check` caps at 500 subjects; `metaprs_cad` has 510 + 540 terms, so check
+     whether publish has the same cap before using it there (else rehearse a small module and dry-run it offline).
+  2. Open item from the advisor: no door re-asks the Catalog for stored terms (`enrich` passes no `rederive`); the
+     dossier says so; whether to expose it is a new item, unfiled.
+  3. `verify_caches` is not yet named in any skill (module-start's cache text, `registry_caches`' docstring): small.
+- **Unreleased on main**: 46183fc, ce0abaf (F286), e140b10, 15a0f01, 4913c75; they ride the 0.12 release.
+- Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) open until compiler RM592 + RM593 are in our lock.
+- **D2**: a second lead instance runs on the cluster machine (antonkulaga/desk#109 open). Fetch before pushing.
+- **october shuts down Mon 2026-12-21 08:50 CET**; everything above is pushed. `.worktrees/adopt-0.11` is old, not
+  mine, untouched.
 
 **State at 2026-12-19 ~23:00 CET (session df6edd68):**
 
