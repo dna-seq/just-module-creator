@@ -895,3 +895,15 @@ def test_issue_9s_cyp2c9_sites_are_each_named(tmp_path: Path):
     assert gene.startswith("CYP2C9: 10 of 88 site(s) carry no ref")
     assert "of 2850 distinct diplotype pair(s) name one" in gene
     assert "no resolution.csv row at all" not in gene
+
+
+async def test_the_description_names_every_signal_the_audit_runs(client):
+    """F286: the description counted five questions while the audit ran nine. Two producers:
+    the tool listing a host reads, and the signals `run` computes."""
+    tools = {t.name: t for t in await client.list_tools()}
+    description = tools["audit_module"].description or ""
+    assert "`weight_scale`" in description, "the instrument: the oldest signal is named"
+    names = [s.__name__ for s in audit.SIGNALS] + [audit.derivations_changed_since.__name__]
+    assert len(names) >= 8, "a floor under the roster"
+    missing = [n for n in names if f"`{n}`" not in description]
+    assert not missing, f"audit_module's description does not name {missing}"

@@ -6,6 +6,16 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F286 — `audit_module` says it asks five questions; it runs nine, and does not name the one that shipped with it
+
+**Found:** 2026-12-20, before 13:34Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (every signal still appears by name in the answer; the gap is in what an agent reads before calling it) · **Status:** resolved 2026-12-20 by the lead: audit_module's description names each of the nine signals by name and no longer counts them; tests/test_audit.py::test_the_description_names_every_signal_the_audit_runs compares it with audit.SIGNALS (red on 0.48.45). The haplotype dossier names haplotype_sites_without_ref; module-check and module-status name the tool, not its signals, on purpose Asset `assets/audit_haplotype_sites_without_ref`.
+
+The description: *"What it asks today: whether `weighting:` says what the `weight` column means … whether rows asserting a clinical significance have any paper behind them"*, five questions, closing on *"it is evidence that five specific questions computable without a network came back quiet"*. `audit.SIGNALS` holds eight, and `run` computes `derivations_changed_since` beside them: nine. Unnamed are `sidecar_rows_nothing_authors`, `directional_claims_without_studies` and `haplotype_sites_without_ref`, the last shipped in this same release (RM155). No skill names the new signal either: `module-check` and `module-status` name the tool and its three states, and two table dossiers name `directional_claims_without_studies`.
+
+This is the prose shape `CLAUDE.md` warns about in its own words — a counted claim rots like a hand-kept list. The list has now fallen three behind in one direction that matters: an agent deciding whether a haplotype module needs an audit reads five questions, none about haplotypes.
+
+Read in the installed `0.48.45/src/just_module_creator/tools/authoring.py`, not from a cached tool schema.
+
 ## F284 — `registry_check` gives two opposite remedies for the same unresolved rsIDs, and the misleading one is in `errors`
 
 **Found:** 2026-12-19 05:33-05:40Z, 0.48.43, polygon, host MCP (`data/interim/r81_unresolved`) ·

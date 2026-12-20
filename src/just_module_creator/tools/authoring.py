@@ -1443,26 +1443,25 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         `not_computed` is what could not be computed and why, which is **not** a pass
         — the file it reads is missing, so nothing about that signal is established.
 
-        What it asks today: whether `weighting:` says what the `weight` column means
-        (in both directions — an empty weight column and a deliberately unweighted
-        module are the same bytes); whether any recorded check ran over zero subjects
-        or was skipped; whether a check counted disagreements and kept none of them;
-        whether an `effect_size` is really the Z-statistic of its own p-value under a
-        label saying otherwise; whether rows asserting a clinical significance
-        have any paper behind them; and which haplotype sites carry no reference
-        base, with the haplotypes and diplotype pairs that leaves unplaceable.
-        `fill` adds a per-column fill count for every
-        authored table — data rather than a decision, and the cheapest way to see
-        what is there to curate. `enriched_with`, the enricher release the module was last
-        enriched with (`0.9.0`), names the derived tables a later release derives
-        differently; no table records its writer, so without it that signal is not computed.
+        What it asks, each answer carrying its name: `weight_scale` (does `weighting:`
+        say what `weight` means, both ways), `checks_that_never_ran` (a recorded
+        check over zero subjects or skipped), `findings_without_detail` (a count of
+        disagreements with none kept), `effect_size_is_its_own_z` (an `effect_size`
+        that is the Z of its own p-value), `clinical_claims_without_studies` and
+        `directional_claims_without_studies` (a claim with no paper behind it),
+        `sidecar_rows_nothing_authors` (a derived row for a variant no table names),
+        `haplotype_sites_without_ref` (a haplotype site with no reference base, and
+        the haplotypes and pairs it leaves unplaceable) and `derivations_changed_since`
+        (derived tables a later enricher derives differently; needs `enriched_with`,
+        the release last enriched with, e.g. `0.9.0`). `fill` adds a per-column fill
+        count for every authored table: data rather than a decision.
 
         **It reports and never repairs, and a signal is not a verdict on the work.**
         A module that raises one is out of date or undeclared, not broken; several of
         these have honest explanations and a run producing this shape retracted two
         of its own three findings. Nothing here moves whether the module compiles,
         and a clean audit is not evidence the module is right — it is evidence that
-        five specific questions computable without a network came back quiet.
+        the questions named above, computable without a network, came back quiet.
         """
         target = resolve_dir(spec_dir, settings)
         if enriched_with is not None:

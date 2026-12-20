@@ -14,16 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F286 — `audit_module` says it asks five questions; it runs nine, and does not name the one that shipped with it
-
-**Found:** 2026-12-20, before 13:34Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (every signal still appears by name in the answer; the gap is in what an agent reads before calling it) · **Status:** open, ours. Asset `assets/audit_haplotype_sites_without_ref`.
-
-The description: *"What it asks today: whether `weighting:` says what the `weight` column means … whether rows asserting a clinical significance have any paper behind them"*, five questions, closing on *"it is evidence that five specific questions computable without a network came back quiet"*. `audit.SIGNALS` holds eight, and `run` computes `derivations_changed_since` beside them: nine. Unnamed are `sidecar_rows_nothing_authors`, `directional_claims_without_studies` and `haplotype_sites_without_ref`, the last shipped in this same release (RM155). No skill names the new signal either: `module-check` and `module-status` name the tool and its three states, and two table dossiers name `directional_claims_without_studies`.
-
-This is the prose shape `CLAUDE.md` warns about in its own words — a counted claim rots like a hand-kept list. The list has now fallen three behind in one direction that matters: an agent deciding whether a haplotype module needs an audit reads five questions, none about haplotypes.
-
-Read in the installed `0.48.45/src/just_module_creator/tools/authoring.py`, not from a cached tool schema.
-
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.
