@@ -193,7 +193,8 @@ leg genuinely runs again — verified: the same module with one cell changed rep
 
 **The two legs are one opinion.** PharmVar displays the function CPIC assigned (its CYP2C19 GeneFocus,
 PMID 32602114, says so), so PharmVar agreeing with a CPIC-drafted module confirms names, not functions.
-An allele it has no function for comes back in `check_pgx`'s `unassigned`, not in `conflicts`.
+An allele it has no function for is not compared: `check_pgx`'s `next_step` counts it among the
+authored functions not checked, never in `conflicts`.
 
 The pass warns in both modes on purpose: *"PharmVar and CPIC genuinely disagree about some alleles …
 Failing a compile over that would make the format arbitrate a scientific disagreement between the two

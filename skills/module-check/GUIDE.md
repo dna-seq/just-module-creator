@@ -118,9 +118,9 @@ no-sale clause, so `unstated` skips the leg and `commercial` is refused. `check_
 `licensing.csv` row per source it consulted — a source you checked against is a source the module
 records. On a module drafted from CPIC or ClinPGx the leg that reads the drafting release reports
 `tautology` rather than agreement; only an edited value is compared. PharmVar is not a second opinion on
-`check_pgx`: it displays CPIC's function, so its agreement with a CPIC draft confirms names only. Its
-`unassigned` list is alleles it states no function for, and `next_step` counts the authored functions
-no source was found for.
+`check_pgx`: it displays CPIC's function, so its agreement with a CPIC draft confirms names only. An
+allele a source names with no function (PharmVar's `function not assigned`) is not compared, and
+`next_step` counts it with the authored functions no source was found for.
 
 **Read the denominator, not the conflict list.** `check_pgx` answers `compared` and `routes` (which
 leg answered, snapshot or live); `check_clinpgx` answers `compared` and `not_checked`, which is null

@@ -747,7 +747,12 @@ async def test_pgx_check_calls_a_copied_leg_a_copy_and_not_a_comparison(
             self.release = SnapshotRelease(dataset="pharmvar_snapshot_test")
 
         def alleles_for_gene(self, gene: str) -> list[PharmVarAllele]:
-            return [PharmVarAllele(gene=g, allele=a, function=f) for g, a, f in authored]
+            # PharmVar states CPIC's words with spaces; upstream reads them through CPIC's map
+            # (RM581), so an underscored token is a word it cannot read and is not compared.
+            return [
+                PharmVarAllele(gene=g, allele=a, function=f.replace("_", " "))
+                for g, a, f in authored
+            ]
 
         def close(self) -> None:
             return None
@@ -781,8 +786,9 @@ async def test_pgx_check_tells_a_disagreement_from_silence_and_from_a_miss(
     make_client, pgx_spec: Path, monkeypatch
 ) -> None:
     """F280-F282: one allele differs on both legs, one has no function at PharmVar, one is not
-    found under its spelling. One cell is a disagreement; the other two are named as what they
-    are, where the answer was three conflicts and "none differs" said nothing of the miss."""
+    found under its spelling. One cell is one disagreement naming both legs (upstream RM580);
+    the other two are counted as not checked (RM581 drops an ungraded allele as it drops an
+    unnamed one), where the answer was three conflicts and "none differs" said nothing of them."""
     table = pgx_spec / "allele_function.csv"
     header = table.read_text().splitlines()[0]
     assert header == "gene,allele,function_status"
@@ -827,14 +833,13 @@ async def test_pgx_check_tells_a_disagreement_from_silence_and_from_a_miss(
             )
         ).data
 
-    assert sorted((c.allele, c.source) for c in report.conflicts) == [
-        ("*17", "cpic"),
-        ("*17", "pharmvar"),
+    assert [(c.allele, c.source, c.also) for c in report.conflicts] == [
+        ("*17", "cpic", ["pharmvar"])
     ]
-    assert [(c.allele, c.reported) for c in report.unassigned] == [("*2", "function_not_assigned")]
+    assert report.compared == 1
     assert report.next_step.startswith("1 authored function(s) differ from cpic, pharmvar.")
-    assert "1 allele(s) in `unassigned`" in report.next_step
-    assert "1 more authored function(s) were not checked" in report.next_step
+    assert "2 more authored function(s) were not checked" in report.next_step
+    assert "function not assigned" in report.next_step
 
 
 async def test_a_leg_that_compared_after_one_edit_says_the_rest_are_copies(
@@ -978,28 +983,58 @@ def _write_rows(spec: Path, table: str, rows: list[dict[str, str]]) -> None:
         writer.writerows(rows)
 
 
-async def test_literature_coverage_lists_the_locus_authored_by_coordinate(
+def _drop_resolution_rows(spec: Path, rsid: str) -> None:
+    """Take a locus's rsID out of `resolution.csv`, so nothing ties its coordinate to an rsID."""
+    rows = _rows(spec, "resolution.csv")
+    kept = [row for row in rows if row["rsid"] != rsid]
+    assert len(kept) < len(rows), "the fixture no longer resolves that locus"
+    _write_rows(spec, "resolution.csv", kept)
+
+
+async def test_literature_coverage_asks_a_coordinate_locus_by_its_resolved_rsid(
     make_client, hfe_spec: Path
 ) -> None:
     """F234, the tester's HFE probe: 11 loci, 10 by rsID and 6:26091590 (G>A, G>T) by
     coordinate (in `variants.csv` and `studies.csv`); `resolution.csv` resolves it to
-    rs773443949. The pass asks the ten, and the old answer read "10 of 10 loci" with the
-    eleventh in no list."""
+    rs773443949. Under 0.11 the pass asked the ten and "10 of 10 loci" left the eleventh in no
+    list; upstream's RM556 (0.12) asks it by the resolved rsID, so nothing is left unasked."""
     rows = _rows(hfe_spec, "variants.csv") + _rows(hfe_spec, "studies.csv")
     rsids = {row["rsid"] for row in rows if row["rsid"]}
     positional = {f"{row['chrom']}:{row['start']}" for row in rows if not row["rsid"]}
     assert positional == {"6:26091590"}  # the instrument: the fixture holds the case
+    assert "rs773443949" not in rsids
+
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_literature_coverage", {"spec_dir": str(hfe_spec), "detail": True}
+            )
+        ).data
+
+    assert {locus.rsid for locus in report.loci} == rsids | {"rs773443949"}
+    assert report.total_loci == len(rsids) + 1
+    assert report.not_asked == []
+    assert "not asked" not in report.next_step
+
+
+async def test_literature_coverage_lists_a_coordinate_locus_nothing_resolves(
+    make_client, hfe_spec: Path
+) -> None:
+    """F234's remaining case: the coordinate locus with no rsID in `resolution.csv` is asked by
+    no one, and is named with the tables that author it rather than counted nowhere."""
+    rsids = {row["rsid"] for row in _rows(hfe_spec, "variants.csv") if row["rsid"]}
+    _drop_resolution_rows(hfe_spec, "rs773443949")
 
     async with make_client(offline_settings()) as client:
         report = (
             await client.call_tool("check_literature_coverage", {"spec_dir": str(hfe_spec)})
         ).data
 
-    assert report.total_loci == len(rsids)
     assert [locus.locus for locus in report.not_asked] == ["6:26091590"]
     assert report.not_asked[0].tables == ["studies.csv", "variants.csv"]
-    assert report.not_asked[0].resolved_rsids == ["rs773443949"]
-    assert "6:26091590 (rs773443949)" in report.next_step
+    assert report.not_asked[0].resolved_rsids == []
+    assert report.total_loci >= len(rsids)
+    assert "6:26091590" in report.next_step
     assert "not asked" in report.next_step
 
 
@@ -1007,9 +1042,11 @@ async def test_literature_coverage_names_a_table_it_could_not_read(
     make_client, hfe_spec: Path
 ) -> None:
     """F234, seen in passing on the unfilled draft: `variants.csv` held `<<REPLACE>>`, was
-    not read, and the answer still read "8 of 8 loci"."""
+    not read, and the answer still read "8 of 8 loci". The coordinate locus is left
+    unresolved so `studies.csv`, which was read, is the one table still naming it."""
     text = (hfe_spec / "variants.csv").read_text()
     (hfe_spec / "variants.csv").write_text(text.replace(",risk", ",<<REPLACE>>", 1))
+    _drop_resolution_rows(hfe_spec, "rs773443949")
 
     async with make_client(offline_settings()) as client:
         report = (
@@ -1017,7 +1054,6 @@ async def test_literature_coverage_names_a_table_it_could_not_read(
         ).data
 
     assert "variants.csv" in report.tables_not_read
-    # The coordinate locus is still named by `studies.csv`, which was read.
     assert [locus.tables for locus in report.not_asked] == [["studies.csv"]]
     assert "`variants.csv`" in report.next_step
     assert "counted nowhere" in report.next_step

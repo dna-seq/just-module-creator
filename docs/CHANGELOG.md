@@ -10,6 +10,10 @@ on our side, so agents in sibling repos are not surprised.
   - A snapshot lane whose directory cannot be inspected (the enricher's `LaneInspectionError`, new in 0.12) is unknown, never absent, and no longer takes routing or `cache_status` down with it: the lane's row says `local: null` with the enricher's reason in `local_reason`, and a route names it apart from a missing lane. Found by the liaison's chmod-000 probe.
   - `draft_from_civic`'s nothing-drafted note survives an unreadable CIViC lane (RM509), losing only the somatic count beside it.
   - F284's `blocking` line reads under the compiler's per-cause refusal (RM584) as it did under 0.11's.
+  - `check_pgx`: one value both legs state against a cell is one conflict naming both (`also`, upstream RM580), where our projection kept only the first leg. An allele PharmVar names with no function is no longer compared upstream (RM581), so the `unassigned` list, our F282 half, is gone: `next_step` counts such an allele with the authored functions no source states one for, and says it may be either.
+  - `check_literature_coverage` asks a coordinate locus by the rsID `resolution.csv` gives it (upstream RM556, F234's half), so `not_asked` now lists only a coordinate nothing resolves.
+  - `enrich_expression_effects(dry_run=true)` no longer carries the "attributed no scored variant" warning a plan always met under 0.12's paged query (RM566), and says the cap stops a run at the page that passes it instead of after the whole query.
+  - The reference examples are unchanged at `v0.12.0` (diff empty); their README says so.
 
 - **`haplotype_sites_without_ref` gives the fill upstream recommends**: author `ref` at every site of the gene, not only the empty ones, from the reference allele's own row in the defining source (CPIC's `*1`), since the compiler's phase-ambiguity check reads only an authored `ref` (compiler S221, their RM596).
 

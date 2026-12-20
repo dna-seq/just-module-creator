@@ -4616,6 +4616,11 @@ class FunctionConflictRow(BaseModel):
     authored: str | None = None
     reported: str | None = None
     source: str = Field(description="Which authority disagreed: `pharmvar` or `cpic`.")
+    also: list[str] = Field(
+        default_factory=list,
+        description="Other authorities stating the same value against this cell: one "
+        "disagreement, however many legs repeat it.",
+    )
 
 
 class PgxCheckReport(BaseModel):
@@ -4634,11 +4639,6 @@ class PgxCheckReport(BaseModel):
         "that everything agreed; `routes`, `skipped` and `skipped_offline` say why."
     )
     conflicts: list[FunctionConflictRow] = Field(default_factory=list)
-    unassigned: list[FunctionConflictRow] = Field(
-        default_factory=list,
-        description="Alleles a source names and says it assigned no function to (`reported` is "
-        "its own wording). Not a disagreement: the source never spoke about the cell.",
-    )
     routes: dict[str, str] = Field(
         default_factory=dict,
         description="`source -> snapshot | live` for each leg that answered. A leg absent "

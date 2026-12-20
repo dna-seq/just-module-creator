@@ -2945,23 +2945,22 @@ async def _until_stopped[T](gate: StoppableGate, work: Callable[[], T]) -> T:
         raise
 
 
-class _NothingAsked(tuple):
-    """An empty answer upstream does not read as "the Atlas scored nothing here".
-
-    `enrich_expression` tests `if not scores` and then warns that the interval lies past the
-    attribution horizon. Nothing was asked, so that warning would be false: this is empty
-    when iterated and true when tested.
-    """
-
-    def __bool__(self) -> bool:
-        return True
-
-
 class _PlanClient:
     """Stands in for the Atlas client on a dry run: no connection, no key, no query."""
 
-    def score_interval(self, *_args: object, **_kwargs: object) -> _NothingAsked:
-        return _NothingAsked()
+    def score_interval(self, *_args: object, **_kwargs: object) -> tuple[()]:
+        return ()
+
+
+def _nothing_scored_note(gene: str, contig: str, first: int, last: int) -> str:
+    """The opening of upstream's "the Atlas attributed no scored variant" warning for one window.
+
+    Since 0.12 (RM566) `enrich_expression` counts candidates page by page and warns on none, so a
+    plan, which asks nothing, always meets it: it would say the window lies past the attribution
+    horizon, which nobody measured. The dry run drops it by this exact prefix;
+    `test_an_interval_dry_run_prices_and_asks_nothing` fails if upstream rewords it.
+    """
+    return f"{gene}: the Atlas attributed no scored variant in {contig}:{first}-{last}."
 
 
 async def _expression_interval_plan(
@@ -3013,21 +3012,27 @@ async def _expression_interval_plan(
             next_step="Nothing was asked: `warnings` says why a run would not query either.",
         )
     contig, first, last = result.interval
+    unasked = _nothing_scored_note(gene, contig, first, last)
+    warnings = [w for w in result.warnings if not w.startswith(unasked)]
     snvs = (last - first + 1) * SNVS_PER_BASE
     minutes = snvs / MEASURED_SNVS_PER_SECOND / 60
     # Upstream filters by `min_score` before it tests `max_rows`, so with one set the SNV count
-    # is not the number the cap will see, and only the query can say what is (F264).
+    # is not the number the cap will see, and only the query can say what is (F264). Since 0.12
+    # (RM566, F259) the cap is tested page by page, so a run over it stops early, after paying
+    # for the pages before.
     over = ""
     if snvs > max_rows and min_score is None:
         over = (
-            f"That is over max_rows ({max_rows:,}), which is tested only after the query has "
-            "been paid for: narrow the interval or set min_score first. "
+            f"That is over max_rows ({max_rows:,}): the run stops at the page that passes it, "
+            "after paying for the pages before, and writes nothing. Narrow the interval or set "
+            "min_score first. "
         )
     elif snvs > max_rows:
         over = (
-            f"max_rows ({max_rows:,}) is tested only after the query has been paid for, on the "
-            f"rows min_score={min_score:g} leaves; how many that is cannot be known before the "
-            "query. Narrowing the interval is the one way to be sure of fitting under it. "
+            f"max_rows ({max_rows:,}) is tested page by page on the rows min_score={min_score:g} "
+            "leaves; how many that is cannot be known before the query, and a run that passes "
+            "it stops there and writes nothing. Narrowing the interval is the one way to be sure "
+            "of fitting under it. "
         )
     return ExpressionReport(
         success=True,
@@ -3037,7 +3042,7 @@ async def _expression_interval_plan(
         dry_run=True,
         estimated_snvs=snvs,
         estimated_minutes=round(minutes, 1),
-        warnings=list(result.warnings),
+        warnings=warnings,
         next_step=(
             f"Plan only, nothing asked: about {snvs:,} SNVs, {minutes:.1f} minute(s) at "
             f"upstream's measured {MEASURED_SNVS_PER_SECOND:,} SNVs/s; a small window has also "

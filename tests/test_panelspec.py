@@ -103,7 +103,11 @@ def test_crlf_files_keep_their_newlines(spec_dir: Path) -> None:
 async def test_the_written_block_validates_where_a_doctored_one_warns(
     make_client, spec_dir: Path
 ) -> None:
-    """Could this have failed: a block naming MCM6 unmatched, though rows name it, warns."""
+    """Could this have failed: a block naming MCM6 unmatched, though rows name it, warns.
+
+    Since RM517 (0.12) only rows under the block's `significance` count as naming a gene, and
+    the fixture's rows carry no `clin_sig`, so the doctored block drops the filter: an empty
+    one admits every row."""
     spec = spec_dir / "module_spec.yaml"
     head = spec.read_text(encoding="utf-8")
 
@@ -113,7 +117,10 @@ async def test_the_written_block_validates_where_a_doctored_one_warns(
             result = await client.call_tool("validate_module", {"spec_dir": str(spec_dir)})
         return [w for w in result.data.warnings if "panel_provenance" in w]
 
-    doctored = PANEL.model_copy(update={"genes_unmatched": ["MCM6"]})
+    doctored = PANEL.model_copy(update={"genes_unmatched": ["MCM6"], "significance": []})
+    assert await warnings_for(PANEL.model_copy(update={"genes_unmatched": ["MCM6"]})) == [], (
+        "a row with no clin_sig is unknown under a filter, never a match (RM517)"
+    )
     assert any("already appear in variants.csv" in m for m in await warnings_for(doctored))
     assert await warnings_for(PANEL) == []
 
