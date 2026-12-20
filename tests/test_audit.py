@@ -878,3 +878,20 @@ def test_without_resolution_csv_it_is_not_computed(tmp_path: Path):
     signal = audit.haplotype_sites_without_ref(spec)
     assert signal.state == "not_computed"
     assert signal.why_not and "enrich_module" in signal.why_not
+
+
+def test_issue_9s_cyp2c9_sites_are_each_named(tmp_path: Path):
+    """The committed case (`assets/cyp2c9_null_ref_sites`), as the enricher left it: the
+    expected keys are read off `resolution.csv` here, not from the audit."""
+    spec = tmp_path / "cyp2c9"
+    shutil.copytree(REFERENCE_EXAMPLES.parent / "cyp2c9_null_ref_sites", spec)
+    with (spec / "resolution.csv").open(encoding="utf-8", newline="") as handle:
+        empty = {r["variant_key"] for r in csv.DictReader(handle) if not r["ref"]}
+    assert len(empty) == 10, "the instrument: the run left ten rows with no base"
+    signal = audit.haplotype_sites_without_ref(spec)
+    assert signal.state == "decide"
+    assert signal.headline.startswith("10 haplotype site(s) carry no reference base")
+    gene = signal.detail[0]
+    assert gene.startswith("CYP2C9: 10 of 88 site(s) carry no ref")
+    assert "of 2850 distinct diplotype pair(s) name one" in gene
+    assert "no resolution.csv row at all" not in gene

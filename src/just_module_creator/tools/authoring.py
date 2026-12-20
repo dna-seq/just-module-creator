@@ -1448,8 +1448,10 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         module are the same bytes); whether any recorded check ran over zero subjects
         or was skipped; whether a check counted disagreements and kept none of them;
         whether an `effect_size` is really the Z-statistic of its own p-value under a
-        label saying otherwise; and whether rows asserting a clinical significance
-        have any paper behind them. `fill` adds a per-column fill count for every
+        label saying otherwise; whether rows asserting a clinical significance
+        have any paper behind them; and which haplotype sites carry no reference
+        base, with the haplotypes and diplotype pairs that leaves unplaceable.
+        `fill` adds a per-column fill count for every
         authored table — data rather than a decision, and the cheapest way to see
         what is there to curate. `enriched_with`, the enricher release the module was last
         enriched with (`0.9.0`), names the derived tables a later release derives

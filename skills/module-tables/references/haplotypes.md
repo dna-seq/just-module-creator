@@ -156,7 +156,12 @@ attest these bytes, and close the module again."*
   non-observation, not a variant) and refuses IUPAC codes.
 - **`ref`** — authored, it is the locus's reference base and it does two jobs: it disambiguates a
   half-coordinate, and `allele == ref` is how the phase-ambiguity check recognises "this haplotype
-  carries reference here" (`compiler.py`). Omit it and that normalisation is dead.
+  carries reference here" (`compiler.py`). Omit it and that normalisation is dead. A site that ends
+  with **no `ref` at all** (not authored, and `resolution.csv` priced it with an empty `ref`, or has no
+  row for it) is worse: every haplotype that does not list the site is read as carrying `ref` there
+  and so cannot be placed, while enrich and the strict compile stay green (issue #9: 1 of 2,850 CYP2C9
+  pairs reachable). `audit_module`'s `haplotype_sites_without_ref` names such sites, the haplotypes
+  they strand and the pairs naming them; `enrich_module` warns with the same line.
 - **`chrom` + `start`** — either alone is worthless. `REQUIRED_ANY_OF` is `{rsid}` **or**
   `{chrom, start}` (`pgx.py`), so a bare `start` is legal only because an rsID is present, and it
   reads like a coordinate while joining to nothing.

@@ -1,0 +1,15 @@
+schema_version: '1.0'
+module:
+  title: CYP2C9 sites with no reference base (issue 9)
+  description: CPIC CYP2C9 star alleles whose ten sites resolve with no reference base.
+  report_title: CYP2C9 sites with no reference base
+  icon: pills
+  icon_set: fomantic
+  color: '#6435c9'
+  name: test_cyp2c9_null_ref_sites
+  version: '0.1.0'
+defaults:
+  curator: claude-opus-5
+  method: literature-review
+genome_build: GRCh38
+license: CC-BY-SA-4.0
