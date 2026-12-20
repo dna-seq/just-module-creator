@@ -32,6 +32,7 @@ default `via` to `"auto"`; nothing in here has to change.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any, Literal
 
@@ -218,7 +219,7 @@ def route_for(
     snapshot_route: SnapshotRoute,
     offline: bool,
     target: str | None,
-    presence: dict[str, bool | None] | None = None,
+    presence: Mapping[str, bool | None] | None = None,
 ) -> Route:
     """Decide where `tool`'s answer should come from, and say why in a sentence.
 

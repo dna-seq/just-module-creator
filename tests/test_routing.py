@@ -1982,3 +1982,22 @@ async def test_remote_derive_replaces_a_local_verification_json_whole_rather_tha
     assert len(lines) == 1 and "replaced whole" in lines[0]
     unchanged = (tmp_path / "verification.json").read_text()
     assert unchanged == '{"records": []}\n', "a dry run writes nothing"
+
+
+async def test_an_unreadable_lane_reaches_the_caller_as_words_never_as_an_oserror(
+    make_client, unreadable_clinvar_lane
+):
+    """The door, not just the decision: `registry_caches` answers with the lane unknown and
+    its reason, and an offline `lookup_variant` (routed local, so upstream's resolver runs)
+    answers with upstream's own "not consulted locally" warning instead of raising."""
+    async with make_client(offline_settings()) as client:
+        lookup = await client.call_tool(
+            "lookup_variant", {"rsid": "rs4988235"}, raise_on_error=False
+        )
+        caches = await client.call_tool("registry_caches", {"target": "test"}, raise_on_error=False)
+    assert not lookup.is_error and not caches.is_error
+    messages = [f["message"] for f in (lookup.structured_content or {})["findings"]]
+    assert any("clinvar was not consulted locally" in m for m in messages)
+    lanes = {row["lane"]: row for row in (caches.structured_content or {})["lanes"]}
+    assert lanes["clinvar"]["local"] is None
+    assert "could not inspect" in lanes["clinvar"]["local_reason"]
