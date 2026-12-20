@@ -29,16 +29,27 @@ def _unreadable() -> Path:
 
 @pytest.fixture
 def lanes(monkeypatch, tmp_path):
-    """Four real lanes, each resolving somewhere this test chose; the rest of the registry kept."""
-    held = {name: tmp_path / name for name in ("civic", "mane")}
+    """Five real lanes, each resolving somewhere this test chose; the rest of the registry kept.
+
+    `pharmvar` and `cpic` hold no snapshot a pass reads. `cache status` looks where their
+    variables point: an empty directory (`absent`) and one holding a stray download (`occupied`).
+    """
+    held = {name: tmp_path / name for name in ("civic", "mane", "pharmvar", "cpic")}
     for directory in held.values():
         directory.mkdir()
+    (held["cpic"] / "download.part").write_text("interrupted", encoding="utf-8")
     resolvers = {
         "civic": lambda: held["civic"],
         "mane": lambda: held["mane"],
         "pharmvar": lambda: None,
+        "cpic": lambda: None,
         "clinvar": _unreadable,
     }
+    for name in ("pharmvar", "cpic"):
+        monkeypatch.setenv(
+            routing.CACHE_LANES[[lane.name for lane in routing.CACHE_LANES].index(name)].env_var,
+            str(held[name]),
+        )
     patched = [
         dataclasses.replace(lane, resolve=resolvers[lane.name]) if lane.name in resolvers else lane
         for lane in routing.CACHE_LANES
@@ -54,6 +65,9 @@ def lanes(monkeypatch, tmp_path):
         "mane": (
             CacheFileVerification(Path("mane.parquet"), "cannot_say", "There is no record.", None),
         ),
+        "cpic": (
+            CacheFileVerification(Path("download.part"), "cannot_say", "There is no record.", None),
+        ),
     }
 
     def _verify(lane, cache, *, repair=False):
@@ -67,9 +81,12 @@ def lanes(monkeypatch, tmp_path):
 
 def test_each_lane_is_read_where_the_passes_read_it_and_absent_is_no_pass(lanes) -> None:
     held, asked = lanes
-    report = caches_tool.verify_lanes(["clinvar", "pharmvar", "mane", "civic"])
+    report = caches_tool.verify_lanes(["clinvar", "pharmvar", "mane", "civic", "cpic"])
     by_lane = {row.lane: row for row in report.lanes}
-    assert asked == held, "verify_lane got the resolver's directory, explicitly"
+    expected = {name: held[name] for name in ("civic", "mane", "cpic")}
+    assert asked == expected, "the resolver's directory, else where `cache status` looked"
+    assert (by_lane["cpic"].state, by_lane["cpic"].lane_state) == ("checked", "occupied")
+    assert by_lane["civic"].lane_state == "present"
     assert [row.lane for row in report.lanes] == [
         lane.name for lane in routing.CACHE_LANES if lane.name in by_lane
     ], "registry order, not the order asked"
@@ -81,11 +98,14 @@ def test_each_lane_is_read_where_the_passes_read_it_and_absent_is_no_pass(lanes)
     assert (by_lane["pharmvar"].state, by_lane["pharmvar"].directory) == ("absent", None)
     assert by_lane["clinvar"].state == "not_checked"
     assert "Permission denied" in (by_lane["clinvar"].reason or "")
-    once = {"equal", "differs", "cannot_say"}
-    assert report.totals == {a: (1 if a in once else 0) for a in VERIFY_ANSWERS}
+    counts = {"equal": 1, "differs": 1, "cannot_say": 2}
+    assert report.totals == {a: counts.get(a, 0) for a in VERIFY_ANSWERS}
     # One damaged file decides `false`, whatever the absent and unreadable lanes leave unknown.
     assert report.intact is False
-    assert "civic" in report.next_step and "--repair" in report.next_step
+    env_var = next(lane.env_var for lane in routing.CACHE_LANES if lane.name == "civic")
+    assert f"{env_var}={held['civic']} just-dna-enricher cache verify --repair --only civic" in (
+        report.next_step
+    ), "the directory pinned by the lane's variable, so `.env` cannot pick another (S226)"
 
 
 def test_nothing_damaged_but_something_unknown_is_null_never_true(lanes) -> None:

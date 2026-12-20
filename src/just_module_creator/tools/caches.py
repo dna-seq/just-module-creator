@@ -10,11 +10,14 @@ reads. Local only: there is no `target`, because the question is about this box.
 
 from __future__ import annotations
 
+import shlex
 from collections import Counter
+from pathlib import Path
 
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.caches import lane_status
 from just_dna_enricher.download import VERIFY_ANSWERS, verify_lane
 from just_dna_enricher.lane_io import LaneInspectionError
 from mcp.types import ToolAnnotations
@@ -54,22 +57,33 @@ def verify_lanes(names: list[str] | None) -> CacheVerification:
                 LaneVerification(lane=lane.name, state="not_checked", reason=f"unreadable: {exc}")
             )
             continue
+        held = "present"
         if directory is None:
-            rows.append(
-                LaneVerification(
-                    lane=lane.name,
-                    state="absent",
-                    reason="no snapshot where the lane looks, so nothing was compared",
+            # No snapshot the passes could read. `cache status` still tells an empty place from
+            # one holding something (`occupied`, `stale`), and upstream's command verifies the
+            # latter where it looked; only plain `absent` has nothing to compare.
+            status = lane_status(lanes=[lane])[0]
+            held = status.state
+            if held == "absent":
+                rows.append(
+                    LaneVerification(
+                        lane=lane.name,
+                        state="absent",
+                        lane_state=held,
+                        reason="no snapshot where the lane looks, so nothing was compared",
+                    )
                 )
-            )
-            continue
+                continue
+            directory = Path(status.looked_in)
         found = verify_lane(lane, directory)
         if not found:
             rows.append(
                 LaneVerification(
                     lane=lane.name,
                     state="not_checked",
+                    lane_state=held,
                     directory=str(directory),
+                    env_var=lane.env_var,
                     reason="upstream compared no file in it",
                 )
             )
@@ -79,7 +93,9 @@ def verify_lanes(names: list[str] | None) -> CacheVerification:
             LaneVerification(
                 lane=lane.name,
                 state="checked",
+                lane_state=held,
                 directory=str(directory),
+                env_var=lane.env_var,
                 answers={answer: counts[answer] for answer in sorted(VERIFY_ANSWERS)},
                 problems=[
                     f"{row.answer} {row.path}: {row.reason}"
@@ -98,17 +114,24 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
     totals = Counter[str]()
     for row in rows:
         totals.update(row.answers)
-    damaged = sorted(r.lane for r in rows if r.answers.get("differs") or r.answers.get("missing"))
+    damaged = [r for r in rows if r.answers.get("differs") or r.answers.get("missing")]
     unknown = [r.lane for r in rows if r.state != "checked" or r.answers.get("cannot_say")]
     # Kleene: one damaged file decides `false` whatever else is unknown; `true` needs every
     # lane checked and every file shown intact.
     intact = False if damaged else (None if unknown or not rows else True)
     if damaged:
+        # The lane's variable pins the directory: until upstream's RM612 the bare command can
+        # miss a lane named only in `.env` and "repair" nothing, successfully (S226).
+        repairs = "; ".join(
+            f"`{r.env_var}={shlex.quote(r.directory or '')} just-dna-enricher cache verify "
+            f"--repair --only {r.lane}`"
+            for r in damaged
+        )
         next_step = (
-            f"Files differ from their record or are missing in {', '.join(damaged)} (`problems`). "
-            "`provision_caches` leaves a lane it finds in place alone, so the damaged files "
-            "have to be moved aside first: the host's step, `just-dna-enricher cache verify "
-            "--repair --only LANE`, then `provision_caches(dry_run=false, lanes=[...])`."
+            f"Files differ from their record or are missing in "
+            f"{', '.join(r.lane for r in damaged)} (`problems`). `provision_caches` leaves a "
+            f"lane it finds in place alone, so the damaged files have to be moved aside first, "
+            f"the host's step: {repairs}. Then `provision_caches(dry_run=false, lanes=[...])`."
         )
     elif intact:
         next_step = f"Every file of the {len(rows)} lane(s) asked matches its record."

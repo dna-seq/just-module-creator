@@ -3969,10 +3969,20 @@ class LaneVerification(BaseModel):
         "`absent`: this machine holds no snapshot of it, so nothing was compared (never a "
         "pass). `not_checked`: it could not be asked, and `reason` says why."
     )
+    lane_state: str | None = Field(
+        default=None,
+        description="Upstream's `cache status` word for the place it looked (`present`, "
+        "`absent`, `occupied`, `stale`, ...). `occupied` or `stale` is checked where it looked: "
+        "something is there that no pass will read. Null when it could not be inspected.",
+    )
     directory: str | None = Field(
         default=None,
-        description="Where it was read: the directory the passes read (`lane.resolve()`), so "
-        "this checks what `registry_caches` calls held. Null when nothing was read.",
+        description="Where it was read: the directory the passes read (`lane.resolve()`), or, "
+        "for a lane holding no readable snapshot, where `cache status` looked. Null when "
+        "nothing was read.",
+    )
+    env_var: str | None = Field(
+        default=None, description="The lane's variable, which pins `directory` for a CLI run."
     )
     answers: dict[str, int] = Field(
         default_factory=dict,
