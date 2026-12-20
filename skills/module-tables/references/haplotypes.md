@@ -238,6 +238,11 @@ Ordered by how likely a first-timer is to hit them.
    (`compiler.py`); a `haplotypes.csv` row is *part of a composite*, so
    *"dropping it would not make a smaller module but a quietly different one"*. Clearable by stating
    the length: `<DEL:1500>`.
+   A symbolic row sits on the padding base before the event: `start` is that base and `ref` is it
+   (VCF 4.4 §1.6.1). Nothing checks the anchor (a `<DEL:10>` one base along passes the reference check)
+   and nothing normalises it, so a symbolic row gets no VRS id and one key per anchor. Where the deleted
+   bases are known, write them in bases, left-aligned: CYP2C9's 10 bp deletion is `chrom=10,
+   start=94942205, ref=CAATGGAAAGA, allele=C` (CPIC's spelling anchors at 94942212; compiler `S222`).
 
 7. **"Used but not defined" is checked; "defined but never paired" is not.** The exemption list is one
    name — `_REFERENCE_HAPLOTYPE = "*1"` (`compiler.py`), the star allele defined by carrying

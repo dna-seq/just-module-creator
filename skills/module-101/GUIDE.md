@@ -461,9 +461,10 @@ demand, do not invoke them.
 the limitation, and do not invent a workaround — `../just-dna-format/docs/RM_TOC.md` says what any
 given number is. The two you will actually meet:
 
-- **RM5 — symbolic and structural alleles are outside the grammar.** `<DEL>`, 5-HTTLPR, ClinPGx
-  `del`/`ins`, CPIC's `x≥3` and `DELTCT` are not `^[ACGT]+$`, so the PGx passes skip such rows and count
-  them rather than coercing them. Distinct from IUPAC ambiguity codes (`R`, `Y`, `N`), which record an
+- **RM5 — a symbolic allele must carry its length; other structural spellings are outside the
+  grammar.** The format accepts a symbolic allele with a length (`<DEL:5>`) since 0.6. 5-HTTLPR, ClinPGx
+  `del`/`ins`, CPIC's `x≥3` and `DELTCT` are not in the grammar, so the PGx passes skip such rows and
+  count them rather than coercing them. Distinct from IUPAC ambiguity codes (`R`, `Y`, `N`), which record an
   uncertainty that was never expressible and **must never be expanded** into the alleles they could
   stand for.
 - **RM15 — multi-build support.** GRCh38 is the only assembly with a refget table, so VRS minting and

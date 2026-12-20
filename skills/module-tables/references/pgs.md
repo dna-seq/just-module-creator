@@ -26,6 +26,13 @@ the source of truth — ask the live schema (last section).*
 
 ## What it is
 
+**Since 0.12 (RM542) a row can also bind the score to a local model.** `model` names the handle,
+and `scoring_digest` pins the Catalog scoring file you reviewed. A bound score's terms then live in the
+module: `enrich_module` fetches them into `catalog_score_terms.csv` (and asks your `use` for the score's
+licence row), and edits to them go in `model_terms.csv`. An unbound row is still what the rest of this
+section describes. The binding's rules are in the `catalog_score_terms` and `model_terms` dossiers; the
+paragraphs below were written before 0.12 and describe an unbound row.
+
 `pgs.csv` answers **"which published polygenic scores does this module curate, and under what
 conditions may they be applied?"** It is a *manifest of PGS Catalog accessions*, not a scoring file:
 `just-prs` resolves a `PGSxxxxxx` id to a harmonized scoring file itself and scores each id

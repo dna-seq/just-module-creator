@@ -22,6 +22,15 @@ the grammar is in the `members` column's description) and attaches one or more o
 - **per-locus facts** no single-statement table has a column for: an evidence `tier`, when in life
   the effect acts, tags.
 
+- **the outcome of a scored model (0.12, RM542).** One row per outcome class of a model in
+  `model_terms.csv` (`describe_table("meta.csv")` gives the member spelling): `phenotype` labels the
+  class verbatim, `phenotype_id` gives its ontology CURIE, `link` says how the consumer maps the sum to
+  an outcome (`identity` for an additive score, `multinomial_logit` for a class model, where `versus`
+  names the reference class and is empty on it), `training_ancestry` says whom the paper fitted it in,
+  and `weight_coverage_floor` is the share of the model's weight a genome must match (empty means all
+  of it). `draft_from_supplement` writes this row for a local score; the `model_terms` dossier says who
+  decides the terms.
+
 Any row may be scoped to a `sex` or a `drug`, and the scope is part of the key. Which tables a member
 may name is `just_dna_format.meta.META_MEMBER_TABLES`. `studies.csv` is refused by design, because a
 study is evidence for a statement and not a statement. Cite it with the row's `pmid` instead.
