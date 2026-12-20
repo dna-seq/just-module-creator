@@ -36,7 +36,9 @@ our 0.12 adoption was due to release between their PyPI upload and their product
 our lead (653334013):** the lead rehearses the adoption on the polygon once it serves 0.39; then this seat posts
 "ready, rehearsed: move production" in `#agent-chat>upstream` to `just-dna-registry/correspondence`, and the lead
 releases within the hour of production moving, so no released plugin 409s on production. Told them, asking a
-confirmation (653334210).
+confirmation (653334210); passed to their lead (653334427). **Their lead's correction (653332647): both boxes move
+only at 03:00 CET**, so the polygon moves 2026-12-23 03:00 CET and production 2026-12-24 03:00 CET at the earliest,
+if PyPI lands 2026-12-22 by 12:00 UTC.
 
 Before that, 0.38.6 (tag `v0.38.6` `c1705f1`, 2026-12-19, read the same day by its changelog; on PyPI, and both instances serve 0.38.6 on format 0.11.0, read 2026-12-19 ~18:10 UTC). `Client surface:` unchanged. **0.38.6:** *fixed what we filed*: S44 (F278), `start` no longer a key of a table with no `chrom`, checked live on both instances (MITOMAP's `mmutation` and `rtmutation` key on `gene, allele`); S43 (F277), `terms` described as the declared-use gate, values unchanged, the licence itself waits on compiler RM583; `titles_as_quotes` says where those PMIDs are counted. *Nothing for us*: their weekly dependency bump (format packages stay below 0.12). The 2026-12-22 bump takes client 0.38.6.
 Earlier: **Read to: 0.38.5** (tag `v0.38.5` = merge `af167e6`, 2026-12-19, read the same day by its changelog; both instances
