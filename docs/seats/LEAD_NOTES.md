@@ -4,6 +4,40 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-20 ~23:00 CET (session f83a428c), the person away:**
+
+- **0.12 adoption under way on `build/adopt-0.12`** (`.worktrees/build-adopt-0.12`, pushed to origin). Done in
+  0e490a0: floors `>=0.12.0,<0.13` + trial-only `[tool.uv] override-dependencies` for format (registry client 0.38.x
+  caps it; **remove the override before merging**, once client 0.39 is on PyPI, due 2026-12-22 12:00 UTC);
+  RM559 `place_unknown` (our next step keeps only the `m.`-number ask); `LaneInspectionError` mapped to
+  `local: null` + `local_reason` in `routing.lane_presence` / `registry_caches`, routes name an unreadable lane;
+  RM509 CIViC note survives an unreadable lane; RM584 dryrun test builds the refusal with a table. A door-level
+  test (registry_caches + offline lookup_variant with a locked lane) is uncommitted in the worktree, in
+  `tests/test_routing.py`, pending the full suite and pyright (`data/interim/suite_0.12_second.log`,
+  `pyright_0.12.log` in the worktree).
+- **15 failures left** under 0.12 (one-line reasons from `pytest --tb=line`):
+  - parity, RM542 prediction models: `list_tables` subjects for `model_terms.csv`, `score_references.csv`
+    (test_authoring); three dossiers `catalog_score_terms`, `model_terms`, `score_references` (test_skills);
+    `cli_map` + `CLI.md` for `draft-model-terms` and `cache verify` (test_cli_map, test_skills);
+    `prs_supplement_draft` wrap or abstain with a reason (test_surface_and_auth); compare sections for the new
+    derived table and manifest fact signature (test_compare, test_compare_published).
+  - registry roster: `catalog_score_terms.csv` unknown to the registry; their `0.39` branch (d4d0cf1) lacks all
+    three RM542 names. Handed to the liaison (653336769, `wait:`). Not ours to except.
+  - **name the 0.12 RM before re-pinning** (advisor: three got smaller, the lost-signal shape; check for a
+    renamed attribute read through `getattr(..., None)`): test_checks `assert 0 >= 3` (line 772), pgx leg
+    `('*17','pharmvar')` missing (830), literature coverage 11 vs 10 (998) and `tables_read` `[]` vs
+    `[['studies.csv']]` (1021); test_panelspec written block (117, RM517?); test_passes interval dry run (3072).
+  - test_refresh: `enrich` now `records_declared_use` upstream (RM519's dbSNP licence row?): if so
+    `enrich_module`/refresh owe a `use` argument, never defaulted, plus skill text.
+  - **first**: copy `assets/reference_examples/` from the format v0.12.0 tag (its README), then rerun, so nothing
+    is re-pinned against 0.11 fixtures.
+- **Registry 0.39 dates** (liaison 653334986): polygon 2026-12-23 03:00 CET, production at the first 03:00 CET after
+  the liaison's "ready, rehearsed" post, not before 2026-12-24 03:00; backstop 2026-12-26 03:00 CET (prod moves
+  without us). Our rehearsal must pass before then.
+- **Skill texts owed** (liaison 653333771, 653334816): module-101's RM5 bullet says symbolic alleles are outside
+  the grammar, format accepts `<DEL:5>` since 0.6; haplotypes.md item 6 gets the S222 anchor sentence (liaison's
+  wording in 653334816, compiler docs land in their first patch after 0.12.0). Do with the 0.12 skill sweep.
+
 **State at 2026-12-20 ~21:00 CET (session 970f8235), the person away:**
 
 - **NEXT: the just-dna 0.12 adoption, on a branch** (`build/adopt-0.12` in `.worktrees/`, made with the kit's
