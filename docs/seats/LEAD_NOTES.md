@@ -4,6 +4,25 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) (2026-12-20, antonkulaga), not yet answered:**
+a null `ref` on haplotype sites (from `resolution.csv` rows with empty `ref`/`alts`: coordinate-only sites, recent
+rsIDs dbSNP prices nothing for) makes nearly every diplotype unplaceable (1 of 2,850 reachable), while enrich says
+`unresolved: []` and the compile is green. Next, in order, before any comment:
+1. **Reproduce on the installed 0.11**: a haplotype/diplotype example from `assets/reference_examples/` plus one
+   coordinate-only site; `enrich_module`, `compile_module(strict)`; read `resolution.csv` and every result field.
+   Also what `audit_module` and `registry_check` say, and whether RM154's `unresolved:` causes name the rsIDs. If it
+   does not reproduce, the one comment asks for module, plugin and compiler versions, no diagnosis.
+2. **Wider duplicate check**: `haplotype` + `ref`, `unlisted`, `unplaceable` in format's inbox, history, `RM_TOC.md`,
+   and -lite's handoff file.
+3. **Split**: upstream (to the liaison at once, not batched): `ref_not_filled` counted in `EnrichmentReport`, a
+   compile warning for a null-ref haplotype site, a reachable-diplotype stat. Ours (a new RM item, from the sidecar
+   rule: the empty `ref` is already in `resolution.csv`): name null-ref haplotype sites, as an `audit_module` signal
+   or an `enrich_module` warning, columns from the models. Not ours unless format defines it: a reachable-diplotype
+   count (it encodes the caller's unlisted-site-is-reference rule; check `module-consumer` and format first).
+4. Any surface that reads green over a null `ref` gets its scope claim fixed whatever upstream decides.
+5. The F number comes from whoever records the finding (tester/liaison files); check `git status` first.
+Then answer on the issue with only what the repro showed (desk #614: #7's answer went out overstated).
+
 **State at 2026-12-19 ~23:00 CET (session df6edd68):**
 
 - **On main, unreleased: 4913c75**: the F284 `blocking` line and F171's `compile_module` next step no longer quote
