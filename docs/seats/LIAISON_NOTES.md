@@ -19,7 +19,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 ## Half read
 
 - Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
-- Compiler read to `v0.11.0` (0.12.0 unpublished), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
+- Compiler read to `v0.12.0` (PyPI 2026-12-20; trial 18 fails, all ours, handed to the lead; adoption blocked on the registry's 0.39, asked 653330604; trial worktree `/tmp/jmc-liaison-try-0.12.0`, locked), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
 - **Answered 2026-12-20, unreleased:** compiler S221 (F285, issue #9) → RM592/RM595/RM596 in the first patch after
   0.12.0, RM593 in 0.13, RM594 later; interim `*1` into `ref` at every site. Correspondence tells us when the patch is
   on PyPI. Compiler S220 (F284) → RM584 (`ae96a4d4`, seven readings in `01d094a1`), sized for 0.13
