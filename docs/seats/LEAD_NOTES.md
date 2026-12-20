@@ -4,23 +4,33 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-20 ~15:10 CET (session 970f8235):**
+**State at 2026-12-20 ~21:00 CET (session 970f8235), the person away:**
 
-- **Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9)**: answered three times, left open until
-  compiler RM592 + RM593 are released and in our lock. Compiler answered S221 (f8a62f4f): RM592 enricher record
-  (patch), RM593 compile warning (minor), RM594 reachable-pairs stat (minor), RM595 CPIC drafter writes CPIC's ref
-  base (sequence fill refused). They say the six live-rsID rows DO have a REF in their Ensembl lane. The liaison
-  tracks F285.
-- **Released 0.48.45** (b0c86b9): RM155 (`haplotype_sites_without_ref` in audit + enrich). `scripts/release.sh`'s
-  first whole run was clean. The tester confirmed it on four real modules (81e18f5).
-- **Unreleased on main**: 46183fc (asset `assets/cyp2c9_null_ref_sites` + test; dossier and description name
-  the signal), ce0abaf (F286 fixed: the description names all nine signals, with a guard test), e140b10 (asset
-  README corrected per S221). Suites: 1460 passed before ce0abaf; the F286 test is red against HEAD and green now;
-  the surface tests passed after it. The next release carries them.
-- Checked against the compiler through installed 0.48.45: an authored `ref` reaches the parquet, and a site with
-  no resolution row compiles with a null `ref`.
+- **NEXT: the just-dna 0.12 adoption, on a branch** (`build/adopt-0.12` in `.worktrees/`, made with the kit's
+  `bin/wt.sh`). The order is decided (my reply 653334013 to the liaison, keeping the 0.9-0.11 order): build now;
+  rehearse on the polygon once it serves format 0.12; the liaison tells the registry's correspondence "ready, move
+  production"; release within the hour of prod moving. Blocked on: registry client 0.39 (format 0.12), due on PyPI
+  2026-12-22 12:00 UTC (0.38.7 pins format <0.12). Use a trial-only override until then, as the liaison did.
+  What to build (liaison 653331372, 653333639, 653331641; their trial is `/tmp/jmc-liaison-try-0.12.0`, branch
+  `liaison/try-0.12.0`, 18 fails, all ours):
+  - RM559 `place_unknown` bypasses our hg19 chrM advice;
+  - RM584: `unplaced_refusal`'s signature and words changed (`dryrun.UNPLACED_REFUSAL`, test_dryrun);
+  - RM509 `resolve_civic_reference` can raise;
+  - **`LaneInspectionError` from `CacheLane.resolve()` on an unreadable lane**: `routing.local_lane_presence()`
+    and `tools/proxy.py` `LaneStatus.local`. Map it to the `unreadable` state, never let it raise. The trial missed
+    it; the liaison's chmod-000 probe found it;
+  - parity owed: RM542's three tables (prediction models), draft-model-terms, cache verify,
+    `prs_supplement_draft`, `match_rate_floor` deprecated;
+  - F282 meanwhile comes out (S218/RM581 is in 0.12.0);
+  - the rest are corrected derivations our tests pinned: re-pin from 0.12 output, not by hand;
+  - copy `assets/reference_examples/` from the v0.12.0 tag (its README); format floor `>=0.12.0,<0.13`;
+  - sweep the new authored fields into the skills (a floor bump is not adoption).
+- **Unreleased on main**: 46183fc, ce0abaf (F286), e140b10, 15a0f01 (remedy wording = upstream's interim fill).
+  They ride the 0.12 release, or a patch if that slips.
+- Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) stays open until compiler RM592 + RM593 are
+  in our lock (RM592/595/596 in the patch after 0.12.0, RM593 in 0.13).
 - An old `.worktrees/adopt-0.11` sits in the tree, not made this session; it is not touched.
-- **Watch**: october shuts down Mon 2026-12-21 08:50 CET. Everything is pushed.
+- **october shuts down Mon 2026-12-21 08:50 CET**: push the branch before then.
 
 **State at 2026-12-19 ~23:00 CET (session df6edd68):**
 
