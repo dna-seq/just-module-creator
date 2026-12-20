@@ -59,7 +59,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | **LD between a study's proxy rsID and its lead** | — | `ld-pairs` |
 | **where ClinVar-GKM places one allele** | — | `clinvar-gkm lookup` |
 | **snapshot building** | — | `clinvar build`, `clinpgx build`, `acmg build`, `cache pull` |
-| **a lane's bytes against its manifest** (`--repair` moves differing files aside for a pull) | — (`registry_caches` says what each lane holds) | `cache verify` |
+| **a lane's bytes against its manifest or published release** (`--repair` moves differing files aside for a pull, the host's step) | `verify_caches` (no repair) | `cache verify` |
 | **indexing a host's GRCh38 FASTA** for offline indels | — | `fasta index` |
 
 ## `just-dna-compiler` (offline, never fetches)

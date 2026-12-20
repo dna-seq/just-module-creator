@@ -294,6 +294,7 @@ GROUPS: tuple[Group, ...] = (
             "registry_caches",
             "registry_lane_lookup",
             "provision_caches",
+            "verify_caches",
             "remote_derive",
             "remote_draft",
         ),

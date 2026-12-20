@@ -10,28 +10,173 @@ reads. Local only: there is no `target`, because the question is about this box.
 
 from __future__ import annotations
 
+from collections import Counter
+
 from anyio.to_thread import run_sync
-from fastmcp import FastMCP
+from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.download import VERIFY_ANSWERS, verify_lane
+from just_dna_enricher.lane_io import LaneInspectionError
 from mcp.types import ToolAnnotations
 
-from just_module_creator import provisioning
+from just_module_creator import provisioning, routing
 from just_module_creator.logging_setup import get_logger
-from just_module_creator.models import CachePlan
+from just_module_creator.models import CachePlan, CacheVerification, LaneVerification
 from just_module_creator.settings import Settings
-from just_module_creator.tools._shared import offline_for
+from just_module_creator.tools._shared import narrate, offline_for
 
 log = get_logger()
 
+#: How many `differs`/`missing` files one lane lists; `answers` carries the count.
+_PROBLEMS_SHOWN = 20
+
+
+def verify_lanes(names: list[str] | None) -> CacheVerification:
+    """Each named lane's bytes against its manifest or published release, at the directory the
+    passes read.
+
+    Upstream's `cache verify` finds the directory itself and, until its RM612, skips the `.env`
+    that `cache status` reads, so a lane named only there verifies `absent` and exits 0 (S226).
+    Here every lane gets an explicit directory, `lane.resolve()`'s answer, the resolver every
+    pass and `registry_caches` call, so what is checked is what is called held.
+    """
+    known = [lane.name for lane in routing.CACHE_LANES]
+    if unknown := sorted(set(names or ()) - set(known)):
+        raise ToolError(f"No such lane: {', '.join(unknown)}. The lanes: {', '.join(known)}.")
+    rows: list[LaneVerification] = []
+    for lane in routing.CACHE_LANES:
+        if names and lane.name not in names:
+            continue
+        try:
+            directory = lane.resolve()
+        except LaneInspectionError as exc:
+            rows.append(
+                LaneVerification(lane=lane.name, state="not_checked", reason=f"unreadable: {exc}")
+            )
+            continue
+        if directory is None:
+            rows.append(
+                LaneVerification(
+                    lane=lane.name,
+                    state="absent",
+                    reason="no snapshot where the lane looks, so nothing was compared",
+                )
+            )
+            continue
+        found = verify_lane(lane, directory)
+        if not found:
+            rows.append(
+                LaneVerification(
+                    lane=lane.name,
+                    state="not_checked",
+                    directory=str(directory),
+                    reason="upstream compared no file in it",
+                )
+            )
+            continue
+        counts = Counter(row.answer for row in found)
+        rows.append(
+            LaneVerification(
+                lane=lane.name,
+                state="checked",
+                directory=str(directory),
+                answers={answer: counts[answer] for answer in sorted(VERIFY_ANSWERS)},
+                problems=[
+                    f"{row.answer} {row.path}: {row.reason}"
+                    for row in found
+                    if row.answer in {"differs", "missing"}
+                ][:_PROBLEMS_SHOWN],
+                cannot_say=dict(
+                    sorted(Counter(r.reason for r in found if r.answer == "cannot_say").items())
+                ),
+            )
+        )
+    return _report(rows)
+
+
+def _report(rows: list[LaneVerification]) -> CacheVerification:
+    totals = Counter[str]()
+    for row in rows:
+        totals.update(row.answers)
+    damaged = sorted(r.lane for r in rows if r.answers.get("differs") or r.answers.get("missing"))
+    unknown = [r.lane for r in rows if r.state != "checked" or r.answers.get("cannot_say")]
+    # Kleene: one damaged file decides `false` whatever else is unknown; `true` needs every
+    # lane checked and every file shown intact.
+    intact = False if damaged else (None if unknown or not rows else True)
+    if damaged:
+        next_step = (
+            f"Files differ from their record or are missing in {', '.join(damaged)} (`problems`). "
+            "`provision_caches` leaves a lane it finds in place alone, so the damaged files "
+            "have to be moved aside first: the host's step, `just-dna-enricher cache verify "
+            "--repair --only LANE`, then `provision_caches(dry_run=false, lanes=[...])`."
+        )
+    elif intact:
+        next_step = f"Every file of the {len(rows)} lane(s) asked matches its record."
+    else:
+        next_step = (
+            "Nothing differs, but not everything was shown intact: read each lane's `state`, "
+            "`reason` and `cannot_say`. A lane built here, or pulled before pull records "
+            "existed, has no record to compare against; that is not damage."
+        )
+    return CacheVerification(
+        lanes=rows,
+        totals={answer: totals[answer] for answer in sorted(VERIFY_ANSWERS)},
+        intact=intact,
+        next_step=next_step,
+    )
+
 
 def register_caches(mcp: FastMCP, settings: Settings) -> None:
-    """Register `provision_caches`.
+    """Register `provision_caches` and `verify_caches`.
 
     Registered unconditionally, which used to be the interesting claim: on an enricher
     with no lane registry it reported `lanes_known=false` rather than vanishing, because
     a tool that is absent teaches nothing about why. The `>=0.7.0` floor retired that
     state — every install has the registry — so the field went and the tool stayed.
     """
+
+    # Parity with 0.12's `cache verify` (RM542's release). Wrapped once S226's answer gave the
+    # safe route: an explicit directory per lane, so `.env` never decides (RM612 fixes the CLI).
+    # `--repair` is not offered: it moves files aside for a pull, the host operator's step,
+    # and `next_step` names it. `lanes` has no default to everything: the manifest route
+    # hashes every payload byte, and Ensembl's lane is the size of the whole snapshot set.
+    @mcp.tool(
+        task=True,
+        annotations=ToolAnnotations(
+            title="Check this machine's snapshot caches against their records",
+            read_only_hint=True,
+            idempotent_hint=True,
+            open_world_hint=True,
+        ),
+    )
+    async def verify_caches(lanes: list[str], ctx: Context | None = None) -> CacheVerification:
+        """Check each snapshot lane's files against its manifest or its published release.
+
+        Reads each lane where the passes read it (`directory`), so it checks what
+        `registry_caches` calls held. `lanes` names which (`registry_caches` lists them;
+        there is no default to all). **Cost scales with the snapshots**: a lane carrying a
+        manifest is hashed byte by byte (Ensembl's 27 GB took 134 s on one disk), and a
+        pulled lane without one asks the Hugging Face Hub for the release's listing, so
+        `JMC_OFFLINE` refuses it.
+
+        Per lane, `state` is `checked`, `absent` (nothing compared, never a pass) or
+        `not_checked` with its `reason`. `intact` is true only when every file asked is
+        `equal`, false when one differs or is missing, else null. Writes nothing.
+        """
+        if offline_for(settings, False):
+            raise ToolError(
+                "JMC_OFFLINE is set, and a pulled lane is checked against the Hugging Face "
+                "Hub's listing of its release, which is egress. `registry_caches` says what "
+                "each lane holds without asking anyone."
+            )
+        if not lanes:
+            raise ToolError(
+                "Name the lanes to verify (`registry_caches` lists them); there is no default "
+                "to all, since the Ensembl lane alone is hashed byte by byte."
+            )
+        if ctx:
+            await narrate(ctx, f"Verifying {', '.join(lanes)}")
+        return await run_sync(lambda: verify_lanes(lanes))
 
     @mcp.tool(
         annotations=ToolAnnotations(

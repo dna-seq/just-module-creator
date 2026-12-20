@@ -74,6 +74,10 @@ _AUTHORING: dict[str, str] = {
     f"{ENRICHER} alphagenome expression": "enrich_expression_effects",
     f"{ENRICHER} cache status": "registry_caches, or provision_caches(dry_run=true)",
     f"{ENRICHER} cache pull": "provision_caches",
+    f"{ENRICHER} cache verify": (
+        "verify_caches (without `--repair`, which moves differing files aside for a pull: the "
+        "host's step, which its next step names)"
+    ),
     f"{ENRICHER} cache prepare": "provision_caches",
     # `refresh_sidecar` fills these tables the first time as well as re-deriving one that
     # exists (F197: an abstention here said otherwise and sent agents to the CLI). The
@@ -103,12 +107,6 @@ _ABSTAINED: dict[str, str] = {
     f"{ENRICHER} upload": _OPERATOR,
     f"{ENRICHER} cache prune": _OPERATOR,
     f"{ENRICHER} cache rebuild": _OPERATOR,
-    f"{ENRICHER} cache verify": (
-        "checks a host's lane bytes against their manifest (0.12); not wrapped yet: the public "
-        "route to the directory it reads (`lane_status`'s `looked_in`) is the same one only by "
-        "reading upstream's code, and upstream is asked to say so (S226). `registry_caches` says "
-        "what each lane holds meanwhile"
-    ),
     f"{ENRICHER} clinvar citations": _OPERATOR,
     f"{ENRICHER} civic citations": _OPERATOR,
     f"{ENRICHER} civic reproduce": _OPERATOR,

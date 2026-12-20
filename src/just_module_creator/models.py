@@ -3960,6 +3960,52 @@ class DraftArchiveReport(BaseModel):
 # --------------------------------------------------------------------------- #
 # Provisioning the snapshot lanes on this machine  (RM30, the local half)
 # --------------------------------------------------------------------------- #
+class LaneVerification(BaseModel):
+    """One lane's bytes against its record, as upstream's `verify_lane` answered (0.12)."""
+
+    lane: str = Field(description="The lane's name, as `caches.CACHE_LANES` declares it.")
+    state: str = Field(
+        description="`checked`: its files were compared, and `answers` counts the verdicts. "
+        "`absent`: this machine holds no snapshot of it, so nothing was compared (never a "
+        "pass). `not_checked`: it could not be asked, and `reason` says why."
+    )
+    directory: str | None = Field(
+        default=None,
+        description="Where it was read: the directory the passes read (`lane.resolve()`), so "
+        "this checks what `registry_caches` calls held. Null when nothing was read.",
+    )
+    answers: dict[str, int] = Field(
+        default_factory=dict,
+        description="Files by upstream's verdict (`download.VERIFY_ANSWERS`), every verdict "
+        "listed, zero included. Only `equal` is a file shown intact; `cannot_say` is never "
+        "clean.",
+    )
+    problems: list[str] = Field(
+        default_factory=list,
+        description="Each `differs` or `missing` file with upstream's reason, at most 20; "
+        "`answers` has the count.",
+    )
+    cannot_say: dict[str, int] = Field(
+        default_factory=dict, description="Why a file could not be compared, with a count."
+    )
+    reason: str | None = Field(default=None, description="Why a lane is `absent` or `not_checked`.")
+
+
+class CacheVerification(BaseModel):
+    """This machine's snapshot lanes checked against their manifest or published release."""
+
+    lanes: list[LaneVerification] = Field(description="One per lane asked, in registry order.")
+    totals: dict[str, int] = Field(
+        description="Files by verdict across the `checked` lanes; an absent lane adds nothing."
+    )
+    intact: bool | None = Field(
+        description="True: every lane asked was checked and every file is `equal`. False: a "
+        "file `differs` or is `missing`. Null otherwise: a lane absent or not checked, or a "
+        "file upstream `cannot_say` about. Null is not a pass."
+    )
+    next_step: str
+
+
 class CachePlanLane(BaseModel):
     """One lane priced: where it stands, how it would arrive, and what it would cost."""
 
