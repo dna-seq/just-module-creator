@@ -20,11 +20,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from conftest import offline_settings
+from conftest import KNOWN_REGISTRY_LAG, REFERENCE_EXAMPLES, offline_settings, registry_lag
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
-from just_dna_enricher.catalog_terms import prepare_catalog_terms
+from just_dna_enricher.catalog_terms import ScoreReport, prepare_catalog_terms
 from just_dna_enricher.enrich import EnrichmentError
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
@@ -297,6 +297,11 @@ def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
     that lands in `FACT_CSVS` fails here until somebody writes down which of those it is,
     or gives it a pass.
     """
+    # The compiler's derived tables are on the right of the roster, so an empty enumeration
+    # of them cannot pass for coverage: anchor a member first.
+    assert "resolution.csv" in hints.DERIVED_TABLE_MODELS
+    assert "catalog_score_terms.csv" in hints.DERIVED_TABLE_MODELS
+    assert set(hints.DERIVED_TABLE_MODELS) <= set(REFRESHABLE_ROSTER)
     # Nothing is refreshable that the producers' own roster does not name.
     assert set(ROSTER) - UNPRODUCED <= set(REFRESHABLE_ROSTER), (
         f"a roster entry no public roster names: {sorted(set(ROSTER) - set(REFRESHABLE_ROSTER))}"
@@ -304,7 +309,7 @@ def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
     # And every public name we do not cover is one of exactly four recorded kinds.
     uncovered = set(REFRESHABLE_ROSTER) - set(ROSTER)
     accounted = (
-        {SOURCES_CSV}
+        (UNPRODUCED & set(REFRESHABLE_ROSTER))
         | (_WHOLE_REWRITE_SIDECARS & set(REFRESHABLE_ROSTER))
         | (_UNREPRODUCIBLE_QUERY_SIDECARS & set(REFRESHABLE_ROSTER))
         | (_UNWRAPPED_PRODUCER_SIDECARS & set(REFRESHABLE_ROSTER))
@@ -318,7 +323,10 @@ def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
         assert sidecar.csv == name
         assert sidecar.passes, f"{name} is in the roster with no pass to re-derive it"
         assert sidecar.fact_fields
-        # Every roster member is a file the registry recognises, in some spelling.
+        # Every roster member is a file the registry recognises, in some spelling, save one
+        # the registry lags on: that gap has one gate, in test_authoring.
+        if name in registry_lag() - KNOWN_REGISTRY_LAG:
+            continue
         assert any(
             spelling in RECOGNIZED_SPEC_FILES for spelling in (name, preferred_spelling(name))
         )
@@ -673,6 +681,90 @@ async def test_an_empty_re_derivation_restores_rather_than_reporting_a_withdrawa
     # baked into the message before it ran — on a module with no prior sidecar the
     # same refusal has to say the opposite.
     assert "restored exactly as it was" in data.refused
+    assert original.read_bytes() == before, "the captured bytes must go back verbatim"
+    assert data.only_in_capture == [] and data.conflicts == []
+
+
+def _catalog_pass(terms: bytes, reports: dict[str, ScoreReport]):
+    """`enrich` as the Catalog terms see it: writes the score's rows, reports each score."""
+
+    def run(spec_dir, mode, offline, use, services):
+        (spec_dir / "catalog_score_terms.csv").write_bytes(terms)
+
+        class Result:
+            skipped_offline = False
+            catalog_scores = reports
+
+        return Result()
+
+    return run
+
+
+def _metaprs_cad(tmp_path: Path) -> Path:
+    spec = tmp_path / "metaprs_cad"
+    shutil.copytree(REFERENCE_EXAMPLES / "metaprs_cad", spec)
+    return spec
+
+
+def _patch_catalog_pass(monkeypatch, run) -> None:
+    sidecar = module.ROSTER["catalog_score_terms.csv"]
+    monkeypatch.setitem(
+        module.ROSTER,
+        "catalog_score_terms.csv",
+        replace(sidecar, passes=(replace(sidecar.passes[0], run=run),)),
+    )
+
+
+async def test_catalog_terms_the_catalog_still_serves_are_classified_unmoved(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """0.12's Catalog terms are refreshable: the real PGS002262 rows, served back the same,
+    classify as the source still saying what the file says (until 0.12 the call said the
+    table was authored and touched nothing)."""
+    spec = _metaprs_cad(tmp_path)
+    terms = (spec / "catalog_score_terms.csv").read_bytes()
+    assert terms.count(b"PGS002262") >= 500
+    served = ScoreReport(outcome="verified", digest="jdf1:served")
+    _patch_catalog_pass(monkeypatch, _catalog_pass(terms, {"PGS002262": served}))
+
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar",
+            {"spec_dir": str(spec), "sidecar": "catalog_score_terms.csv", "use": "unstated"},
+        )
+    data = result.data
+
+    assert data.success is True, data.refused
+    assert data.signature_moved is False
+    assert data.only_in_capture == [] and data.conflicts == []
+
+
+async def test_a_score_the_catalog_did_not_serve_restores_rather_than_reading_as_withdrawn(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """`enrich` reports a score the Catalog could not serve on its result and raises nothing.
+    After the delete that score has no rows, so classifying would call them withdrawn.
+
+    Two scores, one served whole: the fresh table is not empty, so only this guard stops
+    the classification (with one score unserved, the empty-table refusal answers first)."""
+    spec = _metaprs_cad(tmp_path)
+    original = spec / "catalog_score_terms.csv"
+    before = original.read_bytes()
+    served = ScoreReport(outcome="verified", digest="jdf1:served")
+    unserved = ScoreReport(reason="HTTP 503 from the PGS Catalog")
+    reports = {"PGS002262": served, "PGS000013": unserved}
+    _patch_catalog_pass(monkeypatch, _catalog_pass(before, reports))
+
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar",
+            {"spec_dir": str(spec), "sidecar": "catalog_score_terms.csv", "use": "unstated"},
+        )
+    data = result.data
+
+    assert data.success is False
+    assert data.restored is True
+    assert data.refused is not None and "PGS000013: HTTP 503" in data.refused
     assert original.read_bytes() == before, "the captured bytes must go back verbatim"
     assert data.only_in_capture == [] and data.conflicts == []
 

@@ -198,7 +198,8 @@ FLAGS: dict[str, tuple[str, str]] = {
         f"{ENRICHER} enrich",
         "`refresh_sidecar` here: it captures the table, re-derives it, and restores the capture "
         "if the answer comes back partial; for what `enrich_module` writes, "
-        "`refresh_sidecar(sidecar='resolution.csv')`. A plain `enrich_module` re-run keeps "
+        "`refresh_sidecar(sidecar='resolution.csv')`, or `'catalog_score_terms.csv'` for a "
+        "bound PGS Catalog score's terms. A plain `enrich_module` re-run keeps "
         "the recorded row of every variant the module still names and compares none of "
         "them; a row for a variant no table names it drops, and `resolution_rows_dropped` "
         "names it",

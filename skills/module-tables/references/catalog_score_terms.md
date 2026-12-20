@@ -47,9 +47,11 @@ weights included. It is the base; corrections go in `model_terms.csv`, never her
   when they are absent or on another build. `catalog_scores` in its answer says per score: `verified`
   (the terms read, stored or fetched, hash to the pin), `mismatch` (they do not; strict refuses), or
   `unverifiable` with the reason (offline, no pin, the Catalog unreachable). Unverifiable is never a
-  pass. **No tool here asks the Catalog again for terms already stored on the module's build**: a
-  verdict on stored rows says the table is unchanged since pinned, not that the Catalog still serves
-  it.
+  pass. **A plain re-run does not ask the Catalog again for terms already stored on the module's
+  build**: a verdict on stored rows says the table is unchanged since pinned, not that the Catalog
+  still serves it. To ask again, `refresh_sidecar(sidecar="catalog_score_terms.csv", use=...)`
+  captures the table, re-fetches every bound score and reads `signature_moved`; a score the Catalog
+  did not serve puts the captured bytes back rather than reading as withdrawn.
 - Offline, nothing is fetched and the stored rows stand.
 
 ## The symptom when the table lies

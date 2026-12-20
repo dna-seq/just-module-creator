@@ -90,6 +90,8 @@ from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_compiler.compiler import load_csv_rows
+from just_dna_compiler.compiler.tables import CATALOG_SCORE_TERMS_CSV
+from just_dna_compiler.hints import DERIVED_TABLE_MODELS
 from just_dna_enricher.assertions import ClinicalAssertionError, enrich_clinical_assertions
 from just_dna_enricher.clingen import ClinGenError, ClinGenUnavailable, enrich_dosage_sensitivity
 from just_dna_enricher.concordance import AUTHORITY_CALLS_CSV, CONCORDANCE_CSV
@@ -122,6 +124,7 @@ from just_dna_format.gene_metrics import GENE_METRICS_FACT_FIELDS, GeneMetricsRo
 from just_dna_format.gene_validity import GENE_VALIDITY_FACT_FIELDS, GeneValidityRow
 from just_dna_format.gwas import GWAS_FACT_FIELDS, GwasEffectRow
 from just_dna_format.integrity import (
+    catalog_score_term_signature,
     clinical_assertion_signature,
     frequency_signature,
     gene_metrics_signature,
@@ -137,6 +140,7 @@ from just_dna_format.layout import (
     sidecar_write_path,
 )
 from just_dna_format.literature import LITERATURE_FACT_FIELDS, LiteratureRow
+from just_dna_format.pgs import CATALOG_SCORE_TERM_FACT_FIELDS, CatalogScoreTermRow
 from just_dna_format.resolution import RESOLUTION_FACT_FIELDS, ResolutionRow
 from just_dna_format.vocab import VALID_DECLARED_USE
 from just_dna_registry.specfiles import FACT_CSVS, LICENSING_CSV, RESOLUTION_CSV, SOURCES_CSV
@@ -220,6 +224,10 @@ class SidecarPass:
     #: such a row; otherwise nothing it owns could read as withdrawn, and the outage is
     #: reported in ``passes_not_asked`` instead.
     owns: tuple[str, str] | None = None
+    #: Reads the pass's result and names what it was asked and did not answer, or None.
+    #: For a pass that reports a per-subject outage on its result instead of raising: after
+    #: the delete, such a subject has no rows, so it would read as one the source withdrew.
+    unanswered: Callable[[Any], str | None] | None = None
 
 
 @dataclass(frozen=True)
@@ -249,6 +257,17 @@ def _run_resolution(spec_dir: Path, mode: str, offline: bool, use: str, services
     # `resolve_with_ensembl` trap: `enrich` has no such master switch. `use` is `unstated`
     # (upstream's default) unless the module binds a Catalog score, where `check_use` asked it.
     return enrich(spec_dir, mode=mode, offline=offline, write=True, declared_use=use)
+
+
+def _catalog_scores_unanswered(result: Any) -> str | None:
+    # `prepare_catalog_terms` keeps a score's prior rows when the Catalog cannot serve its
+    # file, and reports it with no digest rather than raising. After the capture's delete
+    # there are no prior rows, so that score would come back empty: a partial table.
+    reports = getattr(result, "catalog_scores", None) or {}
+    missing = sorted(score for score, report in reports.items() if report.digest is None)
+    if not missing:
+        return None
+    return "; ".join(f"{score}: {reports[score].reason or 'no reason given'}" for score in missing)
 
 
 def _run_frequencies(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
@@ -324,6 +343,25 @@ ROSTER: dict[str, Sidecar] = {
                 unavailable=(IdentifierUnavailable,),
                 error=(EnrichmentError,),
                 declared_use_when=binds_catalog_scores,
+            ),
+        ),
+    ),
+    # 0.12's `enrich` writes each bound score's Catalog terms and keeps a stored score's rows
+    # unless it is re-derived, so deleting the file is how a score is asked again; the
+    # Catalog's per-score outage is on the result, read by `unanswered`.
+    CATALOG_SCORE_TERMS_CSV: Sidecar(
+        csv=CATALOG_SCORE_TERMS_CSV,
+        model=CatalogScoreTermRow,
+        fact_fields=CATALOG_SCORE_TERM_FACT_FIELDS,
+        signature=catalog_score_term_signature,
+        passes=(
+            SidecarPass(
+                "enrich",
+                _run_resolution,
+                unavailable=(IdentifierUnavailable,),
+                error=(EnrichmentError,),
+                declared_use_when=binds_catalog_scores,
+                unanswered=_catalog_scores_unanswered,
             ),
         ),
     ),
@@ -946,13 +984,13 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         report every real row as one the source withdrew. `offline` refuses up front for
         the same reason. `use` is required for `gene_metrics.csv` and
         `gwas_effects.csv`, whose passes write it into their source's licence row
-        (`unstated` is accepted and skips nothing), and for `resolution.csv` when
-        pgs.csv binds a PGS Catalog score to a local model, and
+        (`unstated` is accepted and skips nothing), and for `resolution.csv` and
+        `catalog_score_terms.csv` when pgs.csv binds a PGS Catalog score to a local model, and
         `licensing.csv` cannot be refreshed at all because no pass derives it.
 
         **One entry is expensive and nothing stops you.** `gwas_effects.csv` runs a pass
         sized by how much has been published rather than by the rows you wrote, measured
-        at 382 requests for one real module. The other six are bounded by your own rows;
+        at 382 requests for one real module. The others are bounded by your own rows;
         `literature.csv`'s spends a few requests per PMID your module cites. A budget to
         weigh, not a refusal.
         """
@@ -1141,6 +1179,13 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     broke = (
                         f"{step.name} failed on something that is not an outage ({exc}). The "
                         f"source answered; the problem is not upstream's reachability."
+                    )
+                    break
+                if step.unanswered is not None and (missed := step.unanswered(result)):
+                    broke = (
+                        f"{step.name}: the source did not answer every subject ({missed}). "
+                        f"Nothing was classified: a subject with no fresh rows would read as one "
+                        f"the source withdrew."
                     )
                     break
                 ran.append(step.name)
@@ -1548,9 +1593,12 @@ def _partial_table(ran: Sequence[str], not_asked: Sequence[str]) -> str | None:
 
 
 #: The public roster this module must cover, for the test that pins it. Derived
-#: from the registry's own recognised set rather than restated: an eighth fact
-#: table then fails our suite instead of being silently unrefreshable.
-REFRESHABLE_ROSTER = frozenset(FACT_CSVS) | {RESOLUTION_CSV}
+#: from the registry's recognised fact set and the compiler's derived tables rather
+#: than restated: a new derived table then fails our suite instead of being silently
+#: unrefreshable. The compiler's half was added when 0.12's `catalog_score_terms.csv`
+#: reached neither roster here nor the registry's set, and `refresh_sidecar` called it
+#: authored.
+REFRESHABLE_ROSTER = frozenset(FACT_CSVS) | {RESOLUTION_CSV} | frozenset(DERIVED_TABLE_MODELS)
 
 #: The one member of that roster with no producer, so its absence from `ROSTER` is
 #: a decision rather than an omission. Read through `preferred_spelling` so the
