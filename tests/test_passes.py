@@ -398,12 +398,16 @@ def test_a_second_version_appends_rather_than_replacing(tmp_path) -> None:
     assert [r["version"] for r in stored] == ["1.0.0", "1.1.0"]
 
 
-def test_a_republished_version_keeps_the_original_and_reports_the_difference(tmp_path) -> None:
-    """A published version is immutable, so a changed digest is a fact, not an update."""
+def test_a_republished_version_returns_this_publish_and_keeps_the_earlier_as_history(
+    tmp_path,
+) -> None:
+    """Issue #10: a polygon delete and republish of 1.0.0 returned the earlier receipt, so
+    the caller committed a digest naming bytes the registry no longer served. The answer
+    is this publish's; the earlier entry stays in the file, and the note says what moved."""
     first, _ = _record_receipt(
         tmp_path,
-        target="prod",
-        registry_url="https://module-registry.just-dna.life",
+        target="test",
+        registry_url="https://module-polygon.just-dna.life",
         identity=FakeIdentity(),
         artifact=FakeArtifact(),
         manifest=FakeManifest(),
@@ -414,10 +418,10 @@ def test_a_republished_version_keeps_the_original_and_reports_the_difference(tmp
     class Moved:
         digest = "sha256:deadbeef"
 
-    kept, note = _record_receipt(
+    second, note = _record_receipt(
         tmp_path,
-        target="prod",
-        registry_url="https://module-registry.just-dna.life",
+        target="test",
+        registry_url="https://module-polygon.just-dna.life",
         identity=FakeIdentity(),
         artifact=Moved(),
         manifest=FakeManifest(),
@@ -425,10 +429,31 @@ def test_a_republished_version_keeps_the_original_and_reports_the_difference(tmp
         owner="eric",
     )
 
-    assert kept == first, "the original receipt must not be overwritten"
-    assert "artifact_digest" in note and "immutable" in note
+    assert first["artifact_digest"] == "sha256:8173dab7"
+    assert second["artifact_digest"] == "sha256:deadbeef", "the answer is what was published"
+    assert "artifact_digest" in note and "content_signature" not in note
     stored = json.loads((tmp_path / RECEIPTS_FILE).read_text())
-    assert len(stored) == 1
+    assert stored == [first, second], "nothing overwritten; the newest entry is the live one"
+
+
+def test_a_matching_republish_says_it_matches(tmp_path) -> None:
+    def publish() -> tuple[dict, str]:
+        return _record_receipt(
+            tmp_path,
+            target="test",
+            registry_url="https://module-polygon.just-dna.life",
+            identity=FakeIdentity(),
+            artifact=FakeArtifact(),
+            manifest=FakeManifest(),
+            fallback=("eric-mods", "lactose_tolerance", "1.0.0"),
+            owner="eric",
+        )
+
+    publish()
+    second, note = publish()
+    assert second["artifact_digest"] == "sha256:8173dab7"
+    assert "matches" in note
+    assert len(json.loads((tmp_path / RECEIPTS_FILE).read_text())) == 2
 
 
 # --------------------------------------------------------------------------- #
