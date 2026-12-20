@@ -4,6 +4,32 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~01:30 CET (session 3caae7a0), the person away:**
+
+- **0.12 adoption on `build/adopt-0.12`, steps 3-5 done and pushed** (worktree `.worktrees/build-adopt-0.12`):
+  dcca55a the `declared_use` fork decided as (b): `enrich_module(use=)` required only when pgs.csv binds a Catalog
+  score, online; refresh's resolution pass the same (`SidecarPass.declared_use_when`); `catalog_scores` on
+  `EnrichReport`. Rejected (a) and the reversal recipe sit above `_shared.binds_catalog_scores`. e64e1c4 RM542
+  parity: `draft_from_supplement` (upstream `prs_supplement_draft`), three dossiers, compare pairs
+  `scoring.catalog_terms_signature`, cli_map/CLI.md. 6abe119 skill sweep (meta model columns, pgs binding, S222
+  anchor sentence, module-101 RM5). A last commit rewords `verified` (= the terms read hash to the pin, stored or
+  fetched; not "the Catalog still serves it") and adds a SYMPTOMS entry; check it landed (`git log` on the branch).
+- **Full suite on e64e1c4: 1 failed, 1478 passed** (`data/interim/suite_0.12_fifth.log`): only the registry roster
+  test, which clears with registry client 0.39 (PyPI due 2026-12-22 12:00 UTC). Then: drop the `[tool.uv]
+  override-dependencies` line, `uv lock`, suite, rehearse on the polygon (serves 0.39 from 2026-12-23 03:00 CET),
+  tell the liaison "rehearsed", merge, release within the hour of production moving (backstop 2026-12-26 03:00).
+- **Owed before merge (advisor):** (1) no test computes a Catalog signature: check whether format's v0.12.0 tag
+  ships a bound-score reference example (TABLES.md's CAD one, `metaprs_cad`/`hirisplex`); if small, copy per the
+  assets README and run own-compile round trip + validate + compile on it, and use it in the polygon rehearsal.
+  (2) `draft_from_supplement` reads upstream group names (`forward`, `flipped`, `no_witness`) off `lines()`'s
+  shape: hold them with a test against `result.refused`. (3) No door re-asks the Catalog for terms already stored
+  (enrich passes no `rederive`): the dossier now says so; whether to expose it is a new item.
+- **`cache verify`** abstains in cli_map; liaison filed S226 (F289) and found a public route
+  (`caches.lane_status(...)[0].looked_in` + `download.verify_lane`), same directory only by reading the code. Wrap
+  once S226 says so; my reply 653344891. S225 (F288, the supplement drafter's append report) filed too.
+- **D2 (c87e1a6, from another machine)**: this repository's lead also runs on the cluster machine; whether this
+  instance stops is open on antonkulaga/desk#109. Both run meanwhile: check origin before pushing the branch.
+
 **State at 2026-12-21 ~00:30 CET (session 85acb19a), the person away:**
 
 - **0.12 adoption on `build/adopt-0.12`, pushed at 5240d88** (worktree `.worktrees/build-adopt-0.12`). Since 54a1ba7:
