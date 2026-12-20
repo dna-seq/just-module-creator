@@ -19,7 +19,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 ## Half read
 
 - Hosts read to Claude Code 2.1.353 and Codex 0.179.0 (2026-12-19).
-- Compiler read to `v0.12.0` (PyPI 2026-12-20; trial 18 fails, all ours, handed to the lead; adoption blocked on the registry's 0.39 (sized, not started at 20:10 UTC; no date; their deploys go through the person's desk, default 03:00 CET after the PyPI publish; their correspondence posts at PyPI and again before either box moves, 653331772); trial worktree `/tmp/jmc-liaison-try-0.12.0`, locked), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
+- Compiler read to `v0.12.0` (PyPI 2026-12-20; trial 18 fails, all ours, handed to the lead; adoption blocked on the registry's 0.39 (started ~20:00 UTC; PyPI aimed for 2026-12-22 by 12:00 UTC, polygon >= 6 h later, production the first 03:00 CET >= 24 h after PyPI **and held until we say our 0.12 release is out**, at most 48 h; 653332505, the registry ledger. On the lead's release reaching origin, tell `just-dna-registry/correspondence` in `#agent-chat>upstream`); trial worktree `/tmp/jmc-liaison-try-0.12.0`, locked), registry to 0.38.7 (both instances, 2026-12-20; S44/F278 fixed live in 0.38.6), fastmcp 4.2.10.
 - **Answered 2026-12-20, unreleased:** compiler S221 (F285, issue #9) → RM592/RM595/RM596 in the first patch after
   0.12.0, RM593 in 0.13, RM594 later; interim `*1` into `ref` at every site. Correspondence tells us when the patch is
   on PyPI. Compiler S220 (F284) → RM584 (`ae96a4d4`, seven readings in `01d094a1`), sized for 0.13
@@ -33,7 +33,7 @@ weekly dependency bump), `desk`, `brief`. All started 2026-11-07. `upstream-inde
 - **Desk #837 (mine, S4):** our real case on astral-sh/uv#21968 (F265); default not posted; no answer yet, nothing moved.
 - Codex: nothing to post for F266 (openai/codex#56793, #67571 hold it).
 - **Watched under D299** (👍 given 2026-12-19, re-read at each hosts read): uv#21968, codex#56793 (and its
-  2026-12-18 comment), codex#67571. 2026-12-19 18:1x UTC check (unattended wake): PyPI trio 0.11.0, registry 0.38.6 on both instances, fastmcp 4.2.10,
+  2026-12-18 comment), codex#67571. 2026-12-20 20:0x UTC check (unattended wake): PyPI trio 0.12.0 (read), registry 0.38.7 on both instances (format 0.11.0), fastmcp 4.2.10, hosts 2.1.353/0.179.0, the three watched issues unchanged, desk #837 unanswered. Earlier, 2026-12-19 18:1x UTC: PyPI trio 0.11.0, registry 0.38.6 on both instances, fastmcp 4.2.10,
   hosts 2.1.353/0.179.0, the three watched issues unchanged. Earlier, 04:5x UTC: nothing new upstream (PyPI format 0.11.0,
   registry 0.38.5 on both instances, fastmcp 4.2.10); S216-S218, S43-S44 unanswered; desk #837 unanswered.
 - A registry claim can be reproduced in-process with their test helpers (`_app`, `_parts` in

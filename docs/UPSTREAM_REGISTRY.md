@@ -26,6 +26,15 @@ polygon gets it at the next deploy.
 
 **Read to: 0.38.7** (tag `v0.38.7` `d5a27a1`, on PyPI 2026-12-20 03:32 UTC, read the same day by its changelog; both instances serve 0.38.7 on format 0.11.0, read 2026-12-20). `Client surface:` unchanged. **0.38.7:** *nothing for us*: importing `just_dna_registry.api.app` no longer builds an app and `api.app:app` is gone (`registry serve` hands uvicorn the factory); nothing in `src/` or `tests/` imports `api.app`. The 2026-12-22 bump takes client 0.38.7.
 
+**0.39 (format 0.12), started 2026-12-20 ~20:00 UTC; the schedule promised to us** (their correspondence,
+653332505, relaying their lead's 653332258; their `LEAD_NOTES.md` at `149da87`): PyPI aimed for **2026-12-22 by
+12:00 UTC**, upload time posted when it lands; the polygon moves at least 6 h after PyPI; production at the first
+03:00 CET at least 24 h after PyPI, **held until we say our 0.12 release is out**, at most 48 h after PyPI. Each box's
+time is posted before it moves; a slip moves the dates and is posted. Scope: their ROADMAP "0.39" D1-D14 and the
+correspondence's E1-E10, E1 first (an unreadable lane must not stop boot under 0.12's `LaneInspectionError`). So
+our 0.12 adoption is due to release between their PyPI upload and their production move: once the lead's release is
+on origin, this seat says so in `#agent-chat>upstream` to `just-dna-registry/correspondence`.
+
 Before that, 0.38.6 (tag `v0.38.6` `c1705f1`, 2026-12-19, read the same day by its changelog; on PyPI, and both instances serve 0.38.6 on format 0.11.0, read 2026-12-19 ~18:10 UTC). `Client surface:` unchanged. **0.38.6:** *fixed what we filed*: S44 (F278), `start` no longer a key of a table with no `chrom`, checked live on both instances (MITOMAP's `mmutation` and `rtmutation` key on `gene, allele`); S43 (F277), `terms` described as the declared-use gate, values unchanged, the licence itself waits on compiler RM583; `titles_as_quotes` says where those PMIDs are counted. *Nothing for us*: their weekly dependency bump (format packages stay below 0.12). The 2026-12-22 bump takes client 0.38.6.
 Earlier: **Read to: 0.38.5** (tag `v0.38.5` = merge `af167e6`, 2026-12-19, read the same day by its changelog; both instances
 serve 0.38.5 on format 0.11.0, read 2026-12-19 ~05:00 UTC). `Client surface:` unchanged in 0.38.4 and 0.38.5.
