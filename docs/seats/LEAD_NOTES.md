@@ -4,6 +4,30 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~00:30 CET (session 85acb19a), the person away:**
+
+- **0.12 adoption on `build/adopt-0.12`, pushed at 5240d88** (worktree `.worktrees/build-adopt-0.12`). Since 54a1ba7:
+  00b7b1c names every shrunken result (check_pgx RM580 `also` + F282's `unassigned` removed under RM581; coverage
+  RM556; panel warning RM517; dry run RM566) and 5240d88 the follow-ups (coverage texts, ours == upstream's
+  `not_asked` in tests, dry-run filter anchored by a positive test, pgx third cause). Reference examples unchanged at
+  v0.12.0. Liaison told (653340040), with the ask for an `enrich_expression` plan entry point.
+- **Full suite on the branch: 9 failed, 1457 passed** (`data/interim/suite_0.12_third.log` in the worktree). Left:
+  - **step 3, a real design question, not yet decided**: 0.12's `enrich` takes `declared_use` (RM542 C2, upstream
+    7eec17fc) and writes it only as the PGS Catalog licence row, only when the module binds Catalog scores
+    (`catalog.licenses` from `prepare_catalog_terms`). `enrich_module` and refresh's `_run_resolution` pass none
+    today, so the cell would be upstream's default `unstated`. Before choosing, read `prepare_catalog_terms` /
+    `commit_catalog_terms` (does `unstated` gate materialisation?) and whether `pgs_client=None` opens a socket
+    outside `ServiceGate`. The fork: `records_declared_use=True` by signature (every resolution refresh and
+    `enrich_module` then need `use`), or `use` required only when the module binds Catalog scores (changes F201's
+    test meaning: record it with a reversal recipe). Build it with step 4, and surface `result.catalog_scores`.
+  - **step 4, RM542 parity** (8 tests): `list_tables` subjects (`model_terms.csv`, `score_references.csv`), three
+    dossiers, `cli_map` + `CLI.md` (`draft-model-terms`, `cache verify`), `prs_supplement_draft` (wrap or
+    `UNEXPOSED_DRAFTERS` with a reason), compare sections (derived table + manifest fact signature).
+  - **step 6**: `test_the_produced_roster_agrees_with_the_registry...` clears with registry client 0.39.
+  - **step 5**, skill sweep: authored fields (INTEGRATION_0_12.md §3), module-101 RM5 bullet, haplotypes.md S222.
+- Mitigation owed out later: `litcov.unasked_loci` duplicates upstream's 0.12 `not_asked` (only the per-locus
+  `tables` is ours); a test holds them equal meanwhile.
+
 **State at 2026-12-20 ~23:00 CET (session f83a428c), the person away:**
 
 - **0.12 adoption under way on `build/adopt-0.12`** (`.worktrees/build-adopt-0.12`, pushed to origin). Done in
