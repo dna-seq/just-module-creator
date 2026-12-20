@@ -24,6 +24,7 @@ from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
+from just_dna_enricher.catalog_terms import prepare_catalog_terms
 from just_dna_enricher.enrich import EnrichmentError
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
@@ -34,6 +35,7 @@ from just_dna_registry.specfiles import RECOGNIZED_SPEC_FILES, SOURCES_CSV
 
 from just_module_creator.settings import Settings
 from just_module_creator.tools import refresh as module
+from just_module_creator.tools._shared import binds_catalog_scores
 from just_module_creator.tools.refresh import (
     PENDING_CSV,
     PENDING_STATE,
@@ -382,20 +384,59 @@ def test_an_unknown_sidecar_names_the_refreshable_ones() -> None:
         assert name in message
 
 
-def test_use_is_required_exactly_where_a_pass_reads_a_licence() -> None:
+def test_use_is_required_exactly_where_a_pass_reads_a_licence(tmp_path: Path) -> None:
     """Never defaulted: the value is the author's licence position, recorded in the row."""
     with pytest.raises(ToolError) as excinfo:
-        check_use(ROSTER["gene_metrics.csv"], None)
+        check_use(ROSTER["gene_metrics.csv"], None, tmp_path, False)
     assert "enrich_dosage_sensitivity" in str(excinfo.value)
 
     with pytest.raises(ToolError):
-        check_use(ROSTER["gwas_effects.csv"], None)
+        check_use(ROSTER["gwas_effects.csv"], None, tmp_path, False)
 
-    # A sidecar whose passes read no licence needs none, and says so by omission.
-    assert check_use(ROSTER["resolution.csv"], None) == "unstated"
-    assert check_use(ROSTER["gene_metrics.csv"], "NON-COMMERCIAL") == "non_commercial"
+    # A module binding no Catalog score gets no licence row from `enrich`, so it needs none.
+    assert check_use(ROSTER["resolution.csv"], None, tmp_path, False) == "unstated"
+    folded = check_use(ROSTER["gene_metrics.csv"], "NON-COMMERCIAL", tmp_path, False)
+    assert folded == "non_commercial"
     with pytest.raises(ToolError):
-        check_use(ROSTER["gene_metrics.csv"], "free")
+        check_use(ROSTER["gene_metrics.csv"], "free", tmp_path, False)
+
+
+# Two real PGS Catalog scores (coronary artery disease), one bound to a local model and one not.
+_PGS_ONE_BOUND = "pgs_id,model\nPGS000013,cad_local\nPGS000018,\n"
+
+
+def test_resolution_asks_use_only_when_a_catalog_score_is_bound_online(tmp_path: Path) -> None:
+    """0.12's `enrich` writes `declared_use` only into the licence row of a bound Catalog score
+    (RM542 C2), so the resolution refresh asks for it there, online, and nowhere else."""
+    sidecar = ROSTER["resolution.csv"]
+    (tmp_path / "pgs.csv").write_text("pgs_id\nPGS000018\n")
+    assert check_use(sidecar, None, tmp_path, False) == "unstated", "an unbound score needs none"
+    (tmp_path / "pgs.csv").write_text(_PGS_ONE_BOUND)
+    with pytest.raises(ToolError) as excinfo:
+        check_use(sidecar, None, tmp_path, False)
+    assert "enrich writes it" in str(excinfo.value)
+    assert check_use(sidecar, "commercial", tmp_path, False) == "commercial"
+    # Offline the pass fetches no scoring file and records no licence.
+    assert check_use(sidecar, None, tmp_path, True) == "unstated"
+
+
+def test_our_binding_predicate_agrees_with_upstreams_catalog_plan(tmp_path: Path) -> None:
+    """Two producers: our `binds_catalog_scores` and the scores `prepare_catalog_terms` plans
+    for (offline, so it asks nothing and writes nothing). Floored on the bound one."""
+    (tmp_path / "pgs.csv").write_text(_PGS_ONE_BOUND)
+    plan = prepare_catalog_terms(
+        tmp_path, "GRCh38", offline=True, rederive=False, strict=False, client=None,
+        error=RuntimeError,
+    )
+    assert sorted(plan.reports) == ["PGS000013"]
+    assert binds_catalog_scores(tmp_path) is True
+    (tmp_path / "pgs.csv").write_text("pgs_id\nPGS000018\n")
+    plan = prepare_catalog_terms(
+        tmp_path, "GRCh38", offline=True, rederive=False, strict=False, client=None,
+        error=RuntimeError,
+    )
+    assert plan.reports == {}
+    assert binds_catalog_scores(tmp_path) is False
 
 
 async def test_offline_refuses_before_anything_is_touched(make_client, spec_dir) -> None:
@@ -1193,18 +1234,25 @@ def test_use_is_asked_of_exactly_the_passes_whose_upstream_records_it() -> None:
     """F201: the flag was a hand-written fact about a source's terms, and the refusal said
     `unstated` skipped a source neither pass gates. It now means the upstream pass takes
     `declared_use`, held here to each upstream function's own signature."""
-    flagged = {p.name for s in ROSTER.values() for p in s.passes if p.records_declared_use}
+    flagged = {
+        p.name
+        for s in ROSTER.values()
+        for p in s.passes
+        if p.records_declared_use or p.declared_use_when is not None
+    }
     assert "enrich_dosage_sensitivity" in flagged, "the anchor: ClinGen's pass records it"
+    # 0.12: `enrich` records it only for a bound Catalog score, so its flag is conditional.
+    assert ROSTER["resolution.csv"].passes[0].declared_use_when is not None
     for sidecar in ROSTER.values():
         for one in sidecar.passes:
             upstream = getattr(module, one.name)
             takes = "declared_use" in inspect.signature(upstream).parameters
-            assert one.records_declared_use is takes, one.name
+            assert (one.name in flagged) is takes, one.name
 
 
 def test_the_use_refusal_does_not_say_unstated_skips() -> None:
     with pytest.raises(ToolError) as excinfo:
-        check_use(ROSTER["gene_metrics.csv"], None)
+        check_use(ROSTER["gene_metrics.csv"], None, Path("."), False)
     text = str(excinfo.value)
     assert "licence row" in text and "'unstated' records that you declare none" in text
     assert "skips" not in text

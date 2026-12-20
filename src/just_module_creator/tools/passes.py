@@ -41,7 +41,7 @@ import io
 import re
 import time
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -139,6 +139,7 @@ from just_module_creator.expression import (
 )
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
+    CatalogScoreAnswer,
     DraftedTable,
     DraftResult,
     EnrichReport,
@@ -160,6 +161,7 @@ from just_module_creator.net import (
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     answered,
+    binds_catalog_scores,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -315,6 +317,27 @@ _STUB_ROW_REMEDY = (
     'stub row (keep the header line) and re-run. On this surface, scaffolding "without '
     "`--kind`\" is `scaffold_module(kinds=[...], rows=0)`: the table's header and no stub row."
 )
+
+
+def _catalog_scores(reports: Mapping[str, Any] | None) -> dict[str, CatalogScoreAnswer] | None:
+    """Upstream's per-score `ScoreReport`s; null when not given.
+
+    The reasons are upstream's, verbatim but for one flag: "nobody asked (--offline)" is said of a
+    run this tool made with `offline=true`, and `_translate`'s map is for a remedy (drop the flag).
+    """
+    if reports is None:
+        return None
+    return {
+        score: CatalogScoreAnswer(
+            outcome=r.outcome,
+            reason=r.reason.replace("--offline", "offline=true"),
+            digest=r.digest,
+            position_disagreements=r.position_disagreements,
+            missing_other_alleles=r.missing_other_alleles,
+            weight_type=r.weight_type,
+        )
+        for score, r in sorted(reports.items())
+    }
 
 
 def _translate(message: str) -> str:
@@ -908,6 +931,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         keep_par_twin: bool = False,
         sequence_uri: str | None = None,
         answer_store: bool = True,
+        use: str | None = None,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -942,6 +966,10 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         one (`seqrepo+https://<registry>/api/v1/seqrepo`).
         `answer_store=false` asks every source live, past the host's stored answers
         (`answer_usage` then reads `Live lookups (answer store off)`).
+        When pgs.csv binds a PGS Catalog score to a local model, the run also fetches that
+        score's scoring file from the PGS Catalog and writes its licence row; `use` is then
+        required online (your licence position, recorded in that row: `unstated` is one), and
+        `catalog_scores` says what checking each file found.
         """
         target = resolve_dir(spec_dir, settings)
         stubs = await run_sync(lambda: placeholder_cells(target))
@@ -955,6 +983,20 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             )
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
+        # 0.12 (RM542 C2): `declared_use` lands only in a bound Catalog score's licence row, so it
+        # is asked only then (the reasoning and reversal recipe sit above `binds_catalog_scores`).
+        bound = await run_sync(lambda: binds_catalog_scores(target))
+        if use is not None:
+            declared: str | None = normalize_declared_use(use)
+        elif bound and not eff_offline:
+            raise ToolError(
+                "`use` is required: pgs.csv binds a PGS Catalog score, and this run writes that "
+                "score's licence row with your declared_use, which publishes with the module. "
+                f"Pass one of {', '.join(sorted(VALID_DECLARED_USE))}; 'unstated' records that "
+                "you declare none and the run still goes ahead. Nothing was written."
+            )
+        else:
+            declared = None
         sequences = await _host_sequences(
             sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
         )
@@ -1069,6 +1111,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # `lookup_old_assembly` spend one paced budget.
                             grch37_client=services.grch37,
                             sequences=sequences,
+                            # Upstream's own PGS Catalog client and pacing, as `check_identifiers`
+                            # already uses; it opens a connection only for a bound score.
+                            **({"declared_use": declared} if declared is not None else {}),
                         )
                     )
                     beat.cancel_scope.cancel()
@@ -1263,6 +1308,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 list(getattr(result, "build_diagnoses", []) or [])
             ),
             build_not_diagnosed=getattr(result, "build_not_diagnosed", None),
+            catalog_scores=_catalog_scores(getattr(result, "catalog_scores", None)),
             resolution_rows_dropped=dropped,
             warnings=warnings,
             note=_REGENERATE_NOTE,

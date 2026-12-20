@@ -202,6 +202,11 @@ The same distinction runs through the downstream passes: `not_found` (the source
   derived, not listed: every table kind whose model carries both `chrom` and `start`.
 - **`diplotypes.csv` and `pgs.csv` are not filled**, for a different reason with a different remedy:
   those models have **no coordinate columns at all**, so a consumer joins them on `rsid` + `genotype`.
+- **A `pgs.csv` row with a `model` binds a PGS Catalog score, and enrich then fetches its scoring
+  file.** It writes the score's licence row with your `use` (asked only then, online; `unstated` is a
+  position too) and reports each score in `catalog_scores`: `verified` means the Catalog still serves
+  the file your `scoring_digest` pins, `unverifiable` means not checked. Pin the digest of the file you
+  reviewed, never the one this run read back to you: that checks the Catalog against itself.
 - **One rsID may resolve to several loci.** *"maps to N loci; expanded to N rows"* is normal for a
   paralogous rsID — expected, not an error, and **do not delete rows to suppress it.**
 - **A pseudoautosomal variant is recorded once, on X.** That is the spelling every annotation source

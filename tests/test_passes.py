@@ -36,6 +36,7 @@ from just_dna_compiler.draft import (
 )
 from just_dna_enricher.answer_store import AnswerUsage
 from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
+from just_dna_enricher.catalog_terms import ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
@@ -1078,7 +1079,7 @@ def test_every_caller_folds_the_hyphen_the_same_way():
     folds = (
         normalize_declared_use,
         _check_use,
-        lambda value: check_use(sidecar, value),
+        lambda value: check_use(sidecar, value, Path("."), False),
     )
     for fold in folds:
         assert fold("non-commercial") == "non_commercial"
@@ -3328,3 +3329,96 @@ async def test_a_cancelled_expression_pass_stops_at_the_next_page(
 def test_the_injected_atlas_gate_keeps_upstreams_interval():
     """`net.ATLAS_INTERVAL` restates a number the guarded `atlas_client` owns."""
     assert net.ATLAS_INTERVAL == ATLAS_REQUEST_INTERVAL
+
+
+# Two real PGS Catalog scores (coronary artery disease); only the first is bound to a local model.
+_PGS_ONE_BOUND = "pgs_id,model\nPGS000013,cad_local\nPGS000018,\n"
+
+
+def _catalog_spec(tmp_path: Path, pgs: str) -> Path:
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    (spec / "pgs.csv").write_text(pgs, encoding="utf-8")
+    return spec
+
+
+class _CatalogResult:
+    rows: list[object] = []
+    unresolved: list[str] = []
+    sources: list[str] = []
+    vrs = None
+
+    def __init__(self, catalog_scores: dict[str, ScoreReport]) -> None:
+        self.catalog_scores = catalog_scores
+
+
+async def test_enrich_asks_use_only_for_a_bound_catalog_score_online(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.12 (RM542 C2): `declared_use` lands only in a bound score's licence row, so the tool
+    asks for it there, before any work, and passes the author's own value through."""
+    from just_module_creator.tools import passes
+
+    calls: list[dict] = []
+
+    def _enrich(*_a, **kwargs):
+        calls.append(kwargs)
+        return _CatalogResult(
+            {"PGS000013": ScoreReport(reason="no stated digest", digest="jdf1:" + "0" * 64)}
+        )
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    async with make_client(routed_settings()) as client:
+        refused = await client.call_tool(
+            "enrich_module", {"spec_dir": str(spec)}, raise_on_error=False
+        )
+        assert refused.is_error and "`use` is required" in str(refused.content)
+        assert calls == [], "refused before enrich ran"
+
+        report = (
+            await client.call_tool(
+                "enrich_module", {"spec_dir": str(spec), "use": "non-commercial"}
+            )
+        ).data
+    assert calls[0]["declared_use"] == "non_commercial"
+    assert report.catalog_scores["PGS000013"].outcome == "unverifiable"
+    assert report.catalog_scores["PGS000013"].reason == "no stated digest"
+
+
+async def test_enrich_without_a_bound_score_asks_nothing_and_reports_none(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    from just_module_creator.tools import passes
+
+    calls: list[dict] = []
+
+    def _enrich(*_a, **kwargs):
+        calls.append(kwargs)
+        return _CatalogResult({})
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    spec = _catalog_spec(tmp_path, "pgs_id\nPGS000018\n")
+    async with make_client(routed_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+    assert len(calls) == 1 and "declared_use" not in calls[0], "upstream's default, never ours"
+    assert report.catalog_scores == {}, "empty: asked, nothing bound (null would be unreported)"
+
+
+async def test_an_offline_catalog_reason_names_this_tools_argument(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    from just_module_creator.tools import passes
+
+    monkeypatch.setattr(
+        passes,
+        "enrich",
+        lambda *_a, **_k: _CatalogResult(
+            {"PGS000013": ScoreReport(reason="nobody asked (--offline)")}
+        ),
+    )
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+    assert report.catalog_scores["PGS000013"].reason == "nobody asked (offline=true)"

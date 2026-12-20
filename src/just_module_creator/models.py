@@ -1996,6 +1996,32 @@ class CitationGraph(BaseModel):
 # --------------------------------------------------------------------------- #
 # Enrichment
 # --------------------------------------------------------------------------- #
+class CatalogScoreAnswer(BaseModel):
+    """One bound PGS Catalog score, as 0.12's `enrich` answered it (RM542 C2, `ScoreReport`)."""
+
+    outcome: str = Field(
+        description="Upstream's word. `verified`: the Catalog still serves the scoring file "
+        "pgs.csv's `scoring_digest` pins. `mismatch`: it serves a different one. `unverifiable`: "
+        "not checked (offline, no stated digest, or the Catalog could not answer; `reason` says "
+        "which), never a pass. Copying `digest` into `scoring_digest` checks the Catalog against "
+        "itself: pin a digest you got from the file you reviewed."
+    )
+    reason: str = Field(description="Why, in upstream's words; empty for a plain `verified`.")
+    digest: str | None = Field(
+        default=None, description="The digest of the terms this run read; null when none was read."
+    )
+    position_disagreements: int | None = Field(
+        default=None,
+        description="Rows the Catalog marks `hm_match_pos=False`; null when not counted.",
+    )
+    missing_other_alleles: int | None = Field(
+        default=None, description="Rows without `other_allele`; null when not counted."
+    )
+    weight_type: str | None = Field(
+        default=None, description="The file's single `weight_type`; null when mixed or absent."
+    )
+
+
 class EnrichReport(BaseModel):
     """Outcome of a resolution pass. Writes ``resolution.csv`` unless dry."""
 
@@ -2094,6 +2120,12 @@ class EnrichReport(BaseModel):
         "table names, source=manual included. A `source=manual` one is printed whole in "
         "`warnings` so it can be put back. Empty means none went; null means not counted "
         "(the run failed, or the file could not be read).",
+    )
+    catalog_scores: dict[str, CatalogScoreAnswer] | None = Field(
+        default=None,
+        description="Each PGS Catalog score pgs.csv binds to a local model, by pgs_id, with "
+        "what checking its scoring file found. Empty means none is bound; null means not "
+        "reported (the run failed).",
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(description="What to do next, including how to regenerate.")

@@ -25,6 +25,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
 from just_dna_compiler.models import CompilationResult
 from just_dna_enricher.answer_store import StoreSetting, answer_run
+from just_dna_format.pgs import PgsRow
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
 
@@ -114,6 +115,28 @@ def resolve_source(raw: str, settings: Settings) -> Path:
     if not path.exists():
         raise ToolError(f"{path} does not exist.")
     return path
+
+
+# 0.12 (RM542 C2): upstream's `enrich` takes `declared_use` and writes it into one place only,
+# the PGS Catalog licence rows `commit_catalog_terms` adds when the module binds a Catalog score
+# (`pgs.csv` with `model`) and the pass fetched its scoring file. `prepare_catalog_terms` takes no
+# use, so `unstated` gates nothing there. Asking every resolution run for a licence position that
+# would land nowhere was the rejected option (a): the refusal's "writes it as the declared_use of
+# its source's licence row" would be false for every module without a bound score. Reversal recipe:
+# set `records_declared_use=True` on refresh's `enrich` pass, drop `declared_use_when`, and make
+# `enrich_module`'s `use` required whenever online; `test_refresh`'s signature test then holds it.
+def binds_catalog_scores(spec_dir: Path) -> bool:
+    """Whether `pgs.csv` binds a local model to a PGS Catalog score, so `enrich` records a licence.
+
+    Read with upstream's own loader and row model. A `pgs.csv` that does not load says nothing about
+    its bindings; it answers true, so the caller asks for `use` rather than assume none is needed
+    (upstream's pass refuses that file anyway).
+    """
+    path = spec_dir / "pgs.csv"
+    if not path.exists():
+        return False
+    rows, errors, _ = compiler.load_csv_rows(path, PgsRow, "pgs.csv")
+    return bool(errors) or any(row.model for row in rows)
 
 
 def normalize_declared_use(use: str) -> str:

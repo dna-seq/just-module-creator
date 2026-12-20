@@ -156,6 +156,7 @@ from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     answered,
+    binds_catalog_scores,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -210,6 +211,10 @@ class SidecarPass:
     #: pass nor the GWAS Catalog's consults upstream's fetch gate). Generated facts would be
     #: better; `tests/test_refresh.py` holds this to the upstream signature instead.
     records_declared_use: bool = False
+    #: The pass takes ``declared_use`` but writes it only when this holds for the spec
+    #: directory, online (0.12's `enrich`: only a module binding a PGS Catalog score gets a
+    #: licence row from it). ``records_declared_use`` stays the unconditional case.
+    declared_use_when: Callable[[Path], bool] | None = None
     #: The rows this pass writes, as ``(column, value)``, when it shares a table with
     #: another pass. Its outage then stops the refresh only if the captured table holds
     #: such a row; otherwise nothing it owns could read as withdrawn, and the outage is
@@ -241,8 +246,9 @@ class Sidecar:
 
 def _run_resolution(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     # `enrich`'s own defaults everywhere else. Note this is not `compile_module`'s
-    # `resolve_with_ensembl` trap: `enrich` has no such master switch.
-    return enrich(spec_dir, mode=mode, offline=offline, write=True)
+    # `resolve_with_ensembl` trap: `enrich` has no such master switch. `use` is `unstated`
+    # (upstream's default) unless the module binds a Catalog score, where `check_use` asked it.
+    return enrich(spec_dir, mode=mode, offline=offline, write=True, declared_use=use)
 
 
 def _run_frequencies(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
@@ -317,6 +323,7 @@ ROSTER: dict[str, Sidecar] = {
                 _run_resolution,
                 unavailable=(IdentifierUnavailable,),
                 error=(EnrichmentError,),
+                declared_use_when=binds_catalog_scores,
             ),
         ),
     ),
@@ -839,7 +846,14 @@ def check_sidecar(name: str) -> Sidecar:
     )
 
 
-def check_use(sidecar: Sidecar, use: str | None) -> str:
+def records_use(one: SidecarPass, spec_dir: Path, offline: bool) -> bool:
+    """Whether this pass, run on `spec_dir`, writes `declared_use` into a licence row."""
+    if one.records_declared_use:
+        return True
+    return one.declared_use_when is not None and not offline and one.declared_use_when(spec_dir)
+
+
+def check_use(sidecar: Sidecar, use: str | None, spec_dir: Path, offline: bool) -> str:
     """Validate the licence declaration where a pass records one. Never defaulted.
 
     The value becomes the `declared_use` cell of the licence row the pass writes,
@@ -849,7 +863,7 @@ def check_use(sidecar: Sidecar, use: str | None) -> str:
     silently skipped the source; it wrote ClinGen's rows and 200 GWAS ones). The
     vocabulary is the format's own ``VALID_DECLARED_USE``, not a list written here.
     """
-    needed = [p.name for p in sidecar.passes if p.records_declared_use]
+    needed = [p.name for p in sidecar.passes if records_use(p, spec_dir, offline)]
     if not needed:
         return "unstated"
     if use is None:
@@ -932,7 +946,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         report every real row as one the source withdrew. `offline` refuses up front for
         the same reason. `use` is required for `gene_metrics.csv` and
         `gwas_effects.csv`, whose passes write it into their source's licence row
-        (`unstated` is accepted and skips nothing), and
+        (`unstated` is accepted and skips nothing), and for `resolution.csv` when
+        pgs.csv binds a PGS Catalog score to a local model, and
         `licensing.csv` cannot be refreshed at all because no pass derives it.
 
         **One entry is expensive and nothing stops you.** `gwas_effects.csv` runs a pass
@@ -949,8 +964,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 f"{chosen.csv}'s pass is sized by how much has been published, not by the rows "
                 "you wrote — expect a long run and a large request budget.",
             )
-        declared = check_use(chosen, use)
         eff_offline = offline_for(settings, offline)
+        declared = check_use(chosen, use, target, eff_offline)
         mode = "strict" if strict else "best_effort"
         key = subject_key(chosen)
         subjects = subject_fields(chosen)
@@ -967,7 +982,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 "fact_fields": list(chosen.fact_fields),
                 "subject_fields": list(subjects),
                 "declared_use_applied_to": [
-                    p.name for p in chosen.passes if p.records_declared_use
+                    p.name for p in chosen.passes if records_use(p, target, eff_offline)
                 ],
                 "note": _NOTE,
                 "produced_by": schema_versions(),
