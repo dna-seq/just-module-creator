@@ -835,11 +835,12 @@ NO_REF_GUIDANCE = (
     "haplotypes.csv), so with no ref there a consumer's caller can place none of them: their "
     "diplotypes are never reached, and only genomes matching a placeable pair get an answer. "
     "The strict compile stays green over it (compiler 0.11).",
-    "the choice is the author's: list the site on every haplotype of the gene with the base its "
-    "defining source gives, author ref for the site from that source, or drop the site if "
-    "nothing needs it, and log the edit (record_override). A ref copied from the sequence the "
-    "reference-allele check reads makes that check agree with itself. A site no source records "
-    "stays unfilled by design: nothing here guesses a base.",
+    "the choice is the author's. The fill upstream recommends (compiler S221): author ref at "
+    "EVERY site of the gene, not only these, from the reference allele's own row in the "
+    "defining source (CPIC's *1), since their phase-ambiguity check reads only an authored ref. "
+    "Or drop a site nothing needs. Log the edit (record_override). A ref copied from the "
+    "sequence the reference-allele check reads makes that check agree with itself, and a site "
+    "no source records stays unfilled by design: nothing here guesses a base.",
     f"scope: {_REF_SCOPE}.",
 )
 

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`haplotype_sites_without_ref` gives the fill upstream recommends**: author `ref` at every site of the gene, not only the empty ones, from the reference allele's own row in the defining source (CPIC's `*1`), since the compiler's phase-ambiguity check reads only an authored `ref` (compiler S221, their RM596).
+
 - **`audit_module`'s description names every signal it runs** (F286, the tester): it counted five questions while the audit ran nine, three of them unnamed, `haplotype_sites_without_ref` among them. Each is now named, the count is gone, and a test compares the description with the signals the audit computes.
 
 - **Issue #9's case is committed, and the haplotype dossier says what a site with no `ref` does**: `assets/cyp2c9_null_ref_sites` is the CPIC CYP2C9 half of a module as enricher 0.11.0 left it (ten sites resolved with no base, 1 of 2,850 pairs reachable), and a test holds `haplotype_sites_without_ref` to name each of its ten sites. `module-tables/references/haplotypes.md` and `audit_module`'s description name the signal. Checked against the compiler on two more copies: an authored `ref` reaches `haplotypes.parquet`, and the signal drops that site; a site with no `resolution.csv` row compiles with a null `ref`, as the signal says.
