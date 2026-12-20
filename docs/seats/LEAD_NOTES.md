@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~00:55 CET (session 85f0ab30), the person away:**
+
+- **`build/adopt-0.12` pushed at 972fd27** (worktree `.worktrees/build-adopt-0.12`). On it this session:
+  c75febe `verify_caches` named in `registry_caches`' description and `module-101`'s routing paragraph (module-start's
+  cache text skipped on purpose: it is the first-run offer, not the "a tool behaves oddly" step). 972fd27
+  `refresh_sidecar` re-asks the PGS Catalog: `catalog_score_terms.csv` joins `ROSTER` through `enrich`, a score
+  `enrich` reports unserved (digest None on `result.catalog_scores`) restores the capture, the roster test reads
+  `DERIVED_TABLE_MODELS` too, `compare` reads the table through `ROSTER` (out of `SIGNED_ONLY`). Tests red on HEAD,
+  and the partial guard shown red with `unanswered=None`. Suite before compare's move: 2 failed (the registry roster,
+  expected until client 0.39; compare's one-reader test, then fixed); compare + refresh + compare_published 94 passed
+  after. **Run `scripts/suite.sh` once on 972fd27**: expect only the registry roster failure.
+- **On main, unreleased:** f73429b (issue [#10](https://github.com/dna-seq/just-module-creator/issues/10):
+  `registry_publish` returns this publish's receipt, appends, keeps the earlier as history; answered on the issue,
+  left open until released), 61eb391 (D3 in `docs/DECISIONS.md`, from the seat-builder's forward 653353108,
+  answered). Plus the earlier 46183fc, ce0abaf, e140b10, 15a0f01, 4913c75. Merge main into the branch before release.
+- **Next, in order:** registry client 0.39 (unchanged, below); nothing else open of the handoff's three.
+
 **State at 2026-12-21 ~00:05 CET (session de59a2e1), the person away:**
 
 - **0.12 adoption, `build/adopt-0.12`, pushed at d0dac1d** (worktree `.worktrees/build-adopt-0.12`). Full suite on
