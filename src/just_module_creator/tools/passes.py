@@ -968,9 +968,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         `answer_store=false` asks every source live, past the host's stored answers
         (`answer_usage` then reads `Live lookups (answer store off)`).
         When pgs.csv binds a PGS Catalog score to a local model, the run also fetches that
-        score's scoring file from the PGS Catalog and writes its licence row; `use` is then
-        required online (your licence position, recorded in that row: `unstated` is one), and
-        `catalog_scores` says what checking each file found.
+        score's scoring file when the module holds none for its build, and records its licence
+        row; `use` is then required online (your licence position, recorded in that row:
+        `unstated` is one), and `catalog_scores` says what checking each score's terms found.
         """
         target = resolve_dir(spec_dir, settings)
         stubs = await run_sync(lambda: placeholder_cells(target))
@@ -991,8 +991,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             declared: str | None = normalize_declared_use(use)
         elif bound and not eff_offline:
             raise ToolError(
-                "`use` is required: pgs.csv binds a PGS Catalog score, and this run writes that "
-                "score's licence row with your declared_use, which publishes with the module. "
+                "`use` is required: pgs.csv binds a PGS Catalog score, and a run that fetches its "
+                "scoring file writes the score's licence row with your declared_use, which "
+                "publishes with the module. "
                 f"Pass one of {', '.join(sorted(VALID_DECLARED_USE))}; 'unstated' records that "
                 "you declare none and the run still goes ahead. Nothing was written."
             )

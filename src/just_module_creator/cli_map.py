@@ -104,9 +104,10 @@ _ABSTAINED: dict[str, str] = {
     f"{ENRICHER} cache prune": _OPERATOR,
     f"{ENRICHER} cache rebuild": _OPERATOR,
     f"{ENRICHER} cache verify": (
-        "checks a host's lane bytes against their manifest (0.12); not wrapped yet because the "
-        "lane it reads is found by the CLI's private lookup, and a public one is asked upstream. "
-        "`registry_caches` says what each lane holds meanwhile"
+        "checks a host's lane bytes against their manifest (0.12); not wrapped yet: the public "
+        "route to the directory it reads (`lane_status`'s `looked_in`) is the same one only by "
+        "reading upstream's code, and upstream is asked to say so (S226). `registry_caches` says "
+        "what each lane holds meanwhile"
     ),
     f"{ENRICHER} clinvar citations": _OPERATOR,
     f"{ENRICHER} civic citations": _OPERATOR,

@@ -2000,11 +2000,12 @@ class CatalogScoreAnswer(BaseModel):
     """One bound PGS Catalog score, as 0.12's `enrich` answered it (RM542 C2, `ScoreReport`)."""
 
     outcome: str = Field(
-        description="Upstream's word. `verified`: the Catalog still serves the scoring file "
-        "pgs.csv's `scoring_digest` pins. `mismatch`: it serves a different one. `unverifiable`: "
-        "not checked (offline, no stated digest, or the Catalog could not answer; `reason` says "
-        "which), never a pass. Copying `digest` into `scoring_digest` checks the Catalog against "
-        "itself: pin a digest you got from the file you reviewed."
+        description="Upstream's word. `verified`: the terms this run read (fetched, or the stored "
+        "catalog_score_terms.csv when its rows are on the module's build) hash to pgs.csv's "
+        "`scoring_digest`: unchanged since pinned, not shown right. `mismatch`: they hash to "
+        "something else. `unverifiable`: not checked (offline, no stated digest, or the Catalog "
+        "could not answer; `reason` says which), never a pass. Review the terms before pinning "
+        "their `digest`."
     )
     reason: str = Field(description="Why, in upstream's words; empty for a plain `verified`.")
     digest: str | None = Field(

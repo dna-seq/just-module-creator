@@ -304,6 +304,14 @@ On `registry_check`, a row with an `unresolved:` line already has its cause from
 sources: fix that row as the line says; a `blocking` line under `errors` names those rows.
 `compile_module` returns the same repair in `next_step`.
 
+**`needs catalog_score_terms.csv rows`** (`catalog_terms_missing`)
+A `pgs.csv` row binds a `model` to a PGS Catalog score and the module holds no terms for it yet: the
+taught order validates before it enriches, so a bound score meets this first. **What to do:**
+`enrich_module` online (with `use`, the score's licence position) fetches the terms, then validate
+again; the checks on a score's own terms and its pin run only once the rows are there. When every
+error carries this phrase, nothing else checked is wrong. The `catalog_score_terms` dossier in
+[`module-tables`](../../module-tables/GUIDE.md) says what to do with the fetched table.
+
 **`validate` says `valid` and `compile` then refuses**
 **Check the modes first — that is the likely cause.** Several checks are a ladder: a warning under
 `--best-effort` (the default for both commands) and an error under `--strict`. A bare `validate` followed

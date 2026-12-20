@@ -648,9 +648,9 @@ FACT_BLOCKS: tuple[FactBlock, ...] = (
         "scoring",
         "catalog_terms_signature",
         None,
-        "the PGS Catalog's scoring files for the scores pgs.csv binds: a move is the Catalog "
-        "serving another file, or a binding added or dropped; `scoring_digest` in pgs.csv says "
-        "which file the author pinned",
+        "the PGS Catalog's scoring files for the scores pgs.csv binds: a move is a file fetched "
+        "again and changed, or a binding added or dropped; `scoring_digest` in pgs.csv says "
+        "which terms the author pinned",
     ),
     FactBlock(
         "clin_sig_authority_calls.csv", "clin_sig_concordance", "calls_signature", "call_count"

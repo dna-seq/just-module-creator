@@ -34,19 +34,22 @@ weights included. It is the base; corrections go in `model_terms.csv`, never her
 - **The Catalog fills every cell.** Two distinct counted alleles at one locus are two contributions to
   the sum; the same allele twice refuses the score. Nothing here is the author's to edit.
 - **The author decides the binding and the pin, on `pgs.csv`**: which score, which `model` handle, and
-  `scoring_digest`. Pin the digest of the file you reviewed. Copying back the digest a run just read
-  checks the Catalog against itself and turns *unchecked* into *apparently verified*.
-- **The licence position is the author's.** The run writes the score's licence row with
-  `enrich_module`'s `use`, asked only when a score is bound (the Catalog publishes `license` per score
+  `scoring_digest`. The compiler's `scoring_digest_unpinned` warning prints the value to pin, and the
+  pin says only that the terms have not changed since: review the table before pinning it, since a
+  match never says the terms are right.
+- **The licence position is the author's.** A run that fetches the file writes the score's licence row
+  with `enrich_module`'s `use`, asked whenever a score is bound (the Catalog publishes `license` per score
   and it varies). `unstated` is a position too.
 
 ## What a re-run moves
 
 - An online `enrich_module` keeps a score's rows when they are on the module's build and fetches them
   when they are absent or on another build. `catalog_scores` in its answer says per score: `verified`
-  (the Catalog still serves the pinned file), `mismatch` (it serves another; strict refuses), or
+  (the terms read, stored or fetched, hash to the pin), `mismatch` (they do not; strict refuses), or
   `unverifiable` with the reason (offline, no pin, the Catalog unreachable). Unverifiable is never a
-  pass.
+  pass. **No tool here asks the Catalog again for terms already stored on the module's build**: a
+  verdict on stored rows says the table is unchanged since pinned, not that the Catalog still serves
+  it.
 - Offline, nothing is fetched and the stored rows stand.
 
 ## The symptom when the table lies
@@ -55,5 +58,5 @@ weights included. It is the base; corrections go in `model_terms.csv`, never her
   binding exists and `enrich_module` has not run online. Run it, then validate again; the checks on a
   score's own terms and its pin run only once the rows are there.
 - **`scoring_digest_unpinned`** or **`scoring_digest_mismatch`**: no pin, or the base differs from the
-  pinned one. A mismatch means the Catalog changed the file or the pin was for another; decide which
-  before re-pinning.
+  pinned one. A mismatch means the table changed since pinning (a fetch, a hand edit) or the pin was
+  for another score; decide which before re-pinning.
