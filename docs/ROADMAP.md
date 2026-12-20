@@ -365,26 +365,3 @@ position, and the lane's parquet layout is upstream's, so building the range sca
 would reach into it (CLAUDE.md §2). Once the reader ships in what we install: a tool
 taking `gene` or `chrom`/`start`/`end`, routed like `lookup_variant` (`LANES_FOR`), with a
 row cap and `truncated`, its answer a list of candidates to check rather than cells to copy.
-
-## RM155 — name the haplotype sites that carry no reference base, and what they make unplaceable
-
-**State:** building, by just-module-creator/lead · **Owner:** just-module-creator/lead · **Opened** 2026-12-20, from issue [#9](https://github.com/dna-seq/just-module-creator/issues/9)
-
-A haplotype carries `ref` at any site of its gene that it does not list (format's rule, TABLES.md § haplotypes.csv,
-their S118). A site whose `ref` is empty therefore makes every haplotype that does not list it unplaceable, and
-every diplotype naming one of those is unreachable. Reproduced on 0.11 (`data/interim/issue9/`): in a CPIC-drafted
-CYP2C9 copy, 12 of 88 sites have a null `ref` and 1 of 2,850 distinct pairs is reachable. `enrich_module` says
-`unresolved: []`, the strict compile is green, and `registry_check(offline=true)` says `valid`. Ten of the twelve are
-`resolution.csv` rows written `status=resolved` with empty `ref`/`alts`: four coordinate-only sites and six live
-rsIDs the lanes price nothing for. The other two are indels authored at a start the resolution table spells
-differently, which go null at the compiler's join.
-
-Ours, by the sidecar rule (the empty `ref` is already in `resolution.csv`): `audit_module` gets a signal,
-`haplotype_sites_without_ref`, offline. It names each site per gene, the defined haplotypes that do not list it,
-and the distinct diplotype pairs naming one of them. `decide` when any site is found; `not_computed` with a reason
-when there is no `haplotypes.csv` or no `resolution.csv`. It reads the sidecar, so the two compiler-join cases are
-out of its scope and it says so. Step 4 of the plan goes with it: `positional_rows_placed` says that "placed"
-means a coordinate, not a reference base.
-
-Upstream's half (an enricher count of rows left without `ref`, after S127; a compile warning and a
-reachable-diplotype stat under their own S118 rule) is with the liaison, handed 2026-12-20.

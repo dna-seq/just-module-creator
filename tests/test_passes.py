@@ -1579,6 +1579,53 @@ async def test_a_restated_authored_coordinate_is_named_rather_than_counted_as_re
     assert "S104" in named[0]
 
 
+async def test_a_haplotype_site_left_without_ref_is_named_by_the_run_that_left_it(
+    make_client, tmp_path, monkeypatch
+):
+    """RM155 (issue #9): `unresolved: []` sat beside a null `ref` that left 1 of 2,850 pairs
+    reachable. The run that writes the empty `ref` says so, with the audit's arithmetic."""
+    from types import SimpleNamespace
+
+    from just_module_creator.tools import passes
+
+    spec = tmp_path / "cyp2c19"
+    shutil.copytree(REFERENCE_EXAMPLES / "cyp2c19_star_alleles", spec)
+    path = spec / "resolution.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        rows = list(reader)
+    blanked = [r for r in rows if r["variant_key"] == "rs4244285"]
+    assert len(blanked) == 1, "the instrument: the fixture prices rs4244285 once"
+    blanked[0]["ref"] = blanked[0]["alts"] = ""
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    def _fake_enrich(*_a, **_k):
+        return SimpleNamespace(
+            rows=[],
+            unresolved=[],
+            sources=["cache"],
+            ref_mismatches=[],
+            clin_sig_conflicts=[],
+            clin_sig_not_checked=None,
+            stale_rsids=[],
+            vrs=None,
+        )
+
+    monkeypatch.setattr(passes, "enrich", _fake_enrich)
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.unresolved == []
+    named = [w for w in report.warnings if "carry no reference base" in w]
+    assert len(named) == 1, report.warnings
+    assert "CYP2C19: 1 of " in named[0] and "rs4244285" in named[0]
+    assert named[0].endswith("haplotype_sites_without_ref says what each choice costs.")
+
+
 # --------------------------------------------------------------------------- #
 # F105 / F106 — the AlphaGenome pass and its reader aimed at the module's own rows
 # --------------------------------------------------------------------------- #

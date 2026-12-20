@@ -83,6 +83,11 @@ COLUMNS_READ = frozenset(
         "chrom",
         "start",
         "variant_key",
+        "ref",
+        "gene",
+        "haplotype_name",
+        "haplotype_a",
+        "haplotype_b",
     }
 )
 
@@ -812,6 +817,157 @@ def sidecar_rows_nothing_authors(spec_dir: Path) -> AuditSignal:
     )
 
 
+HAPLOTYPES = "haplotypes.csv"
+
+#: The scope line every answer of `haplotype_sites_without_ref` carries, because the signal
+#: reads the sidecar and a second road to the same null `ref` does not pass through it.
+_REF_SCOPE = (
+    "read from resolution.csv and haplotypes.csv's own ref column. An indel authored at a "
+    "start the resolution table spells differently can also compile with no ref, at the "
+    "compiler's join, and that road is not read here (issue #9, upstream's to warn on)"
+)
+
+
+#: What `haplotype_sites_without_ref` says after its per-gene lines, whole; `enrich_module`
+#: carries the per-gene lines and points here for these.
+NO_REF_GUIDANCE = (
+    "a haplotype carries ref at a site of its gene it does not list (the format's rule for "
+    "haplotypes.csv), so with no ref there a consumer's caller can place none of them: their "
+    "diplotypes are never reached, and only genomes matching a placeable pair get an answer. "
+    "The strict compile stays green over it (compiler 0.11).",
+    "the choice is the author's: list the site on every haplotype of the gene with the base its "
+    "defining source gives, author ref for the site from that source, or drop the site if "
+    "nothing needs it, and log the edit (record_override). A ref copied from the sequence the "
+    "reference-allele check reads makes that check agree with itself. A site no source records "
+    "stays unfilled by design: nothing here guesses a base.",
+    f"scope: {_REF_SCOPE}.",
+)
+
+
+def _site_key(row: Mapping[str, str | None]) -> str | None:
+    """A haplotype site as `resolution.csv` keys it: the rsID, else `chrom:start`."""
+    rsid = (row.get("rsid") or "").strip().lower()
+    if rsid:
+        return rsid
+    chrom = normalize_chrom((row.get("chrom") or "").strip() or None)
+    start = (row.get("start") or "").strip()
+    return f"{chrom}:{start}" if chrom and start else None
+
+
+def _priced_sites(rows: Sequence[Mapping[str, str | None]]) -> dict[str, bool]:
+    """Each resolution key, and whether any of its loci carries a reference base.
+
+    A row is keyed by its `variant_key` (the authored identity: an rsID, or `chrom:start` for
+    a site authored by coordinate, which keeps that key after resolution finds it an rsID)
+    and by its rsID. Never by its resolved place: an indel's resolved start is the
+    left-aligned one, and keying it by place would match a site it is not.
+    """
+    priced: dict[str, bool] = {}
+    for row in rows:
+        has_ref = bool((row.get("ref") or "").strip())
+        key = (row.get("variant_key") or "").strip().lower()
+        if ":" in key:
+            chrom, _, start = key.partition(":")
+            key = _site_key({"chrom": chrom, "start": start}) or ""
+        rsid = (row.get("rsid") or "").strip().lower()
+        keys = {k for k in (key, rsid) if k}
+        for k in keys:
+            priced[k] = priced.get(k, False) or has_ref
+    return priced
+
+
+def haplotype_sites_without_ref(spec_dir: Path) -> AuditSignal:
+    """Haplotype sites that carry no reference base, and what they leave unplaceable (RM155).
+
+    A haplotype carries `ref` at any site of its gene it does not list (the format's rule,
+    TABLES.md § haplotypes.csv, upstream S118). With no `ref` at a site, that reading has
+    nothing to fall back on: every haplotype not listing the site cannot be placed, and every
+    diplotype naming one is unreachable, while enrich says `unresolved: []` and the strict
+    compile is green (issue #9: 1 of 2,850 CYP2C9 pairs reachable). The empty `ref` is
+    already in `resolution.csv`, so naming it is a join over what the sidecar carries.
+    """
+    name = "haplotype_sites_without_ref"
+    hap_path = spec_dir / HAPLOTYPES
+    if not hap_path.is_file():
+        return _clear(name, f"there is no {HAPLOTYPES} here, so no haplotype site to read")
+    try:
+        resolution = resolve_sidecar(spec_dir, RESOLUTION_CSV)
+    except SidecarCollision as exc:
+        return _blocked(name, str(exc))
+    if resolution is None or not resolution.is_file():
+        return _blocked(
+            name,
+            f"there is no {RESOLUTION_CSV} yet, so no site's reference base is known: run "
+            "enrich_module first. Until it runs, every site the haplotypes do not author a ref "
+            "for compiles with none",
+        )
+    haplotypes = read_rows(hap_path)
+    priced = _priced_sites(read_rows(resolution))
+
+    # Per gene: the sites, which haplotype lists each, and which sites carry a ref somewhere.
+    listed: dict[str, dict[str, set[str]]] = {}
+    authored_ref: set[tuple[str, str]] = set()
+    for row in haplotypes:
+        gene = (row.get("gene") or "").strip()
+        haplotype = (row.get("haplotype_name") or "").strip()
+        key = _site_key(row)
+        if not gene or not haplotype or key is None:
+            continue
+        listed.setdefault(gene, {}).setdefault(haplotype, set()).add(key)
+        if (row.get("ref") or "").strip():
+            authored_ref.add((gene, key))
+
+    pairs: dict[str, set[tuple[str, str]]] = {}
+    for row in read_rows(spec_dir / DIPLOTYPES):
+        gene = (row.get("gene") or "").strip()
+        a = (row.get("haplotype_a") or "").strip()
+        b = (row.get("haplotype_b") or "").strip()
+        if gene and a and b:
+            pairs.setdefault(gene, set()).add((a, b))
+
+    detail: list[str] = []
+    totals = [0, 0, 0]  # sites, haplotypes left unplaceable, pairs naming one
+    for gene in sorted(listed):
+        by_haplotype = listed[gene]
+        sites = set().union(*by_haplotype.values())
+        unpriced = {s for s in sites if (gene, s) not in authored_ref and s not in priced}
+        empty = {
+            s for s in sites if (gene, s) not in authored_ref and s in priced and not priced[s]
+        }
+        missing = unpriced | empty
+        if not missing:
+            continue
+        stuck = {h for h, own in by_haplotype.items() if not missing <= own}
+        gene_pairs = pairs.get(gene, set())
+        reached = {p for p in gene_pairs if p[0] in stuck or p[1] in stuck}
+        totals[0] += len(missing)
+        totals[1] += len(stuck)
+        totals[2] += len(reached)
+        line = f"{gene}: {len(missing)} of {len(sites)} site(s) carry no ref"
+        if empty:
+            line += (
+                f" ({len(empty)} recorded in {RESOLUTION_CSV} with an empty ref: {_listed(empty)})"
+            )
+        if unpriced:
+            line += f" ({len(unpriced)} with no {RESOLUTION_CSV} row at all: {_listed(unpriced)})"
+        line += (
+            f"; {len(stuck)} of {len(by_haplotype)} defined haplotype(s) do not list every one of "
+            f"them and cannot be placed ({_listed(stuck)})"
+        )
+        if gene_pairs:
+            line += f"; {len(reached)} of {len(gene_pairs)} distinct diplotype pair(s) name one"
+        detail.append(line)
+
+    if not detail:
+        return _clear(name, f"every haplotype site carries a reference base ({_REF_SCOPE})")
+    return _decide(
+        name,
+        f"{totals[0]} haplotype site(s) carry no reference base, so {totals[1]} haplotype(s) "
+        f"cannot be placed and {totals[2]} diplotype pair(s) name one",
+        detail + list(NO_REF_GUIDANCE),
+    )
+
+
 def _derived_present(spec_dir: Path) -> dict[str, Path]:
     """Every derived table on disk, one entry per table whatever its spelling."""
     present: dict[str, Path] = {}
@@ -925,6 +1081,7 @@ SIGNALS = (
     clinical_claims_without_studies,
     directional_claims_without_studies,
     sidecar_rows_nothing_authors,
+    haplotype_sites_without_ref,
 )
 
 

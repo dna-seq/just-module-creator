@@ -126,7 +126,7 @@ from just_dna_format.vocab import (
 )
 from mcp.types import ToolAnnotations
 
-from just_module_creator import cli_map, panelspec
+from just_module_creator import audit, cli_map, panelspec
 from just_module_creator.expression import (
     ROW_STATUSES,
     RowReport,
@@ -1177,6 +1177,17 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "logged edit (module-curate; resolution.md point 5)."
             )
         warnings += await run_sync(lambda: _checks_awaiting_a_rederive(target))
+        # RM155 (issue #9): a site this run left with no `ref` leaves every haplotype not
+        # listing it unplaceable, under a green `unresolved: []` and a green compile. The
+        # audit owns the arithmetic; this run is where the empty `ref` was written.
+        no_ref = await run_sync(lambda: audit.haplotype_sites_without_ref(target))
+        if no_ref.state == "decide":
+            genes = [line for line in no_ref.detail if line not in audit.NO_REF_GUIDANCE]
+            warnings.append(
+                f"{no_ref.headline}: "
+                + "; ".join(genes)
+                + ". audit_module's haplotype_sites_without_ref says what each choice costs."
+            )
         recorded_after = await run_sync(lambda: _resolution_rows(target))
         dropped, restorable = _dropped_resolution_rows(recorded_before, recorded_after)
         if dropped:

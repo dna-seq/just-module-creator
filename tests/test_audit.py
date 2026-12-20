@@ -13,10 +13,13 @@ not be computed is never folded into the ones that computed clean. That folding 
 
 from __future__ import annotations
 
+import csv
+import shutil
 from pathlib import Path
 
 import just_dna_format.verification as upstream_verification
 import pytest
+from conftest import REFERENCE_EXAMPLES
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import draft
 from just_dna_compiler.compiler import SpecError, authored_input_entries, load_spec
@@ -252,9 +255,9 @@ def test_a_skip_that_names_the_rederive_flag_names_the_tool_that_does_it_here(mo
     signal = audit.checks_that_never_ran(module)
     assert signal.state == "decide"
     assert any("placement_agreement: did not run" in line for line in signal.detail)
-    assert any(
-        "refresh_sidecar(sidecar='resolution.csv')" in line for line in signal.detail
-    ), signal.detail
+    assert any("refresh_sidecar(sidecar='resolution.csv')" in line for line in signal.detail), (
+        signal.detail
+    )
 
 
 def test_an_attestation_over_other_bytes_is_not_computed_rather_than_decided(module: Path):
@@ -667,10 +670,14 @@ def test_the_licence_table_is_named_as_the_file_on_disk(tmp_path: Path, on_0_10)
     # a release that re-derives the table again moves it without moving this test.
     newest = newest_rederive_release("sources.csv")
     assert newest is not None
-    assert bare.why_not and (
-        f"licensing.csv: newest enricher release that changed it or has no record to say "
-        f"otherwise, {newest}"
-    ) in bare.why_not
+    assert (
+        bare.why_not
+        and (
+            f"licensing.csv: newest enricher release that changed it or has no record to say "
+            f"otherwise, {newest}"
+        )
+        in bare.why_not
+    )
     assert "sources.csv" not in bare.why_not
 
 
@@ -711,10 +718,14 @@ def test_without_the_release_it_is_not_computed_and_names_each_tables_newest_cha
     assert signal.state == "not_computed"
     newest = newest_rederive_release("literature.csv")
     assert newest is not None
-    assert signal.why_not and (
-        f"literature.csv: newest enricher release that changed it or has no record to say "
-        f"otherwise, {newest}"
-    ) in signal.why_not
+    assert (
+        signal.why_not
+        and (
+            f"literature.csv: newest enricher release that changed it or has no record to say "
+            f"otherwise, {newest}"
+        )
+        in signal.why_not
+    )
     assert "last changed by" not in signal.why_not, "F208: a release with no record is no change"
     assert "enriched_with" in signal.why_not
 
@@ -724,3 +735,146 @@ async def test_a_malformed_release_is_refused_by_the_tool(client, spec_dir: Path
         await client.call_tool(
             "audit_module", {"spec_dir": str(spec_dir), "enriched_with": "last tuesday"}
         )
+
+
+# --------------------------------------------------------------------------- #
+# RM155 (issue #9): a haplotype site with no reference base
+# --------------------------------------------------------------------------- #
+def _cyp2c19(tmp_path: Path) -> Path:
+    spec = tmp_path / "cyp2c19"
+    shutil.copytree(REFERENCE_EXAMPLES / "cyp2c19_star_alleles", spec)
+    return spec
+
+
+def _rewrite(path: Path, change) -> None:
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        rows = [change(row) or row for row in reader]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _blank_ref(rsid: str):
+    def change(row):
+        if row["variant_key"] == rsid:
+            row["ref"] = row["alts"] = ""
+
+    return change
+
+
+def _haplotypes_not_listing(spec: Path, rsid: str) -> set[str]:
+    """Independent of the audit: every defined haplotype, less those with a row at the rsID."""
+    with (spec / "haplotypes.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    return {r["haplotype_name"] for r in rows} - {
+        r["haplotype_name"] for r in rows if r["rsid"] == rsid
+    }
+
+
+def test_a_module_whose_every_haplotype_site_has_a_ref_is_clear(tmp_path: Path):
+    signal = audit.haplotype_sites_without_ref(_cyp2c19(tmp_path))
+    assert signal.state == "clear", signal
+    assert "resolution.csv" in signal.headline, "a clear says what it read"
+    assert "compiler's join" in signal.headline, "and the road it did not read"
+
+
+def test_a_site_with_an_empty_ref_names_the_haplotypes_it_leaves_unplaceable(tmp_path: Path):
+    spec = _cyp2c19(tmp_path)
+    _rewrite(spec / "resolution.csv", _blank_ref("rs4244285"))
+    stuck = _haplotypes_not_listing(spec, "rs4244285")
+    assert "*1" in stuck and "*2" not in stuck, "the instrument: *2 defines rs4244285"
+    signal = audit.haplotype_sites_without_ref(spec)
+    assert signal.state == "decide"
+    assert signal.headline.startswith(
+        f"1 haplotype site(s) carry no reference base, so {len(stuck)}"
+    )
+    gene = signal.detail[0]
+    assert gene.startswith("CYP2C19: 1 of ")
+    assert "recorded in resolution.csv with an empty ref: rs4244285" in gene
+    assert f"{len(stuck)} of {len(stuck) + 2} defined haplotype(s)" in gene, "*2 and *38 list it"
+    assert signal.detail[-len(audit.NO_REF_GUIDANCE) :] == list(audit.NO_REF_GUIDANCE)
+
+
+def test_an_authored_ref_in_haplotypes_csv_covers_the_site(tmp_path: Path):
+    spec = _cyp2c19(tmp_path)
+    _rewrite(spec / "resolution.csv", _blank_ref("rs4244285"))
+    with (spec / "haplotypes.csv").open(encoding="utf-8", newline="") as handle:
+        fields = list(csv.DictReader(handle).fieldnames or [])
+    assert "ref" not in fields, "the fixture authors no ref, so this test adds the column"
+
+    def add_ref(row):
+        row["ref"] = "G" if row["rsid"] == "rs4244285" else ""
+
+    with (spec / "haplotypes.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    with (spec / "haplotypes.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=[*fields, "ref"])
+        writer.writeheader()
+        for row in rows:
+            add_ref(row)
+            writer.writerow(row)
+    assert audit.haplotype_sites_without_ref(spec).state == "clear"
+
+
+def test_a_coordinate_site_resolution_found_an_rsid_for_is_matched_by_its_key(tmp_path: Path):
+    """Issue #9's shape: the site is authored by coordinate, and resolution.csv keeps the
+    coordinate as `variant_key` while filling an rsID beside an empty ref."""
+    spec = _cyp2c19(tmp_path)
+
+    def to_coordinate(row):
+        if row["rsid"] == "rs4244285":
+            row["rsid"] = ""
+            row["chrom"] = "10"
+
+    def add_chrom(row):
+        row.setdefault("chrom", "")
+
+    with (spec / "haplotypes.csv").open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        rows = list(reader)
+    with (spec / "haplotypes.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=[*fields, "chrom"])
+        writer.writeheader()
+        for row in rows:
+            add_chrom(row)
+            to_coordinate(row)
+            writer.writerow(row)
+
+    def as_coordinate_key(row):
+        if row["variant_key"] == "rs4244285":
+            row["variant_key"] = "10:94781859"
+            row["ref"] = row["alts"] = ""
+
+    _rewrite(spec / "resolution.csv", as_coordinate_key)
+    signal = audit.haplotype_sites_without_ref(spec)
+    assert signal.state == "decide"
+    assert "recorded in resolution.csv with an empty ref: 10:94781859" in signal.detail[0]
+    assert "no resolution.csv row at all" not in signal.detail[0]
+
+
+def test_a_site_resolution_has_no_row_for_is_named_as_unpriced(tmp_path: Path):
+    spec = _cyp2c19(tmp_path)
+    with (spec / "resolution.csv").open(encoding="utf-8", newline="") as handle:
+        rows = [r for r in csv.DictReader(handle) if r["variant_key"] != "rs4244285"]
+        assert len(rows) >= 30, "the instrument: the fixture's other rows are still there"
+    with (spec / "resolution.csv").open(encoding="utf-8", newline="") as handle:
+        fields = list(csv.DictReader(handle).fieldnames or [])
+    with (spec / "resolution.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    signal = audit.haplotype_sites_without_ref(spec)
+    assert signal.state == "decide"
+    assert "1 with no resolution.csv row at all: rs4244285" in signal.detail[0]
+
+
+def test_without_resolution_csv_it_is_not_computed(tmp_path: Path):
+    spec = _cyp2c19(tmp_path)
+    (spec / "resolution.csv").unlink()
+    signal = audit.haplotype_sites_without_ref(spec)
+    assert signal.state == "not_computed"
+    assert signal.why_not and "enrich_module" in signal.why_not

@@ -997,7 +997,9 @@ class CompileReport(_NamesUpstreamCommands):
     positional_rows_placed: int | None = Field(
         default=None,
         description="How many of `positional_rows` actually join to a VCF. Complete is "
-        "`placed == rows` — two parts, deliberately not a ratio.",
+        "`placed == rows` — two parts, deliberately not a ratio. Placed means a coordinate, "
+        "not a reference base: a haplotype row with a null `ref` counts as placed "
+        "(`audit_module`'s haplotype_sites_without_ref).",
     )
     expanded_keys: int | None = Field(
         default=None,
