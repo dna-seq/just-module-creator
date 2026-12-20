@@ -13,6 +13,7 @@ the whole reason the tool's network work is a separate two lines.
 from __future__ import annotations
 
 import ast
+import csv
 import hashlib
 import platform
 import shutil
@@ -568,6 +569,7 @@ async def test_literature_a_bin_table_alone_cites_gets_its_signature(
     [
         "reference_examples/hfe_hemochromatosis",
         "reference_examples/cyp2c19_star_alleles",
+        "reference_examples/metaprs_cad",
         "benchmarks/sirt6/reference",
     ],
 )
@@ -590,6 +592,32 @@ async def test_the_replay_and_the_compile_give_one_signature(
     }
     named = [u.reason for u in replayed.unknown if u.subject == "compile (local)"]
     assert named and "<<REPLACE>>" in named[0], "the refusal is quoted, not summarised"
+
+
+async def test_a_catalog_term_fetched_again_and_changed_moves_the_scoring_fact(
+    client, tmp_path: Path
+) -> None:
+    """RM542: the one reference example binding a PGS Catalog score (PGS002262), from format's
+    v0.12.0 tag. Its `catalog_terms_signature` comes from upstream's manifest builder, ours from
+    the replay; one changed weight in the stored terms has to move it, and only it."""
+    spec = tmp_path / "spec"
+    shutil.copytree(REFERENCE_EXAMPLES / "metaprs_cad", spec)
+    published = await _compiled(client, spec, tmp_path / "out")
+    assert published.scoring is not None and published.scoring.catalog_terms_signature
+    same = _facts(compare(spec, published))
+    assert same["catalog_score_terms.csv"] == "same" and set(same.values()) == {"same"}
+
+    terms = spec / "catalog_score_terms.csv"
+    with terms.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) > 500, "the whole score, or the edit below proves little"
+    rows[0]["coefficient"] = str(float(rows[0]["coefficient"]) * 2)
+    with terms.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    moved = {name: v for name, v in _facts(compare(spec, published)).items() if v != "same"}
+    assert moved == {"catalog_score_terms.csv": "moved"}
 
 
 async def test_a_sidecar_the_registry_made_is_not_called_removed(
