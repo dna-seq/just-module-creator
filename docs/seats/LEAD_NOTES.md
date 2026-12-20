@@ -4,21 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-20 ~14:45 CET (session 970f8235):**
+**State at 2026-12-20 ~15:10 CET (session 970f8235):**
 
-- **Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) answered twice, left open** for
-  antonkulaga. Reproduced on 0.11 (`data/interim/issue9/`: `a` control, `b` one invented site, `c` statin copy =
-  the issue's exact numbers, `reach.py`). Upstream half filed by the liaison as **compiler S221 / our F285**.
-  Our half **RM155 released in 0.48.45** (01f05cb; history in ROADMAP_HISTORY): `audit_module`
-  `haplotype_sites_without_ref` + the same line in `enrich_module`. Checked through the installed copy.
-  Close #9 when the author agrees, or when S221 lands. Link S221 on the issue once it is public on their forge.
-- **Released 0.48.45** (b0c86b9, tag `v0.48.45`): `scripts/release.sh`'s first whole run, exit 0, all 8 steps
-  (`data/interim/release_0.48.45.log`). Announced `wait:` (653246574): **the tester's recheck is owed by
-  18:00 UTC**. If it has not started by then, check the tester's pane.
-- Nothing unreleased on main from me.
-- An old `.worktrees/adopt-0.11` sits in the tree, not mine this session; whose it is is unknown, so it is not
-  touched.
-- **Watch**: october shuts down Mon 2026-12-21 08:50 CET: everything is pushed.
+- **Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9)**: answered three times, left open until
+  compiler RM592 + RM593 are released and in our lock. Compiler answered S221 (f8a62f4f): RM592 enricher record
+  (patch), RM593 compile warning (minor), RM594 reachable-pairs stat (minor), RM595 CPIC drafter writes CPIC's ref
+  base (sequence fill refused). They say the six live-rsID rows DO have a REF in their Ensembl lane. The liaison
+  tracks F285.
+- **Released 0.48.45** (b0c86b9): RM155 (`haplotype_sites_without_ref` in audit + enrich). `scripts/release.sh`'s
+  first whole run was clean. The tester confirmed it on four real modules (81e18f5).
+- **Unreleased on main**: 46183fc (asset `assets/cyp2c9_null_ref_sites` + test; dossier and description name
+  the signal), ce0abaf (F286 fixed: the description names all nine signals, with a guard test), e140b10 (asset
+  README corrected per S221). Suites: 1460 passed before ce0abaf; the F286 test is red against HEAD and green now;
+  the surface tests passed after it. The next release carries them.
+- Checked against the compiler through installed 0.48.45: an authored `ref` reaches the parquet, and a site with
+  no resolution row compiles with a null `ref`.
+- An old `.worktrees/adopt-0.11` sits in the tree, not made this session; it is not touched.
+- **Watch**: october shuts down Mon 2026-12-21 08:50 CET. Everything is pushed.
 
 **State at 2026-12-19 ~23:00 CET (session df6edd68):**
 
