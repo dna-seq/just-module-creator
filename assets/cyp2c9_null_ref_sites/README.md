@@ -5,8 +5,9 @@ empty `resolution.csv`. It is the case behind issue #9, RM155 and upstream compi
 
 **What it broke on 0.11.0, before 0.48.45.** Ten `resolution.csv` rows come back `status=resolved` with empty
 `ref` and `alts`. Four are sites authored by coordinate (`10:94938788`, `10:94947907`, `10:94949163`,
-`10:94972123`). Six are live rsIDs the lanes price no base for: rs2031306438, rs2493007059, rs1589405327,
-rs2492591664, rs2032054912 and rs147665916. `enrich_module` said `unresolved: []`, and
+`10:94972123`). Six are live rsIDs whose rows came back `source=cache` with no base: rs2031306438, rs2493007059,
+rs1589405327, rs2492591664, rs2032054912 and rs147665916. The compiler's team says its Ensembl lane does carry
+a REF for these six, so the empty `ref` is not the lane lacking a record (their RM592 to RM595, S221's answer). `enrich_module` said `unresolved: []`, and
 `compile_module(strict=true)` and `registry_check(offline=true)` both read green. In the compiled
 `haplotypes.parquet`, 12 of 88 sites have a null `ref`. The two besides those ten are indels authored at a start
 the resolution table spells differently: rs1304490498 (94942213 against 94942205) and rs9332131 (94949283 against
