@@ -13,3 +13,11 @@ it with state and benchmark channels where we care only about one up to date pos
 winternewt/agent-seat-blueprints#729. **Rejected:** keeping one post and editing it in place, which this lead did for
 `#just-module-creator>state` until then. A small correction may still be an edit. Recorded late, from the lead's
 transcript, by the D267 backfill (2026-12-20).
+
+## D2 — This repository's lead seat runs on the cluster machine (2026-11-29)
+
+The lead seat is held on the cluster machine, where the curation and -lite seats that use this plugin also run. The
+person, while the seats were being set up there, said the lead seat must be run on the cluster machine, naming it. **Rejected:** the lead
+running only on the other machine, where it had run until then. Whether that second instance stops is open on the
+desk (antonkulaga/desk#109); until it is answered, both run. Recorded late, from the lead's transcript, by the D267
+backfill (2026-12-20).
