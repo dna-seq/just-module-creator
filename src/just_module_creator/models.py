@@ -2522,7 +2522,8 @@ class DraftResult(_NamesUpstreamCommands):
 
     spec_dir: str = Field(description="The spec directory.")
     source: str = Field(
-        description="clinvar | cpic | clinpgx | civic | mitomap | pubmind | strchive."
+        description="clinvar | cpic | clinpgx | civic | mitomap | pubmind | strchive | "
+        "prs_supplement."
     )
     declared_use: str = Field(description="The licence position you declared.")
     skipped: bool = Field(
@@ -2539,7 +2540,7 @@ class DraftResult(_NamesUpstreamCommands):
         default=None,
         description=(
             "Rows the source offered before any were withheld. **`null` means this source does not "
-            "report a candidate count**, never zero — three of the seven drafters do not."
+            "report a candidate count**, never zero — three of the drafters do not."
         ),
     )
     withheld: dict[str, int] = Field(

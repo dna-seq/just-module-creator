@@ -44,7 +44,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | reword a published card's subtitle (no version) | `registry_set_subtitle` | `registry-client set-short-description` |
 | members of a namespace or organisation; your or an organisation's profile | `registry_members`, `registry_profile` | — |
 | reviews and stars | `registry_reviews` (read), `registry_review`, `registry_star` | — |
-| drafting from a source | `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_civic`, `draft_from_mitomap`, `draft_from_pubmind`, `draft_from_strchive` | `draft-panel`, `draft`, `draft-clinpgx`, `civic`, `mitomap`, `pubmind`, `draft-repeats` |
+| drafting from a source | `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_civic`, `draft_from_mitomap`, `draft_from_pubmind`, `draft_from_strchive`, `draft_from_supplement` | `draft-panel`, `draft`, `draft-clinpgx`, `civic`, `mitomap`, `pubmind`, `draft-repeats`, `draft-model-terms` |
 | fact passes | `enrich_facts`, `enrich_literature_pass` | `frequencies`, `gene-metrics`, `dosage`, `literature` |
 | **signing** | — | `keygen`, `sign` (and `close --private-key`) |
 | PGx cross-checks | `check_pgx`, `check_clinpgx` | `pgx`, `clinpgx check` |
@@ -59,6 +59,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | **LD between a study's proxy rsID and its lead** | — | `ld-pairs` |
 | **where ClinVar-GKM places one allele** | — | `clinvar-gkm lookup` |
 | **snapshot building** | — | `clinvar build`, `clinpgx build`, `acmg build`, `cache pull` |
+| **a lane's bytes against its manifest** (`--repair` moves differing files aside for a pull) | — (`registry_caches` says what each lane holds) | `cache verify` |
 | **indexing a host's GRCh38 FASTA** for offline indels | — | `fasta index` |
 
 ## `just-dna-compiler` (offline, never fetches)
@@ -120,6 +121,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `alphagenome check <spec>` | a module's variants vs AlphaGenome's precomputed impact scores. Reports, never repairs; offline unless `--threshold` names a cut the local snapshot cannot decide, and it refuses to refine more than `--refinement-cap` rows over the network |
 | `litvar coverage\|gene` | which papers a variant-literature index holds for a module's alleles, and at which tier. Reports only |
 | `draft-repeats <dir>` | STRchive → `repeat_alleles.csv` identity rows |
+| `draft-model-terms <dir> --file F --model M --source S --use U` | a paper's supplementary table → `model_terms.csv` for one local score, plus its `meta.csv` outcome; strand checked against Ensembl, an unsettled term stubbed |
 | `hint variant\|citation\|trait\|gene` | look up one identifier. Writes nothing. `--json`, `--offline`, `--ambiguity`, `--frequencies` |
 | `vrs mint <dir>` | stamp `ga4gh:VA.…` ids onto `resolution.csv` (substitutions offline, indels online) |
 | `enrich-and-compile <dir> <out>` | enrich + compile in one call. `--frequencies`, `--gene-metrics` |

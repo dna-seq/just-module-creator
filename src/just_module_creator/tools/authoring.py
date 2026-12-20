@@ -121,6 +121,9 @@ _SUBJECTS: dict[str, str] = {
     "repeat_alleles.csv": "a repeat-count range",
     "heteroplasmy.csv": "an mtDNA heteroplasmy-fraction range",
     "pgs.csv": "a published polygenic score",
+    # Draftable as of upstream 0.12 (RM542, prediction models).
+    "model_terms.csv": "one term of a scored model's equation (a counted allele and its weight)",
+    "score_references.csv": "one published statistic of a score in a reference population",
     # Draftable as of upstream 0.5.4: the one fact sidecar a human writes, and the
     # only table the compile licence gate reads. `licensing.csv` is its 0.6 spelling;
     # `sources.csv` is the deprecated one and inherits this entry rather than

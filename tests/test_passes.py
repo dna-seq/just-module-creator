@@ -3422,3 +3422,40 @@ async def test_an_offline_catalog_reason_names_this_tools_argument(
     async with make_client(offline_settings()) as client:
         report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
     assert report.catalog_scores["PGS000013"].reason == "nobody asked (offline=true)"
+
+
+async def test_draft_from_supplement_reports_upstreams_dispositions(make_client, tmp_path) -> None:
+    """0.12's eighth drafter (RM542): a paper's supplement → model_terms.csv. Offline here, so
+    no placement is asked; what comes back is upstream's own accounting, not a table we invent."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    shutil.copy(REFERENCE_EXAMPLES.parent / "fto_bmi" / "module_spec.yaml", spec)
+    supplement = tmp_path / "supplement.tsv"
+    supplement.write_text(
+        "rsid\teffect_allele\tother_allele\teffect_weight\n"
+        "rs4988235\tA\tG\t0.12\n"
+        "rs1801133\tA\tG\t0.05\n",
+        encoding="utf-8",
+    )
+    async with make_client(offline_settings()) as client:
+        result = (
+            await client.call_tool(
+                "draft_from_supplement",
+                {
+                    "spec_dir": str(spec),
+                    "file": str(supplement),
+                    "model": "lct_mthfr_local",
+                    "source": "a supplement",
+                    "use": "unstated",
+                    "dry_run": True,
+                },
+            )
+        ).data
+    assert result.source == "prs_supplement" and result.dry_run
+    assert result.candidates == 2
+    assert result.source_findings[0].startswith("2 rows read")
+    # Offline nothing settles a strand, so both are stubs: written to decide, never withheld.
+    assert "stubbed 2" in result.source_findings[1]
+    assert result.withheld == {}
+    assert "2 term(s) would be stubs to decide" in result.next_step
+    assert not (spec / "model_terms.csv").exists(), "a dry run writes nothing"

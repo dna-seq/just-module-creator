@@ -785,6 +785,7 @@ DRAFTER_TOOLS = {
     "pgx_draft": "draft_from_cpic",
     "pubmind_draft": "draft_from_pubmind",
     "strchive_draft": "draft_from_strchive",
+    "prs_supplement_draft": "draft_from_supplement",
 }
 
 #: Providers deliberately not exposed, each with the reason. Empty today, and that

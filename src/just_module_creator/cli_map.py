@@ -59,6 +59,7 @@ _AUTHORING: dict[str, str] = {
         "(one tool per authority)"
     ),
     f"{ENRICHER} draft-repeats": "draft_from_strchive",
+    f"{ENRICHER} draft-model-terms": "draft_from_supplement",
     f"{ENRICHER} check-identifiers": "check_identifiers",
     f"{ENRICHER} hint recover": "lookup_old_assembly",
     f"{ENRICHER} check-acmg": "check_acmg",
@@ -102,6 +103,11 @@ _ABSTAINED: dict[str, str] = {
     f"{ENRICHER} upload": _OPERATOR,
     f"{ENRICHER} cache prune": _OPERATOR,
     f"{ENRICHER} cache rebuild": _OPERATOR,
+    f"{ENRICHER} cache verify": (
+        "checks a host's lane bytes against their manifest (0.12); not wrapped yet because the "
+        "lane it reads is found by the CLI's private lookup, and a public one is asked upstream. "
+        "`registry_caches` says what each lane holds meanwhile"
+    ),
     f"{ENRICHER} clinvar citations": _OPERATOR,
     f"{ENRICHER} civic citations": _OPERATOR,
     f"{ENRICHER} civic reproduce": _OPERATOR,

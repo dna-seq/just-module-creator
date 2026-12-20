@@ -180,14 +180,16 @@ GROUPS: tuple[Group, ...] = (
         "drafting",
         "The other four published sources rows can be drafted from: CIViC's curated clinical "
         "evidence, MITOMAP's mtDNA, PubMind's machine-extracted literature calls, and STRchive's "
-        "repeat bands. ClinVar is in core because the taught order names it.",
+        "repeat bands; and a paper's supplementary table, for a local score's terms. ClinVar is "
+        "in core because the taught order names it.",
         (
             "draft_from_civic",
             "draft_from_mitomap",
             "draft_from_pubmind",
             "draft_from_strchive",
+            "draft_from_supplement",
         ),
-        5109,
+        7946,
     ),
     Group(
         "passes",

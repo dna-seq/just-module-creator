@@ -20,7 +20,7 @@ Letting a provider write what it can, and leaving **loudly incomplete** what onl
 Drafting appends and never mutates a cell, which is what makes this the one stage designed for
 repetition.
 
-## The seven drafters
+## The eight drafters
 
 ```
 draft_from_clinvar(spec_dir="spec", genes=["HFE"], use="non_commercial", dry_run=True)
@@ -30,6 +30,7 @@ draft_from_civic(...)       # CC0 curated clinical evidence — and it records R
 draft_from_mitomap(...)     # mtDNA: only what ClinVar lacks, so draft_from_clinvar first
 draft_from_pubmind(...)     # machine-extracted literature calls — see the warning below
 draft_from_strchive(...)    # repeat loci → repeat_alleles.csv, NOT variants.csv; bands are yours
+draft_from_supplement(...)  # a paper's supplementary table → model_terms.csv for one local score
 ```
 
 **One per published source upstream ships, and that is deliberate**: this plugin is the only
@@ -37,7 +38,13 @@ user-side exposure of the toolchain, so a source with no tool reaches nobody. If
 missing, it is a bug rather than a boundary — `tests/test_surface_and_auth.py` fails on an
 unwrapped provider.
 
-Four of them carry a caveat you should read before the row counts:
+Five of them carry a caveat you should read before the row counts:
+
+- **`draft_from_supplement` drafts a scored model, not findings.** It transcribes one local score's
+  terms from a supplement on this machine into `model_terms.csv` and writes its outcome to `meta.csv`.
+  A term whose strand Ensembl's placement cannot settle is a stub to decide, never a guess: that is
+  curation (`model_terms` dossier in `module-tables`). The supplement carries no licence terms, so the
+  paper's own terms are yours to check against the licence row it writes.
 
 - **`draft_from_strchive` writes a BINNING table, and only its loci.** A repeat locus is a count with
   thresholds, not a variant with a genotype. Drafting HTT or FMR1 into `variants.csv` is the mistake it

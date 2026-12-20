@@ -109,6 +109,7 @@ from just_dna_enricher.mitomap_draft import (
     draft_panel_from_mitomap_miss,
 )
 from just_dna_enricher.pgx_draft import draft_gene
+from just_dna_enricher.prs_supplement_draft import PRS_SUPPLEMENT_STUB_REASONS, draft_model_terms
 from just_dna_enricher.pubmind_draft import (
     DEFAULT_CLIN_SIG,
     PubMindDraftError,
@@ -2550,6 +2551,113 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             use=declared,
             dry_run=dry_run,
             findings=findings,
+        )
+
+    # 0.12 (RM542): upstream's `prs_supplement_draft`, the eighth drafter. Its result keeps only
+    # the added count, not the append report, so `tables` stays empty and upstream's own lines go
+    # in `source_findings` rather than a `DraftedTable` that would claim zero already present.
+    @mcp.tool(
+        task=True,
+        annotations=ToolAnnotations(
+            title="Draft a local score's terms from a paper's supplementary table",
+            read_only_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
+    async def draft_from_supplement(
+        spec_dir: str,
+        file: str,
+        model: str,
+        source: str,
+        use: str,
+        phenotype: str | None = None,
+        citation: str | None = None,
+        columns: list[str] | None = None,
+        frequency_of: str | None = None,
+        dry_run: bool = False,
+        offline: bool = False,
+        ctx: Context | None = None,
+    ) -> DraftResult:
+        """Draft `model_terms.csv` for one local additive score from its paper's supplement.
+
+        `file` is the supplement on this machine (TSV or CSV, gzipped or not; `fetch_supplementary`
+        saves one). `model` names the local score; one already bound to a PGS Catalog score in
+        pgs.csv is refused. `source` names the paper, `citation` gives it as `pmid:N` or `doi:X`,
+        and `phenotype` the outcome, which becomes its `meta.csv` row. Headers are matched by
+        common names; `columns` binds the rest as `FIELD=HEADER` (`rsid`, `chrom`, `start`,
+        `effect_allele`, `other_allele`, `coefficient`, `frequency`). `frequency_of` says whose
+        frequency a column is (`effect` or `minor`).
+
+        **Each term's strand is checked against Ensembl's placement of the site**, and a term it
+        cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
+        stub to decide, never guessed; `offline` reads local placements only. `withheld` counts
+        the terms refused, by reason; `source_findings` and `next_step` count the stubs. **The
+        supplement carries no licence terms**: `use` is recorded on the paper's licence row, so
+        check the article's own terms.
+        """
+        declared = _check_use(use)
+        target = resolve_dir(spec_dir, settings)
+        table = resolve_source(file, settings)
+        eff_offline = offline_for(settings, offline)
+        if ctx:
+            await narrate(ctx, f"Drafting {model}'s terms from {table.name} into {target.name}")
+            await ctx.report_progress(progress=1, total=2)
+        result = await _guard(
+            lambda: draft_model_terms(
+                target,
+                table,
+                model=model,
+                source=source,
+                declared_use=declared,
+                phenotype=phenotype,
+                citation=citation,
+                column=tuple(columns or ()),
+                frequency_of=frequency_of,
+                offline=eff_offline,
+                dry_run=dry_run,
+                clients=services.lookup_clients,
+            )
+        )
+        if ctx:
+            await ctx.report_progress(progress=2, total=2)
+        # `forward`, `flipped` and `no_witness` are written as read or reoriented, a stub reason
+        # is written as a stub to decide, and every other group is a refusal, never written.
+        written = {"forward", "flipped", "no_witness", *PRS_SUPPLEMENT_STUB_REASONS}
+        withheld = {
+            reason: len(rows)
+            for reason, rows in sorted(result.groups.items())
+            if reason not in written and rows
+        }
+        stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
+        if dry_run:
+            next_step = (
+                "Preview only, nothing written"
+                + (f"; {stubbed} term(s) would be stubs to decide" if stubbed else "")
+                + ". Re-run with dry_run=false to apply."
+            )
+        elif not result.added:
+            next_step = (
+                "Nothing was drafted. `source_findings` says how many rows were read and why "
+                "none was written; `withheld` counts them by reason."
+            )
+        else:
+            next_step = (
+                f"{result.added} term(s) written to model_terms.csv"
+                + (f", {stubbed} of them stubs to decide" if stubbed else "")
+                + ". Check the paper's licence terms against the licence row this wrote, then "
+                "lint_rows and validate_module."
+            )
+        return DraftResult(
+            spec_dir=str(target),
+            source="prs_supplement",
+            declared_use=declared,
+            skipped=False,
+            dry_run=dry_run,
+            candidates=result.rows_read,
+            withheld=withheld,
+            source_findings=result.lines(dry_run),
+            next_step=next_step,
         )
 
     # The cost sentence is in the docstring rather than behind a flag because a caller can

@@ -423,6 +423,8 @@ class SignedTable:
 #: (`hints.DERIVED_TABLE_MODELS`), and `test_every_derived_table_is_read_by_one_section`
 #: holds these keys, `ROSTER` and the authored spellings to that roster.
 _SIGNATURES: dict[str, Callable[[Sequence[BaseModel]], str]] = {
+    # 0.12 (RM542): a bound PGS Catalog score's base, written by `enrich`; no refresh pass of ours.
+    "catalog_score_terms.csv": integrity.catalog_score_term_signature,
     "clin_sig_authority_calls.csv": integrity.clin_sig_authority_call_signature,
     "clin_sig_concordance.csv": integrity.clin_sig_concordance_signature,
     "colocalisations.csv": integrity.colocalisation_signature,
@@ -641,6 +643,15 @@ _RESOLUTION_READING = (
 #: pairing nowhere public. `test_every_manifest_fact_signature_is_paired_with_a_table` holds
 #: it against the manifest model's own fields and `hints.DERIVED_TABLE_MODELS`, both ways.
 FACT_BLOCKS: tuple[FactBlock, ...] = (
+    FactBlock(
+        "catalog_score_terms.csv",
+        "scoring",
+        "catalog_terms_signature",
+        None,
+        "the PGS Catalog's scoring files for the scores pgs.csv binds: a move is the Catalog "
+        "serving another file, or a binding added or dropped; `scoring_digest` in pgs.csv says "
+        "which file the author pinned",
+    ),
     FactBlock(
         "clin_sig_authority_calls.csv", "clin_sig_concordance", "calls_signature", "call_count"
     ),
