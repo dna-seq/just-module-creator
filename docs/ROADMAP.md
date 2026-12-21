@@ -14,6 +14,35 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM164 — a module's logo: make one, place it, and update published versions
+
+**State:** open: waits on the person's pick between a skill-only recipe and a server tool calling Gemini (asked in chat
+2026-12-21) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
+Investigate how it was done, take the prompt, replicate here (including updating icons within registry), if calude
+has image generation capacities - use that. Codex/gpt has some builtin for this, so for codex plugin use that"
+
+**What -lite's agno pipeline did** (`just-dna-pipelines/src/just_dna_pipelines/agents/module_creator.py`, prompts
+`agents/prompts/module_creator.yaml` step 7 and `pi.yaml` step 9): a `generate_logo(module_name, prompt)` tool calls
+agno's `NanoBananaTools` (Gemini native image generation, `gemini-nano-banana-3` default, key `GEMINI_API_KEY` /
+`GOOGLE_API_KEY`, aspect `1:1`), trims the near-white border with `_autocrop_whitespace` (PIL, tolerance 20, 5 %
+padding) and writes `<spec_dir>/logo.png`. The prompt rule: a vivid description matching the module's theme and
+colour, the icon filling the frame edge to edge with no whitespace or margins, because it shows as a 48 px thumbnail;
+example *"A glowing double helix wrapped around a heart filling the entire frame edge-to-edge, deep purple and teal
+gradient, flat vector style, no background whitespace, no margins."* Skip when a logo exists; regenerate only on the
+author's ask or a drastic change of topic. On a failure, say so and go on.
+
+**The seam, read from the installed packages:** the compiler ships the first `logo.{jpeg,jpg,png}` in the spec dir
+as `manifest.logo` (hashed, outside `artifact.digest`); the registry serves it as `logo_url` and falls back to
+`icon` without one; `registry_amend_version(logo_path=...)` replaces a published version's logo with no version bump,
+and the registry's upgrade carries the logo forward. Prod, first page of `GET /modules` on 2026-12-21: 12 of 20
+modules carry no logo, `antonkulaga/*` most of them, `winternewt/adhd_gwas_loci` one.
+
+**Hosts:** Claude has no image generation; Codex 0.179 has `image_generation` (stable, on). Whatever is built, the
+same skill text goes to both hosts. Constraints: no new `/` command (a guide linked from a router); an existing logo
+stays unless the author asks; the image prompt carries the theme only, never an author's name, path or spec text; the
+write is logged. Prod amends are the person's: the old logo saved, the list and images shown, amended on their yes;
+another namespace's modules need that owner's token.
+
 ## RM163 — account for the 0.8 integration doc: build what its ledger owes
 
 **State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
