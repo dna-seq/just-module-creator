@@ -14,6 +14,14 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
+
+**State:** unattended, after RM159 to RM163 · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver
+duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this
+repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger
+shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag,
+then the rows built as for the format's minors.
+
 ## RM165 — a held snapshot lane the Hub has superseded: say so, and offer the re-pull
 
 **State:** unattended · **Owner:** lead · **Opened** 2026-12-21, found building RM162 gap 7.
