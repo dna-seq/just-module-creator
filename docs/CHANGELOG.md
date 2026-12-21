@@ -22,6 +22,8 @@ on our side, so agents in sibling repos are not surprised.
   - The skills teach 0.12's authored surface: `meta.csv`'s model outcome columns, `pgs.csv`'s `model` and `scoring_digest` binding, where a symbolic allele's `start` sits (the padding base, compiler S222, in the haplotype dossier), and module-101 no longer says symbolic alleles are outside the grammar (`<DEL:5>` has been accepted since 0.6).
   - The reference examples are unchanged at `v0.12.0` (diff empty); their README says so.
 
+- **`registry_publish` returns what it just published** ([#10](https://github.com/dna-seq/just-module-creator/issues/10), from a polygon delete and republish): with `published.json` already holding that version and target, it returned the earlier receipt, whose digest named bytes the registry no longer served, beside a note telling the caller to commit it. Now every accepted publish appends its own receipt and returns it; the earlier one stays as history, and the note says which of `canonical_id`, `artifact_digest` and `content_signature` moved.
+
 - **`haplotype_sites_without_ref` gives the fill upstream recommends**: author `ref` at every site of the gene, not only the empty ones, from the reference allele's own row in the defining source (CPIC's `*1`), since the compiler's phase-ambiguity check reads only an authored `ref` (compiler S221, their RM596).
 
 - **`audit_module`'s description names every signal it runs** (F286, the tester): it counted five questions while the audit ran nine, three of them unnamed, `haplotype_sites_without_ref` among them. Each is now named, the count is gone, and a test compares the description with the signals the audit computes.

@@ -131,6 +131,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   comments; no co-author commit; paper 1's text unmoved since fbc6106. 0.48.41 (F280-F283) and F268's half touch no
   sentence. RM149 (626dbfc, `write_provenance_quote`, unreleased) refuses a title quote: no sentence goes false, a
   proposal for Results is in the record's `title_quote_refusal`, gated on #553 and on a release naming its version.
+- **Pass 2026-12-21** (after 43 h idle): desk #553 #484 #485 #524 unchanged, no comments; no co-author commit. Paper
+  1 moved once (8fcb83d: the report lists higher-risk rows first), a feature our paper does not describe. Plugin
+  0.48.42-0.48.45 and the 0.12 adoption (on `build/adopt-0.12`, unreleased) change no sentence: the master pins the
+  runs' versions. Daily line for 988f300 posted (zulip 653366794).
 - **October shuts down** Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
   reformatted (the sysadmin, zulip 651754929, 651966653, 650876124): `sources` is in the copy, so `reviews/` travels.
   Keep writes on /data small; everything of this seat's is on origin/main.

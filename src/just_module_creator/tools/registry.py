@@ -117,11 +117,15 @@ def _record_receipt(
     fallback: tuple[str, str, str],
     owner: str | None,
 ) -> tuple[dict, str]:
-    """Append the registry-stamped identity to ``published.json``. Never overwrites.
+    """Append the registry-stamped identity to ``published.json`` and return it. Never overwrites.
 
-    A published version is **immutable**, so a second receipt for a version we
-    already recorded is a fact worth surfacing rather than quietly replacing: the
-    existing entry is kept and the difference is reported.
+    **Every publish the registry accepted appends its own receipt, and the one returned
+    is always this publish's** (issue #10). The registry accepting a version means it
+    holds no other bytes under it now: on the polygon the earlier one was deleted, and
+    anywhere else the file disagrees with the registry. Returning the earlier entry
+    instead handed a caller a digest naming bytes no longer served, which it then
+    committed as the record. The earlier entry stays, as history, and the note names
+    what moved.
 
     **Prior receipts are matched on version AND target.** A polygon rehearsal of
     1.0.0 is not a prior publish of production's 1.0.0 — treating it as one would
@@ -163,27 +167,26 @@ def _record_receipt(
         ),
         None,
     )
-    if prior is not None:
-        changed = [
-            k
-            for k in ("canonical_id", "artifact_digest", "content_signature")
-            if prior.get(k) != receipt[k]
-        ]
-        note = (
-            f"{RECEIPTS_FILE} already records {receipt['version']} on {target}; kept the original "
-            "receipt. "
-            + (
-                f"The registry now reports a different {', '.join(changed)} — a published version "
-                "is immutable, so investigate rather than assume the new value is right."
-                if changed
-                else "It matches."
-            )
-        )
-        return prior, note
-
     existing.append(receipt)
     path.write_text(json.dumps(existing, indent=2) + "\n")
-    return receipt, f"Identity recorded in {RECEIPTS_FILE}; commit it with the spec."
+    note = f"Identity recorded in {RECEIPTS_FILE}; commit it with the spec."
+    if prior is None:
+        return receipt, note
+    changed = [
+        k
+        for k in ("canonical_id", "artifact_digest", "content_signature")
+        if prior.get(k) != receipt[k]
+    ]
+    return receipt, note + (
+        f" It already held a receipt for {receipt['version']} on {target}, published "
+        f"{prior.get('published_at') or 'at an unrecorded time'}, kept as history. "
+        + (
+            f"This publish differs in {', '.join(changed)}: the earlier entry names bytes the "
+            "registry no longer serves under this version, and the newest entry is the live one."
+            if changed
+            else "This publish matches it."
+        )
+    )
 
 
 def _unauthenticated_preflight(

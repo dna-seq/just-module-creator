@@ -4,33 +4,79 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-20 ~21:00 CET (session 970f8235), the person away:**
+**State at 2026-12-21 ~06:10 CET (session c8e2d30d), the person away:**
 
-- **NEXT: the just-dna 0.12 adoption, on a branch** (`build/adopt-0.12` in `.worktrees/`, made with the kit's
-  `bin/wt.sh`). The order is decided (my reply 653334013 to the liaison, keeping the 0.9-0.11 order): build now;
-  rehearse on the polygon once it serves format 0.12; the liaison tells the registry's correspondence "ready, move
-  production"; release within the hour of prod moving. Blocked on: registry client 0.39 (format 0.12), due on PyPI
-  2026-12-22 12:00 UTC (0.38.7 pins format <0.12). Use a trial-only override until then, as the liaison did.
-  What to build (liaison 653331372, 653333639, 653331641; their trial is `/tmp/jmc-liaison-try-0.12.0`, branch
-  `liaison/try-0.12.0`, 18 fails, all ours):
-  - RM559 `place_unknown` bypasses our hg19 chrM advice;
-  - RM584: `unplaced_refusal`'s signature and words changed (`dryrun.UNPLACED_REFUSAL`, test_dryrun);
-  - RM509 `resolve_civic_reference` can raise;
-  - **`LaneInspectionError` from `CacheLane.resolve()` on an unreadable lane**: `routing.local_lane_presence()`
-    and `tools/proxy.py` `LaneStatus.local`. Map it to the `unreadable` state, never let it raise. The trial missed
-    it; the liaison's chmod-000 probe found it;
-  - parity owed: RM542's three tables (prediction models), draft-model-terms, cache verify,
-    `prs_supplement_draft`, `match_rate_floor` deprecated;
-  - F282 meanwhile comes out (S218/RM581 is in 0.12.0);
-  - the rest are corrected derivations our tests pinned: re-pin from 0.12 output, not by hand;
-  - copy `assets/reference_examples/` from the v0.12.0 tag (its README); format floor `>=0.12.0,<0.13`;
-  - sweep the new authored fields into the skills (a floor bump is not adoption).
-- **Unreleased on main**: 46183fc, ce0abaf (F286), e140b10, 15a0f01 (remedy wording = upstream's interim fill).
-  They ride the 0.12 release, or a patch if that slips.
-- Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) stays open until compiler RM592 + RM593 are
-  in our lock (RM592/595/596 in the patch after 0.12.0, RM593 in 0.13).
-- An old `.worktrees/adopt-0.11` sits in the tree, not made this session; it is not touched.
-- **october shuts down Mon 2026-12-21 08:50 CET**: push the branch before then.
+- **RM148 merged into `build/adopt-0.12`, pushed at 6a6e295** (fast-forward; it lands on main with that branch).
+  The audit list is fixed (e05d15f, 6a6e295): whole-position pages whose `next_step` is always a window, a position
+  fuller than the limit asks for a larger limit, `chr7` echoed as `7`, non-primary contig and start<1 refused, the
+  registry-route wording, upstream's `SPAN_REASONS` plus our argument names, unreadable core/lane named. Every new
+  test red on c9bc8dc; 23 region tests. Full suite on e05d15f: only the registry roster fails, 1509 passed.
+  Live walk of MTHFR on the real lane: pages 998/999/999, no overlap. Wrong-schema core's raw DuckDB error went
+  to the liaison, filed and answered as S230 → RM618. Plan: RM148 `until 2026-12-26`; RM156 (route through
+  `lane_range`) `until` client 0.39 adopted. Worktree `.worktrees/build-rm148` unlocked; `build/rm148` stays until
+  the person removes that worktree (`git branch -d` refuses a checked-out branch).
+- **Registry client 0.39.0 is on PyPI** (tagged 8de71f4, on PyPI 04:37 UTC per the liaison's 49b71c3; an earlier
+  line here said "not on PyPI": I had queried a package name that does not exist). It
+  floors the trio at `>=0.12.1,<0.13`, so taking it means compiler 0.12.1, whose S229 regression keeps four
+  injected-client tests red until **compiler 0.12.2 (RM616)**. No override, no `_page_requests` in a fake. D2 roster:
+  all three 0.12 tables in its `specfiles.py`. New wire to weigh when adopting: `/check` `rsid_warnings`, hint fields
+  (`source`, `rsid_live_asked`, `consider`, `service_error`, `starting_here`), an `unreadable` lane state in
+  `/caches`, D3 (bound `pgs.csv` model without `catalog_score_terms.csv` is `invalid_spec`). Read
+  `docs/UPSTREAM_REGISTRY.md` at f2d963d first.
+- **Next, in order:** steps 1-3 (merge main into `build/adopt-0.12`, no override, `uv lock`, full suite) run now
+  on the 0.12.1 lock; the one blocker left is compiler 0.12.2 on PyPI: then floor the compiler `>=0.12.2`, relock,
+  suite, polygon rehearsal, merge, release; then close
+  [#10](https://github.com/dna-seq/just-module-creator/issues/10)). The liaison's 653378092 / 653378660 (0.12.1
+  trial) are superseded by RM616. Daily line: posted 2026-12-21.
+
+**State at 2026-12-21 ~00:55 CET (session 85f0ab30), the person away:**
+
+- **`build/adopt-0.12` pushed at 972fd27** (worktree `.worktrees/build-adopt-0.12`). On it this session:
+  c75febe `verify_caches` named in `registry_caches`' description and `module-101`'s routing paragraph (module-start's
+  cache text skipped on purpose: it is the first-run offer, not the "a tool behaves oddly" step). 972fd27
+  `refresh_sidecar` re-asks the PGS Catalog: `catalog_score_terms.csv` joins `ROSTER` through `enrich`, a score
+  `enrich` reports unserved (digest None on `result.catalog_scores`) restores the capture, the roster test reads
+  `DERIVED_TABLE_MODELS` too, `compare` reads the table through `ROSTER` (out of `SIGNED_ONLY`). Tests red on HEAD,
+  and the partial guard shown red with `unanswered=None`. Suite before compare's move: 2 failed (the registry roster,
+  expected until client 0.39; compare's one-reader test, then fixed); compare + refresh + compare_published 94 passed
+  after. Full suite on 972fd27: 1 failed (the registry roster only), 1487 passed (`data/interim/suite_20261220T224956Z.log` in the worktree).
+- **On main, unreleased:** f73429b (issue [#10](https://github.com/dna-seq/just-module-creator/issues/10):
+  `registry_publish` returns this publish's receipt, appends, keeps the earlier as history; answered on the issue,
+  left open until released), 61eb391 (D3 in `docs/DECISIONS.md`, from the seat-builder's forward 653353108,
+  answered). Plus the earlier 46183fc, ce0abaf, e140b10, 15a0f01, 4913c75. Merge main into the branch before release.
+- **Next, in order:** registry client 0.39 (unchanged, below); nothing else open of the handoff's three.
+
+**State at 2026-12-21 ~00:05 CET (session de59a2e1), the person away:**
+
+- **0.12 adoption, `build/adopt-0.12`, pushed at d0dac1d** (worktree `.worktrees/build-adopt-0.12`). Full suite on
+  d0dac1d: 1 failed (the registry roster test, clears with registry client 0.39), 1485 passed
+  (`data/interim/suite_20261220T220645Z.log` in the worktree); whole-project pyright clean.
+  Owed-before-merge items are done, save registry 0.39 below:
+  - c47c320: `draft_from_supplement`'s `withheld` counted upstream's `indel event needs review` note (a term that IS
+    written) as refused; fixed, zero-coefficient drops counted as not written, a run whose total disagrees with
+    upstream's `refused` + zero says so. Test red on HEAD. Group-classification gap handed to the liaison (653348461).
+  - dfe92f0: `assets/reference_examples/metaprs_cad` from format v0.12.0 (binds PGS002262); compare's Catalog signature
+    measured on it (two producers + a tampered weight moves only that fact). Live online `enrich_module` on a scratch
+    copy: `verified` against the pin. Offline says `unverifiable` with the digest, by upstream's rule.
+  - e885751: **`verify_caches`** wraps `cache verify` by S226's safe route (explicit `lane.resolve()` directory per
+    lane; RM612 fixes the CLI upstream). `lanes` required, offline refuses (Hub listing), no `--repair`. Liaison told
+    (653350336). d0dac1d: an `occupied`/`stale` lane (`resolve()` None) is checked where `cache status` looked
+    (`lane_state`), and the repair command pins the lane's variable (the bare CLI misses `.env`, S226). Run live
+    through the client: dbsnp_history `equal`, mane `cannot_say`, ensembl_rsid_index `absent`, `intact` null.
+- **Next, in order:**
+  1. Registry client 0.39 (PyPI due 2026-12-22 12:00 UTC): drop `[tool.uv] override-dependencies`, `uv lock`, full
+     suite, rehearse on the polygon once it serves 0.39 (2026-12-23 03:00 CET), tell the liaison "rehearsed", merge,
+     release within the hour of production moving (backstop 2026-12-26 03:00 CET). Never merge with the override.
+     Whether `metaprs_cad` (510 + 540 terms, its compile says `resolution_subjects=0`) meets the 500-subject cap
+     online is unknown until tried; else rehearse a small module.
+  2. Open item from the advisor: no door re-asks the Catalog for stored terms (`enrich` passes no `rederive`); the
+     dossier says so; whether to expose it is a new item, unfiled.
+  3. `verify_caches` is not yet named in any skill (module-start's cache text, `registry_caches`' docstring): small.
+- **Unreleased on main**: 46183fc, ce0abaf (F286), e140b10, 15a0f01, 4913c75; they ride the 0.12 release.
+- Issue [#9](https://github.com/dna-seq/just-module-creator/issues/9) open until compiler RM592 + RM593 are in our lock.
+- **D2**: a second lead instance runs on the cluster machine (antonkulaga/desk#109 open). Fetch before pushing.
+- **october shuts down Mon 2026-12-21 08:50 CET**; everything above is pushed. `.worktrees/adopt-0.11` is old, not
+  mine, untouched.
 
 **State at 2026-12-19 ~23:00 CET (session df6edd68):**
 
@@ -496,3 +542,5 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 2026-12-19 (cluster lead): pin moved to v0.1.387 (local, untracked), as the release asked of a clone with no tooling seat. **D267 backfill**, duty `decisions-backfill` (kit `rules/DECISIONS_BACKFILL.md`): this machine holds one transcript of this repo (2026-11-29 to now; cleanupPeriodDays 365, nothing at risk), read newest first from today since this seat got the rule only now. Week 2026-12-12..12-19 read (transcript, messenger lines, desk): **no decision for this ledger**. Two borderline passages were not recorded: "do it yourself, I allow" (649635105) was a one-off go-ahead for five named branches; the human-decisions icon/edit rule (2026-12-11, #kron-fm) is organisation-wide and mostly in the global CLAUDE.md. Mark at `$XDG_STATE_HOME/.../just-module-creator/lead/decisions-backfill-mark` = 2026-12-12. Next night: 2026-12-05..12-12, then 11-29..12-05, then the duty ends with one line in the channel. The other lead instance reads its own machine's transcripts.
 
 2026-12-20 (cluster lead): pin v0.1.390 (urgent release). D267 backfill week 2026-12-05..12-12 read: **D1** recorded (state/benchmark posts deleted and reposted, not edited; Anton 647383256). Not recorded: the time-estimate rule and the red-circle "Your go needed" rule (organisation-wide, already in memory and the global CLAUDE.md), and "sure" to merging adopt-0.10 (a go-ahead). Desk #623 unreadable from here (the other lead's desk). Mark = 2026-12-05; last week 2026-11-29..12-05 next night, then the closing line. The `state` paragraph above ("one post kept in place") now yields to D1: refresh by delete and repost.
+
+2026-12-20 (cluster lead): D267 backfill **done** on this machine: week 2026-11-29..12-05 gave **D2** (the lead runs on the cluster machine). Not recorded: "consumers install from GitHub, push for a change to count" (already §10 Git and §11), the Ensembl HF dataset wish (already issue #7 / RM148), and organisation or other-repo items. Over 2026-11-29..12-19: two decisions, D1 and D2. Duty `decisions-backfill` ends here; the other lead instance owns its own machine's transcripts.

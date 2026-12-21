@@ -14,6 +14,19 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM156 — route variants_in_region through the registry's lane_range
+
+**State:** until v0.39.0 of the registry client is on PyPI and adopted · **Owner:** lead
+
+RM148's `variants_in_region` reads only this machine's `ensembl` lane: when the route sends the call
+to the registry (no lane here, or `JMC_SNAPSHOT_ROUTE=registry`) it refuses. Registry client 0.39.0
+(tagged 8de71f4, not on PyPI as of 2026-12-21) adds `RegistryClient.lane_range` (registry S37, our
+F177), the range route that refusal names. Once 0.39 is in our lockfile: route the tool through it as
+`lookup_variant` routes (`route_for`, `missed_at_registry`, `RouteInfo.answered_by`), keep the reply's
+shape (the 1000-row cap, whole-position pages and `next_step`), check that the registry's page cut
+matches the local one, and say the registry's spend in the docstring. Offline still answers locally or
+refuses. The liaison's full read of 0.39 is in docs/UPSTREAM_REGISTRY.md at f2d963d.
+
 ## RM16 — capture the outrank reason, and write `provenance.json` (absorbs RM14)
 
 **State:** waits until 2027-01-05: whether real `record_override` records that outrank a source exist to ground the grading recommendations on (the RM117 half is settled, below) · **Owner:** just-module-creator/lead
@@ -353,7 +366,7 @@ item reads "built and tested against a recorded payload", never done.
 
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
-**State:** waits until 2027-01-05: the enricher shipping a public region reader over its `ensembl` lane (format S168, their RM489, placed in **0.12** by their pm on 2026-11-30; registry S37, a minor); PyPI serves 0.9.0 on 2026-12-06, so nothing to build until 0.12 is released · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+**State:** until 2026-12-26: built and merged into build/adopt-0.12 at 6a6e295, local lane only; lands with that branch (waits on compiler 0.12.2, RM616). Registry routing is RM156 · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
 
 The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
 (`just_dna_enricher.locations`), and it already backs the verification half of #7:
