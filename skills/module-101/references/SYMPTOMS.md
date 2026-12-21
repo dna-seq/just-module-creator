@@ -311,6 +311,11 @@ taught order validates before it enriches, so a bound score meets this first. **
 again; the checks on a score's own terms and its pin run only once the rows are there. When every
 error carries this phrase, nothing else checked is wrong. The `catalog_score_terms` dossier in
 [`module-tables`](../../module-tables/GUIDE.md) says what to do with the fetched table.
+**At the registry** (`registry_publish`, `registry_check`, `remote_derive`) the same gap is `invalid_spec`:
+the server fetches no Catalog terms (registry 0.39, its D3), so enrich here and upload the table. Measured
+locally on `metaprs_cad` with the table removed (`validate`: *"Bound model 'metaprs_cad_catalog'
+(PGS002262) needs catalog_score_terms.csv rows. Run the enricher's PGS terms pass."*); the registry's
+wording is its changelog's, not yet seen from a 0.39 instance.
 
 **`validate` says `valid` and `compile` then refuses**
 **Check the modes first — that is the likely cause.** Several checks are a ladder: a warning under

@@ -165,7 +165,10 @@ itself.
 **You upload the spec, not the parquets.** The server enriches, strict-compiles and stores the artifact
 itself, which is why a published digest is **trusted rather than claimed**. `registry_publish` also
 re-runs `validate_module(strict=True)` locally first and refuses rather than shipping a spec the server
-will reject. A spec over the 25 MiB transfer bound goes up with `pack=true`, one compressed archive
+will reject. **The server's enrich does not fetch PGS Catalog terms**: a module whose `pgs.csv` binds a
+`model` to a Catalog score uploads its `catalog_score_terms.csv` (filled by `enrich_module` online, with
+`use`), and without it `registry_publish`, `registry_check` and `remote_derive` refuse it as `invalid_spec`
+(registry 0.39, its D3). A spec over the 25 MiB transfer bound goes up with `pack=true`, one compressed archive
 in place of loose files; an instance older than registry 0.27 refuses it, and `registry_health` shows
 what each one runs.
 
