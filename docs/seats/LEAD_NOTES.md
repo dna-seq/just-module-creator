@@ -4,22 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-21 ~21:30 CET (october lead, session 03da597e), the person away since ~19:45:**
+**State at 2026-12-21 ~22:40 CET (october lead, session 03da597e), the person away since ~19:45:**
 
-- **Merged and pushed on main**: RM164's `module-logo` guide + `place_logo` (4d1f717), RM162 whole (0.12 ledger owes
-  nothing; merged 2d51c75, suite 1548 passed), RM161 whole (0.11 owes nothing, 9d6d472), F299 fixed (9d5000a, red on
-  HEAD). Lead priming gained the receiver half of the integration pattern (97d70f3, builder's
-  hand-352036770830248faa6a8b74; builder told).
-- **RM163 (0.8) in progress on main directly**: gaps 1 (`pmid=NONE`, ac9bc1b) and 2 (witness fields, 2a90dfd)
-  carried; 13 rows owed (gaps 3-15). Then RM159 (0.9), RM160 (0.10), RM165 (stale ClinVar lane), RM166 (registry
-  0.39 ledger), F295.
-- **RM164 blocked: desk #927** (badge vs -lite style; held under the budget). Proposals for the 17 prod modules
-  without a logo, both styles, in `data/interim/logos/` (sheet.png), posted in #just-module-creator>logos
-  (653633829). Prod amends: the person's yes per module, and owners' tokens (only `test-sheep` on this machine).
-- **Unreleased since v0.48.46**: everything above. A release (`scripts/release.sh`) is the lead's call once RM163
-  lands or the person asks.
-- Worktree `.worktrees/integration-ledger` (branch `build/integration-ledger`) is at main 2d51c75 and unused since;
-  unlock it when RM159/160/163 end.
+- **On main and pushed (33a2958; full suite 1552 passed)**: RM164's `module-logo` + `place_logo`; RM162, RM161,
+  RM163, RM160 done (ledgers 0.8, 0.10, 0.11, 0.12 owe nothing; items moved to ROADMAP_HISTORY); F299 fixed;
+  `refresh_sidecar` now fills/re-derives the Open Targets tables and `ld_pairs.csv`. Lead priming has the
+  integration pattern's receiver half (97d70f3).
+- **Next, in order**: RM159 (0.9 ledger, 6 code rows: scoped re-derive `rederive_subjects`, `verify_written_only`,
+  Ensembl `--groups`, `RemoteSnapshots`, `enrich(clients=, rsid_index=)`, `CacheLane.named_only` in provisioning;
+  `enrich` takes all of these on 0.12.0, so each is a wrap-or-write-the-reason decision); then F295 (refuse an
+  xlsx by suffix in `draft_from_supplement`, plus a sheet-to-text step); RM165 (stale ClinVar lane: plan names the
+  Hub's newer release, `provision_caches` re-pulls a pulled lane); RM166 (registry 0.39 ledger + script support).
+- **RM164 blocked: desk #927** (badge vs -lite logo style; held under the budget). Proposals in
+  `data/interim/logos/` (sheet.png; posted 653633829). Prod amends: the person's yes per module + owners' tokens.
+- **Unreleased since v0.48.46**: all of the above. A release (`scripts/release.sh X.Y.Z "..."`) is the lead's call;
+  sensible after RM159 or now, a patch.
+- **Upstream notes for the liaison, unsent**: G6PD still drafts no CPIC rows on enricher 0.12.0 (alleles named
+  `202G>A_376A>G_1264C>G` skipped); measured 2026-12-21.
+- Worktree `.worktrees/integration-ledger` is unused (at 2d51c75; all later work went on main): unlock it.
 
 **State at 2026-12-21 ~17:20 CET (october lead, session 03da597e), the person present:**
 
