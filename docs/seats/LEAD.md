@@ -12,8 +12,9 @@ a seat for dogfooding the plugin (beta-tester?) and liaison".
 
 - **The tester's findings**, `F#` in `docs/dogfooding.md`: each sorted, as `CLAUDE.md` §7 says, into fix it here or
   surface it upstream (the second goes to the liaison); a fix moves its finding to `docs/previous_issues.md`.
-- **The repository's issues** (its watcher `issues`): the plugin keeps no consumer inbox, so a module repository's
-  seat or an author files here. Answer each on the issue; one past a patch becomes a roadmap item.
+- **The repository's issues** reach it from the liaison, which answers each on the issue (from 2026-12-21, the
+  person's word): one past a patch arrives as a roadmap item. This seat reads them only while the liaison is absent,
+  from the kit release that carries the duty `issues`; until then they reach no other seat when it is absent.
 - **The liaison**, when an upstream release asks a change here; **the pm**, a scope or a proposal.
 
 ## Releases
