@@ -182,5 +182,8 @@ are newer than the column list and are worth knowing before you hit them:
   [`literature.md`](literature.md), [`gene_metrics.md`](gene_metrics.md),
   [`gene_validity.md`](gene_validity.md), [`clinical_assertions.md`](clinical_assertions.md),
   [`gwas_effects.md`](gwas_effects.md) — the targets with a dossier of their own
+- [`resolution.md`](resolution.md) gotcha 6, the ambiguous-rsID pick: the one worked overlay on
+  `resolution.csv` (`field=rsid` to the chosen candidate, `field=status` to `resolved`), kept there because the
+  refusal that asks for it is that table's
 - [`clin_sig_concordance.md`](clin_sig_concordance.md) — the only target that can vindicate you
 - [`logs.md`](logs.md) — the other record, and the one that applies nothing
