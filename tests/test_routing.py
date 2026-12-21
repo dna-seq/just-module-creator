@@ -25,7 +25,7 @@ import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.key_compare import lane_compare
-from just_dna_enricher.lookup import VariantHint
+from just_dna_enricher.lookup import RsidStatus, VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.layout import sidecar_write_path
 from just_dna_registry.client import RegistryClient, VersionMismatchError
@@ -1091,6 +1091,29 @@ def test_the_local_translation_flattens_the_enrichers_own_status_object():
     # `ambiguous` is a @property here, and reading it is legitimate in-process — it is
     # only serialization that drops it, which is why the far side promoted it.
     assert fields["ambiguous"] in (True, False)
+
+
+def test_which_link_placed_it_and_whether_currency_was_asked_live_cross_the_seam():
+    """Enricher 0.12 (RM528, RM529), registry 0.39: `source` names the link that supplied the
+    loci, and `rsid_live_asked` says whether `rsid_state` came from a live dbSNP batch. True,
+    false (an outage, the history lane answered) and null (no live batch) are three histories,
+    so null stays null on both sides."""
+    local = VariantHint(
+        rsid="rs1801133",
+        rsid_status=RsidStatus(rsid="rs1801133", state="live", live_asked=False),
+        source="cache",
+    )
+    here = routing.variant_fields(local, proxied=False)
+    assert (here["source"], here["rsid_live_asked"]) == ("cache", False)
+    there = routing.variant_fields(
+        registry_api.VariantHintReport(rsid="rs1801133", source="dbsnp", rsid_live_asked=True),
+        proxied=True,
+    )
+    assert (there["source"], there["rsid_live_asked"]) == ("dbsnp", True)
+    unasked = routing.variant_fields(VariantHint(rsid="rs4988235"), proxied=False)
+    assert (unasked["source"], unasked["rsid_live_asked"]) == (None, None)
+    for name in ("source", "rsid_live_asked"):
+        assert name in models.VariantLookup.model_fields
 
 
 def test_a_lane_read_from_the_hub_says_so_on_both_sides_of_the_seam():

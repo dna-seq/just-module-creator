@@ -446,6 +446,10 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
                 getattr(getattr(hint, "cost", None), "served_from", []) or []
             ),
             "routes": _remote_routes(getattr(hint, "routes", None)),
+            # 0.39: which link supplied the loci, and whether currency was asked live.
+            # `rsid_live_asked` is three-valued; null is "no live batch", never false.
+            "source": getattr(hint, "source", None),
+            "rsid_live_asked": getattr(hint, "rsid_live_asked", None),
         }
 
     status = getattr(hint, "rsid_status", None)
@@ -464,6 +468,9 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
             getattr(hint, "checked", ()), snapshots=getattr(hint, "snapshots", None)
         ),
         "routes": _remote_routes(getattr(hint, "routes", None)),
+        # Enricher 0.12 (RM528, RM529): the same two answers, nested on `rsid_status` here.
+        "source": getattr(hint, "source", None),
+        "rsid_live_asked": getattr(status, "live_asked", None) if status else None,
     }
 
 

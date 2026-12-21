@@ -647,6 +647,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsid=fields["rsid"] or rsid,
             rsid_state=fields["rsid_state"],
             rsid_current=fields["rsid_current"],
+            rsid_live_asked=fields["rsid_live_asked"],
+            source=fields["source"],
             loci=jsonable(fields["loci"]),
             rsid_candidates=fields["rsid_candidates"],
             clin_sig=jsonable(fields["clin_sig"]),

@@ -1243,6 +1243,17 @@ class VariantLookup(BaseModel):
     rsid_state: str | None = Field(
         default=None, description="current | merged | withdrawn | absent — or null if unchecked."
     )
+    rsid_live_asked: bool | None = Field(
+        default=None,
+        description="Whether `rsid_state` came from a live dbSNP batch: true a completed one, "
+        "false the batch failed and the dbSNP history lane answered instead (an outage), null "
+        "no live batch was asked (an offline lookup). The same state from opposite histories.",
+    )
+    source: str | None = Field(
+        default=None,
+        description="The resolution link that supplied `loci` (e.g. `cache`, `dbsnp`, "
+        "`clinvar`); other links may still appear in `checked`. Null when nothing placed it.",
+    )
     loci: list[dict] = Field(
         description="{chrom, start, ref, alts} per mapping. `start` is the 1-based VCF "
         "position — paste it, never convert it. More than one locus means the rsID is "
