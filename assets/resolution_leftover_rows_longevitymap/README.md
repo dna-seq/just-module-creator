@@ -27,3 +27,32 @@ Each copy is `longevitymap` with the rs479744 row in place; rs776994377 (HFE, 6:
 | `r73_lm_manual` | and rs776994377, `resolved`, `source=manual` | both gone |
 
 `success: true` each time; no warning or count names a removed row. Online was not tried.
+
+## Recheck on the released 0.48.46, 2026-12-21 16:05-16:13Z (enricher 0.12.0)
+
+Upstream fixed its half and ours now says the wrong thing. The copy is `data/interim/r85_dropped`: `longevitymap`
+with its own leftover `rs479744` (`not_found`, `source=ensembl`) plus two rows appended by hand for variants no table
+in the module names — `rs4988235` with `source=manual`, `rs1421085` with `source=cache`.
+
+One offline `enrich_module` run:
+
+| row | source | after the run |
+|---|---|---|
+| rs4988235 | manual | **kept** |
+| rs1421085 | cache | dropped |
+| rs479744 | ensembl | dropped |
+
+`resolution_rows_dropped` names exactly the two dropped (`rs1421085 (resolved, source=cache)`,
+`rs479744 (not_found, source=ensembl)`), and the warning counts them: *"2 resolution.csv row(s) were there before this
+run and are not now"*. So **F268's counter works** — and **upstream's RM569 has landed**: enricher 0.12.0's writer says
+*"A `source=manual` row is the exception: a run keeps it, even for a variant no table names any more (RM569), and
+deleting the file loses it"* (`just_dna_enricher/enrich/resolution_csv.py`). The validator agrees on the same
+directory: *"resolution.csv places 1 identity(ies) no table in this module names: ['rs4988235']. The next `enrich` that
+writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its
+variant is gone for good"*.
+
+Our own three sentences in that same answer still describe the old behaviour, which is `F299`: the `note` says *"a row
+for a variant no table names is dropped, source=manual included, and `resolution_rows_dropped` names each"*, the
+drop warning says *"a recorded row for a variant no table names is dropped by an ordinary enrich"*, and the
+placement_agreement warning says *"a row for a variant no table names it drops"*. The mitigation's wording outlived
+the defect it was written for.

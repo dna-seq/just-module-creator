@@ -1326,12 +1326,16 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   `allele` with no `start`. Moved to previous_issues (2bc4178); the liaison closes its pending-fixes row.
   **F277's upstream half holds** in the same answer: `licence`, its notice, its url and `redistribution` all null for
   a CC-BY-3.0 lane, `terms_from: "registry"`.
+- **F279 verified fixed** on the release (981f019): a NUDT15 dry run with no `drugs` warns *"No drug was named, so no recommendation for NUDT15 was drafted … Run again with `drugs` to add them, one set of rows per clinical context."*
+- **Probe directories of this block** (all gitignored): `data/interim/r83_supplement/iron_prs` (F295's scaffold), `data/interim/r82_quote_build` (F298's artifact), `data/interim/r84_cpic/nudt15` (F279's scaffold), `data/interim/r85_dropped` (a copy of `data/interim/longevitymap` with two rows appended to `resolution.csv` for variants no table names, one `source=manual` (rs4988235), one `cache` (rs1421085), for F268's our-half verification).
+- **F268 is resolved on both halves (2b5263a), and F299 filed in its place.** One offline `enrich_module` over `data/interim/r85_dropped`: the `source=manual` row is kept, the `cache` and `ensembl` rows are dropped and are exactly what `resolution_rows_dropped` names. Upstream's RM569 is in enricher 0.12.0 (*"a run keeps it … and deleting the file loses it"*) and their validator says it on the directory. **F299** (medium, ours): our `note` and two warnings still say a manual row is dropped, `source=manual` included. My own status line had said "unreleased" for a half that shipped in 0.48.42.
 - **Left of the release:** `registry_publish`'s own receipt (#10, needs a polygon publish, and reproducing its case
   needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
   (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
   checked the polygon leg live when it shipped), `registry_caches`' `unreadable` lane state (nothing here is
-  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list:
-  F279, F261-F274, F44 via RM152, RM150.
+  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list, re-read today rather than trusted: F261-F274 and F279 are all resolved and filed, so
+  what is open is F215, F218, F220, F228, F258, F277, F290 and F295-F299, plus the older F34, F64, F82, F184 and
+  F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never

@@ -14,6 +14,24 @@ is usable, and what is missing.
 
 ---
 
+## F299 — `enrich_module` still says it drops a hand-placed `resolution.csv` row, which upstream now keeps
+
+**Found:** 2026-12-21 16:05-16:13Z, tester, plugin 0.48.46 (enricher 0.12.0), host MCP, one offline run · **Severity:** medium (it tells an author a hand placement is gone when it is kept, and says nothing about what really loses it) · **Status:** open, ours. Asset `assets/resolution_leftover_rows_longevitymap`, copy `data/interim/r85_dropped`.
+
+F268's own fix now reads backwards. Three sentences in one answer:
+
+- the `note`: *"a row for a variant no table names is dropped, source=manual included, and `resolution_rows_dropped` names each"*
+- the drop warning: *"a recorded row for a variant no table names is dropped by an ordinary enrich, and nothing else reports it"*
+- the placement_agreement warning: *"a row for a variant no table names it drops, and `resolution_rows_dropped` names it"*
+
+Measured on `data/interim/r85_dropped` (a `longevitymap` copy carrying three rows for variants no table names): after one offline `enrich_module`, `rs4988235` with `source=manual` is **still there**, while `rs1421085` (`cache`) and `rs479744` (`ensembl`) are gone and are the two `resolution_rows_dropped` names.
+
+That is upstream's RM569, released in enricher 0.12.0 and installed here: *"A `source=manual` row is the exception: a run keeps it, even for a variant no table names any more (RM569), and deleting the file loses it"* (`just_dna_enricher/enrich/resolution_csv.py`). Upstream's validator says the same thing in the same session, precisely: *"The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its variant is gone for good"*.
+
+So the counter works and the warning about it is correct about what was dropped; what is wrong is the rule all three sentences state. The cost is the wrong direction of caution: an author who reads them believes a placement they made by hand is already lost, and hears nothing of the one move that now loses it, which upstream names — deleting the file.
+
+`cli_map`'s `--rederive` sentence and `module-enrich` were corrected with the rest of F268's half on 2026-12-19 and want the same reading.
+
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.
@@ -60,7 +78,7 @@ The field: *"current | merged | withdrawn | absent — or null if unchecked."* B
 
 `live` is upstream's word (`just_dna_enricher/identifiers.py:174`, `state: str  # live | merged | absent | withdrawn`), passed through untouched (`routing.py:468`, `getattr(status, "state", None)`), and the registry client switches on it too (`just_dna_registry/client_cli.py:1314`, `report.rsid_state != "live"`). Nothing anywhere maps `live` to `current`, so the one state an author meets on a healthy rsID is the one the description does not list, and the word it does list is returned by nothing.
 
-The line dates from the server's first commit (`a6dd6d9`, 2026-08-11), so it has never matched. It is also a vocabulary written into a description by hand, which is what §2 asks us to generate or guard rather than keep.
+The line dates from the server's first commit (`a6dd6d9`, 2026-08-11), so it has never matched. It is also a vocabulary written into a description by hand, which is what §2 asks us to generate or guard rather than keep. `F191` is the other defect on this field and is upstream's: the value `live` itself is wrong for an rsID dbSNP classifies unsupported. Naming the word correctly does not settle that, and settling that does not name the word.
 
 ## F295 — `draft_from_supplement` names `fetch_supplementary` as what saves its input, and cannot read what `fetch_supplementary` saves
 
@@ -99,14 +117,6 @@ The refusals themselves hold, and the write is clean: a paraphrase one word off 
 The description: *"The lane's `licence`, its notice and its `redistribution` status come with every answer."* The field: *"Null means none is stated for this lane."* A MITOMAP row comes back with `licence: null`; the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0, "Attribution is the one condition". The registry passes on `CacheLane.terms`, which the enricher documents as *"the declared-use gate, not the licence"*: null where the licence refuses no declared use. So null means "nothing to refuse" on these lanes and "nobody has stated any" on `mane` and `acmg`, and the tool gives both the second reading.
 
 **Recheck on the polygon, 2026-12-21 16:20Z, plugin 0.48.46, registry 0.39.0.** The upstream half holds. The `mitomap` lane still answers `licence: null`, `licence_notice: null`, `licence_url: null`, `redistribution: null`, `terms_from: "registry"`, while the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0. Our half reads as it should: the description now says *"A null `licence` is not 'unlicensed': the source may still ask for attribution"*, and names the field `licence` rather than the registry's `terms`.
-
-## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
-
-**Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** open, upstream's: format S212, the validator's sentence fixed on their `main` (text only), the report and keeping `manual` rows filed as RM569 (a patch, proposed), none released. Our half done on main 2026-12-19, unreleased: `resolution_rows_dropped`, a manual row printed whole in `warnings`, the `note` and `cli_map` sentence corrected. Asset `assets/resolution_leftover_rows_longevitymap`.
-
-Three texts promise the opposite of what runs. The validator: *"Delete those rows: `enrich` keeps a row it is not asked about, so no run removes them"*. The enrich warning: *"A plain `enrich_module` re-run keeps every recorded row"*. Our `note`: *"An existing sidecar is authoritative and merged, never clobbered … you must DELETE it first, or stale rows persist silently"*. On three copies of longevitymap one offline run removed every row whose variant is in no table: one `not_found`, one `resolved` from the cache, one `resolved` with `source=manual`. Nothing in the result counts or names them.
-
-Dropping a leftover may well be right. Doing it unsaid is not: an author who sets a variant aside, enriches, and brings it back has lost the placement they made by hand, and the tools told them it was kept.
 
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
