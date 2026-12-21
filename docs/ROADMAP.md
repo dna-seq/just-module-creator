@@ -49,7 +49,8 @@ Lands with build/adopt-0.12.
 
 ## RM156 — route variants_in_region through the registry's lane_range
 
-**State:** until v0.39.0 of the registry client is on PyPI and adopted · **Owner:** lead
+**State:** unattended: client 0.39 is adopted on build/adopt-0.12 (2026-12-21), so build it there; the page-cut
+check against a registry waits for an instance serving 0.39 · **Owner:** lead
 
 RM148's `variants_in_region` reads only this machine's `ensembl` lane: when the route sends the call
 to the registry (no lane here, or `JMC_SNAPSHOT_ROUTE=registry`) it refuses. Registry client 0.39.0
