@@ -4,6 +4,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**2026-12-21 ~14:55 CET (october lead, session 74b93411):** issues #11 to #14 were answered by the cluster lead
+(lines at the end of this file). Added from here: [#11](https://github.com/dna-seq/just-module-creator/issues/11)
+is upstream RM595, already in enricher 0.12.1 (`pgx_draft` writes `ref` per nucleotide line at v0.12.1, none at
+v0.12.0); the reporter's draft ran on the plugin's 0.11. Answered on #11 (left open until a release floors the
+enricher at 0.12.2), and just-dna-compiler/lead told nothing is to build for it (653525250). Close #11 with the
+0.12 release once the floor is 0.12.2.
+
 **State at 2026-12-21 ~08:40 CET (session 74b93411), the person away:**
 
 - **RM156 built on `build/adopt-0.12`, pushed at bd9ce52**: `variants_in_region` routes to the registry's
