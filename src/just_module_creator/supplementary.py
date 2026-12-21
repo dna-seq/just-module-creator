@@ -20,6 +20,7 @@ world. Every function here keeps them apart and says which rung answered.
 from __future__ import annotations
 
 import csv
+import gzip
 import re
 import zipfile
 from collections import Counter
@@ -581,6 +582,44 @@ def sheet_to_csv(
         estimates_unread=unread,
         unread_examples=examples,
     )
+
+
+def table_without_columns(table: Path, drop: Sequence[str], destination: Path) -> list[str]:
+    """A text table written again as CSV without the named columns; returns them as found.
+
+    For a drafter that binds a column by its header's alias and has no way to leave one unread
+    (F303: a ``Position`` on another build matches ``start`` on its own). Read as the drafter
+    reads it: utf-8 with or without a BOM, gzipped or not, the header sniffed for a comma or a
+    tab. Names match the header case-insensitively; one that matches nothing is refused with
+    the header listed, so a typo never drafts with the column still in.
+    """
+    opener = gzip.open if table.read_bytes()[:2] == b"\x1f\x8b" else open
+    with opener(table, "rt", encoding="utf-8-sig", newline="") as handle:
+        header = handle.readline()
+        try:
+            dialect = csv.Sniffer().sniff(header, delimiters=",\t")
+        except csv.Error as exc:
+            raise SupplementaryError(
+                f"{table.name}'s header is neither comma- nor tab-delimited."
+            ) from exc
+        names = next(csv.reader([header], dialect))
+        rows = list(csv.reader(handle, dialect))
+    folded = [name.strip().casefold() for name in names]
+    unknown = [name for name in drop if name.strip().casefold() not in folded]
+    if unknown:
+        listed = ", ".join(repr(name.strip()) for name in names if name.strip())
+        raise SupplementaryError(
+            f"{', '.join(repr(n) for n in unknown)} names no column of {table.name}; "
+            f"its header is {listed}."
+        )
+    gone = {name.strip().casefold() for name in drop}
+    keep = [i for i, name in enumerate(folded) if name not in gone]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow([names[i] for i in keep])
+        writer.writerows([row[i] if i < len(row) else "" for i in keep] for row in rows)
+    return [names[i].strip() for i, name in enumerate(folded) if name in gone]
 
 
 # One signed decimal, exponent allowed. U+2212 MINUS SIGN is folded to "-" before matching,

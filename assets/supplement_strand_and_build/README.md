@@ -95,3 +95,17 @@ a `licensing.csv` row for `cho2024_urate` at layer `annotation` with `declared_u
 every licence cell empty — matching the drafter's own closing line, *"The supplement supplies no
 licence terms. Check the article's terms in the module's licence row."* `draft_digest` stays empty
 because a local paper has no draft projection upstream, which is the honest "no copy established".
+
+## After the fix (lead, 2026-12-21, from the checkout through the in-process server)
+
+The same saved table, the same bindings, `dry_run=true`:
+
+- **F302**, coordinates bound: still 2 forward and 267 `prs_supplement_locus_mismatch` stubs (upstream's
+  reason, right per row), and now one sentence in `source_findings` and as `next_step`: *"267 of 270
+  rows give a position other than where Ensembl places their rsID on GRCh38 ... usually one fact,
+  coordinates on another build (GRCh37), not 267 decisions. Check one row with
+  lookup_old_assembly(...); if it names that row's rsID, re-run with ignore_columns=[...]"*, with the
+  cost of declaring GRCh37 instead (every term a stub). It reads; it decides neither repair.
+- **F303**, `ignore_columns=["Chromosome", "Position"]` on the file as saved: 179 forward, 1 flipped,
+  89 stubs (31 palindromic, 58 strand-ambiguous), the footnote refused, the numbers the hand-trimmed
+  CSV gave, with no edit outside the tool. The copy the drafter read is named in `source_findings`.

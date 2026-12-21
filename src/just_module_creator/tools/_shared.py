@@ -25,6 +25,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
 from just_dna_compiler.models import CompilationResult
 from just_dna_enricher.answer_store import StoreSetting, answer_run
+from just_dna_enricher.locations import default_ensembl_cache_dir
 from just_dna_format.pgs import PgsRow
 from just_dna_format.vocab import VALID_DECLARED_USE
 from mcp_types.version import MODERN_PROTOCOL_VERSIONS
@@ -350,3 +351,16 @@ def on_modern_wire(ctx: Context) -> bool:
     """
     rc = ctx.request_context
     return rc is not None and rc.protocol_version in MODERN_PROTOCOL_VERSIONS
+
+
+def supplementary_cache_dir(settings: Settings) -> Path:
+    """Where supplements and the tables made from them live: beside the ecosystem's other caches,
+    never inside a spec directory.
+
+    A name absent from `specfiles.RECOGNIZED_SPEC_FILES` is dropped by the next server-side
+    rebuild, so our own downloads live where the enricher keeps its snapshots. `JMC_WORKSPACE`
+    wins when it is set, so containment still holds.
+    """
+    if settings.workspace:
+        return resolve_dir(str(settings.workspace), settings, must_exist=False) / "supplementary"
+    return default_ensembl_cache_dir().parent / "supplementary"

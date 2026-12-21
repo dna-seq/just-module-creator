@@ -262,6 +262,14 @@ second trait saved from the same sheet never overwrites the first's `saved_path`
 Ferritin and the meta-analysis column (`#4`) take the drafter from 0 terms to 40 of 42 rows; the two
 it refuses are a `3.5 kb del` allele and a `-` rsid, which no option should paper over.
 
+**A table's coordinates may be another build's.** The drafter checks each term against where
+Ensembl places its rsID on GRCh38, so a GRCh37 table stubs almost every row as a locus mismatch; it
+then says so once, as the likely build, rather than as one decision per row. Settle it on one row
+with `lookup_old_assembly`; if the table is GRCh37, `draft_from_supplement(ignore_columns=[...])`
+leaves the chromosome and position columns unread so each rsID places its own term (Cho 2024's
+urate table went from 2 forward to 179). `columns` can only rebind a header; `ignore_columns` is
+how a column the drafter would pick up by its name is left out.
+
 **Worked example, end to end** — the file a reader may already have on disk as
 `11357_2025_2044_MOESM2_ESM.csv` is not a Springer artifact at all. It is sheet `ST8` of
 `11357_2025_2044_MOESM2_ESM.xlsx`, exported locally to CSV. Reproducing it: DOI from `pdfinfo` →

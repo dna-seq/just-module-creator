@@ -37,6 +37,7 @@ whole task on it, which is what the flag did.
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import re
 import time
@@ -168,6 +169,7 @@ from just_module_creator.tools._shared import (
     offline_for,
     resolve_dir,
     resolve_source,
+    supplementary_cache_dir,
 )
 
 log = get_logger()
@@ -208,6 +210,47 @@ _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
 # codec error from a layer the author never called. Refused here by what the bytes are, each kind
 # told the step that does reach a table; until the installed enricher refuses by format itself
 # (RM622, S233), this is the only place the format is named.
+def _without_columns(
+    table: Path, ignore: list[str], settings: Settings
+) -> tuple[Path, list[str]]:
+    """F303: upstream binds a header by its alias whatever the author wants, and its `--column`
+    cannot unbind a field, so a column is left unread by leaving it out of a copy the drafter
+    reads. The copy goes to the cache (a spec directory drops invented files), named by the file
+    and the columns so two choices never share one path."""
+    key = "\0".join(sorted(name.strip().casefold() for name in ignore))
+    digest = hashlib.sha256(f"{table.resolve()}\0{key}".encode()).hexdigest()[:8]
+    stem = table.name.removesuffix(".gz").rsplit(".", 1)[0]
+    destination = supplementary_cache_dir(settings) / f"{stem}.without.{digest}.csv"
+    try:
+        dropped = supplementary.table_without_columns(table, ignore, destination)
+    except supplementary.SupplementaryError as exc:
+        raise ToolError(str(exc)) from exc
+    return destination, dropped
+
+
+# F302: upstream's stub reason, named here as a string because the constant is private; a test
+# holds it to `PRS_SUPPLEMENT_STUB_REASONS`. Per row the reason is right. Over most of a table it
+# is one fact (the table's coordinates are another build's), and the answer says so once
+# instead of handing over a stub per row. The threshold is a reading, not a verdict: the hint
+# names the call that settles it and both repairs, and decides neither.
+_LOCUS_MISMATCH = "prs_supplement_locus_mismatch"
+
+
+def _build_mismatch_hint(groups: Mapping[str, Sequence[str]], rows_read: int) -> str | None:
+    mismatched = len(groups.get(_LOCUS_MISMATCH, []))
+    if mismatched < 3 or 2 * mismatched <= rows_read:
+        return None
+    return (
+        f"{mismatched} of {rows_read} rows give a position other than where Ensembl places "
+        "their rsID on GRCh38. Across most of a table that is usually one fact, coordinates on "
+        f"another build (GRCh37), not {mismatched} decisions. Check one row with "
+        "lookup_old_assembly(chrom=, start=, ref=, alts=); if it names that row's rsID, re-run "
+        "with ignore_columns=[<the chromosome and position headers>] so each rsID places its "
+        "own term. Declaring the module GRCh37 instead checks no strand: every term would be "
+        "a stub."
+    )
+
+
 def _refuse_a_workbook(table: Path) -> None:
     if not table.is_file():
         return
@@ -2663,21 +2706,25 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         citation: str | None = None,
         columns: list[str] | None = None,
         frequency_of: str | None = None,
+        ignore_columns: list[str] | None = None,
         dry_run: bool = False,
         offline: bool = False,
         ctx: Context | None = None,
     ) -> DraftResult:
         """Draft `model_terms.csv` for one local additive score from its paper's supplement.
 
-        `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a
-        workbook is refused by name, and `read_supplementary(save_from_row=)` writes one of its
-        sheets out as the CSV this reads (with `save_estimate_column` for a cell packing an effect
-        with its interval, `save_keep_column` for one trait of a long table). `model` names the local score; one already bound to a
-        PGS Catalog score in pgs.csv is refused. `source` names the paper, `citation` gives it
-        as `pmid:N` or `doi:X`, and `phenotype` the outcome, which becomes its `meta.csv` row.
-        Headers are matched by common names; `columns` binds the rest as `FIELD=HEADER` (`rsid`,
-        `chrom`, `start`, `effect_allele`, `other_allele`, `coefficient`, `frequency`).
-        `frequency_of` says whose frequency a column is (`effect` or `minor`).
+        `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a workbook
+        is refused by name, and `read_supplementary(save_from_row=)` writes one of its sheets out as
+        the CSV this reads (with `save_estimate_column` for a cell packing an effect with its
+        interval, `save_keep_column` for one trait of a long table). `model` names the local score;
+        one already bound to a PGS Catalog score in pgs.csv is refused. `source` names the paper,
+        `citation` gives it as `pmid:N` or `doi:X`, and `phenotype` the outcome, which becomes its
+        `meta.csv` row. Headers are matched by common names; `columns` binds the rest as
+        `FIELD=HEADER` (`rsid`, `chrom`, `start`, `effect_allele`, `other_allele`, `coefficient`,
+        `frequency`). `frequency_of` says whose frequency a column is (`effect` or `minor`).
+        `ignore_columns` names headers not to read at all (a position on another build, so each rsID
+        places its own term); the drafter then reads a copy without them, in the supplementary
+        cache.
 
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
@@ -2690,6 +2737,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         target = resolve_dir(spec_dir, settings)
         table = resolve_source(file, settings)
         _refuse_a_workbook(table)
+        ignored: list[str] = []
+        if ignore_columns:
+            table, ignored = await run_sync(
+                lambda: _without_columns(table, ignore_columns, settings)
+            )
         eff_offline = offline_for(settings, offline)
         if ctx:
             await narrate(ctx, f"Drafting {model}'s terms from {table.name} into {target.name}")
@@ -2728,6 +2780,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         }
         dropped = len(result.groups.get(_ZERO_DROPPED, []))
         findings = result.lines(dry_run)
+        if ignored:
+            findings.append(
+                f"just-module-creator: read without {', '.join(ignored)}, from a copy at {table}."
+            )
+        build_hint = _build_mismatch_hint(result.groups, result.rows_read)
+        if build_hint:
+            findings.append(f"just-module-creator: {build_hint}")
         if sum(withheld.values()) != result.refused + dropped:
             findings.append(
                 f"just-module-creator: `withheld` sums to {sum(withheld.values())}, upstream "
@@ -2735,7 +2794,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 "not classify was reported, so read the groups above rather than `withheld`."
             )
         stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
-        if dry_run:
+        if build_hint:
+            next_step = build_hint + (" Nothing was written." if dry_run else "")
+        elif dry_run:
             next_step = (
                 "Preview only, nothing written"
                 + (f"; {stubbed} term(s) would be stubs to decide" if stubbed else "")

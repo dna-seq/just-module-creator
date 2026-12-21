@@ -47,7 +47,7 @@ from just_dna_enricher.gene_spans import SPAN_REASONS, GeneSpanError, gene_span
 from just_dna_enricher.grch37 import recover_rsid
 from just_dna_enricher.lane_io import LaneInspectionError
 from just_dna_enricher.literature import EuropePmcClient
-from just_dna_enricher.locations import default_ensembl_cache_dir, resolve_ensembl_reference
+from just_dna_enricher.locations import resolve_ensembl_reference
 from just_dna_enricher.resolver import EnsemblReferenceError
 from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
 from just_dna_format.vrs import contig_length, normalize_chrom
@@ -109,6 +109,7 @@ from just_module_creator.tools._shared import (
     jsonable,
     offline_for,
     resolve_dir,
+    supplementary_cache_dir,
     to_alterations,
     to_findings,
     to_published_versions,
@@ -2365,18 +2366,6 @@ def _esm_service(services: NetworkServices) -> HttpService:
     )
 
 
-def _supplementary_cache(settings: Settings) -> Path:
-    """Beside the ecosystem's other caches, never inside a spec directory.
-
-    A name absent from `specfiles.RECOGNIZED_SPEC_FILES` is dropped by the next
-    server-side rebuild, so our own downloads live where the enricher keeps its
-    snapshots. `JMC_WORKSPACE` wins when it is set, so containment still holds.
-    """
-    if settings.workspace:
-        return resolve_dir(str(settings.workspace), settings, must_exist=False) / "supplementary"
-    return default_ensembl_cache_dir().parent / "supplementary"
-
-
 def _supplementary_list(
     services: NetworkServices, doi: str | None, pmid: str | None, pmcid: str | None
 ) -> SupplementaryList:
@@ -2494,7 +2483,7 @@ def _supplementary_fetch(services: NetworkServices, url: str) -> SupplementaryFe
                 "challenge or a landing page). Nothing was saved."
             ),
         )
-    target = _supplementary_cache(services.settings)
+    target = supplementary_cache_dir(services.settings)
     target.mkdir(parents=True, exist_ok=True)
     destination = target / name
     destination.write_bytes(response.content)
@@ -2582,7 +2571,7 @@ def _read_workbook(
                 sheet,
                 save_from_row,
                 save_to_row,
-                _supplementary_cache(settings) / name,
+                supplementary_cache_dir(settings) / name,
                 estimate_column=estimate_column,
                 keep_column=keep_column,
                 keep_values=keep_values,

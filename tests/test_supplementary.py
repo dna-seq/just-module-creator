@@ -18,6 +18,7 @@ import httpx
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.prs_supplement_draft import PRS_SUPPLEMENT_STUB_REASONS
 from openpyxl import Workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
@@ -25,7 +26,7 @@ from openpyxl.cell.text import InlineFont
 from just_module_creator import net
 from just_module_creator import supplementary as S
 from just_module_creator.net import HttpService, ServiceGate, build_services
-from just_module_creator.tools import research
+from just_module_creator.tools import passes, research
 
 
 @pytest.mark.parametrize(
@@ -1118,3 +1119,70 @@ async def test_shaping_without_a_save_or_half_a_filter_is_refused(make_client, t
                 "read_supplementary",
                 {**base, "save_from_row": 1, "save_keep_values": ["BMI"]},
             )
+
+
+# --------------------------------------------------------------------------- #
+# F302, F303: a table on another build, and a column the author leaves unread
+# --------------------------------------------------------------------------- #
+def test_the_locus_mismatch_name_is_upstreams_stub_reason() -> None:
+    """The constant is private upstream, so its value is spelled here; this holds it."""
+    assert passes._LOCUS_MISMATCH in PRS_SUPPLEMENT_STUB_REASONS
+
+
+def test_a_table_mostly_off_its_rsids_is_named_once_as_a_build() -> None:
+    rows = [f"rs{n}" for n in range(267)]
+    hint = passes._build_mismatch_hint({passes._LOCUS_MISMATCH: rows}, 270)
+    assert hint is not None
+    assert hint.startswith("267 of 270 rows")
+    assert "lookup_old_assembly" in hint and "ignore_columns" in hint
+    assert passes._build_mismatch_hint({passes._LOCUS_MISMATCH: rows[:2]}, 2) is None, "too few"
+    assert passes._build_mismatch_hint({passes._LOCUS_MISMATCH: rows[:135]}, 270) is None
+    assert passes._build_mismatch_hint({}, 270) is None
+
+
+def test_named_columns_are_left_out_of_a_tab_or_gzipped_table(tmp_path: Path) -> None:
+    text = "SNP\tChromosome\tPosition\tEffect allele\tEffect\nrs738408\t22\t44324730\tT\t0.05\n"
+    plain = tmp_path / "st3.tsv"
+    plain.write_text(text, encoding="utf-8")
+    packed = tmp_path / "st3.tsv.gz"
+    packed.write_bytes(gzip.compress(("\ufeff" + text).encode("utf-8")))
+    for source in (plain, packed):
+        out = tmp_path / f"{source.name}.csv"
+        dropped = S.table_without_columns(source, ["position", " CHROMOSOME "], out)
+        assert dropped == ["Chromosome", "Position"]
+        assert out.read_text(encoding="utf-8").splitlines() == [
+            "SNP,Effect allele,Effect",
+            "rs738408,T,0.05",
+        ]
+    with pytest.raises(S.SupplementaryError, match="'Pos' names no column"):
+        S.table_without_columns(plain, ["Pos"], tmp_path / "never.csv")
+    assert not (tmp_path / "never.csv").exists()
+
+
+async def test_the_drafter_reads_a_copy_without_the_ignored_columns(make_client, tmp_path) -> None:
+    table = tmp_path / "st3.csv"
+    table.write_text(
+        'rsid,Chromosome,Position,Effect allele,Other allele,"Effect (SD, minor allele)"\n'
+        "rs4988235,2,136608646,A,G,0.12\n"
+        "rs1801133,1,11856378,A,G,0.05\n",
+        encoding="utf-8",
+    )
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        drafted = (
+            await client.call_tool(
+                "draft_from_supplement",
+                {**_draft_args(spec, table), "ignore_columns": ["Position", "Chromosome"]},
+            )
+        ).data
+        with pytest.raises(ToolError, match="names no column"):
+            await client.call_tool(
+                "draft_from_supplement", {**_draft_args(spec, table), "ignore_columns": ["bp"]}
+            )
+    assert drafted.candidates == 2
+    note = next(f for f in drafted.source_findings if "read without" in f)
+    assert "Chromosome, Position" in note and str(tmp_path / "supplementary") in note
+    assert not any(f.startswith("columns dropped") for f in drafted.source_findings), (
+        "the drafter never saw the two columns, so it had nothing left over to drop"
+    )
+    assert table.read_text(encoding="utf-8").startswith("rsid,Chromosome,Position"), "untouched"
