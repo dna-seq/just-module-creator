@@ -293,7 +293,7 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 
 - gap 1 (`pmid=NONE` + `doi` (§1.5) contradicted in the studies dossier.) — carried: ac9bc1b (`studies.md` gotcha 2 measured on 0.12.1: `NONE` + `doi`, a DOI in `pmid` refused; the parked line removed; `find-evidence` routes a preprint there)
 - gap 2 (Verification witness fields (§1.13, §2 step 10).) — carried: 2a90dfd (`verification.md`: `checked_source`, `witness_source`, `independence`; `module-publish`: a self-consistent green is unchecked)
-- gap 3 (Open Targets and LD passes have no local tool (§1.2.3, §1.2.4, §1.14).) — owed: RM163
+- gap 3 (Open Targets and LD passes have no local tool (§1.2.3, §1.2.4, §1.14).) — carried: be94871 (`refresh_sidecar` rosters the three Open Targets tables and `ld_pairs.csv`, `tests/test_refresh.py` runs the real pass; `cli_map` maps both commands and writes why `clinvar-gkm lookup` stays out; the four dossiers' *Running it*)
 - gap 4 (Stale resolution teaching (§1.18, §1.36, §2 step 14).) — carried: 877689b (`resolution.md`: no GraphQL leg, the seven provenance columns, RM382's fourth missing-row cause, banner re-dated; CLAUDE.md's GraphQL line)
 - gap 5 (Stale CPIC roadworks (§1.8).) — carried: e657588 (`allele_function.md` re-measured on enricher 0.12.0 offline: DPYD 84 and RYR1 347 rows draft; G6PD still drafts none, with its guard)
 - gap 6 (New `studies.csv` columns untaught (§1.6).) — carried: 01b9c1e (`studies.md`: the 0.8 columns, their refusals measured on 0.12.1; `diplotypes.md`: `negatives`, `category`)
