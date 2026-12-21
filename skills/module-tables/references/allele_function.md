@@ -249,7 +249,7 @@ shipped CPIC snapshot's 1,361 alleles:
 | fail it but **legal** as a haplotype name (silently dropped) | 693 |
 | fail both (a name with a space or comma) | 70 |
 
-Eleven CPIC genes lose **every** allele: `ABCG2, CACNA1S, CFTR, DPYD, G6PD, HLA-A, HLA-B, IFNL3,
+**Measured on 0.6-era packages, superseded below for DPYD and RYR1:** eleven CPIC genes lost **every** allele: `ABCG2, CACNA1S, CFTR, DPYD, G6PD, HLA-A, HLA-B, IFNL3,
 MT-RNR1, RYR1, VKORC1`. Run `just-dna-enricher draft <dir> --gene DPYD --use non-commercial` and you get
 248 individual skip warnings and `added 0 row(s)`. (Two skips in `pgx_draft` are un-aggregated, not
 one: measured on that same `--gene DPYD` run, 84 lines of *"… is not a star-allele string —
@@ -259,18 +259,13 @@ alleles are perfectly authorable by hand** — the block is the provider, not th
 `reference_examples/apoe_epsilon/README.md:56-59` records the model half of this fix and states the
 provider stays strict; nobody measured what that costs.
 
-> 🚧 **ROADWORKS — `draft --gene` is unusable for eleven CPIC genes, and says so only in the row count.**
-> **Current state.** Re-confirmed against the shipped snapshot. For `ABCG2, CACNA1S, CFTR, DPYD,
-> G6PD, HLA-A, HLA-B, IFNL3, MT-RNR1, RYR1, VKORC1` the drafter emits a wall of per-allele skip
-> lines and then `added 0 row(s)`. There is **no** warning saying "this gene is not draftable"; the
-> zero is the whole diagnosis, and it looks like "nothing to do" rather than "everything was
-> refused".
-> **Expected state.** The model accepts these names, so the right end state is either a provider
-> that drafts them or an explicit refusal naming the gene. Neither exists.
-> **Guard.** For those eleven genes, **hand-author `allele_function.csv`** from CPIC's table and do
-> not treat `added 0 row(s)` as a clean run. And note the second failure that rides along: a draft
-> that adds zero rows also writes **no `SourceRow`**, so the module can end up with no
-> `licensing.csv` entry for CPIC at all — see `licensing.md`. Write that row yourself.
+> **Re-measured 2026-12-21 on enricher 0.12.0, offline, the local CPIC lane** (`just-dna-enricher draft --gene G
+> --use non-commercial --offline`): **DPYD drafts** (84 `allele_function.csv` rows, 164 haplotypes) and so does
+> **RYR1** (347, 657); upstream RM253 (0.8) fixed the HGVS-named alleles the eleven-gene list above was about.
+> **G6PD still drafts nothing**: each allele is skipped as *"not a star-allele string or an HGVS-named allele this
+> drafter can write"* and no table is written. For G6PD hand-author `allele_function.csv` from CPIC's table, and
+> write its CPIC licence row yourself, since a draft that adds nothing writes none (`licensing.md`). The other
+> genes of the old list were not re-measured; read the draft's row counts and warnings before trusting a run.
 
 ### 5. 408 CPIC statuses map to a blank cell, without a warning
 
