@@ -34,15 +34,21 @@ It blocks, and there is no task id and nothing to poll — the tool is declared 
 **Ensembl cache → ClinVar snapshot → live Ensembl → gnomAD** — and three checks fold in: the reference
 base, `clin_sig`, and rsID currency. Snapshots are provisioned from HuggingFace when absent.
 
+**Offline, an rsID the Ensembl snapshot lacks is asked of the `dbsnp_history` lane** (enricher 0.11, RM501):
+dbSNP's merged and unsupported ids, so a merge is placed under its current id and a retired one recorded
+`withdrawn`. Without the lane those rsIDs stay unplaced and a strict compile refuses naming the history
+snapshot. Get it with `provision_caches(lanes=["dbsnp_history"])`; it is read where
+`JUST_DNA_DBSNP_HISTORY_CACHE` points, else under the cache base. Online the live sources answer first, and the
+lane judges an id dbSNP serves with no placement (0.12, RM515).
+
 **`offline=True` is not a cheaper version of the same run.** It restricts to local caches, and the
 reference check — the only thing that can catch a shifted coordinate — **does not run** unless
 `sequence_uri` names a host FASTA whose contigs match GRCh38. Read `ref_not_checked` and `ref_checked`:
 an empty `ref_mismatches` with `ref_not_checked` set means *unchecked*, never *clean*. A FASTA can bind
 some contigs and not others (Ensembl's primary assembly fails GRCh38's digest on several);
 `warnings` names the contigs it did not read, and the VRS coverage line names the alleles left without an id.
-**Online, a FASTA replaces the remote reference instead of adding to it**: a contig it does not bind gets no
-bases at all, where leaving `sequence_uri` out would have read the remote reference. On a networked run pass
-only a FASTA that binds every contig (NCBI's `GCF_000001405.40` does), or none. Online, `sequence_uri` may
+**Online, a contig the FASTA does not bind is read from the remote reference** (enricher 0.12, RM504), so a
+partial FASTA costs an online run nothing; offline those contigs get no bases. Online, `sequence_uri` may
 instead name another seqrepo service than the default one: the registry serves GRCh38 at
 `seqrepo+https://module-registry.just-dna.life/api/v1/seqrepo` (the polygon at `module-polygon.just-dna.life`).
 The tool asks it for chromosome 1 before the run and refuses a URL that does not answer; offline it refuses.
