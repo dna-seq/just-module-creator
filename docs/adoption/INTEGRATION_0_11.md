@@ -152,9 +152,9 @@ S181 | yes | resolution.md:255-265 | the registry's request behind RM501; covere
 
 The finder's table above locates evidence; these are the lead's calls on its possible gaps. Each owed row is built under RM161 in `docs/ROADMAP.md`, which names this ledger as its list; a row turns `carried`  with the commit that carries it.
 
-- gap 1 (`LiteratureRow.supplementary_files` (RM496)) — owed: RM161
-- gap 2 (RM496 quote-settling semantics) — owed: RM161
-- gap 3 (module-voice GUIDE.md:95-96 stale) — owed: RM161
+- gap 1 (`LiteratureRow.supplementary_files` (RM496)) — carried: cd28234 (`literature.md`: the column and its producer; counts asked of the model)
+- gap 2 (RM496 quote-settling semantics) — carried: cd28234 (`QUOTING.md`: a body miss settles only when `supplementary_files` is false; re-run then recompile for an overstated `quotes_checked`)
+- gap 3 (module-voice GUIDE.md:95-96 stale) — carried: 1f5e47c (`module-voice` says the check reads each register since 0.11)
 - gap 4 (Strict history-miss refusal phrases) — owed: RM161
 - gap 5 (dbsnp_history routing) — owed: RM161
 - gap 6 (RM505 `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`) — owed: RM161
