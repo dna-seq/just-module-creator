@@ -22,6 +22,26 @@ The plugin owns no schema; everything comes from four upstream packages and two 
 The compiler's and the registry's liaisons map their minors already: ask them before mapping one yourself, and ask
 before filing a defect in a library under both of you.
 
+## An upstream minor's preview (upstream-preview)
+
+Both upstreams that ship minors we adopt publish an integration note before their cut, and this seat receives it
+(the person to the seat-builder, 2026-12-21: "release produces integration artifact, repo corr notifies downstream
+... on preview; downstream takes preview and release integration docs ... builds the preview branch (on preview)
+which turns into adoption branch (on release cut)"; kit D366, handed by agents-kit/builder the same day):
+
+- **just-dna-compiler**: its draft `docs/INTEGRATION_0_<n>.md` on its `0.<n>` branch; `just-dna-compiler/correspondence`
+  sends it once complete (their D25).
+- **just-dna-registry**: its `docs/INTEGRATION_<minor>.md`, from 0.39 on (their D4, D7); `just-dna-registry/correspondence`
+  sends it.
+
+For each note: say in `#just-module-creator>upstream` when a draft is ready and each time it grows; run the preview
+probe, our suite against the upstream's branch through git pins or wheels in a `.worktrees/liaison-preview-*`
+worktree, never in a tracked file on `main`; hand the pm (the lead while the pm's card is dark) the note at a named
+commit with the probe's result, which feeds our ledger `docs/adoption/INTEGRATION_0_<minor>.md` (D4); and send what
+the probe finds to that upstream's correspondence before their cut, as "Its upstreams" files it. The lead builds the
+preview branch, which becomes the adoption branch at the upstream's publish; who fills the ledger's rows is the pm's and the lead's primings' to say. Agreed:
+nothing checks it.
+
 ## The repository's issues
 
 Its watcher `issues` says each event on this repository's own issues: the plugin keeps no consumer inbox, so
