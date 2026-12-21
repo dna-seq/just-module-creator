@@ -1231,3 +1231,25 @@ async def test_the_build_reading_reaches_next_step_in_both_modes(
     for answer in (preview, applied):
         assert "lookup_old_assembly" in answer.next_step
         assert any(f.startswith("just-module-creator: 267 of 270") for f in answer.source_findings)
+
+
+@pytest.mark.parametrize("tool", ["describe_supplementary", "read_supplementary"])
+async def test_a_workbook_outside_the_workspace_is_refused(make_client, tmp_path, tool) -> None:
+    """RM168: both readers resolve their path like every other tool, so `JMC_WORKSPACE` holds.
+
+    The same workbook is read inside the workspace first, so the refusal is the boundary's and
+    not a file the reader could not open.
+    """
+    inside = tmp_path / "work"
+    inside.mkdir()
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    args = {"sheet": "ST2", "limit": 1} if tool == "read_supplementary" else {}
+    async with make_client(offline_settings(workspace=str(inside))) as client:
+        read = await client.call_tool(tool, {"path": str(_score_book(inside / "esm.xlsx")), **args})
+        assert read.data.path == str(inside / "esm.xlsx")
+        refused = await client.call_tool(
+            tool, {"path": str(_score_book(outside / "esm.xlsx")), **args}, raise_on_error=False
+        )
+    assert refused.is_error
+    assert "outside the configured workspace" in refused.content[0].text

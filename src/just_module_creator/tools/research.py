@@ -109,6 +109,7 @@ from just_module_creator.tools._shared import (
     jsonable,
     offline_for,
     resolve_dir,
+    resolve_source,
     supplementary_cache_dir,
     to_alterations,
     to_findings,
@@ -2497,7 +2498,8 @@ def _supplementary_fetch(services: NetworkServices, url: str) -> SupplementaryFe
 
 
 def _describe_workbook(path: str, settings: Settings) -> SupplementaryDescription:
-    resolved = Path(path)
+    # RM168: through `resolve_source`, so `JMC_WORKSPACE` contains what is read too.
+    resolved = resolve_source(path, settings)
     if not resolved.is_file():
         raise ToolError(f"No such file: {path}")
     sheets, titles = supplementary.workbook_sheets(resolved)
@@ -2540,7 +2542,7 @@ def _read_workbook(
     keep_values: list[str] | None = None,
     estimate_column: str | None = None,
 ) -> SupplementaryRows:
-    resolved = Path(path)
+    resolved = resolve_source(path, settings)
     if not resolved.is_file():
         raise ToolError(f"No such file: {path}")
     if offset < 0 or limit < 1:

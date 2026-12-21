@@ -9,6 +9,18 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM168 — the supplementary readers resolve their path like every other tool
+
+**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-21, seen building F295.
+
+`read_supplementary` and `describe_supplementary` take `Path(path)` as given, never `_shared.resolve_dir`, so
+`JMC_WORKSPACE` does not contain what they read (reads only; their writes already go to the resolved
+`supplementary_cache_dir`). CLAUDE.md §2: every path resolves through `resolve_dir`. Build: resolve the path
+through it (or `resolve_source`, as `draft_from_supplement` does), with a test that a path outside a set workspace
+is refused.
+
+**Shipped:** both readers resolve through `_shared.resolve_source`; a tool-level test reads a workbook inside the workspace and is refused the same workbook outside it, for each tool (red on HEAD).
+
 ## RM165 — a held snapshot lane the Hub has superseded: say so, and offer the re-pull
 
 **State:** done 2026-12-22 (lead), residuals: the plan row's Hub comparison, owed upstream (handed to the liaison) · **Owner:** lead · **Opened** 2026-12-21, found building RM162 gap 7.
