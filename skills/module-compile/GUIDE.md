@@ -145,14 +145,11 @@ That is the guarantee the format makes, and it holds wherever you wrote a value:
 can live on the row or in `defaults:`, and `reverse` re-emits them in the other place, because the
 signature folds `defaults:` into each row before hashing.
 
-🚧 **ROADWORKS — a reverse costs you the VRS ids while every identity check calls the round trip
-lossless.** `reverse_module` writes eleven columns of `resolution.csv` and drops seven, including
-`vrs_id`, `vrs_spec` and `caid`. Because none of them is in `RESOLUTION_FACT_FIELDS`,
-`compile → reverse → compile` reproduces `content_signature`, `resolution_signature` **and**
-`artifact.digest` exactly — so nothing tells you. **Guard:** keep the authored `resolution.csv` in
-version control, and re-mint before publishing anything built from a reverse. **`reverse` is a fixed
-point, not a backup** — it also cannot restore `authorship`, the verification record or the closure.
-**The module in your repository is the source of truth.**
+**A reverse brings `resolution.csv` back nearly whole, and still is not a backup.** `reverse_module`
+writes back every resolution column the artifact carries, VRS ids, `caid`, `authority`, `rsid_status` and
+`fetched_at` included; it leaves out `rsid_alternates` and `rsid_current`, which describe dbSNP at a moment
+(re-run `enrich_module` for those). **`reverse` is a fixed point, not a backup**: it cannot restore
+`authorship`, the verification record or the closure. **The module in your repository is the source of truth.**
 
 ## Check what you actually shipped
 

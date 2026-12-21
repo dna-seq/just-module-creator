@@ -75,26 +75,23 @@ attested, shipped — and **materialized into other tables rather than published
   resolution table at all: `reference_examples/cyp2c9_warfarin_grch37/resolution.csv` carries three,
   hand-recorded from `just-dna-enricher hint recover` output (its README §"Where the coordinates came
   from"). Everything on such a row is the author's.
-- **compiler-stamped — `reverse_module`.** Rebuilds the whole file from `weights.parquet` plus the
-  positional parquets, writing 11 columns only and forcing `source="reversed"`, `status="resolved"`,
-  `fetched_at=""` (`compiler.py`). Authored provenance is not preserved; it is *discarded*.
+- **compiler-stamped — `reverse_module`.** Rebuilds the file from the parquets' `resolution_loci`
+  (every variant parquet and `studies.parquet`'s `proxy_loci` carry them), writing back every
+  `ResolutionRow` column a locus carries: the header is `REVERSED_RESOLUTION_FIELDS`, and the columns it
+  leaves out are named with their reason in `parquets.RESOLUTION_LOCUS_EXCLUDED`. `authority`, `caid`,
+  `vrs_id`/`vrs_spec`, the placement witness and verdict, `status`, and since 0.12 `rsid_status` and
+  `fetched_at` (RM547) come back, so a reverse-only copy replays a dated withdrawal offline. Reverse
+  stamps `source="reversed"` and the module's `genome_build` on every row, and leaves out
+  `rsid_alternates` and `rsid_current`: they describe dbSNP at a moment, and re-running the enricher
+  recovers them. A parquet compiled before the loci columns existed is rebuilt from cells instead, and
+  that fallback has no recorded observation to write in `rsid_status` or `fetched_at`.
 
-  > 🚧 **ROADWORKS — a reverse costs you the VRS ids, and the round trip still calls itself lossless.**
-  > **Current state.** The eleven columns `reverse_module` writes do **not** include `vrs_id`,
-  > `vrs_spec` or `caid` — nor `authority`, `rsid_alternates`, `rsid_current`, `rsid_status`. Seven
-  > columns are dropped. Because none of them is in `RESOLUTION_FACT_FIELDS`, `compile → reverse →
-  > compile` still reproduces `content_signature`, `resolution_signature` and `artifact.digest`
-  > exactly, so **every identity check says the round trip was lossless while a minted VRS id has
-  > silently gone**.
-  > **Expected state.** The fixed point is over *facts*, and that is deliberate. What is missing is
-  > any statement, in the artifact or the output, that the reverse dropped a mint.
-  > **Guard.** Keep the authored `resolution.csv` in version control; do not treat a reversed one as
-  > a replacement. After a reverse, re-run `enrich … vrs mint` before publishing, or the module ships
-  > with no VRS ids and nothing will mention it.
-- **nobody, ever — `fetched_at`.** It is in `enrich._FIELDNAMES` and in the writer, and **no enricher
-  code path ever assigns it**: grepping `fetched_at` across `enrich.py` and `identifiers.py` returns
-  only the field list and the writer line. All eleven reference-example `resolution.csv` files carry
-  it blank. Treat a populated `fetched_at` as hand-written.
+  **Guard.** Keep the authored `resolution.csv` in version control; a reversed one is a reconstruction.
+  After reversing, re-run `enrich_module` if the module relies on `rsid_alternates` or `rsid_current`.
+- **the enricher, on a withdrawal — `fetched_at`.** Set when the resolution pass records a placed row's
+  rsID as withdrawn: it is the time that withdrawal was observed, and an offline re-derive that reads the
+  same pinned evidence keeps the earlier time rather than writing a new one. On every other row it stays
+  blank. Read it as *when the withdrawal was seen*, never as the row's general freshness.
 - **drafter — none.** `resolution.csv` is not in `just_dna_compiler.draft.DRAFTABLE` (verified). No
   `<<REPLACE>>` template exists for it, and `get_template`/`describe_table` refuse it (see *Ask the
   live schema*).
@@ -306,16 +303,13 @@ Ordered by how likely a first-timer is to hit them.
 
 - **`resolution.parquet`.** Refused, explicitly and repeatedly, and it is *"the first repair anyone
   proposes"* (`SCHEMAS.md:1471-1481`). Three reasons: its provenance columns are deliberately outside
-  the fact set, `reverse_module` cannot reconstruct half of them, and a downstream reader keying on it
+  the fact set, its lookup-time columns describe a source at a moment, and a downstream reader keying on it
   "would be reading the *lookup* rather than the *answer*". The right repair was RM43 — materialize
   the coordinate into the positional tables (`COMPILER.md`, *The positional
   fill*). Do not re-propose it.
-- **Recovery of provenance after a round trip.** `reverse_module` writes 11 columns and drops
-  `authority`, `rsid_alternates`, `rsid_current`, `rsid_status`, `vrs_id`, `vrs_spec`, `caid`. Filed
-  once as a bug about `rsid_alternates` specifically; **it is not one and is not fixable there** — the
-  information is outside the fact set precisely so it stays out of `weights.parquet`, so it does not
-  exist in the artifact reverse reads. Emitting the headers would produce permanently empty cells
-  (`compiler.py`). Re-run the enricher.
+- **`rsid_alternates` and `rsid_current` after a round trip.** `reverse_module` carries every other
+  locus column back (above), but these two describe dbSNP at a moment and are outside the artifact by
+  design (`parquets.RESOLUTION_LOCUS_EXCLUDED` says why). Re-run the enricher to recover them.
 - **An `unchecked` member of `VALID_RESOLUTION_STATUS`.** Considered and rejected: "inventing one to
   describe a row that carries no fact is worse than writing no row" (`enrich.py`).
 - **A `--no-ensembl` flag on the compiler.** Refused with a reason (S14): there is no network branch to

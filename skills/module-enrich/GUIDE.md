@@ -229,8 +229,9 @@ fix whichever of `chrom` / `start` / `ref` / `alts` is wrong.
 you inherited a `resolution.csv` you did not generate and want to know whether it is right: **move it
 aside and re-enrich; comparing the two is the check**, and no command does it for you.
 
-⚠️ **CHECK — `ResolutionRow.fetched_at` is never assigned by any code path.** Blank on all 428 rows
-across the 11 reference tables. Do not read it as a staleness signal, and do not build one on it.
+⚠️ **CHECK — `ResolutionRow.fetched_at` dates a withdrawal, nothing else.** The enricher sets it only
+when it records a placed row's rsID as withdrawn; every other row leaves it blank. Do not read it as the
+row's freshness, and do not build a staleness signal on it.
 
 ⚠️ **CHECK — `--no-resolve` ignores an injected table and still exits zero.** Despite the name it is the
 master switch for **all** resolution: the resulting digest is byte-identical to compiling with
