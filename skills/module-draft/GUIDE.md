@@ -132,6 +132,17 @@ need for stage 3. Two you will meet on a real ClinVar panel and should not chase
 - *"N ClinVar citation(s) skipped: the id ClinVar filed under PubMed is not a PMID"* — a defect in the
   source. A few hundred of ClinVar's citation ids are nine digits where a PMID is eight. Counted, not
   listed, and nothing to fix by hand.
+- *"N method-only citation link(s) left out of this studies.csv draft"* — since enricher 0.12 (RM495) a
+  citation ClinVar's VCV record files only as a submitter's assertion method (the classification framework
+  they applied) drafts no `studies.csv` row: it is not evidence about
+  the variant. A citation that is a method in some places and evidence in others is drafted as before. A
+  re-draft never removes a row an earlier draft wrote on such a citation; that row is yours to judge.
+- *"N citation link(s) kept unjudged"* — the snapshot's citations table gives those links no role, so they
+  were drafted the 0.11 way. **A ClinVar lane pulled before 2026-12-11 carries no roles at all**, and then
+  every link is unjudged. `provision_caches` reports such a lane `present` and leaves it alone;
+  `verify_caches(lanes=["clinvar"])` shows the Hub publishing a newer release than the one on disk. The
+  re-pull is a host step, `just-dna-enricher cache pull --only clinvar` (it re-pulls a pulled lane holding
+  another release); the release with roles is `clinvar_2026-12-08` or later. Re-draft after it.
 
 **A drafted panel does not need a zygosity decision on every row.** `draft-panel` writes the sole
 expressible genotype where the contig leaves nothing open, decided **per locus**. If you expand
