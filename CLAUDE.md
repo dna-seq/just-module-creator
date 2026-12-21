@@ -563,7 +563,7 @@ We own none of format / compiler / enricher / registry. **File where the fix wou
 |---|---|
 | format, compiler, enricher | `../just-dna-format/docs/CONSUMER_SUGGESTIONS.md` (`S<n>`) |
 | the registry service, its client, or a `just-dna-pipelines` command calling it | `../just-dna-registry/docs/CONSUMER_SUGGESTIONS.md` (separate `S<n>` series) |
-| `just-dna-lite` / `just-dna-pipelines` itself | `../just-dna-lite/docs/CONSUMER_HANDOFF_from_just-module-creator.md`, appended as a dated section with inline evidence |
+| `just-dna-lite` / `just-dna-pipelines` itself | `../just-dna-lite/docs/CONSUMER_HANDOFF_from_just-module-creator.md`, appended as a dated section with inline evidence, then a `send` naming the section to -lite's seated reader (`just-dna-lite/lead-winternewt` as of 2026-12-21; its correspondence seat once one runs) |
 
 "Marketplace" is a stale directory name; in prose say **the registry**. The -lite channel is
 unnumbered and has no triage loop: silence or a refusal is a complete answer to record. Its file is
