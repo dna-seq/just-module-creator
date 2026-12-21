@@ -2270,10 +2270,31 @@ async def test_a_withdrawn_rsid_is_named_in_the_answer(make_client, tmp_path, mo
 
     assert report.resolved == 2, "the haystack: both rows reached the answer"
     [line] = [w for w in report.warnings if "withdrew" in w]
-    assert line.startswith("1 rsID(s) dbSNP withdrew")
+    assert line.startswith("1 rsID(s) dbSNP withdrew, still placed")
     assert "rs2152382691 at 6:56464724 C>A" in line
+    assert "rsid_retracted_but_placed" in line, "0.12 (RM546): a placed withdrawal warns"
+    assert "refuse" not in line, "a placed withdrawal compiles in both modes"
     assert "drop the rsID and keep the coordinates" in line
     assert "rs332" not in line
+
+
+def test_a_withdrawal_nothing_places_is_told_apart_from_a_placed_one() -> None:
+    """RM162 gap 5: compiler 0.12 refuses only the unplaced withdrawal (RM546), so the two
+    are reported on different lines, and an rsID with any placed row counts as placed."""
+    placed_row = ResolutionRow(
+        variant_key="rs2152382691", rsid="rs2152382691", chrom="6", start=56464724,
+        ref="C", alts="A", status="resolved", source="dbsnp", rsid_status="withdrawn",
+    )
+    unplaced_row = ResolutionRow(
+        variant_key="rs1800562", rsid="rs1800562", status="not_found",
+        source="dbsnp", rsid_status="withdrawn",
+    )
+    second_locus_unplaced = placed_row.model_copy(
+        update={"chrom": None, "start": None, "ref": None, "alts": None, "locus_index": 1}
+    )
+    placed, unplaced = passes._withdrawn_lines([unplaced_row, placed_row, second_locus_unplaced])
+    assert placed == ["rs2152382691 at 6:56464724 C>A"]
+    assert unplaced == ["rs1800562"]
 
 
 async def test_a_check_left_empty_for_want_of_a_rederive_names_the_route(
