@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~21:30 CET (october lead, session 03da597e), the person away since ~19:45:**
+
+- **Merged and pushed on main**: RM164's `module-logo` guide + `place_logo` (4d1f717), RM162 whole (0.12 ledger owes
+  nothing; merged 2d51c75, suite 1548 passed), RM161 whole (0.11 owes nothing, 9d6d472), F299 fixed (9d5000a, red on
+  HEAD). Lead priming gained the receiver half of the integration pattern (97d70f3, builder's
+  hand-352036770830248faa6a8b74; builder told).
+- **RM163 (0.8) in progress on main directly**: gaps 1 (`pmid=NONE`, ac9bc1b) and 2 (witness fields, 2a90dfd)
+  carried; 13 rows owed (gaps 3-15). Then RM159 (0.9), RM160 (0.10), RM165 (stale ClinVar lane), RM166 (registry
+  0.39 ledger), F295.
+- **RM164 blocked: desk #927** (badge vs -lite style; held under the budget). Proposals for the 17 prod modules
+  without a logo, both styles, in `data/interim/logos/` (sheet.png), posted in #just-module-creator>logos
+  (653633829). Prod amends: the person's yes per module, and owners' tokens (only `test-sheep` on this machine).
+- **Unreleased since v0.48.46**: everything above. A release (`scripts/release.sh`) is the lead's call once RM163
+  lands or the person asks.
+- Worktree `.worktrees/integration-ledger` (branch `build/integration-ledger`) is at main 2d51c75 and unused since;
+  unlock it when RM159/160/163 end.
+
 **State at 2026-12-21 ~17:20 CET (october lead, session 03da597e), the person present:**
 
 - **RM162 gaps 2-5 carried and on main** (95c81f6; suite 1532 passed, 1 skipped): pgs floors (cf6f4d4),
