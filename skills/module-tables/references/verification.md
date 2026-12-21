@@ -213,6 +213,14 @@ filed for 1.0 and is **blocked** there, because `reverse` cannot re-emit the doc
 
 ## The fields that carry judgement
 
+- **`independence`, and the two fields under it** (0.8, RM292). `checked_source` names where the checked values
+  came from, `witness_source` what they were compared against (several authorities `+`-joined). `independence` is
+  derived, never typed: **`self_consistent`** when the witness is the very source the values were copied from, so
+  an agreement **proves nothing** about the value (a disagreement still says the source moved); `independent` when
+  the witness is another source; null when either side is unstated or the checked source is one of several
+  witnesses. Read it before you count a passed check as evidence: a module drafted from ClinVar and checked against
+  ClinVar is green and self-consistent, which is the defect `CLAUDE.md` §2 calls a check agreeing with itself.
+
 - **`check`** — closed vocabulary, `vocab.VALID_VERIFICATION_CHECKS`. **Ask it for the members**: the
   set is the list, and it grew from 17 to 26 between format 0.6.1 and 0.7.0 — the last of them
   `variant_impact_agreement` (RM193), added nine days before the cut — so anything validating a check

@@ -243,6 +243,10 @@ publishing a near-duplicate.
 in their own entry. A module that waits for it waits forever, because a reviewer arrives *after* there
 is something to review.
 
+**A green check is evidence only where it is `independent`.** A check record whose `independence` is
+`self_consistent` compared the values with the source they were copied from (the verification dossier), so
+count it as unchecked when you judge a module for the catalog.
+
 **Underrepresented is necessary and nowhere near sufficient.** A stub occupies the search result a real
 module would have had. The bar that applies is honesty, and failing it looks like: a `state` settled by
 guessing, a PMID recalled rather than searched, a licence flag written `false` where the terms were
