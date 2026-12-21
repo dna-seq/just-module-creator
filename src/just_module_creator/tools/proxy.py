@@ -80,6 +80,30 @@ _WHOLE_REWRITE = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_call
 _ARCHIVE_PREFIX = "derived/"
 
 
+#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39), and those left out with the
+#: reason; `tests/test_routing.py` holds the two to the model, so a field the registry adds
+#: arrives as a failing test rather than as a silently dropped answer.
+LANE_READ: frozenset[str] = frozenset(
+    {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
+     "provision_lanes", "provision_mb"}
+)
+LANE_LEFT_OUT: dict[str, str] = {
+    "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
+    "build_command": "the row carries the local lane's command: building happens here, not there",
+    "configured": "whether the deployment pins a location; its path is never sent, so it "
+    "changes nothing an author can do",
+    "group": "which `/check` group reads the lane there; `readers` is the wider form of it",
+    "readers": "what in the service opens the lane: the operator's question, not the author's",
+    "read_here": "true exactly when `readers` is non-empty",
+    "parents": "lanes a derived lane is built from: the operator's question",
+    "licence_gated": "`licence_skip` carries the consequence, the reason a pull is declined",
+    "proxied": "how the proxy answers keyed lookups; `route_for` and `RouteInfo` say which side "
+    "answered each call",
+    "release": "not carried yet: which release the instance holds (RM157's residual, RM158)",
+    "release_unreadable": "not carried yet, with `release` (RM158)",
+}
+
+
 def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     """One row per lane, local presence beside whatever the instance said.
 

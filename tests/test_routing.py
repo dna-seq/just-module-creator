@@ -2103,3 +2103,15 @@ async def test_an_unreadable_lane_reaches_the_caller_as_words_never_as_an_oserro
     lanes = {row["lane"]: row for row in (caches.structured_content or {})["lanes"]}
     assert lanes["clinvar"]["local"] is None
     assert "could not inspect" in lanes["clinvar"]["local_reason"]
+
+
+def test_every_field_of_the_registrys_lane_and_variant_answers_is_read_or_left_out() -> None:
+    """RM157: registry 0.39 added `unreadable_reason`, `source` and `rsid_live_asked`, and all
+    three were dropped until read. A field it adds next fails here instead."""
+    lane = set(registry_api.CacheLaneStatus.model_fields)
+    assert {"name", "state", "unreadable_reason"} <= lane, "the instrument"
+    assert set(proxy.LANE_READ) | set(proxy.LANE_LEFT_OUT) == lane
+    assert not set(proxy.LANE_READ) & set(proxy.LANE_LEFT_OUT)
+    variant = set(registry_api.VariantHintReport.model_fields)
+    assert {"rsid", "source", "rsid_live_asked"} <= variant, "the instrument"
+    assert set(routing.VARIANT_HINT_READ) == variant

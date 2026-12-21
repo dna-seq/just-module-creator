@@ -413,6 +413,16 @@ def cost_from(hint: Any) -> dict[str, Any] | None:
     }
 
 
+#: Every `VariantHintReport` field the proxied half of `lookup_variant` reads (registry 0.39):
+#: `variant_fields` reads the most, `cost_from` the charge, and the tool the findings and
+#: alterations. None is left out; `tests/test_routing.py` holds this to the model.
+VARIANT_HINT_READ: frozenset[str] = frozenset(
+    {"rsid", "rsid_state", "rsid_current", "rsid_live_asked", "source", "loci", "rsid_candidates",
+     "clin_sig", "populations", "pubmind", "vrs_id", "ambiguous", "cost", "routes", "findings",
+     "alterations"}
+)
+
+
 def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
     """One variant answer as our own field names, from either side of the seam.
 

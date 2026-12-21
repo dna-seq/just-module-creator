@@ -14,9 +14,20 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM157 — carry registry 0.39's new hint, draft and D3 fields
+## RM158 — carry the release a registry instance holds for each lane
 
 **State:** unattended · **Owner:** lead
+
+`registry_caches`' rows carry the instance's lane state and reasons, never which release it holds
+(`CacheLaneStatus.release`, and `release_unreadable` beside a present lane). An author comparing a local lane with
+the deployment's cannot tell whether the two hold the same data. Residual of RM157; `proxy.LANE_LEFT_OUT` names
+both fields until they are read.
+
+## RM157 — carry registry 0.39's new hint, draft and D3 fields
+
+**State:** until the polygon serves registry 0.39: built on build/adopt-0.12 (21a1585 to the field guard), every
+piece tested against the 0.39 client's models or the producer's source, none run against a live 0.39 instance;
+the rehearsal checks them, then it lands with that branch · **Owner:** lead
 
 Registry 0.39 adds wire fields our tools do not yet carry (docs/UPSTREAM_REGISTRY.md, the 0.39.0 entry). Each is
 read through or left out with a reason, the way `dryrun.ALWAYS_RUN_READ` does for `/check`:
