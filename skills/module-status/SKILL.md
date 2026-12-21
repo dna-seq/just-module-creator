@@ -75,7 +75,7 @@ a file that will not survive a re-publish.
 | an authored table CSV | rows exist (2–3) | that they are curated. Grep for `<<REPLACE>>`: a drafted row is a stub with a placeholder where a human must decide |
 | `studies.csv` | claims have receipts (3) | that anyone read the papers. A `provenance_quote` that is the article title passes every check there is |
 | `resolution.csv` | enrichment ran once (4) | that it is current, or that it was machine-derived — a hand-injected `source="manual"` row looks the same |
-| any other machine-written sidecar | that pass ran once (4) | same. These merge rather than clobber, so a re-run adds and never replaces |
+| any other machine-written sidecar | that pass ran once (4) | same. These merge rather than clobber, so a re-run adds and never replaces. **Its absence does not say the pass never ran**: since 0.8 a pass that answered nothing writes no table. The pass's record in `verification.json` says whether it ran |
 | `licensing.csv` / `sources.csv` | a licence position was taken (0–1) | anything about which spelling is preferred — read `layout.preferred_spelling`, do not decide it here |
 | `verification.json` with checks | cross-checking ran (5) | that anything passed. Read the `skipped` reasons before the findings |
 | `verification.json` with a closure | a human declared the bytes final (6b) | that the module was checked. A closure and a check record are different claims |
