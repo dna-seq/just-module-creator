@@ -165,13 +165,13 @@ RM488 | no: upstream re-cut bookkeeping | NONE FOUND | named only as a patch fol
 The finder's table above locates evidence; these are the lead's calls on its possible gaps. Each owed row is built under RM160 in `docs/ROADMAP.md`, which names this ledger as its list; a row turns `carried`  with the commit that carries it.
 
 - gap 1 (RM474 stale claim) — carried: `skills/module-voice/GUIDE.md` corrected on build/integration-ledger (it now says each register is read since 0.11)
-- gap 2 (RM475 stale claim) — owed: RM160
-- gap 3 (HLA check not routed) — owed: RM160
-- gap 4 (STRchive grades not routed from the enrich stage) — owed: RM160
-- gap 5 (No test pins the 0.10 authored fields on our describe surface) — owed: RM160
-- gap 6 (RM494 widely-linked-citation warning) — owed: RM160
-- gap 7 (RM491 `positional_rows_unjoinable`) — owed: RM160
-- gap 8 (Registers not in table dossiers) — owed: RM160
-- gap 9 (`VALID_FASTA_CONTIG_STATUS` not read) — owed: RM160
-- gap 10 (Answer-store location) — owed: RM160
-- gap 11 (`module-enrich/GUIDE.md:99`) — owed: RM160
+- gap 2 (RM475 stale claim) — carried: f2208d0 (`SYMPTOMS.md`: the HLA check reads haplotypes and both diplotype members since 0.11)
+- gap 3 (HLA check not routed) — carried: f2208d0 (`module-enrich`: the HLA check, the per-host `ipd_imgt_hla` lane and how to build it)
+- gap 4 (STRchive grades not routed from the enrich stage) — carried: f2208d0 (`module-enrich`: `gene_validity.csv` with STRchive's grades, first fill and re-derive through `refresh_sidecar`)
+- gap 5 (No test pins the 0.10 authored fields on our describe surface) — carried: f2208d0 (`tests/test_authoring.py::test_the_0_10_authored_fields_reach_the_describe_surface`)
+- gap 6 (RM494 widely-linked-citation warning) — carried: f2208d0 (`SYMPTOMS.md`: RM494's widely-linked-citation line, and how RM495 narrows it)
+- gap 7 (RM491 `positional_rows_unjoinable`) — carried: f2208d0 (`SYMPTOMS.md`: `positional_rows_unjoinable`'s name-no-variant clause)
+- gap 8 (Registers not in table dossiers) — not ours to repeat: the two registers are `module-voice`'s (one fact, one home); the table dossiers ask `describe_table` for columns
+- gap 9 (`VALID_FASTA_CONTIG_STATUS` not read) — carried: f2208d0 (`passes.CONTIG_WORDS` held to the enricher's `VALID_FASTA_CONTIG_STATUS` by a test)
+- gap 10 (Answer-store location) — carried: `.env.template`'s `JUST_DNA_ANSWER_STORE` says where the store lives and how to turn it off, `module-enrich` reads `answer_usage`; `CompileReport.toolchain` names polars and python
+- gap 11 (`module-enrich/GUIDE.md:99`) — carried: f2208d0 (`module-enrich`: the unmeasured 10-of-25 figure removed, the rule kept)

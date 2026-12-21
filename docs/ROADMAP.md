@@ -65,32 +65,6 @@ stays unless the author asks; the image prompt carries the theme only, never an 
 write is logged. Prod amends are the person's: the old logo saved, the list and images shown, amended on their yes;
 another namespace's modules need that owner's token.
 
-## RM163 — account for the 0.8 integration doc: build what its ledger owes
-
-**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
-missing parts") · **Owner:** lead
-
-The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_8.md`](adoption/INTEGRATION_0_8.md) (upstream's doc
-read at `v0.8.10`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
-wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
-release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
-before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
-`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.8`
-exits 0.
-
-## RM160 — account for the 0.10 integration doc: build what its ledger owes
-
-**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
-missing parts") · **Owner:** lead
-
-The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_10.md`](adoption/INTEGRATION_0_10.md) (upstream's doc
-read at `v0.10.0`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
-wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
-release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
-before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
-`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.10`
-exits 0.
-
 ## RM159 — account for the 0.9 integration doc: build what its ledger owes
 
 **State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
