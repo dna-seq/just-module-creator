@@ -13,7 +13,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   S240 → RM627 (`--column FIELD=` unbinds; a minor). Our `save_estimate_column` and `ignore_columns` stand until
   each is released and in our lock. Their unmeasured note: with no `--column`, Cho's `Position` binds `start` and
   no column binds `chrom`, so a GRCh37 start is written alone.
-- **Next, in order**: RM165, RM166, RM168 (filed now), RM157/RM158.
+- **RM169 done after the release** (b0861da, suite 1583 passed, **unreleased**): applied `next_step` says what was
+  written and that a second draft adds beside the old rows; tool-level test both modes; packed bounds must hold the
+  estimate; SYMPTOMS + model_terms dossier. Ship in the next patch. Daily line posted (653702353).
+- **Next, in order**: RM165, RM166, RM168, RM157/RM158. Handoff: `docs/seats/` notes + the hand.sh handoff.
 
 **State at 2026-12-21 ~23:00 CET (october lead, session bb9dd675), the person away:**
 
