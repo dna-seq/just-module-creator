@@ -6,8 +6,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 **State at 2026-12-21 ~08:20 CET (session a8dc83ee), the person away:**
 
-- **`build/adopt-0.12` at 0f0b240, pushed** (main merged in at dd7e164). Full suite started on 0f0b240 at 08:18
-  (`scripts/suite.sh`, log `data/interim/suite_*.log` in the worktree); read its result before the next step.
+- **`build/adopt-0.12` at f310dd4, pushed** (main merged in at dd7e164). Full suite on 654e01b: 1521 passed,
+  1 skipped, 1 failed (the `snapshots` group estimate, re-measured to 10696 in f310dd4, toolbox tests green); log
+  `data/interim/suite_20261221T071801Z.log` in the worktree. RM156 marked unattended on the branch (654e01b).
 - **The owed-before-merge list is done** (cebf88f, bc9f1d4): format 0.12.1 moved only release records and
   `validate_allele`'s docstring (S222, already taught); reference examples byte-identical at v0.12.1 (README says
   so); **enricher `!=0.12.1`** (S229 is the enricher's, not the compiler's; the old note's `compiler!=0.12.1` was
@@ -28,7 +29,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   releases (RM558's `consider` is in our lock and carried, d9bad7c).
 - **Correction owed to the person** (first line of the next report): the 06:10 report said registry 0.39 was "not on
   PyPI" and forced compiler 0.12.1; both wrong (a non-existent package name was queried).
-- **Next, in order:** the suite's result; RM156 on the branch; once the polygon serves 0.39 (schedule:
+- **Next, in order:** RM156 on the branch; once the polygon serves 0.39 (schedule:
   2026-12-23 03:00 CET; read `/api/v1/version` first), rehearse incl. RM157's fields, tell the liaison
   "rehearsed", merge, release within the hour of production moving (backstop 2026-12-26 03:00 CET); close
   [#10](https://github.com/dna-seq/just-module-creator/issues/10).
