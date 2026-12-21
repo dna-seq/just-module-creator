@@ -15,8 +15,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Known limit, not filed**: a gene's window needs this machine's `mane` lane on either route (the registry serves
   no span; rebuilding `gene_span`'s union from keyed `mane` rows would be a second upstream reader). File an S to the
   registry for a span route only if a real author hits it.
-- **Not done yet**: a fresh auditor's read of RM156 against its item (the role's step after a build); do it before
-  the branch merges. Everything else in the 08:20 block stands (owed upstream move, liaison note, Next).
+- **Audited** (fresh Opus): fixed in 0578e54 (open_world_hint true, stale "no registry lists a window" in
+  module-draft/routing/research, httpx and shape errors refused with route and remedy; 3 new tests red on bd9ce52).
+  Suite on 0578e54: 1530 passed, 1 skipped. Left: the registry's `release` is dropped (RM158's); the stub mirrors
+  `range_rows` rather than calling it (server needs fastapi + lane setup). Liaison told F177's row is stale
+  (653439958). Enricher still 0.12.1 on PyPI at 08:38. Everything else in the 08:20 block stands.
 
 **State at 2026-12-21 ~08:20 CET (session a8dc83ee), the person away:**
 
