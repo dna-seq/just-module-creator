@@ -1116,9 +1116,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # not on the compile (upstream's `enrich` docstring says why).
                             keep_par_twin=keep_par_twin,
                             progress=_note_progress,
-                            # The server's one GRCh37 client, so the wrong-build pass and
-                            # `lookup_old_assembly` spend one paced budget.
-                            grch37_client=services.grch37,
+                            # The server's clients (one NCBI budget, one GRCh37 client).
+                            **services.enrich_clients(),
                             sequences=sequences,
                             # Upstream's own PGS Catalog client and pacing, as `check_identifiers`
                             # already uses; it opens a connection only for a bound score.
@@ -1283,8 +1282,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                     "no source re-derives and an enrich keeps, so something else rewrote the "
                     "file. To restore one, append its line below to "
                     "resolution.csv once the variant is back in a table, through a logged "
-                    "edit:\n"
-                    + "\n".join(restorable)
+                    "edit:\n" + "\n".join(restorable)
                     if restorable
                     else ""
                 )

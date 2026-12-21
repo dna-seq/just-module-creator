@@ -270,7 +270,14 @@ def _run_resolution(spec_dir: Path, mode: str, offline: bool, use: str, services
     # `enrich`'s own defaults everywhere else. Note this is not `compile_module`'s
     # `resolve_with_ensembl` trap: `enrich` has no such master switch. `use` is `unstated`
     # (upstream's default) unless the module binds a Catalog score, where `check_use` asked it.
-    return enrich(spec_dir, mode=mode, offline=offline, write=True, declared_use=use)
+    return enrich(
+        spec_dir,
+        mode=mode,
+        offline=offline,
+        write=True,
+        declared_use=use,
+        **services.enrich_clients(),
+    )
 
 
 def _catalog_scores_unanswered(result: Any) -> str | None:
@@ -341,9 +348,7 @@ def _assertions_not_asked(result: Any) -> str | None:
     )
 
 
-def _run_opentargets(
-    spec_dir: Path, mode: str, offline: bool, use: str, services: Any
-) -> Any:
+def _run_opentargets(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     # Reads the provisioned snapshot only; it asks nothing live, so `offline` changes nothing.
     return enrich_opentargets(spec_dir, mode=mode, write=True, declared_use=use)
 
@@ -688,8 +693,6 @@ UNREFRESHABLE["expression_effects.csv"] = (
     "and compile_module. It MERGES rather than clobbers, so delete this file first if you "
     "want a clean derivation."
 )
-
-
 
 
 # --------------------------------------------------------------------------- #

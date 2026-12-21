@@ -318,6 +318,19 @@ class NetworkServices:
     _litvar_http: httpx.Client | None = field(default=None, repr=False)
     _extra: list[HttpService] = field(default_factory=list, repr=False)
 
+    def enrich_clients(self) -> dict[str, Any]:
+        """The clients every upstream `enrich` call takes from this server (0.9, RM404).
+
+        `clients` carries the server's `EutilsClient`, so the run's dbSNP placement witness
+        and rsID merge check spend the NCBI budget `ncbi_gate` paces, not a second one.
+        Its unset fields (`ensembl`, `gnomad`) are built and closed by the run, as with no
+        bundle, so a `sequences` proxy still reaches the resolver the run builds.
+        `grch37_client` is the server's one GRCh37 client, shared with `lookup_old_assembly`.
+        `enrich` closes no client it is given. `rsid_index` is not passed: given, it is the
+        only place looked, which would bypass `JUST_DNA_ENSEMBL_RSID_INDEX_CACHE`.
+        """
+        return {"clients": self.lookup_clients, "grch37_client": self.grch37}
+
     def register(self, service: HttpService) -> HttpService:
         """Track a service so shutdown closes its pool."""
         self._extra.append(service)

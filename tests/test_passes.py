@@ -40,6 +40,7 @@ from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
 from just_dna_enricher.catalog_terms import ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
+from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
@@ -2127,6 +2128,13 @@ async def test_the_wrong_build_diagnosis_reaches_the_report(
     assert report.build_diagnoses == expected
     assert report.build_not_diagnosed == not_diagnosed
     assert handed["grch37_client"] is not None
+    # 0.9 RM404: the server's clients ride along, so the run's dbSNP witness is paced by the
+    # same NCBI gate as every other NCBI call here. `ensembl` stays unset: the run builds it,
+    # which is what lets a `sequence_uri` proxy reach the resolver.
+    clients = handed["clients"]
+    assert isinstance(clients, LookupClients)
+    assert clients.eutils is not None and clients.ensembl is None
+    assert "rsid_index" not in handed
 
 
 async def test_a_row_judged_a_different_event_is_named_in_the_answer(

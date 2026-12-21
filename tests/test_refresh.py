@@ -34,6 +34,7 @@ from just_dna_format.layout import DERIVED_SUBDIR, preferred_spelling
 from just_dna_format.resolution import RESOLUTION_FACT_FIELDS, ResolutionRow
 from just_dna_registry.specfiles import RECOGNIZED_SPEC_FILES, SOURCES_CSV
 
+from just_module_creator.net import build_services
 from just_module_creator.settings import Settings
 from just_module_creator.tools import refresh as module
 from just_module_creator.tools._shared import binds_catalog_scores
@@ -1403,3 +1404,25 @@ async def test_the_open_targets_tables_refresh_through_the_wrapped_pass_and_stop
     assert data.refused is not None and "enrich_opentargets" in data.refused, data.refused
     assert "skipped" in data.refused
     assert table.read_bytes() == before
+
+
+def test_a_refreshed_resolution_spends_the_servers_clients(monkeypatch, tmp_path):
+    """0.9 RM404: `refresh_sidecar("resolution.csv")` ran `enrich` with no clients at all.
+
+    So its dbSNP witness opened an `EutilsClient` of its own, paced apart from the server's
+    NCBI gate, and its wrong-build pass a GRCh37 client of its own. Both now come from the
+    server, through the one helper `enrich_module` uses.
+    """
+    services = build_services(offline_settings())
+    handed: dict[str, object] = {}
+
+    def _spy(*_args, **kwargs):
+        handed.update(kwargs)
+        return None
+
+    monkeypatch.setattr(module, "enrich", _spy)
+    module._run_resolution(tmp_path, "best_effort", True, "unstated", services)
+
+    assert handed["clients"] is services.lookup_clients
+    assert handed["grch37_client"] is services.grch37
+    assert "rsid_index" not in handed
