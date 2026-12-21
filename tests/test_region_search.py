@@ -9,6 +9,7 @@ ALT, a site's ALTs padded to one shared ref), and their trimmed spelling below i
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,10 @@ import duckdb
 import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.locations import resolve_ensembl_reference
+from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
+from just_dna_format.vrs import normalize_chrom
+from just_dna_registry import RegistryError
 
 from just_module_creator.settings import Settings
 from just_module_creator.tools import research
@@ -108,11 +113,13 @@ async def test_a_window_lists_each_alt_in_position_order_spelled_as_lookup_varia
 _RESUME = re.compile(r"chrom='(?P<chrom>\w+)', start=(?P<start>\d+), end=(?P<end>\d+) \(no gene\)")
 
 
-async def _walk(make_client, args: dict[str, Any]) -> list[tuple[Any, ...]]:
+async def _walk(
+    make_client, args: dict[str, Any], settings: Settings | None = None
+) -> list[tuple[Any, ...]]:
     """Every row of a window, page by page, each next call built only from `next_step`'s words."""
     seen: list[tuple[Any, ...]] = []
     for _ in range(10):
-        data = await _call(make_client, args)
+        data = await _call(make_client, args, settings)
         seen += [(r.rsid, r.chrom, r.start, r.ref, r.alt) for r in data.rows]
         if not data.truncated:
             return seen
@@ -215,14 +222,13 @@ async def test_a_gene_without_the_mane_lane_is_refused_with_how_to_build_it(
     assert "`chrom`, `start` and `end`" in said, "and ours names this tool's arguments"
 
 
-@pytest.mark.parametrize("offline", [True, False])
-async def test_no_lane_refuses_rather_than_answering_an_empty_window(
-    make_client, no_ensembl, offline
+async def test_no_lane_offline_refuses_rather_than_answering_an_empty_window(
+    make_client, no_ensembl
 ) -> None:
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]
-        offline=offline,
-        snapshot_route="auto",
+        offline=True,
+        snapshot_route="registry",
         proxy_target="test",
     )
     with pytest.raises(ToolError, match="Nothing was searched") as refused:
@@ -230,32 +236,134 @@ async def test_no_lane_refuses_rather_than_answering_an_empty_window(
     assert "provision_caches" in str(refused.value)
 
 
-@pytest.mark.parametrize(
-    ("route", "says"),
-    [
-        ("registry", "does hold the `ensembl` lane"),
-        ("local", None),
-        ("auto", None),
-    ],
-)
-async def test_the_route_setting_decides_and_a_registry_route_says_the_lane_is_here(
-    make_client, ensembl_core, route, says
-) -> None:
-    settings = Settings(
+class _RangeRegistry:
+    """The registry's side of `lane_range`, built as registry 0.39's `range_rows` builds it.
+
+    Upstream's reader over the deployment's own copy at the limit asked, each row
+    `dataclasses.asdict`, `truncated` passed through: the producer, not our reading of it,
+    so a page cut that differed between the routes would show here.
+    """
+
+    def __init__(self, refuse: RegistryError | None = None) -> None:
+        self.refuse = refuse
+        self.asked: list[tuple[Any, ...]] = []
+
+    def lane_range(
+        self, lane: str, table: str, chrom: str, start: int, end: int, *, limit: int | None = None
+    ) -> dict[str, Any]:
+        self.asked.append((lane, table, chrom, start, end, limit))
+        if self.refuse is not None:
+            raise self.refuse
+        reference = resolve_ensembl_reference()
+        assert reference is not None
+        window = variants_in_region_reader(
+            reference, normalize_chrom(chrom) or chrom, start, end, limit=limit
+        )
+        return {
+            "lane": lane,
+            "table": table,
+            "served_from": "local",
+            "chrom": chrom,
+            "start": start,
+            "end": end,
+            "rows": [dataclasses.asdict(row) for row in window.rows],
+            "order": "by trimmed start, then id, then ALT, then ref",
+            "limit": limit,
+            "truncated": window.truncated,
+        }
+
+
+def _routed(route: str) -> Settings:
+    return Settings(
         _env_file=None,  # type: ignore[call-arg]
         offline=False,
         snapshot_route=route,
         proxy_target="test",
     )
-    args = {"chrom": "7", "start": 117559588, "end": 117559596}
-    if says is None:
-        data = await _call(make_client, args, settings)
-        assert data.route.answered_by == "local" and len(data.rows) == 5
-        return
+
+
+@pytest.fixture
+def registry(monkeypatch: pytest.MonkeyPatch) -> _RangeRegistry:
+    stub = _RangeRegistry()
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+    return stub
+
+
+@pytest.mark.parametrize("route", ["local", "auto"])
+async def test_a_route_that_stays_here_reads_the_local_lane(
+    make_client, ensembl_core, registry, route
+) -> None:
+    data = await _call(
+        make_client, {"chrom": "7", "start": 117559588, "end": 117559596}, _routed(route)
+    )
+    assert data.route.answered_by == "local" and len(data.rows) == 5
+    assert registry.asked == [], "a local answer asks no registry"
+
+
+async def test_a_registry_route_lists_the_window_as_the_local_lane_does(
+    make_client, ensembl_core, registry
+) -> None:
+    args = {"chrom": "chr7", "start": 117559588, "end": 117559596}
+    here = await _call(make_client, args)
+    there = await _call(make_client, args, _routed("registry"))
+
+    assert here.route.answered_by == "local"
+    assert there.route.answered_by == "registry" and there.route.target == "test"
+    assert len(here.rows) == 5, "the instrument: the window is not empty"
+    assert there.rows == here.rows
+    assert (there.chrom, there.start, there.end) == (here.chrom, here.start, here.end)
+    assert registry.asked == [("ensembl", "homo_sapiens", "7", 117559588, 117559596, 200)]
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        {"chrom": "7", "start": 117559588, "end": 117592200, "limit": 5},
+        {"chrom": "7", "start": 117559588, "end": 117559596, "limit": 3},
+        {"gene": "CFTR", "limit": 5},
+    ],
+)
+async def test_the_registry_route_cuts_pages_where_the_local_one_does(
+    make_client, ensembl_core, mane_lane, registry, first
+) -> None:
+    here = await _call(make_client, first)
+    there = await _call(make_client, first, _routed("registry"))
+    assert here.truncated is True, "the instrument: the first page must be cut"
+    assert (there.rows, there.truncated, there.next_step) == (
+        here.rows,
+        here.truncated,
+        here.next_step,
+    )
+    if "larger limit" not in (here.next_step or ""):
+        assert await _walk(make_client, first, _routed("registry")) == await _walk(
+            make_client, first
+        )
+
+
+@pytest.mark.parametrize(
+    ("held", "says", "never"),
+    [
+        (True, "does hold the `ensembl` lane", "provision_caches"),
+        (False, "provision_caches", "does hold"),
+    ],
+)
+async def test_a_registry_that_cannot_list_the_window_is_refused_never_an_empty_list(
+    make_client, request, monkeypatch, held, says, never
+) -> None:
+    request.getfixturevalue("ensembl_core" if held else "no_ensembl")
+    stub = _RangeRegistry(refuse=RegistryError(404, "lane_not_available"))
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+
     with pytest.raises(ToolError, match="Nothing was searched") as refused:
-        await _call(make_client, args, settings)
-    assert says in str(refused.value)
-    assert "provision_caches" not in str(refused.value), "the lane is here; fetching it is wrong"
+        await _call(
+            make_client,
+            {"chrom": "7", "start": 117559588, "end": 117559596},
+            _routed("registry" if held else "auto"),
+        )
+    said = str(refused.value)
+    assert "did not list the window" in said and "lane_not_available" in said
+    assert says in said and never not in said
+    assert len(stub.asked) == 1, "the registry was asked, once"
 
 
 async def test_a_core_without_the_table_is_named_as_unreadable(

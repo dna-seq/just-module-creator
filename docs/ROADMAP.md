@@ -49,8 +49,9 @@ Lands with build/adopt-0.12.
 
 ## RM156 — route variants_in_region through the registry's lane_range
 
-**State:** unattended: client 0.39 is adopted on build/adopt-0.12 (2026-12-21), so build it there; the page-cut
-check against a registry waits for an instance serving 0.39 · **Owner:** lead
+**State:** until the polygon serves registry 0.39: built on build/adopt-0.12 (2026-12-21), the page cut measured
+against a stub built as 0.39's `range_rows` builds its answer; then call one window and one cut page with
+`JMC_SNAPSHOT_ROUTE=registry` against the polygon and compare with the local lane · **Owner:** lead
 
 RM148's `variants_in_region` reads only this machine's `ensembl` lane: when the route sends the call
 to the registry (no lane here, or `JMC_SNAPSHOT_ROUTE=registry`) it refuses. Registry client 0.39.0
