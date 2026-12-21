@@ -26,7 +26,7 @@ counts the alleles in a genome and evaluates the equations; nothing here compute
 | One row is | one term of one model's equation (a class equation, for a multinomial model) |
 | Natural key | run `hints.key_fields("model_terms.csv")` |
 | Becomes | `model_terms.parquet` |
-| Authored | yes; `draft_from_supplement` transcribes a paper's supplementary table into it |
+| Authored | yes; `draft_from_supplement` transcribes a paper's supplementary table into it (a CSV or TSV; a workbook sheet goes through `read_supplementary(save_from_row=)` first) |
 | Read with | `meta.csv` (the outcomes), `pgs.csv` (a Catalog binding), `catalog_score_terms.csv` (that binding's base), `score_references.csv` (published distributions) |
 
 ## Who decides which cell

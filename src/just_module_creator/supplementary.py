@@ -19,14 +19,16 @@ world. Every function here keeps them apart and says which rung answered.
 
 from __future__ import annotations
 
+import csv
 import re
 import zipfile
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from html import unescape
 from pathlib import Path
-from typing import IO
+from typing import IO, Literal
 from urllib.parse import quote
 from xml.etree import ElementTree
 
@@ -389,6 +391,139 @@ def workbook_rows(path: Path, sheet: str, offset: int = 0, limit: int = 200) -> 
         )
     finally:
         book.close()
+
+
+#: The first bytes of a zip container (xlsx, xlsm, ods, any archive) and of an OLE2 one (a
+#: legacy .xls). Content decides before the name does: `fetch_supplementary` saves a file
+#: under whatever its URL ends in, which can be `download`.
+_ZIP_MAGIC = b"PK\x03\x04"
+_OLE2_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+_XLSX_SUFFIXES = frozenset({".xlsx", ".xlsm"})
+_OTHER_WORKBOOK_SUFFIXES = frozenset({".xls", ".ods"})
+
+#: What `spreadsheet_kind` answers: an xlsx this module reads, a spreadsheet it does not
+#: (legacy .xls, OpenDocument .ods), or a zip that is no workbook at all.
+SpreadsheetKind = Literal["xlsx", "other_workbook", "archive"]
+
+
+def spreadsheet_kind(path: Path) -> SpreadsheetKind | None:
+    """Whether a file is a spreadsheet rather than a text table, read off its bytes first.
+
+    ``None`` means neither a workbook nor an archive: a CSV, a TSV, a gzipped one, a PDF.
+    A suffix alone decides only for a file whose bytes say nothing (a truncated ``.xlsx``
+    is still a workbook to refuse, not a table to decode).
+    """
+    with path.open("rb") as handle:
+        head = handle.read(len(_OLE2_MAGIC))
+    suffix = path.suffix.lower()
+    if head.startswith(_ZIP_MAGIC):
+        with zipfile.ZipFile(path) as archive:
+            names = set(archive.namelist())
+        if "xl/workbook.xml" in names:
+            return "xlsx"
+        if "content.xml" in names or suffix in _OTHER_WORKBOOK_SUFFIXES:
+            return "other_workbook"
+        return "archive"
+    if head == _OLE2_MAGIC or suffix in _OTHER_WORKBOOK_SUFFIXES:
+        return "other_workbook"
+    if suffix in _XLSX_SUFFIXES:
+        return "xlsx"
+    return None
+
+
+#: A tab or a line break inside a cell. Upstream's drafter reads the header as one physical
+#: line, so a break there would cut it; flattened to one space everywhere, never dropped.
+_CELL_BREAK = re.compile(r"[\t\r\n]+")
+
+
+@dataclass(frozen=True)
+class SavedSheet:
+    """A sheet range written out as a CSV table: where, and what went in."""
+
+    path: Path
+    header_row: int
+    last_row: int
+    data_rows: int
+    blank_rows_skipped: int
+    renamed_headers: list[str] = field(default_factory=list)
+
+
+def sheet_to_csv(
+    path: Path, sheet: str, first: int, last: int | None, destination: Path
+) -> SavedSheet:
+    """Rows ``first..last`` of one sheet as a CSV file, ``first`` taken as the header.
+
+    ``last`` defaults to the sheet's last populated row. CSV rather than TSV because the
+    reader on the far side sniffs the header line for ``,`` or a tab: a tab-separated header
+    with a comma inside a cell (``Effect (SD, minor allele)``) sniffs as comma-separated,
+    while a quoted CSV cell round-trips. Fully blank rows are not written (that reader counts
+    one as a row with no locus); a cell's tabs and line breaks become one space.
+
+    Which row is the header is the caller's: this writes the range it is given and stops.
+    """
+    if first < 0 or (last is not None and last < first):
+        raise SupplementaryError("The header row is 0-based and the last row is not before it.")
+    populated = workbook_rows(path, sheet, offset=first, limit=1).last_populated_row
+    if populated is None or first > populated:
+        raise SupplementaryError(
+            f"Row {first} is past the last populated row of {sheet!r} ({populated}); "
+            "nothing would be written."
+        )
+    end = populated if last is None else last
+    window = workbook_rows(path, sheet, offset=first, limit=end - first + 1)
+    header, *data = window.rows
+    if all(value is None or str(value).strip() == "" for value in header):
+        raise SupplementaryError(
+            f"Row {first} of {sheet!r} is blank. The header is the row naming the columns; "
+            "read the first rows with read_supplementary to find it."
+        )
+    kept = [row for row in data if any(v is not None and str(v).strip() for v in row)]
+    names, renamed = _distinct_headers([_text(value) for value in header])
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(names)
+        for row in kept:
+            writer.writerow([_text(value) for value in row])
+    return SavedSheet(
+        path=destination,
+        header_row=first,
+        last_row=end,
+        data_rows=len(kept),
+        blank_rows_skipped=len(data) - len(kept),
+        renamed_headers=renamed,
+    )
+
+
+def _text(value: Cell) -> str:
+    return "" if value is None else _CELL_BREAK.sub(" ", str(value))
+
+
+def _distinct_headers(names: list[str]) -> tuple[list[str], list[str]]:
+    """Each repeated header name numbered from its second use: ``P``, ``P #2``, ``P #3``.
+
+    The drafter binds a column by its header's name and refuses a name that matches twice,
+    so a sheet with one ``Effect`` column per cohort could not be bound at all. Blank names are
+    left blank; nothing binds them. Returns the names and one line per rename, by column.
+    """
+    seen: Counter[str] = Counter()
+    taken = {name.strip().casefold() for name in names}
+    out: list[str] = []
+    renamed: list[str] = []
+    for column, name in enumerate(names):
+        key = name.strip().casefold()
+        seen[key] += 1
+        if not key or seen[key] == 1:
+            out.append(name)
+            continue
+        number = seen[key]
+        while f"{key} #{number}" in taken:
+            number += 1
+        fresh = f"{name.strip()} #{number}"
+        taken.add(fresh.casefold())
+        out.append(fresh)
+        renamed.append(f"column {column}: {name.strip()!r} saved as {fresh!r}")
+    return out, renamed
 
 
 def _cell(value: object) -> Cell:

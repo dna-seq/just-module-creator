@@ -30,6 +30,7 @@ qualified by an exception.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -2083,7 +2084,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         )
     )
     async def read_supplementary(
-        path: str, sheet: str, offset: int = 0, limit: int = 200
+        path: str,
+        sheet: str,
+        offset: int = 0,
+        limit: int = 200,
+        save_from_row: int | None = None,
+        save_to_row: int | None = None,
     ) -> SupplementaryRows:
         """The rows of one sheet in a workbook you already downloaded.
 
@@ -2107,8 +2113,16 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         large result, so read the first few rows to find the header before pulling
         the table. Legacy `.xls`, PDF and CSV are not read here, and that is
         reported as this reader's limit — never as a file with no rows.
+
+        **`save_from_row` writes the sheet out as a table `draft_from_supplement` reads**:
+        that 0-based row as the header, down to `save_to_row` (default: the last populated
+        row), as CSV in the supplementary cache. `saved_path` is the drafter's `file`.
         """
-        return await run_sync(lambda: _read_workbook(path, sheet, offset, limit))
+        return await run_sync(
+            lambda: _read_workbook(
+                path, sheet, offset, limit, settings, save_from_row, save_to_row
+            )
+        )
 
     # The one MECHANICAL rung of upstream's `IDENTITY_FROM_A_NAME` handout, and the
     # scope line is deliberate. That procedure reads a variant name, pins a
@@ -2502,14 +2516,41 @@ def _describe_workbook(path: str, settings: Settings) -> SupplementaryDescriptio
     )
 
 
-def _read_workbook(path: str, sheet: str, offset: int, limit: int) -> SupplementaryRows:
+# The step F295 found missing: the ladder ends in workbooks and the drafter reads text
+# tables. It writes the range the caller names and picks no header itself, for the reason the
+# docstring gives for returning rows as the sheet has them. The file goes to the cache rather
+# than beside the workbook: a hand-placed workbook may sit inside a spec directory, where an
+# invented file is dropped by the next server-side rebuild.
+def _read_workbook(
+    path: str,
+    sheet: str,
+    offset: int,
+    limit: int,
+    settings: Settings,
+    save_from_row: int | None = None,
+    save_to_row: int | None = None,
+) -> SupplementaryRows:
     resolved = Path(path)
     if not resolved.is_file():
         raise ToolError(f"No such file: {path}")
     if offset < 0 or limit < 1:
         raise ToolError("`offset` is 0-based and `limit` is at least 1.")
+    if save_to_row is not None and save_from_row is None:
+        raise ToolError("`save_to_row` ends a range `save_from_row` starts; give both or neither.")
+    saved: supplementary.SavedSheet | None = None
     try:
         window = supplementary.workbook_rows(resolved, sheet, offset=offset, limit=limit)
+        if save_from_row is not None:
+            slug = re.sub(r"[^A-Za-z0-9]+", "_", sheet).strip("_") or "sheet"
+            until = "" if save_to_row is None else f"_to{save_to_row}"
+            name = f"{resolved.stem}.{slug}.from_row{save_from_row}{until}.csv"
+            saved = supplementary.sheet_to_csv(
+                resolved,
+                sheet,
+                save_from_row,
+                save_to_row,
+                _supplementary_cache(settings) / name,
+            )
     except supplementary.SupplementaryError as exc:
         raise ToolError(str(exc)) from exc
     last = window.last_populated_row
@@ -2525,4 +2566,9 @@ def _read_workbook(path: str, sheet: str, offset: int, limit: int) -> Supplement
         # Against the last POPULATED row: trailing blanks are not rows anybody is
         # waiting for, and counting them would report every sheet as truncated.
         truncated=last is not None and last >= offset + limit,
+        saved_path=str(saved.path) if saved else None,
+        saved_last_row=saved.last_row if saved else None,
+        saved_data_rows=saved.data_rows if saved else None,
+        saved_blank_rows_skipped=saved.blank_rows_skipped if saved else None,
+        saved_renamed_headers=saved.renamed_headers if saved else [],
     )

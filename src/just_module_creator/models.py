@@ -2021,6 +2021,31 @@ class SupplementaryRows(BaseModel):
         description="Whether populated rows remain past this window. Ask again with a higher "
         "`offset`; nothing here is a summary of what was left out."
     )
+    saved_path: str | None = Field(
+        default=None,
+        description=(
+            "Set only when `save_from_row` was given: the CSV written from that header row "
+            "to `saved_last_row`, in the supplementary cache, never in a spec directory. "
+            "Pass it as `draft_from_supplement`'s `file`."
+        ),
+    )
+    saved_last_row: int | None = Field(
+        default=None, description="0-based index of the last sheet row the CSV covers."
+    )
+    saved_data_rows: int | None = Field(
+        default=None,
+        description="Rows written under the header. Fully blank rows are not written; "
+        "`saved_blank_rows_skipped` counts them.",
+    )
+    saved_blank_rows_skipped: int | None = Field(default=None)
+    saved_renamed_headers: list[str] = Field(
+        default_factory=list,
+        description=(
+            "A header name the sheet repeats is numbered from its second use (`P`, `P #2`), "
+            "because the drafter binds a column by name and refuses one that matches twice. "
+            "One line per renamed column; bind the one you mean by its saved name."
+        ),
+    )
 
 
 class FullTextResult(BaseModel):

@@ -59,7 +59,7 @@ reaches the cells:
 | `list_supplementary(doi= / pmid= / pmcid=)` | inventory only, fetches nothing. Runs the rungs below and says which one answered |
 | `fetch_supplementary(url=)` | one file, from a url the inventory gave you, into the cache |
 | `describe_supplementary(path=)` | a workbook's sheet names and its in-cell titles (`Supplementary Table …`, `Supplementary Data …`, `Additional file …`). Offline, no spreadsheet library |
-| `read_supplementary(path=, sheet=, offset=, limit=)` | the rows of one sheet you named. Offline |
+| `read_supplementary(path=, sheet=, offset=, limit=)` | the rows of one sheet you named. Offline. With `save_from_row=` it also writes the sheet out as a CSV a drafter reads |
 
 **`read_supplementary` hands over cells and stops there.** It does not pick the sheet, find the header
 row or select the rows that answer a claim — those are judgements about the row you are authoring, the
@@ -240,6 +240,17 @@ Sheets are commonly named `ST1`…`ST14` while their in-cell titles read *"Suppl
 and many workbooks carry a `Table of Contents` sheet that maps one to the other. The body text is the
 other half of the map: it cites *(Supplementary Table S5-6)* at the sentence whose claim you are
 trying to support, so grep the fulltext for the table number before opening anything.
+
+**A sheet a drafter should read is saved, not retyped.** `draft_from_supplement` reads a CSV or TSV
+table and refuses a workbook by name. Once the first rows show where the header is, call
+`read_supplementary` again with `save_from_row=<header row>`, and `save_to_row=` when a footnote sits
+under the data: it writes that range as CSV in the supplementary cache, blank rows left out, and
+`saved_path` is the drafter's `file`. Two things stay yours. A two-level header (Bell 2021's
+Supplementary Data 2 names four cohorts above four `Effect in SD (95% CI)` columns) is saved from the
+row that names the columns; a repeated name is numbered from its second use (`Effect in SD (95% CI)
+#4`), `saved_renamed_headers` lists each, and which cohort's column to bind is yours. A cell that
+packs an effect and its interval together (`-0.17 (-0.18, -0.16)`) is not a coefficient, and the
+drafter refuses those rows rather than reading a number out of them.
 
 **Worked example, end to end** — the file a reader may already have on disk as
 `11357_2025_2044_MOESM2_ESM.csv` is not a Springer artifact at all. It is sheet `ST8` of

@@ -7,13 +7,16 @@ double-listing included.
 
 from __future__ import annotations
 
+import gzip
+import shutil
 import zipfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import httpx
 import pytest
-from conftest import offline_settings
+from conftest import REFERENCE_EXAMPLES, offline_settings
+from fastmcp.exceptions import ToolError
 from openpyxl import Workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
@@ -731,3 +734,224 @@ def test_esm_table_is_a_title(tmp_path: Path) -> None:
     path = tmp_path / "esm.xlsx"
     book.save(path)
     assert S.workbook_sheets(path)[1] == ["ESM Table 3: T2D susceptibility loci"]
+
+
+# --------------------------------------------------------------------------- #
+# F295: the ladder ends in workbooks, and the drafter reads text tables
+# --------------------------------------------------------------------------- #
+#: A sheet shaped as Bell 2021's Supplementary Data 2 is: a title, a blank, the header, data
+#: with a blank between, a footnote, then trailing blanks. The header carries a comma inside a
+#: cell and a line break inside another, the two things that cut a table on the far side.
+_SCORE_SHEET: list[list[object]] = [
+    ["Supplementary Table 2: Variants in the score"],
+    [],
+    ["rsid", "Effect allele", "Other\nallele", "Effect (SD, minor allele)", "Notes"],
+    ["rs4988235", "A", "G", 0.12, "LCT, -13910"],
+    [],
+    ["rs1801133", "A", "G", 0.05, None],
+    ["Effects are per minor allele."],
+    [],
+    [],
+]
+_COLUMNS = [
+    "effect_allele=Effect allele",
+    "other_allele=Other allele",
+    "coefficient=Effect (SD, minor allele)",
+]
+
+
+def _score_book(path: Path) -> Path:
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "ST2"
+    for row, cells in enumerate(_SCORE_SHEET, start=1):
+        for column, value in enumerate(cells, start=1):
+            sheet.cell(row=row, column=column, value=value)
+    book.save(path)
+    return path
+
+
+def _drafting_spec(tmp_path: Path) -> Path:
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    shutil.copy(REFERENCE_EXAMPLES.parent / "fto_bmi" / "module_spec.yaml", spec)
+    return spec
+
+
+def _draft_args(spec: Path, file: Path) -> dict[str, object]:
+    return {
+        "spec_dir": str(spec),
+        "file": str(file),
+        "model": "lct_mthfr_local",
+        "source": "a supplement",
+        "use": "unstated",
+        "columns": _COLUMNS,
+        "dry_run": True,
+    }
+
+
+def test_a_text_table_is_no_spreadsheet_and_a_workbook_is_one_by_its_bytes(
+    tmp_path: Path,
+) -> None:
+    table = tmp_path / "terms.tsv"
+    table.write_text("rsid\tbeta\nrs4988235\t0.1\n", encoding="utf-8")
+    renamed = tmp_path / "download"
+    renamed.write_bytes(_score_book(tmp_path / "esm.xlsx").read_bytes())
+    legacy = tmp_path / "old.xls"
+    legacy.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 64)
+    bundle = tmp_path / "bundle.zip"
+    with zipfile.ZipFile(bundle, "w") as archive:
+        archive.writestr("terms.csv", "rsid,beta\n")
+    assert S.spreadsheet_kind(tmp_path / "esm.xlsx") == "xlsx"
+    assert S.spreadsheet_kind(renamed) == "xlsx", "the bytes decide, not the name"
+    assert S.spreadsheet_kind(legacy) == "other_workbook"
+    assert S.spreadsheet_kind(bundle) == "archive"
+    assert S.spreadsheet_kind(table) is None
+
+
+def test_a_sheet_range_is_written_as_csv_without_blank_rows(tmp_path: Path) -> None:
+    book = _score_book(tmp_path / "esm.xlsx")
+    saved = S.sheet_to_csv(book, "ST2", 2, 5, tmp_path / "out" / "st2.csv")
+    lines = saved.path.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == 'rsid,Effect allele,Other allele,"Effect (SD, minor allele)",Notes'
+    assert lines[1:] == ['rs4988235,A,G,0.12,"LCT, -13910"', "rs1801133,A,G,0.05,"]
+    assert (saved.data_rows, saved.blank_rows_skipped, saved.last_row) == (2, 1, 5)
+    to_the_end = S.sheet_to_csv(book, "ST2", 2, None, tmp_path / "out" / "all.csv")
+    assert to_the_end.last_row == 6, "the default end is the last POPULATED row"
+    assert to_the_end.data_rows == 3, "the footnote is a populated row; the caller bounds it"
+
+
+def test_a_blank_header_row_or_one_past_the_sheet_is_refused(tmp_path: Path) -> None:
+    book = _score_book(tmp_path / "esm.xlsx")
+    with pytest.raises(S.SupplementaryError, match="is blank"):
+        S.sheet_to_csv(book, "ST2", 1, None, tmp_path / "blank.csv")
+    with pytest.raises(S.SupplementaryError, match="past the last populated row"):
+        S.sheet_to_csv(book, "ST2", 7, None, tmp_path / "past.csv")
+    assert not (tmp_path / "blank.csv").exists() and not (tmp_path / "past.csv").exists()
+
+
+async def test_a_saved_sheet_is_a_file_the_drafter_reads(make_client, tmp_path) -> None:
+    """The whole ladder in one pass: workbook → named range → drafter. Offline, so both terms
+    come back as stubs to decide; what is asserted is that the drafter READ both rows, which a
+    workbook handed straight across never got to (a utf-8 codec error, F295)."""
+    book = _score_book(tmp_path / "esm.xlsx")
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        rows = (
+            await client.call_tool(
+                "read_supplementary",
+                {
+                    "path": str(book),
+                    "sheet": "ST2",
+                    "limit": 3,
+                    "save_from_row": 2,
+                    "save_to_row": 5,
+                },
+            )
+        ).data
+        assert rows.saved_path is not None
+        saved = Path(rows.saved_path)
+        assert saved.parent == tmp_path / "supplementary", "the cache, never a spec directory"
+        assert rows.saved_data_rows == 2 and rows.saved_blank_rows_skipped == 1
+        assert len(rows.rows) == 3, "the window asked for comes back as before"
+        drafted = (await client.call_tool("draft_from_supplement", _draft_args(spec, saved))).data
+    assert drafted.candidates == 2
+    assert drafted.source_findings[0].startswith("2 rows read")
+    assert not (spec / "model_terms.csv").exists()
+
+
+async def test_a_save_end_without_a_start_is_refused(make_client, tmp_path) -> None:
+    book = _score_book(tmp_path / "esm.xlsx")
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        with pytest.raises(ToolError, match="give both or neither"):
+            await client.call_tool(
+                "read_supplementary", {"path": str(book), "sheet": "ST2", "save_to_row": 5}
+            )
+    assert not (tmp_path / "supplementary").exists()
+
+
+@pytest.mark.parametrize(
+    ("name", "says"),
+    [
+        ("esm.xlsx", "save_from_row=<that row>"),
+        ("download", "save_from_row=<that row>"),
+        ("old.xls", "no tool here reads"),
+        ("bundle.zip", "zip archive"),
+    ],
+)
+async def test_a_workbook_is_refused_by_name_before_upstreams_decoder(
+    make_client, tmp_path, name: str, says: str
+) -> None:
+    """F295: handed the xlsx `fetch_supplementary` saved, the drafter answered with a utf-8
+    codec error from a layer the author never called. Each kind is now refused by what its
+    bytes are, and told the step that does reach a table."""
+    target = tmp_path / name
+    if name in {"esm.xlsx", "download"}:
+        target.write_bytes(_score_book(tmp_path / "book.xlsx").read_bytes())
+    elif name == "old.xls":
+        target.write_bytes(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 64)
+    else:
+        with zipfile.ZipFile(target, "w") as archive:
+            archive.writestr("terms.csv", "rsid,beta\n")
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        with pytest.raises(ToolError) as raised:
+            await client.call_tool("draft_from_supplement", _draft_args(spec, target))
+    message = str(raised.value)
+    assert says in message
+    assert "codec" not in message
+
+
+async def test_a_gzipped_text_table_still_reaches_the_drafter(make_client, tmp_path) -> None:
+    """The refusal reads bytes, and a gzip's are neither a zip's nor an OLE2's."""
+    table = tmp_path / "terms.csv.gz"
+    with gzip.open(table, "wt", encoding="utf-8") as handle:
+        handle.write(
+            'rsid,Effect allele,Other allele,"Effect (SD, minor allele)"\n'
+            "rs4988235,A,G,0.12\nrs1801133,A,G,0.05\n"
+        )
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        drafted = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+    assert drafted.candidates == 2
+
+
+async def test_a_repeated_header_is_numbered_so_the_drafter_can_bind_it(
+    make_client, tmp_path
+) -> None:
+    """Bell 2021's Supplementary Data 2 repeats `Effect in SD (95% CI)` once per cohort. The
+    drafter binds by name and refuses a name that matches twice ("ambiguous coefficient"), so
+    the saved header numbers each repeat and the caller binds the cohort it means."""
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "ST2"
+    rows = [
+        ["rsid", "Effect allele", "Other allele", "Effect", "P", "", "Effect", "P", ""],
+        ["rs4988235", "A", "G", 0.5, 0.01, None, 0.12, 0.001, None],
+        ["rs1801133", "A", "G", 0.4, 0.02, None, 0.05, 0.002, None],
+    ]
+    for r, cells in enumerate(rows, start=1):
+        for c, value in enumerate(cells, start=1):
+            sheet.cell(row=r, column=c, value=value)
+    path = tmp_path / "esm.xlsx"
+    book.save(path)
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        saved = (
+            await client.call_tool(
+                "read_supplementary",
+                {"path": str(path), "sheet": "ST2", "limit": 1, "save_from_row": 0},
+            )
+        ).data
+        header = Path(saved.saved_path).read_text(encoding="utf-8").splitlines()[0]
+        assert header == "rsid,Effect allele,Other allele,Effect,P,,Effect #2,P #2,"
+        assert saved.saved_renamed_headers == [
+            "column 6: 'Effect' saved as 'Effect #2'",
+            "column 7: 'P' saved as 'P #2'",
+        ]
+        args = _draft_args(spec, Path(saved.saved_path))
+        args["columns"] = [*_COLUMNS[:2], "coefficient=Effect #2"]
+        drafted = (await client.call_tool("draft_from_supplement", args)).data
+    assert drafted.candidates == 2

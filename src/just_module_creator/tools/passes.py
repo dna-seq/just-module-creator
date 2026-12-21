@@ -128,7 +128,7 @@ from just_dna_format.vocab import (
 )
 from mcp.types import ToolAnnotations
 
-from just_module_creator import audit, cli_map, panelspec
+from just_module_creator import audit, cli_map, panelspec, supplementary
 from just_module_creator.expression import (
     ROW_STATUSES,
     RowReport,
@@ -202,6 +202,35 @@ _REGENERATE = (
 )
 
 _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
+
+
+# F295: upstream's reader opens `file` as utf-8 text and sniffs a delimiter, so a workbook met a
+# codec error from a layer the author never called. Refused here by what the bytes are, each kind
+# told the step that does reach a table; until the installed enricher refuses by format itself
+# (RM622, S233), this is the only place the format is named.
+def _refuse_a_workbook(table: Path) -> None:
+    if not table.is_file():
+        return
+    kind = supplementary.spreadsheet_kind(table)
+    if kind == "xlsx":
+        raise ToolError(
+            f"{table.name} is an xlsx workbook, and this drafter reads a CSV or TSV table. "
+            "Name its sheets with describe_supplementary, read the sheet's first rows with "
+            "read_supplementary to find the header row, then call read_supplementary again with "
+            "save_from_row=<that row> and pass the `saved_path` it returns as `file`."
+        )
+    if kind == "other_workbook":
+        raise ToolError(
+            f"{table.name} is a spreadsheet in a format no tool here reads (a legacy .xls or an "
+            "OpenDocument .ods), and this drafter reads a CSV or TSV table. Save it as xlsx "
+            "and use read_supplementary(save_from_row=), or export the sheet as CSV."
+        )
+    if kind == "archive":
+        raise ToolError(
+            f"{table.name} is a zip archive, not a table. Unpack it and pass the table inside."
+        )
+
+
 # Upstream's prs_supplement_draft group for a zero coefficient: not written, not in `refused`.
 _ZERO_DROPPED = "zero coefficients dropped"
 
@@ -2640,13 +2669,14 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
     ) -> DraftResult:
         """Draft `model_terms.csv` for one local additive score from its paper's supplement.
 
-        `file` is the supplement on this machine (TSV or CSV, gzipped or not; `fetch_supplementary`
-        saves one). `model` names the local score; one already bound to a PGS Catalog score in
-        pgs.csv is refused. `source` names the paper, `citation` gives it as `pmid:N` or `doi:X`,
-        and `phenotype` the outcome, which becomes its `meta.csv` row. Headers are matched by
-        common names; `columns` binds the rest as `FIELD=HEADER` (`rsid`, `chrom`, `start`,
-        `effect_allele`, `other_allele`, `coefficient`, `frequency`). `frequency_of` says whose
-        frequency a column is (`effect` or `minor`).
+        `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a
+        workbook is refused by name, and `read_supplementary(save_from_row=)` writes one of its
+        sheets out as the CSV this reads. `model` names the local score; one already bound to a
+        PGS Catalog score in pgs.csv is refused. `source` names the paper, `citation` gives it
+        as `pmid:N` or `doi:X`, and `phenotype` the outcome, which becomes its `meta.csv` row.
+        Headers are matched by common names; `columns` binds the rest as `FIELD=HEADER` (`rsid`,
+        `chrom`, `start`, `effect_allele`, `other_allele`, `coefficient`, `frequency`).
+        `frequency_of` says whose frequency a column is (`effect` or `minor`).
 
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
@@ -2658,6 +2688,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         declared = _check_use(use)
         target = resolve_dir(spec_dir, settings)
         table = resolve_source(file, settings)
+        _refuse_a_workbook(table)
         eff_offline = offline_for(settings, offline)
         if ctx:
             await narrate(ctx, f"Drafting {model}'s terms from {table.name} into {target.name}")
