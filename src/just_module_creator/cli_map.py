@@ -209,6 +209,17 @@ FLAGS: dict[str, tuple[str, str]] = {
         "them; a row for a variant no table names it drops, and `resolution_rows_dropped` "
         "names it, except a `source=manual` row, which it keeps",
     ),
+    # 0.9 RM437: Ensembl's optional column groups. Not wrapped, on §5's deployment ground: no
+    # authoring pass reads a group (only `locations.ensembl_group_dir` and the pull touch one);
+    # the annotating engine, just-dna-lite's pipelines, reads them on its own host. Without
+    # this line `cache pull` would read as `provision_caches`, which pulls no group.
+    "--groups": (
+        f"{ENRICHER} cache pull",
+        "a host step: no tool here pulls an Ensembl column group, because no authoring pass "
+        "reads one; the annotating engine does, on its own host (`cache pull --only ensembl "
+        "--groups NAME --use ...` there). A group pulled already is re-pulled with the core, "
+        "under its recorded declaration, when `provision_caches` refreshes Ensembl",
+    ),
     # 0.9 RM467: the scoped re-derive and the scoped checks.
     "--rederive-subject": (
         f"{ENRICHER} enrich",

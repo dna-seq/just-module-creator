@@ -11,6 +11,7 @@ import re
 import shutil
 from pathlib import Path
 
+import just_dna_enricher
 import typer
 from just_dna_compiler import cli as compiler_cli
 from just_dna_compiler.compiler import validate_spec
@@ -182,3 +183,24 @@ def test_the_compilers_no_sale_refusal_names_the_use_argument_here() -> None:
         "enricher with a declared use (`--use non-commercial`) to record one"
     )
     assert line is not None and "`use` argument" in line and "draft_from_" in line
+
+
+def test_a_column_group_pull_is_a_host_step_until_a_pass_reads_a_group() -> None:
+    """0.9 gap 3 (RM437): `cache pull --groups` is unwrapped because nothing we run reads a group.
+
+    The ground is a fact about upstream's code, so it is guarded: the day an enricher module
+    other than the pull and its locator calls `ensembl_group_dir`, a pass reads a group, and
+    `provision_caches` owes the pull. Anchored on the locator itself, so an empty scan fails.
+    """
+    root = Path(just_dna_enricher.__file__).parent
+    callers = {
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*.py")
+        if "ensembl_group_dir(" in path.read_text(encoding="utf-8")
+    }
+    assert "locations.py" in callers, "the locator moved; this scan no longer reads upstream"
+    assert callers <= {"locations.py", "download.py", "cli/cache_commands.py"}, callers
+    line = cli_map.on_this_surface(
+        "run `just-dna-enricher cache pull --only ensembl --groups cadd`"
+    )
+    assert line is not None and "`--groups` is a host step" in line
