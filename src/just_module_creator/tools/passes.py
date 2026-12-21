@@ -532,6 +532,15 @@ async def _host_sequences(
     return sequences
 
 
+#: How the unread-contigs line words each non-`bound` status of upstream's
+#: `VALID_FASTA_CONTIG_STATUS`. A status missing here is printed raw; `tests/test_passes.py`
+#: holds the keys to the upstream set, so a new status fails there, not as a bare token.
+CONTIG_WORDS = {
+    "digest_mismatch": "bases differ from GRCh38's (digest mismatch)",
+    "absent": "not in the file",
+}
+
+
 def _unread_contigs(sequences: SequenceProxy | None, *, offline: bool) -> list[str]:
     """One line naming the GRCh38 contigs a `sequence_uri` FASTA supplies no bases for (F186).
 
@@ -557,10 +566,7 @@ def _unread_contigs(sequences: SequenceProxy | None, *, offline: bool) -> list[s
             by_status.setdefault(identity.status, []).append(chrom)
     if not by_status:
         return []
-    said = {
-        "digest_mismatch": "bases differ from GRCh38's (digest mismatch)",
-        "absent": "not in the file",
-    }
+    said = CONTIG_WORDS
     parts = "; ".join(
         f"{', '.join(chroms)}: {said.get(status, status)}"
         for status, chroms in sorted(by_status.items())

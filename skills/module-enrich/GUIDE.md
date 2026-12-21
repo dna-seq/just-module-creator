@@ -102,8 +102,20 @@ coverage on an indel-heavy module offline against ~99% online. Re-run `vrs mint`
 to fill the rest.
 An offline run with `enrich_module(sequence_uri=…)`, an indexed GRCh38 FASTA on this host
 (`just-dna-enricher fasta index` writes the `.fai`), reads bases locally and left-aligns indels too,
-but only on contigs whose bases match GRCh38: the Ensembl primary assembly bound 10 of 25 when
-upstream measured it, and every other contig is named as not read, never guessed.
+but only on contigs whose bases match GRCh38 (a primary assembly from another provider may fail several):
+every other contig is named as not read, never guessed.
+
+## What else the enrich pass checks, and the tables beside it
+
+- **HLA allele names** (0.10, RM350; 0.11 widened it): `enrich_module` checks the HLA names in
+  `allele_function.csv`, `haplotypes.csv` and `diplotypes.csv` against a pinned IPD-IMGT/HLA release and records
+  `hla_allele_assignment`. The list is the per-host `ipd_imgt_hla` lane, which the curators ask never be
+  mirrored: `provision_caches(lanes=["ipd_imgt_hla"])` builds it here. With no list the check records itself
+  skipped, never passed. `SYMPTOMS.md` decodes its two warnings.
+- **Fact tables this pass does not write** are filled the first time, and re-derived later, by
+  `refresh_sidecar`: `gene_validity.csv` (ClinGen's gene-disease validity and STRchive's repeat grades, one call),
+  `clinical_assertions.csv` (ClinVar's per-allele review status), the Open Targets tables and `ld_pairs.csv`.
+  [`module-refresh`](../module-refresh/GUIDE.md) says what each costs.
 
 ## AlphaGenome, and the one thing it does not tell you
 

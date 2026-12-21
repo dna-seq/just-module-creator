@@ -42,6 +42,7 @@ from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
+from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
@@ -3646,3 +3647,10 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     with (spec / "model_terms.csv").open(encoding="utf-8", newline="") as handle:
         written = {row["rsid"] for row in csv.DictReader(handle)}
     assert written == {"rs4988235", "rs113993960"}
+
+
+def test_every_unbound_contig_status_upstream_names_has_words() -> None:
+    """0.10 ledger gap 9: the statuses were a hand-kept list beside upstream's vocabulary."""
+    from_upstream = set(VALID_FASTA_CONTIG_STATUS)
+    assert "bound" in from_upstream, "the instrument must find the status it is surest of"
+    assert set(passes.CONTIG_WORDS) == from_upstream - {"bound"}

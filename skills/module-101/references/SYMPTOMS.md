@@ -433,11 +433,23 @@ not assigned in release <release>`** (`hla_allele_not_assigned`), from `enrich_m
 The enricher checks `allele_function.csv`'s HLA names, at their stated resolution, against a pinned
 IPD-IMGT/HLA release, and records the check `hla_allele_assignment` in `verification.json`. A deleted
 name comes with the curators' reason; an unassigned one names the release searched. Warnings, under
-`strict` too. The check reads `allele_function.csv` only, so names in `diplotypes.csv` or
-`haplotypes.csv` go unchecked (upstream RM475), and with no list on the host it records itself
-skipped. The lists come from the per-host `ipd_imgt_hla` lane (`provision_caches`); the curators ask
+`strict` too. Since 0.11 (RM475) it also reads `haplotypes.csv` and both members of a `diplotypes.csv`
+row, a name counted once, and the record lists the tables read; with no list on the host it records
+itself skipped. The lists come from the per-host `ipd_imgt_hla` lane (`provision_caches`); the curators ask
 that it never be mirrored. **What to do:** for a deleted name, write the name the curators' reason
 points to, from the source; an unassigned one is a typo or a name newer than the pinned release.
+
+**`N drafted studies.csv row(s) cite a PMID ClinVar links to 10,000 or more variations`**
+From `draft_from_clinvar` (0.10, RM494), aggregated by PMID. Such a paper is usually the classification framework a
+submitter used (ACMG/AMP 2015 the common case), so the row reads as cited while it witnesses nothing about the
+variant. Kept, never dropped: it is your call. Since 0.12 a citation ClinVar marks as an assertion method only is
+not drafted at all (RM495; `module-draft`), so this line now meets the ones ClinVar left without that role.
+**What to do:** replace the citation with a paper about the variant, or drop the row.
+
+**`<table>: N of M row(s) have no chrom+start and no rsid either, so they name no variant`**
+(`positional_rows_unjoinable`, the clause added in 0.10, RM491.) A positional row (heteroplasmy, a repeat, a
+measure bin) with neither a coordinate nor an rsID: no VCF record selects it and no pass can place it. **What to
+do:** give each row the variant it is about, its `rsid` or `chrom`+`start`.
 
 **`conclusion_names_other_genotype`: `a conclusion that names another genotype at the locus`**
 A row's conclusion names a different genotype at its locus and never its own. When two rows point at

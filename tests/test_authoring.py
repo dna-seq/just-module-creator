@@ -893,3 +893,21 @@ async def test_scaffold_rows_zero_writes_the_header_only(client, tmp_path):
         await client.call_tool(
             "scaffold_module", {"spec_dir": str(spec), "name": "m", "kinds": [], "rows": -1}
         )
+
+
+async def test_the_0_10_authored_fields_reach_the_describe_surface(client):
+    """0.10 ledger gap 5: our own pin on the fields 0.10 added for authors, read the way an agent
+    reads them: `studies.csv`'s `effect_direction`, the two optional conclusion registers on
+    `variants.csv`, and the spec's `panel_provenance` block."""
+    studies = await client.call_tool("describe_table", {"csv_name": "studies.csv"})
+    assert {c["name"] for c in studies.data.columns} >= {"pmid", "effect_direction"}
+    variants = await client.call_tool("describe_table", {"csv_name": "variants.csv"})
+    assert {c["name"] for c in variants.data.columns} >= {
+        "conclusion",
+        "conclusion_lay",
+        "conclusion_concise",
+    }
+    spec = (await client.call_tool("describe_spec_file", {})).structured_content
+    names = {block["key"] for block in spec["blocks"]} | {key["name"] for key in spec["keys"]}
+    assert "weighting" in names, "the instrument must find the block it is surest of"
+    assert "panel_provenance" in names
