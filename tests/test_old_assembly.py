@@ -309,3 +309,19 @@ async def test_an_unknown_contig_is_upstreams_to_explain_and_offers_no_strand_fl
         assert payload["outcome"] == "place_unknown"
         assert "contig" in payload["message"]
         assert payload["next_step"] is None
+
+
+async def test_a_record_starting_here_with_other_alleles_is_shown_never_a_candidate(
+    make_client, monkeypatch
+):
+    """Enricher 0.12: rs429358 starts at 19:45411941 as T>C. Asked for T>G, the outcome is
+    `none` and rs429358 comes back in `starting_here`, for comparison, never in `rsids`."""
+    _serving(monkeypatch, APOE_E4)
+    async with make_client(settings=_online()) as client:
+        result = await client.call_tool(
+            "lookup_old_assembly", {"chrom": "19", "start": 45411941, "ref": "T", "alts": "G"}
+        )
+    payload = result.structured_content or {}
+    assert payload["outcome"] == "none" and payload["rsids"] == []
+    assert [r["rsid"] for r in payload["starting_here"]] == ["rs429358"]
+    assert payload["service_error"] is None

@@ -17,7 +17,7 @@ from conftest import offline_settings
 from just_dna_enricher.answer_store import AnswerRun
 from just_dna_enricher.identifiers import GeneStatus
 from just_dna_enricher.literature import LiteratureResult
-from just_dna_enricher.lookup import CitationHint, LookupClients, VariantHint
+from just_dna_enricher.lookup import CitationHint, LookupClients, TraitStatus, VariantHint
 
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes, research
@@ -118,3 +118,34 @@ async def test_a_gene_check_uses_the_servers_one_client_set(make_client, monkeyp
 
     assert data["state"] == "approved"
     assert len(seen) == 1 and isinstance(seen[0], LookupClients)
+
+
+async def test_an_obsolete_trait_carries_the_terms_its_record_says_to_consider(
+    make_client, monkeypatch
+) -> None:
+    """Enricher 0.12 (RM558, F249): an obsolete term's `consider` CURIEs are candidates, never
+    folded into `current`. A gene has no such field, so its `consider` is null, not empty."""
+
+    def lookup_trait(curie: str, *, clients: object = None) -> TraitStatus:
+        return TraitStatus(curie=curie, state="obsolete", consider=("HP_0000011",))
+
+    monkeypatch.setattr(research.enricher_lookup, "lookup_trait", lookup_trait)
+    monkeypatch.setattr(
+        research.enricher_lookup,
+        "lookup_gene",
+        lambda symbol, *, clients=None: GeneStatus(symbol=symbol, state="approved"),
+    )
+    online = Settings(offline=False, api_key=None, _env_file=None)  # type: ignore[call-arg]
+    async with make_client(online) as client:
+        trait = (
+            await client.call_tool(
+                "lookup_identifier", {"kind": "trait", "identifier": "MONDO_0001445"}
+            )
+        ).structured_content or {}
+        gene = (
+            await client.call_tool("lookup_identifier", {"kind": "gene", "identifier": "LCT"})
+        ).structured_content or {}
+    assert (trait["state"], trait["current"], trait["consider"]) == (
+        "obsolete", None, ["HP_0000011"]
+    )
+    assert gene["consider"] is None

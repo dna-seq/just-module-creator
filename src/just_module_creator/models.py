@@ -1385,6 +1385,12 @@ class IdentifierStatus(BaseModel):
     state: str = Field(description="e.g. approved | retired | current | obsolete | unknown.")
     current: str | None = Field(default=None, description="The replacement, when retired.")
     label: str | None = Field(default=None, description="Human-readable label.")
+    consider: list[str] | None = Field(
+        default=None,
+        description="For an obsolete trait, the CURIEs its record says to consider, in the "
+        "record's order: candidates to review, never a successor, so never in `current`. "
+        "Empty when the record names none; null for a gene, which has no such field.",
+    )
 
 
 class TraitTerm(BaseModel):
@@ -1458,6 +1464,16 @@ class OldAssemblyRecovery(BaseModel):
     )
     candidates: list[dict[str, Any]] = Field(
         default_factory=list, description="The service's records behind `rsids`."
+    )
+    starting_here: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Records starting at this position with other alleles than asked: shown "
+        "for comparison, never candidates. A near miss here is often a spelling to re-check.",
+    )
+    service_error: str | None = Field(
+        default=None,
+        description="The GRCh37 service's own error for a place it does not have, when it "
+        "gave one (beside `place_unknown`).",
     )
     message: str = Field(description="Upstream's own reading of the outcome, verbatim.")
     next_step: str | None = Field(

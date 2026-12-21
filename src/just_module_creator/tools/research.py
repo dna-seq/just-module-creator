@@ -1705,6 +1705,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             state=status.state,
             current=status.replaced_by,
             label=status.label,
+            consider=list(status.consider),
         )
 
     # RM28 (`F79`): `lookup_identifier` verifies a CURIE you already hold, and memory was the
@@ -1813,6 +1814,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             outcome=found.outcome,
             rsids=list(found.rsids),
             candidates=jsonable(found.candidates),
+            starting_here=jsonable(found.starting_here),
+            service_error=found.service_error,
             message=str(found),
             next_step=_old_assembly_next_step(
                 found.outcome, chrom=chrom, start=start, ref=ref, alts=alts
@@ -2221,8 +2224,8 @@ def _trait_term_search(
         if empty:
             next_step += (
                 f" {len(empty)} obsolete term(s) name no replaced-by, which is not a dead end: "
-                "the ontology's record may list terms to consider, which this answer does not "
-                "carry; read it on OLS4 before ruling them out."
+                "the ontology's record may list terms to consider, which this search does not "
+                "carry; `lookup_identifier(kind=\"trait\")` on each lists them (`consider`)."
             )
         next_step += ' Confirm the one you choose with lookup_identifier(kind="trait").'
         if result.failures:
