@@ -14,6 +14,33 @@ is usable, and what is missing.
 
 ---
 
+## F297 — `rsid_live_asked: true` on an answer whose own usage line says the dbSNP batch was replayed, not asked
+
+**Found:** 2026-12-21 15:54-15:58Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the truth is in `answer_usage`, in the same answer) · **Status:** open, ours, with an upstream half. Asset `assets/region_rows_and_rsid_currency`.
+
+The field, new in 0.48.46: *"Whether `rsid_state` came from a live dbSNP batch: true a completed one, false the batch failed and the dbSNP history lane answered instead (an outage), null no live batch was asked (an offline lookup). The same state from opposite histories."*
+
+Two `lookup_variant` calls four minutes apart, both `rsid_live_asked: true`:
+
+| rsID | `rsid_live_asked` | that answer's own `answer_usage` |
+|---|---|---|
+| rs1800562 (HFE C282Y) | true | `Answer store … db=snp release=Build250306-1408.1 stored=1 live=0` |
+| rs1061170 (CFH Y402H) | true | `Answer store … db=snp release=Build250306-1408.1 stored=0 live=1` |
+
+The first spent no request: the answer store replayed a stored `esummary` under a pinned release, so nothing was asked of dbSNP, and the flag that exists to say whether it was reads the same as for the call that did ask. Upstream sets it from `batch.failure is None` (`just_dna_enricher/identifiers.py:882`) and its own docstring names one such case — *"A completed batch sets `live_asked=True` even when history supplies the verdict"* — while the store's replay is a third case neither text names.
+
+The value's job is attribution, which this layer's rule puts above convenience: a routed answer may not hide who answered it. Ours: say what `true` means (a batch that completed, which the answer store may have served without egress) and point at `answer_usage` for whether anything was spent. Upstream's: a replay is not a live ask, and the two deserve different values.
+
+## F296 — `lookup_variant` documents an `rsid_state` value it never returns
+
+**Found:** 2026-12-21 15:54-15:58Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (an author switching on the documented word matches nothing) · **Status:** open, ours. Asset `assets/region_rows_and_rsid_currency`.
+
+The field: *"current | merged | withdrawn | absent — or null if unchecked."* Both real calls answered `rsid_state: "live"`, for rs1800562 and rs1061170.
+
+`live` is upstream's word (`just_dna_enricher/identifiers.py:174`, `state: str  # live | merged | absent | withdrawn`), passed through untouched (`routing.py:468`, `getattr(status, "state", None)`), and the registry client switches on it too (`just_dna_registry/client_cli.py:1314`, `report.rsid_state != "live"`). Nothing anywhere maps `live` to `current`, so the one state an author meets on a healthy rsID is the one the description does not list, and the word it does list is returned by nothing.
+
+The line dates from the server's first commit (`a6dd6d9`, 2026-08-11), so it has never matched. It is also a vocabulary written into a description by hand, which is what §2 asks us to generate or guard rather than keep.
+
 ## F295 — `draft_from_supplement` names `fetch_supplementary` as what saves its input, and cannot read what `fetch_supplementary` saves
 
 **Found:** 2026-12-21 15:43-15:52Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** medium (the eighth drafter cannot be reached from the retrieval ladder that is supposed to feed it, for a paper that publishes its table as a workbook) · **Status:** open, ours, with an upstream half. Asset `assets/supplement_draft_workbook`.
