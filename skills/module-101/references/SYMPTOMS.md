@@ -52,6 +52,11 @@ shifted every later column left by one, so the error names the wrong column. The
 rather than jumping to the last one: from `lint_rows` it reads *"8 field(s) where the header declares
 7"*. Quote every free-text cell.
 
+**A load error, and no `derived_row_orphan` / `study_variant_orphan` beside it**
+Expected since 0.12 (RM564): while any row of a table those two findings read failed to load, `validate`
+withholds them, because every sidecar row would read as an orphan of the rows that did not load. Fix
+the load error first; the orphan findings come back on the next validate if any are real.
+
 **A finding whose `row` and `line` disagree about the same CSV**
 Both are correct and they count differently: `row` is a 0-based index into the *data* rows, `line` is the
 1-based file line an editor shows, header included. So data row 1 is line 3. Jump to `line`; quote `row`

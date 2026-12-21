@@ -1610,6 +1610,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             expanded_keys=getattr(comp, "expanded_keys", None),
             expanded_rows=getattr(comp, "expanded_rows", None),
             files=[f.name for f in getattr(artifact, "files", []) or []],
+            # 0.12 RM507: the misses a reverse restores, so an artifact compiled offline says
+            # which rsIDs the snapshot and the dbSNP history lane answered as absent.
+            resolution_misses=getattr(comp, "resolution_misses", None),
             # 0.12 RM542 C1: the manifest's `scoring` block, upstream's model dumped as it is.
             # Null on a module with no prediction model, and on a failed compile.
             scoring=jsonable(scoring.model_dump(mode="json"))

@@ -49,6 +49,8 @@ async def test_compile_reports_the_manifests_scoring_block(make_client, tmp_path
     assert none.success, none.errors
     assert json.loads((tmp_path / "out-hfe" / "manifest.json").read_text()).get("scoring") is None
     assert none.scoring is None
+    written_hfe = json.loads((tmp_path / "out-hfe" / "manifest.json").read_text())
+    assert none.resolution_misses == written_hfe["compilation"].get("resolution_misses")
 
 
 async def test_a_class_model_lints_validates_compiles_and_reverses(

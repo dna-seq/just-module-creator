@@ -53,6 +53,10 @@ weights included. It is the base; corrections go in `model_terms.csv`, never her
   captures the table, re-fetches every bound score and reads `signature_moved`; a score the Catalog
   did not serve puts the captured bytes back rather than reading as withdrawn.
 - Offline, nothing is fetched and the stored rows stand.
+- **No snapshot lane holds a Catalog score** (0.12, upstream's open RM551): the first online run that
+  needs a score's terms fetches them live from the Catalog, and **there is no way to bind a scoring file
+  already on disk** (RM552). An author offline from the start cannot get these rows; the stored table is
+  the only copy a module carries.
 
 ## The symptom when the table lies
 

@@ -1001,6 +1001,13 @@ class CompileReport(_NamesUpstreamCommands):
         description="Rows on the positional/PGx side. **null is not 0**: `0` says the module has "
         "none, null says nothing counted them.",
     )
+    resolution_misses: dict[str, str | None] | None = Field(
+        default=None,
+        description="Unplaced rsIDs whose miss was answered on the module's build (just-dna 0.12, "
+        "RM507), each naming the dbSNP history release that missed, or null where the snapshot "
+        "missed with no history read. A reverse restores them. Empty means no such answer; null "
+        "means this compiler did not record any.",
+    )
     scoring: dict | None = Field(
         default=None,
         description="The manifest's `scoring` block (just-dna 0.12, RM542), as upstream wrote it: "

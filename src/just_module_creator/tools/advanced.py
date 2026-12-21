@@ -27,6 +27,7 @@ from anyio.to_thread import run_sync
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
+from just_dna_compiler.compiler import reverse_loss_notice
 from just_dna_format.manifest import read_manifest
 from just_dna_registry import RegistryError
 from mcp.types import ToolAnnotations
@@ -169,10 +170,14 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
         """
         source = resolve_dir(parquet_dir, settings)
         out = resolve_dir(output_dir, settings, must_exist=False)
+        # RM531 (0.12): upstream's finished remedy is public now, read before the reverse
+        # as its docstring asks; it reaches the caller verbatim in `data.upstream_notice`.
+        notice = await run_sync(lambda: reverse_loss_notice(source, out))
         written = await run_sync(lambda: compiler.reverse_module(source, out))
-        # F212: upstream says this at the reverse only as a log line on stderr, which
-        # no MCP caller reads, and the signature comparison we point at passes. So we
-        # say it ourselves, from the public manifest (never upstream's private notice).
+        # F212: upstream said this at the reverse only as a log line on stderr, which
+        # no MCP caller reads, and the signature comparison we point at passes. We still
+        # count it ourselves from the public manifest: `lost_checks` names each check and
+        # its producer, which upstream's sentence does not.
         manifest_path = source / "manifest.json"
         verification = (
             read_manifest(manifest_path).verification if manifest_path.is_file() else None
@@ -217,6 +222,7 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
                 "spec_dir": str(written),
                 "lost": lost,
                 "lost_checks": lost_checks,
+                "upstream_notice": notice,
                 "next": next_step,
             },
         )

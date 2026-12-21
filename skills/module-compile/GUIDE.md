@@ -27,6 +27,10 @@ compile_module(spec_dir="spec", output_dir="out", strict=True)
 verify_artifact(module_dir="out")
 ```
 
+**Reusing an output directory is safe since 0.12** (RM550): a compile deletes the parquets of tables the
+spec no longer has, so the artifact matches a clean build. An artifact compiled into a reused directory
+before 0.12 may still list such a leftover in `artifact.files` and its digest; a recompile removes it.
+
 `verify_artifact` re-hashes what the manifest records and is on disk, and lists the rest in
 `not_checked`: on `out/` the authored inputs are not there (they stay in `spec/`), so it says they
 were not checked. Run it on a `registry_download` directory to check inputs, readme and sidecars too.
