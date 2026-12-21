@@ -534,6 +534,27 @@ there. Edit `docs/manuscript/manuscript.tex`, then `uv run manuscript manuscript
 decisions still open. Related-work papers go in `data/cache/for_manuscript/` (gitignored). Process
 notes in `docs/manuscript/README.md`. Tectonic setup: §11.
 
+### Adopting an upstream minor: its integration doc is the checklist
+
+Upstream writes `docs/INTEGRATION_0_<minor>.md` in `../just-dna-format` for every minor: what changed and what
+each consumer must change or check. **An adoption is not complete until three things hold** (D4):
+
+1. **The whole doc is accounted for.** `docs/adoption/INTEGRATION_0_<minor>.md` is our ledger for it: one row per
+   heading, per RM/S/D id it names and per bullet addressed to a consumer, each saying whether it concerns us (and
+   if not, whose it is, or which later release superseded it), where we carry it (symbol, skill path, test), and
+   its state (`carried`, `owed: RMn`, `not ours: why`). Read the doc **at the tag our lock installs**, never the
+   trunk copy, and write that tag at the ledger's top. `scripts/integration_ledger.py MINOR` diffs the doc's
+   headings and ids against the ledger and fails on any unaccounted item: a reader skips, a diff does not.
+2. **References match upstream's schemas.** Each dossier in `skills/module-tables/references/` names only
+   columns, vocabularies and warning codes that `describe_table` / `table_requirements` return, and every new
+   warning code has a `SYMPTOMS.md` entry.
+3. **The routers cover each new feature.** A new kind of module (a model, a score, a new table family) is
+   reachable from `create-module`'s entry points and `module-101`'s map, not only from its dossier, so an
+   agent that never heard of it is led there.
+
+A release that raises a floor says "adopted" only once the ledger has no `owed` row; until then it says what is
+still owed. Floors are not the adoption (§11).
+
 ### Upstream findings go to the producer, never into a workaround
 
 We own none of format / compiler / enricher / registry. **File where the fix would land:**
@@ -652,6 +673,9 @@ retired with the seats' arrival (2026-11-05); it is in git history if a run outs
   without multiplying requests, and never making a decision a person owns.
 
 **Upstream and docs**
+- **"Integration docs are your go-to item when updating this library, adoption is not counted as complete untill the whole doc is accounted for, references match upstream schemes and routers cover the new features."** (2026-12-21, with: "Update your prompts, retro-check previous ones downto 0.8, backlog and
+  build all the missing parts".) The integration doc is the adoption's checklist and its ledger is
+  `docs/adoption/` (§8, D4); 0.8 to 0.12 were audited against it retroactively.
 - **"Update your memory to fill in these immediately upon finding."** File upstream notes at
   discovery, never batched (§8).
 - **"Cleanout readme from parent lib issues, wtf really."** README describes this plugin only.
@@ -776,12 +800,12 @@ answers a question over a number written here.*
 - Triage scripts are `.claude/triage-state.py` in both upstream repos.
 
 **Versions and dependencies**
-- **Upstream floors live in `pyproject.toml`**, with the reasoning in its comments; the format pin is
-  `>=0.11.x,<0.12` deliberately (one minor, both ends; the user's decision, 2026-09-04): the next minor is
+- **Upstream floors live in `pyproject.toml`**, with the reasoning in its comments; the format pin spans
+  one minor, both ends, deliberately (the user's decision, 2026-09-04): the next minor is
   an explicit bump, made after reading both instances' `/api/v1/version`. 0.8 was built ahead of
   production on the user's word (2026-11-10: "pre-build the 0.8 branch", with the polygon on 0.8). Verify capabilities by symbol with the
-  `--project` recipe in §8, never from a line here. A floor bump is not adoption: sweep new authored
-  fields into the skills.
+  `--project` recipe in §8, never from a line here. A floor bump is not adoption: the minor's integration
+  doc is, accounted for whole in `docs/adoption/` (§8, D4).
 - **fastmcp is `>=4.2.5,<5`** (the `<4` pin of 2026-09-26 lifted 2026-11-23, when 4.2.5 closed
   fastmcp#4920). Clients negotiate the sessionless 2026-07-28 wire by default. There a reveal now
   holds, and **two things still do not**, each handled through `_shared.on_modern_wire`: `set_state`

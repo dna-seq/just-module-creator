@@ -29,3 +29,14 @@ the round before, so a change in the score can be read as drift in the plugin ra
 asked in this repository's chat whether a runner seat or the tester should run them: "ok, tester, same model for
 reproducibility/tracking of drift". **Rejected:** a separate runner seat for the benchmark. Recorded late, from the
 seat-builder's forward of the person's words (Zulip 653353108), by the D267 backfill (2026-12-20).
+
+## D4 — An upstream minor is adopted only when its integration doc is accounted for whole (2026-12-21)
+
+Adopting a just-dna minor is complete only when every item of upstream's `docs/INTEGRATION_0_<minor>.md` has a row
+in our ledger (`docs/adoption/`), our references match upstream's schemas, and our router skills lead to the new
+features. The person, in the lead's session, after the 0.12 adoption had shipped its skills without a route to
+0.12's model modules: "Integration docs are your go-to item when updating this library, adoption is not counted as complete untill the whole doc is accounted for, references match upstream schemes and routers cover the new features." And: "Update your prompts, retro-check previous ones downto 0.8, backlog and build all
+the missing parts". **Rejected:** adoption as the floor bump plus a sweep of new authored fields (CLAUDE.md §11's
+earlier "a floor bump is not adoption" rule), which let a whole new kind of module, HIrisPlex's `model_terms.csv`
+with `meta.csv`, ship reachable only from its own dossier.
+
