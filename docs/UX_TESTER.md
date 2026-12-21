@@ -1294,6 +1294,45 @@ weekly lock bump (pydantic 2.14.4, py-key-value-aio 0.5.0, pydocket 0.32.1, etc.
 - Not a probe: raw-stdio `record_decision(basis="author")` with no client answer ends "Error calling tool" on stdin
   EOF. The host is the test.
 
+**Release 0.48.46 probe, 2026-12-21 15:43-16:08Z, installed copy, host MCP** (just-dna 0.12, registry 0.39; the
+lead asked for the new surface at 653540229). Four findings, each with its asset, each committed and pushed:
+
+- **F295** (medium) `draft_from_supplement` cannot read the workbook `fetch_supplementary` saves: a raw utf-8 codec
+  error from upstream's reader, and nothing here writes a sheet out as the TSV/CSV it wants. Three real papers'
+  listings gave 12 files and no text table. Upstream half handed to the liaison (653564471). Asset
+  `assets/supplement_draft_workbook`. **Still unprobed for want of a real text table: the drafter's strand check, its
+  stubs, and whether `withheld` sums to upstream's refused plus dropped.**
+- **F296** (low) `lookup_variant`'s `rsid_state` description lists `current`, which nothing returns; the value is
+  upstream's `live`. **F297** (low) `rsid_live_asked: true` on the call whose own `answer_usage` says the dbSNP batch
+  was replayed from the answer store (`stored=1 live=0`), and on the call that really asked (`stored=0 live=1`).
+  Asset `assets/region_rows_and_rsid_currency`.
+- **F298** (low) `compile_module`'s new `built_with` names all four releases to the caller while the manifest it wrote
+  carries `compiled_by: null` and no `built_with` — the consumer's half of issue #12. Asset `assets/compile_built_with`.
+- **What held:** `variants_in_region` on the real `ensembl` lane around HFE rs1800562 (26 rows, `lookup_variant`'s own
+  spelling, the single-position limit path answering with a larger-limit next step rather than a repeating resume);
+  the strict compile of the quote probe's module, including the stale-`verification.json` warning that write earned;
+  `use` refused by name for a word outside the licence vocabulary.
+- **F286 verified fixed** on the released 0.48.46 (the description names all nine signals; a run over the clawbio
+  CYP2C9 copy answers with all nine and the same counts as 2026-12-19), with RM155's new "author `ref` at every site"
+  fill live in the answer. The host handed back 0.48.45's description after the reload: read the installed source.
+- **`verify_caches` held** (16:12-16:18Z): an undeclared lane name is refused before any hashing, listing all twenty
+  (`No such lane: nosuchlane. The lanes: ensembl, …`); `ensembl_rsid_index`, which this machine does not hold, comes
+  back `state: absent`, *"no snapshot where the lane looks, so nothing was compared"*, never a pass; `cpic` comes back
+  `checked`, 5 files `equal`, with its directory and `JUST_DNA_CPIC_CACHE` named. `intact` is **null** for the call
+  although every file asked was equal, because one lane was not checked — unknown is not folded into true, and
+  `next_step` says so in words. The description's rule covers that only in its `else null`; a nit, told to the lead,
+  not filed.
+- **F278 is fixed upstream and released** (registry 0.39, polygon 16:20Z): the `mitomap` lane answers by `gene` and
+  `allele` with no `start`. Moved to previous_issues (2bc4178); the liaison closes its pending-fixes row.
+  **F277's upstream half holds** in the same answer: `licence`, its notice, its url and `redistribution` all null for
+  a CC-BY-3.0 lane, `terms_from: "registry"`.
+- **Left of the release:** `registry_publish`'s own receipt (#10, needs a polygon publish, and reproducing its case
+  needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
+  (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
+  checked the polygon leg live when it shipped), `registry_caches`' `unreadable` lane state (nothing here is
+  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list:
+  F279, F261-F274, F44 via RM152, RM150.
+
 ## Standing constraints
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
   from memory: on 2026-12-14 four entries carried times up to 80 minutes off (one later than its own commit), and
