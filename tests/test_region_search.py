@@ -260,8 +260,10 @@ class _RangeRegistry:
         assert (lane, table) == (RANGE_LANE, RANGE_TABLE), "the one lane the server ranges"
         reference = self.reference or resolve_ensembl_reference()
         assert reference is not None
+        # `limit=None` asks for the reader's own default.
+        cut = {} if limit is None else {"limit": limit}
         window = variants_in_region_reader(
-            reference, normalize_chrom(chrom) or chrom, start, end, limit=limit
+            reference, normalize_chrom(chrom) or chrom, start, end, **cut
         )
         return {
             "lane": lane,

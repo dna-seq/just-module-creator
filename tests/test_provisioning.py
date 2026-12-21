@@ -18,7 +18,13 @@ from pathlib import Path
 
 import pytest
 from conftest import offline_settings
-from just_dna_enricher.caches import LANE_STATES, LaneStatus, PrepareOutcome, RebuildOutcome
+from just_dna_enricher.caches import (
+    LANE_STATES,
+    LaneStatus,
+    PrepareOutcome,
+    RebuildOutcome,
+    RebuildRequest,
+)
 
 from just_module_creator import provisioning, routing
 from just_module_creator.models import CachePlanLane
@@ -634,7 +640,7 @@ def test_a_lane_built_only_when_named_is_built_when_the_caller_names_it(monkeypa
     monkeypatch.setattr(
         provisioning, "parent_snapshots", lambda _lane, _req: ({"ensembl": tmp_path}, [])
     )
-    seen: list[object] = []
+    seen: list[RebuildRequest] = []
 
     def _rebuild(lane, request):
         seen.append(request)

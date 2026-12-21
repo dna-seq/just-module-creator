@@ -127,7 +127,7 @@ async def test_an_obsolete_trait_carries_the_terms_its_record_says_to_consider(
     folded into `current`. A gene has no such field, so its `consider` is null, not empty."""
 
     def lookup_trait(curie: str, *, clients: object = None) -> TraitStatus:
-        return TraitStatus(curie=curie, state="obsolete", consider=("HP_0000011",))
+        return TraitStatus(curie=curie, state="obsolete", consider=["HP_0000011"])
 
     monkeypatch.setattr(research.enricher_lookup, "lookup_trait", lookup_trait)
     monkeypatch.setattr(

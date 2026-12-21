@@ -747,7 +747,7 @@ def test_esm_table_is_a_title(tmp_path: Path) -> None:
 #: A sheet shaped as Bell 2021's Supplementary Data 2 is: a title, a blank, the header, data
 #: with a blank between, a footnote, then trailing blanks. The header carries a comma inside a
 #: cell and a line break inside another, the two things that cut a table on the far side.
-_SCORE_SHEET: list[list[object]] = [
+_SCORE_SHEET: list[list[str | int | float | None]] = [
     ["Supplementary Table 2: Variants in the score"],
     [],
     ["rsid", "Effect allele", "Other\nallele", "Effect (SD, minor allele)", "Notes"],
@@ -967,7 +967,7 @@ async def test_a_repeated_header_is_numbered_so_the_drafter_can_bind_it(
 # --------------------------------------------------------------------------- #
 #: Shaped as Bell 2021's Supplementary Data 2 is: one row per trait per variant (a `Phenotype`
 #: column), each effect cell packing the estimate with its interval, a typeset minus included.
-_LONG_SHEET: list[list[object]] = [
+_LONG_SHEET: list[list[str | int | float | None]] = [
     ["Supplementary Data 2"],
     ["rsid", "Phenotype", "Effect allele", "Other allele", "Effect in SD (95% CI)"],
     ["rs4988235", "BMI", "A", "G", "-0.12 (-0.14, -0.097)"],
