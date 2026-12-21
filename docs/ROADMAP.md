@@ -25,7 +25,7 @@ wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`),
 release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
 before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
 `to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.8`
-exits 0. The ledger itself is still being written (its finder had not reported when this item was filed).
+exits 0.
 
 ## RM162 — account for the 0.12 integration doc: build what its ledger owes
 
