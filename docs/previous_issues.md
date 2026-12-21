@@ -6,6 +6,14 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
+
+**Found:** 2026-12-15 20:29-20:31Z, tester, plugin 0.48.39 (enricher and compiler 0.11.0), host MCP, offline runs · **Severity:** medium (a manual placement is lost unsaid) · **Status:** resolved 2026-12-21: our half (`resolution_rows_dropped`, the manual row printed whole, the corrected texts) shipped in 0.48.42 and is verified on 0.48.46 — one offline run over `data/interim/r85_dropped` named exactly the two rows it removed; upstream's half shipped as RM569 in enricher 0.12.0, which keeps a `source=manual` row and whose validator now says so. Our sentences still state the old rule, filed as F299 · Asset `assets/resolution_leftover_rows_longevitymap`.
+
+Three texts promise the opposite of what runs. The validator: *"Delete those rows: `enrich` keeps a row it is not asked about, so no run removes them"*. The enrich warning: *"A plain `enrich_module` re-run keeps every recorded row"*. Our `note`: *"An existing sidecar is authoritative and merged, never clobbered … you must DELETE it first, or stale rows persist silently"*. On three copies of longevitymap one offline run removed every row whose variant is in no table: one `not_found`, one `resolved` from the cache, one `resolved` with `source=manual`. Nothing in the result counts or names them.
+
+Dropping a leftover may well be right. Doing it unsaid is not: an author who sets a variant aside, enriches, and brings it back has lost the placement they made by hand, and the tools told them it was kept.
+
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** resolved upstream in registry 0.39.0, served by both instances since 2026-12-21 ~14:05Z: the lane lookup no longer lists `start` as a key of mitomap-mmutation or mitomap-rtmutation (rechecked on the polygon 2026-12-21 16:20Z, plugin 0.48.46: both answer by `gene`, `allele` and nothing else) · Asset `assets/lane_lookup_terms_null`.
