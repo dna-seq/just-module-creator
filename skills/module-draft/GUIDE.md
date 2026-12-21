@@ -42,7 +42,8 @@ Five of them carry a caveat you should read before the row counts:
 
 - **`draft_from_supplement` drafts a scored model, not findings.** It transcribes one local score's
   terms from a supplement on this machine (a CSV or TSV table; a workbook's sheet is saved as one by
-  `read_supplementary(save_from_row=)`, [`find-evidence`'s supplementary ladder](../find-evidence/references/SUPPLEMENTARY.md))
+  `read_supplementary(save_from_row=)`, which also splits a packed `effect (lower, upper)` column and
+  keeps one trait of a long table, [`find-evidence`'s supplementary ladder](../find-evidence/references/SUPPLEMENTARY.md))
   into `model_terms.csv` and writes its outcome to `meta.csv`.
   A term whose strand Ensembl's placement cannot settle is a stub to decide, never a guess: that is
   curation (`model_terms` dossier in `module-tables`). The supplement carries no licence terms, so the

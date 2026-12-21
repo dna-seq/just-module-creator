@@ -57,3 +57,17 @@ tool that writes them to a file the next tool accepts.
 Left unprobed, and said so in `F295`: the per-term strand check against Ensembl, the stubs for a term
 that cannot be settled, and whether `withheld` sums to upstream's refused plus dropped. Each needs a
 real paper's text table, and none of the three papers read today published one.
+
+## After RM167: a packed column and a long table, shaped on the save
+
+The same workbook, run live from the checkout on 2026-12-21 through the in-process server:
+`read_supplementary(sheet="Supplementary Data 2", save_from_row=8, save_keep_column="Phenotype",
+save_keep_values=["Ferritin"], save_estimate_column="Effect in SD (95% CI) #4")` saved 42 rows
+(44 other traits' rows left out), every one of the 42 estimates split, none unread. The drafter, bound
+to `coefficient=Effect in SD (95% CI) #4 estimate`, `rsid=rs-name`, `effect_allele=Minor allele`
+(the legend: effects are shown for the minor allele), read 42 rows and planned 40 terms: 22 forward,
+18 stubs (8 palindromic, 10 strand-ambiguous). It refused two on their own terms, a `3.5 kb del`
+allele and an rsID of `-`. Before RM167 the same sheet gave 86 rows read and no term: 84
+`invalid coefficient`, and a long table that would have met `repeated locus` on every second trait.
+Which trait and which cohort's column are the author's; this run chose Ferritin and the
+meta-analysis column (`#4`, the one carrying `P_het`) to measure the step, not to author a module.

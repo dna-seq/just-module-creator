@@ -23,7 +23,7 @@ import csv
 import re
 import zipfile
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from html import unescape
@@ -446,10 +446,26 @@ class SavedSheet:
     data_rows: int
     blank_rows_skipped: int
     renamed_headers: list[str] = field(default_factory=list)
+    # RM167. Each counter is None when its option was not given: 0 is an answer.
+    filtered_out: int | None = None
+    estimate_columns: list[str] = field(default_factory=list)
+    estimates_split: int | None = None
+    estimates_plain: int | None = None
+    estimates_empty: int | None = None
+    estimates_unread: int | None = None
+    unread_examples: list[str] = field(default_factory=list)
 
 
 def sheet_to_csv(
-    path: Path, sheet: str, first: int, last: int | None, destination: Path
+    path: Path,
+    sheet: str,
+    first: int,
+    last: int | None,
+    destination: Path,
+    *,
+    estimate_column: str | None = None,
+    keep_column: str | None = None,
+    keep_values: Sequence[str] | None = None,
 ) -> SavedSheet:
     """Rows ``first..last`` of one sheet as a CSV file, ``first`` taken as the header.
 
@@ -459,10 +475,25 @@ def sheet_to_csv(
     while a quoted CSV cell round-trips. Fully blank rows are not written (that reader counts
     one as a row with no locus); a cell's tabs and line breaks become one space.
 
+    Two options execute what the caller decided (RM167), and neither is guessed. ``keep_column``
+    with ``keep_values`` writes only the rows whose cell in that column equals one of the values
+    (case and outer spaces ignored): a long table, one row per trait per variant, becomes one
+    trait's table. ``estimate_column`` adds three columns after the last, ``<name> estimate``,
+    ``<name> lower`` and ``<name> upper``, read from cells that pack an estimate with its
+    interval (``-0.12 (-0.14, -0.097)``, ``1.05 [0.98-1.12]``); the packed column stays as it
+    was. Both name a column as the saved header spells it, after repeated names are numbered.
+    A cell that is not one of those shapes is left blank in the new columns and counted, never
+    read for a number it might contain; a filter that matches no row is refused, listing what
+    the column holds, rather than writing an empty table.
+
     Which row is the header is the caller's: this writes the range it is given and stops.
     """
     if first < 0 or (last is not None and last < first):
         raise SupplementaryError("The header row is 0-based and the last row is not before it.")
+    if (keep_column is None) != (not keep_values):
+        raise SupplementaryError(
+            "A row filter needs both the column and at least one value to keep."
+        )
     populated = workbook_rows(path, sheet, offset=first, limit=1).last_populated_row
     if populated is None or first > populated:
         raise SupplementaryError(
@@ -479,20 +510,114 @@ def sheet_to_csv(
         )
     kept = [row for row in data if any(v is not None and str(v).strip() for v in row)]
     names, renamed = _distinct_headers([_text(value) for value in header])
+    rows = [[_text(value) for value in row] for row in kept]
+
+    filtered_out: int | None = None
+    if keep_column is not None and keep_values:
+        at = _column_index(names, keep_column, "keep_column")
+        wanted = {value.strip().casefold() for value in keep_values}
+        matching = [row for row in rows if row[at].strip().casefold() in wanted]
+        if not matching:
+            held = Counter(row[at].strip() for row in rows)
+            listed = ", ".join(f"{value!r} ({count})" for value, count in held.most_common(15))
+            more = f", and {len(held) - 15} more" if len(held) > 15 else ""
+            raise SupplementaryError(
+                f"No row has {', '.join(repr(v) for v in keep_values)} in {names[at]!r}; "
+                f"nothing was written. The column holds {listed}{more}."
+            )
+        filtered_out = len(rows) - len(matching)
+        rows = matching
+
+    split = plain = empty = unread = None
+    examples: list[str] = []
+    added: list[str] = []
+    if estimate_column is not None:
+        at = _column_index(names, estimate_column, "estimate_column")
+        base = names[at].strip()
+        split = plain = empty = unread = 0
+        for row in rows:
+            cell = row[at].strip()
+            reading = _packed_estimate(cell)
+            if reading is not None:
+                split += 1
+                row.extend(reading)
+                continue
+            number = _plain_number(cell)
+            if number is not None:
+                plain += 1
+                row.extend([number, "", ""])
+                continue
+            if cell:
+                unread += 1
+                if len(examples) < 5:
+                    examples.append(cell)
+            else:
+                empty += 1
+            row.extend(["", "", ""])
+        width = len(names)
+        names, more_renamed = _distinct_headers(
+            names + [f"{base} estimate", f"{base} lower", f"{base} upper"]
+        )
+        renamed += more_renamed
+        added = names[width:]
+
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(names)
-        for row in kept:
-            writer.writerow([_text(value) for value in row])
+        writer.writerows(rows)
     return SavedSheet(
         path=destination,
         header_row=first,
         last_row=end,
-        data_rows=len(kept),
+        data_rows=len(rows),
         blank_rows_skipped=len(data) - len(kept),
         renamed_headers=renamed,
+        filtered_out=filtered_out,
+        estimate_columns=added,
+        estimates_split=split,
+        estimates_plain=plain,
+        estimates_empty=empty,
+        estimates_unread=unread,
+        unread_examples=examples,
     )
+
+
+# One signed decimal, exponent allowed. U+2212 MINUS SIGN is folded to "-" before matching,
+# because typeset tables use it and the drafter's float parse refuses it.
+_NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+# An estimate followed by its interval in round or square brackets, the bounds separated by
+# a comma, a semicolon, "to", an en or em dash, or a hyphen (``0.98-1.12``, ``-0.14--0.097``),
+# optionally labelled "95% CI". Deliberately not read: ``±`` (a spread, not an interval) and
+# anything else, which stays for the author to see.
+_PACKED = re.compile(
+    rf"^({_NUMBER})\s*[(\[]\s*(?:95\s*%\s*CI\s*[:=]?\s*)?({_NUMBER})\s*"
+    rf"(?:,|;|to|\u2013|\u2014|-)\s*({_NUMBER})\s*[)\]]$",
+    re.IGNORECASE,
+)
+_PLAIN = re.compile(rf"^{_NUMBER}$")
+
+
+def _packed_estimate(cell: str) -> list[str] | None:
+    match = _PACKED.match(cell.replace("\u2212", "-"))
+    return list(match.groups()) if match else None
+
+
+def _plain_number(cell: str) -> str | None:
+    folded = cell.replace("\u2212", "-")
+    return folded if _PLAIN.match(folded) else None
+
+
+def _column_index(names: list[str], wanted: str, option: str) -> int:
+    key = wanted.strip().casefold()
+    hits = [i for i, name in enumerate(names) if name.strip().casefold() == key]
+    if len(hits) != 1:
+        listed = ", ".join(repr(name) for name in names if name.strip())
+        raise SupplementaryError(
+            f"`{option}` {wanted!r} names no saved column. The saved header is {listed}; "
+            "a repeated name is numbered from its second use."
+        )
+    return hits[0]
 
 
 def _text(value: Cell) -> str:

@@ -9,6 +9,21 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM167 — from a saved sheet to rows a drafter writes: packed estimates and long tables
+
+**State:** done 2026-12-21 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-21, found running F295's fix on a real paper.
+
+Bell 2021's Supplementary Data 2 (PMID 33536631), saved by `read_supplementary(save_from_row=8)`, reaches
+`draft_from_supplement` whole (86 rows read) and writes nothing: 84 rows are `invalid coefficient`, because each
+effect cell packs the estimate with its interval (`-0.12 (-0.14, -0.097)`), and the table is long (one row per
+trait per variant, a `Phenotype` column), so a score for one trait also needs its rows selected or every repeat
+is a `repeated locus`. Both are mechanical once the author names the column and the value: build the save step's
+options for them (the leading estimate of a named column written to a column of its own, the interval kept
+beside it; rows kept where a named column equals a value), each reported in the answer. Which column and which
+trait stay the author's. Then offer upstream whether its reader should take a packed estimate itself.
+
+**Shipped:** `read_supplementary`'s `save_estimate_column` and `save_keep_column` / `save_keep_values` (CHANGELOG, Unreleased). Live on Bell 2021, Ferritin, column `#4`: 0 terms before, 40 of 42 rows after. The rationale for doing it here: both are mechanical once the author names the column and the value, and upstream's reader refuses a packed cell correctly (a number read out of free text would be a guess); whether it should take one itself is offered through the liaison.
+
 ## RM163 — account for the 0.8 integration doc: build what its ledger owes
 
 **State:** done 2026-12-21 (be94871), residuals: none · was unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the

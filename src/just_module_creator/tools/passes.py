@@ -2671,7 +2671,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a
         workbook is refused by name, and `read_supplementary(save_from_row=)` writes one of its
-        sheets out as the CSV this reads. `model` names the local score; one already bound to a
+        sheets out as the CSV this reads (with `save_estimate_column` for a cell packing an effect
+        with its interval, `save_keep_column` for one trait of a long table). `model` names the local score; one already bound to a
         PGS Catalog score in pgs.csv is refused. `source` names the paper, `citation` gives it
         as `pmid:N` or `doi:X`, and `phenotype` the outcome, which becomes its `meta.csv` row.
         Headers are matched by common names; `columns` binds the rest as `FIELD=HEADER` (`rsid`,

@@ -250,7 +250,17 @@ Supplementary Data 2 names four cohorts above four `Effect in SD (95% CI)` colum
 row that names the columns; a repeated name is numbered from its second use (`Effect in SD (95% CI)
 #4`), `saved_renamed_headers` lists each, and which cohort's column to bind is yours. A cell that
 packs an effect and its interval together (`-0.17 (-0.18, -0.16)`) is not a coefficient, and the
-drafter refuses those rows rather than reading a number out of them.
+drafter refuses it as is: name that column in `save_estimate_column`, and the save adds
+`<name> estimate`, `lower` and `upper` columns (a typeset minus folded to `-`, a bare number read as
+an estimate with no interval); bind `<name> estimate` as the coefficient. A cell in neither shape
+(`n/a`, `0.4 ± 0.1`) is left blank there and counted in `saved_estimates_unread`, with examples:
+the drafter refuses those rows, and what they mean is yours to read. A **long table** (one row per
+trait per variant, a `Phenotype` column) repeats each locus, which the drafter refuses as `repeated
+locus`; `save_keep_column` with `save_keep_values` keeps one trait's rows (a value matching no row is
+refused with the values the column holds). Which trait is yours. Each shaping gets its own file, so a
+second trait saved from the same sheet never overwrites the first's `saved_path`. On Bell 2021,
+Ferritin and the meta-analysis column (`#4`) take the drafter from 0 terms to 40 of 42 rows; the two
+it refuses are a `3.5 kb del` allele and a `-` rsid, which no option should paper over.
 
 **Worked example, end to end** — the file a reader may already have on disk as
 `11357_2025_2044_MOESM2_ESM.csv` is not a Springer artifact at all. It is sheet `ST8` of

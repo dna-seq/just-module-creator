@@ -29,6 +29,7 @@ qualified by an exception.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter
@@ -2090,6 +2091,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         limit: int = 200,
         save_from_row: int | None = None,
         save_to_row: int | None = None,
+        save_keep_column: str | None = None,
+        save_keep_values: list[str] | None = None,
+        save_estimate_column: str | None = None,
     ) -> SupplementaryRows:
         """The rows of one sheet in a workbook you already downloaded.
 
@@ -2117,10 +2121,23 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         **`save_from_row` writes the sheet out as a table `draft_from_supplement` reads**:
         that 0-based row as the header, down to `save_to_row` (default: the last populated
         row), as CSV in the supplementary cache. `saved_path` is the drafter's `file`.
+        `save_keep_column` + `save_keep_values` keep only the rows holding one of those values
+        there (one trait of a long table); `save_estimate_column` adds `<name> estimate`,
+        `lower` and `upper` columns read from cells like `-0.12 (-0.14, -0.097)`. Both name
+        a column as the saved header spells it; which column and which values are yours.
         """
         return await run_sync(
             lambda: _read_workbook(
-                path, sheet, offset, limit, settings, save_from_row, save_to_row
+                path,
+                sheet,
+                offset,
+                limit,
+                settings,
+                save_from_row,
+                save_to_row,
+                keep_column=save_keep_column,
+                keep_values=save_keep_values,
+                estimate_column=save_estimate_column,
             )
         )
 
@@ -2529,6 +2546,10 @@ def _read_workbook(
     settings: Settings,
     save_from_row: int | None = None,
     save_to_row: int | None = None,
+    *,
+    keep_column: str | None = None,
+    keep_values: list[str] | None = None,
+    estimate_column: str | None = None,
 ) -> SupplementaryRows:
     resolved = Path(path)
     if not resolved.is_file():
@@ -2537,19 +2558,34 @@ def _read_workbook(
         raise ToolError("`offset` is 0-based and `limit` is at least 1.")
     if save_to_row is not None and save_from_row is None:
         raise ToolError("`save_to_row` ends a range `save_from_row` starts; give both or neither.")
+    shaping = keep_column is not None or bool(keep_values) or estimate_column is not None
+    if shaping and save_from_row is None:
+        raise ToolError(
+            "`save_keep_column`, `save_keep_values` and `save_estimate_column` shape the saved "
+            "table; give `save_from_row` with them."
+        )
+    if (keep_column is None) != (not keep_values):
+        raise ToolError(
+            "`save_keep_column` and `save_keep_values` go together: the column, and the values "
+            "whose rows to keep."
+        )
     saved: supplementary.SavedSheet | None = None
     try:
         window = supplementary.workbook_rows(resolved, sheet, offset=offset, limit=limit)
         if save_from_row is not None:
             slug = re.sub(r"[^A-Za-z0-9]+", "_", sheet).strip("_") or "sheet"
             until = "" if save_to_row is None else f"_to{save_to_row}"
-            name = f"{resolved.stem}.{slug}.from_row{save_from_row}{until}.csv"
+            shape = _shape_tag(keep_column, keep_values, estimate_column)
+            name = f"{resolved.stem}.{slug}.from_row{save_from_row}{until}{shape}.csv"
             saved = supplementary.sheet_to_csv(
                 resolved,
                 sheet,
                 save_from_row,
                 save_to_row,
                 _supplementary_cache(settings) / name,
+                estimate_column=estimate_column,
+                keep_column=keep_column,
+                keep_values=keep_values,
             )
     except supplementary.SupplementaryError as exc:
         raise ToolError(str(exc)) from exc
@@ -2571,4 +2607,28 @@ def _read_workbook(
         saved_data_rows=saved.data_rows if saved else None,
         saved_blank_rows_skipped=saved.blank_rows_skipped if saved else None,
         saved_renamed_headers=saved.renamed_headers if saved else [],
+        saved_filtered_out=saved.filtered_out if saved else None,
+        saved_estimate_columns=saved.estimate_columns if saved else [],
+        saved_estimates_split=saved.estimates_split if saved else None,
+        saved_estimates_plain=saved.estimates_plain if saved else None,
+        saved_estimates_empty=saved.estimates_empty if saved else None,
+        saved_estimates_unread=saved.estimates_unread if saved else None,
+        saved_unread_examples=saved.unread_examples if saved else [],
     )
+
+
+# Two saves of one sheet with different shaping (one trait, then another) must not share a
+# file name, or a `saved_path` the agent already handed on would change under it. The readable
+# part says what was kept; the digest makes the name unique to the exact options.
+def _shape_tag(
+    keep_column: str | None, keep_values: list[str] | None, estimate_column: str | None
+) -> str:
+    if keep_column is None and estimate_column is None:
+        return ""
+    options = json.dumps([keep_column, sorted(keep_values or []), estimate_column])
+    digest = hashlib.sha256(options.encode("utf-8")).hexdigest()[:8]
+    readable = "_".join(sorted(keep_values or []))
+    readable = re.sub(r"[^A-Za-z0-9]+", "_", readable).strip("_")[:40]
+    keep = f".keep_{readable}" if readable else ""
+    split = ".split" if estimate_column is not None else ""
+    return f"{keep}{split}.{digest}"

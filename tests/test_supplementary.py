@@ -7,6 +7,7 @@ double-listing included.
 
 from __future__ import annotations
 
+import csv
 import gzip
 import shutil
 import zipfile
@@ -955,3 +956,165 @@ async def test_a_repeated_header_is_numbered_so_the_drafter_can_bind_it(
         args["columns"] = [*_COLUMNS[:2], "coefficient=Effect #2"]
         drafted = (await client.call_tool("draft_from_supplement", args)).data
     assert drafted.candidates == 2
+
+
+# --------------------------------------------------------------------------- #
+# RM167: a long table with packed estimates, shaped by the save step
+# --------------------------------------------------------------------------- #
+#: Shaped as Bell 2021's Supplementary Data 2 is: one row per trait per variant (a `Phenotype`
+#: column), each effect cell packing the estimate with its interval, a typeset minus included.
+_LONG_SHEET: list[list[object]] = [
+    ["Supplementary Data 2"],
+    ["rsid", "Phenotype", "Effect allele", "Other allele", "Effect in SD (95% CI)"],
+    ["rs4988235", "BMI", "A", "G", "-0.12 (-0.14, -0.097)"],
+    ["rs4988235", "Height", "A", "G", "0.03 (0.01, 0.05)"],
+    ["rs1801133", "BMI", "A", "G", "\u22120.05 [\u22120.07\u2013\u22120.03]"],
+    ["rs1801133", "Height", "A", "G", "n/a"],
+    ["rs9939609", "BMI", "A", "T", 0.08],
+    ["rs9939609", "Height", "A", "T", "0.4 \u00b1 0.1"],
+]
+_LONG_COLUMNS = [
+    "effect_allele=Effect allele",
+    "other_allele=Other allele",
+    "coefficient=Effect in SD (95% CI) estimate",
+]
+
+
+def _long_book(path: Path) -> Path:
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "SD2"
+    for row, cells in enumerate(_LONG_SHEET, start=1):
+        for column, value in enumerate(cells, start=1):
+            sheet.cell(row=row, column=column, value=value)
+    book.save(path)
+    return path
+
+
+def test_one_trait_is_kept_and_its_packed_estimates_are_split(tmp_path: Path) -> None:
+    book = _long_book(tmp_path / "sd2.xlsx")
+    saved = S.sheet_to_csv(
+        book,
+        "SD2",
+        1,
+        None,
+        tmp_path / "bmi.csv",
+        keep_column="phenotype",
+        keep_values=[" bmi "],
+        estimate_column="Effect in SD (95% CI)",
+    )
+    with saved.path.open(encoding="utf-8", newline="") as handle:
+        table = list(csv.reader(handle))
+    assert (
+        table[0][-3:]
+        == saved.estimate_columns
+        == [
+            "Effect in SD (95% CI) estimate",
+            "Effect in SD (95% CI) lower",
+            "Effect in SD (95% CI) upper",
+        ]
+    )
+    assert [row[0] for row in table[1:]] == ["rs4988235", "rs1801133", "rs9939609"]
+    assert [row[-3:] for row in table[1:]] == [
+        ["-0.12", "-0.14", "-0.097"],
+        ["-0.05", "-0.07", "-0.03"],
+        ["0.08", "", ""],
+    ], "a typeset minus folds to '-'; a bare number is an estimate with no interval"
+    assert table[1][4] == "-0.12 (-0.14, -0.097)", "the packed column stays as it was"
+    assert (saved.data_rows, saved.filtered_out) == (3, 3)
+    assert (saved.estimates_split, saved.estimates_plain) == (2, 1)
+    assert (saved.estimates_unread, saved.estimates_empty) == (0, 0)
+
+
+def test_a_cell_in_neither_shape_is_left_blank_and_shown(tmp_path: Path) -> None:
+    book = _long_book(tmp_path / "sd2.xlsx")
+    saved = S.sheet_to_csv(
+        book, "SD2", 1, None, tmp_path / "all.csv", estimate_column="effect in sd (95% ci)"
+    )
+    assert saved.filtered_out is None, "no filter asked is not zero rows left out"
+    assert (saved.estimates_split, saved.estimates_plain, saved.estimates_unread) == (3, 1, 2)
+    assert saved.unread_examples == ["n/a", "0.4 \u00b1 0.1"], "± is a spread, never read"
+    rows = {
+        (row[0], row[1]): row[-3:]
+        for row in csv.reader(saved.path.open(encoding="utf-8", newline=""))
+    }
+    assert rows[("rs9939609", "Height")] == ["", "", ""]
+
+
+def test_a_filter_matching_nothing_or_an_unknown_column_writes_nothing(tmp_path: Path) -> None:
+    book = _long_book(tmp_path / "sd2.xlsx")
+    out = tmp_path / "none.csv"
+    with pytest.raises(S.SupplementaryError, match=r"'BMI' \(3\), 'Height' \(3\)"):
+        S.sheet_to_csv(book, "SD2", 1, None, out, keep_column="Phenotype", keep_values=["WHR"])
+    with pytest.raises(S.SupplementaryError, match="names no saved column"):
+        S.sheet_to_csv(book, "SD2", 1, None, out, estimate_column="Beta")
+    with pytest.raises(S.SupplementaryError, match="both the column and at least one value"):
+        S.sheet_to_csv(book, "SD2", 1, None, out, keep_column="Phenotype")
+    assert not out.exists()
+
+
+async def test_a_shaped_save_is_a_table_the_drafter_writes_terms_from(
+    make_client, tmp_path
+) -> None:
+    """RM167, end to end: unshaped, the drafter refuses every packed coefficient; with one trait
+    kept and the estimate split, it reads all three terms. Two traits saved from one sheet get
+    two files, so a `saved_path` already handed on never changes under it."""
+    book = _long_book(tmp_path / "sd2.xlsx")
+    spec = _drafting_spec(tmp_path)
+    base = {"path": str(book), "sheet": "SD2", "limit": 2, "save_from_row": 1}
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        bmi = (
+            await client.call_tool(
+                "read_supplementary",
+                {
+                    **base,
+                    "save_keep_column": "Phenotype",
+                    "save_keep_values": ["BMI"],
+                    "save_estimate_column": "Effect in SD (95% CI)",
+                },
+            )
+        ).data
+        height = (
+            await client.call_tool(
+                "read_supplementary",
+                {
+                    **base,
+                    "save_keep_column": "Phenotype",
+                    "save_keep_values": ["Height"],
+                    "save_estimate_column": "Effect in SD (95% CI)",
+                },
+            )
+        ).data
+        assert bmi.saved_path != height.saved_path
+        assert (bmi.saved_data_rows, bmi.saved_filtered_out, bmi.saved_estimates_split) == (
+            3,
+            3,
+            2,
+        )
+        drafted = (
+            await client.call_tool(
+                "draft_from_supplement",
+                {**_draft_args(spec, Path(bmi.saved_path)), "columns": _LONG_COLUMNS},
+            )
+        ).data
+    assert drafted.candidates == 3
+    assert drafted.source_findings[0].startswith("3 rows read")
+    assert not any(
+        "invalid coefficient" in f or "repeated locus" in f for f in drafted.source_findings
+    )
+
+
+async def test_shaping_without_a_save_or_half_a_filter_is_refused(make_client, tmp_path) -> None:
+    book = _long_book(tmp_path / "sd2.xlsx")
+    base = {"path": str(book), "sheet": "SD2"}
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        with pytest.raises(ToolError, match="give `save_from_row` with them"):
+            await client.call_tool(
+                "read_supplementary", {**base, "save_estimate_column": "Effect in SD (95% CI)"}
+            )
+        with pytest.raises(ToolError, match="go together"):
+            await client.call_tool(
+                "read_supplementary",
+                {**base, "save_from_row": 1, "save_keep_values": ["BMI"]},
+            )

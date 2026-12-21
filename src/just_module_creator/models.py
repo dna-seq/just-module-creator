@@ -2046,6 +2046,31 @@ class SupplementaryRows(BaseModel):
             "One line per renamed column; bind the one you mean by its saved name."
         ),
     )
+    saved_filtered_out: int | None = Field(
+        default=None,
+        description="Rows left out by `save_keep_column`/`save_keep_values`; null when no "
+        "filter was asked. `saved_data_rows` counts the rows kept.",
+    )
+    saved_estimate_columns: list[str] = Field(
+        default_factory=list,
+        description="The estimate, lower and upper columns `save_estimate_column` added, as "
+        "saved. Bind the estimate one as the drafter's coefficient.",
+    )
+    saved_estimates_split: int | None = Field(
+        default=None, description="Cells read as an estimate with its interval."
+    )
+    saved_estimates_plain: int | None = Field(
+        default=None, description="Cells holding a bare number: estimate only, no interval."
+    )
+    saved_estimates_empty: int | None = Field(default=None)
+    saved_estimates_unread: int | None = Field(
+        default=None,
+        description="Non-empty cells in neither shape, left blank in the new columns, so the "
+        "drafter refuses those rows rather than reading a number out of them.",
+    )
+    saved_unread_examples: list[str] = Field(
+        default_factory=list, description="Up to five of those cells, as the sheet has them."
+    )
 
 
 class FullTextResult(BaseModel):
