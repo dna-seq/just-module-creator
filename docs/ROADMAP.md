@@ -29,7 +29,11 @@ read through or left out with a reason, the way `dryrun.ALWAYS_RUN_READ` does fo
   `/derived`, and no route fetches the Catalog's terms: module-publish and the pgs dossier say the author uploads it
   (`enrich_module(use=)` fetches it locally), and SYMPTOMS carries the message.
 
-`rsid_warnings` on `/check` and the `unreadable` lane state are done on build/adopt-0.12 (5f0ddd2; provisioning).
+- E1's remote `unreadable` lane state in `/caches`: `tools/proxy.py`'s `_reason` reads `licence_skip` and
+  `route_reason` only, so a remote `unreadable_reason` is dropped, and no test shows routing treats a remote
+  `state="unreadable"` row as not held. (The local lane's `unreadable` is handled in `provisioning.py`.)
+
+`rsid_warnings` on `/check` is done on build/adopt-0.12 (5f0ddd2, f32fee2).
 Lands with build/adopt-0.12.
 
 ## RM156 — route variants_in_region through the registry's lane_range
