@@ -82,7 +82,7 @@ The line dates from the server's first commit (`a6dd6d9`, 2026-08-11), so it has
 
 ## F295 — `draft_from_supplement` names `fetch_supplementary` as what saves its input, and cannot read what `fetch_supplementary` saves
 
-**Found:** 2026-12-21 15:43-15:52Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** medium (the eighth drafter cannot be reached from the retrieval ladder that is supposed to feed it, for a paper that publishes its table as a workbook) · **Status:** open, ours, with an upstream half. Asset `assets/supplement_draft_workbook`.
+**Found:** 2026-12-21 15:43-15:52Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** medium (the eighth drafter cannot be reached from the retrieval ladder that is supposed to feed it, for a paper that publishes its table as a workbook) · **Status:** open, ours, with an upstream half: filed as compiler **S233** (liaison, 2026-12-21), answered as **RM622**, fixed on their main (`c2846d3e`) for the next enricher patch (row in `just-dna-format-pending-fixes.md`). Asset `assets/supplement_draft_workbook`.
 
 The description: *"`file` is the supplement on this machine (TSV or CSV, gzipped or not; `fetch_supplementary` saves one)."* Handed the workbook `fetch_supplementary` saved for Bell 2021 (PMID 33536631, `/just-dna-cache/supplementary/42003_2020_1575_MOESM4_ESM.xlsx`, whose Supplementary Data 2 carries 62 variants with their effects), the tool fails with
 
