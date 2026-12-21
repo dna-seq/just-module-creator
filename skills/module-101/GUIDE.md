@@ -50,6 +50,7 @@ below — has the real trees for all four shapes you will meet one in.
 | check what you asserted against what the sources say | reference base, ClinVar call, PMIDs, identifiers, ACMG SF, gene↔locus | [`module-check`](../module-check/GUIDE.md) |
 | record published GWAS effect sizes | yes — **beside** `weight`, never into it | [`module-weights`](../module-weights/GUIDE.md) |
 | point at a published polygenic score | yes, as a manifest of PGS Catalog ids | [`module-weights`](../module-weights/GUIDE.md) |
+| carry a published prediction model: an additive score's or a multinomial model's equations, e.g. eye colour from six SNPs | yes, as its terms (`model_terms.csv`) and the outcome each equation predicts (`meta.csv`); a consumer evaluates them, nothing here does | [`module-tables`](../module-tables/GUIDE.md) |
 | build and verify the artifact | yes, reproducibly and offline once resolved | [`module-compile`](../module-compile/GUIDE.md) |
 | rehearse a publish, then publish | polygon first, then the immutable catalog | `module-publish` |
 | **revise a module that already exists** | yes — and this is the common case | `module-revise` |
@@ -333,23 +334,26 @@ Almost every module you will meet is **three files plus one**:
 | `studies.csv` | the receipt for each claim | **iff `variants.csv` is present** |
 | `README.md` | the prose — **and it becomes the catalog card** | no, but a module without one has a blank card |
 
-That is the whole minimal surface. Everything else is optional and additive: **nine** more authored
-table kinds for pharmacogenomics, binning and polygenic scores, a licensing ledger, and **eight**
-machine-produced sidecars you read but never hand-finish.
+That is the whole minimal surface. Everything else is optional and additive: more authored table
+kinds for pharmacogenomics, binning, polygenic scores and prediction models, a licensing ledger, and
+machine-produced sidecars you read but never hand-finish. `list_tables` names every one of them;
+don't carry a count of them in your head, it grows with each release.
 
 **A module includes only the tables it uses — `variants.csv` is not mandatory.** A PGx or binning module
 carries no `variants.csv` and therefore no `studies.csv` requirement, which surprises people. **So the
 kinds of module you can build are:** a curated variant panel; a gene panel drafted from ClinVar and then
 curated; a pharmacogenomics module (star alleles, single-variant drug response, or both); a measurement
 module (repeat expansion, copy number, mtDNA heteroplasmy, metabolizer activity, PRS percentile bands); a
-pointer module naming published PGS scores; or a mix.
+pointer module naming published PGS scores; a prediction model carried as its published equations (an
+additive score, or class probabilities such as eye and hair colour), with no `variants.csv` at all; or
+a mix.
 
 **Which table a finding belongs in, and every column of every one of them, is [`module-tables`](../module-tables/GUIDE.md).** It
 routes to an exhaustive dossier per table. Do not decide a table from this file.
 
 ### Read one before you start
 
-Sixteen worked modules ship in `../just-dna-format/reference_examples/`, each with a README that says
+Worked modules ship in `../just-dna-format/reference_examples/`, each with a README that says
 what it demonstrates and often what it *broke*. Open the one shaped like what you are building.
 
 | If you are building | Read | It is |
@@ -364,17 +368,19 @@ what it demonstrates and often what it *broke*. Open the one shaped like what yo
 | compound heterozygosity | `hfe_compound_het` | cis and trans as two rows, indistinguishable to a consumer without phase |
 | anything on GRCh37 | `grch37_build`, `cyp2c9_warfarin_grch37` | the non-GRCh38 paths, and the hand-injected `source=manual` resolution rows |
 | anything near a PAR | `par_boundary`, `shox_par1` | pseudoautosomal as a property of the *locus*, never of the gene |
+| a prediction model | `hirisplex`, `metaprs_cad` | three published multinomial models as equations, and no `variants.csv`; a local score bound to a PGS Catalog score |
 
-**Four facts from that corpus that will recalibrate what you think a module needs.**
+**Four facts from that corpus that will recalibrate what you think a module needs** (counted on the 24
+examples at upstream's `v0.12.1`, 2026-12-21; the corpus grows, so recount before quoting a number).
 
-- **Seven of the sixteen carry no `variants.csv` at all**, and six of those carry no `studies.csv`
+- **Eleven of the 24 carry no `variants.csv` at all**, and ten of those carry no `studies.csv`
   either. `htt_repeat_expansion` is three files total and holds no coordinate anywhere.
-- **`weight` has never been authored.** The column appears in four of the sixteen and is blank in all
+- **`weight` has never been authored.** The column appears in four of the 24 and is blank in all
   42 cells. One module declares `weighting:` and it is a *negative* declaration — *"scale: none — this
   module authors no weights"*, pointing a reader at `gwas_effects.parquet` instead.
 - **Two declare a `version:`; one carries `authorship:`.** Neither is required, and their absence says
   nothing bad about a module.
-- **All sixteen are closed, and fifteen record zero checks.** A closure says *a human declared these
+- **All 24 are closed, and six record no check at all.** A closure says *a human declared these
   bytes final*; it does not say anything was verified, and `close` drops check records that no longer
   describe the authored bytes. **A closed module is not a checked module.**
 

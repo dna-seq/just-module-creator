@@ -68,6 +68,8 @@ here would be the hand-kept list this whole file argues against.
 | [`repeat_alleles.md`](references/repeat_alleles.md) | a repeat-count range → a phenotype | binning family; a locus with **no coordinate** |
 | [`heteroplasmy.md`](references/heteroplasmy.md) | an mtDNA fraction range, in one tissue | binning family; `tissue` is in the key |
 | [`pgs.md`](references/pgs.md) | a published polygenic score you point at | plus the envelope it is valid in |
+| [`model_terms.md`](references/model_terms.md) | one term of one published equation: a counted allele's coefficient, a covariate or a class constant | a local additive score, a multinomial model, or edits to a bound Catalog score; each equation's outcome is a `meta.csv` row |
+| [`score_references.md`](references/score_references.md) | one statistic a paper published for a score in one reference population | what places a raw score on a scale |
 | [`meta.md`](references/meta.md) | a statement **about other rows**: a combination, a per-trait judgement, a tier | never a lead table; members name rows by a selector |
 | [`model_organisms.md`](references/model_organisms.md) | one animal lifespan experiment on a human gene's orthologue | annotation only: scores nothing, joins no other table |
 | [`licensing.md`](references/licensing.md) | what one source is, and on what terms | **author or enricher** — see *three levels*, below |
@@ -89,6 +91,7 @@ here would be the hand-kept list this whole file argues against.
 | [`locus_to_gene.md`](references/locus_to_gene.md) | which genes a GWAS locus most likely acts through, scored | enricher (Open Targets); owns the pass the next two share |
 | [`colocalisations.md`](references/colocalisations.md) | two study loci that may share one causal signal | enricher (Open Targets) |
 | [`consequences.md`](references/consequences.md) | a variant's predicted effect on each transcript | enricher (Open Targets) |
+| [`catalog_score_terms.md`](references/catalog_score_terms.md) | a bound PGS Catalog score's terms, as the Catalog publishes them | enricher, for a `pgs.csv` row binding a local `model`; corrections go in `model_terms.csv` |
 | [`ld_pairs.md`](references/ld_pairs.md) | how tightly a study's proxy rsID tracks the variant it stands for | enricher (`ld-pairs`, Ensembl); no `overrides.csv` correction |
 | [`verification.md`](references/verification.md) | whether anything was ever *checked*, and the closure | enricher + `close` |
 
@@ -144,6 +147,11 @@ each table's natural key. Use it rather than the tuples any prose gives you.
   score → a **binning** table. The subject is the measurement and the module supplies the bins. Inclusive
   `[measure_min, measure_max]`, `min == max` for a sharp value, a null bound for open-ended, and
   **always author the `unresolved` sentinel.**
+- **The finding is an equation** — a paper publishes coefficients per counted allele and an intercept
+  per class or per score, and a reader gets a probability or a score from the whole set → one
+  `model_terms.csv` row per term, and the outcome each equation predicts as a `meta.csv` row naming the
+  model. Separate `variants.csv` rows cannot carry it: the terms mean nothing one at a time. A
+  published score you only point at stays `pgs.csv`.
 - **Two alleles on one chromosome** → `haplotypes.csv` (same-strand co-location, which needs no
   predicate language). **One on each** → `diplotypes.csv`. Together they express compound heterozygosity
   and its cis counterpart as distinct rows.
