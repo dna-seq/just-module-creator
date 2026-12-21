@@ -16,11 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
 
-**State:** unattended, after RM159 to RM163 · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver
-duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this
-repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger
-shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag,
-then the rows built as for the format's minors.
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
 
 ## RM165 — a held snapshot lane the Hub has superseded: say so, and offer the re-pull
 
@@ -64,19 +60,6 @@ same skill text goes to both hosts. Constraints: no new `/` command (a guide lin
 stays unless the author asks; the image prompt carries the theme only, never an author's name, path or spec text; the
 write is logged. Prod amends are the person's: the old logo saved, the list and images shown, amended on their yes;
 another namespace's modules need that owner's token.
-
-## RM159 — account for the 0.9 integration doc: build what its ledger owes
-
-**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
-missing parts") · **Owner:** lead
-
-The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_9.md`](adoption/INTEGRATION_0_9.md) (upstream's doc
-read at `v0.9.0`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
-wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
-release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
-before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
-`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.9`
-exits 0.
 
 ## RM158 — carry the release a registry instance holds for each lane
 
