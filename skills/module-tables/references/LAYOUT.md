@@ -241,6 +241,12 @@ comments; `ModuleManifest` carries `derived` among its 34 top-level fields.
 `--with-inputs` download *does* return the sidecars. Filed as registry `S13` / our `F37`
 (`docs/just-dna-format-pending-fixes.md`) on 2026-08-20.
 
+## File permissions
+
+Since enricher 0.11 (RM477) a sidecar a pass writes new gets `0o666 & ~umask`, and a rewrite keeps the mode of
+the file it replaces. A sidecar written by 0.10 or earlier is `0600` and stays so through every later run: on a
+shared machine, `chmod` it once for others to read it.
+
 ## The sidecar roster is derived now, so ask for it
 
 `list_tables().sidecars` was a hardcoded four until 2026-08-20 (RM10) and is now derived from

@@ -244,7 +244,10 @@ Ordered by how likely a first-timer is to hit them.
    `enrich.py`) — and a non-GRCh38 module. Do not read absence as a negative. `strict` still
    refuses on the key either way.
 5. **`rsid_status=withdrawn` warns while a row places it, and refuses in both modes once nothing
-   does.** Measured on compiler 0.12.0 (2026-12-21, `assets/dbsnp_withdrawn_rsid`): with the row placed
+   does.** The check reads every resolution subject, not `variants.csv` alone: each positional table's
+   `variant_key` and a study's `proxy_rsid` too (0.11, round 2's D1), so a withdrawn proxy rsID in
+   `studies.csv` refuses the same way. A placed withdrawal, or a placed merge, credits `dbsnp` in
+   `sources.csv` with the history lane's release (0.11; a status cell alone writes no row). Measured on compiler 0.12.0 (2026-12-21, `assets/dbsnp_withdrawn_rsid`): with the row placed
    at `6:56464724 C>A`, `compile` with and without `strict` gave only the warning *"dbSNP retracted
    rs2152382691 … The compile used the archived dbSNP placement."* (`rsid_retracted_but_placed`).
    An **unplaced** withdrawal refuses in both modes with *"dbSNP has WITHDRAWN … this refuses in

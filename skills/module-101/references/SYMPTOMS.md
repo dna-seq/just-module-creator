@@ -296,6 +296,18 @@ comes first. The enricher writes one row per key, so the second came from a hand
 A warning now; upstream says it is refused from 1.0. **What to do:** delete the wrong row (through a
 logged edit), or `refresh_sidecar` on that table.
 
+**`<GENE>: N defining allele(s) in CPIC's notation not spelled — a notation that needs reference bases to spell … withheld rather than guessed`**
+From `draft_from_cpic`: an allele whose spelling needs reference bases (an indel's anchor, a repeat's run) and
+no read answered (offline, an unreachable sequence service, a contig with no refget accession). With a local
+FASTA the line ends naming what the file could not serve (0.11, RM500): a contig it lacks, or one whose digest
+is not GRCh38's. **What to do:** re-run online, or pass a `sequence_uri` FASTA that binds that contig.
+
+**A PGx or CIViC draft that says a gene lookup could not be asked** (0.11, RM459): gene lookups on the
+`clinpgx`, `cpic`, `drug_labels` and `civic` lanes go through the registry's proxy when every reply says how it
+compared the gene, and otherwise to the lane's Hugging Face copy; with Hugging Face off too, the run says it
+could not ask, with the reason. Unasked is not absent: provision the lane (`provision_caches`) or allow one of
+the two routes, and draft again.
+
 **`The ensembl snapshot could not be read: … Remove <file>, then run \`just-dna-enricher cache pull --only ensembl\``**
 (or `clinvar`; `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`, enricher 0.11, RM505.) A file of
 the local lane is damaged: DuckDB could not read its pages. `enrich_module` goes on and treats what that read
