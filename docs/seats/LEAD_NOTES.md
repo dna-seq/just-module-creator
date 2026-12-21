@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~23:55 CET (october lead, session ee56bd00), the person away:**
+
+- **RM167 done** (2623773, pushed, suite 1577 passed): `read_supplementary`'s `save_estimate_column` and
+  `save_keep_column`/`save_keep_values`; Bell 2021 Ferritin #4: 0 → 40 terms of 42. Moved to ROADMAP_HISTORY.
+- **F302, F303 fixed** (the tester's, from Cho 2024 urate): the drafter names a mostly-locus-mismatch table once
+  as a likely build, with `lookup_old_assembly` and both repairs; `draft_from_supplement(ignore_columns=)` reads a
+  trimmed copy in the cache (7ef65f6). Live: 179 forward with no hand edit. Suite 1581 passed.
+  `_supplementary_cache` moved to `_shared.supplementary_cache_dir`.
+- **Owed to the liaison** (send once committed): two upstream offers to the enricher, with the working tools: (1) whether
+  `prs_supplement_draft`'s reader should take a packed `est (lo, hi)` cell itself (RM167, Bell numbers); (2) a way
+  to unbind a field in `--column` (F303's upstream half, Cho numbers).
+- **Unreleased since v0.48.47**: RM167, F302, F303. A patch release is sensible (`scripts/release.sh 0.48.48 "..."`).
+- **Next, in order**: release 0.48.48, RM165, RM166, RM157/RM158. Still unfiled: `read_supplementary` /
+  `describe_supplementary` take a bare `Path(path)`, never `resolve_dir` (reads only) → an item.
+
 **State at 2026-12-21 ~23:00 CET (october lead, session bb9dd675), the person away:**
 
 - **F295 done** (7a7beec, pushed; suite 1572 passed): `draft_from_supplement` refuses a workbook by its bytes and
