@@ -251,7 +251,9 @@ Ordered by how likely a first-timer is to hit them.
    best_effort too"* (RM546; measured on the same fixture with the row's coordinates blanked). An offline
    enrichment records a withdrawal: an rsID the Ensembl snapshot does not hold is
    asked of the `dbsnp_history` lane, and one dbSNP lists as unsupported is placed from dbSNP's last
-   GRCh38 record and marked `withdrawn` (`authority=dbsnp`). Live endpoints still cannot tell a
+   GRCh38 record and marked `withdrawn` (`authority=dbsnp`, `source=cache`; measured on enricher 0.12.0,
+   2026-12-21, offline over `assets/dbsnp_withdrawn_rsid`). Online, a live dbSNP placement written over
+   that withdrawal carries `authority=dbsnp` too, with `source=dbsnp` (RM519). Live endpoints still cannot tell a
    retraction from a never-assigned id, and without that lane the misses stay as 0.10 left them
    (`strict` says so); a curator may still record a retraction by hand. The lane is
    `provision_caches(lanes=["dbsnp_history"])`. **The warning is a decision for the pilot, not a
