@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.46] — 2026-12-21
+
 - **Adopts just-dna 0.12** (branch `build/adopt-0.12`): format, compiler and enricher floors `>=0.12.0,<0.13`, with what the new releases moved on our side:
   - `lookup_old_assembly` reads the enricher's new `place_unknown` (RM559): a contig the GRCh37 service lacks or a position past a contig's end is upstream's to explain now, hg19's `chrM` included, so our next step no longer repeats that caveat beside every `none`. For hg19's `chrM` it still sends the author to `MT` by `m.` number; for any other unknown place it adds nothing, and never a strand flip.
   - A snapshot lane whose directory cannot be inspected (the enricher's `LaneInspectionError`, new in 0.12) is unknown, never absent, and no longer takes routing or `cache_status` down with it: the lane's row says `local: null` with the enricher's reason in `local_reason`, and a route names it apart from a missing lane. Found by the liaison's chmod-000 probe.
