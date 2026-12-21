@@ -223,11 +223,13 @@ easy to miss.
 
 ## F279 — `draft_from_cpic` without `drugs` drafts no recommendation and no clinical context, while saying every one is drafted
 
-**Found:** 2026-12-16 14:16-14:18Z, tester, plugin 0.48.39, local CPIC snapshot, host MCP, dry runs · **Severity:** medium (a drug-response module drafted as taught has no drug in it, and the run says nothing) · **Status:** resolved here 2026-12-16 (`draft_from_cpic`, `module-draft`). The gene's drugs are not listed: upstream's client has no public call for them. Asset `assets/cpic_no_drug_no_context`.
+**Found:** 2026-12-16 14:16-14:18Z, tester, plugin 0.48.39, local CPIC snapshot, host MCP, dry runs · **Severity:** medium (a drug-response module drafted as taught has no drug in it, and the run says nothing) · **Status:** resolved here 2026-12-16 (`draft_from_cpic`, `module-draft`), verified on the released 0.48.46 2026-12-21 16:30Z. The gene's drugs are not listed: upstream's client has no public call for them. Asset `assets/cpic_no_drug_no_context`.
 
 The description: *"Every clinical context is drafted … Leave it unset to get them all."* CYP2C19 with `alleles=["*2"]` drafts 3 diplotype rows, phenotypes only; with `drugs=["clopidogrel"]` it drafts 12, three contexts each. Neither the description nor a skill says what `drugs` does, and the run without it names none of the 14 drugs the gene has recommendations for.
 
 *"An unrecognised value is an error"* is not so either. `population="paediatric"` is ignored without a word when no drug is named, and with one it is a warning on a run that succeeds. Held: `alleles` over all three tables, the reference allele kept (DPYD's `Reference` too), an unpublished allele refused with the list.
+
+**Recheck on the released 0.48.46, 2026-12-21 16:30Z, local CPIC snapshot, host MCP, dry run.** Fixed, and the run says it, not only the description. `draft_from_cpic(gene="NUDT15", use="non_commercial", dry_run=true)` with no `drugs` drafts 40 haplotypes, 23 allele functions and 276 diplotypes, and warns: *"No drug was named, so no recommendation for NUDT15 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."* The description now opens that paragraph with *"`drugs` names the drugs whose recommendations are drafted, and without it none are"*. Three more warnings on the same run are the honest kind: `*3=GAGTCG(3) OR GAGTCG(4)` is an alternative CPIC recorded and is not spelled, `*1=DEL` names no bases, and all 276 diplotypes carry no activity score because CPIC records them as not scored.
 
 ## F276 — `describe_supplementary` returns no title for a workbook whose ten sheets each open with "ESM Table n: …"
 
