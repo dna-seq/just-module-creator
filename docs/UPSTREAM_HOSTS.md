@@ -11,6 +11,11 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.354** (read 2026-12-21 from the public `CHANGELOG.md`; the local cache still ended at 2.1.353).
+  - *Nothing for us:* Opus 5.6 and Sonnet 5.6 become the default models, and skills' `model:` frontmatter fixes (our
+    skills set no `model:`, and nothing in `src/`, `skills/`, `scripts/` or the manifests names a model id); connector
+    file transfer; `mcp_tool` hooks retrying (ours are command hooks); MCP sign-in fixes (ours is stdio, no auth);
+    subagent, Remote Control, VS Code and provider fixes.
 - **Claude Code 2.1.353** (read 2026-12-19 from the public `CHANGELOG.md`, 2.1.348 to 2.1.353; 2.1.350 and 2.1.351 say
   only "bug fixes").
   - *Touches how consumers get the plugin (2.1.349):* interactive sessions stop loading an uninstalled plugin from a
