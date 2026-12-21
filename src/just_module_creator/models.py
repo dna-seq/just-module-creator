@@ -1001,6 +1001,20 @@ class CompileReport(_NamesUpstreamCommands):
         description="Rows on the positional/PGx side. **null is not 0**: `0` says the module has "
         "none, null says nothing counted them.",
     )
+    resolution_misses: dict[str, str | None] | None = Field(
+        default=None,
+        description="Unplaced rsIDs whose miss was answered on the module's build (just-dna 0.12, "
+        "RM507), each naming the dbSNP history release that missed, or null where the snapshot "
+        "missed with no history read. A reverse restores them. Empty means no such answer; null "
+        "means this compiler did not record any.",
+    )
+    scoring: dict | None = Field(
+        default=None,
+        description="The manifest's `scoring` block (just-dna 0.12, RM542), as upstream wrote it: "
+        "`bound_models` per pgs_id (whether the model is the Catalog's own, `scoring_digest`, "
+        "`effective_signature`, counts of redundant and altered terms), `analytic_models`, "
+        "`catalog_terms_signature`. Null when the module carries no prediction model.",
+    )
     positional_rows_placed: int | None = Field(
         default=None,
         description="How many of `positional_rows` actually join to a VCF. Complete is "
@@ -2137,6 +2151,13 @@ class EnrichReport(BaseModel):
         "clin_sig was not compared: unchecked, not agreed (a right-shifted indel spelling is "
         "one way in). Null when no comparison ran.",
     )
+    clin_sig_not_asked: list[str] | None = Field(
+        default=None,
+        description="Authored clin_sig values the comparison withheld, never asked, as "
+        "`key (reason)`: a right-shifted indel whose leftmost spelling this run could not read "
+        "(enricher 0.12, C1). Counted in neither `clin_sig_compared` nor `clin_sig_no_record`: "
+        "unchecked, not agreed. Empty means none; null means no comparison ran.",
+    )
     stale_rsids: list[str] = Field(
         description="rsIDs the identifier check found merged or withdrawn. That check asks a "
         "live source, so an offline run leaves this empty: there the dbSNP history lane's "
@@ -2186,9 +2207,9 @@ class EnrichReport(BaseModel):
         default=None,
         description="resolution.csv rows there before this run and gone after it, each as "
         "`key (status, source=…)`: an ordinary enrich drops a recorded row for a variant no "
-        "table names, source=manual included. A `source=manual` one is printed whole in "
-        "`warnings` so it can be put back. Empty means none went; null means not counted "
-        "(the run failed, or the file could not be read).",
+        "table names, but keeps a `source=manual` one (enricher RM569). A `source=manual` row "
+        "gone anyway is printed whole in `warnings` so it can be put back. Empty means none "
+        "went; null means not counted (the run failed, or the file could not be read).",
     )
     catalog_scores: dict[str, CatalogScoreAnswer] | None = Field(
         default=None,
@@ -3349,6 +3370,49 @@ class QuoteWriteResult(BaseModel):
         default_factory=list, description="What the fulltext and title lookups said on the way."
     )
     note: str = Field(default="", description="What this write does and does not show.")
+
+
+class LogoPlacement(BaseModel):
+    """One logo placed, kept or refused in a spec directory (RM164)."""
+
+    placed: str | None = Field(
+        default=None, description="The file written in the spec directory. Null when nothing was."
+    )
+    refused: str | None = Field(
+        default=None, description="Why nothing was written. Null when the logo went in."
+    )
+    kind: str | None = Field(
+        default=None, description="`png` or `jpeg`, read from the bytes, never the file name."
+    )
+    width: int | None = None
+    height: int | None = None
+    has_alpha: bool | None = Field(
+        default=None, description="Whether the image carries transparency. Null when not read."
+    )
+    size: int | None = Field(default=None, description="Bytes.")
+    sha256: str | None = Field(
+        default=None, description="As `manifest.logo.sha256` will carry it after a compile."
+    )
+    present: list[str] = Field(
+        default_factory=list,
+        description="Logo files the spec directory held before, in discovery order: the first is "
+        "the one a compile ships.",
+    )
+    replaced: list[str] = Field(
+        default_factory=list,
+        description="The logo files removed to make room, each captured first.",
+    )
+    captures: list[str] = Field(
+        default_factory=list,
+        description="Verified copies of the replaced logos, outside the spec directory.",
+    )
+    warnings: list[str] = Field(
+        default_factory=list, description="Worth a look before the picture travels; none refused."
+    )
+    logged_to: str | None = Field(
+        default=None, description="The authoring log, when a line went in."
+    )
+    next_step: str = Field(default="", description="What to do with it now.")
 
 
 class ReviewQueue(BaseModel):

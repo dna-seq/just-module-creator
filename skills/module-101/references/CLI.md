@@ -28,6 +28,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | lint authored rows | `lint_rows` | `hint <kind> --file F` |
 | validate / compile | `validate_module`, `compile_module` | `validate`, `compile` |
 | declare authoring finished | `close_module` | `close` (add `--private-key` to sign it) |
+| place an image as the module's logo, its bytes checked | `place_logo` | — (a file copied in by hand; nothing checks it) |
 | resolve coordinates | `enrich_module` | `enrich` |
 | signature / integrity / round-trip | `module_signature`, `verify_artifact`, `reverse_module` | `signature`, `verify`, `reverse` |
 | identifier currency | `check_identifiers`, `lookup_identifier` | `check-identifiers`, `hint gene/trait` |
@@ -58,9 +59,16 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | **locus-to-gene, colocalisations, consequences** (Open Targets) | — | `opentargets enrich` |
 | **LD between a study's proxy rsID and its lead** | — | `ld-pairs` |
 | **where ClinVar-GKM places one allele** | — | `clinvar-gkm lookup` |
-| **snapshot building** | — | `clinvar build`, `clinpgx build`, `acmg build`, `cache pull` |
+| **snapshot building** | — | `clinvar build`, `clinpgx build`, `acmg build`, `cache pull`; `clinvar citations --vcv-xml PATH` / `--download-vcv-xml` (RM495's assertion-method roles) |
 | **a lane's bytes against its manifest or published release** (`--repair` moves differing files aside for a pull, the host's step) | `verify_caches` (no repair) | `cache verify` |
 | **indexing a host's GRCh38 FASTA** for offline indels | — | `fasta index` |
+
+Two 0.12 arguments are left out on purpose, on §5's deployment ground. **`--vcv-xml` / `--download-vcv-xml`**
+build a ClinVar lane's citation roles: snapshot building, a host's step like the rest of that row; an author gets
+the roles by pulling the published lane (`module-draft`). **`enrich --dbsnp-history-cache DIR`** picks one history
+directory for a run; `enrich_module` takes no per-call lane directory (its Ensembl cache is pinned too) and reads
+each lane where its variable points (`JUST_DNA_DBSNP_HISTORY_CACHE`, set once by `remember_setting` or the host),
+so two runs of one module read the same history snapshot unless that setting moved.
 
 ## `just-dna-compiler` (offline, never fetches)
 

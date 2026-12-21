@@ -291,8 +291,10 @@ Ordered by how likely a first-timer is to hit them.
 10. **Enricher 0.6.3's S44 fix recovered 158 rows, 36 at level 1A** — every MT-RNR1 annotation
     (aminoglycoside hearing loss, a CPIC guideline, 32 rows at 1A) and CFTR F508del's `CTT/CTT`, lost to a
     genotype gate narrower than the schema it wrote into. F508del's carrier genotypes, `CTT/del` and
-    `del/del`, are still skipped as structural alleles of unknown length (upstream S193; F214), so a
-    CFTR draft carries only the non-carrier's rows. **A plain re-draft converges exactly** for
+    `del/del`, are still skipped (upstream S193; F214), so a CFTR draft carries only the non-carrier's
+    rows. Since 0.12 (RM533) the skip warning says "a deletion" (or insertion, duplication) rather than a
+    structural allele, and names the rsIDs commonest first; drafting those rows is upstream's open
+    half of RM533, so they stay the author's to write from the ClinPGx annotation. **A plain re-draft converges exactly** for
     S44 (measured upstream: 18,895 rows, 0 missing, 0 stale) because it only *skipped* rows. That is
     the opposite of the ClinVar-side S41, which wrote rows under an identity that has since moved and
     leaves stale rows behind. Do not generalise one remediation to the other.

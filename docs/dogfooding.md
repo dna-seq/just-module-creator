@@ -14,24 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F299 — `enrich_module` still says it drops a hand-placed `resolution.csv` row, which upstream now keeps
-
-**Found:** 2026-12-21 16:05-16:13Z, tester, plugin 0.48.46 (enricher 0.12.0), host MCP, one offline run · **Severity:** medium (it tells an author a hand placement is gone when it is kept, and says nothing about what really loses it) · **Status:** open, ours. Asset `assets/resolution_leftover_rows_longevitymap`, copy `data/interim/r85_dropped`.
-
-F268's own fix now reads backwards. Three sentences in one answer:
-
-- the `note`: *"a row for a variant no table names is dropped, source=manual included, and `resolution_rows_dropped` names each"*
-- the drop warning: *"a recorded row for a variant no table names is dropped by an ordinary enrich, and nothing else reports it"*
-- the placement_agreement warning: *"a row for a variant no table names it drops, and `resolution_rows_dropped` names it"*
-
-Measured on `data/interim/r85_dropped` (a `longevitymap` copy carrying three rows for variants no table names): after one offline `enrich_module`, `rs4988235` with `source=manual` is **still there**, while `rs1421085` (`cache`) and `rs479744` (`ensembl`) are gone and are the two `resolution_rows_dropped` names.
-
-That is upstream's RM569, released in enricher 0.12.0 and installed here: *"A `source=manual` row is the exception: a run keeps it, even for a variant no table names any more (RM569), and deleting the file loses it"* (`just_dna_enricher/enrich/resolution_csv.py`). Upstream's validator says the same thing in the same session, precisely: *"The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its variant is gone for good"*.
-
-So the counter works and the warning about it is correct about what was dropped; what is wrong is the rule all three sentences state. The cost is the wrong direction of caution: an author who reads them believes a placement they made by hand is already lost, and hears nothing of the one move that now loses it, which upstream names — deleting the file.
-
-`cli_map`'s `--rederive` sentence and `module-enrich` were corrected with the rest of F268's half on 2026-12-19 and want the same reading.
-
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.

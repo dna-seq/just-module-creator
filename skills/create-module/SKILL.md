@@ -104,7 +104,7 @@ the allele pair, and `lookup_variant` gives you the same for a row you are writi
 | 4 enrich | nothing — you read the report. It is the only tier that can catch an off-by-one | [`module-enrich`](../module-enrich/GUIDE.md) | `enrich_module`, `refresh_sidecar` |
 | 5 cross-check | what to do about each disagreement, one by one | [`module-check`](../module-check/GUIDE.md) | `check_identifiers`, `lookup_identifier`, `review_queue`; `enrich_facts`; `check_pgx` / `check_clinpgx` on a PGx module |
 | 6 compile | whether the build's warnings are acceptable — `--strict` is determinism, not correctness. A green compile is the end of this stage; a genome run is **not** part of it (see below) | [`module-compile`](../module-compile/GUIDE.md) | `validate_module`, `compile_module`, `module_signature`, `verify_artifact` |
-| 6b close | that these bytes are final, and how the module was made | [`module-close`](../module-close/GUIDE.md) | `close_module` |
+| 6b close | that these bytes are final, and how the module was made | [`module-close`](../module-close/GUIDE.md) | `close_module`; [`module-logo`](../module-logo/GUIDE.md) for the card's picture, `place_logo` |
 | 7 rehearse | nothing irreversible. This is where mistakes are supposed to happen | `module-publish` | `registry_check`, `registry_validate`, `registry_publish(target="test")` |
 | 8 publish | **the immutable one.** Only on an explicit ask for the official catalog | `module-publish` | `registry_register` → `registry_whoami` → `registry_claim_namespace` → `registry_publish` |
 | 9 join | how a consumer will read what you wrote — decided long before this step. **Only if the author asks**, a trial run over real genomes shows it early, and its findings (variants no genome carries, odd score distributions) route back to 3 | [`module-consumer`](../module-consumer/GUIDE.md); `module-install-local` on an ask | on an ask only: the `just-dna-lite` MCP server's own tools, `install_module`, `start_annotation`, and *its* `validate_module` |
@@ -156,5 +156,6 @@ silently, and surface only what a human must choose.
 |---|---|
 | what a module is, the four packages, the whole tool roster — **and the words to explain any of it to the person in front of you** | [`module-101`](../module-101/GUIDE.md) |
 | which table a finding belongs in, and where every file sits | [`module-tables`](../module-tables/GUIDE.md) |
+| a logo for the catalog card and the report, or a new one for a published version | [`module-logo`](../module-logo/GUIDE.md) |
 | a message you do not recognise | `module-symptom` |
 | **when the author asks for it:** run the finished module on this machine's genomes, read coverage and score distribution, publishing nothing | `module-install-local` |

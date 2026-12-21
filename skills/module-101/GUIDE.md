@@ -270,6 +270,7 @@ match.
 | resolve coordinates, mint ids, catch a ref mismatch | `enrich_module` | — |
 | identifier currency, **and gene↔chromosome agreement**; a trait term by name | `check_identifiers`, `lookup_identifier`, `search_trait_terms` | — |
 | declare the authoring finished | `close_module` | — |
+| give the module its picture, an image made elsewhere ([`module-logo`](../module-logo/GUIDE.md)) | `place_logo` | — |
 | record why an authored value outranks a source, and read the queue back | `record_override`, `review_queue` | — |
 | compare two spec directories, at three grains | `compare_modules` | — |
 | content signature, artifact integrity | `module_signature`, `verify_artifact` | — |

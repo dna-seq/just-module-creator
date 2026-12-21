@@ -282,6 +282,10 @@ async def test_reverse_says_the_attestation_it_cannot_carry(client, tmp_path):
     named = {line.split(" (", 1)[0] for line in data.data["lost_checks"]}
     assert named == {r["check"] for r in records["records"]}
     assert "close_module" in data.data["next"]
+    # RM531: upstream's own remedy, public since 0.12, reaches the caller verbatim and names
+    # the destination it was asked about.
+    notice = data.data["upstream_notice"]
+    assert notice and "re-attest" in notice and str(rev) in notice
 
 
 # --------------------------------------------------------------------------- #

@@ -177,17 +177,19 @@ log = get_logger()
 # is the hardcoded-vocabulary defect, and it stays a display string for that reason.
 VALID_USE = tuple(sorted(VALID_DECLARED_USE))
 
-# F268: this said every recorded row was kept, and upstream drops a resolution.csv row for a
-# variant no table names, `source=manual` included (format S212 → RM569, unreleased). The
-# sentence now says what runs, and `resolution_rows_dropped` names what went.
+# F268: this said every recorded row was kept, and upstream dropped a resolution.csv row for a
+# variant no table names, `source=manual` included (format S212). Since enricher 0.12.0 (RM569) a
+# `source=manual` row is kept even then, and deleting the file is what loses it (F299). The
+# sentence says what runs, and `resolution_rows_dropped` names what went.
 _REGENERATE_NOTE = (
     "An existing sidecar is authoritative and merged, never clobbered, except the "
     "concordance pair (clin_sig_concordance.csv, clin_sig_authority_calls.csv), which "
     "this run replaces whole: a row typed there is gone, and the judgement belongs in "
     "overrides.csv. In resolution.csv a row for a variant the module still names is kept "
     "as recorded and not asked again, so a stale answer stays; a row for a variant no "
-    "table names is dropped, source=manual included, and `resolution_rows_dropped` names "
-    "each. To ask the sources again after changing the spec, or to see whether an "
+    "table names is dropped, and `resolution_rows_dropped` names each, except a source=manual "
+    "row, which is kept until you delete it (deleting the file loses it too). To ask the "
+    "sources again after changing the spec, or to see whether an "
     "injected table still agrees with them, run refresh_sidecar(sidecar='resolution.csv'): "
     "it captures the file, re-derives it, and restores the capture if the answer comes "
     "back partial."
@@ -542,11 +544,10 @@ def _unread_contigs(sequences: SequenceProxy | None, *, offline: bool) -> list[s
     binds every contig.
 
     What such a row costs depends on `offline` (F188). Offline nothing else could read it,
-    so it fares as with no FASTA. Online, upstream reads the FASTA *in place of* the remote
-    reference on every contig, so the row gets no bases at all where leaving the URI out
-    would have read the remote reference: the line says so and says what to do. Upstream's
-    RM504 (our format S183) proposes the online fallback; when it is in our lock, the online
-    sentence goes.
+    so it fares as with no FASTA. Online, until enricher 0.12, upstream read the FASTA *in
+    place of* the remote reference on every contig, and this line said so. 0.12 carries RM504
+    (our format S183): online, a contig the FASTA does not bind is read from the default
+    seqrepo (`sequences._OnlineFastaReference`), so the online line now says nothing is lost.
     """
     if sequences is None:
         return []
@@ -574,11 +575,9 @@ def _unread_contigs(sequences: SequenceProxy | None, *, offline: bool) -> list[s
             "left-aligned or minted and its ref is not checked."
         ]
     return [
-        f"{head} Online this FASTA is read in place of the remote reference, not beside it, "
-        "so a row there gets no bases at all: its indel is not left-aligned or minted, its "
-        "ref is not checked, and a draft withholds the indels it cannot anchor. Without "
-        "sequence_uri this run would read the remote reference on every contig; on a "
-        "networked run pass only a FASTA that binds all of GRCh38."
+        f"{head} Online those contigs are read from the remote reference instead (enricher "
+        "RM504), so a row there reads as it would with no FASTA; offline the same row would "
+        "get no bases."
     ]
 
 
@@ -1224,6 +1223,16 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "clin_sig was not compared (`clin_sig_no_record`): unchecked, not agreed. A "
                 "right-shifted indel spelling is one cause; ClinVar files indels left-aligned."
             )
+        # 0.12 C1 (RM518): a value whose ClinVar spelling this run could not read is withheld,
+        # never asked. Upstream counts it apart from `no_record`; folded into neither, it read as
+        # nothing at all.
+        not_asked = _clin_sig_not_asked(comparison)
+        if not_asked:
+            warnings.append(
+                f"{len(not_asked)} authored clin_sig value(s) were not asked of ClinVar "
+                f"(`clin_sig_not_asked`: {', '.join(not_asked)}): unchecked, not agreed. "
+                f"Upstream's count: {comparison}."
+            )
         placed, unplaced = _withdrawn_lines(getattr(result, "rows", []) or [])
         if placed:
             warnings.append(
@@ -1265,7 +1274,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 + (
                     f" {len(restorable) - 1} of them "
                     f"{'was' if len(restorable) == 2 else 'were'} source=manual, a placement "
-                    "no source re-derives. To restore one, append its line below to "
+                    "no source re-derives and an enrich keeps, so something else rewrote the "
+                    "file. To restore one, append its line below to "
                     "resolution.csv once the variant is back in a table, through a logged "
                     "edit:\n"
                     + "\n".join(restorable)
@@ -1297,6 +1307,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             # without them a row ClinVar has no record for read as agreeing.
             clin_sig_compared=getattr(comparison, "compared", None),
             clin_sig_no_record=getattr(comparison, "no_record", None),
+            clin_sig_not_asked=None if comparison is None else _clin_sig_not_asked(comparison),
             stale_rsids=[str(s) for s in getattr(result, "stale_rsids", []) or []],
             allele_mismatches=[
                 _allele_mismatch_line(m) for m in getattr(result, "allele_mismatches", []) or []
@@ -1397,6 +1408,16 @@ def _dropped_resolution_rows(
     writer.writeheader()
     writer.writerows(manual)
     return dropped, buffer.getvalue().splitlines()
+
+
+def _clin_sig_not_asked(comparison: Any) -> list[str]:
+    """Each authored clin_sig value the comparison withheld, as `key (reason)`, sorted.
+
+    The reason is upstream's lane-local word (`not_asked_reasons`), passed through as given; its
+    prose rendering is upstream's `str()` of the comparison, which the warning quotes.
+    """
+    pairs = getattr(comparison, "not_asked_reasons", None) or []
+    return sorted(f"{key} ({reason})" for key, reason in pairs)
 
 
 def _checks_awaiting_a_rederive(spec_dir: Path) -> list[str]:

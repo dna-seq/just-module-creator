@@ -101,6 +101,13 @@ changed in `authored_value`, and how you got there in `reason`. Each call is its
   currency check also asks dbSNP about every rsID a member names (`enrich.subjects.meta_member_rsids`).
   That catches one variant written under a merged id. It reports and never rewrites.
 - There is no fact signature and no sidecar to re-derive. Nothing upstream can drift under this table.
+- **Since 0.12 (RM543) a recompile moves `meta.parquet` once**: its stamped `members_key` is now the
+  canonical member set (a gene, a phenotype label and a haplotype name case-folded, an unphased genotype
+  sorted, a number written once), so the artifact digest moves with no edit. Two `meta.csv` rows that
+  are one key spelled two ways are now refused as a duplicate (`duplicate_row_by_spelling`), and a
+  member matches the rows its key names in any spelling. A `drug` cell is hashed lower-case in
+  `content_signature` from the same release, so a module whose drug cells were spelled otherwise gets a
+  new content signature on recompile; a gene keeps its case.
 
 ## The symptom when it lies
 

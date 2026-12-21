@@ -126,7 +126,7 @@ def test_the_command_menu_is_what_a_person_would_ask_for():
 
 def test_the_document_set_is_what_the_manifest_promises():
     """A document added or removed without the count moving is the drift this catches."""
-    assert len(ALL) == 21, f"documents shipped: {sorted(NAMES)}"
+    assert len(ALL) == 22, f"documents shipped: {sorted(NAMES)}"
 
 
 #: `create-module` is the one skill whose *shape* is pinned rather than only its
