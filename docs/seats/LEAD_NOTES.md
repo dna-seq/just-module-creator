@@ -4,6 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~16:30 CET (october lead, session 74b93411), the person present:**
+
+- **v0.48.46 released** (just-dna 0.12: format 0.12.1, compiler/enricher 0.12.0; registry client 0.39), after the
+  registry lead's 653528567 (both boxes on 0.39 since 14:05 UTC, released plugin got 409). Announced (653540229),
+  registry lead told (653540322); issues #10, #12, #13 closed; #11 open until enricher 0.12.2 (not on PyPI at
+  15:30) is floored. RM156 ended (live on the polygon). **RM157 is unattended now**: run each field live.
+- **D4 (the person, 2026-12-21)**: an upstream minor is adopted only when its integration doc is accounted for
+  whole, references match upstream's schemas, routers cover new features. CLAUDE.md §8/§10/§11, memory updated.
+  Ledgers `docs/adoption/INTEGRATION_0_{8..12}.md` (each heading and id accounted, `scripts/integration_ledger.py
+  0.N` exits 1 only on owed rows): owed 15/11/10/11/13 → **RM163/RM159/RM160/RM161/RM162, unattended, the
+  person's word: "backlog and build all the missing parts"**. Built already: routers lead to a model module
+  (ade2874, 39faf9a), SYMPTOMS decodes 0.12's twelve new codes (1f5e47c), module-voice RM474 line.
+- **Proven**: HIrisPlex compiles strict with our tools; an eye model built from `scaffold_module` → validate →
+  compile → polygon `registry_check` works. Liaison asked (653543099) to file two upstream notes: scaffold
+  companion `meta.csv` for `model_terms.csv`; no class-model drafter.
+- **Not done**: LEAD.md (priming) not yet given the D4 step (CLAUDE.md carries it; via `change-priming` if wanted);
+  the tester is probing v0.48.46 (653541450).
+
 **2026-12-21 ~14:55 CET (october lead, session 74b93411):** issues #11 to #14 were answered by the cluster lead
 (lines at the end of this file). Added from here: [#11](https://github.com/dna-seq/just-module-creator/issues/11)
 is upstream RM595, already in enricher 0.12.1 (`pgx_draft` writes `ref` per nucleotide line at v0.12.1, none at
