@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
+from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.eutils import EutilsClient, EutilsSettings
 from just_dna_enricher.expression import (
     ATLAS_CLIENT_AVAILABLE,
@@ -36,7 +37,6 @@ from just_dna_enricher.grch37 import Grch37Client, Grch37Settings
 from just_dna_enricher.literature import CrossrefClient, EuropePmcClient
 from just_dna_enricher.litvar import LitvarClient
 from just_dna_enricher.locations import env_value
-from just_dna_enricher.lookup import LookupClients
 from just_dna_enricher.net import PacingGate, attempt_floor
 from tenacity import RetryCallState, retry, retry_if_exception_type, wait_exponential_jitter
 

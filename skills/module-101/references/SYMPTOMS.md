@@ -154,7 +154,7 @@ telling those apart needs the reference sequence. **The locus is kept** — noth
 `--strict` still compiles. Run the enricher (it has sequence access) if you want the ambiguity
 resolved; do not edit an allele to silence it.
 
-**`maps to N loci in the resolution table; expanded to N rows`**
+**`maps to N loci in the resolution table; expanded to N rows`** (`rsid_expanded_to_multiple_loci`)
 Normal for a **paralogous** rsID — one id, several genuinely distinct places. Expected, not an error; do
 not delete rows to suppress it. To count *findings* rather than rows, count distinct `rsid` in
 `weights.parquet` — the expanded rows keep it.
@@ -307,6 +307,20 @@ is not GRCh38's. **What to do:** re-run online, or pass a `sequence_uri` FASTA t
 compared the gene, and otherwise to the lane's Hugging Face copy; with Hugging Face off too, the run says it
 could not ask, with the reason. Unasked is not absent: provision the lane (`provision_caches`) or allow one of
 the two routes, and draft again.
+
+**`Could not reach the sequence service at <uri> (…); this read returns no bases`**
+From the enricher's sequence reads (0.9): the seqrepo service named by `sequence_uri`, or the default one,
+did not answer. Nothing fails: an indel's VRS id is left unminted and its reference allele is not checked,
+so `ref_not_checked` counts it. The build is retried at the next read. **What to do:** re-run when the
+service answers, or pass a local GRCh38 FASTA as `sequence_uri`; offline, only a local FASTA is read
+(offline outranks any sequence service you name).
+
+**The server exits at start with `Illegal instruction` (SIGILL), or Codex says "connection closed"**
+A CPU without AVX2 cannot run polars' default build, which the toolchain loads on every start. Upstream ships
+a `compat` extra (`just-dna-compiler[compat]`, polars' `rtcompat` build) for such hosts; this plugin installs the
+default build and offers no switch, since the compat build is slower on every other machine. Such a host runs
+the toolchain from its own environment with the extra (`uv add 'just-dna-compiler[compat]'` in a project of its
+own), not this plugin.
 
 **`The ensembl snapshot could not be read: … Remove <file>, then run \`just-dna-enricher cache pull --only ensembl\``**
 (or `clinvar`; `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`, enricher 0.11, RM505.) A file of
