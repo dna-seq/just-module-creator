@@ -142,10 +142,11 @@ need for stage 3. Two you will meet on a real ClinVar panel and should not chase
   re-draft never removes a row an earlier draft wrote on such a citation; that row is yours to judge.
 - *"N citation link(s) kept unjudged"* — the snapshot's citations table gives those links no role, so they
   were drafted the 0.11 way. **A ClinVar lane pulled before 2026-12-11 carries no roles at all**, and then
-  every link is unjudged. `provision_caches` reports such a lane `present` and leaves it alone;
-  `verify_caches(lanes=["clinvar"])` shows the Hub publishing a newer release than the one on disk. The
-  re-pull is a host step, `just-dna-enricher cache pull --only clinvar` (it re-pulls a pulled lane holding
-  another release); the release with roles is `clinvar_2026-12-08` or later. Re-draft after it.
+  every link is unjudged. `provision_caches`'s plan reports such a lane `present`;
+  `verify_caches(lanes=["clinvar"])` shows the Hub publishing another release than the one on disk, and
+  `provision_caches(dry_run=false, lanes=["clinvar"])` re-pulls it (a lane pulled from the Hub follows its
+  release when named; one built here is left alone, and the answer says so). The release with roles is
+  `clinvar_2026-12-08` or later. Re-draft after it.
 
 **A drafted panel does not need a zygosity decision on every row.** `draft-panel` writes the sole
 expressible genotype where the contig leaves nothing open, decided **per locus**. If you expand

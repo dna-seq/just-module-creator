@@ -9,6 +9,27 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM165 — a held snapshot lane the Hub has superseded: say so, and offer the re-pull
+
+**State:** done 2026-12-22 (lead), residuals: the plan row's Hub comparison, owed upstream (handed to the liaison) · **Owner:** lead · **Opened** 2026-12-21, found building RM162 gap 7.
+
+`provision_caches` reported this machine's `clinvar` lane `present` (`clinvar_2026-11-29`, built by enricher 0.9.0,
+no assertion-method roles) and a `dry_run=false` leaves a held lane alone, while the Hub publishes
+`clinvar_2026-12-08`, the release `draft_from_clinvar` needs to leave method-only citations out (RM495). Upstream's
+`cache pull` re-pulls a pulled lane holding another release (RM420); our surface neither names the gap in the plan
+nor offers that pull, so the route is a host CLI step (`module-draft` says so). Build: the plan's lane row says when
+the Hub's release differs from a pulled lane's, and `provision_caches(dry_run=false, lanes=[...])` re-pulls it
+through upstream's route, never a lane built on this machine.
+
+**Shipped:** the re-pull already worked: `provision_caches(dry_run=false, lanes=["clinvar"])` hands a held lane to
+upstream's `prepare_lane`, which follows the Hub's release for a lane it pulled (RM420, enricher 0.12.0). Measured on
+a copy of this machine's lane, then on the lane itself: `clinvar_2026-11-29` re-pulled to `clinvar_2026-12-08`, the
+original kept in `data/interim/rm165_cache/`. What was wrong was ours to say: the docstring said a held lane is left
+alone, `module-draft` sent the re-pull to the host CLI, and `verify_caches` read upstream's "The hub publishes another
+release than the one on disk" as an unrecorded lane. All three now name the re-pull; a test pins the named route and
+upstream's line verbatim. The plan row's own comparison is not built: every reader of the Hub's label is private
+upstream (`_FollowHub`, `_published_release_label`), and the reason is prose, not a constant.
+
 ## RM169 — the supplement drafter's build hint, applied: what was written, and what a re-run does
 
 **State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, a review of F302's fix (0.48.48).

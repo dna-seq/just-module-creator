@@ -19,6 +19,7 @@ from just_dna_enricher.download import VERIFY_ANSWERS, CacheFileVerification
 from just_dna_enricher.lane_io import LaneInspectionError
 
 from just_module_creator import routing
+from just_module_creator.models import LaneVerification
 from just_module_creator.tools import caches as caches_tool
 
 
@@ -113,6 +114,28 @@ def test_nothing_damaged_but_something_unknown_is_null_never_true(lanes) -> None
     assert report.totals["cannot_say"] == 1
     assert report.intact is None
     assert "not everything was shown intact" in report.next_step
+
+
+def test_a_lane_the_hub_has_moved_past_is_sent_to_the_re_pull_not_called_unrecorded() -> None:
+    """RM165: upstream's own reason for a pulled ClinVar lane after the Hub published 2026-12-08.
+
+    Measured on this machine's `clinvar_2026-11-29` lane (26 files, every one this reason). The
+    step used to read it as "built here, or pulled before pull records existed", which sends an
+    author nowhere; `provision_caches` with the lane named re-pulls it (upstream's RM420).
+    """
+    reason = "The hub publishes another release than the one on disk."
+    row = LaneVerification(
+        lane="clinvar",
+        state="checked",
+        lane_state="present",
+        answers={a: (26 if a == "cannot_say" else 0) for a in VERIFY_ANSWERS},
+        cannot_say={reason: 26},
+    )
+    report = caches_tool._report([row])
+    assert report.intact is None
+    assert "not everything was shown intact" in report.next_step
+    assert "provision_caches(dry_run=false, lanes=[...])" in report.next_step
+    assert "another release than the one on disk" in report.next_step
 
 
 def test_an_unknown_lane_is_refused_naming_the_lanes() -> None:

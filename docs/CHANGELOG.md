@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A ClinVar lane the Hub has moved past is re-pulled through `provision_caches`, and the tools say so (RM165)**: `provision_caches(dry_run=false, lanes=["clinvar"])` hands a held lane to the enricher's `prepare_lane`, which re-pulls a lane it pulled once the Hub publishes another release; it did so already, but the docstring said a held lane is left alone, `module-draft` sent the re-pull to the host CLI, and `verify_caches` read the Hub's newer release as a lane with no record. Each now names the re-pull. Measured on this machine: `clinvar_2026-11-29` re-pulled to `clinvar_2026-12-08`, the release whose citations carry assertion-method roles. The plan does not compare a held lane with the Hub itself: upstream's reader for that is private, and the request went upstream.
+
 - **The build reading says what an applied draft left on disk (RM169)**: with `dry_run=false`, `next_step` now says how many terms were written and how many are stubs at the table's own coordinates, and that a second draft adds beside them rather than replacing them, so this model's rows come out first (measured on Cho 2024 into a scratch spec: 269 rows, then 538 after a re-run with the position columns ignored). A tool-level test pins the reading to `draft_from_supplement` in both modes. A packed cell whose bounds do not hold the estimate (`12 (13, 45)`, or bounds the wrong way round) is counted unread rather than split; one whose bounds happen to hold it (`12 (3, 45)`, two counts beside a third) is still read as an interval, so which column is an estimate stays the author's call. `SYMPTOMS.md` and the `model_terms` dossier carry the build reading.
 
 ## [0.48.48] — 2026-12-21

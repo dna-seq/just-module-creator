@@ -136,10 +136,16 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
     elif intact:
         next_step = f"Every file of the {len(rows)} lane(s) asked matches its record."
     else:
+        # RM165: one `cannot_say` reason is the Hub publishing another release than the one
+        # held. Upstream states it as prose, not a constant, so it is not matched here: the
+        # step names the route for it beside the other readings, and the reasons say which.
         next_step = (
             "Nothing differs, but not everything was shown intact: read each lane's `state`, "
-            "`reason` and `cannot_say`. A lane built here, or pulled before pull records "
-            "existed, has no record to compare against; that is not damage."
+            "`reason` and `cannot_say`. Where `cannot_say` says the Hub publishes another "
+            "release than the one on disk, `provision_caches(dry_run=false, lanes=[...])` "
+            "re-pulls a lane that came from a pull of the Hub (one built here is left alone, "
+            "and its line says so). A lane built here, or pulled before pull records existed, "
+            "has no record to compare against. Neither is damage."
         )
     return CacheVerification(
         lanes=rows,
@@ -233,10 +239,12 @@ def register_caches(mcp: FastMCP, settings: Settings) -> None:
 
         `dry_run=True` (the default) measures and writes nothing. `dry_run=False`
         provisions `lanes`, or the `prewarm` set when you name none, each through the
-        enricher's own route; a lane already here is left alone, and a directory holding
-        no snapshot is refused rather than built over. A lane built only when named
-        (`named_only` on its row) is in no offer and is built only when `lanes` names it.
-        State `prewarm_build_mb` and
+        enricher's own route; a lane already here is left alone unless it was pulled from
+        the Hub and the Hub now publishes another release, which is re-pulled when `lanes`
+        names it (`verify_caches` shows that gap; `provisioned` carries upstream's line). A
+        directory holding no snapshot is refused rather than built over. A lane built only
+        when named (`named_only` on its row) is in no offer and is built only when `lanes`
+        names it. State `prewarm_build_mb` and
         `prewarm_pull_mb` separately when you ask: a derived lane is small and pins a
         parent that is not.
 

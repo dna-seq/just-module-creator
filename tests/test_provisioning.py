@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 from conftest import offline_settings
-from just_dna_enricher.caches import LANE_STATES, LaneStatus, RebuildOutcome
+from just_dna_enricher.caches import LANE_STATES, LaneStatus, PrepareOutcome, RebuildOutcome
 
 from just_module_creator import provisioning, routing
 from just_module_creator.models import CachePlanLane
@@ -651,3 +651,32 @@ def test_a_lane_built_only_when_named_is_built_when_the_caller_names_it(monkeypa
 
     assert len(seen) == 1 and seen[0].named is True
     assert plan.provisioned == ["ensembl_rsid_index: ready via build — built by the stub"]
+
+
+def test_a_named_held_lane_goes_to_prepare_lane_and_its_line_comes_back_verbatim(
+    monkeypatch, tmp_path
+):
+    """RM165: a held lane named in `lanes` is handed to `prepare_lane`, never skipped as present.
+
+    Upstream's `prepare_lane` re-pulls a lane it pulled once the Hub publishes another release
+    (RM420); whether it did is its line, carried verbatim. Measured live on a copy of this
+    machine's ClinVar lane: `clinvar_2026-11-29` re-pulled to `clinvar_2026-12-08`. The stub
+    returns that line, so a filter dropping present lanes before the call fails here.
+    """
+    _ensembl_held_box(monkeypatch, tmp_path)
+    line = (
+        "re-pulled: it held ensembl-variation-2026_07_13-vep116.0, and just-dna-seq/ensembl "
+        f"publishes ensembl-variation-2026_12_01-vep116.0 → {tmp_path / 'ensembl'}"
+    )
+    asked: list[str] = []
+
+    def _prepare(lane, request):
+        asked.append(lane.name)
+        return PrepareOutcome(lane.name, True, "pulled", line, tmp_path / lane.name)
+
+    monkeypatch.setattr(provisioning, "prepare_lane", _prepare)
+    plan = provisioning.provision(["ensembl"], declared_use="unstated", settings=offline_settings())
+
+    assert next(r for r in plan.lanes if r.lane == "ensembl").state == "present"
+    assert asked == ["ensembl"]
+    assert plan.provisioned == [f"ensembl: ready via pulled — {line}"]

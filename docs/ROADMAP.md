@@ -28,18 +28,6 @@ is refused.
 
 **State:** unattended · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
 
-## RM165 — a held snapshot lane the Hub has superseded: say so, and offer the re-pull
-
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-21, found building RM162 gap 7.
-
-`provision_caches` reported this machine's `clinvar` lane `present` (`clinvar_2026-11-29`, built by enricher 0.9.0,
-no assertion-method roles) and a `dry_run=false` leaves a held lane alone, while the Hub publishes
-`clinvar_2026-12-08`, the release `draft_from_clinvar` needs to leave method-only citations out (RM495). Upstream's
-`cache pull` re-pulls a pulled lane holding another release (RM420); our surface neither names the gap in the plan
-nor offers that pull, so the route is a host CLI step (`module-draft` says so). Build: the plan's lane row says when
-the Hub's release differs from a pulled lane's, and `provision_caches(dry_run=false, lanes=[...])` re-pulls it
-through upstream's route, never a lane built on this machine.
-
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
