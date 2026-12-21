@@ -641,12 +641,17 @@ says, so remove the stale row.
 "finish" the rename into the parquet or the manifest key — a test upstream pins those, because
 renaming either breaks every reader.
 
-**`panel_provenance: N genes_unmatched entries already appear in variants.csv`**
-(`panel_unmatched_has_rows`.) The block says a gene has no row, and a row names it now: you
-authored one by hand, or a later draft added it. The block is stale, not the rows. Re-run
-`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands. That
-takes the gene off the list whatever the row's origin: `genes_unmatched` counts rows in
-`variants.csv`, not ClinVar matches, so a hand-authored row does not mean ClinVar holds one (F196).
+**`panel_provenance: N genes_unmatched entries already appear in variants.csv under significance [...]`**
+(`panel_unmatched_has_rows`.) The block says a gene has no row, and a row under the block's
+significance names it now: you authored one by hand, or a later draft added it. The block is stale,
+not the rows. Since 0.12 (RM517) only a row whose effective `clin_sig` (the cell, else the legacy
+booleans) is under the block's `significance` counts, and the bracket names the significance read; a
+row with no effective significance, or one outside it (a `benign` row in a pathogenic panel), leaves
+the gene on the list and raises nothing. An empty `significance` counts every row. Re-run
+`draft_from_clinvar` for those genes and it rewrites the block from the file as it stands; a
+recompile moves nothing. That takes the gene off the list whatever the row's origin:
+`genes_unmatched` counts rows in `variants.csv`, not ClinVar matches, so a hand-authored row does not
+mean ClinVar holds one (F196).
 
 **`panel_provenance: N genes_unmatched entries are absent from the requested genes`**
 (`panel_unmatched_not_requested`.) `genes_unmatched` names a gene `genes` does not, which no draft
