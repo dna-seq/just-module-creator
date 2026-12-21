@@ -4,29 +4,28 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-21 ~01:40 CET (session c8e2d30d), the person away, usage limit hit:**
+**State at 2026-12-21 ~06:10 CET (session c8e2d30d), the person away:**
 
-- **RM148 built, NOT merged**: `build/rm148` pushed at c9bc8dc (worktree `.worktrees/build-rm148`, locked; cut from
-  `build/adopt-0.12` 972fd27). Tool `variants_in_region` (gene via MANE span, or chrom/start/end; local `ensembl` lane
-  only, refuses otherwise; registry S37 still open). Plan state on main: building (8e3309b). Liaison told for F177
-  (653362405). Suite on c9bc8dc: only the registry roster fails.
-- **Fresh audit found these, all to fix on `build/rm148` before merging into the adoption branch** (checked by running):
-  1. next_step "ask again with start=N" loops forever when `limit` or more ALTs share N (the test's own fixture: 4 ALTs
-     at 117559590, limit=3). Needs a real cursor or advice to raise limit / narrow; the test must follow the advice once.
-  2. After a cut `gene=` query the advice collides with the gene-or-coords guard: say to switch to chrom/start/end.
-  3. Unknown contig (`chr23`, `7p`) answers an empty list; refuse it. Echo the normalised chrom (rows say `7`, the
-     answer echoes `chr7`).
-  4. `JMC_SNAPSHOT_ROUTE=registry` refusal says "no readable lane" and advises provision_caches: branch the wording.
-  5. Parent `EnsemblReferenceError` (a .duckdb without the table, lane with neither) and raw `duckdb.Error` escape as
-     generic errors: catch them as ToolError naming the repair.
-  6-9 nits: `reference is None` branch is near-dead and an OSError there is uncaught; use upstream's public
-     `gene_spans.SPAN_REASONS` instead of our `_SPAN_REASONS`, and say MANE is built with `just-dna-enricher mane
-     build` (provision_caches cannot fetch it); `start=0` accepted; the test's `client_for` stub is vacuous; add tests
-     for routes local/registry, unusable core, contig typo, resume.
-  10. ROADMAP RM148 text: move to history when it lands.
-- **Next, in order:** fix the audit list above (about an hour), merge `build/rm148` into `build/adopt-0.12`; then the
-  registry client 0.39 steps below (PyPI due 2026-12-22 12:00 UTC), unchanged.
-- Daily line owed (19 commits since 2026-12-20).
+- **RM148 merged into `build/adopt-0.12`, pushed at 6a6e295** (fast-forward; it lands on main with that branch).
+  The audit list is fixed (e05d15f, 6a6e295): whole-position pages whose `next_step` is always a window, a position
+  fuller than the limit asks for a larger limit, `chr7` echoed as `7`, non-primary contig and start<1 refused, the
+  registry-route wording, upstream's `SPAN_REASONS` plus our argument names, unreadable core/lane named. Every new
+  test red on c9bc8dc; 23 region tests. Full suite on e05d15f: only the registry roster fails, 1509 passed.
+  Live walk of MTHFR on the real lane: pages 998/999/999, no overlap. Wrong-schema core's raw DuckDB error went
+  to the liaison, filed and answered as S230 → RM618. Plan: RM148 `until 2026-12-26`; RM156 (route through
+  `lane_range`) `until` client 0.39 adopted. Worktree `.worktrees/build-rm148` unlocked; `build/rm148` stays until
+  the person removes that worktree (`git branch -d` refuses a checked-out branch).
+- **Registry client 0.39.0 tagged 8de71f4** (liaison 653409520; not on PyPI yet, both instances on 0.38.8). It
+  floors the trio at `>=0.12.1,<0.13`, so taking it means compiler 0.12.1, whose S229 regression keeps four
+  injected-client tests red until **compiler 0.12.2 (RM616)**. No override, no `_page_requests` in a fake. D2 roster:
+  all three 0.12 tables in its `specfiles.py`. New wire to weigh when adopting: `/check` `rsid_warnings`, hint fields
+  (`source`, `rsid_live_asked`, `consider`, `service_error`, `starting_here`), an `unreadable` lane state in
+  `/caches`, D3 (bound `pgs.csv` model without `catalog_score_terms.csv` is `invalid_spec`). Read
+  `docs/UPSTREAM_REGISTRY.md` at f2d963d first.
+- **Next, in order:** wait for compiler 0.12.2 and client 0.39 on PyPI, then the 0.39 steps below (merge main into
+  `build/adopt-0.12`, no override, `uv lock`, full suite, polygon rehearsal, merge, release; then close
+  [#10](https://github.com/dna-seq/just-module-creator/issues/10)). The liaison's 653378092 / 653378660 (0.12.1
+  trial) are superseded by RM616. Daily line: posted 2026-12-21.
 
 **State at 2026-12-21 ~00:55 CET (session 85f0ab30), the person away:**
 
