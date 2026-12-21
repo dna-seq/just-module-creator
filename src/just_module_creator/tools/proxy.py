@@ -93,7 +93,14 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     def _reason(far: Any | None) -> str | None:
         if far is None:
             return None
-        return getattr(far, "licence_skip", None) or getattr(far, "route_reason", None)
+        # Registry 0.39 (E1): an instance that could not inspect a lane says so as
+        # `state: unreadable` with the cause and remedy beside it. That comes first: it is
+        # why the lane is not held there, which outranks why it could not be fetched again.
+        return (
+            getattr(far, "unreadable_reason", None)
+            or getattr(far, "licence_skip", None)
+            or getattr(far, "route_reason", None)
+        )
 
     rows: list[LaneStatus] = []
     for lane in routing.CACHE_LANES:

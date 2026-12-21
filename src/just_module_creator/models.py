@@ -3702,10 +3702,11 @@ class LaneStatus(BaseModel):
     )
     remote: str | None = Field(
         default=None,
-        description="What the instance reports: `present`, `absent`, `partial`, or null "
-        "if it was not asked. `partial` is the one state provisioning refuses to act on "
+        description="What the instance reports: `present`, `absent`, `partial`, `unreadable`, "
+        "or null if it was not asked. `partial` is the one state provisioning refuses to act on "
         "rather than overwrite, so reporting it as absent would send an operator to run "
-        "a pull that is going to decline.",
+        "a pull that is going to decline. `unreadable`: the instance could not inspect it, "
+        "so it is not held there; `remote_reason` gives the instance's cause and remedy.",
     )
     remote_route: str | None = Field(
         default=None,
@@ -3715,7 +3716,8 @@ class LaneStatus(BaseModel):
     )
     remote_reason: str | None = Field(
         default=None,
-        description="Why the instance would decline to acquire the lane (`licence_skip`, "
+        description="Beside `remote: unreadable`, why the instance could not inspect the "
+        "lane. Otherwise why the instance would decline to acquire the lane (`licence_skip`, "
         "futile however often a pull is run), or else why nobody can pull or build it "
         "(upstream's `route_reason`), in the sentence recorded beside the lane upstream. "
         "It is about acquiring the lane, not about whether it is held: beside "

@@ -396,6 +396,38 @@ async def test_registry_caches_says_what_a_held_lanes_reason_is_about(make_clien
     assert "remote: present" in description and "lacks it" not in description
 
 
+async def test_registry_caches_carries_a_remote_unreadable_lane_and_its_reason(make_client, monkeypatch):
+    """Registry 0.39 (E1): a lane the instance could not inspect is `state: unreadable` with
+    `unreadable_reason`, instead of stopping its boot. The row says `unreadable` with that reason,
+    counts as not held there, and so is listed in `unreachable` when this machine lacks it too."""
+    lane = next(lane for lane in routing.CACHE_LANES if not routing.lane_presence(lane)[0]).name
+    why = "Permission denied: grant the service user read access to the lane's directory"
+    report = registry_api.CacheStatusReport(
+        enricher_available=True,
+        declared_use="research",
+        lanes=[
+            registry_api.CacheLaneStatus(
+                name=lane, serves="test", state="unreadable", route="pullable",
+                unreadable_reason=why,
+            )
+        ],
+    )
+
+    class _Status:
+        def cache_status(self):
+            return report
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Status())
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    row = next(r for r in found.lanes if r.lane == lane)
+    assert (row.remote, row.remote_reason) == ("unreadable", why)
+    assert found.remote_count == 0
+    assert lane in found.unreachable
+    description = models.LaneStatus.model_fields["remote"].description or ""
+    assert "unreadable" in description
+
+
 # --------------------------------------------------------------------------- #
 # remote_derive: the capture, and the decision list
 # --------------------------------------------------------------------------- #
