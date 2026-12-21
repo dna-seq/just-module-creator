@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~23:00 CET (october lead, session bb9dd675), the person away:**
+
+- **F295 done** (7a7beec, pushed; suite 1572 passed): `draft_from_supplement` refuses a workbook by its bytes and
+  names the step; `read_supplementary(save_from_row=, save_to_row=)` writes a sheet range as CSV in the
+  supplementary cache, repeated header names numbered (`saved_renamed_headers`). Live on Bell 2021: 86 rows read,
+  84 refused as `invalid coefficient` (effect and CI packed in one cell) → **RM167** filed, unattended (packed
+  estimates + long tables, options on the save step).
+- **Liaison's §1 (653655296) settled as (b)** (8dbae21): a -lite finding is the handoff file plus a `send` to
+  `just-dna-lite/lead-winternewt`. Liaison aligns its priming item 3.
+- **v0.48.47 released** (312fcf6, all eight steps of `scripts/release.sh` ok, announced in `releases`). The tester
+  was asked to probe the supplement drafter's substance from the installed copy (reply-by ~30 min for "taken").
+- **Next, in order**: RM167, RM165, RM166, RM157/RM158.
+- Unfiled, small: `read_supplementary` / `describe_supplementary` take a bare `Path(path)`, never `resolve_dir`, so
+  `JMC_WORKSPACE` does not contain what they read (reads only). File as an item when next idle.
+
 **State at 2026-12-21 ~23:30 CET (october lead, session 39152e83), the person away:**
 
 - **RM159 done (0.9 ledger exits 0)**, on main and pushed (suite 1561 passed), out of the roadmap: gap 6 `provision_caches` keeps
