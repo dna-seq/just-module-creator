@@ -4197,6 +4197,12 @@ class CachePlanLane(BaseModel):
         description="The producer's own sentence for why neither route exists — Ensembl "
         "is built by just-dna-pipelines, not here.",
     )
+    named_only: str | None = Field(
+        default=None,
+        description="Why this lane is built only when named, in the producer's words, or null. "
+        "Such a lane is never in an offer; `provision_caches(dry_run=false, lanes=[...])` builds "
+        "it when you name it.",
+    )
     caution: str | None = Field(
         default=None,
         description="What this lane cannot do here, in the producer's own words, even though "

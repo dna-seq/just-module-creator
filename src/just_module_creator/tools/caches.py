@@ -234,7 +234,9 @@ def register_caches(mcp: FastMCP, settings: Settings) -> None:
         `dry_run=True` (the default) measures and writes nothing. `dry_run=False`
         provisions `lanes`, or the `prewarm` set when you name none, each through the
         enricher's own route; a lane already here is left alone, and a directory holding
-        no snapshot is refused rather than built over. State `prewarm_build_mb` and
+        no snapshot is refused rather than built over. A lane built only when named
+        (`named_only` on its row) is in no offer and is built only when `lanes` names it.
+        State `prewarm_build_mb` and
         `prewarm_pull_mb` separately when you ask: a derived lane is small and pins a
         parent that is not.
 

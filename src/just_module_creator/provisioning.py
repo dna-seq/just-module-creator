@@ -49,6 +49,7 @@ from just_dna_enricher.caches import (
     parent_snapshots,
     prepare_lane,
     provisioning_closure,
+    rebuild_lane,
 )
 
 from just_module_creator.logging_setup import get_logger
@@ -302,6 +303,7 @@ def plan(*, declared_use: str = "unstated", settings: Settings | None = None) ->
                 route=route,
                 why_no_route=why_none,
                 caution=lane.unbuilt if route == "pull" else None,
+                named_only=lane.named_only,
                 licence_skip=skip,
                 estimate_mb=cost,
                 estimate_basis=basis,
@@ -332,8 +334,12 @@ def _offerable(row: CachePlanLane) -> bool:
     `fits is True` rather than `is not False` on purpose — a lane nobody could price is
     not offered, because the whole point of the offer is that it states the cost.
     """
+    # A lane built only when named (`named_only`, the rsID index's 42 minutes and 6 GB) is never
+    # in an offer: upstream's `prepare_lane` declines it named or not, so an offer naming it would
+    # promise a build the provisioner then refuses. It is built only from an explicit `lanes`.
     return (
         row.route in ("pull", "build")
+        and row.named_only is None
         and row.licence_skip is None
         and row.fits is True
         and (row.total_mb or 0.0) <= _OFFER_CEILING_MB
@@ -569,10 +575,23 @@ def provision(
                 "provision those first."
             )
             continue
-        outcome = prepare_lane(
-            lane,
-            RebuildRequest(out_dir=lane.default_dir(), declared_use=declared_use, parents=found),
+        named_request = RebuildRequest(
+            out_dir=lane.default_dir(), declared_use=declared_use, parents=found
         )
+        if lane.named_only is not None and lanes and name in lanes:
+            # `prepare_lane` never builds a lane built only when named (RM431), so an explicit
+            # `lanes=[...]` naming it goes to `rebuild_lane`, upstream's `cache rebuild --only`.
+            # Named only by the caller: the default set comes from the offers, which exclude it.
+            built = rebuild_lane(lane, named_request)
+            ready = (
+                "ready"
+                if built.built is True
+                else ("failed" if built.built is False else "skipped")
+            )
+            outcomes.append(f"{name}: {ready} via build — {built.detail}")
+            log.info("provisioned lane %s: %s", name, ready)
+            continue
+        outcome = prepare_lane(lane, named_request)
         ready = (
             "ready"
             if outcome.ready is True

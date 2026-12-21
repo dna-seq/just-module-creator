@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 from conftest import offline_settings
-from just_dna_enricher.caches import LANE_STATES, LaneStatus
+from just_dna_enricher.caches import LANE_STATES, LaneStatus, RebuildOutcome
 
 from just_module_creator import provisioning, routing
 from just_module_creator.models import CachePlanLane
@@ -235,9 +235,7 @@ def test_a_declined_small_offer_is_never_escalated_to_the_big_one():
     """
     declined = offline_settings(cache_prewarm=False)
     assert (
-        provisioning._offer(
-            withheld=None, prewarm=["acmg"], full=["clinvar"], settings=declined
-        )
+        provisioning._offer(withheld=None, prewarm=["acmg"], full=["clinvar"], settings=declined)
         is None
     )
     # And with the small set done — nothing left to build — the second offer does arrive.
@@ -249,8 +247,7 @@ def test_a_declined_small_offer_is_never_escalated_to_the_big_one():
     # Answered is answered, both ways.
     answered = offline_settings(cache_prewarm=True, cache_full=False)
     assert (
-        provisioning._offer(withheld=None, prewarm=[], full=["clinvar"], settings=answered)
-        is None
+        provisioning._offer(withheld=None, prewarm=[], full=["clinvar"], settings=answered) is None
     )
 
 
@@ -258,8 +255,7 @@ def test_an_unset_preference_is_asked_once_and_a_withheld_offer_outranks_it():
     unasked = offline_settings()
     assert unasked.cache_prewarm is None, "an unset preference must not default to a boolean"
     assert (
-        provisioning._offer(withheld=None, prewarm=["acmg"], full=[], settings=unasked)
-        == "prewarm"
+        provisioning._offer(withheld=None, prewarm=["acmg"], full=[], settings=unasked) == "prewarm"
     )
     assert (
         provisioning._offer(
@@ -438,6 +434,7 @@ def test_every_lane_field_this_layer_reads_is_still_a_lane_field():
         "env_var",
         "default_dir",
         "terms",
+        "named_only",
     ):
         assert needed in fields, f"CacheLane.{needed} moved; provisioning.py reads it"
 
@@ -553,9 +550,7 @@ def test_the_second_offer_survives_a_lane_that_can_never_be_built(monkeypatch, t
     """
     accepted = offline_settings(cache_prewarm=True)
     assert (
-        provisioning._offer(
-            withheld=None, prewarm=["acmg"], full=["clinvar"], settings=accepted
-        )
+        provisioning._offer(withheld=None, prewarm=["acmg"], full=["clinvar"], settings=accepted)
         == "full"
     )
 
@@ -590,3 +585,69 @@ def test_the_size_comes_from_the_lane():
     assert (provisioning._kb_for(clinvar)[0] or 0) > 0
     # A lane with nothing declared is unanswered, never small.
     assert provisioning._kb_for(None) == (None, None)
+
+
+def _ensembl_held_box(monkeypatch, tmp_path: Path) -> None:
+    """An empty box but for the Ensembl core, which is the rsID index's one parent."""
+    _empty_box(monkeypatch, tmp_path, free_mb=50_000.0)
+    monkeypatch.setattr(
+        provisioning,
+        "lane_status",
+        lambda *_a, **_k: [
+            _Status(lane=lane, state="present", path=tmp_path / lane.name)
+            if lane.name == "ensembl"
+            else _Status(lane=lane, state="absent")
+            for lane in routing.CACHE_LANES
+        ],
+    )
+
+
+def test_a_lane_built_only_when_named_is_never_offered_and_says_why(monkeypatch, tmp_path):
+    """INTEGRATION_0_9 § 1.5: `cache prepare` never builds `ensembl_rsid_index`, named or not.
+
+    With the core held, the index cost 6 GB and fitted the full offer, so a yes to that offer
+    sent it to `prepare_lane`, which declines it: the plan promised a build the provisioner
+    refuses. The producer's sentence now rides on the row and keeps it out of both offers.
+    """
+    named_only = [lane for lane in routing.CACHE_LANES if lane.named_only is not None]
+    assert "ensembl_rsid_index" in {lane.name for lane in named_only}
+    _ensembl_held_box(monkeypatch, tmp_path)
+    plan = provisioning.plan(settings=offline_settings())
+
+    # The offer is still made, so the exclusion below is not a subset check over nothing.
+    assert plan.full_lanes and "acmg" in plan.full_lanes
+    for lane in named_only:
+        row = next(r for r in plan.lanes if r.lane == lane.name)
+        assert row.named_only == lane.named_only
+        assert row.route == "build" and row.fits is True
+        assert lane.name not in plan.full_lanes
+        assert lane.name not in plan.prewarm_lanes
+
+
+def test_a_lane_built_only_when_named_is_built_when_the_caller_names_it(monkeypatch, tmp_path):
+    """Named in `lanes`, it goes to `rebuild_lane` with `named=True`, never `prepare_lane`.
+
+    The build itself is stubbed (it reads 15 GB of Ensembl for 42 minutes); what is pinned is
+    the route and the request it is handed, read off upstream's own `RebuildRequest`.
+    """
+    _ensembl_held_box(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        provisioning, "parent_snapshots", lambda _lane, _req: ({"ensembl": tmp_path}, [])
+    )
+    seen: list[object] = []
+
+    def _rebuild(lane, request):
+        seen.append(request)
+        return RebuildOutcome(lane.name, True, "built by the stub")
+
+    def _prepare(lane, request):
+        raise AssertionError(f"prepare_lane was asked for {lane.name}, which it never builds")
+
+    monkeypatch.setattr(provisioning, "rebuild_lane", _rebuild)
+    monkeypatch.setattr(provisioning, "prepare_lane", _prepare)
+    plan = provisioning.provision(
+        ["ensembl_rsid_index"], declared_use="unstated", settings=offline_settings()
+    )
+
+    assert len(seen) == 1 and seen[0].named is True
+    assert plan.provisioned == ["ensembl_rsid_index: ready via build — built by the stub"]

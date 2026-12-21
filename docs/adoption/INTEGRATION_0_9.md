@@ -177,7 +177,7 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 - gap 3 (§ 1.7 Ensembl optional column groups (`groups=`, `--groups`, per-group licence incl. `cadd` non-commercial)) — owed: RM159
 - gap 4 (§ 1.2 `RemoteSnapshots` holder / `LookupClients.snapshots`) — owed: RM159
 - gap 5 (§ 1.8 `enrich(clients=…, rsid_index=…)`) — owed: RM159
-- gap 6 (§ 1.5 `CacheLane.named_only`) — owed: RM159
+- gap 6 (§ 1.5 `CacheLane.named_only`) — carried: PENDING6 (`provisioning`: `CachePlanLane.named_only`, kept out of both offers, built only when `lanes` names it via `rebuild_lane(named=True)`; `tests/test_provisioning.py`)
 - gap 7 (§ 1.15 / pin `[compat]` extra) — carried: 96ccea5 (`SYMPTOMS.md`: the SIGILL on a CPU without AVX2, upstream's `compat` extra, and why this plugin installs the default build)
 - gap 8 (§ 1.8 / § 1.12 new warning texts) — carried: 96ccea5 (`SYMPTOMS.md`: "Could not reach the sequence service", and offline outranking a named service)
 - gap 9 (§ 1.2 `LookupClients` import path) — carried: 96ccea5 (`net.py` imports `LookupClients` from `just_dna_enricher.clients`)
