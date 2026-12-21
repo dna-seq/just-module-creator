@@ -3351,6 +3351,49 @@ class QuoteWriteResult(BaseModel):
     note: str = Field(default="", description="What this write does and does not show.")
 
 
+class LogoPlacement(BaseModel):
+    """One logo placed, kept or refused in a spec directory (RM164)."""
+
+    placed: str | None = Field(
+        default=None, description="The file written in the spec directory. Null when nothing was."
+    )
+    refused: str | None = Field(
+        default=None, description="Why nothing was written. Null when the logo went in."
+    )
+    kind: str | None = Field(
+        default=None, description="`png` or `jpeg`, read from the bytes, never the file name."
+    )
+    width: int | None = None
+    height: int | None = None
+    has_alpha: bool | None = Field(
+        default=None, description="Whether the image carries transparency. Null when not read."
+    )
+    size: int | None = Field(default=None, description="Bytes.")
+    sha256: str | None = Field(
+        default=None, description="As `manifest.logo.sha256` will carry it after a compile."
+    )
+    present: list[str] = Field(
+        default_factory=list,
+        description="Logo files the spec directory held before, in discovery order: the first is "
+        "the one a compile ships.",
+    )
+    replaced: list[str] = Field(
+        default_factory=list,
+        description="The logo files removed to make room, each captured first.",
+    )
+    captures: list[str] = Field(
+        default_factory=list,
+        description="Verified copies of the replaced logos, outside the spec directory.",
+    )
+    warnings: list[str] = Field(
+        default_factory=list, description="Worth a look before the picture travels; none refused."
+    )
+    logged_to: str | None = Field(
+        default=None, description="The authoring log, when a line went in."
+    )
+    next_step: str = Field(default="", description="What to do with it now.")
+
+
 class ReviewQueue(BaseModel):
     """The overridden rows, ranked worst-first. Offline; the archive half is partial."""
 

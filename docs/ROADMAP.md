@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
-**State:** unattended: built as the skill-only recipe (the default put to the person in chat 2026-12-21) unless they pick the Gemini tool first; prod logo amends wait on their yes after seeing the images · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
+**State:** unattended: the skill-only recipe is built (`module-logo`, `place_logo`); left: a polygon round trip, and proposal images for the production modules without a logo, in -lite's style and in the catalog's badge family, for the person to pick from; prod logo amends wait on their yes after seeing them · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
 Investigate how it was done, take the prompt, replicate here (including updating icons within registry), if calude
 has image generation capacities - use that. Codex/gpt has some builtin for this, so for codex plugin use that"
 
@@ -33,8 +33,11 @@ author's ask or a drastic change of topic. On a failure, say so and go on.
 **The seam, read from the installed packages:** the compiler ships the first `logo.{jpeg,jpg,png}` in the spec dir
 as `manifest.logo` (hashed, outside `artifact.digest`); the registry serves it as `logo_url` and falls back to
 `icon` without one; `registry_amend_version(logo_path=...)` replaces a published version's logo with no version bump,
-and the registry's upgrade carries the logo forward. Prod, first page of `GET /modules` on 2026-12-21: 12 of 20
-modules carry no logo, `antonkulaga/*` most of them, `winternewt/adhd_gwas_loci` one.
+and the registry's upgrade carries the logo forward. Prod, both pages of `GET /modules` on 2026-12-21: 17 of 33
+modules carry no logo (`antonkulaga/*` ten, `just-dna-seq/*` three, `ksuha-dna/*` two, `eric-mods` one,
+`winternewt/adhd_gwas_loci` one); the 16 that carry one are `just-dna-seq/*`, every one a
+~601 x 542 RGBA PNG, the circular badge family `references/logo.md` describes (three looked at), not
+-lite's style.
 
 **Hosts:** Claude has no image generation; Codex 0.179 has `image_generation` (stable, on). Whatever is built, the
 same skill text goes to both hosts. Constraints: no new `/` command (a guide linked from a router); an existing logo

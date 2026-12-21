@@ -17,6 +17,10 @@
 > surrounding text would lead you to expect. **Both were raised in the 0.6.1 pass, so a marker is not
 > evidence the surface is still broken at 0.7** — re-check before quoting one.
 
+> **2026-12-21 (RM164):** making and placing a logo is now [`module-logo`](../../module-logo/GUIDE.md),
+> and `place_logo` writes the file. The statements below about the live catalog and about this plugin
+> writing nothing were corrected in place; the rest stands as audited above.
+
 Not a table. No CSV, no parquet, no pydantic row model. It is a single optional image beside the
 spec, and it is in this set because it is the one authored file whose *content* nothing validates —
 the compiler checks its extension and hashes its bytes, and after that every question about it is a
@@ -153,7 +157,9 @@ The nine hand-drawn ones are not samples — they are exactly the nine logos tha
 for byte: their sha256s match `manifest.logo.sha256` in
 `/data/sources/just-dna-registry/data/mirror/just-dna-seq/*/‹version›/manifest.json` (e.g. cardio
 `sha256:3ed8ec7ee29d…`, vo2max `sha256:4daacafff694…`). That mirror is a 2026-08-08 pull of the old
-0.9.1 deployment; those nine modules are **not** on the live registry today.
+0.9.1 deployment. **Read again 2026-12-21:** the production catalog now carries this family on the
+`just-dna-seq/*` modules (cardio 601 × 542, cancer 606 × 547, the newer eyes_ears 602 × 542, all
+RGBA, ring, medallion and in-ring title), so it is the live look of that namespace, not only history.
 
 ### What all nine share — the invariants
 
@@ -200,7 +206,10 @@ superhuman's single photographic fill. No frame-filling helix as the only subjec
 
 ## A prompt that reproduces it
 
-Fill in the two braces and hand this to an image agent.
+**Not the default.** [`module-logo`](../../module-logo/GUIDE.md) uses just-dna-lite's edge-to-edge
+prompt, on the person's word (2026-12-21: "take the prompt, replicate here"). This one is for an
+author who asks for a logo that matches the badge family above. Fill in the two braces and hand it to
+an image agent.
 
 > A flat vector circular badge logo for a genetics annotation module about **{SUBJECT}**.
 > Composition: one large open circle centred in the frame, its ring drawn as a clean solid stroke in
@@ -322,7 +331,8 @@ Ordered by how likely a first-timer is to hit them.
   `size` and nothing more. If your logo is someone else's copyrighted artwork, the module records
   that fact nowhere.
 - **No second image.** One logo per version. No screenshots, no banner, no icon set.
-- **No content validation, ever.** Nothing opens the bytes as an image.
+- **No content validation upstream.** Neither the compiler nor the registry opens the bytes as an
+  image. `place_logo` reads the header before it writes; a file copied in by hand gets no check.
 - **A published logo is replaced with `registry_amend_version(logo_path=...)`**, gated like the
   readme amend; no version is spent, and the server's `invalid_logo` refusal comes back as it is.
 - **`compile_module` here never passes `logo_file`.** This plugin relies entirely on convention
@@ -364,9 +374,11 @@ Registry side:
 - `registry/services/upgrade.py` — a toolchain upgrade carries the logo forward explicitly
   as "version-independent branding".
 
-**Nothing in `just-module-creator` reads or writes it.**
+**`place_logo` writes it** (RM164): it reads the bytes as a PNG or a JPEG, keeps one spelling,
+captures a replaced logo outside the spec directory, and logs the move. Nothing here reads a
+published one beyond `registry_amend_version(logo_path=...)`, which uploads it.
 
-**And the verdict on real modules: nothing published today has one.** *Measured 2026-08-19* against
+**The verdict on real modules, 2026-08-19: nothing published then had one.** *Measured 2026-08-19* against
 both live instances (`registry 0.18.2 / format 0.6.1 / compiler 0.6.1`): production
 (`module-registry.just-dna.life`) holds 5 modules — `antonkulaga/aggression_anger_snps`,
 `antonkulaga/big_five_personality_snps`, `antonkulaga/cognitive_intelligence`,

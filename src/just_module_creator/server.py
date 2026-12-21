@@ -31,6 +31,8 @@ instead of hiding the tool from the sessions most likely to need it.
 * ``register_citation_graph`` — ``paper_citations``: who cites a paper, and how many do.
 * ``register_caches``     — ``provision_caches``: what the snapshot lanes would cost
   on this machine, and building the five nothing publishes.
+* ``register_logo``       — ``place_logo``: an image somebody made, checked and placed as
+  the module's logo (RM164).
 * ``register_refresh``    — ``refresh_sidecar``: capture, delete, re-derive,
   reapply what is provably the author's, report the rest.
 
@@ -71,6 +73,7 @@ from just_module_creator.tools.caches import register_caches
 from just_module_creator.tools.checks import register_checks
 from just_module_creator.tools.comparison import register_comparison
 from just_module_creator.tools.config import register_config
+from just_module_creator.tools.logo import register_logo
 from just_module_creator.tools.memory import register_memory
 from just_module_creator.tools.passes import register_bulk_passes, register_passes
 from just_module_creator.tools.provenance import register_provenance
@@ -200,6 +203,7 @@ def build_server(
     register_artifact_reads(mcp, settings, services)
     register_config(mcp, settings, services)
     register_memory(mcp, settings)
+    register_logo(mcp, settings)
     register_refresh(mcp, settings, services)
     register_citation_graph(mcp, settings, services)
     register_bulk_passes(mcp, settings, services)

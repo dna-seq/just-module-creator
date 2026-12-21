@@ -28,6 +28,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | lint authored rows | `lint_rows` | `hint <kind> --file F` |
 | validate / compile | `validate_module`, `compile_module` | `validate`, `compile` |
 | declare authoring finished | `close_module` | `close` (add `--private-key` to sign it) |
+| place an image as the module's logo, its bytes checked | `place_logo` | — (a file copied in by hand; nothing checks it) |
 | resolve coordinates | `enrich_module` | `enrich` |
 | signature / integrity / round-trip | `module_signature`, `verify_artifact`, `reverse_module` | `signature`, `verify`, `reverse` |
 | identifier currency | `check_identifiers`, `lookup_identifier` | `check-identifiers`, `hint gene/trait` |

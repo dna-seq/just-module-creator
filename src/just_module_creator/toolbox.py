@@ -303,9 +303,10 @@ GROUPS: tuple[Group, ...] = (
     ),
     Group(
         "closing",
-        "Finish and describe: close the module, the spec file's own schema, the whole DSL.",
-        ("close_module", "describe_spec_file", "authoring_reference"),
-        2718,
+        "Finish and describe: close the module, place its logo, the spec file's own schema, the "
+        "whole DSL.",
+        ("close_module", "place_logo", "describe_spec_file", "authoring_reference"),
+        3580,
     ),
 )
 
