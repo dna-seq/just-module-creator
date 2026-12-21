@@ -153,6 +153,9 @@ omits them. `license:` is only checked against `licensing.csv` when that file ex
 
 ## The keys that carry judgement
 
+- **`tier_scale`** (0.8) — names, once, the scale every `meta.csv` `tier` is graded on. Required as soon as one
+  `meta.csv` row states a `tier` (an error in both modes without it; `meta.md`). The scale is the author's to
+  choose and to explain in the README; `describe_spec_file()` says its shape.
 - **`weighting.scale` / `.method` / `.note`** — the author's statement of what their `weight` numbers
   mean and whether they travel. Nothing can infer it; see the whole of Gotcha 1.
 - **`genome_build`** — the only key in this file that is *content* rather than metadata. Getting it
