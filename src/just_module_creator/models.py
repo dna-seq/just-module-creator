@@ -3976,6 +3976,19 @@ class DraftArchiveReport(BaseModel):
         "warnings. Why a draft is short is said here (rows withheld as unplaced, a licence "
         "that restricts use).",
     )
+    withheld: dict[str, int | None] | None = Field(
+        default=None,
+        description="Rows the drafter found and would not write, by its own reason, as the "
+        "registry sent them. A reason counted null could not be measured; `{}` means nothing "
+        "was withheld; null means not counted (a drafter that keeps no such account, or an "
+        "instance older than registry 0.39). `caid_unresolved` rows can be placed only through "
+        "the ClinGen Allele Registry, which the registry does not ask: draft them locally online.",
+    )
+    withheld_brackets: dict[str, int | None] | None = Field(
+        default=None,
+        description="MITOMAP's second account, beside `withheld`: rated rows in a bracket the "
+        "drafter does not map. Null when the report carried none.",
+    )
     lanes_read: list[str] = Field(
         default_factory=list, description="The snapshot lanes the registry drafted from."
     )

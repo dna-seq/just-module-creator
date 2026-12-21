@@ -1599,6 +1599,53 @@ async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warning
     assert "read `warnings`" in report.next_step
 
 
+@pytest.mark.parametrize(
+    ("sent", "expected"),
+    [
+        # Registry 0.39 (S40, F239): what the drafter found and would not write, by reason.
+        ({"withheld": {"caid_unresolved": 4, "role_blind": None, "no_pmid": 0}},
+         {"caid_unresolved": 4, "role_blind": None, "no_pmid": 0}),
+        # A drafter that keeps no such account sends null: not counted, never zero.
+        ({"withheld": None}, None),
+        # A 0.38 server sends no key at all: not reported, also null.
+        ({}, None),
+    ],
+)
+async def test_a_registry_draft_carries_what_it_withheld_without_coalescing(
+    monkeypatch, make_client, tmp_path, sent, expected
+):
+    """`withheld` passes through as the producer sent it: a reason counted null could not be
+    measured, an empty account withheld nothing, and an absent or null one was not counted.
+    `caid_unresolved` is the one reason the author can act on, by drafting locally online."""
+    report_json = {
+        **_producer_report([{"csv": "variants.csv", "added": 1}], needs=["variants.csv"]),
+        **sent,
+    }
+    if "withheld" not in sent:
+        report_json.pop("withheld", None)
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({
+                "variants.csv": b"variant_key,genotype\n2-135851076-G-A,A/A\n",
+                "draft-report.json": json.dumps(report_json).encode(),
+            })
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(tmp_path), "source": "civic", "dry_run": False}
+            )
+        ).data
+    assert report.withheld == expected
+    if expected and expected.get("caid_unresolved"):
+        assert "caid_unresolved" in report.next_step and "draft_from_civic" in report.next_step
+    else:
+        assert "caid_unresolved" not in report.next_step
+
+
 async def test_an_archive_with_no_report_counts_nothing_and_says_it_did_not_describe_itself(
     monkeypatch, make_client, tmp_path
 ):

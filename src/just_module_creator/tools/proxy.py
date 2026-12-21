@@ -358,6 +358,11 @@ def _draft_report(extras: list[tuple[str, bytes]]) -> dict[str, Any]:
     return {}
 
 
+def _local_drafter(source: str) -> str:
+    """The local tool drafting the same source: `mitomap-miss` is `draft_from_mitomap`."""
+    return "draft_from_" + source.removesuffix("-miss").replace("-", "_")
+
+
 def register_proxy(mcp: FastMCP, settings: Settings) -> None:
     """Register the two thin-client tools.
 
@@ -957,6 +962,23 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 " The archive's report carried no per-table counts, so `added`, "
                 "`already_present` and `differs` are null: not counted."
             )
+        # Registry 0.39 (S40, F239): passed through without coalescing. A missing key (an
+        # older instance) and null (a drafter that keeps no account) are both "not counted";
+        # a reason counted null could not be measured, and stays null.
+        def _account(key: str) -> dict[str, int | None] | None:
+            raw = report.get(key)
+            if not isinstance(raw, dict):
+                return None
+            return {str(k): (int(v) if v is not None else None) for k, v in sorted(raw.items())}
+
+        withheld = _account("withheld")
+        unconsulted = (withheld or {}).get("caid_unresolved")
+        if unconsulted:
+            next_step += (
+                f" {unconsulted} row(s) were withheld as `caid_unresolved`: they can be placed "
+                "only through the ClinGen Allele Registry, which the registry does not ask when "
+                f"it drafts. `{_local_drafter(source)}` on this machine, online, tries them."
+            )
 
         return DraftArchiveReport(
             spec_dir=str(target_dir),
@@ -967,6 +989,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             differs=sum(t.differs for t in tables) if counted else None,
             tables=tables,
             warnings=warnings,
+            withheld=withheld,
+            withheld_brackets=_account("withheld_brackets"),
             lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
             skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,
