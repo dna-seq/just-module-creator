@@ -878,8 +878,8 @@ answers a question over a number written here.*
 - **`JUST_DNA_PIPELINES_CACHE_DIR=/data/just-dna-cache`** (set in `.env`). Unset falls back silently
   to `~/.cache/just-dna-pipelines`, and the Ensembl snapshot alone is ~14 GB — it once filled `/`.
   `~/.cache/just-dna-pipelines` is a deliberate read-only *file* so `mkdir` fails loudly; if a tool
-  raises `NotADirectoryError`, set the variable, never delete the guard. The V2 GraphQL endpoint 404ing
-  and falling back to REST is expected.
+  raises `NotADirectoryError`, set the variable, never delete the guard. (Since 0.8 the enricher asks Ensembl REST only;
+  the GraphQL leg is gone.)
 - **The cache moved to `/just-dna-cache` on 2026-12-14** (the person, in the registry lead's notes: "recreate one
   (full) in /just-dna-cache (msi disk) and repoint to it"), and this repo's `.env` was repointed in place. The bullet
   above names the old `/data/just-dna-cache`; read the variable, not either line, before pointing a tool at a path.

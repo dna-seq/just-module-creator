@@ -1,6 +1,8 @@
 # `resolution.csv` — the injected rsID↔coordinate lookup the compiler resolves from, and never fetches
 
-> **Audit banner — re-stamped 2026-09-13 against format 0.7.0 / compiler 0.7.0 / enricher 0.7.0 /
+> **Re-read 2026-12-21 against format 0.12.1 / compiler 0.12.0 / enricher 0.12.0 for the 0.8 to 0.12 ledgers'
+> rows (the source chain, the provenance columns, the missing-row causes, points 5 and 6)**; the rest was
+> **re-stamped 2026-09-13 against format 0.7.0 / compiler 0.7.0 / enricher 0.7.0 /
 > registry 0.25.2** (`importlib.metadata`, read from this repo's venv). **The prose below was written
 > against 0.6.1 and has not been re-argued sentence by sentence.** What was done is narrower and is
 > the half that rots: every `file:line` citation was removed — the line numbers had drifted, the
@@ -59,7 +61,7 @@ attested, shipped — and **materialized into other tables rather than published
 
 - **enricher pass — `just-dna-enricher enrich <dir>`** (jmc: `enrich_module`). Writes every column
   the chain can establish. Chain, first hit wins: existing rows → Ensembl snapshot (`source=cache`) →
-  ClinVar snapshot (`clinvar`) → live Ensembl (`ensembl-rest` / `ensembl-graphql`) → live gnomAD
+  ClinVar snapshot (`clinvar`) → live Ensembl (`ensembl-rest`; 0.8 dropped the GraphQL leg) → live gnomAD
   (`gnomad`) (`enrich.py`; the same table in `docs/audit/ENRICHER_FROM_CODE.md:221-227`).
   Ordering is chosen so adding a link cannot move an already-compiled module's digest: whichever link
   answers first decides `alts`, and `alts` is a fact.
@@ -190,16 +192,16 @@ Ask the live schema for the column list. These are the ones whose *meaning* is r
   cosmetic slip (`compiler.py`).
 - **`alts`** — comma-separated, and the single most consequential cell: whichever link answers first
   decides it, and it is a fact, so it decides the compiled bytes.
-- **`source`** — *which link answered*: `cache`, `clinvar`, `ensembl`, `ensembl-rest`,
-  `ensembl-graphql`, `gnomad`, `authored`, `reversed`, `manual` (as of format 0.6.1; the field is
-  documented as open). Not a licensed source.
-
-  **`ensembl-rest` where you expected `ensembl-graphql` is not a fault, and neither is a 404 in the
-  log beside it.** The live-Ensembl link tries the V2 GraphQL endpoint and falls back to REST when it
-  does not answer, and the fallback is expected behaviour rather than an outage. The
-  column records *which leg answered*, so read it as provenance rather than as a health signal, and
-  do not report the fallback as a defect or try to force the other leg. What would matter is the link
-  answering nothing at all — that is `status`, not `source`.
+- **`source`** — *which link answered* (an open vocabulary; `describe_machine_table("resolution.csv")` names
+  the values written). Not a licensed source. Since 0.8 every live Ensembl answer is `ensembl-rest`: the GraphQL
+  leg is gone, and a recorded `ensembl-graphql` on an older row still reads.
+- **The provenance and verdict columns** (0.8 on; ask `describe_machine_table` for each one's values):
+  `placement_witness` and `placement_verdict` say which second authority was asked where the row sits and what it
+  answered (0.8, RM267: a placement two authorities give as two different events is withheld, no row);
+  `left_aligned` whether the spelling was checked leftmost; `authored_event` and `judged_coordinate` whether an
+  authored coordinate spells the same event as this row; `source_release` the release that answered (empty is
+  never "current"); `source_loci` every place the links answered, before the genotype chose. All are written by
+  the pass; none is yours to fill.
 - **`authority`** — *which licensed source that link speaks for*, and the column `sources.csv.source`
   joins on. Empty is a real answer: `authored`, `reversed` and `manual` have no external authority to
   declare (`licensing.py`). Before the split existed, the compiler string-compared `source`
@@ -238,10 +240,12 @@ Ordered by how likely a first-timer is to hit them.
    `26092917` and leaving `vrs_id` alone failed the compile outright: *"stored vrs_id … does not match
    the id recomputed from 6:26092917 A>C … this is corruption, not a difference of opinion."* Clear
    `vrs_id` and `vrs_spec` when you touch `chrom`/`start`/`ref`/`alts`, and re-mint.
-4. **A missing row means *unchecked*; `not_found` means *asked and absent*.** Three distinct
-   non-answers all write **no row at all**: an unreachable live request (S20, `enrich.py`), a
-   run where no link was consulted at all — `--offline` on a machine with no cache (RM98,
-   `enrich.py`) — and a non-GRCh38 module. Do not read absence as a negative. `strict` still
+4. **A missing row means *unchecked*; `not_found` means *asked and absent*.** Four distinct
+   non-answers all write **no row at all**: an unreachable live request (S20), a run where no link
+   was consulted at all — `--offline` on a machine with no cache (RM98) — a non-GRCh38 module, and
+   (0.8, RM382) an rsID every link answered only at loci the authored genotype cannot host, named in
+   `allele_mismatches` and refused by `strict` as "answered only at loci the authored genotype cannot
+   host". Since RM382 `not_found` means one thing: a link was asked and holds no record of the rsID. Do not read absence as a negative. `strict` still
    refuses on the key either way.
 5. **`rsid_status=withdrawn` warns while a row places it, and refuses in both modes once nothing
    does.** The check reads every resolution subject, not `variants.csv` alone: each positional table's
