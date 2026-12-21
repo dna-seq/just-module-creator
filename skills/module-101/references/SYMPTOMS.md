@@ -907,6 +907,13 @@ the module will change any of them: they are configuration, credentials or a tar
 is in the environment rather than in the data. The tell is that no `RMn`, no row and no column is
 named.
 
+**`<N> of <M> rows give a position other than where Ensembl places their rsID on GRCh38 ...`**
+`draft_from_supplement` reading a table whose rows mostly stub as `prs_supplement_locus_mismatch`: one
+fact about the table (coordinates on another build), not one decision per row. The data is right on its
+own build; the repair is which columns the drafter reads. Settle the build with `lookup_old_assembly`
+on one row, then draft with `ignore_columns` ([`model_terms`](../../module-tables/references/model_terms.md)
+says what to do if the stubs were already written).
+
 **`<path> is outside the configured workspace <root>. Set JMC_WORKSPACE to widen it, or pass a path
 inside it.`**
 `JMC_WORKSPACE` is a **containment boundary**, not a convenience — an MCP server reachable over HTTP

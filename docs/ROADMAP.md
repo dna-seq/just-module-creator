@@ -14,18 +14,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM169 — the supplement drafter's build hint, applied: what was written, and what a re-run does
-
-**State:** urgent · **Owner:** lead · **Opened** 2026-12-22, a review of F302's fix (0.48.48).
-
-F302's hint was run live only with `dry_run=true`. Applied, `next_step` is the hint alone: it does not say the stubs
-were written, and it advises a re-run over a `model_terms.csv` that holds them. Build: measure an applied bound run
-then an `ignore_columns` re-run on a scratch spec (replaced, duplicated or refused; which coordinates the stubs
-carry), make the applied `next_step` say what was written and what the re-run does; pin the hint to the tool with a
-tool-level test in both modes. Also: the packed-cell reader checks `lower <= estimate <= upper` (else unread, as
-upstream's RM626 will), and `SYMPTOMS.md` / the `model_terms` dossier carry the build reading, not only
-`SUPPLEMENTARY.md`.
-
 ## RM168 — the supplementary readers resolve their path like every other tool
 
 **State:** unattended · **Owner:** lead · **Opened** 2026-12-21, seen building F295.

@@ -244,10 +244,24 @@ def _build_mismatch_hint(groups: Mapping[str, Sequence[str]], rows_read: int) ->
         f"{mismatched} of {rows_read} rows give a position other than where Ensembl places "
         "their rsID on GRCh38. Across most of a table that is usually one fact, coordinates on "
         f"another build (GRCh37), not {mismatched} decisions. Check one row with "
-        "lookup_old_assembly(chrom=, start=, ref=, alts=); if it names that row's rsID, re-run "
+        "lookup_old_assembly(chrom=, start=, ref=, alts=); if it names that row's rsID, draft "
         "with ignore_columns=[<the chromosome and position headers>] so each rsID places its "
         "own term. Declaring the module GRCh37 instead checks no strand: every term would be "
         "a stub."
+    )
+
+
+# RM169, measured on Cho 2024 into a scratch spec: an applied run writes the mismatched stubs at
+# the table's own coordinates, and a second run with the position columns ignored adds its terms
+# beside them (upstream keys a term by its locus), so the file held both. The applied answer says
+# what is on disk and that the old rows have to go first; which rows go is the author's.
+def _build_mismatch_next_step(hint: str, dry_run: bool, added: int, mismatched: int) -> str:
+    if dry_run:
+        return f"Preview only, nothing written. {hint}"
+    return (
+        f"{added} term(s) written to model_terms.csv, {mismatched} of them stubs at the "
+        f"table's own coordinates. {hint} A second draft adds its terms beside these rather "
+        "than replacing them: take this model's rows out of model_terms.csv first."
     )
 
 
@@ -2795,7 +2809,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             )
         stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
         if build_hint:
-            next_step = build_hint + (" Nothing was written." if dry_run else "")
+            next_step = _build_mismatch_next_step(
+                build_hint, dry_run, result.added, len(result.groups.get(_LOCUS_MISMATCH, []))
+            )
         elif dry_run:
             next_step = (
                 "Preview only, nothing written"

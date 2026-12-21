@@ -41,6 +41,12 @@ counts the alleles in a genome and evaluates the equations; nothing here compute
   build it states, a term whose strand is not in doubt), and log it with `record_override`. A
   palindromic term (A/T, C/G) with no `effect_allele_frequency` stays ambiguous, and the compiler warns
   `model_term_strand_ambiguous`.
+- **Most of a table stubbed as `prs_supplement_locus_mismatch` is one fact, not a stub per row**:
+  the table's coordinates are another build's (GRCh37), and the drafter says so once in its answer.
+  Settle it on one row with `lookup_old_assembly`, then draft with `ignore_columns` naming the
+  chromosome and position headers so each rsID places its own term. Already applied? The stubs sit at
+  the table's coordinates, and a second draft adds beside them rather than replacing them, so this
+  model's rows come out first.
 - **Coordinates may be left to the compiler.** A term given by rsID alone gets its coordinate and
   reference base from the injected placement at compile; the authored identity is kept for reverse.
 - **For a model bound to a PGS Catalog score, rows here are edits to the Catalog's base**, which lives

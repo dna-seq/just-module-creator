@@ -480,12 +480,12 @@ def sheet_to_csv(
     with ``keep_values`` writes only the rows whose cell in that column equals one of the values
     (case and outer spaces ignored): a long table, one row per trait per variant, becomes one
     trait's table. ``estimate_column`` adds three columns after the last, ``<name> estimate``,
-    ``<name> lower`` and ``<name> upper``, read from cells that pack an estimate with its
-    interval (``-0.12 (-0.14, -0.097)``, ``1.05 [0.98-1.12]``); the packed column stays as it
-    was. Both name a column as the saved header spells it, after repeated names are numbered.
-    A cell that is not one of those shapes is left blank in the new columns and counted, never
-    read for a number it might contain; a filter that matches no row is refused, listing what
-    the column holds, rather than writing an empty table.
+    ``<name> lower`` and ``<name> upper``, read from cells that pack an estimate with its interval
+    (``-0.12 (-0.14, -0.097)``, ``1.05 [0.98-1.12]``), the bounds holding the estimate between them;
+    the packed column stays as it was. Both name a column as the saved header spells it, after
+    repeated names are numbered. A cell that is not one of those shapes is left blank in the new
+    columns and counted, never read for a number it might contain; a filter that matches no row is
+    refused, listing what the column holds, rather than writing an empty table.
 
     Which row is the header is the caller's: this writes the range it is given and stops.
     """
@@ -638,8 +638,15 @@ _PLAIN = re.compile(rf"^{_NUMBER}$")
 
 
 def _packed_estimate(cell: str) -> list[str] | None:
+    """The estimate and its bounds, or None. Bounds that do not hold the estimate between them
+    (``12 (3, 45)`` is a count beside two others as easily as an interval) are not read."""
     match = _PACKED.match(cell.replace("\u2212", "-"))
-    return list(match.groups()) if match else None
+    if not match:
+        return None
+    estimate, lower, upper = match.groups()
+    if not float(lower) <= float(estimate) <= float(upper):
+        return None
+    return [estimate, lower, upper]
 
 
 def _plain_number(cell: str) -> str | None:

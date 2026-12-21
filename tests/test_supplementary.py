@@ -18,7 +18,10 @@ import httpx
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings
 from fastmcp.exceptions import ToolError
-from just_dna_enricher.prs_supplement_draft import PRS_SUPPLEMENT_STUB_REASONS
+from just_dna_enricher.prs_supplement_draft import (
+    PRS_SUPPLEMENT_STUB_REASONS,
+    SupplementDraftResult,
+)
 from openpyxl import Workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
@@ -1186,3 +1189,45 @@ async def test_the_drafter_reads_a_copy_without_the_ignored_columns(make_client,
         "the drafter never saw the two columns, so it had nothing left over to drop"
     )
     assert table.read_text(encoding="utf-8").startswith("rsid,Chromosome,Position"), "untouched"
+
+
+def test_bounds_that_do_not_hold_the_estimate_are_not_an_interval() -> None:
+    assert S._packed_estimate("12 (13, 45)") is None, "an estimate outside its bounds"
+    assert S._packed_estimate("0.3 (0.5, 0.1)") is None, "bounds the wrong way round"
+    assert S._packed_estimate("-0.12 (-0.14, -0.097)") == ["-0.12", "-0.14", "-0.097"]
+
+
+async def test_the_build_reading_reaches_next_step_in_both_modes(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """RM169: the drafter's own placement needs Ensembl, so its result is stood in for here (the
+    shape upstream returns, its group names held by the stub-reason test above); what is under
+    test is the answer this tool composes from it, preview and applied."""
+    mismatched = [f"rs{n}" for n in range(267)]
+
+    def stand_in(*_args: object, **kwargs: object) -> SupplementDraftResult:
+        result = SupplementDraftResult(rows_read=270, added=0 if kwargs["dry_run"] else 269)
+        result.groups[passes._LOCUS_MISMATCH].extend(mismatched)
+        result.groups["forward"].extend(["rs62107261", "rs553653"])
+        result._refuse("empty effect_allele", "footnote")
+        return result
+
+    monkeypatch.setattr(passes, "draft_model_terms", stand_in)
+    table = tmp_path / "st3.csv"
+    table.write_text("rsid,Effect allele,beta\nrs738408,T,0.05\n", encoding="utf-8")
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        preview = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+        applied = (
+            await client.call_tool(
+                "draft_from_supplement", {**_draft_args(spec, table), "dry_run": False}
+            )
+        ).data
+    assert preview.next_step.startswith("Preview only, nothing written. 267 of 270 rows")
+    assert applied.next_step.startswith(
+        "269 term(s) written to model_terms.csv, 267 of them stubs at the table's own coordinates."
+    )
+    assert "take this model's rows out of model_terms.csv first" in applied.next_step
+    for answer in (preview, applied):
+        assert "lookup_old_assembly" in answer.next_step
+        assert any(f.startswith("just-module-creator: 267 of 270") for f in answer.source_findings)

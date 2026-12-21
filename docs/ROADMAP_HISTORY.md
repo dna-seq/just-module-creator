@@ -9,6 +9,20 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM169 — the supplement drafter's build hint, applied: what was written, and what a re-run does
+
+**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, a review of F302's fix (0.48.48).
+
+F302's hint was run live only with `dry_run=true`. Applied, `next_step` is the hint alone: it does not say the stubs
+were written, and it advises a re-run over a `model_terms.csv` that holds them. Build: measure an applied bound run
+then an `ignore_columns` re-run on a scratch spec (replaced, duplicated or refused; which coordinates the stubs
+carry), make the applied `next_step` say what was written and what the re-run does; pin the hint to the tool with a
+tool-level test in both modes. Also: the packed-cell reader checks `lower <= estimate <= upper` (else unread, as
+upstream's RM626 will), and `SYMPTOMS.md` / the `model_terms` dossier carry the build reading, not only
+`SUPPLEMENTARY.md`.
+
+**Shipped:** applied `next_step` names what was written and that the old rows go first; tool-level test both modes; the interval order check; SYMPTOMS and the dossier. No tool removes a model's rows when it is the file's only model (`prune_rows` refuses a trim that keeps nothing); the agent edits the file and logs it, as for any hand edit.
+
 ## RM167 — from a saved sheet to rows a drafter writes: packed estimates and long tables
 
 **State:** done 2026-12-21 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-21, found running F295's fix on a real paper.
