@@ -252,6 +252,6 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 - gap 10 (verification.md) — carried: 609bb9d (`CompileReport.scoring`, `tests/test_prediction_models.py`; `verification.md` names `scoring_digest`, the `scoring` block and `analytic_score_references.parquet`)
 - gap 11 (hirisplex is not in assets/reference_examples) — carried: 609bb9d (`assets/reference_examples/hirisplex` from v0.12.1; validate, strict compile, reverse in `tests/test_prediction_models.py`)
 - gap 12 (A class model has no drafter.) — not ours, half: no drafter for a class model is upstream's (`prs_supplement_draft`), a note for the liaison; our half is carried on build/integration-ledger: module-start no longer offers `draft_from_supplement` for a class model
-- gap 13 (Not taught at all:) — owed: RM162
+- gap 13 (Not taught at all:) — carried: d2959d9 (RM531 `data.upstream_notice`; RM507 `CompileReport.resolution_misses`; RM543 `meta.md`; RM550 `module-compile`; RM533 `pharm_variants.md` gotcha 10; RM551/RM552 `catalog_score_terms.md`; RM564 `SYMPTOMS.md`)
 - gap 14 (Stale comments:) — carried: 9d5000a (RM569: the note, drop warning, model text, `cli_map`, `module-enrich`, F299; RM504: `_unread_contigs`' online line)
-- gap 15 (Host-only arguments are undecided) — owed: RM162
+- gap 15 (Host-only arguments are undecided) — carried: 10fd849 (`CLI.md`: both left out on the deployment ground, with the reason)
