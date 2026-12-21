@@ -2112,6 +2112,11 @@ class EnrichReport(BaseModel):
     spec_dir: str = Field(description="The spec directory.")
     mode: str = Field(description="strict | best_effort.")
     offline: bool = Field(description="Whether this ran cache-only.")
+    checks_scoped_to_written: bool = Field(
+        default=False,
+        description="True when `verify_written_only` scoped the row checks to the rows this "
+        "run wrote: rows already recorded were not checked again, which is not a pass.",
+    )
     resolved: int = Field(
         description="Loci that reached a coordinate — `status: resolved` rows only. It is "
         "NOT the row count of resolution.csv: a `not_found` or `ambiguous` row is written "
@@ -2975,6 +2980,24 @@ class SidecarConflict(BaseModel):
     )
 
 
+class SubjectDriftEntry(BaseModel):
+    """One re-asked subject whose recorded and fresh facts differ (upstream's `SubjectDrift`)."""
+
+    variant_key: str = Field(description="The subject, as `resolution.csv` keys it.")
+    case: str | None = Field(
+        default=None,
+        description="Upstream's name for how the facts moved (`rederive_words.DRIFT_CASES`), "
+        "passed through as it answered.",
+    )
+    respelled: bool | None = Field(
+        default=None,
+        description="True: the same alleles spelled another way. False: a different answer "
+        "from the source. Null: nothing this run held could tell, which is neither.",
+    )
+    before: str = Field(description="The recorded fact columns, as upstream renders them.")
+    after: str = Field(description="The fresh fact columns, as upstream renders them.")
+
+
 class SidecarRefreshReport(BaseModel):
     """What a non-destructive re-derivation of one sidecar found, kept and refused.
 
@@ -3109,6 +3132,22 @@ class SidecarRefreshReport(BaseModel):
             "the only drift detector this format has. `null` means one of the two could not be "
             "computed, and is never a 'no'."
         ),
+    )
+    scoped_to: list[str] | None = Field(
+        default=None,
+        description="The subjects a scoped re-derive (`subjects`) re-asked, or null for a "
+        "whole-table refresh. Scoped, every other row is carried byte for byte, so "
+        "`signature_moved` speaks for these subjects only.",
+    )
+    reasked: list[str] | None = Field(
+        default=None,
+        description="Upstream's own list of the recorded subjects it compared (`reasked`); "
+        "null on a whole-table refresh. A named subject recorded and not here was not asked.",
+    )
+    drift: list[SubjectDriftEntry] | None = Field(
+        default=None,
+        description="Each re-asked subject whose facts moved, in upstream's words; empty when "
+        "none moved, null when no scoped re-derive ran.",
     )
     rows_before: int | None = Field(
         default=None, description="Rows in the captured copy. `null` when there was no copy."

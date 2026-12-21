@@ -169,6 +169,7 @@ from just_module_creator.models import (
     SidecarConflict,
     SidecarRefreshReport,
     SidecarRow,
+    SubjectDriftEntry,
 )
 from just_module_creator.net import NetworkServices
 from just_module_creator.settings import Settings
@@ -1035,6 +1036,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         use: str | None = None,
         strict: bool = False,
         offline: bool = False,
+        subjects: list[str] | None = None,
         ctx: Context | None = None,
     ) -> SidecarRefreshReport:
         """Re-derive one derived sidecar against its source, keeping your own rows.
@@ -1075,6 +1077,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         (`unstated` is accepted and skips nothing), and for `resolution.csv` and
         `catalog_score_terms.csv` when pgs.csv binds a PGS Catalog score to a local model, and
         `licensing.csv` cannot be refreshed at all because no pass derives it.
+        `subjects` (a list of `variant_key`s, `resolution.csv` only) re-asks just those, in
+        place: every other row is carried byte for byte, `drift` names what moved, and a named
+        subject's `source=manual` row is replaced and named in `conflicts`.
 
         **One entry is expensive and nothing stops you.** `gwas_effects.csv` runs a pass
         sized by how much has been published rather than by the rows you wrote, measured
@@ -1094,7 +1099,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         declared = check_use(chosen, use, target, eff_offline)
         mode = "strict" if strict else "best_effort"
         key = subject_key(chosen)
-        subjects = subject_fields(chosen)
+        subject_columns = subject_fields(chosen)
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 
         # Filled as passes run; read by `report` at each return (0.10, RM468).
@@ -1106,7 +1111,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 "sidecar": chosen.csv,
                 "offline": eff_offline,
                 "fact_fields": list(chosen.fact_fields),
-                "subject_fields": list(subjects),
+                "subject_fields": list(subject_columns),
                 "declared_use_applied_to": [
                     p.name for p in chosen.passes if records_use(p, target, eff_offline)
                 ],
@@ -1147,6 +1152,23 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         directory = capture_dir(settings, target, chosen.csv)
         pending = directory / PENDING_CSV
         state_file = directory / PENDING_STATE
+
+        if subjects is not None:
+            return await _scoped_rederive(
+                subjects,
+                report=report,
+                chosen=chosen,
+                target=target,
+                existing=existing,
+                directory=directory,
+                pending=pending,
+                mode=mode,
+                declared=declared,
+                stamp=stamp,
+                key=key,
+                usage=usage,
+                services=services,
+            )
 
         captured: Table | None = None
         capture_path: Path | None = None
@@ -1568,6 +1590,256 @@ def _holds_rows_of(table: Table | None, owns: tuple[str, str]) -> bool:
     """Whether a captured table holds a row the pass identified by ``owns`` writes."""
     column, value = owns
     return table is not None and any(row.get(column) == value for row in table.raw)
+
+
+async def _scoped_rederive(
+    subjects: list[str],
+    *,
+    report: Callable[..., SidecarRefreshReport],
+    chosen: Sidecar,
+    target: Path,
+    existing: Path | None,
+    directory: Path,
+    pending: Path,
+    mode: str,
+    declared: str,
+    stamp: str,
+    key: hints.TableKey | None,
+    usage: list[str],
+    services: NetworkServices,
+) -> SidecarRefreshReport:
+    """Upstream's scoped re-derive (`enrich(rederive_subjects=...)`, 0.9 RM467), behind a capture.
+
+    Nothing is deleted: upstream re-asks only the named subjects, replaces each one's loci
+    together and carries every other row byte for byte, so deleting first would leave every
+    unnamed subject unresolved. The capture still comes first and is verified, because a named
+    subject's `source=manual` row is replaced with the rest of its loci. A recorded subject
+    upstream did not re-ask, or a source that never answered, puts the captured bytes back.
+    """
+    named = sorted({s.strip() for s in subjects if s and s.strip()})
+    if chosen.csv != RESOLUTION_CSV:
+        return report(
+            success=False,
+            refused=(
+                f"`subjects` scopes a re-derive of {RESOLUTION_CSV} only (upstream's "
+                f"`enrich --rederive-subject`); {chosen.csv}'s pass takes no subject list. "
+                "Nothing was touched."
+            ),
+        )
+    if not named or key is None:
+        return report(
+            success=False,
+            refused="`subjects` names no subject. Nothing was touched.",
+        )
+    if pending.is_file():
+        return report(
+            success=False,
+            capture=str(pending),
+            refused=(
+                f"A previous refresh left a capture at {pending}. Run this once without "
+                "`subjects` to finish it first. Nothing was touched."
+            ),
+        )
+    if existing is None or not existing.is_file():
+        return report(
+            success=False,
+            refused=(
+                f"There is no {RESOLUTION_CSV} to carry, so there is nothing to scope: "
+                "`enrich_module` fills a first table. Nothing was touched."
+            ),
+        )
+    strangers = [named[i] for i in unauthored(target, [{"variant_key": k} for k in named])]
+    if strangers:
+        return report(
+            success=False,
+            refused=(
+                f"No authored table names {', '.join(strangers)}, so there is no subject to "
+                "re-ask. Subjects are `variant_key` values as the module writes them. "
+                "Nothing was touched."
+            ),
+        )
+    captured, errors = read_table(existing, chosen)
+    if captured is None:
+        return report(
+            success=False,
+            read_from=str(existing),
+            refused=(
+                f"{chosen.csv} does not validate, so a re-derive could not be compared against "
+                f"it. Nothing was touched. First error: {errors[0]}"
+            ),
+            findings=_as_errors(errors),
+        )
+    capture_path, verified = capture_now(
+        directory,
+        existing,
+        {
+            "spec_dir": str(target),
+            "sidecar": chosen.csv,
+            "read_from": str(existing),
+            "captured_at": datetime.now(UTC).isoformat(),
+            "rows": len(captured.rows),
+            "fact_signature": chosen.signature(captured.rows),
+            "scoped_to": named,
+        },
+    )
+    if not verified:
+        return report(
+            success=False,
+            read_from=str(existing),
+            capture=str(capture_path),
+            capture_verified=False,
+            refused=(
+                f"The capture at {capture_path} did not read back byte-identical, so nothing "
+                "was re-derived. A sidecar with no verified capture is never rewritten."
+            ),
+        )
+    step = chosen.passes[0]
+    captured_rows = to_sidecar_rows(captured, chosen, key, None)
+    recorded = {_variant_key_of(row) for row in captured_rows}
+    broke: str | None = None
+    result: Any = None
+    try:
+        result, lines = await run_sync(
+            lambda: answered(
+                lambda: enrich(
+                    target,
+                    mode=mode,
+                    offline=False,
+                    write=True,
+                    declared_use=declared,
+                    rederive_subjects=named,
+                    **services.enrich_clients(),
+                ),
+                services.lookup_clients.answer_store,
+            )
+        )
+        usage.extend(lines)
+        usage.extend(str(u) for u in getattr(result, "answer_usage", None) or [])
+    except step.unavailable as exc:
+        broke = f"{step.name}: the source never answered ({exc})."
+    except step.error as exc:
+        broke = f"{step.name} refused ({exc})."
+    if broke is None:
+        unasked = sorted((set(named) & recorded) - set(result.reasked or []))
+        if unasked:
+            broke = (
+                f"Upstream did not re-ask {', '.join(unasked)}, recorded and named, so this is "
+                "a partial answer and nothing was classified."
+            )
+    after_path = resolve_sidecar(target, chosen.csv) if broke is None else None
+    after, after_errors = read_table(after_path, chosen) if after_path is not None else (None, [])
+    if broke is None and after is None:
+        broke = f"The re-derived {chosen.csv} could not be read back" + (
+            f": {after_errors[0]}." if after_errors else "."
+        )
+    if broke is not None or after is None or after_path is None:
+        restored = _restore(capture_path, existing, existing)
+        capture_path = finalize_capture(directory, stamp)
+        return report(
+            success=False,
+            read_from=str(existing),
+            capture=str(capture_path),
+            capture_verified=verified,
+            restored=restored,
+            scoped_to=named,
+            refused=(broke or f"{chosen.csv} could not be read after the pass ran.")
+            + (" Your file was restored exactly as it was." if restored else ""),
+            passes_run=[],
+            rows_before=len(captured.rows),
+            fact_signature_before=chosen.signature(captured.rows),
+            findings=_as_errors(after_errors),
+        )
+    capture_path = finalize_capture(directory, stamp)
+    after_rows = to_sidecar_rows(after, chosen, key, None)
+    mine: dict[str, list[SidecarRow]] = {}
+    theirs: dict[str, list[SidecarRow]] = {}
+    # Grouped by the `variant_key` cell: `SidecarRow.subject` is the encoded merge key.
+    for row in captured_rows:
+        mine.setdefault(_variant_key_of(row), []).append(row)
+    for row in after_rows:
+        theirs.setdefault(_variant_key_of(row), []).append(row)
+    conflicts = [
+        SidecarConflict(
+            subject=subject,
+            captured=mine[subject],
+            rederived=theirs.get(subject, []),
+            differing_fact_fields=differing_fact_fields(
+                mine[subject], theirs.get(subject, []), chosen.fact_fields
+            ),
+            unresolvable=_UNRESOLVABLE,
+        )
+        for subject in named
+        if subject in mine
+        and {r.fact_key for r in mine[subject]} != {r.fact_key for r in theirs.get(subject, [])}
+    ]
+    carried_moved = sorted(
+        subject
+        for subject in (set(mine) | set(theirs)) - set(named)
+        if {r.fact_key for r in mine.get(subject, [])}
+        != {r.fact_key for r in theirs.get(subject, [])}
+    )
+    replaced_manual = sum(
+        1
+        for subject in named
+        for row in mine.get(subject, [])
+        if (row.cells.get("source") or "") == "manual"
+        and row.fact_key not in {r.fact_key for r in theirs.get(subject, [])}
+    )
+    drift = [
+        SubjectDriftEntry(
+            variant_key=d.variant_key,
+            case=d.case,
+            respelled=d.respelled,
+            before=d.before,
+            after=d.after,
+        )
+        for d in (result.rederived or [])
+    ]
+    warnings: list[str] = []
+    if replaced_manual:
+        warnings.append(
+            f"{replaced_manual} `source=manual` row(s) of a named subject were replaced by the "
+            "source's answer; they are in `conflicts` and in the capture. Put one back by hand, "
+            "through a tool that logs, if it outranks the source."
+        )
+    if carried_moved:
+        warnings.append(
+            f"Rows of subjects you did not name changed: {', '.join(carried_moved[:MAX_LISTED])}. "
+            "A scoped re-derive carries them byte for byte, so read this as a defect upstream."
+        )
+    before_signature = chosen.signature(captured.rows)
+    after_signature = chosen.signature(after.rows)
+    return report(
+        success=True,
+        read_from=str(existing),
+        capture=str(capture_path),
+        capture_verified=verified,
+        scoped_to=named,
+        reasked=sorted(result.reasked or []),
+        drift=drift,
+        passes_run=[step.name],
+        fact_signature_before=before_signature,
+        fact_signature_after=after_signature,
+        signature_moved=before_signature != after_signature,
+        rows_before=len(captured.rows),
+        rows_after=len(after.rows),
+        conflicts=conflicts[:MAX_LISTED],
+        listing_truncated=len(conflicts) > MAX_LISTED,
+        findings=_as_errors(after_errors),
+        warnings=warnings,
+        next_step=(
+            "Read `drift` and `conflicts`: each is a subject the source now answers differently "
+            "from your copy. Keep the fresh answer, or put yours back by hand and log why it "
+            "outranks the source. Nothing to read means the source still says what you had."
+            if conflicts or drift
+            else "The named subjects came back as recorded; nothing moved."
+        ),
+    )
+
+
+def _variant_key_of(row: SidecarRow) -> str:
+    """A `resolution.csv` row's `variant_key` cell, the unit `rederive_subjects` names."""
+    return str(row.cells.get("variant_key") or "")
 
 
 def _restore(capture: Path | None, read_from: Path | None, fresh_path: Path) -> bool:

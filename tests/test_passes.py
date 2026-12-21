@@ -51,6 +51,7 @@ from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
+from just_dna_enricher.verification import read_verification
 from just_dna_enricher.vrs import MintResult
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
@@ -3662,3 +3663,33 @@ def test_every_unbound_contig_status_upstream_names_has_words() -> None:
     from_upstream = set(VALID_FASTA_CONTIG_STATUS)
     assert "bound" in from_upstream, "the instrument must find the status it is surest of"
     assert set(passes.CONTIG_WORDS) == from_upstream - {"bound"}
+
+
+async def test_checks_scoped_to_the_rows_a_run_wrote_say_the_carried_rows_were_not_checked(
+    make_client, tmp_path
+) -> None:
+    """0.9 RM467: `verify_written_only` runs the row checks over fresh rows only, so a strict
+    run can pass a mismatch on a carried row. Upstream marks each record's detail; the answer
+    here says it in words too, because nobody reads verification.json before a compile."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+
+    async with make_client(offline_settings()) as client:
+        scoped = (
+            await client.call_tool(
+                "enrich_module",
+                {"spec_dir": str(spec), "offline": True, "verify_written_only": True},
+            )
+        ).data
+
+    assert scoped.checks_scoped_to_written is True
+    assert any(w.startswith("verify_written_only:") for w in scoped.warnings)
+    details = [r.detail or "" for r in read_verification(spec / "verification.json").records]
+    assert any(d.startswith("Verification scoped to fresh resolution rows.") for d in details)
+
+    async with make_client(offline_settings()) as client:
+        whole = (
+            await client.call_tool("enrich_module", {"spec_dir": str(spec), "offline": True})
+        ).data
+    assert whole.checks_scoped_to_written is False
+    assert not any(w.startswith("verify_written_only:") for w in whole.warnings)

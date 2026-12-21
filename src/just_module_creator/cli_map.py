@@ -202,11 +202,23 @@ FLAGS: dict[str, tuple[str, str]] = {
         f"{ENRICHER} enrich",
         "`refresh_sidecar` here: it captures the table, re-derives it, and restores the capture "
         "if the answer comes back partial; for what `enrich_module` writes, "
-        "`refresh_sidecar(sidecar='resolution.csv')`, or `'catalog_score_terms.csv'` for a "
+        "`refresh_sidecar(sidecar='resolution.csv')` (with `subjects` to re-ask only named "
+        "variant keys), or `'catalog_score_terms.csv'` for a "
         "bound PGS Catalog score's terms. A plain `enrich_module` re-run keeps "
         "the recorded row of every variant the module still names and compares none of "
         "them; a row for a variant no table names it drops, and `resolution_rows_dropped` "
         "names it, except a `source=manual` row, which it keeps",
+    ),
+    # 0.9 RM467: the scoped re-derive and the scoped checks.
+    "--rederive-subject": (
+        f"{ENRICHER} enrich",
+        "`refresh_sidecar(sidecar='resolution.csv', subjects=[...])`: it captures the table, "
+        "re-asks only those variant keys in place, and reports upstream's `drift`",
+    ),
+    "--verify-written-only": (
+        f"{ENRICHER} enrich",
+        "`enrich_module`'s `verify_written_only` argument: the row checks read only the rows "
+        "the run writes, and `checks_scoped_to_written` says so",
     ),
     # F247: the registry-stamped-key refusal offers "the compiler CLI's --strip-identity". Not
     # wrapped, on §5's deployment ground: stripping is the publishing consumer's step (the

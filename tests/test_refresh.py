@@ -14,10 +14,12 @@ from __future__ import annotations
 import ast
 import csv
 import inspect
+import io
 import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from conftest import KNOWN_REGISTRY_LAG, REFERENCE_EXAMPLES, offline_settings, registry_lag
@@ -26,7 +28,7 @@ from just_dna_compiler import hints
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.assertions import ClinicalAssertionResult
 from just_dna_enricher.catalog_terms import ScoreReport, prepare_catalog_terms
-from just_dna_enricher.enrich import EnrichmentError
+from just_dna_enricher.enrich import EnrichmentError, SubjectDrift
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
 from just_dna_format.gene_validity import GeneValidityRow
 from just_dna_format.integrity import resolution_signature
@@ -1426,3 +1428,156 @@ def test_a_refreshed_resolution_spends_the_servers_clients(monkeypatch, tmp_path
     assert handed["clients"] is services.lookup_clients
     assert handed["grch37_client"] is services.grch37
     assert "rsid_index" not in handed
+
+
+def _hfe_with_a_manual_row(tmp_path: Path) -> tuple[Path, str]:
+    """The HFE reference example, with `rs1800562`'s placement marked as a person's work."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    table = spec / "resolution.csv"
+    with table.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+        fields = list(rows[0])
+    assert any(r["variant_key"] == "rs1800562" for r in rows), "the fixture lost rs1800562"
+    for row in rows:
+        if row["variant_key"] == "rs1800562":
+            row["source"] = "manual"
+    with table.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    return spec, "rs1800562"
+
+
+def _source_revises(named_alt: str, *, reasked: list[str] | None = None):
+    """Stand-in for the SOURCE: upstream's scoped re-derive, rewriting the named subjects only.
+
+    What it does to the file is what upstream promises (the named subject's loci replaced with
+    the source's answer, every other row carried byte for byte); what is under test is our
+    capture, the partial-answer check and the classification around it.
+    """
+    seen: dict[str, object] = {}
+
+    def _enrich(spec_dir, **kwargs):
+        seen.update(kwargs)
+        named = list(kwargs["rederive_subjects"])
+        table = Path(spec_dir) / "resolution.csv"
+        lines = table.read_text(encoding="utf-8").splitlines(keepends=True)
+        out = [lines[0]]
+        for line in lines[1:]:
+            cells = next(csv.reader([line]))
+            if cells[0] in named:
+                cells[5] = named_alt
+                cells[8] = ""  # no id minted for the source's new answer
+                cells[11] = "cache"
+                buffer = io.StringIO()
+                csv.writer(buffer, lineterminator="\n").writerow(cells)
+                line = buffer.getvalue()
+            out.append(line)
+        table.write_text("".join(out), encoding="utf-8")
+        drift = [
+            SubjectDrift(variant_key=k, before="A", after=named_alt, respelled=False) for k in named
+        ]
+        return SimpleNamespace(
+            reasked=sorted(named) if reasked is None else reasked,
+            rederived=drift,
+            answer_usage=[],
+        )
+
+    return _enrich, seen
+
+
+async def test_a_scoped_rederive_replaces_only_the_named_subject_and_says_a_manual_row_went(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """0.9 RM467: `subjects` re-asks the named `variant_key`s in place, never deleting first.
+
+    Deleting first, as the whole-table refresh does, would leave every unnamed subject
+    unresolved. A named subject's `source=manual` row is replaced with its other loci, so the
+    capture comes first and the loss is named, never silent.
+    """
+    spec, named = _hfe_with_a_manual_row(tmp_path)
+    table = spec / "resolution.csv"
+    before = table.read_text(encoding="utf-8").splitlines()
+    fake, seen = _source_revises("T")
+    monkeypatch.setattr(module, "enrich", fake)
+
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar",
+                {"spec_dir": str(spec), "sidecar": "resolution.csv", "subjects": [named]},
+            )
+        ).data
+
+    assert data.success is True, data.refused
+    assert seen["rederive_subjects"] == [named] and seen["offline"] is False
+    assert seen["clients"] is not None
+    assert data.scoped_to == [named] and data.reasked == [named]
+    assert [d.variant_key for d in data.drift] == [named] and data.drift[0].case == "moved"
+    assert data.signature_moved is True
+    assert [c.subject for c in data.conflicts] == [named]
+    assert any(r.cells.get("source") == "manual" for r in data.conflicts[0].captured)
+    assert any("`source=manual`" in w for w in data.warnings)
+    after = table.read_text(encoding="utf-8").splitlines()
+    assert len(after) == len(before)
+    unnamed = [(b, a) for b, a in zip(before, after, strict=True) if not b.startswith(named + ",")]
+    assert unnamed and all(b == a for b, a in unnamed)
+    assert (
+        data.capture is not None
+        and Path(data.capture).read_text(encoding="utf-8").splitlines() == before
+    )
+
+
+async def test_a_scoped_rederive_that_skips_a_named_subject_puts_the_file_back(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """A recorded, named subject missing from upstream's `reasked` is a partial answer."""
+    spec, named = _hfe_with_a_manual_row(tmp_path)
+    table = spec / "resolution.csv"
+    before = table.read_bytes()
+    fake, _seen = _source_revises("T", reasked=[])
+    monkeypatch.setattr(module, "enrich", fake)
+
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar",
+                {"spec_dir": str(spec), "sidecar": "resolution.csv", "subjects": [named]},
+            )
+        ).data
+
+    assert data.success is False and data.restored is True
+    assert data.refused is not None and named in data.refused
+    assert table.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("sidecar", "subjects", "said"),
+    [
+        ("resolution.csv", ["rs4988235"], "No authored table names rs4988235"),
+        ("frequencies.csv", ["rs1800562"], "resolution.csv only"),
+    ],
+)
+async def test_a_scoped_rederive_refuses_what_it_cannot_scope(
+    make_client, online, tmp_path, monkeypatch, sidecar, subjects, said
+) -> None:
+    spec, _named = _hfe_with_a_manual_row(tmp_path)
+    before = (spec / "resolution.csv").read_bytes()
+    monkeypatch.setattr(module, "enrich", lambda *_a, **_k: pytest.fail("enrich was called"))
+
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar",
+                {
+                    "spec_dir": str(spec),
+                    "sidecar": sidecar,
+                    "subjects": subjects,
+                    "use": "unstated",
+                },
+            )
+        ).data
+
+    assert data.success is False and data.refused is not None and said in data.refused, data.refused
+    assert (spec / "resolution.csv").read_bytes() == before

@@ -282,8 +282,16 @@ then re-run. Our `F95`, filed upstream as format-tree `S98`.
 differently: a re-run fills subjects it has no row for and never re-asks the rest. A consumer joining
 by position finds the variant at one place and misses it at the other. A warning by default, refused
 under `strict`. **What to do:** `refresh_sidecar` on `resolution.csv` (it captures the old table,
-re-derives, and restores the capture if the re-derivation comes back partial). The message's
-`enrich --rederive` is the CLI's spelling of the same act.
+re-derives, and restores the capture if the re-derivation comes back partial); with `subjects`
+naming the variant keys it re-asks only those, in place. The message's `enrich --rederive` is the
+CLI's spelling of the same act.
+
+**`Verification scoped to fresh resolution rows.`** (opening a `verification.json` record's detail)
+The enrich that wrote the record ran with `verify_written_only`, so its row checks read only the rows
+that run wrote; rows already in `resolution.csv` were not checked again. A record that looked at
+fewer rows is not a pass over the rest. `enrich_module` reports it as `checks_scoped_to_written`.
+**What to do:** run `enrich_module` without `verify_written_only` before a strict compile you mean to
+rely on.
 
 **`vrs_version_differs`: `carry a vrs_id minted under VRS …`**
 Some rows' `vrs_id` was minted under another VRS version than the one this module's ids are pinned

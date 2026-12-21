@@ -118,11 +118,14 @@ def test_every_flag_mapped_is_an_option_upstream_registers() -> None:
 
 def test_the_rederive_flag_names_refresh_sidecar_and_not_its_longer_neighbour() -> None:
     """F223: upstream's re-derive lines name `--rederive` alone or as `enrich --rederive`;
-    here that act is `refresh_sidecar`. `--rederive-subject` is another option, not a match."""
+    here that act is `refresh_sidecar`. `--rederive-subject` is another option, matched as
+    itself (0.9 RM467: `refresh_sidecar`'s `subjects`), never as its shorter neighbour."""
     line = cli_map.on_this_surface("recorded rows are compared only under --rederive")
     assert line is not None and "refresh_sidecar" in line
     assert cli_map.on_this_surface("`enrich --rederive` re-answers them (RM373).") is not None
-    assert cli_map.on_this_surface("pass --rederive-subject rs1801133") is None
+    scoped = cli_map.on_this_surface("pass --rederive-subject rs1801133")
+    assert scoped is not None and scoped.startswith("`--rederive-subject` is")
+    assert "subjects=" in scoped
 
 
 def test_the_pseudoautosomal_line_names_the_argument_here() -> None:

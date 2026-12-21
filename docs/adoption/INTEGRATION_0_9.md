@@ -172,11 +172,11 @@ Items marked yes/partly with NONE FOUND or weak evidence:
 
 The finder's table above locates evidence; these are the lead's calls on its possible gaps. Each owed row is built under RM159 in `docs/ROADMAP.md`, which names this ledger as its list; a row turns `carried`  with the commit that carries it.
 
-- gap 1 (§ 1.13 scoped re-derive (`rederive_subjects`, `--rederive-subject`, `reasked`/`rederived`/`SubjectDrift`, RM467)) — owed: RM159
-- gap 2 (§ 1.13 `verify_written_only` / `--verify-written-only`) — owed: RM159
+- gap 1 (§ 1.13 scoped re-derive (`rederive_subjects`, `--rederive-subject`, `reasked`/`rederived`/`SubjectDrift`, RM467)) — carried: PENDING12 (`refresh_sidecar`'s `subjects`, `tools/refresh.py::_scoped_rederive`; `SidecarRefreshReport.scoped_to`/`reasked`/`drift` (`SubjectDriftEntry`); `cli_map` `--rederive-subject`; tests in `test_refresh.py`)
+- gap 2 (§ 1.13 `verify_written_only` / `--verify-written-only`) — carried: PENDING12 (`enrich_module`'s `verify_written_only`, `EnrichReport.checks_scoped_to_written` and a warning; `cli_map` `--verify-written-only`; `SYMPTOMS.md` decodes the detail prefix; test in `test_passes.py` on a real offline enrich)
 - gap 3 (§ 1.7 Ensembl optional column groups (`groups=`, `--groups`, per-group licence incl. `cadd` non-commercial)) — owed: RM159
 - gap 4 (§ 1.2 `RemoteSnapshots` holder / `LookupClients.snapshots`) — owed: RM159
-- gap 5 (§ 1.8 `enrich(clients=…, rsid_index=…)`) — carried: PENDING5 (`clients`: `NetworkServices.enrich_clients`, used by `enrich_module` and `refresh._run_resolution`; tests in `test_passes.py` and `test_refresh.py`, one live run. `rsid_index` not ours: we pass no lane path, and a given one is the only place looked, which would bypass the variable gap 10 carried)
+- gap 5 (§ 1.8 `enrich(clients=…, rsid_index=…)`) — carried: 43f7dec (`clients`: `NetworkServices.enrich_clients`, used by `enrich_module` and `refresh._run_resolution`; tests in `test_passes.py` and `test_refresh.py`, one live run. `rsid_index` not ours: we pass no lane path, and a given one is the only place looked, which would bypass the variable gap 10 carried)
 - gap 6 (§ 1.5 `CacheLane.named_only`) — carried: 802515b (`provisioning`: `CachePlanLane.named_only`, kept out of both offers, built only when `lanes` names it via `rebuild_lane(named=True)`; `tests/test_provisioning.py`)
 - gap 7 (§ 1.15 / pin `[compat]` extra) — carried: 96ccea5 (`SYMPTOMS.md`: the SIGILL on a CPU without AVX2, upstream's `compat` extra, and why this plugin installs the default build)
 - gap 8 (§ 1.8 / § 1.12 new warning texts) — carried: 96ccea5 (`SYMPTOMS.md`: "Could not reach the sequence service", and offline outranking a named service)

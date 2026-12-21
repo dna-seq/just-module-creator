@@ -940,6 +940,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         sequence_uri: str | None = None,
         answer_store: bool = True,
         use: str | None = None,
+        verify_written_only: bool = False,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -978,6 +979,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         score's scoring file when the module holds none for its build, and records its licence
         row; `use` is then required online (your licence position, recorded in that row:
         `unstated` is one), and `catalog_scores` says what checking each score's terms found.
+        `verify_written_only=true` runs the row checks over the rows this run writes only,
+        so a strict run passes a mismatch on a row already recorded; `checks_scoped_to_written`
+        and a warning say so. A re-derive of named subjects is `refresh_sidecar`'s `subjects`.
         """
         target = resolve_dir(spec_dir, settings)
         stubs = await run_sync(lambda: placeholder_cells(target))
@@ -1118,6 +1122,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             progress=_note_progress,
                             # The server's clients (one NCBI budget, one GRCh37 client).
                             **services.enrich_clients(),
+                            # 0.9 RM467: the row checks read fresh rows only; said below.
+                            verify_written_only=verify_written_only,
                             sequences=sequences,
                             # Upstream's own PGS Catalog client and pacing, as `check_identifiers`
                             # already uses; it opens a connection only for a bound score.
@@ -1257,6 +1263,15 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "(module-curate; resolution.md point 5)."
             )
         warnings += await run_sync(lambda: _checks_awaiting_a_rederive(target))
+        if verify_written_only:
+            # Upstream's records each open "Verification scoped to fresh resolution rows."
+            # A check that did not look at a carried row did not pass it.
+            warnings.append(
+                "verify_written_only: the row checks ran over the rows this run wrote only. "
+                "Rows already in "
+                "resolution.csv were not checked again, which is not a pass; each record in "
+                "verification.json says so in its detail. Re-run without it to check them all."
+            )
         # RM155 (issue #9): a site this run left with no `ref` leaves every haplotype not
         # listing it unplaceable, under a green `unresolved: []` and a green compile. The
         # audit owns the arithmetic; this run is where the empty `ref` was written.
@@ -1292,6 +1307,7 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             spec_dir=str(target),
             mode=mode,
             offline=eff_offline,
+            checks_scoped_to_written=verify_written_only,
             # `rows` is what was WRITTEN, and upstream writes a `status: not_found` row
             # for a subject it also lists in `unresolved` — so the row count reported
             # `resolved: 64` beside five unresolved keys on a 64-subject module, which
