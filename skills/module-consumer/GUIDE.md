@@ -56,6 +56,20 @@ the sample does not have.
 record of the obligation — and say the coverage requirement in the `conclusion` prose as well, because
 prose is the half that currently reaches a reader.
 
+## What 0.8 changed in how a module is read
+
+- **A coordinate the enricher filled is written left-aligned** (RM270): the leftmost spelling, which is what
+  `bcftools norm -m -any` gives a VCF. A consumer joining on position against a VCF it did not normalise misses
+  an indel the module holds; an authored coordinate is judged, not rewritten (`authored_event` in
+  `resolution.csv`).
+- **`vrs_id` is the spelling-independent key** (RM270): every variant and positional parquet carries the ids
+  `resolution.csv` recorded, parallel to `alts`, so both legal spellings of one indel carry one id. A consumer that
+  mints VRS from its own VCF can join on it and stop caring how either side spelled the event. A null member is an
+  allele with no recorded id, not a miss.
+- **A `meta.csv` combination replaces its members' findings** (§ 1.2.1): a `meta.parquet` row with `replaces`
+  true whose members all match the sample stands in for the findings of the rows it names, within its own `sex`
+  and `drug` scope. Write the combination's conclusion so that it reads alone ([`module-voice`](../module-voice/GUIDE.md)).
+
 ## Comparisons that look safe and are not
 
 **Compare in float32.** Every VCF `Float` is 32 bits. Widening one to float64 before comparing against a
