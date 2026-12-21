@@ -77,7 +77,7 @@ dependencies = [
     # `ResolutionRow.dbsnp_history_release` and `LiteratureRow.supplementary_files`
     # (INTEGRATION_0_11), so the registry must serve 0.11 before main merges this.
     "just-dna-compiler>=0.12.0,<0.13",
-    "just-dna-format>=0.12.0,<0.13",
+    "just-dna-format>=0.12.1,<0.13",
     # 0.8.7 for RM444: `lookup_old_assembly`'s trimmed `next_step` (F152) leaves the
     # `ref`/`alts` and overlap wording to upstream's own message, which 0.8.6 lacks.
     # 0.8.8 for RM445: a pull put the hub's release label over kept files it never fetched,

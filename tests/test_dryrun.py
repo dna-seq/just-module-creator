@@ -503,3 +503,15 @@ def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_ca
     # Without the refusal, or with only a transient cause, nothing is added.
     assert dryrun.cache_remedy_misapplied([], out.unresolved_causes) is None
     assert dryrun.cache_remedy_misapplied(refusal, {"unreachable": ["rs6567160"]}) is None
+
+
+def test_a_withdrawn_rsid_still_placed_warns_and_never_blocks() -> None:
+    """0.39 (format 0.12, RM546): the enricher moves a placed withdrawal out of `stale_rsids`."""
+    report = EnrichmentReport(rsid_warnings=_ONE_EACH["rsid_warnings"])
+    reading = dryrun.read_always_run(report, strict=True)
+    assert reading.blocking == []
+    assert not reading.settled
+    assert reading.non_blocking == [
+        "1 rsID(s) drew a currency warning that does not refuse: rs1800562 (withdrawn): "
+        "dbSNP withdrew rs1800562, but a resolution row still places it."
+    ]
