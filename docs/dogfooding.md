@@ -14,6 +14,24 @@ is usable, and what is missing.
 
 ---
 
+## F295 — `draft_from_supplement` names `fetch_supplementary` as what saves its input, and cannot read what `fetch_supplementary` saves
+
+**Found:** 2026-12-21 15:43-15:52Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** medium (the eighth drafter cannot be reached from the retrieval ladder that is supposed to feed it, for a paper that publishes its table as a workbook) · **Status:** open, ours, with an upstream half. Asset `assets/supplement_draft_workbook`.
+
+The description: *"`file` is the supplement on this machine (TSV or CSV, gzipped or not; `fetch_supplementary` saves one)."* Handed the workbook `fetch_supplementary` saved for Bell 2021 (PMID 33536631, `/just-dna-cache/supplementary/42003_2020_1575_MOESM4_ESM.xlsx`, whose Supplementary Data 2 carries 62 variants with their effects), the tool fails with
+
+> could not read supplement /just-dna-cache/supplementary/42003_2020_1575_MOESM4_ESM.xlsx: 'utf-8' codec can't decode byte 0xa6 in position 14: invalid start byte
+
+Upstream opens the file as utf-8 text and sniffs `,` or `\t` (`just_dna_enricher/prs_supplement_draft.py`, the `DraftError` at line 476); the suffix is never read, so the refusal is the decoder's, not the reader's.
+
+**Nothing on this surface carries a sheet across to it.** `read_supplementary` returns a sheet's rows in its answer and writes no file, and says so in the same breath it names its own limit: *"Legacy `.xls`, PDF and CSV are not read here, and that is reported as this reader's limit — never as a file with no rows."* The two ends of the ladder read disjoint formats, and the only way across is a converter the author writes by hand — which is what `F68` recorded of four outside drivers ("**4 of 4** … every one hand-wrote a zip+XML parser") and what `read_supplementary` was built to end. No skill names the accepted formats: `module-draft` and the `model_terms` dossier say only "a supplement on this machine", and `module-start` routes a paper that publishes a model straight here.
+
+**How often the ladder yields text, counted today, not guessed:** three real papers listed by `list_supplementary` gave 12 files and no text table — Bell 2021 four PDFs and one xlsx, Mavaddat 2019's 313-SNP breast cancer PRS two PDFs and three xlsx (its Table S7, the weights, is `mmc3.xlsx` with no reachable URL at all), Barnes 2025's ovarian PGS one PDF and one xlsx. Both supplements this machine has cached are workbooks. The claim holds for a paper that publishes a text table; none of these does, and a GWAS or PRS paper publishing its weights as a workbook is the ordinary case.
+
+Two halves. Ours: read the suffix before the file and refuse a workbook by name, saying what to do with it (today an author meets a codec error from a layer they never called); and the ladder owes a step from a named sheet to a text table, since the whole retrieval ladder ends in workbooks. Upstream's: `prs_supplement_draft` states no accepted format and lets the decoder answer for it.
+
+Not probed, and why: the drafter's substance — the per-term strand check, the stubs it writes for a term it cannot settle, and `withheld` summing to upstream's refused plus dropped — needs a text table from a real paper, and no paper read today published one.
+
 ## F290 — `write_provenance_quote` says the quote could only be checked against the abstract, in the same answer that checked it against the fulltext
 
 **Found:** 2026-12-21 00:04-00:06Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (the write is correct; the reader is told the check was weaker than it was) · **Status:** open, ours, with an upstream half. Asset `assets/quote_write_checked`.
