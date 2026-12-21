@@ -14,6 +14,18 @@ is usable, and what is missing.
 
 ---
 
+## F290 — `write_provenance_quote` says the quote could only be checked against the abstract, in the same answer that checked it against the fulltext
+
+**Found:** 2026-12-21 00:04-00:06Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (the write is correct; the reader is told the check was weaker than it was) · **Status:** open, ours, with an upstream half. Asset `assets/quote_write_checked`.
+
+Writing a located passage into `assets/fto_bmi`'s one row (PMID 26287746, rs1421085) returns `text_source: "pmc_bioc"`, `verbatim: true` and `rows_written: 1`, and beside it this finding, carried from upstream's citation lookup: *"not open access: a quote can only be checked against the abstract, where a miss is not a verdict"*. The passage was checked against the whole article.
+
+Europe PMC marks the paper not open access and has no fulltext for it; our fetch falls through to PMC's BioC copy, which is why `text_source` is `pmc_bioc`. Upstream emits the sentence whenever `open_access is False` and an abstract exists (`just_dna_enricher/lookup.py`), with no knowledge of what the caller then retrieved — true where it is written, false where we carry it.
+
+Both halves are small. Ours: the note belongs with the retrieval that justified it, so an answer whose `text_source` is not `abstract` either drops it or says what it really means (Europe PMC does not list this paper as open access; the check used PMC's copy). Upstream's: the sentence states the caller's options rather than its own finding.
+
+The refusals themselves hold, and the write is clean: a paraphrase one word off is refused, the article's own title is refused although verbatim, a key the module does not carry is refused before any request, `quote=null` clears offline and keeps `curator`, and the published log line carries a hash and a length, no path and no paste.
+
 ## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
 
 **Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.
