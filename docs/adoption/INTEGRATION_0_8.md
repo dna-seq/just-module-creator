@@ -294,15 +294,15 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 - gap 1 (`pmid=NONE` + `doi` (§1.5) contradicted in the studies dossier.) — carried: ac9bc1b (`studies.md` gotcha 2 measured on 0.12.1: `NONE` + `doi`, a DOI in `pmid` refused; the parked line removed; `find-evidence` routes a preprint there)
 - gap 2 (Verification witness fields (§1.13, §2 step 10).) — carried: 2a90dfd (`verification.md`: `checked_source`, `witness_source`, `independence`; `module-publish`: a self-consistent green is unchecked)
 - gap 3 (Open Targets and LD passes have no local tool (§1.2.3, §1.2.4, §1.14).) — owed: RM163
-- gap 4 (Stale resolution teaching (§1.18, §1.36, §2 step 14).) — owed: RM163
-- gap 5 (Stale CPIC roadworks (§1.8).) — owed: RM163
-- gap 6 (New `studies.csv` columns untaught (§1.6).) — owed: RM163
-- gap 7 (What a missing sidecar means is untaught (§1.24).) — owed: RM163
-- gap 8 (Licensing dossier pre-0.8 (§1.2.3, §1.32, §1.33, §1.37).) — owed: RM163
-- gap 9 (`meta.csv` / `model_organisms.csv` thinly routed.) — owed: RM163 (the `meta.csv` half is routed by ade2874's model case; `model_organisms.csv` still has no router entry)
-- gap 10 (Haplotype key widened (§1.16).) — owed: RM163
-- gap 11 (Re-derive drift arms (§1.43, §2 step 5).) — owed: RM163
-- gap 12 (`clinvar_gkm_cache` not passed by `enrich_module` (§1.18, §2 step 18).) — owed: RM163
-- gap 13 (Small stale counts and keys.) — owed: RM163
-- gap 14 (Levers not surfaced (low).) — owed: RM163
-- gap 15 (The consumer guide predates 0.8's join changes (§1.19, §2 steps 7 and 15).) — owed: RM163
+- gap 4 (Stale resolution teaching (§1.18, §1.36, §2 step 14).) — carried: 877689b (`resolution.md`: no GraphQL leg, the seven provenance columns, RM382's fourth missing-row cause, banner re-dated; CLAUDE.md's GraphQL line)
+- gap 5 (Stale CPIC roadworks (§1.8).) — carried: e657588 (`allele_function.md` re-measured on enricher 0.12.0 offline: DPYD 84 and RYR1 347 rows draft; G6PD still drafts none, with its guard)
+- gap 6 (New `studies.csv` columns untaught (§1.6).) — carried: 01b9c1e (`studies.md`: the 0.8 columns, their refusals measured on 0.12.1; `diplotypes.md`: `negatives`, `category`)
+- gap 7 (What a missing sidecar means is untaught (§1.24).) — carried: b695534 (`module-status`: an absent sidecar is unknown since 0.8; the record says whether the pass ran)
+- gap 8 (Licensing dossier pre-0.8 (§1.2.3, §1.32, §1.33, §1.37).) — carried: 18f5280 (`licensing.md` gotcha 0: the layers asked of `VALID_SOURCE_LAYERS`, RM373's relabelling, RM379, RM383)
+- gap 9 (`meta.csv` / `model_organisms.csv` thinly routed.) — carried: f549acd, f2c52c0 (`module-curate` routes to combinations, tiers and model organisms; `module_spec.md` names `tier_scale`)
+- gap 10 (Haplotype key widened (§1.16).) — carried: f549acd (`haplotypes.md`: `gene` under `distinct_when_stated`, RM356)
+- gap 11 (Re-derive drift arms (§1.43, §2 step 5).) — not ours, decided against for now: `refresh_sidecar` deletes and re-derives (to guard `source=manual` rows behind a verified capture) and never runs `--rederive`, so upstream's `SubjectDrift` labels are never computed on our path; our own diff classifies added, withdrawn and changed rows. Revisit if refresh moves onto `--rederive` (`docs/UPSTREAM_COMPILER.md`'s lever row)
+- gap 12 (`clinvar_gkm_cache` not passed by `enrich_module` (§1.18, §2 step 18).) — not ours: verified on enricher 0.12.0 that `enrich` with no `clinvar_gkm_cache` resolves the lane itself (`locations.resolve_clinvar_gkm_reference`: `$JUST_DNA_CLINVAR_GKM_CACHE`, else the default lane dir), as for every other lane `enrich_module` leaves unpinned
+- gap 13 (Small stale counts and keys.) — carried: eb6838d (`studies.md` key `banana:1` measured; `LAYOUT.md` count dated and asked of the constant)
+- gap 14 (Levers not surfaced (low).) — carried in part, the rest not ours: `fulltext_status` (`literature.md`, 2f21773) and `source_release`'s empty-is-never-current (`resolution.md`, 877689b) are taught; `stats.clin_sig_counts` already reaches `CompileReport.stats` verbatim. `layout.nothing_to_write`, `compiler.subjects.module_subjects` and `spelling.drug_key`/`citation_key` are library functions an author never calls, and `compilation.vrs_version` is read by consumers, not authors
+- gap 15 (The consumer guide predates 0.8's join changes (§1.19, §2 steps 7 and 15).) — carried: d2a4064 (`module-consumer`: left-aligned fills and `bcftools norm`, `vrs_id` as the join key, a `meta.csv` combination that replaces)
