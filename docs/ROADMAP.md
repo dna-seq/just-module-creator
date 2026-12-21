@@ -14,6 +14,28 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM157 — carry registry 0.39's new hint, draft and D3 fields
+
+**State:** unattended · **Owner:** lead
+
+Registry 0.39 adds wire fields our tools do not yet carry (docs/UPSTREAM_REGISTRY.md, the 0.39.0 entry). Each is
+read through or left out with a reason, the way `dryrun.ALWAYS_RUN_READ` does for `/check`:
+
+- `/hint/variant(s)`: `source` and `rsid_live_asked` (lookup_variant's registry route, `tools/research.py`).
+- `/hint/trait`: `consider` (search_trait_terms' registry route).
+- `/hint/old-assembly`: `service_error` and `starting_here` (lookup_old_assembly when routed).
+- `POST /drafts`' report: `withheld` (S40, F239; remote_draft).
+- D3: a `pgs.csv` row naming a `model` with no `catalog_score_terms.csv` is `invalid_spec` at publish, check and
+  `/derived`, and no route fetches the Catalog's terms: module-publish and the pgs dossier say the author uploads it
+  (`enrich_module(use=)` fetches it locally), and SYMPTOMS carries the message.
+
+- E1's remote `unreadable` lane state in `/caches`: `tools/proxy.py`'s `_reason` reads `licence_skip` and
+  `route_reason` only, so a remote `unreadable_reason` is dropped, and no test shows routing treats a remote
+  `state="unreadable"` row as not held. (The local lane's `unreadable` is handled in `provisioning.py`.)
+
+`rsid_warnings` on `/check` is done on build/adopt-0.12 (5f0ddd2, f32fee2).
+Lands with build/adopt-0.12.
+
 ## RM156 — route variants_in_region through the registry's lane_range
 
 **State:** until v0.39.0 of the registry client is on PyPI and adopted · **Owner:** lead
@@ -366,7 +388,7 @@ item reads "built and tested against a recorded payload", never done.
 
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
-**State:** until 2026-12-26: built and merged into build/adopt-0.12 at 6a6e295, local lane only; lands with that branch (waits on compiler 0.12.2, RM616). Registry routing is RM156 · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+**State:** until 2026-12-26: built and merged into build/adopt-0.12 (5f0ddd2, suite green on registry 0.39.0); lands with that branch once the polygon serves 0.39. Registry routing is RM156 · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
 
 The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
 (`just_dna_enricher.locations`), and it already backs the verification half of #7:

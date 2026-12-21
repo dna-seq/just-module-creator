@@ -15,19 +15,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   to the liaison, filed and answered as S230 → RM618. Plan: RM148 `until 2026-12-26`; RM156 (route through
   `lane_range`) `until` client 0.39 adopted. Worktree `.worktrees/build-rm148` unlocked; `build/rm148` stays until
   the person removes that worktree (`git branch -d` refuses a checked-out branch).
-- **Registry client 0.39.0 is on PyPI** (tagged 8de71f4, on PyPI 04:37 UTC per the liaison's 49b71c3; an earlier
-  line here said "not on PyPI": I had queried a package name that does not exist). It
-  floors the trio at `>=0.12.1,<0.13`, so taking it means compiler 0.12.1, whose S229 regression keeps four
-  injected-client tests red until **compiler 0.12.2 (RM616)**. No override, no `_page_requests` in a fake. D2 roster:
-  all three 0.12 tables in its `specfiles.py`. New wire to weigh when adopting: `/check` `rsid_warnings`, hint fields
-  (`source`, `rsid_live_asked`, `consider`, `service_error`, `starting_here`), an `unreadable` lane state in
-  `/caches`, D3 (bound `pgs.csv` model without `catalog_score_terms.csv` is `invalid_spec`). Read
-  `docs/UPSTREAM_REGISTRY.md` at f2d963d first.
-- **Next, in order:** steps 1-3 (merge main into `build/adopt-0.12`, no override, `uv lock`, full suite) run now
-  on the 0.12.1 lock; the one blocker left is compiler 0.12.2 on PyPI: then floor the compiler `>=0.12.2`, relock,
-  suite, polygon rehearsal, merge, release; then close
-  [#10](https://github.com/dna-seq/just-module-creator/issues/10)). The liaison's 653378092 / 653378660 (0.12.1
-  trial) are superseded by RM616. Daily line: posted 2026-12-21.
+- **0.39 adopted on `build/adopt-0.12` (~07:50 CET), pushed at 5f0ddd2.** Main merged in (92eab7e), override gone,
+  `just-dna-registry>=0.39.0` (15e6fe0). The client floors only format (0.12.1); compiler/enricher sit under its
+  `server`/`compiler` extras, so our lock keeps both at **0.12.0 and S229 never reaches us: compiler 0.12.2 no
+  longer gates anything here** (the earlier "the trio at 0.12.1" reading was the server's floor). Suite at 5f0ddd2:
+  1513 passed, 1 skipped (the roster test green). The one new red was the `/check` partition guard on
+  `rsid_warnings`; read now (5f0ddd2) and SYMPTOMS' WITHDRAWN entry corrected. `catalog_score_terms.csv` is in
+  the installed `RECOGNIZED_SPEC_FILES`. Remaining 0.39 wire items (hint fields, `withheld`, D3) are RM157,
+  `unattended`, to build on the branch before it lands.
+- **Owed before the merge (branch now f32fee2, format floored `>=0.12.1`):** (a) read format 0.12.1's changelog
+  and re-read the liaison's 653378092 / 653378660 for its format half (only the compiler half is superseded);
+  diff `assets/reference_examples/` against format `v0.12.1` and update its README and the changelog's `v0.12.0`;
+  (b) grep `withdrawn` in `skills/` and tool docstrings for other "always refuses" claims; (c) weigh
+  `just-dna-compiler!=0.12.1` with its reason so `uv lock --upgrade` cannot take the S229 release.
+- **Next, in order:** the owed list above and RM157 on the branch; then, once the polygon serves 0.39 (both instances 0.38.8/format 0.11.0
+  at 07:55 CET; the liaison's schedule says polygon 2026-12-23 03:00 CET), rehearse, tell the liaison
+  "rehearsed", merge to main, release within the hour of production moving (backstop 2026-12-26 03:00 CET); close
+  [#10](https://github.com/dna-seq/just-module-creator/issues/10). The liaison's 653378092 / 653378660 (0.12.1
+  trial) are superseded. Daily line: posted 2026-12-21. Kit pin moved to v0.1.398 (overlay, untracked).
 
 **State at 2026-12-21 ~00:55 CET (session 85f0ab30), the person away:**
 
