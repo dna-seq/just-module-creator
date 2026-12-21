@@ -14,6 +14,51 @@ is usable, and what is missing.
 
 ---
 
+## F302 — `draft_from_supplement` reports one build mismatch as 267 separate decisions
+
+**Found:** 2026-12-21 21:00-21:25Z, tester, plugin 0.48.47, installed copy, host MCP · **Severity:** medium (the author is handed 267 decisions where one fact settles all of them) · **Status:** open, ours. Asset `assets/supplement_strand_and_build`.
+
+The probe is the first real supplement to reach the drafter since F295 was fixed: Cho 2024, *Large-scale cross-ancestry genome-wide meta-analysis of serum urate* (PMID 38658550, PMC11043400), Supplementary Data 3 — 270 European lead loci with `SNP`, `Chromosome`, `Position`, `Effect allele`, `Reference allele`, `Effect` — saved to CSV by `read_supplementary(path=…, sheet="ST3", save_from_row=1)`.
+
+Drafted with every column bound, the answer is
+
+```
+270 rows read; 269 terms would be added
+forward 2 (including 0 no_witness), flipped 0, stubbed 267, refused 1, zero dropped 0
+prs_supplement_locus_mismatch: 267 (rs56863140, rs2480712, rs10754894, rs36086195, rs113565903 and 262 more) (stub)
+```
+
+with `next_step: "Preview only, nothing written; 267 term(s) would be stubs to decide."`
+
+The 267 are one fact, not 267: **the supplement is on GRCh37 and the module declares GRCh38.** Our own surface says so in one call —
+
+```
+lookup_old_assembly(chrom="22", start=44324730, ref="C", alts="T")
+→ outcome "recovered", rsids ["rs738408"],
+  "GRCh37 22:44324730 is rs738408 — author that rs-number instead of the coordinate"
+```
+
+— which is the supplement's own row for rs738408 (Ensembl places it at 22:43928850 on GRCh38). The two rows that did *not* mismatch, rs62107261 at 2:422144 and rs553653 at 9:4114353, sit where the two builds agree.
+
+Nothing in the drafter's answer raises the possibility or names the tool. The stub reason is upstream's and correct per row; what is ours is the sentence that reads 267 of 270 rows mismatching as a table-level signal rather than a pile of per-row decisions. An author who takes `next_step` at its word opens 267 stubs by hand.
+
+Either repair is the author's choice, and neither is offered:
+
+- strip the coordinates and let the rsID place each row — the same table by rsID alone drafts 179 forward, 1 flipped, 31 palindromic stubs, 58 strand-ambiguous stubs, nothing refused;
+- declare the module GRCh37, which upstream turns into *every* term a `prs_supplement_strand_not_asked` stub: `prs_supplement_draft.py:479` asks Ensembl for sites only when `spec_genome_build(spec_dir) == "GRCh38"`.
+
+What held in the same probe, and had never been exercised: the strand check writes the complement as the counted allele and keeps the coefficient (rs10910845, published `A`/`C`, Ensembl `T`/`G` at 1:145711946, written `effect_allele=T`, `coefficient=0.0552`); a stub is `effect_allele=<<REPLACE>>` with its coefficient kept, so nothing is guessed; the 31 palindromic stubs are exactly the 31 A/T or C/G pairs in the input; the 58 `strand_ambiguous` are sites whose Ensembl alleles carry both the pair and its complement. `withheld` summed to upstream's refused plus dropped in both runs (1 = 1 + 0, 0 = 0 + 0), so the guard at `tools/passes.py:2730` stayed quiet; the zero-coefficient half of that sum is still unexercised, because no real supplement has published one.
+
+## F303 — `columns` can rebind a header to a field but cannot stop a field being read
+
+**Found:** 2026-12-21 21:10Z, tester, plugin 0.48.47, installed copy, host MCP · **Severity:** low (the escape is editing the file) · **Status:** open, ours, with an upstream half. Asset `assets/supplement_strand_and_build`.
+
+`draft_from_supplement`'s `columns` is documented as *"`columns` binds the rest as `FIELD=HEADER`"*, and that is all it does. A header matching a field's alias list is selected whether or not the author wants that field read: upstream's `prs_supplement_draft._columns` loops the seven fields and takes `aliases` for any the author did not name, and the override parser refuses an empty value (`expected one --column FIELD=HEADER per field`). There is no `start=` that means *do not read a start*.
+
+In the F302 probe that is what forced an edit outside the tool: the sheet's `Position` column matches the `start` alias (`chr_position`, `pos`, `position`, `bp`) on its own, so the rsID-only route — the one `lookup_old_assembly` recommends, and the one that produced a usable draft — needed the saved CSV cut down to four columns by hand before the drafter would take it.
+
+The author-side fix would land upstream (the parser is the enricher's); ours is that the description says what `columns` binds and not that an auto-matched header cannot be dropped.
+
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.
