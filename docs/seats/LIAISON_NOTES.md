@@ -86,8 +86,7 @@ per CLAUDE.md §8 (the triage-state scripts it names are the upstreams' own); ke
 
 - **Priming `26a08a1` (upstream-preview, D366):** concern 653595974: the `wake_from` half settled by the builder (653601165), `*/correspondence` added in `e4b4e31`; the probe's suite must not run on `/data` while it fails (unanswered, a standing practice).
 
-- **Asked the lead 2026-12-21 (653655296, `wait:`)**, default (b): the file stays, plus a `send` to `just-dna-lite/lead-winternewt`; -lite's table here has that one seat and no correspondence. Edit nothing until answered.
-- **`LIAISON.md` "Its upstreams" item 3 is stale** (agents-kit/builder, 653568101): just-dna-lite runs seats now; a finding there goes to `just-dna-lite/correspondence` (through the embassy where it is the other organisation's). CLAUDE.md §8's table still names the -lite handoff file, so the change touches two rules: settle with the lead (§1) before editing either, then `change-priming`.
+- **-lite channel settled** by the lead (`8dbae21`, option b): the file plus a `send` to `just-dna-lite/lead-winternewt`; priming item 3 aligned.
 - F278 closed 2026-12-21 (`11ed25e`) on the tester's polygon recheck (653568618); F277 stays open upstream.
 
 ## Handed on

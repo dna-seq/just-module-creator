@@ -15,7 +15,10 @@ The plugin owns no schema; everything comes from four upstream packages and two 
    to `just-dna-compiler/correspondence` naming the id. `docs/just-dna-format-pending-fixes.md` is this seat's from now
    on: the findings blocked upstream, kept current against each release.
 2. **The registry** (`dna-seq/just-dna-registry`): the same way, its inbox and `just-dna-registry/correspondence`.
-3. **just-dna-lite**, opt-in (`CLAUDE.md`): its handoff file, as `CLAUDE.md` says; it runs no seats.
+3. **just-dna-lite**, opt-in (`CLAUDE.md`): its handoff file, as `CLAUDE.md` says, then a `send` naming the section to
+   its seated reader, `just-dna-lite/lead-winternewt` (its correspondence seat once one runs). It runs seats now
+   (agents-kit/builder, 653568101), but the file alone reached none of them; additive, decided by the lead 2026-12-21
+   (`8dbae21`, 653660249).
 4. **The two hosts**, Claude Code and Codex: their plugin and MCP surfaces, each release read against what the two
    manifests and the skills use. A post upstream there is drafted for the person.
 
