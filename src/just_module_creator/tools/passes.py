@@ -1224,14 +1224,23 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 "clin_sig was not compared (`clin_sig_no_record`): unchecked, not agreed. A "
                 "right-shifted indel spelling is one cause; ClinVar files indels left-aligned."
             )
-        withdrawn = _withdrawn_lines(getattr(result, "rows", []) or [])
-        if withdrawn:
+        placed, unplaced = _withdrawn_lines(getattr(result, "rows", []) or [])
+        if placed:
             warnings.append(
-                f"{len(withdrawn)} rsID(s) dbSNP withdrew (rsid_status=withdrawn in "
-                "resolution.csv): " + "; ".join(withdrawn) + ". validate_module and "
-                "compile_module refuse such a row in best_effort as well as strict. The "
-                "remedy is the module's: drop the rsID and keep the coordinates, through a "
-                "logged edit (module-curate; resolution.md point 5)."
+                f"{len(placed)} rsID(s) dbSNP withdrew, still placed (rsid_status=withdrawn in "
+                "resolution.csv): " + "; ".join(placed) + ". compile_module warns "
+                "rsid_retracted_but_placed and uses the archived placement, in best_effort and "
+                "strict. Whether the claim resting on the rsID still holds is the pilot's call; "
+                "to drop the rsID and keep the coordinates, re-key the row through a logged edit "
+                "(module-curate; resolution.md point 5)."
+            )
+        if unplaced:
+            warnings.append(
+                f"{len(unplaced)} rsID(s) dbSNP withdrew, with no placement (rsid_status=withdrawn "
+                "in resolution.csv): " + "; ".join(unplaced) + ". validate_module and "
+                "compile_module refuse such a row in best_effort as well as strict. Author the "
+                "coordinates from a source you read, or drop the row, through a logged edit "
+                "(module-curate; resolution.md point 5)."
             )
         warnings += await run_sync(lambda: _checks_awaiting_a_rederive(target))
         # RM155 (issue #9): a site this run left with no `ref` leaves every haplotype not
@@ -1418,25 +1427,31 @@ def _checks_awaiting_a_rederive(spec_dir: Path) -> list[str]:
     ]
 
 
-def _withdrawn_lines(rows: list[Any]) -> list[str]:
+def _withdrawn_lines(rows: list[Any]) -> tuple[list[str], list[str]]:
     """The rows `resolution.csv` marks `rsid_status=withdrawn`, one line per rsID, sorted (F190).
 
-    From 0.11 an offline enrichment records a withdrawal for every rsID dbSNP lists as
-    unsupported (the `dbsnp_history` lane), and the compile then refuses the row in both modes.
-    Upstream says so only in a log line, so the answer read `success` with no warning while the
-    sidecar it had just written carried the verdict. Reading it back is ours.
+    Returned as (placed, unplaced), because 0.12 split the compile's answer (upstream RM546, D13):
+    a withdrawal a row still places compiles in both modes with `rsid_retracted_but_placed`, and
+    one nothing places is refused in both. Upstream says so only in a log line at enrich time, so
+    the answer read `success` while the sidecar it had just written carried the verdict. Reading
+    it back is ours. An rsID with one placed and one unplaced row counts as placed.
     """
-    lines: dict[str, str] = {}
+    placed: dict[str, str] = {}
+    unplaced: dict[str, str] = {}
     for row in rows:
         if getattr(row, "rsid_status", None) != "withdrawn":
             continue
         rsid = str(getattr(row, "rsid", "") or getattr(row, "variant_key", "") or "?")
         chrom, start = getattr(row, "chrom", None), getattr(row, "start", None)
         ref, alts = getattr(row, "ref", None), getattr(row, "alts", None)
-        place = f" at {chrom}:{start}" if chrom and start is not None else ""
-        allele = f" {ref}>{alts}" if place and ref and alts else ""
-        lines[rsid] = f"{rsid}{place}{allele}"
-    return [lines[key] for key in sorted(lines)]
+        if chrom and start is not None:
+            allele = f" {ref}>{alts}" if ref and alts else ""
+            placed[rsid] = f"{rsid} at {chrom}:{start}{allele}"
+        else:
+            unplaced[rsid] = rsid
+    for rsid in placed:
+        unplaced.pop(rsid, None)
+    return [placed[k] for k in sorted(placed)], [unplaced[k] for k in sorted(unplaced)]
 
 
 def _different_event_lines(rows: list[Any]) -> list[str]:

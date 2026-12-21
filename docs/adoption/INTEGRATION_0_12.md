@@ -241,10 +241,10 @@ Each heading of the doc at v0.12.1, verbatim, with the ledger rows that cover it
 The finder's table above locates evidence; these are the lead's calls on its possible gaps. Each owed row is built under RM162 in `docs/ROADMAP.md`, which names this ledger as its list; a row turns `carried` with the commit that carries it.
 
 - gap 1 (SYMPTOMS entries for the 12 new codes are uncommitted) — carried: 1f5e47c (SYMPTOMS.md decodes all twelve codes)
-- gap 2 (pgs.md is pre-0.12 on floors.) — owed: RM162
-- gap 3 (module-weights/GUIDE.md:95,99,145 contradicts RM542.) — owed: RM162
-- gap 4 (The resolution dossier is stale on RM547) — owed: RM162
-- gap 5 (enrich_module's withdrawn warning is stale on RM546) — owed: RM162
+- gap 2 (pgs.md is pre-0.12 on floors.) — carried: cf6f4d4 (pgs.md teaches `weight_coverage_floor`, blank as 1.0, `match_rate_floor` deprecated)
+- gap 3 (module-weights/GUIDE.md:95,99,145 contradicts RM542.) — carried: 5358495 (module-weights sends a model's coefficients to `model_terms.csv` / `catalog_score_terms.csv`)
+- gap 4 (The resolution dossier is stale on RM547) — carried: 9155568 (resolution.md, module-enrich and module-compile: reverse carries `rsid_status`/`fetched_at`, `fetched_at` dates a withdrawal)
+- gap 5 (enrich_module's withdrawn warning is stale on RM546) — carried: f498372 (`passes._withdrawn_lines` splits placed (warns) from unplaced (refused); both measured on compiler 0.12.0)
 - gap 6 (C1 `not_asked` is not projected.) — owed: RM162
 - gap 7 (RM495 step 3 is untaught.) — owed: RM162
 - gap 8 (The SYMPTOMS panel entry) — owed: RM162

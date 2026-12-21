@@ -40,7 +40,7 @@ independently, so per-variant weights in the module would be dead data
 (`schema/src/just_dna_format/pgs.py`). The audience is a scoring consumer, not a genotype
 annotator — nothing in this table has a locus, and no VCF row will ever join to it. What the module
 adds over a bare list of ids is the **validity envelope**: which superpopulation the score was
-validated in, what variant-match floor invalidates a result, and whether the score may be read as an
+validated in, what share of the score's weight a sample must match before a result counts, and whether the score may be read as an
 absolute risk at all.
 
 The three envelope columns are called *one-way-door fields* upstream and were pinned from day one "so
@@ -69,7 +69,8 @@ a consumer can refuse or caveat an out-of-ancestry application instead of silent
 | `trait_efo_id` | **author.** Shape-checked as an ontology CURIE by `vocab.validate_trait_ids` (`vocab.py`); existence is never checked |
 | `note`, `group` | **author.** Free text. `group` is a module-local grouping label with no vocabulary |
 | `training_ancestry`, `training_cohort` | **author.** The validity envelope. The PGS Catalog publishes its own development ancestry (`just-prs` reads it as `score_development_ancestry.parquet`, `prs_catalog.py,691`), so this is a *human narrowing* of it, not a copy |
-| `match_rate_floor` | **author.** The floor only. The observed per-sample match rate is a measurement and is consumer-side by design (`pgs.py`) |
+| `weight_coverage_floor` | **author.** The floor only: the least share of the score's total absolute weight (the constant excluded) a sample must match. The observed coverage is a measurement and is consumer-side by design (`pgs.py`). Since 0.12 (D15) |
+| `match_rate_floor` | **author, deprecated.** The count-based floor since 0.4. Still compiles; a compile warns `match_rate_floor_deprecated`, and it is removed at 1.0. Write `weight_coverage_floor` instead |
 | `research_tier` | **author.** `research_only` / `calibrated` |
 | `module` (parquet only) | **compiler-stamped.** Not a CSV column; measured as the first column of `pgs.parquet`. Authoring it in the CSV is rejected by `extra="forbid"` |
 | `_genome_build` | **loader-injected private attr**, never a column, absent from `model_dump()` so it moves no signature (`base.py`) |
@@ -165,9 +166,12 @@ truncated to 12 hex chars.
 - **`training_cohort`** — free text, and the only place sub-superpopulation precision can live: a
   Northwest-European-trained score applied to a Finnish or Ashkenazi sample is out of envelope in a way
   `EUR` cannot express (`pgs.py`). Routinely misread as decoration; it is the honest half.
-- **`match_rate_floor`** — `[0,1]`, *the author's floor*, never a measurement. Its meaning is "below
-  this, the computed score is invalid". See gotcha 2 for why the metric it names is the weaker of the
-  two the consumer actually computes.
+- **`weight_coverage_floor`** — `[0,1]`, *the author's floor*, never a measurement: the least share
+  of the score's total absolute weight, the constant excluded, that a sample must match before the
+  computed score counts. **Empty means 1.0** (the field's own description), so a blank is a strict
+  floor, not an absent one. Gotcha 2.
+- **`match_rate_floor`** — deprecated (D15): the older floor, counted in variants rather than in
+  weight. Do not write it in a new row; see gotcha 2 for an inherited one.
 - **`research_tier`** — pins **as data** that a PRS is a within-reference Z/percentile and never an
   ancestry-calibrated absolute risk; upstream adds that `|Z| >= 2.5` in a healthy proband is a
   population-stratification signal, not a disease prediction (`pgs.py`). Nothing enforces it.
@@ -207,23 +211,27 @@ Ordered by how likely a first-timer is to hit them.
    > **Guard.** Run `check_identifiers` and read `pgs_tally` beside `pgs_check_skipped`: an empty
    > `pgs` list is *nothing needs attention* only while that field is null. Still put the score's name
    > in `note` — a reviewer reading the row should not have to re-derive which score it is.
-2. **`match_rate_floor` names the metric the reference consumer has concluded is the wrong gate.**
-   `just-prs` gates coverage on **weight-mass coverage (C_wt)**, not the count match rate, and says why:
+2. **The floor is counted in weight, and the count-based column is deprecated (D15).** `just-prs`
+   gates coverage on **weight-mass coverage (C_wt)**, not the count match rate, and says why:
    *"WGS reference-restoration fills absent loci as hom-ref, inflating count match_rate to ~100% for
    every model (destroying its discriminative power) while leaving C_wt honest"*
-   (`just-prs/just-prs/src/just_prs/quality.py`; the same argument at
-   `enrich.py`, "Gating on the count `match_rate` inverts this (F9/F20)"). **Cost:** on a WGS
-   sample — which is what just-dna-lite feeds it — a filled `match_rate_floor` passes vacuously, so the
-   column protects a chip sample and not a genome. The format has **no** C_wt floor column. Fill
-   `match_rate_floor` anyway (it is the only floor that exists), and record the C_wt expectation in
-   `note` until a column exists.
-3. **Real modules ship it blank on every row, and blank means unknown.** `match_rate_floor` is
-   `float | None`; a blank cell is *no floor declared*, never `0.0` and never "any match rate is fine".
-   **Cost today is zero and that is the trap** — nothing reads the column, so a blank costs nothing
-   until the first consumer honours it, at which point a blank row is indistinguishable from a row whose
-   author decided no floor applies. Same three-valued reading for `research_tier`: blank is *not*
-   `calibrated` and *not* `research_only`; a consumer must withhold, and the safe withholding is to
-   refuse the absolute-risk reading.
+   (`just_prs.quality`). 0.12 aligned the format with it: `weight_coverage_floor` states the floor
+   as a share of the score's absolute weight, and `match_rate_floor` now compiles with the warning
+   `match_rate_floor_deprecated`, its behaviour unchanged, until it is removed at 1.0. **Where a row
+   states both, `weight_coverage_floor` applies** and the warning says so. An inherited module: move
+   each row's floor into `weight_coverage_floor` only if the author meant a weight share; a count of
+   0.8 and a weight share of 0.8 are different gates, so the value is the author's to restate, not a
+   rename. Log the move with `record_override`.
+3. **A blank floor is strict, not absent.** `weight_coverage_floor` is `float | None`, and its field
+   description reads *"Empty means 1.0"*: a blank row asks for every weighted term to be matched. A
+   score with many terms is rarely matched whole on a chip sample, so decide the floor and write it.
+   `match_rate_floor` read blank as *no floor declared*; that reading does not carry over. Blank
+   `research_tier` is still unknown: not `calibrated` and not `research_only`, and the safe
+   withholding is to refuse the absolute-risk reading.
+   **The rows of one `pgs_id` must agree.** Once any row of a `pgs_id` sets `model` or
+   `weight_coverage_floor`, the compiler (`scoring.binding_errors`) refuses rows of that id that
+   differ on `model`, `scoring_digest`, `training_ancestry`, `match_rate_floor` or
+   `weight_coverage_floor`, so a pleiotropic score carries one envelope across its traits.
 4. **Two ancestry vocabularies that share three letters, and merging them is forbidden.**
    `pgs.VALID_TRAINING_ANCESTRY` is 1000G superpopulations (`EUR EAS AFR AMR SAS multi`, uppercase);
    `vocab.RECOMMENDED_ANCESTRY_GROUPS` is gnomAD's population list (`nfe fin asj ami mid remaining …`,
@@ -289,7 +297,6 @@ Ordered by how likely a first-timer is to hit them.
 - **Bins.** A PRS yields a Z/percentile *within a matched reference distribution*, "a shape the format
   does not bin" (`pgs.py`, RM16). `pgs.csv` is a *declared interface* like `GenePanelSpec`, not a
   `measure → phenotype` binning table, so do not reach for `MeasureBinRow`'s `unresolved` sentinel here.
-- **A C_wt / weight-mass-coverage floor.** Only the count-based `match_rate_floor` exists. See gotcha 2.
 - **Any existence check on `pgs_id`.** No enricher pass, no lookup tool, no compiler check, and the
   column is not in `REDUNDANCY_BEARING` — so it is not even *documented* as a cell an author must
   source independently.
@@ -303,7 +310,7 @@ Ordered by how likely a first-timer is to hit them.
   example that records what this table broke. A first one would need: two or more real Catalog
   accessions from a page that was actually read (the design generalized from one score), at least one
   row with a `training_cohort` narrower than its `training_ancestry` so the sub-superpopulation case is
-  exercised, `match_rate_floor` filled on every row with the reason in `note`, `research_tier` filled on
+  exercised, `weight_coverage_floor` filled on every row with the reason in `note`, `research_tier` filled on
   every row, a `licensing.csv` naming the PGS Catalog's terms, a `README.md` (the registry projects it
   onto the card), and a README section stating the measured facts above — all-zero card, vacuous
   `fully_resolved`, and skipped by the lite annotator.
@@ -383,12 +390,11 @@ from a module to that call. Missing, concretely:
   genotype annotator at all. What breaks today: an author can publish a curated score panel and no user
   can act on it — the app can compute every one of those scores and will not, because the ids arrive in
   the wrong half of the process.
-- **Honour `match_rate_floor` as a per-score gate — and say which metric you gated on.** Ask: pass the
-  module's floor into `min_match_rate`, and where `weight_mass_coverage` is known, gate on C_wt and
-  report that the module's declared floor was the count metric. What breaks today: the only
+- **Honour `weight_coverage_floor` as a per-score gate.** Ask: gate each score on C_wt against the
+  module's floor (blank meaning 1.0), and fall back to a deprecated `match_rate_floor` only where the
+  row states no weight floor, saying which metric the gate used. What breaks today: the only
   machine-readable "this result is invalid" statement a module can make is silently discarded, and a
-  score computed at 12% coverage is presented beside one at 98%. (The upstream half of this ask is a
-  C_wt floor column in the format; do not fabricate one in `note` and call it structured.)
+  score computed at 12% coverage is presented beside one at 98%.
 - **Give the envelope a fourth leg and a refusal.** Ask: pass `training_ancestry` + `training_cohort`
   into `assess_ancestry_coherence` as the module's declared envelope, and let
   `research_tier == "research_only"` suppress the absolute-risk estimate rather than caveat it. What

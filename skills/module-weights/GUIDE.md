@@ -3,7 +3,7 @@ name: module-weights
 description: >-
   What `weight` means, who may write it, and why no tool fills it. Covers the sign convention and the
   warning that cannot fire, declaring a scale in `weighting:`, why a published GWAS beta is not a
-  weight and sits beside the column rather than inside it, what `pgs.csv` actually is, and how the
+  weight and sits beside the column rather than inside it, where a scored model's coefficients go, and how the
   reference corpus and real submitted modules are exact inverses of each other on this one column.
   Triggers: "weight", "what weight should I use", "GWAS beta", "effect size", "can I use the GWAS
   value", "weighting", "scale", "normalise weights", "PRS weights", "pgs.csv", "net weight",
@@ -90,19 +90,23 @@ your declaration is not wired to it.** The caveat you write lands three lines fr
 connects them. **Guard:** write the scale into `weighting:` **and** into the README, and keep the row's
 own `conclusion` self-sufficient — a reader may see the sum without ever seeing the scale.
 
-## What `pgs.csv` is, and is not
+## `weight` is not a score's coefficient
 
-**Per-variant PGS weights are not in the format.** `pgs.csv` is a **manifest of published scores** — a
-pointer to a PGS Catalog id plus the envelope it is valid in — not a table of per-variant coefficients.
-This plugin does not compute a polygenic score, and neither does anything downstream of it today.
+`weight` is your judgement of one finding. **A scored model's per-variant coefficients have tables of their
+own** (format 0.12): a local model's terms go in `model_terms.csv`, its outcome in `meta.csv`; a
+PGS Catalog score is named in `pgs.csv`, and once a row there binds it to a local `model`, `enrich_module`
+fetches the score's terms into `catalog_score_terms.csv`. Never copy a coefficient into `weight` to make a
+row look scored: the consumer evaluates the model from its own tables, and `weight` would then hold a copy
+of a value another table checks. Which table a model needs is in
+[`module-tables`](../module-tables/GUIDE.md) (`references/model_terms.md`, `references/pgs.md`).
 
-⚠️ **CHECK — a fabricated PGS id validates, lints clean and compiles.** Nothing resolves the identifier
-against the Catalog, anywhere on the surface. **Guard:** take the id from a Catalog record you actually opened, and
-say in the README which score it names.
+⚠️ **CHECK — a fabricated PGS id validates, lints clean and compiles.** The shape `PGS` plus digits is
+all a compile checks. **Guard:** take the id from a Catalog record you actually opened, run
+`check_identifiers` and read its `pgs_tally` beside `pgs_check_skipped`, and say in the README which
+score it names.
 
-`pgs.csv` also carries **no coordinate columns at all**, so resolution never reaches it and a consumer
-joins it on `rsid` + `genotype`. That is a different fact from the positional tables' fill, with a
-different remedy — [`module-curate`](../module-curate/GUIDE.md) has the split.
+`pgs.csv` carries **no coordinate columns**, so resolution never reaches it; a bound score's loci are placed
+in `catalog_score_terms.csv` instead.
 
 ## How to choose a number, defensibly
 
@@ -142,7 +146,8 @@ independent judgement a copy.
 **Nothing normalises across modules.** Two modules' weights are not comparable and nothing says so at
 the point of use.
 
-**Nothing computes a polygenic score here.** `pgs.csv` points at one; it does not carry one.
+**Nothing computes a score here.** A module carries a model's terms (`model_terms.csv`, or a bound
+Catalog score's `catalog_score_terms.csv`); the consumer counts alleles and evaluates them.
 
 **Nothing checks a weight against anything.** The one warning keys on an axis you may correctly have
 withheld.
