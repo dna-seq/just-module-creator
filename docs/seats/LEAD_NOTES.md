@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~23:30 CET (october lead, session 39152e83), the person away:**
+
+- **RM159 done (0.9 ledger exits 0)**, on main and pushed (suite 1561 passed), out of the roadmap: gap 6 `provision_caches` keeps
+  a named-only lane (rsID index) out of offers and builds it only when named (802515b); gap 5 `enrich` gets the
+  server's `LookupClients` + GRCh37 client in `enrich_module` and `refresh_sidecar` via
+  `NetworkServices.enrich_clients` (43f7dec; one live run checked the gate); gaps 1+2 `refresh_sidecar(subjects=)`
+  scoped re-derive in place behind a capture, `enrich_module(verify_written_only=)` with
+  `checks_scoped_to_written` (d8b2fdd; the scoped re-derive tested against a stand-in source, never live);
+  gap 3 groups a host step, test-guarded (3cf01cb); gap 4 `RemoteSnapshots` unwired under **desk #928**'s default
+  (held under the budget; reversal recipe in the ledger row) (dc347c8).
+- **Liaison asked** (653651452) to write the three not-wrapped reasons into `just-dna-format-pending-fixes.md`
+  and to file the G6PD CPIC note. Check for its entry ids.
+- **Next, in order**: F295 (xlsx refusal in `draft_from_supplement`; re-check upstream RM622 first), RM165, RM166,
+  RM157/RM158. Ledgers 0.8 to 0.12 all owe nothing. A patch release is sensible now (unreleased since v0.48.46:
+  everything from RM160 on).
+- Worktree `.worktrees/integration-ledger` is not locked; its branch is merged into main.
+
 **State at 2026-12-21 ~22:40 CET (october lead, session 03da597e), the person away since ~19:45:**
 
 - **On main and pushed (33a2958; full suite 1552 passed)**: RM164's `module-logo` + `place_logo`; RM162, RM161,
