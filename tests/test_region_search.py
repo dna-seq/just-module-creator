@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+import httpx
 import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
@@ -22,6 +23,7 @@ from just_dna_enricher.locations import resolve_ensembl_reference
 from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
 from just_dna_format.vrs import normalize_chrom
 from just_dna_registry import RegistryError
+from just_dna_registry.services.lanes import RANGE_LANE, RANGE_ORDER, RANGE_TABLE
 
 from just_module_creator.settings import Settings
 from just_module_creator.tools import research
@@ -244,8 +246,9 @@ class _RangeRegistry:
     so a page cut that differed between the routes would show here.
     """
 
-    def __init__(self, refuse: RegistryError | None = None) -> None:
+    def __init__(self, refuse: Exception | None = None, reference: Path | None = None) -> None:
         self.refuse = refuse
+        self.reference = reference
         self.asked: list[tuple[Any, ...]] = []
 
     def lane_range(
@@ -254,7 +257,8 @@ class _RangeRegistry:
         self.asked.append((lane, table, chrom, start, end, limit))
         if self.refuse is not None:
             raise self.refuse
-        reference = resolve_ensembl_reference()
+        assert (lane, table) == (RANGE_LANE, RANGE_TABLE), "the one lane the server ranges"
+        reference = self.reference or resolve_ensembl_reference()
         assert reference is not None
         window = variants_in_region_reader(
             reference, normalize_chrom(chrom) or chrom, start, end, limit=limit
@@ -267,7 +271,7 @@ class _RangeRegistry:
             "start": start,
             "end": end,
             "rows": [dataclasses.asdict(row) for row in window.rows],
-            "order": "by trimmed start, then id, then ALT, then ref",
+            "order": RANGE_ORDER,
             "limit": limit,
             "truncated": window.truncated,
         }
@@ -338,6 +342,64 @@ async def test_the_registry_route_cuts_pages_where_the_local_one_does(
         assert await _walk(make_client, first, _routed("registry")) == await _walk(
             make_client, first
         )
+
+
+async def test_with_no_lane_here_the_registry_lists_the_window(
+    make_client, ensembl_core, tmp_path, monkeypatch
+) -> None:
+    # The case RM156 exists for: `auto`, no `ensembl` lane on this machine, a registry that
+    # holds one. The registry's copy is the core built above; this machine's is then empty.
+    here = await _call(make_client, {"chrom": "7", "start": 117559588, "end": 117559596})
+    reference = resolve_ensembl_reference()
+    assert reference is not None and len(here.rows) == 5
+    empty = tmp_path / "no_ensembl_here"
+    empty.mkdir()
+    monkeypatch.setenv("JUST_DNA_ENSEMBL_CACHE", str(empty))
+    stub = _RangeRegistry(reference=reference)
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+
+    there = await _call(
+        make_client, {"chrom": "7", "start": 117559588, "end": 117559596}, _routed("auto")
+    )
+    assert there.route.answered_by == "registry" and there.route.lanes_local == []
+    assert "missing ensembl" in there.route.why
+    assert there.rows == here.rows and len(stub.asked) == 1
+
+
+@pytest.mark.parametrize(
+    ("answer", "says"),
+    [
+        ({"rows": [], "order": RANGE_ORDER}, "without `rows` and `truncated`"),
+        ({"rows": [{"id": "rs113993960", "chrom": "7"}], "truncated": False}, "lacks a field"),
+    ],
+)
+async def test_a_registry_answer_in_another_shape_is_refused_not_misread(
+    make_client, ensembl_core, monkeypatch, answer, says
+) -> None:
+    class _Odd(_RangeRegistry):
+        def lane_range(self, *a: Any, **kw: Any) -> dict[str, Any]:
+            return answer
+
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: _Odd())
+    with pytest.raises(ToolError, match="Nothing was listed") as refused:
+        await _call(
+            make_client, {"chrom": "7", "start": 117559588, "end": 117559596}, _routed("registry")
+        )
+    assert says in str(refused.value)
+
+
+async def test_an_unreachable_registry_is_said_with_the_route_and_the_remedy(
+    make_client, ensembl_core, monkeypatch
+) -> None:
+    stub = _RangeRegistry(refuse=httpx.ConnectError("name resolution failed"))
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+    with pytest.raises(ToolError, match="Nothing was searched") as refused:
+        await _call(
+            make_client, {"chrom": "7", "start": 117559588, "end": 117559596}, _routed("registry")
+        )
+    said = str(refused.value)
+    assert "name resolution failed" in said and "JMC_SNAPSHOT_ROUTE=registry" in said
+    assert "does hold the `ensembl` lane" in said
 
 
 @pytest.mark.parametrize(

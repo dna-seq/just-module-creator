@@ -157,7 +157,7 @@ what this machine's Ensembl snapshot records there, one ALT per row with its rsI
 module's claim, so check each one you keep with `lookup_variant` and leave its genotype, weight and
 conclusion to [`module-curate`](../module-curate/GUIDE.md). A cut list says `truncated` and ends on a
 whole position; its `next_step` is the exact call for the rest (a window, even when you asked by gene).
-Without the `ensembl` lane it refuses and names `provision_caches`; no registry lists a window yet.
+Without the `ensembl` lane the registry lists the window instead (`route.answered_by` says `registry`); offline, or where the registry cannot, it refuses and names `provision_caches`. A gene still needs the `mane` lane here.
 
 ## The release you drafted from is recorded for you
 

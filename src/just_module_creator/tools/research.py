@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+import httpx
 from anyio.to_thread import run_sync
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -205,7 +206,7 @@ CLAIMS_RELEASE = (0, 31)
 CLAIMS_LIMIT_MAX = 1000
 
 #: `variants_in_region`'s ceiling on rows, the order of the registry's `lane_max_rows`, so the
-#: answer keeps its shape once a registry route lists windows too (registry S37).
+#: answer keeps its shape on both routes (registry S37's `lane_range`, RM156).
 REGION_LIMIT_MAX = 1000
 
 
@@ -701,7 +702,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             title="List the variants in a gene or region",
             read_only_hint=True,
             idempotent_hint=True,
-            open_world_hint=False,
+            open_world_hint=True,
         )
     )
     async def variants_in_region(
@@ -826,7 +827,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                         limit=limit,
                     )
                 )
-            except RegistryError as exc:
+            except (RegistryError, httpx.HTTPError) as exc:
+                # An httpx error is the registry unreachable (no answer at all), said the same
+                # way as a refusal, so the route and the remedy reach the caller either way.
                 held = "ensembl" in route.lanes_local
                 raise ToolError(
                     f"Nothing was searched: the call was routed to {describe(target, settings)}, "
@@ -840,13 +843,27 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                         "`lookup_variant`."
                     )
                 ) from exc
-            rows = [
-                RegionVariantRow(
-                    rsid=r["id"], chrom=r["chrom"], start=r["start"], ref=r["ref"], alt=r["alt"]
+            listed = answer.get("rows") if isinstance(answer, dict) else None
+            cut = answer.get("truncated") if isinstance(answer, dict) else None
+            if not isinstance(listed, list) or not isinstance(cut, bool):
+                raise ToolError(
+                    f"Nothing was listed: {describe(target, settings)} answered the window "
+                    "without `rows` and `truncated` (registry 0.39's range answer), so its "
+                    f"answer could not be read. {route.why}"
                 )
-                for r in answer["rows"]
-            ]
-            truncated = bool(answer["truncated"])
+            try:
+                rows = [
+                    RegionVariantRow(
+                        rsid=r["id"], chrom=r["chrom"], start=r["start"], ref=r["ref"], alt=r["alt"]
+                    )
+                    for r in listed
+                ]
+            except (KeyError, TypeError) as exc:
+                raise ToolError(
+                    f"Nothing was listed: a row from {describe(target, settings)} lacks a field "
+                    f"this tool reads (`id`, `chrom`, `start`, `ref`, `alt`): {exc!r}."
+                ) from exc
+            truncated = cut
 
         next_step = None
         if truncated and rows:

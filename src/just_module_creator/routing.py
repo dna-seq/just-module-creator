@@ -85,10 +85,10 @@ AnsweredBy = Literal["local", "registry", "local_online_after_registry_miss", "u
 #: of our tools changes behaviour. Empty tuple = no lane, so no routing decision.
 LANES_FOR: dict[str, tuple[str, ...]] = {
     "lookup_variant": ("ensembl", "clinvar"),
-    # RM148: the window search reads only the `ensembl` lane. No registry route lists a
-    # window yet (registry S37), so a route out is refused by the tool rather than taken.
-    # A gene's span comes from the `mane` lane, which is not routed: its absence is
-    # `gene_span`'s own `no_snapshot`, said by the tool.
+    # RM148: the window search reads only the `ensembl` lane; a route out asks the
+    # registry's `lane_range` (registry 0.39, S37; RM156). A gene's span comes from the
+    # `mane` lane, which is not routed: its absence is `gene_span`'s own `no_snapshot`,
+    # said by the tool.
     "variants_in_region": ("ensembl",),
     "lookup_citation": (),
     "lookup_identifier": (),
