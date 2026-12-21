@@ -30,6 +30,7 @@ from just_dna_registry.models.api import (
     PgxCheck,
     PlacementSummary,
     RefMismatchEntry,
+    RsidWarningEntry,
     SpellingSummary,
     StaleRsidEntry,
     VrsCoverage,
@@ -333,6 +334,12 @@ _ONE_EACH = {
     "clin_sig_not_checked": "no_snapshot",
     "stale_rsids": [
         StaleRsidEntry(rsid="rs1800562", state="merged", current="rs1800563", fatal=False)
+    ],
+    "rsid_warnings": [
+        RsidWarningEntry(
+            rsid="rs1800562", state="withdrawn", code="rsid_retracted_but_placed",
+            warning="dbSNP withdrew rs1800562, but a resolution row still places it",
+        )
     ],
     "par_twins_dropped": ["rs2534636 Y:2786855"],
     "vrs": VrsCoverage(

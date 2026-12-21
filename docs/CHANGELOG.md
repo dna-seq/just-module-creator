@@ -22,6 +22,7 @@ on our side, so agents in sibling repos are not surprised.
   - The skills teach 0.12's authored surface: `meta.csv`'s model outcome columns, `pgs.csv`'s `model` and `scoring_digest` binding, where a symbolic allele's `start` sits (the padding base, compiler S222, in the haplotype dossier), and module-101 no longer says symbolic alleles are outside the grammar (`<DEL:5>` has been accepted since 0.6).
   - The reference examples are unchanged at `v0.12.0` (diff empty); their README says so.
   - Registry client `>=0.39.0` (it recognises all three 0.12 tables, D2), so the trial override on format is gone. The client floors format at 0.12.1 and leaves compiler and enricher to us: the lock holds both at 0.12.0.
+  - `registry_check` lists 0.39's `rsid_warnings` in `non_blocking`, in upstream's words: a withdrawn rsID that a resolution row still places now warns in both modes instead of refusing (`rsid_retracted_but_placed`), and SYMPTOMS' WITHDRAWN entry says so.
 
 - **`registry_publish` returns what it just published** ([#10](https://github.com/dna-seq/just-module-creator/issues/10), from a polygon delete and republish): with `published.json` already holding that version and target, it returned the earlier receipt, whose digest named bytes the registry no longer served, beside a note telling the caller to commit it. Now every accepted publish appends its own receipt and returns it; the earlier one stays as history, and the note says which of `canonical_id`, `artifact_digest` and `content_signature` moved.
 

@@ -561,7 +561,10 @@ so. **Silent when no attestation exists** — an unenriched module is the ordina
 
 **`<key>: dbSNP has WITHDRAWN <rsid> — the variant itself was retracted`**
 It is the one refusal here that **fires in `best_effort` too** — unlike a
-merged or an absent rsID, which warn. dbSNP withdrew the variant, so the annotation resting on it may
+merged or an absent rsID, which warn — **unless something still places the rsID**: since 0.12 a
+withdrawn rsID that a resolution row places warns in both modes instead (`rsid_retracted_but_placed`;
+`registry_check` lists it in `non_blocking` as a currency warning). That row's coordinate is still
+usable; whether the claim resting on the rsID still stands is the pilot's to judge. dbSNP withdrew the variant, so the annotation resting on it may
 be describing nothing. Remove the row or re-key it onto a coordinate. Since 0.11 an offline
 enrichment records it for every rsID dbSNP lists as unsupported (the `dbsnp_history` lane), so a
 module that compiled under 0.10 can meet it after a re-derive. The pre-flight catches this; `compile` already refused it in both modes, so it is the failure moving

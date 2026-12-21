@@ -252,6 +252,7 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "clin_sig_conflicts",
         "clin_sig_not_checked",
         "stale_rsids",
+        "rsid_warnings",
         "par_twins_dropped",
         "vrs",
         "notes",
@@ -497,6 +498,15 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
         out.non_blocking.append(
             f"{len(moved)} rsID(s) are no longer current: {_listed(moved, '; ')}. Not a publish "
             "gate; the current rsID is the one other sources will name."
+        )
+    # 0.39 (format 0.12, RM546): a withdrawn rsID that a resolution row still places warns in
+    # both modes instead of refusing, and lands here rather than in `stale_rsids`. Upstream's
+    # own words carry the reason, so they are passed through, never re-worded.
+    if e.rsid_warnings:
+        warned = [f"{w.rsid} ({w.state}): {w.warning}" for w in e.rsid_warnings]
+        out.non_blocking.append(
+            f"{len(warned)} rsID(s) drew a currency warning that does not refuse: "
+            f"{_listed(warned, '; ')}."
         )
 
     answered = [(key, items, advice) for key, items, advice in _causes(e) if items]
