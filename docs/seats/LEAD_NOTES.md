@@ -4,6 +4,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~08:40 CET (session 74b93411), the person away:**
+
+- **RM156 built on `build/adopt-0.12`, pushed at bd9ce52**: `variants_in_region` routes to the registry's
+  `lane_range` (no `ensembl` lane here, or `JMC_SNAPSHOT_ROUTE=registry`); page cut measured against a stub built as
+  0.39's `range_rows` builds its answer (upstream reader, `asdict` rows); a registry refusal says why and the
+  remedy, never empty, never a local substitute. 6 new tests red on bd9ce52~1. Full suite on bd9ce52: 1526 passed,
+  1 skipped (`data/interim/suite_20261221T073237Z.log` in the worktree). State: until the polygon serves 0.39, then
+  one window and one cut page live with `JMC_SNAPSHOT_ROUTE=registry`, compared with the local lane.
+- **Known limit, not filed**: a gene's window needs this machine's `mane` lane on either route (the registry serves
+  no span; rebuilding `gene_span`'s union from keyed `mane` rows would be a second upstream reader). File an S to the
+  registry for a span route only if a real author hits it.
+- **Not done yet**: a fresh auditor's read of RM156 against its item (the role's step after a build); do it before
+  the branch merges. Everything else in the 08:20 block stands (owed upstream move, liaison note, Next).
+
 **State at 2026-12-21 ~08:20 CET (session a8dc83ee), the person away:**
 
 - **`build/adopt-0.12` at f310dd4, pushed** (main merged in at dd7e164). Full suite on 654e01b: 1521 passed,
