@@ -4,20 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-21 ~23:55 CET (october lead, session ee56bd00), the person away:**
+**State at 2026-12-22 ~00:50 CET (october lead, session ee56bd00), the person away:**
 
-- **RM167 done** (2623773, pushed, suite 1577 passed): `read_supplementary`'s `save_estimate_column` and
-  `save_keep_column`/`save_keep_values`; Bell 2021 Ferritin #4: 0 → 40 terms of 42. Moved to ROADMAP_HISTORY.
-- **F302, F303 fixed** (the tester's, from Cho 2024 urate): the drafter names a mostly-locus-mismatch table once
-  as a likely build, with `lookup_old_assembly` and both repairs; `draft_from_supplement(ignore_columns=)` reads a
-  trimmed copy in the cache (7ef65f6). Live: 179 forward with no hand edit. Suite 1581 passed.
-  `_supplementary_cache` moved to `_shared.supplementary_cache_dir`.
-- **Owed to the liaison** (send once committed): two upstream offers to the enricher, with the working tools: (1) whether
-  `prs_supplement_draft`'s reader should take a packed `est (lo, hi)` cell itself (RM167, Bell numbers); (2) a way
-  to unbind a field in `--column` (F303's upstream half, Cho numbers).
-- **Unreleased since v0.48.47**: RM167, F302, F303. A patch release is sensible (`scripts/release.sh 0.48.48 "..."`).
-- **Next, in order**: release 0.48.48, RM165, RM166, RM157/RM158. Still unfiled: `read_supplementary` /
-  `describe_supplementary` take a bare `Path(path)`, never `resolve_dir` (reads only) → an item.
+- **v0.48.48 released** (80a64d3, all eight steps of `scripts/release.sh` ok; announced 653691313): RM167
+  (`save_estimate_column`, `save_keep_column`/`values`; Bell 2021 0 → 40 terms), F302 (a table on another build
+  named once), F303 (`draft_from_supplement(ignore_columns=)`; Cho 2024 179 forward). The tester was asked to probe.
+- **Upstream answered** (liaison e536cf1): S239 → compiler RM626 (U+2212 fold a patch; packed cells a minor),
+  S240 → RM627 (`--column FIELD=` unbinds; a minor). Our `save_estimate_column` and `ignore_columns` stand until
+  each is released and in our lock. Their unmeasured note: with no `--column`, Cho's `Position` binds `start` and
+  no column binds `chrom`, so a GRCh37 start is written alone.
+- **Next, in order**: RM165, RM166, RM168 (filed now), RM157/RM158.
 
 **State at 2026-12-21 ~23:00 CET (october lead, session bb9dd675), the person away:**
 

@@ -14,6 +14,16 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM168 — the supplementary readers resolve their path like every other tool
+
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-21, seen building F295.
+
+`read_supplementary` and `describe_supplementary` take `Path(path)` as given, never `_shared.resolve_dir`, so
+`JMC_WORKSPACE` does not contain what they read (reads only; their writes already go to the resolved
+`supplementary_cache_dir`). CLAUDE.md §2: every path resolves through `resolve_dir`. Build: resolve the path
+through it (or `resolve_source`, as `draft_from_supplement` does), with a test that a path outside a set workspace
+is refused.
+
 ## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
 
 **State:** unattended · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
