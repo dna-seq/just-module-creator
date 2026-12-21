@@ -65,8 +65,7 @@ was our `S19`.
 
 > ✅ **CLOSED 2026-09-11 — `expression_effects.csv` was in the compiler's rosters and in none of the
 > registry's, and the registry's caught up the same afternoon.** Its parquet is in
-> `ARTIFACT_PARQUETS` (**23** on this install, not the 22 `INTEGRATION_0_7.md` § 2.2 states — the
-> AlphaGenome round landed after that count was taken) and
+> `ARTIFACT_PARQUETS` (23 at the time, 2026-09-11; ask `len(compiler.ARTIFACT_PARQUETS)`, 35 on 0.12.0) and
 > the CSV is in `hints.DERIVED_TABLE_MODELS`. For one afternoon it was in none of
 > `RECOGNIZED_SPEC_FILES`, `DERIVED_FILES` or `FACT_CSVS`, which meant **a server-side rebuild
 > dropped it** — the `licensing.csv`-before-registry-0.16.2 failure exactly: not refused, dropped,

@@ -320,7 +320,7 @@ Ordered by how likely a first-timer is to hit them.
    load-bearing consequence is that **a null `variant_key` in a polars join is a silently smaller
    result, not an error**.
 6. **`chrom` is not validated on a `StudyRow`.** Measured: `StudyRow(pmid="1", chrom="banana",
-   start=1)` is accepted and keys as `banana:1:None`. `spec.py` says so deliberately (only
+   start=1)` is accepted and keys as `banana:1` (measured on format 0.12.1; it read `banana:1:None` before RM361). `spec.py` says so deliberately (only
    `VariantRow` runs a chrom validator). A typo'd chromosome therefore surfaces only as the
    generic *"Studies reference variants not in variants.csv"* warning.
 7. **The study must carry the *same identity* its variant row got.** Matching is on any shared
