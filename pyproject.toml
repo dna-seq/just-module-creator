@@ -130,7 +130,10 @@ dependencies = [
     # `>=0.10.0`, so it moves with the 0.10 adoption; its client surface is unchanged.
     # 0.38.0 (both instances serve it, on format 0.11.0, from 2026-12-13) floors format
     # `>=0.11.0,<0.12`, so it moves with the 0.11 adoption; its client surface is unchanged.
-    "just-dna-registry>=0.38.0",
+    # 0.39.0 (on PyPI 2026-12-21) floors the trio `>=0.12.1,<0.13`, so it moves with the 0.12
+    # adoption and the trial override on format comes out; it adds `lane_range` (RM156) and
+    # recognises all three 0.12 tables in `specfiles.py` (D2).
+    "just-dna-registry>=0.39.0",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.
@@ -170,7 +173,6 @@ requires = ["uv_build>=0.8.15,<0.9.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-override-dependencies = ["just-dna-format>=0.12.0,<0.13"]  # trial only: registry client 0.38.7 caps format <0.12
 # Caps on two packages we never import, kept through the 0.8 adoption by decision (the lead, 2026-11-10). A
 # constraint, not a dependency: polars and duckdb reach us through the compiler and the enricher, whose 0.8.3
 # releases floor them (polars>=1.42.0, duckdb>=1.1.0) with no ceiling, so `uv lock --upgrade` would take
