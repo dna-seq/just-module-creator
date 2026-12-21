@@ -178,8 +178,8 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 - gap 4 (§ 1.2 `RemoteSnapshots` holder / `LookupClients.snapshots`) — owed: RM159
 - gap 5 (§ 1.8 `enrich(clients=…, rsid_index=…)`) — owed: RM159
 - gap 6 (§ 1.5 `CacheLane.named_only`) — owed: RM159
-- gap 7 (§ 1.15 / pin `[compat]` extra) — owed: RM159
-- gap 8 (§ 1.8 / § 1.12 new warning texts) — owed: RM159
-- gap 9 (§ 1.2 `LookupClients` import path) — owed: RM159
-- gap 10 (§ 1.5 `$JUST_DNA_ENSEMBL_RSID_INDEX_CACHE`) — owed: RM159
-- gap 11 (the warning code `rsid_expanded_to_multiple_loci` (§ 1.0) is decoded nowhere in skills/ or src/ (found by the index pass; whether it is still emitted at 0.12.1 is unchecked)) — owed: RM159
+- gap 7 (§ 1.15 / pin `[compat]` extra) — carried: 96ccea5 (`SYMPTOMS.md`: the SIGILL on a CPU without AVX2, upstream's `compat` extra, and why this plugin installs the default build)
+- gap 8 (§ 1.8 / § 1.12 new warning texts) — carried: 96ccea5 (`SYMPTOMS.md`: "Could not reach the sequence service", and offline outranking a named service)
+- gap 9 (§ 1.2 `LookupClients` import path) — carried: 96ccea5 (`net.py` imports `LookupClients` from `just_dna_enricher.clients`)
+- gap 10 (§ 1.5 `$JUST_DNA_ENSEMBL_RSID_INDEX_CACHE`) — carried: 96ccea5 (`.env.template` names `JUST_DNA_ENSEMBL_RSID_INDEX_CACHE`; `provision_caches` prices and builds the lane by its own `env_var`)
+- gap 11 (the warning code `rsid_expanded_to_multiple_loci` (§ 1.0) is decoded nowhere in skills/ or src/ (found by the index pass; whether it is still emitted at 0.12.1 is unchecked)) — carried: 96ccea5 (live in `VALID_WARNING_CODES` on 0.12.1; `SYMPTOMS.md`'s expansion entry now names the code)
