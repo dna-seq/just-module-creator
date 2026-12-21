@@ -1230,7 +1230,7 @@ class RegionSearch(BaseModel):
     limit: int
     truncated: bool = Field(
         description="True when more records lie in the window than `limit`: the rows are its first "
-        "part in position order, never the whole window."
+        "part in position order, never the whole window; `next_step` names the call for the rest."
     )
     route: RouteInfo
     next_step: str | None = None

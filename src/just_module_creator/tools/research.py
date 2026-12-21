@@ -712,8 +712,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         with its rsID, in position order, spelled as `lookup_variant` spells it (trimmed
         alleles, so an indel's `start` is the base before the event). `truncated` true
         means the window holds more than `limit` (at most 1000): the rows then end before
-        the last position reached, so no position is split, and `next_step` gives the
-        exact call for the rest.
+        the last position reached, so no position is split across calls (unless the
+        first `limit` all sit at one), and `next_step` gives the exact call for the rest.
 
         The rows are candidates to check, never cells to copy: a record says a variant
         is catalogued here, not that it bears on the module's claim, and its genotype,
@@ -782,8 +782,14 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             except GeneSpanError as exc:
                 raise ToolError(f"The MANE snapshot could not be read: {exc}") from exc
             if looked.span is None:
-                why = SPAN_REASONS.get(str(looked.reason), str(looked.reason))
-                raise ToolError(f"No window for {gene!r}: {why}.")
+                reason = str(looked.reason)
+                why = SPAN_REASONS.get(reason, reason)
+                here = (
+                    "This tool searches primary contigs only, so it has no window for it."
+                    if reason == "unplaced_contig"
+                    else "Here the interval is `chrom`, `start` and `end`, on a primary contig."
+                )
+                raise ToolError(f"No window for {gene!r}: {why}. {here}")
             chrom, start, end = looked.span.chrom, looked.span.start, looked.span.end
             mane_status = list(looked.span.mane_status)
         window_chrom = normalize_chrom(str(chrom)) or str(chrom)
@@ -817,13 +823,13 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 )
             elif limit < REGION_LIMIT_MAX:
                 next_step = (
-                    f"More than {limit} records sit at position {last} alone; call again with "
-                    f"a larger limit (at most {REGION_LIMIT_MAX}) to see that position whole."
+                    f"The first {limit} records all sit at position {last}; call again with "
+                    f"a larger limit (at most {REGION_LIMIT_MAX}) to see past it."
                 )
             else:
                 next_step = (
-                    f"More than {REGION_LIMIT_MAX} records sit at position {last} alone, more "
-                    "than one call returns; this tool cannot page within one position."
+                    f"The first {REGION_LIMIT_MAX} records all sit at position {last}, and "
+                    "this tool cannot page within one position."
                 )
         return RegionSearch(
             gene=gene,

@@ -201,6 +201,20 @@ async def test_a_gene_mane_does_not_list_is_refused_with_its_reason(
         await _call(make_client, {"gene": "NOTAGENE1"})
 
 
+async def test_a_gene_without_the_mane_lane_is_refused_with_how_to_build_it(
+    make_client, ensembl_core, tmp_path, monkeypatch
+) -> None:
+    empty = tmp_path / "no_mane"
+    empty.mkdir()
+    monkeypatch.setenv("JUST_DNA_MANE_CACHE", str(empty))
+
+    with pytest.raises(ToolError, match="No window for 'CFTR'") as refused:
+        await _call(make_client, {"gene": "CFTR"})
+    said = str(refused.value)
+    assert "mane build" in said, "upstream's reason names how the lane is made"
+    assert "`chrom`, `start` and `end`" in said, "and ours names this tool's arguments"
+
+
 @pytest.mark.parametrize("offline", [True, False])
 async def test_no_lane_refuses_rather_than_answering_an_empty_window(
     make_client, no_ensembl, offline
