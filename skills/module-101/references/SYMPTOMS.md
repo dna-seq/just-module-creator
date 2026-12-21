@@ -296,6 +296,18 @@ comes first. The enricher writes one row per key, so the second came from a hand
 A warning now; upstream says it is refused from 1.0. **What to do:** delete the wrong row (through a
 logged edit), or `refresh_sidecar` on that table.
 
+**`N rsID(s) are absent from the snapshot read: … dbSNP may have merged or retired them. Re-derive with the dbSNP history snapshot.`**
+Part of `strict`'s unplaced refusal (the compiler's `resolution_step`, 0.11): the Ensembl snapshot an offline
+enrich read had no record for these rsIDs, and no `dbsnp_history` lane was read. An id dbSNP merged or
+retired is exactly what that lane answers. **What to do:** `provision_caches(lanes=["dbsnp_history"])`, then
+`refresh_sidecar(sidecar="resolution.csv")` (a plain `enrich_module` keeps the recorded miss), then compile again.
+An online run asks dbSNP live instead.
+
+**`For N rsID(s), dbSNP history was read and supplied no placement: …`**
+The same refusal after the lane was read: dbSNP's history does not place these ids either (never assigned, or
+retired with no GRCh38 record). Nothing will place them from the rsID. **What to do:** check the rsID against the
+paper; author the coordinates from a source you read, or drop the row, through a logged edit (`module-curate`).
+
 **`dbSNP serves the rsID without a placement`** (`rsid_served_without_placement`, 0.12)
 From the enricher's rsID currency check (`enrich_module`, `check_identifiers`, `lookup_variant`), never
 from the compiler, so it is not in `warnings_summary`. A warning that blocks nothing: the rsID stays
