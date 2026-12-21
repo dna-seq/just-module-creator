@@ -23,7 +23,12 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `rsid_warnings`; read now (5f0ddd2) and SYMPTOMS' WITHDRAWN entry corrected. `catalog_score_terms.csv` is in
   the installed `RECOGNIZED_SPEC_FILES`. Remaining 0.39 wire items (hint fields, `withheld`, D3) are RM157,
   `unattended`, to build on the branch before it lands.
-- **Next, in order:** RM157 on the branch; then, once the polygon serves 0.39 (both instances 0.38.8/format 0.11.0
+- **Owed before the merge (branch now f32fee2, format floored `>=0.12.1`):** (a) read format 0.12.1's changelog
+  and re-read the liaison's 653378092 / 653378660 for its format half (only the compiler half is superseded);
+  diff `assets/reference_examples/` against format `v0.12.1` and update its README and the changelog's `v0.12.0`;
+  (b) grep `withdrawn` in `skills/` and tool docstrings for other "always refuses" claims; (c) weigh
+  `just-dna-compiler!=0.12.1` with its reason so `uv lock --upgrade` cannot take the S229 release.
+- **Next, in order:** the owed list above and RM157 on the branch; then, once the polygon serves 0.39 (both instances 0.38.8/format 0.11.0
   at 07:55 CET; the liaison's schedule says polygon 2026-12-23 03:00 CET), rehearse, tell the liaison
   "rehearsed", merge to main, release within the hour of production moving (backstop 2026-12-26 03:00 CET); close
   [#10](https://github.com/dna-seq/just-module-creator/issues/10). The liaison's 653378092 / 653378660 (0.12.1
