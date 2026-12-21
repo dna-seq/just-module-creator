@@ -231,6 +231,15 @@ routinely misreads.
 
 Ordered by how likely a first-timer is to hit them.
 
+0. **What 0.8 changed here** (format 0.8, read on 0.12.1). The layers are `VALID_SOURCE_LAYERS`; ask it, since it
+   grew in 0.8 (the Open Targets, LD and AlphaGenome layers, and `clin_sig_authority_call` for the concordance
+   record's ClinVar and PubMind rows, RM379). **A derived layer's `dataset` is the passes' to keep**: each run
+   relabels it to the one release every committed row of that source states, or blanks it when the rows state two
+   or none (RM373), so a superseded release on a derived layer warns and its remedy is a re-derive, never a hand
+   edit; ClinVar with no stated release reads `clinvar`, where it read `clinvar_unknown`. Only an
+   `annotation`-layer release refuses under `strict`. **A re-derive retires a `resolution`-layer row no
+   `resolution.csv` row names** (RM383), a hand-written one for a licensed source included: a licence row
+   for a source no resolution row uses licenses nothing, so let it go.
 1. **The file is `licensing.csv`, the parquet is `sources.parquet`, and the manifest key is
    `manifest.sources` — and that is finished, not half-done.** `layout.py` states the trade
    explicitly: renaming the parquet or the manifest key breaks a reader, so both wait for 1.0. **Do
