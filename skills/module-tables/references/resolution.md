@@ -250,7 +250,8 @@ Ordered by how likely a first-timer is to hit them.
    does.** Measured on compiler 0.12.0 (2026-12-21, `assets/dbsnp_withdrawn_rsid`): with the row placed
    at `6:56464724 C>A`, `compile` with and without `strict` gave only the warning *"dbSNP retracted
    rs2152382691 … The compile used the archived dbSNP placement."* (`rsid_retracted_but_placed`).
-   An **unplaced** withdrawal refuses in both modes with *"dbSNP has WITHDRAWN …"*. An offline
+   An **unplaced** withdrawal refuses in both modes with *"dbSNP has WITHDRAWN …"* (upstream's word,
+   RM546; not measured here). An offline
    enrichment records a withdrawal: an rsID the Ensembl snapshot does not hold is
    asked of the `dbsnp_history` lane, and one dbSNP lists as unsupported is placed from dbSNP's last
    GRCh38 record and marked `withdrawn` (`authority=dbsnp`). Live endpoints still cannot tell a

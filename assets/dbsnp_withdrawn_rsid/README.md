@@ -60,7 +60,9 @@ upstream behaviour) and the online path (F191, upstream's).
 
 ## Under 0.12 (2026-12-21, compiler and enricher 0.12.0)
 
-`enrich_module(offline=true)` places rs2152382691 the same way and prints `rsid_retracted_but_placed`. `compile` with
-and without `strict` no longer refuses it: the warning *"dbSNP retracted rs2152382691 (fetched_at unknown,
+Run through upstream's CLIs, not this plugin's tools: `just-dna-enricher enrich --offline` places rs2152382691 the
+same way and prints `rsid_retracted_but_placed`. `just-dna-compiler compile` with and without `--strict` no longer
+refuses it: the warning *"dbSNP retracted rs2152382691 (fetched_at unknown,
 dbsnp_history_release dbsnp_157). The compile used the archived dbSNP placement."* is all it says of the row
-(upstream RM546; the one error left is the missing `studies.csv`). An unplaced withdrawal still refuses in both modes.
+(upstream RM546; the one error left is the missing `studies.csv`). That an unplaced withdrawal still refuses in both
+modes is upstream's word (RM546's changelog entry), not measured here.
