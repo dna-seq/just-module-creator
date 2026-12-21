@@ -1333,8 +1333,9 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
   (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
   checked the polygon leg live when it shipped), `registry_caches`' `unreadable` lane state (nothing here is
-  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list:
-  F279, F261-F274, F44 via RM152, RM150.
+  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list, re-read today rather than trusted: F261-F274 and F279 are all resolved and filed, so
+  what is open is F215, F218, F220, F228, F258, F277, F290 and F295-F299, plus the older F34, F64, F82, F184 and
+  F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
