@@ -92,17 +92,13 @@ Both halves are small. Ours: the note belongs with the retrieval that justified 
 
 The refusals themselves hold, and the write is clean: a paraphrase one word off is refused, the article's own title is refused although verbatim, a key the module does not carry is refused before any request, `quote=null` clears offline and keeps `curator`, and the published log line carries a hash and a length, no path and no paste.
 
-## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
-
-**Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** open, upstream (the registry's lane lookup), to the liaison. Asset `assets/lane_lookup_terms_null`.
-
-`registry_lane_lookup`: *"it returns the lane's tables and the key columns each answers by."* For `mitomap-mmutation` and `mitomap-rtmutation` that list is `gene`, `allele`, `start`. `start: [3243]` answers 422, "a position key is chrom and start together", and adding `chrom` answers 422, "has no column chrom".
-
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
-**Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
+**Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
 
 The description: *"The lane's `licence`, its notice and its `redistribution` status come with every answer."* The field: *"Null means none is stated for this lane."* A MITOMAP row comes back with `licence: null`; the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0, "Attribution is the one condition". The registry passes on `CacheLane.terms`, which the enricher documents as *"the declared-use gate, not the licence"*: null where the licence refuses no declared use. So null means "nothing to refuse" on these lanes and "nobody has stated any" on `mane` and `acmg`, and the tool gives both the second reading.
+
+**Recheck on the polygon, 2026-12-21 16:20Z, plugin 0.48.46, registry 0.39.0.** The upstream half holds. The `mitomap` lane still answers `licence: null`, `licence_notice: null`, `licence_url: null`, `redistribution: null`, `terms_from: "registry"`, while the installed enricher's `MITOMAP_TERMS` says CC-BY-3.0. Our half reads as it should: the description now says *"A null `licence` is not 'unlicensed': the source may still ask for attribution"*, and names the field `licence` rather than the registry's `terms`.
 
 ## F268 — `enrich_module` deletes `resolution.csv` rows for variants the module no longer names, hand-placed ones included, and says it keeps every row
 

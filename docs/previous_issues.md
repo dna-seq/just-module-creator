@@ -6,6 +6,14 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F278 — the registry lists `start` as a key of two MITOMAP tables and refuses every way of using it
+
+**Found:** 2026-12-16 14:12Z, tester, plugin 0.48.39, polygon · **Severity:** low (`gene` is the way round) · **Status:** resolved upstream in registry 0.39.0, served by both instances since 2026-12-21 ~14:05Z: the lane lookup no longer lists `start` as a key of mitomap-mmutation or mitomap-rtmutation (rechecked on the polygon 2026-12-21 16:20Z, plugin 0.48.46: both answer by `gene`, `allele` and nothing else) · Asset `assets/lane_lookup_terms_null`.
+
+`registry_lane_lookup`: *"it returns the lane's tables and the key columns each answers by."* For `mitomap-mmutation` and `mitomap-rtmutation` that list is `gene`, `allele`, `start`. `start: [3243]` answers 422, "a position key is chrom and start together", and adding `chrom` answers 422, "has no column chrom".
+
+**Recheck on the polygon, 2026-12-21 16:20Z, plugin 0.48.46, registry 0.39.0.** Fixed. `registry_lane_lookup(lane="mitomap", target="test")` lists four tables: `mitomap-citations` and `mitomap-references` by `pmid`, `mitomap-mmutation` and `mitomap-rtmutation` by `gene` and `allele`. No `start`, so the surface no longer names a key no call can use. The answer also carries 0.33's `release` (`mitomap_2026-11-09+2026-11-03`) and `release_unreadable: false`.
+
 ## F286 — `audit_module` says it asks five questions; it runs nine, and does not name the one that shipped with it
 
 **Found:** 2026-12-20, before 13:34Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (every signal still appears by name in the answer; the gap is in what an agent reads before calling it) · **Status:** resolved 2026-12-20 by the lead: audit_module's description names each of the nine signals by name and no longer counts them; tests/test_audit.py::test_the_description_names_every_signal_the_audit_runs compares it with audit.SIGNALS (red on 0.48.45). The haplotype dossier names haplotype_sites_without_ref; module-check and module-status name the tool, not its signals, on purpose; verified on the released 0.48.46 2026-12-21 16:08Z Asset `assets/audit_haplotype_sites_without_ref`.
