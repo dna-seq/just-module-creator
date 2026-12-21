@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~17:20 CET (october lead, session 03da597e), the person present:**
+
+- **RM162 gaps 2-5 carried and on main** (95c81f6; suite 1532 passed, 1 skipped): pgs floors (cf6f4d4),
+  module-weights vs RM542 (5358495), reverse/`fetched_at` RM547 (9155568), placed vs unplaced withdrawal in
+  `enrich_module` (f498372, red on HEAD; unplaced measured refusing both modes on compiler 0.12.0). 0.12 ledger: 9
+  owed left (gaps 6-11, 13-15). Then RM161, RM163, RM159, RM160 (handoff order). Worktree
+  `.worktrees/integration-ledger` stays locked for this.
+- **RM164 (module logos) opened**, the person's ask in chat: -lite's nanobanana step written up in the item. Asked
+  the person: skill-only recipe (default; Codex's `image_generation`, a server tool that trims/checks/logs) vs plus a
+  Gemini-calling tool for Claude Code; and whether to amend prod logos after showing images. No answer yet.
+- **F295** (tester, `draft_from_supplement` cannot read the xlsx `fetch_supplementary` saves): sorted **fix here**,
+  unattended: refuse a workbook by suffix before upstream's decoder, and a step writing a named sheet out as a text
+  table. Upstream half went to the liaison from the tester.
+- **Issues are the liaison's now** (priming change 870b195, seat table drops `watch.issues`); #11's close (when the
+  enricher floor reaches 0.12.2) is theirs. Seat restarted for the table change.
+- october shuts down Wed 2026-12-23 08:50 CET (power cut): land long runs before.
+
 **State at 2026-12-21 ~16:30 CET (october lead, session 74b93411), the person present:**
 
 - **v0.48.46 released** (just-dna 0.12: format 0.12.1, compiler/enricher 0.12.0; registry client 0.39), after the
