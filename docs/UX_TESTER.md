@@ -115,6 +115,34 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Release 0.48.47 probe — the supplement drafter's substance, 2026-12-21 21:00-21:30Z, host MCP, installed copy.**
+The lead asked for it by name (653663930): F295 is fixed there, so a workbook sheet now reaches the drafter, and
+the three things nobody had exercised were the strand check, the stubs, and whether `withheld` sums to upstream's
+refused plus dropped. The paper is Cho 2024 serum urate (PMID 38658550, PMC11043400), Supplementary Data 3, 270
+European lead loci with a plain `Effect` column — the shape Bell 2021 lacks (RM167 is its packed estimates).
+Recipe and every number: `assets/supplement_strand_and_build/README.md`. Two findings, both pushed in `91942c5`:
+
+- **F302** (medium, ours): 267 of 270 rows stub as `prs_supplement_locus_mismatch` because the supplement is
+  GRCh37 and the module declares GRCh38 — `lookup_old_assembly(chrom="22", start=44324730, ref="C", alts="T")`
+  says so in one sentence and names rs738408 — while `next_step` reads them as 267 decisions to take by hand.
+  Neither repair is offered: strip the coordinates, or declare GRCh37, which upstream turns into every term a
+  `prs_supplement_strand_not_asked` stub (`prs_supplement_draft.py:479`).
+- **F303** (low, ours with an upstream half): `columns` binds a header to a field and cannot unbind one, so
+  `Position` matching the `start` alias forced the saved CSV to be trimmed outside the tool.
+
+What held, and is now measured rather than claimed: the one flipped row (rs10910845, published `A`/`C`, Ensembl
+`T`/`G`) writes the complement and keeps its coefficient; a stub is `effect_allele=<<REPLACE>>` with the
+coefficient intact; the 31 palindromic stubs are the input's own 31 palindromic pairs; the 58 `strand_ambiguous`
+are multi-allelic sites carrying both the pair and its complement; `withheld` summed to refused plus dropped in
+both runs (1 = 1 + 0, 0 = 0 + 0), leaving our guard at `tools/passes.py:2730` quiet. **Still unexercised:** the
+zero-coefficient half of that sum — no reachable supplement publishes a zero weight, and writing one would be a
+fabricated input. A nit, not filed: `save_from_row` saves down to the last populated row, which on this sheet is
+the paper's footnote; the drafter refused it by name (`empty effect_allele`), and `save_to_row` leaves it out.
+
+Probe directories (gitignored, left in place): `data/interim/r86_urate/urate_prs` (the drafted module),
+`data/interim/r86_urate/urate_eur_rsid_only.csv` (the trimmed input), and the saved sheet in the supplementary
+cache, `41467_2024_47805_MOESM4_ESM.ST3.from_row1.csv`.
+
 **RM151's `clingen_alleles`, 2026-12-19 06:32-06:35Z, 0.48.43, host MCP — holds, nothing filed.** The four
 outcomes come back distinct and correctly labelled: `listed` with one id for HFE rs1800562 (CA113795) and two
 for rs146519482 (CA346923, CA354214), both as the changelog says; `unchecked` with `reason: "offline"` under
