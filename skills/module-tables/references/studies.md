@@ -266,15 +266,18 @@ Ordered by how likely a first-timer is to hit them.
 
 2. **A bibliographic string in `pmid` silently cites a different paper.** `PMID_PATTERN` is
    `\b(\d{1,8})\b` (`spec.py`) and it runs over the **whole free-form cell**. Measured on
-   format 0.6.1:
+   format 0.12.1 (2026-12-21):
 
    | authored `pmid` | `extract_pmids` returns |
    |---|---|
    | `Goto 1990` | `['1990']` — accepted |
    | `[PMID: 9545397] Goto 1990` | `['9545397', '1990']` — **two** citations |
-   | `Monaghan 2013 (ACMG)` | `['2013']` |
-   | `doi:10.1038/ng.3097` | `['10', '1038', '3097']` |
-   | `chr6:26093141` | `['26093141']` |
+   | `doi:10.1038/ng.3097` | `[]`, and the row is **refused**: "pmid names DOI(s) … and no PubMed ID" (0.8, RM336) |
+
+   A DOI belongs in `doi`. A work with no PubMed record is written `pmid=NONE` with its DOI in `doi`
+   (0.8, RM336): exactly that spelling, which `extract_pmids` reads as empty, and the literature pass
+   then checks the citation through Crossref and the quote through the text Europe PMC holds for that
+   DOI (RM349); nothing is written to `literature.csv` for it. Messages name such a row `NONE doi <doi>`.
 
    PMID `1990` is a real record: *"Correlation between molecular size and interferon- inducing
    activity of poly I:C."* (Arimura H, *Acta virologica*, 1975) — checked with `lookup_citation`.
@@ -371,10 +374,6 @@ Ordered by how likely a first-timer is to hit them.
   gene_metrics.csv and literature.csv, where a pass names the link that answered."* A consumer
   proposed adding one so a `layer='literature'` licence row would join; it was **refused on both
   sides**, upstream and by the reporter (`docs/history/CONSUMER_SUGGESTIONS_HISTORY_PRE_0_6.md:1783,1831`).
-- **No DOI-only citation.** `pmid` is required and must parse to a PubMed token, so a preprint,
-  book or thesis with only a DOI is **unauthorable**. Demoting a required field is barred by
-  Principle 8 within a major; the fix is *doi-first at 1.0* — require at least one of `{doi, pmid}`.
-  Explicitly parked, not forgotten (`docs/USE_CASES.md:283-291`).
 - **No `neg_log10_p` in the CSV.** Derived on write, materialized only into the parquet
   (`spec.py`). Authoring it would make a human compute a logarithm to write a row down.
 - **No mantissa/exponent pair for sub-float64 p-values.** Drafted and dropped: it is the GWAS
