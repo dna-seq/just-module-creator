@@ -246,17 +246,22 @@ Ordered by how likely a first-timer is to hit them.
    run where no link was consulted at all — `--offline` on a machine with no cache (RM98,
    `enrich.py`) — and a non-GRCh38 module. Do not read absence as a negative. `strict` still
    refuses on the key either way.
-5. **`rsid_status=withdrawn` is fatal in `best_effort` too.** Measured: `strict=False` still refused
-   with *"dbSNP has WITHDRAWN … this refuses in best_effort too, unlike a merged or absent rsid."*
-   Since enricher 0.11 an offline enrichment emits it: an rsID the Ensembl snapshot does not hold is
+5. **`rsid_status=withdrawn` warns while a row places it, and refuses in both modes once nothing
+   does.** Measured on compiler 0.12.0 (2026-12-21, `assets/dbsnp_withdrawn_rsid`): with the row placed
+   at `6:56464724 C>A`, `compile` with and without `strict` gave only the warning *"dbSNP retracted
+   rs2152382691 … The compile used the archived dbSNP placement."* (`rsid_retracted_but_placed`).
+   An **unplaced** withdrawal refuses in both modes with *"dbSNP has WITHDRAWN …"*. An offline
+   enrichment records a withdrawal: an rsID the Ensembl snapshot does not hold is
    asked of the `dbsnp_history` lane, and one dbSNP lists as unsupported is placed from dbSNP's last
    GRCh38 record and marked `withdrawn` (`authority=dbsnp`). Live endpoints still cannot tell a
    retraction from a never-assigned id, and without that lane the misses stay as 0.10 left them
    (`strict` says so); a curator may still record a retraction by hand. The lane is
-   `provision_caches(lanes=["dbsnp_history"])`. So a module that compiled under 0.10 can refuse after a
-   re-derive. **The remedy is the module's: drop the rsID and keep the coordinates** (re-key the row
-   on `chrom`/`start`/`ref`/`alts`, through a logged edit). A merged rsID keeps its spelling, with
-   the final target in `rsid_current` and both `source_release` and `dbsnp_history_release` named.
+   `provision_caches(lanes=["dbsnp_history"])`. **The warning is a decision for the pilot, not a
+   build failure:** the coordinate still stands, but dbSNP withdrew the variant, so whether the
+   claim resting on the rsID still holds is theirs to judge. To drop the rsID and keep the
+   coordinates, re-key the row on `chrom`/`start`/`ref`/`alts` through a logged edit. A merged rsID
+   keeps its spelling, with the final target in `rsid_current` and both `source_release` and
+   `dbsnp_history_release` named.
 6. **`status=ambiguous` compiles under `best_effort` and refuses under `strict`.** Measured both ways.
    The strict message: *"The label is a deterministic pick among equals, not a fact."* A re-derive keeps
    a recorded pick (0.11), and the refusal names its own remedy, an overlay in `overrides.csv`

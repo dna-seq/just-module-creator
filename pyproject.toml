@@ -84,7 +84,12 @@ dependencies = [
     # so a ClinVar cache could serve August rows labelled with a November release. A failed
     # `release.json` fetch now raises from `ensure_*_snapshot`; `prepare_lane` reports it as a
     # failed lane, which is how `provision_caches` already shows one.
-    "just-dna-enricher[atlas]>=0.12.0,<0.13",
+    # !=0.12.1: that release's `enrich_gwas(client=...)` reads a private counter off the client it
+    # is handed, so an injected client raises AttributeError before the first variant (S229, the
+    # liaison's F291; upstream fixed it as RM616 in 0.12.2). Upstream asked us not to carry the
+    # private name in a test double, so 0.12.1 is excluded rather than accommodated. Take the
+    # exclusion out once 0.12.2 is the floor.
+    "just-dna-enricher[atlas]>=0.12.0,!=0.12.1,<0.13",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling

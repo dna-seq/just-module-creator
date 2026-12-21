@@ -57,3 +57,10 @@ the coordinates, through a logged edit (module-curate; resolution.md point 5)."*
 description on the installed copy now says the identifier check fills it, an offline run leaves it empty, and the
 history lane's verdicts sit in `rsid_status`. **F190 holds fixed.** Not re-run: the compile's refusal (unchanged
 upstream behaviour) and the online path (F191, upstream's).
+
+## Under 0.12 (2026-12-21, compiler and enricher 0.12.0)
+
+`enrich_module(offline=true)` places rs2152382691 the same way and prints `rsid_retracted_but_placed`. `compile` with
+and without `strict` no longer refuses it: the warning *"dbSNP retracted rs2152382691 (fetched_at unknown,
+dbsnp_history_release dbsnp_157). The compile used the archived dbSNP placement."* is all it says of the row
+(upstream RM546; the one error left is the missing `studies.csv`). An unplaced withdrawal still refuses in both modes.

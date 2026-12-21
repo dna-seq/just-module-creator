@@ -1078,7 +1078,7 @@ requires-dist = [
     { name = "filelock", specifier = ">=4.0.4" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "just-dna-compiler", specifier = ">=0.12.0,<0.13" },
-    { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.12.0,<0.13" },
+    { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.12.0,!=0.12.1,<0.13" },
     { name = "just-dna-format", specifier = ">=0.12.1,<0.13" },
     { name = "just-dna-registry", specifier = ">=0.39.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
