@@ -72,6 +72,7 @@ from just_module_creator.models import (
 )
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    built_with,
     compile_pinned,
     jsonable,
     known_kind,
@@ -1598,6 +1599,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             artifact_digest=getattr(artifact, "digest", None),
             content_signature=getattr(manifest, "content_signature", None),
             toolchain=getattr(comp, "toolchain", None),
+            built_with=built_with(),
             resolution_signature=getattr(comp, "resolution_signature", None),
             fully_resolved=getattr(comp, "fully_resolved", None),
             # RM44/S31/S33. `getattr(..., None)` is the honest default rather than a

@@ -48,6 +48,20 @@ _SCHEMA_VERSIONS = SchemaVersions(
     format_version=metadata.version("just-dna-format"),
     compiler_version=metadata.version("just-dna-compiler"),
 )
+# What a compile ran on, read at import for the same reason (issue #12): the
+# manifest's `compilation.toolchain` names polars and python only, so a consumer
+# whose own environment moved to a newer just-dna had no reading of the release
+# that actually wrote its artifact. The plugin is first: two sessions of one
+# repository can serve from two cached plugin copies on the same day.
+_BUILT_WITH: dict[str, str] = {
+    name: metadata.version(name)
+    for name in (
+        "just-module-creator",
+        "just-dna-format",
+        "just-dna-compiler",
+        "just-dna-enricher",
+    )
+}
 
 
 log = logging.getLogger(__name__)
@@ -321,6 +335,11 @@ def schema_versions() -> SchemaVersions:
     ask the tool rather than trust its memory.
     """
     return _SCHEMA_VERSIONS
+
+
+def built_with() -> dict[str, str]:
+    """The plugin and just-dna releases this process runs, read once at import."""
+    return dict(_BUILT_WITH)
 
 
 def on_modern_wire(ctx: Context) -> bool:

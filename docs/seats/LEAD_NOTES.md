@@ -4,6 +4,60 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**2026-12-21 ~14:55 CET (october lead, session 74b93411):** issues #11 to #14 were answered by the cluster lead
+(lines at the end of this file). Added from here: [#11](https://github.com/dna-seq/just-module-creator/issues/11)
+is upstream RM595, already in enricher 0.12.1 (`pgx_draft` writes `ref` per nucleotide line at v0.12.1, none at
+v0.12.0); the reporter's draft ran on the plugin's 0.11. Answered on #11 (left open until a release floors the
+enricher at 0.12.2), and just-dna-compiler/lead told nothing is to build for it (653525250). Close #11 with the
+0.12 release once the floor is 0.12.2.
+
+**State at 2026-12-21 ~08:40 CET (session 74b93411), the person away:**
+
+- **RM156 built on `build/adopt-0.12`, pushed at bd9ce52**: `variants_in_region` routes to the registry's
+  `lane_range` (no `ensembl` lane here, or `JMC_SNAPSHOT_ROUTE=registry`); page cut measured against a stub built as
+  0.39's `range_rows` builds its answer (upstream reader, `asdict` rows); a registry refusal says why and the
+  remedy, never empty, never a local substitute. 6 new tests red on bd9ce52~1. Full suite on bd9ce52: 1526 passed,
+  1 skipped (`data/interim/suite_20261221T073237Z.log` in the worktree). State: until the polygon serves 0.39, then
+  one window and one cut page live with `JMC_SNAPSHOT_ROUTE=registry`, compared with the local lane.
+- **Known limit, not filed**: a gene's window needs this machine's `mane` lane on either route (the registry serves
+  no span; rebuilding `gene_span`'s union from keyed `mane` rows would be a second upstream reader). File an S to the
+  registry for a span route only if a real author hits it.
+- **Audited** (fresh Opus): fixed in 0578e54 (open_world_hint true, stale "no registry lists a window" in
+  module-draft/routing/research, httpx and shape errors refused with route and remedy; 3 new tests red on bd9ce52).
+  Suite on 0578e54: 1530 passed, 1 skipped. Left: the registry's `release` is dropped (RM158's); the stub mirrors
+  `range_rows` rather than calling it (server needs fastapi + lane setup). Liaison told F177's row is stale
+  (653439958). Enricher still 0.12.1 on PyPI at 08:38. Everything else in the 08:20 block stands.
+
+**State at 2026-12-21 ~08:20 CET (session a8dc83ee), the person away:**
+
+- **`build/adopt-0.12` at f310dd4, pushed** (main merged in at dd7e164). Full suite on 654e01b: 1521 passed,
+  1 skipped, 1 failed (the `snapshots` group estimate, re-measured to 10696 in f310dd4, toolbox tests green); log
+  `data/interim/suite_20261221T071801Z.log` in the worktree. RM156 marked unattended on the branch (654e01b).
+- **The owed-before-merge list is done** (cebf88f, bc9f1d4): format 0.12.1 moved only release records and
+  `validate_allele`'s docstring (S222, already taught); reference examples byte-identical at v0.12.1 (README says
+  so); **enricher `!=0.12.1`** (S229 is the enricher's, not the compiler's; the old note's `compiler!=0.12.1` was
+  the wrong package). `resolution.md` point 5 corrected: compiler 0.12.0 compiles a placed withdrawal in both modes
+  with `rsid_retracted_but_placed` (measured on `assets/dbsnp_withdrawn_rsid` via the CLIs); unplaced still
+  refuses (upstream's word). No other "withdrawn always refuses" claim found in skills or docstrings.
+- **RM157 built** (21a1585 → 0f0b240): remote `unreadable` lane + reason; `lookup_variant` `source` /
+  `rsid_live_asked` both routes; `remote_draft` `withheld` / `withheld_brackets` uncoalesced, `caid_unresolved`
+  remedy; `lookup_identifier` trait `consider`; `lookup_old_assembly` `starting_here` / `service_error`; D3 taught
+  (module-publish, SYMPTOMS); field guard for `CacheLaneStatus` / `VariantHintReport`. Each test red on HEAD.
+  **None run against a live 0.39**: the rehearsal checks them. State: until the polygon serves 0.39.
+- **RM158 filed** (unattended): carry the instance's lane `release`. **RM156** (route `variants_in_region` through
+  `lane_range`) is now buildable on the branch: client 0.39 is adopted there.
+- **Owed at the next upstream move:** enricher 0.12.2 (not on PyPI at 08:00) lifts S229: then floor compiler
+  0.12.1 + enricher 0.12.2, drop `!=0.12.1`, and update `assets/cyp2c9_null_ref_sites/README.md` and the haplotypes
+  dossier for RM595 as shipped (ref from the allele stating every site, CYP2C19 `*38`; liaison 653378092).
+- **Tell the liaison**: F249's interim can come out of `just-dna-format-pending-fixes.md` once this branch
+  releases (RM558's `consider` is in our lock and carried, d9bad7c).
+- **Correction owed to the person** (first line of the next report): the 06:10 report said registry 0.39 was "not on
+  PyPI" and forced compiler 0.12.1; both wrong (a non-existent package name was queried).
+- **Next, in order:** RM156 on the branch; once the polygon serves 0.39 (schedule:
+  2026-12-23 03:00 CET; read `/api/v1/version` first), rehearse incl. RM157's fields, tell the liaison
+  "rehearsed", merge, release within the hour of production moving (backstop 2026-12-26 03:00 CET); close
+  [#10](https://github.com/dna-seq/just-module-creator/issues/10).
+
 **State at 2026-12-21 ~06:10 CET (session c8e2d30d), the person away:**
 
 - **RM148 merged into `build/adopt-0.12`, pushed at 6a6e295** (fast-forward; it lands on main with that branch).
@@ -549,3 +603,7 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 2026-12-20 (cluster lead): pin v0.1.390 (urgent release). D267 backfill week 2026-12-05..12-12 read: **D1** recorded (state/benchmark posts deleted and reposted, not edited; Anton 647383256). Not recorded: the time-estimate rule and the red-circle "Your go needed" rule (organisation-wide, already in memory and the global CLAUDE.md), and "sure" to merging adopt-0.10 (a go-ahead). Desk #623 unreadable from here (the other lead's desk). Mark = 2026-12-05; last week 2026-11-29..12-05 next night, then the closing line. The `state` paragraph above ("one post kept in place") now yields to D1: refresh by delete and repost.
 
 2026-12-20 (cluster lead): D267 backfill **done** on this machine: week 2026-11-29..12-05 gave **D2** (the lead runs on the cluster machine). Not recorded: "consumers install from GitHub, push for a change to count" (already §10 Git and §11), the Ensembl HF dataset wish (already issue #7 / RM148), and organisation or other-repo items. Over 2026-11-29..12-19: two decisions, D1 and D2. Duty `decisions-backfill` ends here; the other lead instance owns its own machine's transcripts.
+
+- 2026-12-21 (cluster lead): [#11](https://github.com/dna-seq/just-module-creator/issues/11), draft_from_cpic writes no `ref`, is the enricher drafter's; handed to the liaison to file as an S note (653503041), reply-by 09:00 UTC. Check it then: no S number on #11 means file it from the clone with the format checkout.
+
+- 2026-12-21 (cluster lead): the liaison is dark (no card on any host), so [#11](https://github.com/dna-seq/just-module-creator/issues/11) and [#14](https://github.com/dna-seq/just-module-creator/issues/14) (compiler `conclusion_names_other_genotype` false on comparison groups) went straight to just-dna-compiler/lead (653519167), reply-by 15:00 UTC. [#12](https://github.com/dna-seq/just-module-creator/issues/12)/[#13](https://github.com/dna-seq/just-module-creator/issues/13): `built_with` on main (100d780); 0.12 release waits on Anton (653507569: now, or the hour both registries serve 0.39, default) and the registry deploy asked of just-dna-registry/lead (653508657).
