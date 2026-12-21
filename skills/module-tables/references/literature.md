@@ -58,7 +58,7 @@ this row?*; `literature.csv` is a verification record **over** those citations; 
 | Natural / dedup key | `pmid`, digits only. The enricher merges on `existing[row.pmid]` (`enricher/src/just_dna_enricher/literature.py`). One row per article, however many study rows cite it |
 | Authored or machine-produced | **machine-produced, human-overridable.** Standalone `BaseModel` (not an `AuthoredModel`), `extra="forbid"` so a typo'd column is refused rather than dropped |
 | Who writes it | `enricher.literature.enrich_literature` (`just-dna-enricher literature <dir>`; our `enrich_literature_pass`). **Online only** — `--offline` is a documented no-op |
-| Fact signature | `integrity.literature_signature` over `literature.LITERATURE_FACT_FIELDS` = **4 of 17 fields** — `pmid`, `doi`, `pmcid`, `exists` (`format/literature.py`, `format/integrity.py`) → `manifest.literature.signature` |
+| Fact signature | `integrity.literature_signature` over `literature.LITERATURE_FACT_FIELDS` = **4 of the model's fields** (`len(LiteratureRow.model_fields)` counts the rest; 19 on format 0.12.1) — `pmid`, `doi`, `pmcid`, `exists` (`format/literature.py`, `format/integrity.py`) → `manifest.literature.signature` |
 | In `content_signature`? | **No.** Not in `_INPUT_FILES` (`compiler.py`). Measured: no edit here moved it |
 | In `artifact.digest`? | **Yes**, via its parquet — and only over the **kept** rows (RM79). Also byte-hashed into `manifest.derived[]`, transport only |
 | Manifest block | `manifest.literature` = `{signature, sources, row_count, resolved_count, missing_count, open_access_count, abstract_only_count, quotes_authored, quotes_checked, quotes_found, quotes_unchecked}` (`manifest.py`, built in `compiler.py`); `quotes_unchecked` (format 0.6.5, RM119) separates *nothing was checkable* from *nothing was found*, and `quotes_checked` (RM256, null on an older manifest) is the denominator `quotes_found` is read against; absent when the module carries no sidecar |
@@ -67,12 +67,14 @@ this row?*; `literature.csv` is a verification record **over** those citations; 
 
 ## Who populates what
 
-- **enricher pass — everything.** `enrich_literature` (`enricher/literature.py`) writes every one of the 17
-  columns. `pmid`, `doi`, `pmcid`, `exists`, `source="pubmed"`, `status` come from PubMed `esummary`;
+- **enricher pass — everything.** `enrich_literature` (`enricher/literature.py`) writes every column. `pmid`, `doi`, `pmcid`, `exists`, `source="pubmed"`, `status` come from PubMed `esummary`;
   `is_open_access`, `license` and the fulltext/abstract come from Europe PMC `search`;
   `share_alike`/`commercial_use`/`redistribution` are mapped from `license` by
   `licensing.article_terms` (`enricher/licensing.py`); `doi_exists`/`doi_checked` come from Crossref;
-  `quotes_authored`/`quotes_found`/`quote_source` are computed against `studies.csv`. The header is
+  `quotes_authored`/`quotes_found`/`quote_source` are computed against `studies.csv`;
+  `supplementary_files` (0.11, RM496) is Europe PMC's `hasSuppl` for the article, null when unknown, and
+  decides whether a body miss settles a quote (`find-evidence`'s `QUOTING.md`); `fulltext_status` says
+  how the fulltext question ended (`retrieved`, `absent`, `unreachable`, `retired`). The header is
   `list(LiteratureRow.model_fields)`, derived from the model, never hand-kept (`enricher/literature.py`).
 - **author** — no column is *expected* of a human and every column *may* be written by one. `source`
   is open vocabulary, and a curator's correction is expected to spell it something other than
@@ -93,7 +95,7 @@ this row?*; `literature.csv` is a verification record **over** those citations; 
   it through `LiteratureRow` on `revalidate`/`upgrade`
   (`services/upgrade.py,167`) — header comparison only, which can **lossily trim an unknown
   column**.
-- **nobody, ever** — no permanently-unwritten column; all 17 have a producer.
+- **nobody, ever** — no permanently-unwritten column; every one has a producer.
 
 **Which cells no tool may fill even though it easily could.** None *on this table* — every column here
 is machine-produced by construction. The refusals live on the **authored** side it checks, in
