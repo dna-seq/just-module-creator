@@ -1001,6 +1001,13 @@ class CompileReport(_NamesUpstreamCommands):
         description="Rows on the positional/PGx side. **null is not 0**: `0` says the module has "
         "none, null says nothing counted them.",
     )
+    scoring: dict | None = Field(
+        default=None,
+        description="The manifest's `scoring` block (just-dna 0.12, RM542), as upstream wrote it: "
+        "`bound_models` per pgs_id (whether the model is the Catalog's own, `scoring_digest`, "
+        "`effective_signature`, counts of redundant and altered terms), `analytic_models`, "
+        "`catalog_terms_signature`. Null when the module carries no prediction model.",
+    )
     positional_rows_placed: int | None = Field(
         default=None,
         description="How many of `positional_rows` actually join to a VCF. Complete is "

@@ -72,6 +72,18 @@ There is no author column here. Use these words:
   | `clinpgx check` | `pgx_evidence_level` |
   | `vrs mint` | `vrs_allele_id` — **skip only**, see gotcha 6 |
 
+  **Since 0.12 (RM542), `enrich` also writes `scoring_digest`** on a module whose `pgs.csv` binds a PGS
+  Catalog score (`model` set): each bound score's `scoring_digest` cell is compared with the digest of
+  the Catalog's harmonized scoring file, a mismatch a finding, an unreachable file `undecided`.
+  Offline it is a skip with reason `offline`, the scores counted undecided (`catalog_terms.py`); under
+  `strict` a mismatch refuses the run. `enrich_module` reports each score in `catalog_scores`. The
+  compile's side of the same binding is the manifest's **`scoring` block** (`bound_models` per pgs_id
+  with `catalog_identical`, `scoring_digest` and `effective_signature`; `analytic_models`;
+  `catalog_terms_signature`), which `compile_module` returns as `scoring`, null on a module with no
+  prediction model, and the artifact gains `analytic_score_references.parquet`, HWE summaries the
+  compiler derives from the effective terms (`compiler/tables.py`), never authored. Neither is a
+  verification record: the block describes the build, the record says what a source answered.
+
 - **compiler-stamped — the closure, and only the closure.** `close_module` writes `closed_at`,
   `closed_by?`, `signature?`. It writes no record and never invents one; on a document whose binding
   no longer holds it emits `attest([], binding, closure=…)` with `producer` and `produced_at` both

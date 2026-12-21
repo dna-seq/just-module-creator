@@ -168,9 +168,7 @@ _VERIFY_SWITCHES = {
 _LISTED_PARTS = ("inputs", "derived", "logs")
 
 
-def _verify_coverage(
-    target: Path, manifest: object
-) -> tuple[str, dict[str, str], dict[str, str]]:
+def _verify_coverage(target: Path, manifest: object) -> tuple[str, dict[str, str], dict[str, str]]:
     """The artifact's label, each other part on disk (part → label), and what the
     manifest records that is absent (F244). Read off the manifest, never a list here."""
     parts: dict[str, str] = {}
@@ -1612,6 +1610,11 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             expanded_keys=getattr(comp, "expanded_keys", None),
             expanded_rows=getattr(comp, "expanded_rows", None),
             files=[f.name for f in getattr(artifact, "files", []) or []],
+            # 0.12 RM542 C1: the manifest's `scoring` block, upstream's model dumped as it is.
+            # Null on a module with no prediction model, and on a failed compile.
+            scoring=jsonable(scoring.model_dump(mode="json"))
+            if (scoring := getattr(manifest, "scoring", None)) is not None
+            else None,
         )
 
     @mcp.tool(
