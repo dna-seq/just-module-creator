@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Dependencies (the weekly bump, 5c4670d)**: just-dna-compiler 0.12.1, which both registry instances serve (the enricher stays at 0.12.0), fastmcp 4.2.10, mcp 2.4.0 and 20 more. The 0.12 integration ledger read at v0.12.1 owes nothing. Compiler 0.12.1 declares `needs_rederive` for `sources.csv` and `gwas_effects.csv`, so `audit_module` now names a re-derive on a module compiled on 0.12.0. Seven typing errors in the suite fixed.
+
 - **The supplementary readers stay inside the workspace (RM168)**: `describe_supplementary` and `read_supplementary` resolve their path like every other tool, so with `JMC_WORKSPACE` set a workbook outside it is refused instead of read.
 
 - **A ClinVar lane the Hub has moved past is re-pulled through `provision_caches`, and the tools say so (RM165)**: `provision_caches(dry_run=false, lanes=["clinvar"])` hands a held lane to the enricher's `prepare_lane`, which re-pulls a lane it pulled once the Hub publishes another release; it did so already, but the docstring said a held lane is left alone, `module-draft` sent the re-pull to the host CLI, and `verify_caches` read the Hub's newer release as a lane with no record. Each now names the re-pull. Measured on this machine: `clinvar_2026-11-29` re-pulled to `clinvar_2026-12-08`, the release whose citations carry assertion-method roles. The plan does not compare a held lane with the Hub itself: upstream's reader for that is private, and the request went upstream.
