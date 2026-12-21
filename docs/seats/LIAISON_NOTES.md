@@ -97,4 +97,4 @@ per CLAUDE.md §8 (the triage-state scripts it names are the upstreams' own); ke
 
 ## To file (unattended)
 
-Nothing yet.
+- **Priming fix:** `LIAISON.md` names `just-dna-compiler/triage`; that seat merged into `just-dna-compiler/correspondence` on 2026-12-16 (their 653346346). Change it through the skill `change-priming`.
