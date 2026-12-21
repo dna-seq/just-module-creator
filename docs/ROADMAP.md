@@ -366,7 +366,7 @@ item reads "built and tested against a recorded payload", never done.
 
 ## RM148 — find variants by gene or region in the Ensembl snapshot
 
-**State:** building: just-module-creator/lead, on build/rm148 (cut from build/adopt-0.12; enricher 0.12 ships resolver.variants_in_region). Local lane only: the registry range route (S37) is unshipped, a residual · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+**State:** until 2026-12-26: built and merged into build/adopt-0.12 at 6a6e295, local lane only; lands with that branch (waits on compiler 0.12.2, RM616). Registry routing is RM156 · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
 
 The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
 (`just_dna_enricher.locations`), and it already backs the verification half of #7:
