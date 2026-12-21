@@ -36,7 +36,7 @@ through upstream's route, never a lane built on this machine.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
-**State:** unattended: the skill-only recipe is built (`module-logo`, `place_logo`); left: a polygon round trip, and proposal images for the production modules without a logo, in -lite's style and in the catalog's badge family, for the person to pick from; prod logo amends wait on their yes after seeing them · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
+**State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
 Investigate how it was done, take the prompt, replicate here (including updating icons within registry), if calude
 has image generation capacities - use that. Codex/gpt has some builtin for this, so for codex plugin use that"
 
@@ -77,19 +77,6 @@ release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify
 before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
 `to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.8`
 exits 0.
-
-## RM162 — account for the 0.12 integration doc: build what its ledger owes
-
-**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
-missing parts") · **Owner:** lead
-
-The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_12.md`](adoption/INTEGRATION_0_12.md) (upstream's doc
-read at `v0.12.1`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
-wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
-release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
-before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
-`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.12`
-exits 0. Already known beside the finder's list: `pgs.md` never names `weight_coverage_floor` (0.12's replacement for `match_rate_floor`, a share of the model's weight); and `scaffold_module(kinds=["model_terms.csv"])` does not bring `meta.csv` although every model needs an outcome row there (upstream's `scaffold.companions_for`: a note for the liaison, not ours to build).
 
 ## RM161 — account for the 0.11 integration doc: build what its ledger owes
 
