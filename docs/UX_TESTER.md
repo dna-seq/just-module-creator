@@ -1326,6 +1326,9 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   `allele` with no `start`. Moved to previous_issues (2bc4178); the liaison closes its pending-fixes row.
   **F277's upstream half holds** in the same answer: `licence`, its notice, its url and `redistribution` all null for
   a CC-BY-3.0 lane, `terms_from: "registry"`.
+- **F279 verified fixed** on the release (981f019): a NUDT15 dry run with no `drugs` warns *"No drug was named, so no recommendation for NUDT15 was drafted … Run again with `drugs` to add them, one set of rows per clinical context."*
+- **Probe directories of this block** (all gitignored): `data/interim/r83_supplement/iron_prs` (F295's scaffold), `data/interim/r82_quote_build` (F298's artifact), `data/interim/r84_cpic/nudt15` (F279's scaffold), `data/interim/r85_dropped` (a copy of `data/interim/longevitymap` with two rows appended to `resolution.csv` for variants no table names, one `source=manual` (rs4988235), one `cache` (rs1421085), for F268's our-half verification).
+- **F268's status line was stale**: our half shipped in 0.48.42 on 2026-12-19 while the line still read "unreleased". Being verified now.
 - **Left of the release:** `registry_publish`'s own receipt (#10, needs a polygon publish, and reproducing its case
   needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
   (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
