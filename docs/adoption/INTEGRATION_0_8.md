@@ -291,8 +291,8 @@ Items marked yes with NONE FOUND, weak evidence, or a skill that now contradicts
 
 The finder's table above locates evidence; these are the lead's calls on its possible gaps. Each owed row is built under RM163 in `docs/ROADMAP.md`, which names this ledger as its list; a row turns `carried` with the commit that carries it.
 
-- gap 1 (`pmid=NONE` + `doi` (§1.5) contradicted in the studies dossier.) — owed: RM163
-- gap 2 (Verification witness fields (§1.13, §2 step 10).) — owed: RM163
+- gap 1 (`pmid=NONE` + `doi` (§1.5) contradicted in the studies dossier.) — carried: ac9bc1b (`studies.md` gotcha 2 measured on 0.12.1: `NONE` + `doi`, a DOI in `pmid` refused; the parked line removed; `find-evidence` routes a preprint there)
+- gap 2 (Verification witness fields (§1.13, §2 step 10).) — carried: 2a90dfd (`verification.md`: `checked_source`, `witness_source`, `independence`; `module-publish`: a self-consistent green is unchecked)
 - gap 3 (Open Targets and LD passes have no local tool (§1.2.3, §1.2.4, §1.14).) — owed: RM163
 - gap 4 (Stale resolution teaching (§1.18, §1.36, §2 step 14).) — owed: RM163
 - gap 5 (Stale CPIC roadworks (§1.8).) — owed: RM163
