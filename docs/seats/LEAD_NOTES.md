@@ -15,15 +15,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   to the liaison, filed and answered as S230 → RM618. Plan: RM148 `until 2026-12-26`; RM156 (route through
   `lane_range`) `until` client 0.39 adopted. Worktree `.worktrees/build-rm148` unlocked; `build/rm148` stays until
   the person removes that worktree (`git branch -d` refuses a checked-out branch).
-- **Registry client 0.39.0 tagged 8de71f4** (liaison 653409520; not on PyPI yet, both instances on 0.38.8). It
+- **Registry client 0.39.0 is on PyPI** (tagged 8de71f4, on PyPI 04:37 UTC per the liaison's 49b71c3; an earlier
+  line here said "not on PyPI": I had queried a package name that does not exist). It
   floors the trio at `>=0.12.1,<0.13`, so taking it means compiler 0.12.1, whose S229 regression keeps four
   injected-client tests red until **compiler 0.12.2 (RM616)**. No override, no `_page_requests` in a fake. D2 roster:
   all three 0.12 tables in its `specfiles.py`. New wire to weigh when adopting: `/check` `rsid_warnings`, hint fields
   (`source`, `rsid_live_asked`, `consider`, `service_error`, `starting_here`), an `unreadable` lane state in
   `/caches`, D3 (bound `pgs.csv` model without `catalog_score_terms.csv` is `invalid_spec`). Read
   `docs/UPSTREAM_REGISTRY.md` at f2d963d first.
-- **Next, in order:** wait for compiler 0.12.2 and client 0.39 on PyPI, then the 0.39 steps below (merge main into
-  `build/adopt-0.12`, no override, `uv lock`, full suite, polygon rehearsal, merge, release; then close
+- **Next, in order:** steps 1-3 (merge main into `build/adopt-0.12`, no override, `uv lock`, full suite) run now
+  on the 0.12.1 lock; the one blocker left is compiler 0.12.2 on PyPI: then floor the compiler `>=0.12.2`, relock,
+  suite, polygon rehearsal, merge, release; then close
   [#10](https://github.com/dna-seq/just-module-creator/issues/10)). The liaison's 653378092 / 653378660 (0.12.1
   trial) are superseded by RM616. Daily line: posted 2026-12-21.
 
