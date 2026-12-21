@@ -135,7 +135,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   1 moved once (8fcb83d: the report lists higher-risk rows first), a feature our paper does not describe. Plugin
   0.48.42-0.48.45 and the 0.12 adoption (on `build/adopt-0.12`, unreleased) change no sentence: the master pins the
   runs' versions. Daily line for 988f300 posted (zulip 653366794).
-- **October shuts down** Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
+- **Pass 2026-12-21, 15:50 CET**: desk unchanged; no co-author commit. Paper 1's one edit (70d6c5b: -lite installs
+  its defaults from the registry since 20 December) touches nothing we say. 0.48.46 (just-dna 0.12, registry 0.39)
+  changes no sentence. `write_provenance_quote` shipped in 0.48.42: the `title_quote_refusal` proposal now names it.
+- **October shuts down** (moved again: Wed 2026-12-23 08:50 CET, power cut, sysadmin 653545673) Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
   reformatted (the sysadmin, zulip 651754929, 651966653, 650876124): `sources` is in the copy, so `reviews/` travels.
   Keep writes on /data small; everything of this seat's is on origin/main.
 
