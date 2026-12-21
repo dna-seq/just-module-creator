@@ -40,12 +40,14 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
 from just_dna_enricher import lookup as enricher_lookup
-from just_dna_enricher.gene_spans import GeneSpanError, gene_span
+from just_dna_enricher.gene_spans import SPAN_REASONS, GeneSpanError, gene_span
 from just_dna_enricher.grch37 import recover_rsid
+from just_dna_enricher.lane_io import LaneInspectionError
 from just_dna_enricher.literature import EuropePmcClient
 from just_dna_enricher.locations import default_ensembl_cache_dir, resolve_ensembl_reference
-from just_dna_enricher.resolver import EnsemblReferenceUnavailable
+from just_dna_enricher.resolver import EnsemblReferenceError
 from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
+from just_dna_format.vrs import contig_length, normalize_chrom
 from just_dna_registry import RegistryError
 from just_dna_registry.version import VersionInfo, compatibility_error
 from mcp.types import ToolAnnotations
@@ -205,17 +207,6 @@ CLAIMS_LIMIT_MAX = 1000
 #: `variants_in_region`'s ceiling on rows, the order of the registry's `lane_max_rows`, so the
 #: answer keeps its shape once a registry route lists windows too (registry S37).
 REGION_LIMIT_MAX = 1000
-
-#: `gene_span`'s reason tokens, said in words. Its own vocabulary, read off its docstring
-#: (`SpanLookup.reason`); a token not listed here is passed through as it came.
-_SPAN_REASONS = {
-    "no_snapshot": "this machine holds no readable MANE snapshot (the `mane` lane).",
-    "not_in_mane": "MANE lists no transcript for that symbol (check it with `lookup_identifier`).",
-    "unplaced_contig": "MANE places it on a contig outside the primary assembly.",
-    "contig_disagreement": (
-        "MANE's rows for that symbol sit on different contigs, so no one window covers it."
-    ),
-}
 
 
 def serves_claims(info: VersionInfo | None) -> bool | None:
@@ -693,6 +684,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
     # widening is a choice about regulatory reach that belongs to the caller, who can pass
     # coordinates. The cap is the registry's own `lane_max_rows` order (1 000), so the
     # answer keeps its shape when S37 lands.
+    #
+    # A cut answer ends before the last position reached, because upstream's cut can fall
+    # among one position's ALTs: resuming at that position then repeats nothing and loses
+    # nothing, and a position holding `limit` ALTs or more asks for a larger limit instead
+    # of a resume that would return the same page forever. Registry client 0.39 adds
+    # `lane_range` (S37); routing through it is the follow-up once that client is adopted.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="List the variants in a gene or region",
@@ -711,11 +708,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         """List what the local Ensembl snapshot records in a gene or a GRCh38 window.
 
         Give a `gene` symbol (its window is MANE's GRCh38 transcript span) or `chrom`,
-        `start` and `end` (1-based, inclusive). Each row is one ALT with its rsID, in
-        position order, spelled as `lookup_variant` spells it (trimmed alleles, so an
-        indel's `start` is the base before the event). `truncated` true means the window
-        holds more than `limit` (at most 1000) and the rows are only its first part:
-        narrow the window, or ask again from the last row's `start`.
+        `start` and `end` (1-based, inclusive, on a primary contig). Each row is one ALT
+        with its rsID, in position order, spelled as `lookup_variant` spells it (trimmed
+        alleles, so an indel's `start` is the base before the event). `truncated` true
+        means the window holds more than `limit` (at most 1000): the rows then end before
+        the last position reached, so no position is split, and `next_step` gives the
+        exact call for the rest.
 
         The rows are candidates to check, never cells to copy: a record says a variant
         is catalogued here, not that it bears on the module's claim, and its genotype,
@@ -723,9 +721,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         `lookup_variant`.
 
         It reads only this machine's `ensembl` lane (and `mane` for a gene) and sends
-        nothing anywhere. No registry lists a window yet, so without a readable lane it
-        refuses and names the lane to fetch with `provision_caches`, rather than answer
-        an empty list.
+        nothing anywhere. No registry lists a window yet, so where the call would be
+        routed out it refuses and says why, rather than answer an empty list.
         """
         if gene and (chrom or start is not None or end is not None):
             raise ToolError("Give a gene, or chrom with start and end, not both.")
@@ -733,6 +730,13 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             raise ToolError("Give a gene symbol, or chrom with start and end.")
         if not 1 <= limit <= REGION_LIMIT_MAX:
             raise ToolError(f"limit must be between 1 and {REGION_LIMIT_MAX} (got {limit}).")
+        if start is not None and start < 1:
+            raise ToolError(f"start is 1-based, so it must be at least 1 (got {start}).")
+        if chrom and contig_length(normalize_chrom(chrom)) is None:
+            raise ToolError(
+                f"{chrom!r} is not a primary GRCh38 contig (1-22, X, Y, MT; a `chr` prefix is "
+                "fine), so no window on it can be searched."
+            )
 
         route = routing.route_for(
             "variants_in_region",
@@ -740,18 +744,35 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             offline=offline_for(settings, False),
             target=settings.proxy_target,
         )
-        if route.answered_by != "local" or not route.lanes_local:
+        if route.answered_by != "local":
+            held = "ensembl" in route.lanes_local
             raise ToolError(
-                "Nothing was searched: this machine holds no readable `ensembl` lane, and no "
-                "registry lists a window yet, so the call has nowhere to go. "
-                f"{route.why} Fetch the lane with `provision_caches(lanes=['ensembl'])` "
+                "Nothing was searched: the call is routed to the registry, and no registry "
+                f"lists a window yet. {route.why} "
+                + (
+                    "This machine does hold the `ensembl` lane: set JMC_SNAPSHOT_ROUTE to "
+                    "`auto` or `local` to read it here."
+                    if held
+                    else "Fetch the lane with `provision_caches(lanes=['ensembl'])` "
+                    "(`registry_caches` says its size), or check single variants with "
+                    "`lookup_variant`."
+                )
+            )
+        if "ensembl" not in route.lanes_local:
+            raise ToolError(
+                "Nothing was searched: this machine holds no readable `ensembl` lane. "
+                f"{route.why} Fetch it with `provision_caches(lanes=['ensembl'])` "
                 "(`registry_caches` says its size), or check single variants with `lookup_variant`."
             )
-        reference = await run_sync(resolve_ensembl_reference)
+        try:
+            reference = await run_sync(resolve_ensembl_reference)
+        except LaneInspectionError as exc:
+            raise ToolError(f"The `ensembl` lane could not be inspected: {exc}") from exc
         if reference is None:
             raise ToolError(
-                "Nothing was searched: the `ensembl` lane resolved, but no readable Ensembl "
-                "core was found in it. Re-fetch it with `provision_caches(lanes=['ensembl'])`."
+                "Nothing was searched: the `ensembl` lane is present, but it holds no usable "
+                "Ensembl core (or its manifest withholds it). Re-fetch it with "
+                "`provision_caches(lanes=['ensembl'])`."
             )
 
         mane_status: list[str] = []
@@ -761,11 +782,12 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             except GeneSpanError as exc:
                 raise ToolError(f"The MANE snapshot could not be read: {exc}") from exc
             if looked.span is None:
-                why = _SPAN_REASONS.get(str(looked.reason), looked.reason)
-                raise ToolError(f"No window for {gene!r}: {why} Pass chrom, start and end instead.")
+                why = SPAN_REASONS.get(str(looked.reason), str(looked.reason))
+                raise ToolError(f"No window for {gene!r}: {why}.")
             chrom, start, end = looked.span.chrom, looked.span.start, looked.span.end
             mane_status = list(looked.span.mane_status)
-        window_chrom, window_start, window_end = str(chrom), int(start or 0), int(end or 0)
+        window_chrom = normalize_chrom(str(chrom)) or str(chrom)
+        window_start, window_end = int(start or 0), int(end or 0)
 
         try:
             found = await run_sync(
@@ -775,13 +797,34 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             )
         except ValueError as exc:
             raise ToolError(f"The window was refused: {exc}") from exc
-        except EnsemblReferenceUnavailable as exc:
+        except EnsemblReferenceError as exc:
             raise ToolError(f"The Ensembl snapshot could not be read: {exc}") from exc
 
         rows = [
             RegionVariantRow(rsid=v.id, chrom=v.chrom, start=v.start, ref=v.ref, alt=v.alt)
             for v in found.rows
         ]
+        next_step = None
+        if found.truncated and rows:
+            last = rows[-1].start
+            if rows[0].start < last:
+                # The cut may fall inside `last`'s ALTs, so they are left for the next call.
+                rows = [row for row in rows if row.start < last]
+                next_step = (
+                    f"More than {limit} records lie in the window; these are every record "
+                    f"before position {last}. For the rest, call again with chrom="
+                    f"{window_chrom!r}, start={last}, end={window_end} (no gene)."
+                )
+            elif limit < REGION_LIMIT_MAX:
+                next_step = (
+                    f"More than {limit} records sit at position {last} alone; call again with "
+                    f"a larger limit (at most {REGION_LIMIT_MAX}) to see that position whole."
+                )
+            else:
+                next_step = (
+                    f"More than {REGION_LIMIT_MAX} records sit at position {last} alone, more "
+                    "than one call returns; this tool cannot page within one position."
+                )
         return RegionSearch(
             gene=gene,
             mane_status=mane_status,
@@ -792,12 +835,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             limit=limit,
             truncated=found.truncated,
             route=RouteInfo(**route.as_dict()),
-            next_step=(
-                f"More than {limit} records lie in the window; these are the first. Narrow it, "
-                f"or ask again with start={rows[-1].start} (rows at that position repeat)."
-                if found.truncated and rows
-                else None
-            ),
+            next_step=next_step,
         )
 
     @mcp.tool(
