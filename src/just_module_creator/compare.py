@@ -425,11 +425,7 @@ class SignedTable:
 _SIGNATURES: dict[str, Callable[[Sequence[BaseModel]], str]] = {
     "clin_sig_authority_calls.csv": integrity.clin_sig_authority_call_signature,
     "clin_sig_concordance.csv": integrity.clin_sig_concordance_signature,
-    "colocalisations.csv": integrity.colocalisation_signature,
-    "consequences.csv": integrity.consequence_signature,
     "expression_effects.csv": integrity.expression_effect_signature,
-    "ld_pairs.csv": integrity.ld_pair_signature,
-    "locus_to_gene.csv": integrity.locus_to_gene_signature,
 }
 SIGNED_ONLY: dict[str, SignedTable] = {
     name: SignedTable(DERIVED_TABLE_MODELS[name], fn) for name, fn in _SIGNATURES.items()
