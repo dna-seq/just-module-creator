@@ -14,6 +14,27 @@ is usable, and what is missing.
 
 ---
 
+## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
+
+**Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.
+
+The new field does what it says to the caller. A strict compile of `data/interim/r82_quote` (a copy of `assets/fto_bmi` carrying the written `provenance_quote`) at 16:00:10Z answers
+
+```
+"built_with": {"just-module-creator": "0.48.46", "just-dna-format": "0.12.1",
+               "just-dna-compiler": "0.12.0", "just-dna-enricher": "0.12.0"}
+```
+
+and its description reads *"The plugin and just-dna releases (format, compiler, enricher) this server compiled with … `toolchain` names only polars and python; this names the rest."*
+
+The artifact it wrote in the same call does not carry any of it. `manifest.json`'s `compilation` block has `compiler_version: "just-dna-compiler 0.12.0"`, `toolchain: {"polars": "1.44.2", "python": "3.14.8"}` — and **`compiled_by: null`**. The string `built_with` appears nowhere in the manifest.
+
+That is the half of [#12](https://github.com/dna-seq/just-module-creator/issues/12) a consumer meets: its own complaint was that *"a consumer whose own environment had moved to a newer just-dna saw nothing saying its artifact was written by the plugin's older one, nor which cached plugin copy served the session"*, and a consumer reads the manifest, not this session's tool result.
+
+Upstream already has the slot and we pass nothing into it: `just_dna_compiler.compile_module(..., compiled_by=…)` is *"Provenance tag for the manifest (e.g. marketplace-server)"*, and `_shared.compile_pinned` calls upstream with `resolve_with_ensembl`, `ensembl_cache` and `strict` only. Nothing in the plugin reads or writes `compiled_by`.
+
+What to write there is a decision, not an obvious fill, which is why this is reported rather than patched: the compiler's own verify can *"Demand compile_success and compiled_by=marketplace-server"* for a server-built artifact (`just_dna_compiler/cli.py:260`), so a local tag has to be one that cannot be mistaken for the registry's.
+
 ## F297 — `rsid_live_asked: true` on an answer whose own usage line says the dbSNP batch was replayed, not asked
 
 **Found:** 2026-12-21 15:54-15:58Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the truth is in `answer_usage`, in the same answer) · **Status:** open, ours, with an upstream half. Asset `assets/region_rows_and_rsid_currency`.
