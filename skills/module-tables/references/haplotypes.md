@@ -45,7 +45,7 @@ a consumer's star-allele caller (`schema/src/just_dna_format/pgx.py`).
 |---|---|
 | model | `just_dna_format.pgx.HaplotypeRow` (`schema/src/just_dna_format/pgx.py`) |
 | parquet | `haplotypes.parquet` — registered at `compiler/src/just_dna_compiler/compiler.py`, in `compiler.ARTIFACT_PARQUETS` |
-| dedup key | `(haplotype_name, variant_key, allele)` — `compiler.py`. **Not** `(haplotype, variant)`: one haplotype may state two alleles at one locus without colliding |
+| dedup key | `(haplotype_name, variant_key, allele)` — `compiler.py`. **Not** `(haplotype, variant)`: one haplotype may state two alleles at one locus without colliding. Since 0.8 (RM356) two rows sharing it are still distinct when **both state `gene` and the genes differ** (two genes' `*2` on one defining variant): `describe_table("haplotypes.csv")`'s key names `gene` under `distinct_when_stated`, and a blank `gene` is not a different gene |
 | `variant_key` | `derive_variant_key(rsid, chrom, start, ref)`, **without `alts`** (`_KEY_INCLUDES_ALTS = False`, `pgx.py`) — a haplotype junction matches a variant at `chrom:start:ref` regardless of allele |
 | authored or derived | **authored.** It is in `compiler._INPUT_FILES` (`compiler.py`), not in `_DERIVED_FILES` (`compiler.py`) |
 | who writes it | a human/AI author, or `just-dna-enricher draft --gene <G>` (CPIC) via `pgx_draft._haplotype_rows` |

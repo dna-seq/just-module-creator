@@ -474,6 +474,7 @@ this stage:
 | how a `conclusion` and a `phenotype` label should read, for lay readers and professionals | [`module-voice`](../module-voice/GUIDE.md) |
 | finding, verifying and reading the evidence | `find-evidence` |
 | which table a finding belongs in | [`module-tables`](../module-tables/GUIDE.md) |
+| a finding about a **combination** (two genes or genotypes together, within a sex or a drug), a per-trait grade on a scale (`tier`, with `tier_scale` in `module_spec.yaml`), or an animal lifespan experiment on a human gene's orthologue | [`module-tables`](../module-tables/GUIDE.md) → `references/meta.md`, `references/model_organisms.md` |
 | the variants table in full, and the sign check that cannot fire | [`module-tables`](../module-tables/GUIDE.md) → `references/variants.md` |
 | to turn rsIDs into coordinates | [`module-enrich`](../module-enrich/GUIDE.md) |
 | the checks that will compare this against the sources | [`module-check`](../module-check/GUIDE.md) |
