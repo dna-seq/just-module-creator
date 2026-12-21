@@ -2221,6 +2221,39 @@ async def test_a_row_clinvar_could_not_compare_is_counted_not_agreed(
     assert any(w.startswith("1 resolved row(s) had no ClinVar record") for w in report.warnings)
 
 
+async def test_a_value_clinvar_was_never_asked_is_named_not_agreed(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.12 C1 (RM518): with no readable reference, CFTR F508del authored right-shifted is not
+    asked at all. Upstream counts it apart from `no_record`; the answer carried neither."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+
+    class _Result:
+        rows: list[ResolutionRow] = []
+        unresolved: list[str] = []
+        sources = ["ensembl", "clinvar"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        clin_sig_comparison = ClinSigComparison(
+            compared=2, not_asked_reasons=[("rs113993960", "not_asked")]
+        )
+        stale_rsids: list[str] = []
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    assert report.clin_sig_compared == 2 and report.clin_sig_no_record == 0
+    assert report.clin_sig_not_asked == ["rs113993960 (not_asked)"]
+    [line] = [w for w in report.warnings if "not asked of ClinVar" in w]
+    assert line.startswith("1 authored clin_sig value(s) were not asked of ClinVar")
+    assert "1 not asked (their resolved spelling is not left-aligned" in line, "upstream's words"
+
+
 async def test_a_withdrawn_rsid_is_named_in_the_answer(make_client, tmp_path, monkeypatch) -> None:
     """F190 (tester 6242d2b): offline on 0.11, `enrich_module` wrote rs2152382691 with
     `rsid_status=withdrawn` from the dbSNP history lane and answered `success` with no warning,
@@ -2282,12 +2315,22 @@ def test_a_withdrawal_nothing_places_is_told_apart_from_a_placed_one() -> None:
     """RM162 gap 5: compiler 0.12 refuses only the unplaced withdrawal (RM546), so the two
     are reported on different lines, and an rsID with any placed row counts as placed."""
     placed_row = ResolutionRow(
-        variant_key="rs2152382691", rsid="rs2152382691", chrom="6", start=56464724,
-        ref="C", alts="A", status="resolved", source="dbsnp", rsid_status="withdrawn",
+        variant_key="rs2152382691",
+        rsid="rs2152382691",
+        chrom="6",
+        start=56464724,
+        ref="C",
+        alts="A",
+        status="resolved",
+        source="dbsnp",
+        rsid_status="withdrawn",
     )
     unplaced_row = ResolutionRow(
-        variant_key="rs1800562", rsid="rs1800562", status="not_found",
-        source="dbsnp", rsid_status="withdrawn",
+        variant_key="rs1800562",
+        rsid="rs1800562",
+        status="not_found",
+        source="dbsnp",
+        rsid_status="withdrawn",
     )
     second_locus_unplaced = placed_row.model_copy(
         update={"chrom": None, "start": None, "ref": None, "alts": None, "locus_index": 1}
@@ -2631,13 +2674,12 @@ async def test_the_drafts_name_the_contigs_a_fasta_does_not_supply(
     assert not any(w.startswith("sequence_uri:") for w in bare.warnings)
 
 
-async def test_online_the_unread_contigs_line_says_the_fasta_replaced_the_remote(
+async def test_online_the_unread_contigs_line_says_the_remote_reads_them(
     make_client, tmp_path, monkeypatch
 ):
-    """F188: online, upstream reads a FASTA in place of the remote reference, so a row on a
-    contig it does not bind gets no bases where no FASTA would have read the remote. The
-    F186 line said such a row is treated as if no FASTA were given, true offline only;
-    Ensembl's FASTA cost CIViC's VHL draft 34 indels and the CFTR indel its VRS id."""
+    """F188, then RM504: until enricher 0.12 an online run read a FASTA in place of the remote
+    reference (Ensembl's FASTA cost CIViC's VHL draft 34 indels), and the line said so. 0.12
+    reads a contig the FASTA does not bind from seqrepo, so the line says nothing is lost."""
     spec = tmp_path / "spec"
     spec.mkdir()
     (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
@@ -2654,8 +2696,8 @@ async def test_online_the_unread_contigs_line_says_the_fasta_replaced_the_remote
 
     line = online.warnings[0]
     assert line.startswith("sequence_uri: no bases are read from this FASTA on 25 GRCh38 contig(s)")
-    assert "Online this FASTA is read in place of the remote reference, not beside it" in line
-    assert "a draft withholds the indels it cannot anchor" in line
+    assert "Online those contigs are read from the remote reference instead" in line
+    assert "in place of the remote reference" not in line
     assert "fares as with no FASTA" not in line
 
 
@@ -3170,9 +3212,9 @@ async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
             (await client.call_tool("enrich_expression_effects", call)).content[0].text
         )
         scored = json.loads(
-            (
-                await client.call_tool("enrich_expression_effects", {**call, "min_score": 0.4})
-            ).content[0].text
+            (await client.call_tool("enrich_expression_effects", {**call, "min_score": 0.4}))
+            .content[0]
+            .text
         )
     assert "set min_score first" in bare["next_step"]
     assert "set min_score" not in scored["next_step"]
@@ -3281,6 +3323,30 @@ async def test_enrich_module_names_the_resolution_rows_a_run_dropped(
     assert "resolution_rows_dropped" in report.note
 
 
+async def test_the_installed_enricher_keeps_a_manual_row_and_the_answer_says_so(
+    make_client, tmp_path
+) -> None:
+    """F299: since enricher 0.12.0 (RM569) a run keeps a `source=manual` row of a variant no table
+    names, and drops the rest. The answer said the manual one was dropped too.
+
+    The real upstream pass, offline, over the HFE example carrying one leftover of each source.
+    """
+    spec, _ = _with_leftovers(tmp_path)
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+    assert report.success, report
+    after = {
+        row["variant_key"]: row["source"]
+        for row in csv.DictReader((spec / "resolution.csv").open(encoding="utf-8", newline=""))
+    }
+    assert after.get("rs4988235") == "manual", "upstream keeps the hand placement"
+    assert "rs479744" not in after
+    assert report.resolution_rows_dropped == ["rs479744 (not_found, source=ensembl)"]
+    assert "resolution_rows_dropped" in report.note
+    assert "source=manual included" not in report.note
+    assert "except a source=manual row, which is kept" in report.note
+
+
 async def test_enrich_module_counts_zero_dropped_rather_than_nothing(
     make_client, tmp_path, monkeypatch
 ) -> None:
@@ -3328,6 +3394,7 @@ def endless_atlas(monkeypatch) -> _EndlessAtlas:
     """Upstream's own `AtlasClient` over the stub, on whatever gate our code injects."""
     stub = _EndlessAtlas()
     monkeypatch.setenv("ALPHAGENOME_API_KEY", "stub-key")
+
     def _connect(key: str, *, gate=None) -> AtlasClient:
         return AtlasClient(stub, api_key=key, gate=gate)
 
@@ -3360,9 +3427,7 @@ async def _cancel_midway(endless: _EndlessAtlas, **arguments: object) -> tuple[i
     ],
     ids=["interval", "rows"],
 )
-async def test_a_cancelled_expression_pass_stops_at_the_next_page(
-    tmp_path, endless_atlas, form
-):
+async def test_a_cancelled_expression_pass_stops_at_the_next_page(tmp_path, endless_atlas, form):
     """F259 point 4: a stopped task left its Atlas query running, memory climbing."""
     spec = tmp_path / "hfe"
     shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)

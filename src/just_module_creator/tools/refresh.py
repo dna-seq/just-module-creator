@@ -312,6 +312,21 @@ def _run_clinical_assertions(
     return enrich_clinical_assertions(spec_dir, mode=mode, offline=offline, write=True)
 
 
+def _assertions_not_asked(result: Any) -> str | None:
+    """Alleles the assertions pass never asked ClinVar (0.12 C1, RM518), or None.
+
+    Such an allele gets no row, so after the delete a captured row for it would read as one
+    ClinVar withdrew: a right-shifted indel whose leftmost spelling this run could not read.
+    """
+    keys = sorted(set(getattr(result, "not_asked", None) or []))
+    if not keys:
+        return None
+    return (
+        f"never asked, its ClinVar spelling unreadable this run: {', '.join(keys)}; an online "
+        "run reads the leftmost spelling from the reference"
+    )
+
+
 def _run_gwas(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     return enrich_gwas(spec_dir, mode=mode, offline=offline, write=True, declared_use=use)
 
@@ -450,6 +465,7 @@ ROSTER: dict[str, Sidecar] = {
                 "enrich_clinical_assertions",
                 _run_clinical_assertions,
                 error=(ClinicalAssertionError,),
+                unanswered=_assertions_not_asked,
             ),
         ),
     ),

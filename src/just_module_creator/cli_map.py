@@ -202,7 +202,7 @@ FLAGS: dict[str, tuple[str, str]] = {
         "bound PGS Catalog score's terms. A plain `enrich_module` re-run keeps "
         "the recorded row of every variant the module still names and compares none of "
         "them; a row for a variant no table names it drops, and `resolution_rows_dropped` "
-        "names it",
+        "names it, except a `source=manual` row, which it keeps",
     ),
     # F247: the registry-stamped-key refusal offers "the compiler CLI's --strip-identity". Not
     # wrapped, on §5's deployment ground: stripping is the publishing consumer's step (the

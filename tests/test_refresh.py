@@ -24,6 +24,7 @@ from conftest import KNOWN_REGISTRY_LAG, REFERENCE_EXAMPLES, offline_settings, r
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
+from just_dna_enricher.assertions import ClinicalAssertionResult
 from just_dna_enricher.catalog_terms import ScoreReport, prepare_catalog_terms
 from just_dna_enricher.enrich import EnrichmentError
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
@@ -433,14 +434,24 @@ def test_our_binding_predicate_agrees_with_upstreams_catalog_plan(tmp_path: Path
     for (offline, so it asks nothing and writes nothing). Floored on the bound one."""
     (tmp_path / "pgs.csv").write_text(_PGS_ONE_BOUND)
     plan = prepare_catalog_terms(
-        tmp_path, "GRCh38", offline=True, rederive=False, strict=False, client=None,
+        tmp_path,
+        "GRCh38",
+        offline=True,
+        rederive=False,
+        strict=False,
+        client=None,
         error=RuntimeError,
     )
     assert sorted(plan.reports) == ["PGS000013"]
     assert binds_catalog_scores(tmp_path) is True
     (tmp_path / "pgs.csv").write_text("pgs_id\nPGS000018\n")
     plan = prepare_catalog_terms(
-        tmp_path, "GRCh38", offline=True, rederive=False, strict=False, client=None,
+        tmp_path,
+        "GRCh38",
+        offline=True,
+        rederive=False,
+        strict=False,
+        client=None,
         error=RuntimeError,
     )
     assert plan.reports == {}
@@ -878,9 +889,7 @@ async def test_a_first_fill_with_a_pass_not_run_does_not_call_the_file_whole(
     data = result.data
     assert data.success is True, data.refused
     assert data.capture is None and data.rows_after == 1
-    assert [line.split(":", 1)[0] for line in data.passes_not_asked] == [
-        "enrich_strchive_validity"
-    ]
+    assert [line.split(":", 1)[0] for line in data.passes_not_asked] == ["enrich_strchive_validity"]
     assert "plain derivation" in data.next_step
     assert "part of the table" in data.next_step
     assert "enrich_strchive_validity" in data.next_step
@@ -1348,3 +1357,16 @@ def test_the_use_refusal_does_not_say_unstated_skips() -> None:
     text = str(excinfo.value)
     assert "licence row" in text and "'unstated' records that you declare none" in text
     assert "skips" not in text
+
+
+def test_an_allele_the_assertions_pass_never_asked_stops_the_classification() -> None:
+    """0.12 C1 (RM518): an allele the pass did not ask gets no row, so after the delete a
+    captured row for it would read as one ClinVar withdrew. The pass names it on its result."""
+    from_pass = module.ROSTER["clinical_assertions.csv"].passes[0]
+    assert from_pass.unanswered is module._assertions_not_asked
+    assert module._assertions_not_asked(ClinicalAssertionResult()) is None
+    said = module._assertions_not_asked(
+        ClinicalAssertionResult(not_asked=["rs113993960", "rs113993960"])
+    )
+    assert said is not None and said.count("rs113993960") == 1
+    assert said.startswith("never asked")

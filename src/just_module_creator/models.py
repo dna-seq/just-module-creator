@@ -2137,6 +2137,13 @@ class EnrichReport(BaseModel):
         "clin_sig was not compared: unchecked, not agreed (a right-shifted indel spelling is "
         "one way in). Null when no comparison ran.",
     )
+    clin_sig_not_asked: list[str] | None = Field(
+        default=None,
+        description="Authored clin_sig values the comparison withheld, never asked, as "
+        "`key (reason)`: a right-shifted indel whose leftmost spelling this run could not read "
+        "(enricher 0.12, C1). Counted in neither `clin_sig_compared` nor `clin_sig_no_record`: "
+        "unchecked, not agreed. Empty means none; null means no comparison ran.",
+    )
     stale_rsids: list[str] = Field(
         description="rsIDs the identifier check found merged or withdrawn. That check asks a "
         "live source, so an offline run leaves this empty: there the dbSNP history lane's "
@@ -2186,9 +2193,9 @@ class EnrichReport(BaseModel):
         default=None,
         description="resolution.csv rows there before this run and gone after it, each as "
         "`key (status, source=…)`: an ordinary enrich drops a recorded row for a variant no "
-        "table names, source=manual included. A `source=manual` one is printed whole in "
-        "`warnings` so it can be put back. Empty means none went; null means not counted "
-        "(the run failed, or the file could not be read).",
+        "table names, but keeps a `source=manual` one (enricher RM569). A `source=manual` row "
+        "gone anyway is printed whole in `warnings` so it can be put back. Empty means none "
+        "went; null means not counted (the run failed, or the file could not be read).",
     )
     catalog_scores: dict[str, CatalogScoreAnswer] | None = Field(
         default=None,
