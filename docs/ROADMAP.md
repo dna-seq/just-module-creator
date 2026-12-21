@@ -16,8 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
-**State:** open: waits on the person's pick between a skill-only recipe and a server tool calling Gemini (asked in chat
-2026-12-21) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
+**State:** unattended: built as the skill-only recipe (the default put to the person in chat 2026-12-21) unless they pick the Gemini tool first; prod logo amends wait on their yes after seeing the images · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
 Investigate how it was done, take the prompt, replicate here (including updating icons within registry), if calude
 has image generation capacities - use that. Codex/gpt has some builtin for this, so for codex plugin use that"
 
