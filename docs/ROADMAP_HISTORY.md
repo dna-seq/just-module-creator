@@ -24,7 +24,7 @@ exits 0.
 
 ## RM160 — account for the 0.10 integration doc: build what its ledger owes
 
-**State:** done 2026-12-21 (the 0.10 ledger commit), residuals: none · was unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+**State:** done 2026-12-21 (f2208d0, ledger in f2c10c4), residuals: none · was unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
 missing parts") · **Owner:** lead
 
 The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_10.md`](adoption/INTEGRATION_0_10.md) (upstream's doc
