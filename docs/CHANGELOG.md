@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`compile_module` names the just-dna releases it compiled with** ([#12](https://github.com/dna-seq/just-module-creator/issues/12)): a new `built_with` field gives the plugin's own version and the format, compiler and enricher releases the server runs, read when it started. `toolchain` (the manifest's `compilation.toolchain`) names only polars and python, so a consumer whose own environment had moved to a newer just-dna saw nothing saying its artifact was written by the plugin's older one, nor which cached plugin copy served the session.
+
 - **`registry_publish` returns what it just published** ([#10](https://github.com/dna-seq/just-module-creator/issues/10), from a polygon delete and republish): with `published.json` already holding that version and target, it returned the earlier receipt, whose digest named bytes the registry no longer served, beside a note telling the caller to commit it. Now every accepted publish appends its own receipt and returns it; the earlier one stays as history, and the note says which of `canonical_id`, `artifact_digest` and `content_signature` moved.
 
 - **`haplotype_sites_without_ref` gives the fill upstream recommends**: author `ref` at every site of the gene, not only the empty ones, from the reference allele's own row in the defining source (CPIC's `*1`), since the compiler's phase-ambiguity check reads only an authored `ref` (compiler S221, their RM596).

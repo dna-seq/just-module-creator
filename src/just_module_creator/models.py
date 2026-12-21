@@ -977,6 +977,13 @@ class CompileReport(_NamesUpstreamCommands):
         "`compilation.toolchain`). A different polars moves `artifact_digest` with no authored "
         "change; `compare_to_published` shows the published version's. null = not recorded.",
     )
+    built_with: dict[str, str] = Field(
+        default_factory=dict,
+        description="The plugin and just-dna releases (format, compiler, enricher) this server "
+        "compiled with, read when it started. `toolchain` names only polars and python; this "
+        "names the rest. Your own environment's versions say nothing about it: the compile runs "
+        "in the plugin's.",
+    )
     resolution_signature: str | None = Field(default=None, description="Signature of resolution.")
     fully_resolved: bool | None = Field(
         default=None,

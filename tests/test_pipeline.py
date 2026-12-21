@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from importlib.metadata import version
 
 import pytest
 from conftest import REFERENCE_EXAMPLES
@@ -102,6 +103,24 @@ async def test_compile_writes_an_artifact(client, spec_dir, tmp_path):
     written = json.loads((out / "manifest.json").read_text())["compilation"]["toolchain"]
     assert "polars" in written, "upstream stamps polars, the library that writes the parquet"
     assert result.data.toolchain == written
+
+
+async def test_a_compile_names_the_just_dna_releases_it_ran_on(client, spec_dir, tmp_path):
+    """Issue #12: `toolchain` names polars and python only, so a consumer on a newer just-dna
+    could not see that its artifact was written by the plugin's older one. Expected values are
+    read from package metadata here, independently of the server's import-time reading."""
+    result = await client.call_tool(
+        "compile_module",
+        {"spec_dir": str(spec_dir), "output_dir": str(tmp_path / "out"), "strict": False},
+    )
+    assert result.data.success
+    named = (
+        "just-module-creator",
+        "just-dna-format",
+        "just-dna-compiler",
+        "just-dna-enricher",
+    )
+    assert result.data.built_with == {name: version(name) for name in named}
 
 
 async def test_an_output_dir_inside_the_spec_is_warned_about_and_still_compiles(
