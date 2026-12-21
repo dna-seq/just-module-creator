@@ -1315,10 +1315,23 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
 - **F286 verified fixed** on the released 0.48.46 (the description names all nine signals; a run over the clawbio
   CYP2C9 copy answers with all nine and the same counts as 2026-12-19), with RM155's new "author `ref` at every site"
   fill live in the answer. The host handed back 0.48.45's description after the reload: read the installed source.
-- **Left of the release:** `verify_caches` (the lead measured Ensembl and opentargets live; the `absent` and
-  `not_checked` paths and a lane holding something else are unprobed), `registry_publish`'s own receipt (#10, needs a
-  polygon publish), the registry route of `variants_in_region` and `lookup_variant` (both registries serve 0.39 as of
-  ~14:05Z today), `draft_from_supplement`'s substance. Then the standing list: F277's our-half, F279, F261-F274.
+- **`verify_caches` held** (16:12-16:18Z): an undeclared lane name is refused before any hashing, listing all twenty
+  (`No such lane: nosuchlane. The lanes: ensembl, …`); `ensembl_rsid_index`, which this machine does not hold, comes
+  back `state: absent`, *"no snapshot where the lane looks, so nothing was compared"*, never a pass; `cpic` comes back
+  `checked`, 5 files `equal`, with its directory and `JUST_DNA_CPIC_CACHE` named. `intact` is **null** for the call
+  although every file asked was equal, because one lane was not checked — unknown is not folded into true, and
+  `next_step` says so in words. The description's rule covers that only in its `else null`; a nit, told to the lead,
+  not filed.
+- **F278 is fixed upstream and released** (registry 0.39, polygon 16:20Z): the `mitomap` lane answers by `gene` and
+  `allele` with no `start`. Moved to previous_issues (2bc4178); the liaison closes its pending-fixes row.
+  **F277's upstream half holds** in the same answer: `licence`, its notice, its url and `redistribution` all null for
+  a CC-BY-3.0 lane, `terms_from: "registry"`.
+- **Left of the release:** `registry_publish`'s own receipt (#10, needs a polygon publish, and reproducing its case
+  needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
+  (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
+  checked the polygon leg live when it shipped), `registry_caches`' `unreadable` lane state (nothing here is
+  unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list:
+  F279, F261-F274, F44 via RM152, RM150.
 
 ## Standing constraints
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
