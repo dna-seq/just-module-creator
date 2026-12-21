@@ -85,6 +85,10 @@ _AUTHORING: dict[str, str] = {
     f"{ENRICHER} gene-validity": 'refresh_sidecar(sidecar="gene_validity.csv")',
     f"{ENRICHER} strchive-validity": 'refresh_sidecar(sidecar="gene_validity.csv")',
     f"{ENRICHER} assertions": 'refresh_sidecar(sidecar="clinical_assertions.csv")',
+    # 0.8's Open Targets and LD passes (the 0.8 ledger's gap 3): one call fills all three
+    # Open Targets tables from the provisioned snapshot.
+    f"{ENRICHER} opentargets enrich": 'refresh_sidecar(sidecar="locus_to_gene.csv")',
+    f"{ENRICHER} ld-pairs": 'refresh_sidecar(sidecar="ld_pairs.csv")',
 }
 
 # Commands with no tool here, and why. The CLI is the route for each.
@@ -117,11 +121,11 @@ _ABSTAINED: dict[str, str] = {
     f"{ENRICHER} clinpgx check-labels": _NOT_YET,
     f"{ENRICHER} alphagenome check": _NOT_YET,
     f"{ENRICHER} litvar gene": _NOT_YET,
-    # New in 0.8 (the adoption branch, 2026-11-10): the Open Targets pass, the LD pass and the
-    # ClinVar-GKM placement witness's lookup. `refresh_sidecar` refuses their tables by name.
-    f"{ENRICHER} opentargets enrich": _NOT_YET,
-    f"{ENRICHER} ld-pairs": _NOT_YET,
-    f"{ENRICHER} clinvar-gkm lookup": _NOT_YET,
+    f"{ENRICHER} clinvar-gkm lookup": (
+        "a diagnostic lookup of the placement witness every enrich already asks: its answer is "
+        "recorded on each resolution.csv row (`placement_witness`, `placement_verdict`), and a "
+        "placement two authorities disagree on is withheld and named in the run's warnings"
+    ),
     f"{ENRICHER} clinvar-gkm currency": (
         "asks whether a built ClinVar-GKM snapshot is current, which is the operator's call "
         "to rebuild it, not an author's"

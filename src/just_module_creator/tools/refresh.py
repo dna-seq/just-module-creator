@@ -112,13 +112,16 @@ from just_dna_enricher.gene_validity import (
     enrich_gene_validity,
 )
 from just_dna_enricher.gwas import GwasError, enrich_gwas
+from just_dna_enricher.ld_pairs import LdError, LdUnavailable, enrich_ld_pairs
 from just_dna_enricher.literature import (
     LiteratureEnrichmentError,
     LiteratureUnavailable,
     enrich_literature,
 )
+from just_dna_enricher.opentargets import OpenTargetsError, enrich_opentargets
 from just_dna_enricher.strchive_validity import enrich_strchive_validity
 from just_dna_format.assertions import CLINICAL_ASSERTION_FACT_FIELDS, ClinicalAssertionRow
+from just_dna_format.consequences import CONSEQUENCE_FACT_FIELDS, ConsequenceRow
 from just_dna_format.frequency import FREQUENCY_FACT_FIELDS, FrequencyRow
 from just_dna_format.gene_metrics import GENE_METRICS_FACT_FIELDS, GeneMetricsRow
 from just_dna_format.gene_validity import GENE_VALIDITY_FACT_FIELDS, GeneValidityRow
@@ -126,11 +129,15 @@ from just_dna_format.gwas import GWAS_FACT_FIELDS, GwasEffectRow
 from just_dna_format.integrity import (
     catalog_score_term_signature,
     clinical_assertion_signature,
+    colocalisation_signature,
+    consequence_signature,
     frequency_signature,
     gene_metrics_signature,
     gene_validity_signature,
     gwas_effect_signature,
+    ld_pair_signature,
     literature_signature,
+    locus_to_gene_signature,
     resolution_signature,
 )
 from just_dna_format.layout import (
@@ -139,7 +146,14 @@ from just_dna_format.layout import (
     resolve_sidecar,
     sidecar_write_path,
 )
+from just_dna_format.ld_pairs import LD_PAIR_FACT_FIELDS, LdPairRow
 from just_dna_format.literature import LITERATURE_FACT_FIELDS, LiteratureRow
+from just_dna_format.locus_genes import (
+    COLOCALISATION_FACT_FIELDS,
+    LOCUS_TO_GENE_FACT_FIELDS,
+    ColocalisationRow,
+    LocusToGeneRow,
+)
 from just_dna_format.pgs import CATALOG_SCORE_TERM_FACT_FIELDS, CatalogScoreTermRow
 from just_dna_format.resolution import RESOLUTION_FACT_FIELDS, ResolutionRow
 from just_dna_format.vocab import VALID_DECLARED_USE
@@ -327,6 +341,29 @@ def _assertions_not_asked(result: Any) -> str | None:
     )
 
 
+def _run_opentargets(
+    spec_dir: Path, mode: str, offline: bool, use: str, services: Any
+) -> Any:
+    # Reads the provisioned snapshot only; it asks nothing live, so `offline` changes nothing.
+    return enrich_opentargets(spec_dir, mode=mode, write=True, declared_use=use)
+
+
+def _opentargets_unanswered(result: Any) -> str | None:
+    """A skipped Open Targets pass (no snapshot, or one it could not read) answered nothing."""
+    skipped = getattr(result, "skipped", None)
+    return f"the pass was skipped ({skipped}): no snapshot answered" if skipped else None
+
+
+def _run_ld_pairs(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
+    return enrich_ld_pairs(spec_dir, offline=offline, write=True)
+
+
+def _ld_pairs_unanswered(result: Any) -> str | None:
+    """Pairs the LD pass could not ask: after the delete they would read as withdrawn."""
+    unasked = getattr(result, "unasked", None) or []
+    return f"{len(unasked)} pair(s) not asked" if unasked else None
+
+
 def _run_gwas(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     return enrich_gwas(spec_dir, mode=mode, offline=offline, write=True, declared_use=use)
 
@@ -428,6 +465,56 @@ ROSTER: dict[str, Sidecar] = {
                 _run_literature,
                 unavailable=(LiteratureUnavailable,),
                 error=(LiteratureEnrichmentError,),
+            ),
+        ),
+    ),
+    # 0.8's Open Targets lane (the 0.8 ledger's gap 3): one pass writes all three tables, so
+    # re-deriving one re-runs it and the other two merge unchanged. It reads the provisioned
+    # snapshot only; a skip (no snapshot) stops the refresh before anything is classified.
+    **{
+        csv_name: Sidecar(
+            csv=csv_name,
+            model=model,
+            fact_fields=fact_fields,
+            signature=signature,
+            passes=(
+                SidecarPass(
+                    "enrich_opentargets",
+                    _run_opentargets,
+                    error=(OpenTargetsError,),
+                    records_declared_use=True,
+                    unanswered=_opentargets_unanswered,
+                ),
+            ),
+        )
+        for csv_name, model, fact_fields, signature in (
+            (
+                "locus_to_gene.csv",
+                LocusToGeneRow,
+                LOCUS_TO_GENE_FACT_FIELDS,
+                locus_to_gene_signature,
+            ),
+            (
+                "colocalisations.csv",
+                ColocalisationRow,
+                COLOCALISATION_FACT_FIELDS,
+                colocalisation_signature,
+            ),
+            ("consequences.csv", ConsequenceRow, CONSEQUENCE_FACT_FIELDS, consequence_signature),
+        )
+    },
+    "ld_pairs.csv": Sidecar(
+        csv="ld_pairs.csv",
+        model=LdPairRow,
+        fact_fields=LD_PAIR_FACT_FIELDS,
+        signature=ld_pair_signature,
+        passes=(
+            SidecarPass(
+                "enrich_ld_pairs",
+                _run_ld_pairs,
+                unavailable=(LdUnavailable,),
+                error=(LdError,),
+                unanswered=_ld_pairs_unanswered,
             ),
         ),
     ),
@@ -603,24 +690,6 @@ UNREFRESHABLE["expression_effects.csv"] = (
 )
 
 
-#: A fourth kind, and a gap rather than a decision: 0.8's Open Targets lane writes three
-#: sidecars (`opentargets enrich`) and its LD pass one (`ld-pairs`), and no tool here wraps
-#: either producer yet (`cli_map` names both as parity gaps). A refresh needs a pass to
-#: re-run, so these are refused with the CLI named, and the entry comes out when the
-#: producer is wrapped and joins `ROSTER`.
-_UNWRAPPED_PRODUCER = (
-    "no tool here produces this table locally: it is written by `just-dna-enricher {command}`, "
-    "which this server does not wrap as a local pass (a parity gap, not a decision). Re-derive "
-    "it with that command, or on a registry with remote_derive(passes=[...]), which uploads the "
-    "spec; then validate_module and compile_module."
-)
-for _name, _command in (
-    ("locus_to_gene.csv", "opentargets enrich"),
-    ("colocalisations.csv", "opentargets enrich"),
-    ("consequences.csv", "opentargets enrich"),
-    ("ld_pairs.csv", "ld-pairs"),
-):
-    UNREFRESHABLE[_name] = _UNWRAPPED_PRODUCER.format(command=_command)
 
 
 # --------------------------------------------------------------------------- #

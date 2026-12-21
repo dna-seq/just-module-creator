@@ -29,7 +29,7 @@ kinds, and folding them in would make the table pick a tissue on the module's be
 | One row is | one `(left study locus, right study locus)` pair, per module variant in the left set |
 | Natural key | run `hints.key_fields("colocalisations.csv")` |
 | Becomes | `colocalisations.parquet`, in `compiler.ARTIFACT_PARQUETS` |
-| Machine-produced | yes; written by `just-dna-enricher opentargets enrich`, which no tool runs on this machine |
+| Machine-produced | yes; written by `just-dna-enricher opentargets enrich`; here `refresh_sidecar` on any of the three Open Targets tables fills all three (`locus_to_gene.md`, *Running it*) |
 | Fact signature | `integrity.colocalisation_signature`; `source` and `fetched_at` are outside |
 | Overlayable | yes: subject `study_locus_id`, member `right_study_locus_id` |
 | Compiler cross-check | **none** (`_no_checks`) |

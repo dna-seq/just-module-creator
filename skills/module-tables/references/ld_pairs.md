@@ -64,11 +64,12 @@ differ by design.
 
 ## Running it
 
-**No tool here runs this pass on the author's machine**; `cli_map` records it as a parity gap. It is
-**online only**: there is no LD snapshot, so `--offline` asks nothing and writes nothing.
+**On this machine: `refresh_sidecar(sidecar="ld_pairs.csv")`**, which fills it the first time and
+re-derives it later. It is **online only**: there is no LD snapshot, so offline the pass asks nothing and the
+refresh stops before classifying; a pair the pass could not ask stops it too, rather than reading as withdrawn.
+A registry can run it instead:
 
 ```
-uv run just-dna-enricher ld-pairs <spec-dir>
 remote_derive(spec_dir, namespace, name, target="test", passes=["ld-pairs"], live=True)
 ```
 

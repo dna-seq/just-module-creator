@@ -28,7 +28,7 @@ here, GWAS signal or not; that includes study proxies, which are resolved on pur
 | One row is | one `(variant_key, transcript)` pair |
 | Natural key | run `hints.key_fields("consequences.csv")` |
 | Becomes | `consequences.parquet`, in `compiler.ARTIFACT_PARQUETS` |
-| Machine-produced | yes; written by `just-dna-enricher opentargets enrich`, which no tool runs on this machine |
+| Machine-produced | yes; written by `just-dna-enricher opentargets enrich`; here `refresh_sidecar` on any of the three Open Targets tables fills all three (`locus_to_gene.md`, *Running it*) |
 | Fact signature | `integrity.consequence_signature`; outside it are `source`, `fetched_at`, the `gene` symbol and `rsid` |
 | Overlayable | yes: subject `variant_key`, member `transcript` |
 | Compiler cross-check | **none** (`_no_checks`) |

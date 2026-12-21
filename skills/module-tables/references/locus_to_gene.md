@@ -30,7 +30,7 @@ neither does this plugin. Which gene a module names, and in what words, is an au
 | Natural key | run `hints.key_fields("locus_to_gene.csv")`; `variant_key` is in it, so two module variants in one set each get the set's rows |
 | Becomes | `locus_to_gene.parquet`, in `compiler.ARTIFACT_PARQUETS` |
 | Machine-produced | yes. No drafter, no template; `describe_table` redirects to `describe_machine_table` |
-| Written by | `just-dna-enricher opentargets enrich`. **No tool runs it on this machine** (see *Running it*) |
+| Written by | `just-dna-enricher opentargets enrich`; here `refresh_sidecar(sidecar="locus_to_gene.csv")` (see *Running it*) |
 | Fact signature | `integrity.locus_to_gene_signature` over `LOCUS_TO_GENE_FACT_FIELDS`; `source` and `fetched_at` are outside |
 | In `content_signature`? | no, it is not authored input |
 | Overlayable | yes: subject `study_locus_id`, member `gene_id` (`overrides.OVERRIDABLE_TABLES`) |
@@ -80,11 +80,13 @@ neither does this plugin. Which gene a module names, and in what words, is an au
 
 ## Running it
 
-**No tool here runs this pass on the author's machine**; `cli_map` records it as a parity gap, not a
-decision. Two routes:
+**On this machine: `refresh_sidecar(sidecar="locus_to_gene.csv", use=...)`**, which fills the table the first
+time and re-derives it later (capture, delete, re-run, restore on a partial answer). One run fills all three Open
+Targets tables, `colocalisations.csv` and `consequences.csv` too. It reads the provisioned `opentargets` lane
+(`provision_caches(lanes=["opentargets"])`, about 5 GB) and asks nothing live; with no lane the pass is skipped
+and the refresh stops before anything is classified. A registry can run it instead:
 
 ```
-uv run just-dna-enricher opentargets enrich <spec-dir> [--dry-run] [--strict] [--use non-commercial|commercial]
 remote_derive(spec_dir, namespace, name, target="test", passes=["opentargets enrich"])   # dry_run=True first
 ```
 

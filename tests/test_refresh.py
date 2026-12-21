@@ -278,10 +278,9 @@ _WHOLE_REWRITE_SIDECARS = frozenset({"clin_sig_concordance.csv", "clin_sig_autho
 #: returning blank. What refuses it is that a row records the query's date and not its
 #: interval, so the question cannot be re-asked from the file.
 _UNREPRODUCIBLE_QUERY_SIDECARS = frozenset({"expression_effects.csv"})
-#: 0.8's Open Targets and LD-pair sidecars, whose producers no tool here wraps yet.
-_UNWRAPPED_PRODUCER_SIDECARS = frozenset(
-    {"locus_to_gene.csv", "colocalisations.csv", "consequences.csv", "ld_pairs.csv"}
-)
+#: Empty since the 0.8 ledger's gap 3 wrapped the Open Targets and LD-pair producers; kept so a
+#: future unwrapped producer has its kind to join.
+_UNWRAPPED_PRODUCER_SIDECARS: frozenset[str] = frozenset()
 
 
 def test_the_roster_covers_every_public_sidecar_or_says_why_not() -> None:
@@ -1370,3 +1369,37 @@ def test_an_allele_the_assertions_pass_never_asked_stops_the_classification() ->
     )
     assert said is not None and said.count("rs113993960") == 1
     assert said.startswith("never asked")
+
+
+async def test_the_open_targets_tables_refresh_through_the_wrapped_pass_and_stop_on_no_snapshot(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """The 0.8 ledger's gap 3: `opentargets enrich` was a parity gap, refused by name. It is
+    wrapped now, and with no snapshot provisioned the real upstream pass skips: the refresh
+    must stop before classifying and put the captured table back, never read it as withdrawn."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    header = ",".join(module.ROSTER["locus_to_gene.csv"].model.model_fields)
+    table = spec / "locus_to_gene.csv"
+    table.write_text(header + "\n", encoding="utf-8")
+    before = table.read_bytes()
+    monkeypatch.setenv("JUST_DNA_OPENTARGETS_CACHE", str(tmp_path / "no-such-lane"))
+    # `online` neutralizes every pass; put the real one back. It reads a snapshot and asks
+    # nothing live, and here none is provisioned.
+    sidecar = module.ROSTER["locus_to_gene.csv"]
+    real = tuple(replace(step, run=module._run_opentargets) for step in sidecar.passes)
+    monkeypatch.setitem(module.ROSTER, "locus_to_gene.csv", replace(sidecar, passes=real))
+
+    async with make_client(online) as client:
+        data = (
+            await client.call_tool(
+                "refresh_sidecar",
+                {"spec_dir": str(spec), "sidecar": "locus_to_gene.csv", "use": "unstated"},
+            )
+        ).data
+
+    assert "locus_to_gene.csv" not in UNREFRESHABLE
+    assert data.success is False
+    assert data.refused is not None and "enrich_opentargets" in data.refused, data.refused
+    assert "skipped" in data.refused
+    assert table.read_bytes() == before
