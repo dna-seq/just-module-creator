@@ -155,11 +155,11 @@ The finder's table above locates evidence; these are the lead's calls on its pos
 - gap 1 (`LiteratureRow.supplementary_files` (RM496)) — carried: cd28234 (`literature.md`: the column and its producer; counts asked of the model)
 - gap 2 (RM496 quote-settling semantics) — carried: cd28234 (`QUOTING.md`: a body miss settles only when `supplementary_files` is false; re-run then recompile for an overstated `quotes_checked`)
 - gap 3 (module-voice GUIDE.md:95-96 stale) — carried: 1f5e47c (`module-voice` says the check reads each register since 0.11)
-- gap 4 (Strict history-miss refusal phrases) — owed: RM161
-- gap 5 (dbsnp_history routing) — owed: RM161
-- gap 6 (RM505 `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`) — owed: RM161
-- gap 7 (`rsid_ambiguous_one_variant`) — owed: RM161
-- gap 8 (Overlay remedy home) — owed: RM161
-- gap 9 (RM459 proxy gene lookups / RM500 `reference_unreadable` / unreadable ClinVar-CIViC-PubMind in drafters) — owed: RM161
-- gap 10 (RM477 sidecar 0600 permissions) — owed: RM161
-- gap 11 (round 2's D1 (§ 1.2): nothing teaches that the withdrawn check also reads `proxy_rsid` and the positional tables (found by the index pass)) — owed: RM161
+- gap 4 (Strict history-miss refusal phrases) — carried: ebde825 (`SYMPTOMS.md`: both strict history-miss phrases, with the lane and the re-derive)
+- gap 5 (dbsnp_history routing) — carried: a39abfa (`module-enrich`: the lane, `provision_caches(lanes=["dbsnp_history"])`, `JUST_DNA_DBSNP_HISTORY_CACHE`; `.env.template`)
+- gap 6 (RM505 `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`) — carried: 9229106 (`SYMPTOMS.md`: the unreadable-lane message and its host-step repair; `research.py` catching the parent is one arm, and the subclass's message carries the repair)
+- gap 7 (`rsid_ambiguous_one_variant`) — carried: `tests/test_skills.py::test_the_symptom_table_names_warning_codes_upstream_still_emits` holds every titled code, this one among them, to `VALID_WARNING_CODES`; no src reader is needed (we pass codes through)
+- gap 8 (Overlay remedy home) — carried: eafb34e (`overrides.md` points at the worked overlay in `resolution.md`, one fact one home)
+- gap 9 (RM459 proxy gene lookups / RM500 `reference_unreadable` / unreadable ClinVar-CIViC-PubMind in drafters) — carried: e3fd87b (`SYMPTOMS.md`: RM500's `reference_unreadable` line, RM459's proxy gene lookups and could-not-ask)
+- gap 10 (RM477 sidecar 0600 permissions) — carried: e3fd87b (`LAYOUT.md` file permissions; `resolution.md` point 5: the `dbsnp` sources row, the subjects read)
+- gap 11 (round 2's D1 (§ 1.2): nothing teaches that the withdrawn check also reads `proxy_rsid` and the positional tables (found by the index pass)) — carried: e3fd87b (`resolution.md` point 5: the withdrawn check reads positional tables and `proxy_rsid`)

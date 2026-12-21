@@ -74,7 +74,7 @@ this row?*; `literature.csv` is a verification record **over** those citations; 
   `quotes_authored`/`quotes_found`/`quote_source` are computed against `studies.csv`;
   `supplementary_files` (0.11, RM496) is Europe PMC's `hasSuppl` for the article, null when unknown, and
   decides whether a body miss settles a quote (`find-evidence`'s `QUOTING.md`); `fulltext_status` says
-  how the fulltext question ended (`retrieved`, `absent`, `unreachable`, `retired`). The header is
+  how the fulltext question ended (its values: `describe_machine_table("literature.csv")`). The header is
   `list(LiteratureRow.model_fields)`, derived from the model, never hand-kept (`enricher/literature.py`).
 - **author** — no column is *expected* of a human and every column *may* be written by one. `source`
   is open vocabulary, and a curator's correction is expected to spell it something other than
