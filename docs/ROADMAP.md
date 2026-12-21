@@ -14,6 +14,71 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM163 — account for the 0.8 integration doc: build what its ledger owes
+
+**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+missing parts") · **Owner:** lead
+
+The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_8.md`](adoption/INTEGRATION_0_8.md) (upstream's doc
+read at `v0.8.10`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
+wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
+release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
+before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
+`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.8`
+exits 0. The ledger itself is still being written (its finder had not reported when this item was filed).
+
+## RM162 — account for the 0.12 integration doc: build what its ledger owes
+
+**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+missing parts") · **Owner:** lead
+
+The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_12.md`](adoption/INTEGRATION_0_12.md) (upstream's doc
+read at `v0.12.1`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
+wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
+release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
+before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
+`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.12`
+exits 0. Already known beside the finder's list: `pgs.md` never names `weight_coverage_floor` (0.12's replacement for `match_rate_floor`, a share of the model's weight); and `scaffold_module(kinds=["model_terms.csv"])` does not bring `meta.csv` although every model needs an outcome row there (upstream's `scaffold.companions_for`: a note for the liaison, not ours to build).
+
+## RM161 — account for the 0.11 integration doc: build what its ledger owes
+
+**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+missing parts") · **Owner:** lead
+
+The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_11.md`](adoption/INTEGRATION_0_11.md) (upstream's doc
+read at `v0.11.0`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
+wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
+release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
+before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
+`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.11`
+exits 0.
+
+## RM160 — account for the 0.10 integration doc: build what its ledger owes
+
+**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+missing parts") · **Owner:** lead
+
+The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_10.md`](adoption/INTEGRATION_0_10.md) (upstream's doc
+read at `v0.10.0`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
+wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
+release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
+before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
+`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.10`
+exits 0.
+
+## RM159 — account for the 0.9 integration doc: build what its ledger owes
+
+**State:** unattended (D4; the person, 2026-12-21: "retro-check previous ones downto 0.8, backlog and build all the
+missing parts") · **Owner:** lead
+
+The list is the `owed:` rows of [`docs/adoption/INTEGRATION_0_9.md`](adoption/INTEGRATION_0_9.md) (upstream's doc
+read at `v0.9.0`), not a copy here. Each row is one of: a surface upstream added that we do not wrap (the default is to
+wrap it, §5, or write the reason not to in `just-dna-format-pending-fixes.md`), a skill or dossier line upstream's
+release made stale, or an upstream message `SYMPTOMS.md` does not decode. Verify each against the installed package
+before building (the finder's "checked" marks are its own reading), teach the current state only (§10,
+`to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.9`
+exits 0.
+
 ## RM158 — carry the release a registry instance holds for each lane
 
 **State:** unattended · **Owner:** lead

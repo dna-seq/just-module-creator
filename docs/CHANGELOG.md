@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Integration ledgers for just-dna 0.9, 0.10 and 0.11** (`docs/adoption/`, D4): every heading and id of upstream's integration doc, read at the minor's last tag, with where we carry it; `scripts/integration_ledger.py` holds each to its doc and counts what is owed (RM159 to RM161). `SYMPTOMS.md` decodes twelve warning codes new in 0.12 that it did not before (`model_term_strand_ambiguous`, the two scoring-digest codes, `variant_without_study`, `population_without_ancestry` and seven more), quoted from the installed packages. `module-voice` no longer says the genotype-mismatch check reads `conclusion` alone (it reads each register since 0.11).
+
 - **The routers lead to a prediction model** (D4, the 0.12 ledger): `create-module` gains an entry for a paper's equations or coefficients, `module-start` a start for a paper that publishes a model (`draft_from_supplement` or authored `model_terms.csv` with `meta.csv` outcomes), `module-tables` lists the `model_terms`, `score_references` and `catalog_score_terms` dossiers and a rule for an equation-shaped finding, and `module-101`'s map names the case and `hirisplex` / `metaprs_cad` as the examples to read. Its corpus facts are recounted on upstream's 24 examples at `v0.12.1` (eleven carry no `variants.csv`), and the table counts that rot are gone. Measured: HIrisPlex's eye model built from a scaffold through validate, compile and a polygon `registry_check`.
 
 - **Adopts just-dna 0.12** (branch `build/adopt-0.12`): format, compiler and enricher floors `>=0.12.0,<0.13`, with what the new releases moved on our side:

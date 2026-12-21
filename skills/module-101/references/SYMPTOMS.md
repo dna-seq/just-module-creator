@@ -291,6 +291,27 @@ comes first. The enricher writes one row per key, so the second came from a hand
 A warning now; upstream says it is refused from 1.0. **What to do:** delete the wrong row (through a
 logged edit), or `refresh_sidecar` on that table.
 
+**`dbSNP serves the rsID without a placement`** (`rsid_served_without_placement`, 0.12)
+From the enricher's rsID currency check (`enrich_module`, `check_identifiers`, `lookup_variant`), never
+from the compiler, so it is not in `warnings_summary`. A warning that blocks nothing: the rsID stays
+`live`, so it is not counted in `stale_rsids`. eutils returned the id with no GRCh38 position, and the
+`dbsnp_history` snapshot does not list it as unsupported, or no snapshot was readable (the sentence then
+says *"There is no readable dbsnp_history lane"*). The id may be current but sit on no GRCh38 contig, or
+have become unsupported after the snapshot's release. **What to do:** with no lane, install it
+(`provision_caches(lanes=["dbsnp_history"])`; the message's `cache pull --only dbsnp_history` is the CLI
+spelling) and re-run, since an id the lane lists unsupported then reads as withdrawn. Otherwise the row
+has no position from dbSNP: if nothing else places it, the compile reports it unresolved and `strict`
+refuses. Authoring a coordinate from the paper, or dropping the row, is the author's decision.
+
+**`eutils reports a live rsID with a placement. dbsnp_history reports: dbSNP classifies as unsupported (<release>)`**
+(`rsid_currency_disagrees`, 0.12)
+From the enricher's currency check, not the compiler, and not in `warnings_summary`. A warning that
+blocks nothing, and a carried code (`CARRIED_WARNING_CODES`): no edit to the module clears it. Live dbSNP
+places an id that the installed history snapshot lists as unsupported, so dbSNP changed its answer after
+that release. The live answer wins and the rsID is treated as current. **What to do:** nothing to edit.
+Run the enrichment online so the live answer is recorded: as the message says, an offline run with no
+recorded live answer has only the historical one, and would read the id as withdrawn.
+
 ## Validation and compile
 
 **`strict compile: N variant(s) have unresolved genomic positions after resolution`**
@@ -649,6 +670,83 @@ A warning today; required at format 1.0 (RM73).
 An annotation-layer source forbids sale and the module records no declaration. Draft with
 `--use non-commercial` so the terms are recorded, or drop the source. There is no compiler flag for this
 by design — a flag cannot survive `reverse`, so the third compile would refuse.
+
+**`are one key spelled two ways`** (`duplicate_row_by_spelling`, 0.12)
+From validate and compile, on `variants.csv` and on every table older than 0.8. Two rows whose key
+values differ only in spelling (case, unphased allele order such as `A/G` beside `G/A`, number form, a
+vocabulary's separator) are one key. A warning in both modes today; the message says `strict` refuses it
+from 1.0. On tables new in 0.8 or later (`meta.csv`, `model_organisms.csv`) the same pair is already
+refused as a duplicate row. **What to do:** if the two rows agree in every other cell, deleting one is
+mechanical: do it through a logged edit. If they differ anywhere else (`conclusion`, `weight`, a register),
+which row is right is the author's call; read both against the source first. The other way out the
+message names, making the rows differ in a key column, is only right when they really are two claims.
+
+**`row(s) state match_rate_floor. Use weight_coverage_floor; match_rate_floor is removed at 1.0`**
+(`match_rate_floor_deprecated`, 0.12)
+From validate and compile when any `pgs.csv` row states `match_rate_floor`. A warning in both modes. On a
+row stating both columns, the message adds that `weight_coverage_floor` applies. **What to do:** this is
+not a rename. `match_rate_floor` counted matched variants; `weight_coverage_floor` is the matched share
+of the model's total absolute weight, and empty means 1.0 (`describe_table("pgs.csv")`). Copying the
+old number across changes what the gate means, so the new value is the author's decision; clear
+`match_rate_floor` once it is set, through a logged edit.
+
+**`strand-ambiguous term(s) lack effect_allele_frequency`** (`model_term_strand_ambiguous`, 0.12)
+From validate and compile on `model_terms.csv`. A warning in both modes. A palindromic term (A/T or C/G)
+with no `effect_allele_frequency` cannot be oriented, so a consumer may count the wrong allele and the
+score still looks like a score. **What to do:** fill `effect_allele_frequency` from the paper's own
+table when it reports one; otherwise the term stays ambiguous and is a decision for the author.
+[`model_terms.md`](../../module-tables/references/model_terms.md) says how a strand is settled.
+
+**`computed <digest>; pin this value in pgs.csv.scoring_digest`** (`scoring_digest_unpinned`, 0.12)
+From validate and compile for a bound score whose `pgs.csv` row has no `scoring_digest`. A warning in
+both modes. **What to do:** the pin is the author's, after reviewing the Catalog terms; it then says
+only that the terms have not changed since, never that they are right. Do not pin unread.
+[`catalog_score_terms.md`](../../module-tables/references/catalog_score_terms.md).
+
+**`stated scoring_digest <pin> differs from computed <digest>`** (`scoring_digest_mismatch`, 0.12)
+From validate and compile. A warning under `best_effort`, an **error** under `strict`. The Catalog terms
+the module holds are not the ones pinned: the table changed (a fetch, a hand edit) or the pin was for
+another score. **What to do:** find which before re-pinning; re-pinning to make the error go away is the
+check agreeing with itself.
+[`catalog_score_terms.md`](../../module-tables/references/catalog_score_terms.md).
+
+**`authored override(s), <n> redundant and <m> alteration(s)`** (`catalog_term_overrides`, 0.12)
+From validate and compile, for a bound score with rows in `model_terms.csv`. A warning in both modes that
+reports the module's own edits to the Catalog base: a redundant one restates a Catalog term, an
+alteration changes it. **What to do:** nothing to clear. Check the count matches the edits the author
+meant; any alteration also withholds the paper's published references (next entry).
+
+**`published reference(s) withheld because authored terms alter the Catalog score`**
+(`altered_score_reference_withheld`, 0.12)
+From validate and compile. A warning in both modes. The compile keeps `score_references.csv`'s rows for
+reverse and does not hand them to consumers, because they describe the score the paper evaluated.
+**What to do:** nothing in the data, unless the alteration was not intended. Say in the README that the
+altered model has no published calibration.
+[`score_references.md`](../../module-tables/references/score_references.md).
+
+**`site(s) with multiple counted alleles. Analytic reference withheld because their dosages are dependent`**
+(`multiple_counted_alleles_at_site`, 0.12)
+From validate and compile, for a bound score. A warning in both modes. Two counted alleles at one site
+make the dosages dependent, so the compiler writes no analytic reference for that model. **What to do:**
+whether the paper meant both alleles is the author's decision, read from the paper.
+[`model_terms.md`](../../module-tables/references/model_terms.md).
+
+**`variants have no studies.csv row naming them by rsID or chrom:start:ref`** (`variant_without_study`, 0.12)
+From validate and compile, a warning in both modes (deliberately not refused under `strict`). It counts
+authored variants that no `studies.csv` row names by rsID or by `chrom:start:ref`; rows that cite the
+module without a variant are counted apart, and *"could not be compared with every study"* counts
+variants whose handles some study row could not be matched against. `draft_from_clinvar` warns ahead of
+it for the panel it drafted. **What to do:** finding a paper is ordinary curation
+([`find-evidence`](../../find-evidence/SKILL.md)): add the study row once the paper is read. Dropping a
+variant is the author's decision, executed with `prune_rows` and a keep-list.
+
+**`studies.csv rows state population without ancestry`** (`population_without_ancestry`, 0.12)
+From validate and compile, a warning in both modes. A study row has `population` text and an empty
+`ancestry`; the compiler never infers a code from the prose. **What to do:** fill `ancestry` with the
+1000 Genomes superpopulation codes the paper states for the cohort (several are allowed), through a
+logged edit; keep `population` for what a code cannot say. Take it from the paper, not from the wording
+of the `population` cell. A cohort no superpopulation covers stays uncoded and needs no edit. `ancestry`
+also picks the panel `ld_pairs` asks in, so re-run that pass on rows you filled.
 
 ## Checks
 

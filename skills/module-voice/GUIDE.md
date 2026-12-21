@@ -93,8 +93,9 @@ author-only and both are optional: leave them blank unless the author wants them
 `content_signature` and the artifact digest. A stated one moves the signature and survives
 `reverse`. They follow every rule here, the lay one most strictly: layers 1 and 2 only, terms
 explained in place. **Each says the same finding as `conclusion`, never a softer or stronger one**:
-the genotype-mismatch check reads `conclusion` alone (upstream RM474), so a register that drifts
-from it is checked by nobody.
+the genotype-mismatch check reads each register since 0.11 (upstream RM474), but only for a
+genotype named in the wrong row; a register that says a softer or stronger thing than `conclusion` is
+checked by nobody.
 
 ## The failure this prevents
 
