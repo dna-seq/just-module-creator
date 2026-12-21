@@ -9,6 +9,21 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM156 — route variants_in_region through the registry's lane_range
+
+**Ended:** 2026-12-21, done in v0.48.46, residuals: none. Run live on the polygon (a whole window of 96 rows and a cut page of 49, rows and `next_step` equal to the local lane). Was: until the polygon serves registry 0.39: built on build/adopt-0.12 (2026-12-21), the page cut measured
+against a stub built as 0.39's `range_rows` builds its answer; then call one window and one cut page with
+`JMC_SNAPSHOT_ROUTE=registry` against the polygon and compare with the local lane · **Owner:** lead
+
+RM148's `variants_in_region` reads only this machine's `ensembl` lane: when the route sends the call
+to the registry (no lane here, or `JMC_SNAPSHOT_ROUTE=registry`) it refuses. Registry client 0.39.0
+(tagged 8de71f4, not on PyPI as of 2026-12-21) adds `RegistryClient.lane_range` (registry S37, our
+F177), the range route that refusal names. Once 0.39 is in our lockfile: route the tool through it as
+`lookup_variant` routes (`route_for`, `missed_at_registry`, `RouteInfo.answered_by`), keep the reply's
+shape (the 1000-row cap, whole-position pages and `next_step`), check that the registry's page cut
+matches the local one, and say the registry's spend in the docstring. Offline still answers locally or
+refuses. The liaison's full read of 0.39 is in docs/UPSTREAM_REGISTRY.md at f2d963d.
+
 ## RM155 — DONE 2026-12-20 (unreleased) — name the haplotype sites that carry no reference base, and what they make unplaceable
 
 **State:** done on main 2026-12-20, unreleased, residuals: the upstream half (with the liaison) · **Owner:** just-module-creator/lead · **Opened** 2026-12-20, from issue [#9](https://github.com/dna-seq/just-module-creator/issues/9)

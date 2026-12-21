@@ -90,7 +90,7 @@ both fields until they are read.
 
 ## RM157 — carry registry 0.39's new hint, draft and D3 fields
 
-**State:** until the polygon serves registry 0.39: built on build/adopt-0.12 (21a1585 to the field guard), every
+**State:** unattended: both registries serve 0.39 since 2026-12-21 14:05 UTC, so run each field against the polygon; was: until the polygon serves registry 0.39: built on build/adopt-0.12 (21a1585 to the field guard), every
 piece tested against the 0.39 client's models or the producer's source, none run against a live 0.39 instance;
 the rehearsal checks them, then it lands with that branch · **Owner:** lead
 
@@ -111,21 +111,6 @@ read through or left out with a reason, the way `dryrun.ALWAYS_RUN_READ` does fo
 
 `rsid_warnings` on `/check` is done on build/adopt-0.12 (5f0ddd2, f32fee2).
 Lands with build/adopt-0.12.
-
-## RM156 — route variants_in_region through the registry's lane_range
-
-**State:** until the polygon serves registry 0.39: built on build/adopt-0.12 (2026-12-21), the page cut measured
-against a stub built as 0.39's `range_rows` builds its answer; then call one window and one cut page with
-`JMC_SNAPSHOT_ROUTE=registry` against the polygon and compare with the local lane · **Owner:** lead
-
-RM148's `variants_in_region` reads only this machine's `ensembl` lane: when the route sends the call
-to the registry (no lane here, or `JMC_SNAPSHOT_ROUTE=registry`) it refuses. Registry client 0.39.0
-(tagged 8de71f4, not on PyPI as of 2026-12-21) adds `RegistryClient.lane_range` (registry S37, our
-F177), the range route that refusal names. Once 0.39 is in our lockfile: route the tool through it as
-`lookup_variant` routes (`route_for`, `missed_at_registry`, `RouteInfo.answered_by`), keep the reply's
-shape (the 1000-row cap, whole-position pages and `next_step`), check that the registry's page cut
-matches the local one, and say the registry's spend in the docstring. Offline still answers locally or
-refuses. The liaison's full read of 0.39 is in docs/UPSTREAM_REGISTRY.md at f2d963d.
 
 ## RM16 — capture the outrank reason, and write `provenance.json` (absorbs RM14)
 
