@@ -396,7 +396,7 @@ async def test_registry_caches_says_what_a_held_lanes_reason_is_about(make_clien
     assert "remote: present" in description and "lacks it" not in description
 
 
-async def test_registry_caches_carries_a_remote_unreadable_lane_and_its_reason(make_client, monkeypatch):
+async def test_registry_caches_carries_a_remote_unreadable_lane(make_client, monkeypatch):
     """Registry 0.39 (E1): a lane the instance could not inspect is `state: unreadable` with
     `unreadable_reason`, instead of stopping its boot. The row says `unreadable` with that reason,
     counts as not held there, and so is listed in `unreachable` when this machine lacks it too."""
