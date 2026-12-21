@@ -24,7 +24,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UPSTREAM = ROOT.parent / "just-dna-format"
+#: The sibling checkout beside the main clone (a worktree's ROOT sits under `.worktrees/`, so the
+#: main clone is found through git's common directory, not ROOT's parent).
+_COMMON = subprocess.run(
+    ["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+    capture_output=True,
+    text=True,
+).stdout.strip()
+UPSTREAM = (Path(_COMMON).parent if _COMMON else ROOT).parent / "just-dna-format"
 IDS = re.compile(r"\b(?:RM|S|D)\d+\b")
 TAG_LINE = re.compile(r"^Read at:\s*`?(v\d+\.\d+\.\d+)`?", re.MULTILINE)
 
@@ -43,14 +50,17 @@ def upstream_doc(minor: str, tag: str) -> str:
         text=True,
     )
     if shown.returncode != 0:
-        sys.exit(f"integration_ledger: cannot read {path} at {tag} in {UPSTREAM}: {shown.stderr.strip()}")
+        why = shown.stderr.strip()
+        sys.exit(f"integration_ledger: cannot read {path} at {tag} in {UPSTREAM}: {why}")
     return shown.stdout
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Is an integration doc accounted for whole?")
     parser.add_argument("minor", help="the minor, e.g. 0.12")
-    parser.add_argument("--tag", help="upstream tag to read the doc at (default: the ledger's `Read at:` line)")
+    parser.add_argument(
+        "--tag", help="upstream tag to read the doc at (default: the ledger's `Read at:` line)"
+    )
     args = parser.parse_args()
 
     ledger_path = ROOT / "docs" / "adoption" / f"INTEGRATION_0_{args.minor.split('.')[-1]}.md"
@@ -62,13 +72,15 @@ def main() -> int:
     if tag is None:
         found = TAG_LINE.search(ledger)
         if found is None:
-            print(f"integration_ledger: {ledger_path.name} has no `Read at: vX.Y.Z` line; pass --tag", file=sys.stderr)
+            name = ledger_path.name
+            print(f"integration_ledger: {name} has no `Read at: vX.Y.Z` line", file=sys.stderr)
             return 2
         tag = found.group(1)
 
     doc = upstream_doc(args.minor, tag)
-    headings = [line.lstrip("#").strip() for line in doc.splitlines() if re.match(r"^#{1,6} ", line)]
-    ids = sorted(set(IDS.findall(doc)), key=lambda i: (re.sub(r"\d", "", i), int(re.sub(r"\D", "", i))))
+    lines = doc.splitlines()
+    headings = [line.lstrip("#").strip() for line in lines if re.match(r"^#{1,6} ", line)]
+    ids = sorted(set(IDS.findall(doc)), key=lambda i: (i.rstrip("0123456789"), len(i), i))
 
     have = normalize(ledger)
     have_ids = set(IDS.findall(ledger))
@@ -76,7 +88,8 @@ def main() -> int:
     missing_ids = [i for i in ids if i not in have_ids]
     owed = [line.strip() for line in ledger.splitlines() if re.search(r"\bowed:", line)]
 
-    print(f"{ledger_path.relative_to(ROOT)} against upstream {tag}: {len(headings)} headings, {len(ids)} ids")
+    where = ledger_path.relative_to(ROOT)
+    print(f"{where} against upstream {tag}: {len(headings)} headings, {len(ids)} ids")
     for heading in missing_headings:
         print(f"  heading not in the ledger: {heading}")
     for item in missing_ids:
@@ -84,7 +97,8 @@ def main() -> int:
     for line in owed:
         print(f"  owed: {line[:160]}")
     print(
-        f"missing: {len(missing_headings)} heading(s), {len(missing_ids)} id(s); owed: {len(owed)} row(s)"
+        f"missing: {len(missing_headings)} heading(s), {len(missing_ids)} id(s); "
+        f"owed: {len(owed)} row(s)"
     )
     return 0 if not (missing_headings or missing_ids or owed) else 1
 
