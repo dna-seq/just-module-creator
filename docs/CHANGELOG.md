@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.49] — 2026-12-22
+
 - **Dependencies (the weekly bump, 5c4670d)**: just-dna-compiler 0.12.1, which both registry instances serve (the enricher stays at 0.12.0), fastmcp 4.2.10, mcp 2.4.0 and 20 more. The 0.12 integration ledger read at v0.12.1 owes nothing. Compiler 0.12.1 declares `needs_rederive` for `sources.csv` and `gwas_effects.csv`, so `audit_module` now names a re-derive on a module compiled on 0.12.0. Seven typing errors in the suite fixed.
 
 - **The supplementary readers stay inside the workspace (RM168)**: `describe_supplementary` and `read_supplementary` resolve their path like every other tool, so with `JMC_WORKSPACE` set a workbook outside it is refused instead of read.
