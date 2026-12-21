@@ -8,13 +8,18 @@ are not copied.
 
 ## F286 — `audit_module` says it asks five questions; it runs nine, and does not name the one that shipped with it
 
-**Found:** 2026-12-20, before 13:34Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (every signal still appears by name in the answer; the gap is in what an agent reads before calling it) · **Status:** resolved 2026-12-20 by the lead: audit_module's description names each of the nine signals by name and no longer counts them; tests/test_audit.py::test_the_description_names_every_signal_the_audit_runs compares it with audit.SIGNALS (red on 0.48.45). The haplotype dossier names haplotype_sites_without_ref; module-check and module-status name the tool, not its signals, on purpose Asset `assets/audit_haplotype_sites_without_ref`.
+**Found:** 2026-12-20, before 13:34Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (every signal still appears by name in the answer; the gap is in what an agent reads before calling it) · **Status:** resolved 2026-12-20 by the lead: audit_module's description names each of the nine signals by name and no longer counts them; tests/test_audit.py::test_the_description_names_every_signal_the_audit_runs compares it with audit.SIGNALS (red on 0.48.45). The haplotype dossier names haplotype_sites_without_ref; module-check and module-status name the tool, not its signals, on purpose; verified on the released 0.48.46 2026-12-21 16:08Z Asset `assets/audit_haplotype_sites_without_ref`.
 
 The description: *"What it asks today: whether `weighting:` says what the `weight` column means … whether rows asserting a clinical significance have any paper behind them"*, five questions, closing on *"it is evidence that five specific questions computable without a network came back quiet"*. `audit.SIGNALS` holds eight, and `run` computes `derivations_changed_since` beside them: nine. Unnamed are `sidecar_rows_nothing_authors`, `directional_claims_without_studies` and `haplotype_sites_without_ref`, the last shipped in this same release (RM155). No skill names the new signal either: `module-check` and `module-status` name the tool and its three states, and two table dossiers name `directional_claims_without_studies`.
 
 This is the prose shape `CLAUDE.md` warns about in its own words — a counted claim rots like a hand-kept list. The list has now fallen three behind in one direction that matters: an agent deciding whether a haplotype module needs an audit reads five questions, none about haplotypes.
 
 Read in the installed `0.48.45/src/just_module_creator/tools/authoring.py`, not from a cached tool schema.
+
+**Recheck on the released 0.48.46, 2026-12-21 16:08Z.** Fixed. The installed description now reads *"What it asks, each answer carrying its name"* and names `weight_scale`, `checks_that_never_ran`, `findings_without_detail`, `effect_size_is_its_own_z`, `clinical_claims_without_studies`, `directional_claims_without_studies`, `sidecar_rows_nothing_authors`, `haplotype_sites_without_ref` and `derivations_changed_since`, closing on *"the questions named above"* with no count. A run over `data/interim/clawbio_pgx/modules/cyp2c9` answers with all nine present (two `decisions`, three `clear`, four `not_computed`) and the same counts as the 2026-12-19 run (87 of 88 sites with no `ref`, `*2` and `*3` of 3 unplaceable, 5 of 6 pairs). RM155's new fill is live in the answer too: *"author ref at EVERY site of the gene, not only these, from the reference allele's own row in the defining source (CPIC's `*1`)"*.
+
+The tool description this session's host handed back was still 0.48.45's five-question text after the reload; the installed source is the one to read, as the line above already says.
+
 
 ## F284 — `registry_check` gives two opposite remedies for the same unresolved rsIDs, and the misleading one is in `errors`
 

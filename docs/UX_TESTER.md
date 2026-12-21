@@ -1294,6 +1294,32 @@ weekly lock bump (pydantic 2.14.4, py-key-value-aio 0.5.0, pydocket 0.32.1, etc.
 - Not a probe: raw-stdio `record_decision(basis="author")` with no client answer ends "Error calling tool" on stdin
   EOF. The host is the test.
 
+**Release 0.48.46 probe, 2026-12-21 15:43-16:08Z, installed copy, host MCP** (just-dna 0.12, registry 0.39; the
+lead asked for the new surface at 653540229). Four findings, each with its asset, each committed and pushed:
+
+- **F295** (medium) `draft_from_supplement` cannot read the workbook `fetch_supplementary` saves: a raw utf-8 codec
+  error from upstream's reader, and nothing here writes a sheet out as the TSV/CSV it wants. Three real papers'
+  listings gave 12 files and no text table. Upstream half handed to the liaison (653564471). Asset
+  `assets/supplement_draft_workbook`. **Still unprobed for want of a real text table: the drafter's strand check, its
+  stubs, and whether `withheld` sums to upstream's refused plus dropped.**
+- **F296** (low) `lookup_variant`'s `rsid_state` description lists `current`, which nothing returns; the value is
+  upstream's `live`. **F297** (low) `rsid_live_asked: true` on the call whose own `answer_usage` says the dbSNP batch
+  was replayed from the answer store (`stored=1 live=0`), and on the call that really asked (`stored=0 live=1`).
+  Asset `assets/region_rows_and_rsid_currency`.
+- **F298** (low) `compile_module`'s new `built_with` names all four releases to the caller while the manifest it wrote
+  carries `compiled_by: null` and no `built_with` — the consumer's half of issue #12. Asset `assets/compile_built_with`.
+- **What held:** `variants_in_region` on the real `ensembl` lane around HFE rs1800562 (26 rows, `lookup_variant`'s own
+  spelling, the single-position limit path answering with a larger-limit next step rather than a repeating resume);
+  the strict compile of the quote probe's module, including the stale-`verification.json` warning that write earned;
+  `use` refused by name for a word outside the licence vocabulary.
+- **F286 verified fixed** on the released 0.48.46 (the description names all nine signals; a run over the clawbio
+  CYP2C9 copy answers with all nine and the same counts as 2026-12-19), with RM155's new "author `ref` at every site"
+  fill live in the answer. The host handed back 0.48.45's description after the reload: read the installed source.
+- **Left of the release:** `verify_caches` (the lead measured Ensembl and opentargets live; the `absent` and
+  `not_checked` paths and a lane holding something else are unprobed), `registry_publish`'s own receipt (#10, needs a
+  polygon publish), the registry route of `variants_in_region` and `lookup_variant` (both registries serve 0.39 as of
+  ~14:05Z today), `draft_from_supplement`'s substance. Then the standing list: F277's our-half, F279, F261-F274.
+
 ## Standing constraints
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
   from memory: on 2026-12-14 four entries carried times up to 80 minutes off (one later than its own commit), and
