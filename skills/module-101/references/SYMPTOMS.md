@@ -296,6 +296,14 @@ comes first. The enricher writes one row per key, so the second came from a hand
 A warning now; upstream says it is refused from 1.0. **What to do:** delete the wrong row (through a
 logged edit), or `refresh_sidecar` on that table.
 
+**`The ensembl snapshot could not be read: … Remove <file>, then run \`just-dna-enricher cache pull --only ensembl\``**
+(or `clinvar`; `EnsemblReferenceUnavailable` / `ClinVarReferenceUnavailable`, enricher 0.11, RM505.) A file of
+the local lane is damaged: DuckDB could not read its pages. `enrich_module` goes on and treats what that read
+would have placed as could-not-ask: online the next source is asked, offline those rows stay unwritten and
+`strict` refuses them. A plain pull keeps a damaged file of the listed size, so removing it first is the repair,
+and it is a host step: this server deletes no lane file. `verify_caches(lanes=["ensembl"])` names every file that
+differs from the lane's manifest before you remove anything.
+
 **`N rsID(s) are absent from the snapshot read: … dbSNP may have merged or retired them. Re-derive with the dbSNP history snapshot.`**
 Part of `strict`'s unplaced refusal (the compiler's `resolution_step`, 0.11): the Ensembl snapshot an offline
 enrich read had no record for these rsIDs, and no `dbsnp_history` lane was read. An id dbSNP merged or
