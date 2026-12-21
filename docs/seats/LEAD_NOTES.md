@@ -4,6 +4,30 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~01:40 CET (session c8e2d30d), the person away, usage limit hit:**
+
+- **RM148 built, NOT merged**: `build/rm148` pushed at c9bc8dc (worktree `.worktrees/build-rm148`, locked; cut from
+  `build/adopt-0.12` 972fd27). Tool `variants_in_region` (gene via MANE span, or chrom/start/end; local `ensembl` lane
+  only, refuses otherwise; registry S37 still open). Plan state on main: building (8e3309b). Liaison told for F177
+  (653362405). Suite on c9bc8dc: only the registry roster fails.
+- **Fresh audit found these, all to fix on `build/rm148` before merging into the adoption branch** (checked by running):
+  1. next_step "ask again with start=N" loops forever when `limit` or more ALTs share N (the test's own fixture: 4 ALTs
+     at 117559590, limit=3). Needs a real cursor or advice to raise limit / narrow; the test must follow the advice once.
+  2. After a cut `gene=` query the advice collides with the gene-or-coords guard: say to switch to chrom/start/end.
+  3. Unknown contig (`chr23`, `7p`) answers an empty list; refuse it. Echo the normalised chrom (rows say `7`, the
+     answer echoes `chr7`).
+  4. `JMC_SNAPSHOT_ROUTE=registry` refusal says "no readable lane" and advises provision_caches: branch the wording.
+  5. Parent `EnsemblReferenceError` (a .duckdb without the table, lane with neither) and raw `duckdb.Error` escape as
+     generic errors: catch them as ToolError naming the repair.
+  6-9 nits: `reference is None` branch is near-dead and an OSError there is uncaught; use upstream's public
+     `gene_spans.SPAN_REASONS` instead of our `_SPAN_REASONS`, and say MANE is built with `just-dna-enricher mane
+     build` (provision_caches cannot fetch it); `start=0` accepted; the test's `client_for` stub is vacuous; add tests
+     for routes local/registry, unusable core, contig typo, resume.
+  10. ROADMAP RM148 text: move to history when it lands.
+- **Next, in order:** fix the audit list above (about an hour), merge `build/rm148` into `build/adopt-0.12`; then the
+  registry client 0.39 steps below (PyPI due 2026-12-22 12:00 UTC), unchanged.
+- Daily line owed (19 commits since 2026-12-20).
+
 **State at 2026-12-21 ~00:55 CET (session 85f0ab30), the person away:**
 
 - **`build/adopt-0.12` pushed at 972fd27** (worktree `.worktrees/build-adopt-0.12`). On it this session:
