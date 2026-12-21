@@ -154,6 +154,17 @@ Baseline: `content_signature sha256:44ad4449…` (matches the value published in
 
 ## The columns that carry judgement
 
+- **The study-description columns 0.8 added** (`sample_unit`, `n_cases`, `age_min` / `age_max` / `age_of`,
+  `stratum` / `stratum_level`, `phenotype_class`; their values and rules are `describe_table("studies.csv")`'s).
+  All optional and all **author-filled from the paper**: no drafter or pass writes them. Fill them when the
+  paper states them, because they say what one estimate is an estimate *of*: a parental-lifespan GWAS counts lives,
+  not people (`sample_unit=lives`), and its age band is the parent's (`age_of=parent`); a sex-stratified row is
+  `stratum=sex`, `stratum_level=male`, and needs both or neither. Measured on format 0.12.1, the row model
+  refuses a `sample_size` with no `sample_unit` beside it (RM325), an `n_cases` above `sample_size`, and a
+  `stratum` with no `stratum_level` (RM330);
+  a `phenotype_class` outside the recommended set is kept (the compiler warns). One paper that measured several outcomes is
+  several rows, each with its own `phenotype_class`. Leave a column blank rather than infer it.
+
 - **`pmid`** — required, free-form, kept **verbatim**. The check is *"does the cell contain at least
   one PubMed token"*, not *"is the cell a PMID"*. Read the grammar traps below before writing one.
 - **`conclusion`** — what this paper concluded, in the curator's words. The only place the module

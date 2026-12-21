@@ -168,6 +168,10 @@ for `diplotypes.csv`, and whether `manifest.verification` survived.
 
 ## The columns that carry judgement
 
+- **`negatives` and `category`** (0.8): optional, author-only, nothing drafts them. `negatives` is the
+  trade-off beside `conclusion` (a protective diplotype's known cost), in the same voice (`module-voice`);
+  consumers ignore it when blank. `category` groups rows within the module for display. Neither is checked.
+
 - **`haplotype_a` / `haplotype_b`** — an identity, not a grammar. The rule is
   `pgx.HAPLOTYPE_NAME_PATTERN` = `^\S+$` (`pgx.py`): non-empty, no whitespace. `STAR_ALLELE_PATTERN`
   (`pgx.py`) still exists and `pgx_draft` checks it at three sites (`_haplotype_rows`,
