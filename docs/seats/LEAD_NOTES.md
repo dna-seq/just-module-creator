@@ -4,6 +4,35 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-21 ~08:20 CET (session a8dc83ee), the person away:**
+
+- **`build/adopt-0.12` at 0f0b240, pushed** (main merged in at dd7e164). Full suite started on 0f0b240 at 08:18
+  (`scripts/suite.sh`, log `data/interim/suite_*.log` in the worktree); read its result before the next step.
+- **The owed-before-merge list is done** (cebf88f, bc9f1d4): format 0.12.1 moved only release records and
+  `validate_allele`'s docstring (S222, already taught); reference examples byte-identical at v0.12.1 (README says
+  so); **enricher `!=0.12.1`** (S229 is the enricher's, not the compiler's; the old note's `compiler!=0.12.1` was
+  the wrong package). `resolution.md` point 5 corrected: compiler 0.12.0 compiles a placed withdrawal in both modes
+  with `rsid_retracted_but_placed` (measured on `assets/dbsnp_withdrawn_rsid` via the CLIs); unplaced still
+  refuses (upstream's word). No other "withdrawn always refuses" claim found in skills or docstrings.
+- **RM157 built** (21a1585 → 0f0b240): remote `unreadable` lane + reason; `lookup_variant` `source` /
+  `rsid_live_asked` both routes; `remote_draft` `withheld` / `withheld_brackets` uncoalesced, `caid_unresolved`
+  remedy; `lookup_identifier` trait `consider`; `lookup_old_assembly` `starting_here` / `service_error`; D3 taught
+  (module-publish, SYMPTOMS); field guard for `CacheLaneStatus` / `VariantHintReport`. Each test red on HEAD.
+  **None run against a live 0.39**: the rehearsal checks them. State: until the polygon serves 0.39.
+- **RM158 filed** (unattended): carry the instance's lane `release`. **RM156** (route `variants_in_region` through
+  `lane_range`) is now buildable on the branch: client 0.39 is adopted there.
+- **Owed at the next upstream move:** enricher 0.12.2 (not on PyPI at 08:00) lifts S229: then floor compiler
+  0.12.1 + enricher 0.12.2, drop `!=0.12.1`, and update `assets/cyp2c9_null_ref_sites/README.md` and the haplotypes
+  dossier for RM595 as shipped (ref from the allele stating every site, CYP2C19 `*38`; liaison 653378092).
+- **Tell the liaison**: F249's interim can come out of `just-dna-format-pending-fixes.md` once this branch
+  releases (RM558's `consider` is in our lock and carried, d9bad7c).
+- **Correction owed to the person** (first line of the next report): the 06:10 report said registry 0.39 was "not on
+  PyPI" and forced compiler 0.12.1; both wrong (a non-existent package name was queried).
+- **Next, in order:** the suite's result; RM156 on the branch; once the polygon serves 0.39 (schedule:
+  2026-12-23 03:00 CET; read `/api/v1/version` first), rehearse incl. RM157's fields, tell the liaison
+  "rehearsed", merge, release within the hour of production moving (backstop 2026-12-26 03:00 CET); close
+  [#10](https://github.com/dna-seq/just-module-creator/issues/10).
+
 **State at 2026-12-21 ~06:10 CET (session c8e2d30d), the person away:**
 
 - **RM148 merged into `build/adopt-0.12`, pushed at 6a6e295** (fast-forward; it lands on main with that branch).
