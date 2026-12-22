@@ -9,6 +9,14 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM174 — `lookup_variant` carries the enricher's rsID warning, release and history targets
+
+**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V13's local twin):
+`routing.variant_fields` reads `state`, `current` and `live_asked` off the enricher's `RsidStatus` and drops
+`warning` (with its code), `source_release` and `history_targets`, so a retracted-but-placed or a disagreeing
+currency answer reaches the author as a bare state. Build: carry them on the local route; on the registry route they
+stay null with V13 named until the registry carries them; `VARIANT_HINT_READ` and its test move with it. Built as worded; the warning's sentence was already in `findings`, so the new field is its code.
+
 ## RM173 — `enrich_facts` reports the alleles gnomAD answered with an error
 
 **State:** done 2026-12-22 (lead), residuals: RM176 · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V4's local twin):

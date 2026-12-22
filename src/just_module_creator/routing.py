@@ -422,6 +422,14 @@ VARIANT_HINT_READ: frozenset[str] = frozenset(
      "alterations"}
 )
 
+#: Every `RsidStatus` field the local half of `lookup_variant` reads (RM174), and the one it
+#: leaves out: the status's own `rsid` repeats the hint's, which is read instead.
+#: `tests/test_routing.py` holds the two to a partition of the enricher's dataclass.
+RSID_STATUS_READ: frozenset[str] = frozenset(
+    {"state", "current", "live_asked", "warning", "source_release", "history_targets"}
+)
+RSID_STATUS_LEFT_OUT: frozenset[str] = frozenset({"rsid"})
+
 
 def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
     """One variant answer as our own field names, from either side of the seam.
@@ -460,6 +468,11 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
             # `rsid_live_asked` is three-valued; null is "no live batch", never false.
             "source": getattr(hint, "source", None),
             "rsid_live_asked": getattr(hint, "rsid_live_asked", None),
+            # Registry V13: `VariantHintReport` flattens `RsidStatus` to three fields and
+            # drops these three, so null here is "the route did not carry it", never "none".
+            "rsid_warning_code": None,
+            "rsid_source_release": None,
+            "rsid_history_targets": None,
         }
 
     status = getattr(hint, "rsid_status", None)
@@ -481,6 +494,16 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
         # Enricher 0.12 (RM528, RM529): the same two answers, nested on `rsid_status` here.
         "source": getattr(hint, "source", None),
         "rsid_live_asked": getattr(status, "live_asked", None) if status else None,
+        # RM174: the rest of `RsidStatus`. The warning's sentence already reaches `findings`
+        # (the enricher appends it there); its code, the history release and the merge
+        # targets did not. `CodedWarning` is a `str` carrying `.code`.
+        "rsid_warning_code": getattr(getattr(status, "warning", None), "code", None)
+        if status
+        else None,
+        "rsid_source_release": getattr(status, "source_release", None) if status else None,
+        "rsid_history_targets": list(getattr(status, "history_targets", ()) or ())
+        if status
+        else None,
     }
 
 

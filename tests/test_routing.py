@@ -13,6 +13,7 @@ anyone, only through `TestClient`.
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import json
 import re
@@ -27,6 +28,7 @@ from fastmcp.exceptions import ToolError
 from just_dna_enricher.key_compare import lane_compare
 from just_dna_enricher.lookup import RsidStatus, VariantHint
 from just_dna_enricher.remote import RemoteRoute
+from just_dna_format.findings import CodedWarning
 from just_dna_format.layout import sidecar_write_path
 from just_dna_registry.client import RegistryClient, VersionMismatchError
 from just_dna_registry.specfiles import DERIVED_FILES
@@ -903,7 +905,10 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
                 "alterations",
             },
         ),
-        (RsidStatus, {"state", "current"}),
+        (
+            RsidStatus,
+            {"state", "current", "live_asked", "warning", "source_release", "history_targets"},
+        ),
         # tools/research.py::lookup_citation — twelve names, and a rename in any of them
         # nulls a field an author reads as "the source does not say".
         (
@@ -1114,6 +1119,85 @@ def test_which_link_placed_it_and_whether_currency_was_asked_live_cross_the_seam
     assert (unasked["source"], unasked["rsid_live_asked"]) == (None, None)
     for name in ("source", "rsid_live_asked"):
         assert name in models.VariantLookup.model_fields
+
+
+def _split_merge() -> VariantHint:
+    """A real split merge: the `dbsnp_history` lane (dataset `dbsnp_157`, read 2026-12-22)
+    records rs5777528 merged into both rs3978522 and rs3978589, so `current` stays null."""
+    return VariantHint(
+        rsid="rs5777528",
+        rsid_status=RsidStatus(
+            rsid="rs5777528",
+            state="merged",
+            source_release="dbsnp_157",
+            history_targets=("rs3978522", "rs3978589"),
+        ),
+    )
+
+
+def test_the_rsid_warning_code_release_and_merge_targets_cross_the_local_seam():
+    """RM174 (registry 0.39 ledger, V13's local twin): `variant_fields` read `state`,
+    `current` and `live_asked` off `RsidStatus` and dropped the rest, so a live rsID whose
+    history disagrees, or a merge split two ways, reached the author as a bare state.
+
+    Built from the enricher's own `RsidStatus` and `CodedWarning`, so a renamed field fails
+    here. The code is one `identifiers` emits (`rsid_currency_disagrees`, a live answer over
+    a history that says unsupported); `CodedWarning` refuses a code outside the vocabulary.
+    """
+    disagrees = CodedWarning(
+        "rsid_currency_disagrees", "eutils reports a live rsID with a placement."
+    )
+    live = VariantHint(
+        rsid="rs1801133",
+        rsid_status=RsidStatus(rsid="rs1801133", state="live", warning=disagrees),
+    )
+    here = routing.variant_fields(live, proxied=False)
+    assert here["rsid_warning_code"] == "rsid_currency_disagrees"
+    assert (here["rsid_source_release"], here["rsid_history_targets"]) == (None, [])
+
+    merged = routing.variant_fields(_split_merge(), proxied=False)
+    assert merged["rsid_current"] is None, "a split has no single successor"
+    assert merged["rsid_history_targets"] == ["rs3978522", "rs3978589"]
+    assert merged["rsid_source_release"] == "dbsnp_157"
+    assert merged["rsid_warning_code"] is None
+
+    unchecked = routing.variant_fields(VariantHint(rsid="rs4988235"), proxied=False)
+    assert unchecked["rsid_history_targets"] is None, "no status: not reported, not none"
+
+    # The registry's route does not carry them (V13): null, never an empty answer.
+    there = routing.variant_fields(
+        registry_api.VariantHintReport(rsid="rs1801133", rsid_state="merged"), proxied=True
+    )
+    assert there["rsid_state"] == "merged", "the instrument"
+    assert (
+        there["rsid_warning_code"],
+        there["rsid_source_release"],
+        there["rsid_history_targets"],
+    ) == (None, None, None)
+    for name in ("rsid_warning_code", "rsid_source_release", "rsid_history_targets"):
+        assert name in models.VariantLookup.model_fields
+
+
+async def test_lookup_variant_hands_the_rsid_history_to_the_caller(monkeypatch, make_client):
+    """RM174 through the door: the three fields reach `structured_content`, not only the
+    translation. Stubbed at the enricher's `lookup_variant`, the hint upstream's own type."""
+    monkeypatch.setattr(research.enricher_lookup, "lookup_variant", lambda **_: _split_merge())
+    async with make_client(offline_settings()) as client:
+        result = await client.call_tool("lookup_variant", {"rsid": "rs5777528"})
+    payload = result.structured_content or {}
+    assert payload["rsid_state"] == "merged", "the instrument"
+    assert payload["rsid_history_targets"] == ["rs3978522", "rs3978589"]
+    assert payload["rsid_source_release"] == "dbsnp_157"
+    assert payload["rsid_warning_code"] is None
+
+
+def test_every_field_of_the_enrichers_rsid_status_is_read_or_left_out() -> None:
+    """RM174: the local route dropped three `RsidStatus` fields unnoticed. A field the
+    enricher adds next fails here instead of vanishing."""
+    status = {f.name for f in dataclasses.fields(RsidStatus)}
+    assert {"state", "current", "warning"} <= status, "the instrument"
+    assert status == routing.RSID_STATUS_READ | routing.RSID_STATUS_LEFT_OUT
+    assert not routing.RSID_STATUS_READ & routing.RSID_STATUS_LEFT_OUT
 
 
 def test_a_lane_read_from_the_hub_says_so_on_both_sides_of_the_seam():

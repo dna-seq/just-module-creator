@@ -21,14 +21,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 read `docs/just-dna-format-pending-fixes.md`'s `alphagenome check` paragraph (it states a reason, no AVI lane, that
 `cli_map` does not), and settle which text is current. Each a tool or a written reason, per CLAUDE.md §5.
 
-## RM174 — `lookup_variant` carries the enricher's rsID warning, release and history targets
-
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V13's local twin):
-`routing.variant_fields` reads `state`, `current` and `live_asked` off the enricher's `RsidStatus` and drops
-`warning` (with its code), `source_release` and `history_targets`, so a retracted-but-placed or a disagreeing
-currency answer reaches the author as a bare state. Build: carry them on the local route; on the registry route they
-stay null with V13 named until the registry carries them; `VARIANT_HINT_READ` and its test move with it.
-
 ## RM176 — `enrich_facts` carries the rest of what the fact passes report
 
 **State:** unattended · **Owner:** lead · **Opened** 2026-12-22, found while building RM173: `enrich_facts` still

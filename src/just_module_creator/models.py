@@ -1262,7 +1262,9 @@ class VariantLookup(BaseModel):
 
     rsid: str | None = Field(default=None, description="The queried/current rsID.")
     rsid_state: str | None = Field(
-        default=None, description="current | merged | withdrawn | absent — or null if unchecked."
+        default=None,
+        description="dbSNP's state for the rsID in the enricher's own words (`RsidStatus.state`: "
+        "live, merged, withdrawn, absent), or null if unchecked.",
     )
     rsid_live_asked: bool | None = Field(
         default=None,
@@ -1308,6 +1310,25 @@ class VariantLookup(BaseModel):
         description="Where a merged rsID now lives. Null when the id is current, "
         "withdrawn, or was not checked — three different reasons for one null, so read "
         "`rsid_state` beside it.",
+    )
+    rsid_warning_code: str | None = Field(
+        default=None,
+        description="The code of the enricher's rsID warning (a placed-but-withdrawn id, a "
+        "history disagreeing with the live answer); its sentence is in `findings`. Null for "
+        "no warning, an rsID not checked, or a registry answer (its route does not carry it "
+        "yet, registry V13): read `rsid_state` and `route` beside it.",
+    )
+    rsid_source_release: str | None = Field(
+        default=None,
+        description="The dbSNP history release that classified the rsID, when that lane "
+        "did. Null when no history release answered, the rsID was not checked, or the "
+        "registry answered (V13): read `rsid_state` and `route` beside it.",
+    )
+    rsid_history_targets: list[str] | None = Field(
+        default=None,
+        description="Where dbSNP history says a merged rsID ended up; more than one is a "
+        "split. `[]` means none reported; null that the rsID was not checked or the "
+        "route does not carry it (the registry's, V13): read `route` beside it.",
     )
     pubmind: list[dict] = Field(
         default_factory=list,
