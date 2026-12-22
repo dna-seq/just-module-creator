@@ -6,6 +6,39 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F311 — `provision_lanes` and `provision_mb` are described as what it would cost *here*, and come from an answer that cannot know
+
+**Found:** 2026-12-22 05:15-05:30Z, tester, plugin 0.48.51, installed copy, stdio · **Severity:** medium (an author sizing a laptop seat reads `0` for a 15 GB pull) · **Status:** fixed here (lead, unreleased): both descriptions now say the figures are the instance's own cost and point at `provision_caches` for this machine. Not upstream's: the registry's model says "on this box" (its own), and `services/enrich.py` computes it from the instance's lanes. Rejected: filling them locally (two producers under one name) and renaming them. Asset `assets/registry_caches_provision_cost`.
+
+`CacheLaneRow.provision_lanes` is documented as *"The lanes provisioning this one would pull here,
+itself included"* and `provision_mb` as *"What provisioning it would cost here, in MB … Null when
+not stated, which is not free."* Both are filled straight from the registry's per-lane answer
+(`tools/proxy.py`: `getattr(far, "provision_lanes", None) or []`, `getattr(far, "provision_mb",
+None)`), and `registry_caches` costs one **anonymous** request — the instance is never told what
+this machine holds.
+
+Measured on two machine states, the same installed 0.48.51, one call each:
+
+| lane | this machine (19 of 20 lanes) | `JUST_DNA_PIPELINES_CACHE_DIR` at an empty dir (0 of 20) |
+|---|---|---|
+| `ensembl` | `local: true`, `approx_mb: 15000`, `provision_lanes: []`, `provision_mb: 0` | `local: false`, `approx_mb: 15000`, `provision_lanes: []`, **`provision_mb: 0`** |
+| `ensembl_rsid_index` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` |
+
+**The pair does not move with what this machine holds** — which is the whole of what "here" would
+mean. On the emptied machine `local_count` falls to 0 and `unreachable` correctly grows to
+`["ensembl_rsid_index", "ipd_imgt_hla"]`, so the rest of the row *is* local-aware; these two fields
+are not.
+
+The cost lands on the author the tool is for. A laptop seat with no lanes reads `provision_mb: 0`
+for `ensembl` beside `approx_mb: 15000`, and `0` is not the documented "not stated" — the model
+says that case is `null`, *"which is not free"*. So a number that cannot be about this machine is
+read as a free pull of 15 GB.
+
+Our half is the description: it promises a local reading of a field we pass through. The upstream
+half is whether the registry means something else by it (a lane it will not serve, so provisioning
+is the author's only route) — in which case the name and our wording are both wrong rather than the
+value.
+
 ## F310 — an input-required question has no bound: `record_decision` held the session 35m 23s, across its own server being killed, and reported it as "dismissed, or nobody was there"
 
 **Found:** 2026-12-22 04:26:46-05:02:09Z, tester, plugin 0.48.49, installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high for an unattended caller (the session stops until a human reaches the pane) · **Status:** fixed here (lead, unreleased): the description, the `approved` field and module-check's guide say the question holds the call with no server-side bound; `waited_s` says how long it stood. **The filed root cause is withdrawn**: the liaison measured `on_modern_wire` reading true under Claude Code 2.1.354 on the slow-start path (7f63e75), so the 35 min was F172's input-required path with the HOST holding the question, and consequence 2 (`session_state_persists`) rested on that cause and does not hold. Not deliverable here: a bound (the host holds it). Not asking when nobody is there is RM32 decision 4's, the person's. Asset `assets/record_decision_approval_blocks`.

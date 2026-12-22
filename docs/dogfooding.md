@@ -14,39 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F311 — `provision_lanes` and `provision_mb` are described as what it would cost *here*, and come from an answer that cannot know
-
-**Found:** 2026-12-22 05:15-05:30Z, tester, plugin 0.48.51, installed copy, stdio · **Severity:** medium (an author sizing a laptop seat reads `0` for a 15 GB pull) · **Status:** open, ours, with an upstream half. Asset `assets/registry_caches_provision_cost`.
-
-`CacheLaneRow.provision_lanes` is documented as *"The lanes provisioning this one would pull here,
-itself included"* and `provision_mb` as *"What provisioning it would cost here, in MB … Null when
-not stated, which is not free."* Both are filled straight from the registry's per-lane answer
-(`tools/proxy.py`: `getattr(far, "provision_lanes", None) or []`, `getattr(far, "provision_mb",
-None)`), and `registry_caches` costs one **anonymous** request — the instance is never told what
-this machine holds.
-
-Measured on two machine states, the same installed 0.48.51, one call each:
-
-| lane | this machine (19 of 20 lanes) | `JUST_DNA_PIPELINES_CACHE_DIR` at an empty dir (0 of 20) |
-|---|---|---|
-| `ensembl` | `local: true`, `approx_mb: 15000`, `provision_lanes: []`, `provision_mb: 0` | `local: false`, `approx_mb: 15000`, `provision_lanes: []`, **`provision_mb: 0`** |
-| `ensembl_rsid_index` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` |
-
-**The pair does not move with what this machine holds** — which is the whole of what "here" would
-mean. On the emptied machine `local_count` falls to 0 and `unreachable` correctly grows to
-`["ensembl_rsid_index", "ipd_imgt_hla"]`, so the rest of the row *is* local-aware; these two fields
-are not.
-
-The cost lands on the author the tool is for. A laptop seat with no lanes reads `provision_mb: 0`
-for `ensembl` beside `approx_mb: 15000`, and `0` is not the documented "not stated" — the model
-says that case is `null`, *"which is not free"*. So a number that cannot be about this machine is
-read as a free pull of 15 GB.
-
-Our half is the description: it promises a local reading of a field we pass through. The upstream
-half is whether the registry means something else by it (a lane it will not serve, so provisioning
-is the author's only route) — in which case the name and our wording are both wrong rather than the
-value.
-
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.

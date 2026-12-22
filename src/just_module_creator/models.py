@@ -4035,15 +4035,23 @@ class LaneStatus(BaseModel):
         description="Roughly what the lane stores, in MB, as the instance states it (registry "
         "0.32). Null when it was not asked, or states none.",
     )
+    # F311: upstream's "here" is the instance's own box (`provisioning_closure` less what IT
+    # holds), and `registry_caches` is one anonymous request that tells it nothing of this
+    # machine. Rejected: filling these from this machine (two producers under one upstream name)
+    # and renaming them (a surface break for a wording fault); `provision_caches` prices this
+    # machine, from the same closure.
     provision_lanes: list[str] = Field(
         default_factory=list,
-        description="The lanes provisioning this one would pull here, itself included (registry "
-        "0.32); empty when not stated.",
+        description="The instance's own answer (registry 0.32): the lanes it would fetch or "
+        "build to hold this one, itself included, less what it already holds. Nothing about "
+        "this machine; `provision_caches` prices that. Empty when the instance holds it or "
+        "states none.",
     )
     provision_mb: int | None = Field(
         default=None,
-        description="What provisioning it would cost here, in MB (registry 0.32): `approx_mb` "
-        "summed over `provision_lanes`. Null when not stated, which is not free.",
+        description="What provisioning this lane would cost the instance, in MB: `approx_mb` "
+        "summed over `provision_lanes`, so `0` where the instance holds it, whatever this "
+        "machine holds. Null when not stated, which is not free.",
     )
     local_release: str | None = Field(
         default=None,
