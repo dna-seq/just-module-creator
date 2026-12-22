@@ -14,9 +14,34 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM172 — `registry_search` names the listing groups
+
+**State:** urgent (under 10 minutes) · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger
+(`docs/adoption/REGISTRY_0_39.md`, the `groups` row): `registry_search` takes `group` and its description names only
+`test`; `GET /modules/groups` (`RegistryClient.groups`) lists `all`, `featured`, `curated` and the rest with a
+description each, and no tool reaches it. Build: the groups the instance defines, read from it, in what
+`registry_search` answers when a `group` is unknown or asked for, never a hand-kept list.
+
+## RM171 — `remote_derive` says what the frequencies pass charges for a bound score
+
+**State:** urgent (under 10 minutes) · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (§5,
+third bullet): `POST .../derived?passes=frequencies` charges each model term against the caller's gnomAD allowance
+before anything runs (one lookup for a placed term, up to three for an unplaced one) and refuses a large score for
+budget with nothing spent. `remote_derive`'s description says only "charged per upstream". Build: the line, beside
+the corpus-cost rule (`test_the_corpus_sized_tools_say_what_they_cost`).
+
+## RM170 — an offline dry run does not call an unreadable lane a live-Ensembl outage
+
+**State:** urgent · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V1, the registry's
+verified gap, whose cause is upstream's): the installed enricher (0.12.0, `enrich/orchestration.py`
+`snapshot_unreachable`) folds an offline rsID left over from an unreadable Ensembl core or a ClinVar-only batch into
+`unreachable_rsids`. `dryrun.py`'s reading of that list says "live Ensembl did not answer ... Re-run", which sends an
+offline author to re-run forever when the remedy is the lane (`verify_caches`, `provision_caches`). Build: branch the
+sentence on whether the run was offline, naming the lane remedy offline; a test with an offline report.
+
 ## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
 
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
+**State:** ledger built (`docs/adoption/REGISTRY_0_39.md`, read at `d555ff7` since the tag lacks the note; `scripts/integration_ledger.py 0.39 --upstream registry`); owes RM170, RM171, RM172 · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
