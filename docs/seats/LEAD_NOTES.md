@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~02:30 CET (october lead, session 4ed4dd33), the person away:**
+
+- **Done this session**: RM166, the registry 0.39 ledger (`docs/adoption/REGISTRY_0_39.md`, read at `d555ff7`
+  because `v0.39.0` lacks the note; the liaison was told, 653716345). `scripts/integration_ledger.py` takes
+  `--upstream registry` (V ids, a commit as the `Read at:`), and its format output is unchanged. The ledger owed
+  three items, all built and each red on HEAD: RM170 (an offline `registry_check` points unplaceable rsIDs at
+  `offline=false`, not an offline re-run), RM171 (`remote_derive` names the frequencies charge), RM172
+  (`registry_search` refuses an unknown `group` and lists the instance's groups). Unreleased.
+- **Next, in order**: LEAD.md's adoption paragraph still says "RM166 owed" and that the script covers the
+  compiler's minors only; update it through `change-priming`. Then RM157/RM158. A patch release is the lead's call
+  (RM166 and RM170 to RM172 since 0.48.49).
+- The tester pushed 70e203e (0.48.48 recheck: F302 and F303 hold, two candidates on a two-level header); I have not
+  read it yet.
+- RM164 is blocked on desk #927. october shuts down Wed 2026-12-23 08:50 CET (power cut).
+
 **State at 2026-12-22 ~00:46 CET (october lead, session ef0f0f0e), the person away:**
 
 - **Done this session**: RM165 (31be1f2): the re-pull already worked through `provision_caches(dry_run=false,
