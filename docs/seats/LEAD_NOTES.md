@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~08:00 CET (october lead, session 72d1c486), the person away:**
+
+- **F290, F296, F297, F298 fixed** (8dfc63c): four tester findings of 2026-12-21 the earlier notes never sorted.
+  The artifact's `compiled_by` now names the plugin release; the quote writer restates upstream's open-access
+  note when it checked more than the abstract; `rsid_live_asked` points at `answer_usage`; `rsid_state`'s words
+  are guarded against upstream's comment. Upstream halves of F290/F297 and F298's pending-fixes line handed to the
+  liaison (653785233). A fresh auditor read 8dfc63c: no defects; two stale skill texts and four nits fixed in
+  391b3a6. Nothing is owed before the cut.
+- **Unreleased since 0.48.51**: F308, F309, the 0.12.2 floor, F310, F311, the first auditor's 9, and 8dfc63c.
+- **Cut on 2026-12-23** before october's 08:50 CET shutdown: `scripts/release.sh 0.48.52 "F290, F296, F297,
+  F298, F308-F311, enricher 0.12.2 floor, audit fixes"`; then `releases`: liaison closes #11, tester probes F310's
+  `waited_s` live, F311's text, and the new `compiled_by` in a compiled manifest.
+- Still open in `docs/dogfooding.md` and not this seat's to build now: F277, F258, F215, F218, F228, F220, F191,
+  F184 (each upstream-blocked, status lines say so).
+
 **State at 2026-12-22 ~07:20 CET (october lead, session e7a9c959), the person away:**
 
 - **F310 fixed** (4b9dfa2): description, `approved` and module-check's guide say the question holds the call with no
