@@ -163,7 +163,7 @@ estimate.
 a modal dialog and the call did not return until the lead pressed Esc (653770355, *"your pane sat about 35 min
 on `record_decision`'s approval dialog"*). A session cannot see its own wall clock across a tool call, so I
 reported the result to the liaison (653771402) as a fast host-side cancel before the lead's message arrived —
-corrected at 653771xxx. Lesson: **when a tool answer could have been a fast fallback or a long block, the pane
+corrected at 653772109. Lesson: **when a tool answer could have been a fast fallback or a long block, the pane
 is the only witness; ask the lead or read the clock before and after.**
 
 Which wire answered is still open and both readings fit (asset `assets/record_decision_approval_blocks`); no
