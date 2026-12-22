@@ -115,8 +115,8 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-22 from 22:50Z, host MCP, installed
-copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
+**Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-21 22:50Z to 2026-12-22 00:10Z, host MCP,
+installed copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
 cached Cho 2024 sheet yesterday's probe used:
 
 - **F302 holds.** The all-columns-bound dry run still reads 270 rows and stubs 267, and upstream's per-row group
@@ -129,8 +129,10 @@ cached Cho 2024 sheet yesterday's probe used:
   `ls -A` on the module shows `licensing.csv`, `meta.csv`, `model_terms.csv`, `module_spec.yaml`, no `logs/`, and
   nothing under the spec directory names the cache or any host path.
 
-**Both candidates re-measured on 0.48.49 and filed, 2026-12-22 04:05-04:25Z** — `F304` (the two-level header)
-and `F305` (the dry run that invites an apply writing nothing), with `assets/supplement_two_level_header` as the
+**Both candidates re-measured on 0.48.49 and filed, 2026-12-22 04:05-04:25Z** — `F308` (the two-level header)
+and `F309` (the dry run that invites an apply writing nothing); **not** F304/F305, which the
+liaison had already taken for S241 and S242 in `just-dna-format-pending-fixes.md` — count F
+numbers across all three files, not by `## F` headings, with `assets/supplement_two_level_header` as the
 reference example. The row-3 save reproduced 0.48.48's numbers exactly (37 split / 0 plain / 3 empty / 0 unread,
 five renamed headers), the drafter reproduced 40 refused with `missing locus: 37` quoting `line 2 ''`, and the
 `rsid=` refusal re-confirmed. Both paths are byte-identical in 0.48.50: `supplementary.py` does not differ
@@ -155,8 +157,18 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**Owed, needs a current child:** the liaison's `record_decision` round trip in Claude Code (653705590) — fastmcp
-4.2.10 is in main's lock and reads `input_responses` by their wire names only, F172's path.
+**`record_decision` round trip run** (the liaison's 653705590, answered 653771402), on the 0.48.49 child whose
+`uv.lock` carries fastmcp 4.2.10, Claude Code 2.1.354. One call, `basis="author"`, came back
+`approved: null` through the `action == "cancel"` arm (F166's): the host declared the elicitation capability and
+the reply parsed, so no `failed`. **It does not show which wire answered** — both end in the same note, and no
+`InputRequiredResult` reached my transcript, which fits the host answering one itself just as well as the
+handshake wire cancelling `ctx.elicit`. Claude Code writes no MCP log here, so the two are not separable from
+the tool answer. **Still owed: the `accept` half** (a reply carrying `content.value is True`), which needs the
+person at the pane — do not re-fire the dialog unattended.
+
+**Instrument lesson, cost one wrong commit:** count `F#` across `docs/dogfooding.md`,
+`docs/previous_issues.md` **and** `docs/just-dna-format-pending-fixes.md` — the last keeps findings in table
+rows, which a `^## F` grep does not see. `grep -rn "F3[0-9][0-9]" docs/` is the instrument.
 
 **Blind spot to isolate later:** on that sheet `coefficient` was bound to an odds-ratio column without remark.
 Had the header worked, 37 ORs near 1.2 would have been written as additive weights. Worth a probe of its own
