@@ -249,17 +249,24 @@ def to_alterations(items: Any) -> list[LintAlteration]:
     """
     out: list[LintAlteration] = []
     for a in items or []:
+        # The registry's hint reports carry alterations as plain dicts in the enricher's
+        # `lookup.as_report_rows` shape: the proposed value under `value`, no `row`,
+        # `before` or `kind`. Read as attributes, every key fell to its default and
+        # `lookup_variant`'s registry route returned blank entries (RM157, measured on the
+        # polygon 2026-12-22; F194 was the same defect for findings).
+        mapping = isinstance(a, Mapping)
+        after = a.get("after", a.get("value", "")) if mapping else getattr(a, "after", "")
         out.append(
             LintAlteration(
-                row=getattr(a, "row", 0),
-                column=getattr(a, "column", ""),
-                before=str(getattr(a, "before", "")),
-                after=str(getattr(a, "after", "")),
-                kind=getattr(a, "kind", "advisory"),
-                applied=bool(getattr(a, "applied", False)),
-                source=getattr(a, "source", ""),
-                refusal=getattr(a, "refusal", None),
-                note=getattr(a, "note", "") or "",
+                row=_field(a, "row", 0),
+                column=_field(a, "column", "") or "",
+                before=str(_field(a, "before", "") or ""),
+                after=str(after if after is not None else ""),
+                kind=_field(a, "kind", "advisory"),
+                applied=bool(_field(a, "applied", False)),
+                source=_field(a, "source", "") or "",
+                refusal=_field(a, "refusal", None),
+                note=_field(a, "note", "") or "",
             )
         )
     return out

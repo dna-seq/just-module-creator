@@ -1455,6 +1455,60 @@ async def test_a_coordinate_lookup_the_registry_answered_is_not_a_miss(monkeypat
     assert not any(f.message.startswith("{") for f in data.findings)
 
 
+async def test_the_registry_route_keeps_what_was_withheld(monkeypatch, make_client):
+    """RM157, live on the polygon 2026-12-22: the registry carries alterations as dicts in the
+    enricher's `as_report_rows` shape (`value`, no `row`), and `lookup_variant` read them as
+    attributes, so rs4988235 came back with 17 entries whose every field was blank. Each must
+    keep its column, value, source and refusal, and PubMind's collapse into one as on the
+    local route."""
+    clinvar_note = "ClinVar's own call. Yours is cross-checked against it"
+    rows = [
+        {"column": "clin_sig", "value": "association", "source": "clinvar", "applied": False,
+         "refusal": "redundancy_bearing", "note": clinvar_note},
+    ] + [
+        {"column": "clin_sig", "value": call, "source": "pubmind", "applied": False,
+         "refusal": "redundancy_bearing", "note": f"PubMind {pvid}"}
+        for pvid, call in [("PVID172175", "uncertain_significance"),
+                           ("PVID540394", "conflicting"), ("PVID917013", "uncertain_significance")]
+    ]
+    report = registry_api.VariantHintReport(
+        rsid="rs4988235",
+        loci=[{"chrom": "2", "start": 135851076, "ref": "G", "alts": "A,C,T"}],
+        alterations=rows,
+        cost=registry_api.HintCost(charged={}, served_from=["clinvar", "ensembl"], limit=None),
+    )
+
+    class _Double:
+        def hint_variants(self, *, keys, frequencies=False, offline=True):
+            return registry_api.VariantHintBatchResponse(
+                results=[report], total_charged={}, cost=registry_api.HintCost(charged={})
+            )
+
+    def no_live(**_: Any) -> VariantHint:
+        raise AssertionError("the registry answered; nothing should fall back live")
+
+    monkeypatch.setattr(research, "client_for", lambda *_a, **_k: _Double())
+    monkeypatch.setattr(research.enricher_lookup, "lookup_variant", no_live)
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        offline=False,
+        snapshot_route="registry",
+        proxy_target="test",
+    )
+    async with make_client(settings) as client:
+        data = (await client.call_tool("lookup_variant", {"rsid": "rs4988235"})).data
+
+    assert data.route is not None and data.route.answered_by == "registry"
+    assert len(data.withheld) == 2, "one ClinVar entry, and PubMind's three collapsed into one"
+    clinvar = next(w for w in data.withheld if w.source == "clinvar")
+    assert (clinvar.column, clinvar.after, clinvar.refusal) == (
+        "clin_sig", "association", "redundancy_bearing"
+    )
+    assert clinvar.note == clinvar_note and clinvar.applied is False
+    pubmind = next(w for w in data.withheld if w.source == "pubmind")
+    assert pubmind.after == "uncertain_significance" and "2 more PubMind" in pubmind.note
+
+
 async def test_a_proxy_failure_falls_back_live_and_says_so(monkeypatch, make_client):
     """A 503 means the deployment lacks the lane too — so the fall-back is legitimate
     and **must be visible**.
