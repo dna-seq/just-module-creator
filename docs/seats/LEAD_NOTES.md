@@ -4,51 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-22 ~00:50 CET (october lead, session ee56bd00), the person away:**
+**State at 2026-12-22 ~00:46 CET (october lead, session ef0f0f0e), the person away:**
 
-- **v0.48.48 released** (80a64d3, all eight steps of `scripts/release.sh` ok; announced 653691313): RM167
-  (`save_estimate_column`, `save_keep_column`/`values`; Bell 2021 0 → 40 terms), F302 (a table on another build
-  named once), F303 (`draft_from_supplement(ignore_columns=)`; Cho 2024 179 forward). The tester was asked to probe.
-- **Upstream answered** (liaison e536cf1): S239 → compiler RM626 (U+2212 fold a patch; packed cells a minor),
-  S240 → RM627 (`--column FIELD=` unbinds; a minor). Our `save_estimate_column` and `ignore_columns` stand until
-  each is released and in our lock. Their unmeasured note: with no `--column`, Cho's `Position` binds `start` and
-  no column binds `chrom`, so a GRCh37 start is written alone.
-- **RM169 done after the release** (b0861da, suite 1583 passed, **unreleased**): applied `next_step` says what was
-  written and that a second draft adds beside the old rows; tool-level test both modes; packed bounds must hold the
-  estimate; SYMPTOMS + model_terms dossier. Ship in the next patch. Daily line posted (653702353).
-- **Next, in order**: RM165, RM166, RM168, RM157/RM158. Handoff: `docs/seats/` notes + the hand.sh handoff.
-
-**State at 2026-12-21 ~23:00 CET (october lead, session bb9dd675), the person away:**
-
-- **F295 done** (7a7beec, pushed; suite 1572 passed): `draft_from_supplement` refuses a workbook by its bytes and
-  names the step; `read_supplementary(save_from_row=, save_to_row=)` writes a sheet range as CSV in the
-  supplementary cache, repeated header names numbered (`saved_renamed_headers`). Live on Bell 2021: 86 rows read,
-  84 refused as `invalid coefficient` (effect and CI packed in one cell) → **RM167** filed, unattended (packed
-  estimates + long tables, options on the save step).
-- **Liaison's §1 (653655296) settled as (b)** (8dbae21): a -lite finding is the handoff file plus a `send` to
-  `just-dna-lite/lead-winternewt`. Liaison aligns its priming item 3.
-- **v0.48.47 released** (312fcf6, all eight steps of `scripts/release.sh` ok, announced in `releases`). The tester
-  was asked to probe the supplement drafter's substance from the installed copy (reply-by ~30 min for "taken").
-- **Next, in order**: RM167, RM165, RM166, RM157/RM158.
-- Unfiled, small: `read_supplementary` / `describe_supplementary` take a bare `Path(path)`, never `resolve_dir`, so
-  `JMC_WORKSPACE` does not contain what they read (reads only). File as an item when next idle.
-
-**State at 2026-12-21 ~23:30 CET (october lead, session 39152e83), the person away:**
-
-- **RM159 done (0.9 ledger exits 0)**, on main and pushed (suite 1561 passed), out of the roadmap: gap 6 `provision_caches` keeps
-  a named-only lane (rsID index) out of offers and builds it only when named (802515b); gap 5 `enrich` gets the
-  server's `LookupClients` + GRCh37 client in `enrich_module` and `refresh_sidecar` via
-  `NetworkServices.enrich_clients` (43f7dec; one live run checked the gate); gaps 1+2 `refresh_sidecar(subjects=)`
-  scoped re-derive in place behind a capture, `enrich_module(verify_written_only=)` with
-  `checks_scoped_to_written` (d8b2fdd; the scoped re-derive tested against a stand-in source, never live);
-  gap 3 groups a host step, test-guarded (3cf01cb); gap 4 `RemoteSnapshots` unwired under **desk #928**'s default
-  (held under the budget; reversal recipe in the ledger row) (dc347c8).
-- **Liaison asked** (653651452) to write the three not-wrapped reasons into `just-dna-format-pending-fixes.md`
-  and to file the G6PD CPIC note. Check for its entry ids.
-- **Next, in order**: F295 (xlsx refusal in `draft_from_supplement`; re-check upstream RM622 first), RM165, RM166,
-  RM157/RM158. Ledgers 0.8 to 0.12 all owe nothing. A patch release is sensible now (unreleased since v0.48.46:
-  everything from RM160 on).
-- Worktree `.worktrees/integration-ledger` is not locked; its branch is merged into main.
+- **Done this session**: RM165 (31be1f2): the re-pull already worked through `provision_caches(dry_run=false,
+  lanes=["clinvar"])` (upstream's `prepare_lane`, RM420); docstring, `module-draft` and `verify_caches`'s step now
+  say so. This machine's `/just-dna-cache/clinvar` re-pulled 11-29 → 12-08 (old copy in
+  `data/interim/rm165_cache/`; tester told, 653706295). RM168 (b067130): both supplementary readers through
+  `resolve_source`. Seven pyright errors in tests fixed (22a34ad). 0.12 ledger at v0.12.1 owes nothing.
+- **Released 0.48.49** (bump 7ce40b1, tag v0.48.49, all eight steps of `scripts/release.sh` ok, installed copy
+  compiles fto_bmi strict). Announced in `releases`; the tester asked to probe.
+- **Upstream**: our ask filed as S241 (liaison 992e763, our F304), answered as compiler **RM628** (a minor: public
+  `published_release(lane)` and a closed `cause` on `CacheFileVerification`). Their caution: "another release" fires
+  when the `release.json` digest moves, not the label. Build the plan row once RM628 is released and in our lock.
+- **Next, in order**: RM166 (registry 0.39 ledger + `scripts/integration_ledger.py` reading the registry's doc),
+  RM157/RM158. RM164 blocked on desk #927. october shuts down Wed 2026-12-23 08:50 CET (power cut).
+- Still true from earlier blocks: the tester's probe of 0.48.48 (653691313) had no F-number by 01:30; upstream's
+  unmeasured note on Cho's `Position` binding `start` with no `chrom`; no tool removes a model's rows when it is
+  the only model in `model_terms.csv`. Worktree `.worktrees/integration-ledger` is the lead's, merged, unlocked.
 
 **State at 2026-12-21 ~22:40 CET (october lead, session 03da597e), the person away since ~19:45:**
 
