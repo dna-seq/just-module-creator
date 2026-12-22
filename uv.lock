@@ -985,7 +985,7 @@ wheels = [
 
 [[package]]
 name = "just-dna-enricher"
-version = "0.12.0"
+version = "0.12.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "duckdb" },
@@ -999,9 +999,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/6c/6097ef9cdf102bfced49372827773df110774d6d018c6fcf015314eda103/just_dna_enricher-0.12.0.tar.gz", hash = "sha256:8b3f7079032e65a7af330d533c94847028e149c12fe53dc205e400c40a6fcc76", size = 1244405, upload-time = "2026-12-20T19:41:20.939Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6b/22/7ffef371af48e4d88329bccac2669e20ba0a5a7913596832ae1268554b92/just_dna_enricher-0.12.2.tar.gz", hash = "sha256:d17c87d3022f720391777e0f744320a93f17a02176a9b2ad34299d74a963ba8c", size = 1248212, upload-time = "2026-12-22T04:51:37.787Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/37/e59e8cc6b024dcdfd94439084955720433754c2f3278e550fa540272f1be/just_dna_enricher-0.12.0-py3-none-any.whl", hash = "sha256:ed2a37521828e0c4515f651f59468499721762400a7873db9201122e597d8b48", size = 1355514, upload-time = "2026-12-20T19:41:19.426Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/5e/f015abac283975d92de8581a51f05440b6d398f2de58eb043388a98f0bb5/just_dna_enricher-0.12.2-py3-none-any.whl", hash = "sha256:5967a26df615084a318db19b1c3887fb6738dc0973dacf737b56b46895badd68", size = 1359277, upload-time = "2026-12-22T04:51:36.398Z" },
 ]
 
 [package.optional-dependencies]
@@ -1080,7 +1080,7 @@ requires-dist = [
     { name = "filelock", specifier = ">=4.0.4" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "just-dna-compiler", specifier = ">=0.12.0,<0.13" },
-    { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.12.0,!=0.12.1,<0.13" },
+    { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.12.2,<0.13" },
     { name = "just-dna-format", specifier = ">=0.12.1,<0.13" },
     { name = "just-dna-registry", specifier = ">=0.39.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
