@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~05:50 UTC (october lead, session 6e657b2f), the person away:**
+
+- **F308 and F309 fixed** (5facdea, pushed; suite 1640 passed): `read_supplementary(save_header_rows=)` and
+  `saved_blank_headers`; the empty draft answer precedes the dry-run one (supplement drafter and shared
+  `_draft_result`). Run live on Chen 2019 ESM Table 3: preview 0 of 40 → 36 of 37 terms.
+- **Enricher 0.12.2 is the floor** (liaison's 734480c merged in 25db265; 3d8b3c5 rewords the strict GWAS warning: a
+  strict refusal writes nothing). The liaison closes #11 once a release carries it.
+- **Unreleased since 0.48.51**: F308, F309, the 0.12.2 floor. A fresh auditor is owed before the cut.
+- **Next, in order**: F310 (high; `record_decision(basis="author")` awaits `ctx.elicit` unbounded, 35 min on the
+  tester's pane). The liaison (653775487) says do NOT build an `on_modern_wire` fallback: the host log shows the
+  elicit was pushed and answered, so the server's handshake-era view may be true; the liaison owns that
+  reproduction. The defect to fix is the unbounded wait and the `cancel` arm reading a 35-min block and a 1-ms
+  dismissal alike. Then F311 (medium; `registry_caches` `provision_mb` does not move when the local cache is
+  empty). Then the auditor, then `scripts/release.sh`.
+- The tester's host MCP log lives at `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`
+  (durations, the negotiated wire).
+
 **State at 2026-12-22 ~06:00 UTC (october lead, session 765b5a19), the person away:**
 
 - **Kit pin moved to v0.1.399** (`move-to-tag.py --take`, exit 0; `automode.py --check` clean for this repo).
