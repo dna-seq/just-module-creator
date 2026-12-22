@@ -115,6 +115,49 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-22 from 22:50Z, host MCP, installed
+copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
+cached Cho 2024 sheet yesterday's probe used:
+
+- **F302 holds.** The all-columns-bound dry run still reads 270 rows and stubs 267, and upstream's per-row group
+  line is still there, but `next_step` is now the one sentence: the table is on another build, check one row with
+  `lookup_old_assembly`, re-run with `ignore_columns`. It names both repairs and decides neither.
+- **F303 holds, and reproduces rather than merely matching.** `ignore_columns=["Chromosome","Position"]` gave
+  forward 179, flipped 1, palindromic 31, strand_ambiguous 58, refused 1 (the sheet's footnote, which yesterday's
+  `awk` trim had dropped). Its `model_terms.csv` is **identical, sorted, to yesterday's hand-trimmed run** — the
+  trim outside the tool is no longer needed. The derived copy's absolute path appears in `source_findings` only:
+  `ls -A` on the module shows `licensing.csv`, `meta.csv`, `model_terms.csv`, `module_spec.yaml`, no `logs/`, and
+  nothing under the spec directory names the cache or any host path.
+
+**Two candidates, measured on 0.48.48 and to be re-measured on 0.48.49 before filing** (0.48.49 changed
+`_packed_estimate` and the build-mismatch `next_step`, neither arm these sit on). Probe paper: the Zulu/AADM T2D
+meta-analysis (Diabetologia, `125_2019_4880_MOESM2_ESM.xlsx`, ESM Table 3) — a second RM167 case, chosen because
+the lead built RM167 against Bell 2021 and a tool measured on its own case is measured against itself.
+
+- **A two-level header has no single header row to save from.** `save_from_row=2` names `SNP`, `Chr.`,
+  `Position (bp, build 37)` and leaves all three `OR (95% CI)` columns blank; `save_from_row=3` names those three
+  (`#2`, `#3` by the repeat numbering) and leaves SNP, Chr. and Position blank. Neither is bindable: `columns`
+  cannot name a blank header (`rsid=` is refused, "expected one --column FIELD=HEADER per field"), and
+  `ignore_columns` drops, never renames. The drafter read the row-3 save, dropped the unnamed rsID column as one
+  of 13 `columns dropped`, and refused all 40 rows as `missing locus`, quoting `line 2 ''`. Column groups per
+  cohort are ordinary in GWAS supplements, so this is the F303 shape in a new place.
+- **A dry run that would write nothing says "Re-run with dry_run=false to apply."** Same run: 40 rows read, 0
+  terms would be added, 40 refused — and `next_step` still invites the apply. The honest line exists
+  (`"Nothing was drafted. source_findings says how many rows were read and why none was written"`) but sits in
+  the `elif not result.added` arm, which `elif dry_run` precedes, so a preview never reaches it. Unchanged in
+  0.48.49.
+
+**Not findings, checked and retired:** `table_without_columns` always rewrites its copy, so the digest-named
+cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
+estimate.
+
+**Owed, needs a 0.48.49 child:** the liaison's `record_decision` round trip in Claude Code (653705590) — fastmcp
+4.2.10 is in main's lock and reads `input_responses` by their wire names only, F172's path.
+
+**Blind spot to isolate later:** on that sheet `coefficient` was bound to an odds-ratio column without remark.
+Had the header worked, 37 ORs near 1.2 would have been written as additive weights. Worth a probe of its own
+against what `describe_table("model_terms")` says the coefficient's scale is — a ratio column, single-row header.
+
 **Release 0.48.47 probe — the supplement drafter's substance, 2026-12-21 21:00-21:30Z, host MCP, installed copy.**
 The lead asked for it by name (653663930): F295 is fixed there, so a workbook sheet now reaches the drafter, and
 the three things nobody had exercised were the strand check, the stubs, and whether `withheld` sums to upstream's
