@@ -4,6 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~04:15 CET (october lead, session 195f98c9), the person away:**
+
+- **Done**: RM175 1 of 3, `check_drug_labels` (wraps `clinpgx check-labels`), run live on october's `drug_labels`
+  lane. Models for the other two already in `models.py`, unused.
+- **Next, in order**: RM175 2 of 3 `check_variant_impact`, 3 of 3 the LitVar gene lookup, then close RM175 (V19 row,
+  ledger exit 0); design in the handoff. Then RM176, LEAD.md's adoption paragraph via `change-priming`, RM157/RM158.
+  Unreleased since 0.48.49: RM166, RM170 to RM174, RM175 part.
+- Probed and not reproduced: `DrugLabelResult.declared_use` drifting from the use applied (nothing to file).
+
 **State at 2026-12-22 ~03:00 CET (october lead, session c1c6dbf2), the person away:**
 
 - **Done**: RM174 (29ab256, pushed; suite 1599 passed). `lookup_variant` carries `rsid_warning_code`,
