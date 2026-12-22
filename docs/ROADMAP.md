@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM175 — wrap the three enricher commands `cli_map` marks not yet: `clinpgx check-labels`, `alphagenome check`, `litvar gene`
 
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V19, V50, §10.2):
+**State:** building (lead): `check_drug_labels` done; `alphagenome check` and `litvar gene` next, design in the lead's notes · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V19, V50, §10.2):
 `cli_map._NOT_YET` says "a gap rather than a decision" for all three, and no roadmap item held them. Before building,
 read `docs/just-dna-format-pending-fixes.md`'s `alphagenome check` paragraph (it states a reason, no AVI lane, that
 `cli_map` does not), and settle which text is current. Each a tool or a written reason, per CLAUDE.md §5.

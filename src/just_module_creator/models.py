@@ -5099,3 +5099,197 @@ class ClinPgxCheckReport(BaseModel):
         "A module with no `pharm_variants.csv` gets none, deliberately."
     )
     next_step: str | None = None
+
+
+class LabelVerdictRow(BaseModel):
+    """Where one authored claim landed on upstream's two verdict axes (RM175)."""
+
+    subject: str = Field(description="The claim, as upstream spells it: `CYP2C19*2 + clopidogrel`.")
+    tier: str = Field(description="`gene` or `allele`: which question the labels answered.")
+    concordance: str = Field(description="Do the labels that reached it agree with each other.")
+    position: str = Field(description="Where the module's claim sits relative to them.")
+    contested: bool
+
+
+class LabelDifferenceRow(BaseModel):
+    """One established difference about one claim, with upstream's whole sentence."""
+
+    kind: str
+    subject: str
+    tier: str
+    detail: str = Field(
+        description="Upstream's sentence: the levels stated and which label said each."
+    )
+
+
+class DrugLabelReport(BaseModel):
+    """A PGx module's gene/allele/drug claims against the drug labels regulators publish.
+
+    **Reports, never fills, never fails a compile.** Regulators disagree with each other
+    and with a curator; a difference is two authorities drawing a line in different
+    places. Writes the `regulator_label_agreement` record and no `licensing.csv` row.
+    """
+
+    spec_dir: str
+    not_checked: str | None = Field(
+        default=None,
+        description="Null exactly when the comparison ran. Otherwise why not: "
+        "`nothing_to_check` (no PGx table, or no table names a drug beside a gene), "
+        "`not_permitted` (the declared `use`), `no_reference` (no snapshot provisioned), "
+        "or a could-not-read reason.",
+    )
+    compared: list[str] = Field(
+        default_factory=list,
+        description="Claims at least one label reached: **the denominator**. Empty beside "
+        "empty `findings` means nothing was compared, not that everything agreed.",
+    )
+    tier_subjects: dict[str, int] = Field(
+        default_factory=dict, description="Claims answered at each join tier."
+    )
+    findings: list[LabelDifferenceRow] = Field(default_factory=list)
+    verdicts: list[LabelVerdictRow] = Field(default_factory=list)
+    arm_summary: str | None = Field(
+        default=None, description="Upstream's sentence per verdict arm reached, with counts."
+    )
+    concordance_arms: dict[str, int] = Field(default_factory=dict)
+    position_arms: dict[str, int] = Field(default_factory=dict)
+    withheld: list[str] = Field(
+        default_factory=list,
+        description="Claims no label reaches at either tier. Counted, never negated: an "
+        "unlabelled pair has not been shown to lack pharmacogenomics.",
+    )
+    unnamed_alleles: list[str] = Field(
+        default_factory=list,
+        description="Allele claims no label names whose gene-tier sibling was answered: "
+        "covered at the gene tier only.",
+    )
+    unstated_labels: list[str] = Field(
+        default_factory=list,
+        description="Label ids reached that state no testing level: unknown, never "
+        "`No Clinical PGx`.",
+    )
+    unknown_levels: list[str] = Field(
+        default_factory=list,
+        description="Levels the snapshot states that this release does not know.",
+    )
+    regulators: list[str] = Field(default_factory=list)
+    dataset: str | None = Field(default=None, description="The label snapshot that answered.")
+    declared_use: str
+    mode: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+    attested: bool = Field(
+        description="Whether `verification.json` now carries a `regulator_label_agreement` "
+        "record. A module with no PGx table gets none, deliberately."
+    )
+    next_step: str | None = None
+
+
+class ImpactFindingRow(BaseModel):
+    """One thing the Atlas said that the local AVI snapshot could not have said."""
+
+    kind: str
+    variant: str
+    detail: str
+    observed_ref: str | None = None
+
+
+class UnansweredVariant(BaseModel):
+    variant: str
+    reason: str = Field(
+        description="Why there is no answer, as upstream gives it: `absent_from_snapshot`, "
+        "`offline` (nobody asked), `no_client`, `not_scored`, `unreachable`, or another "
+        "could-not-ask reason. None of them is a zero."
+    )
+
+
+class VariantImpactReport(BaseModel):
+    """A module's variants against AlphaGenome's precomputed impact (AVI) scores (RM175).
+
+    **Reports, never repairs.** The local snapshot decides most rows offline; the Atlas is
+    asked only for a variant whose knot interval straddles the `threshold` given.
+    """
+
+    spec_dir: str
+    subjects: int = Field(
+        description="Distinct variants the check had an opinion about: **the denominator** "
+        "the attestation publishes (a variant can be both decided and unanswered)."
+    )
+    decided: list[str] = Field(
+        default_factory=list, description="Variants the local snapshot decided on its own."
+    )
+    straddling: list[str] = Field(
+        default_factory=list,
+        description="Variants whose knot spans `threshold`, computed offline before any request.",
+    )
+    refined: list[str] = Field(
+        default_factory=list,
+        description="Straddling variants the Atlas resolved. The rest of `straddling` are in "
+        "`unanswered` with their reason.",
+    )
+    unanswered: list[UnansweredVariant] = Field(default_factory=list)
+    unanswered_by_reason: dict[str, int] = Field(default_factory=dict)
+    findings: list[ImpactFindingRow] = Field(default_factory=list)
+    threshold: float | None = None
+    dataset: str | None = Field(default=None, description="The AVI snapshot release that answered.")
+    mode: str | None = None
+    skipped: str | None = Field(
+        default=None,
+        description="The skip the attestation records (`no_reference`, `offline`, ...), "
+        "or null when the check ran. Upstream's result has no such field; this is read "
+        "back from `verification.json`.",
+    )
+    warnings: list[str] = Field(default_factory=list)
+    attested: bool = Field(
+        description="Whether `verification.json` now carries a `variant_impact_agreement` "
+        "record. A module with no variants gets none, deliberately."
+    )
+    next_step: str | None = None
+
+
+class LitvarNodeRow(BaseModel):
+    """One node LitVar holds under a gene, at one tier, as upstream parsed it."""
+
+    node_id: str
+    tier: str
+    rsid: str | None = None
+    clingen_id: str | None = None
+    name: str | None = None
+    genes: list[str] = Field(default_factory=list)
+    pmid_count: int | None = Field(
+        default=None,
+        description="What the listing said the node holds. Null where it did not say: "
+        "never a zero.",
+    )
+
+
+class LitvarTierRow(BaseModel):
+    tier: str
+    nodes: int
+    counted: int = Field(description="Nodes at this tier whose listing stated a paper count.")
+    paper_node_links: int = Field(
+        description="Sum of the stated counts: paper-node links, not distinct papers."
+    )
+
+
+class LitvarGeneReport(BaseModel):
+    """Every node LitVar holds under a gene symbol, by tier (RM175). Writes nothing."""
+
+    gene: str
+    state: Literal["answered", "none", "unchecked"] = Field(
+        description="`answered`: nodes came back. `none`: LitVar holds no node under this "
+        "symbol. `unchecked`: not asked, or no answer (see `reason`), which says nothing "
+        "about what LitVar holds."
+    )
+    reason: str | None = None
+    total_nodes: int | None = None
+    tiers: list[LitvarTierRow] = Field(default_factory=list)
+    without_identity: int | None = Field(
+        default=None,
+        description="Nodes carrying neither an rsID nor a ClinGen allele id: text a miner "
+        "saw under the gene, not an identity to join a row on.",
+    )
+    nodes: list[LitvarNodeRow] = Field(
+        default_factory=list,
+        description="Up to `limit` nodes, most papers first; `total_nodes` is the whole count.",
+    )
+    next_step: str | None = None

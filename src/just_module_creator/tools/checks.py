@@ -51,6 +51,8 @@ from just_dna_enricher.acmg import (
 from just_dna_enricher.acmg import verification_record as acmg_record
 from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enrich_clinpgx
 from just_dna_enricher.drafting import drafted_unchanged
+from just_dna_enricher.drug_labels import DrugLabelError, arm_summary
+from just_dna_enricher.drug_labels import check_drug_labels as check_drug_labels_
 from just_dna_enricher.identifiers import (
     NOT_PRESENT,
     IdentifierUnavailable,
@@ -85,11 +87,14 @@ from just_module_creator.models import (
     AcmgVerdictRow,
     BandDifference,
     ClinPgxCheckReport,
+    DrugLabelReport,
     EvidenceConflictRow,
     FunctionConflictRow,
     IdentifierReport,
     IdentifierStatus,
     IdentifierTally,
+    LabelDifferenceRow,
+    LabelVerdictRow,
     LiteratureCoverageReportModel,
     LocusCoverageRow,
     PgxCheckReport,
@@ -131,6 +136,7 @@ def _id_tables_present(spec_dir: Path) -> set[str]:
         present.update(roster.read)
         present.update(name for name, why in roster.not_read.items() if why != NOT_PRESENT)
     return present
+
 
 #: F135: what unblocks a skipped gene/chromosome comparison. Upstream reads a row's
 #: chromosome from an authored `chrom` or from `resolution.csv` and fetches none itself,
@@ -489,6 +495,63 @@ def _acmg_next_step(
             "the author's, never the list's to fill."
         )
     return head
+
+
+#: Every `DrugLabelResult` field, and the report field that carries it (RM175). The
+#: property `contested` is not a field: `findings` names each contested subject.
+#: `tests/test_checks.py` holds the keys to upstream's dataclass, so a field upstream adds
+#: fails there rather than being dropped here.
+DRUG_LABEL_FIELDS: dict[str, str] = {
+    "findings": "findings",
+    "compared": "compared",
+    "withheld": "withheld",
+    "verdicts": "verdicts",
+    "tier_subjects": "tier_subjects",
+    "unnamed_alleles": "unnamed_alleles",
+    "unstated_labels": "unstated_labels",
+    "concordance_arms": "concordance_arms",
+    "position_arms": "position_arms",
+    "unknown_levels": "unknown_levels",
+    "warnings": "warnings",
+    "mode": "mode",
+    "declared_use": "declared_use",
+    "dataset": "dataset",
+    "regulators": "regulators",
+    "not_checked": "not_checked",
+}
+
+#: The record `check_drug_labels` writes, upstream's key.
+LABEL_CHECK = "regulator_label_agreement"
+
+
+def _label_next_step(report: DrugLabelReport) -> str:
+    if report.not_checked == "not_permitted":
+        return (
+            "Not compared: ClinPGx forbids sale and the declared `use` does not permit it. "
+            'Declare `use="non_commercial"` if that describes the module.'
+        )
+    if report.not_checked is not None:
+        return (
+            f"Not compared: `{report.not_checked}`. Read `warnings`; `provision_caches` builds "
+            "the `drug_labels` lane. An empty findings list here is not agreement."
+        )
+    if not report.compared:
+        return (
+            f"No label reaches any of the module's claims ({len(report.withheld)} withheld). "
+            "That is no evidence either way, not agreement."
+        )
+    if report.findings:
+        return (
+            f"{len(report.findings)} difference(s) over {len(report.compared)} claim(s) "
+            "compared. Regulators disagree with each other as well as with curators, so "
+            "neither side is authoritative and nothing here fails a compile. Change a "
+            "recommendation only on evidence that outranks the labels; `record_override` "
+            "keeps the reason."
+        )
+    return (
+        f"{len(report.compared)} claim(s) compared and none differs. Read `arm_summary`: "
+        "an `unplaced` position is a verdict the check declined to reach, not agreement."
+    )
 
 
 def register_checks(mcp: FastMCP, settings: Settings) -> None:
@@ -1221,3 +1284,85 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                 "conflicts list here is not agreement."
             ),
         )
+
+    # RM175: `clinpgx check-labels` (registry 0.39's V19). Upstream attests on every path
+    # past the applicability test, so `attested` is read back from disk, as for
+    # `check_clinpgx`. The check reads a provisioned snapshot and nothing else.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check PGx claims against regulators' drug labels",
+            read_only_hint=False,
+            idempotent_hint=True,
+            open_world_hint=False,  # reads a provisioned snapshot; no request of its own
+        ),
+    )
+    async def check_drug_labels(
+        spec_dir: str, use: str, snapshot: str | None = None
+    ) -> DrugLabelReport:
+        """Compare a PGx module's gene/allele/drug claims with regulators' drug labels.
+
+        Reads `diplotypes.csv` and `pharm_variants.csv` against ClinPGx's drug-label
+        snapshot (FDA, EMA, Health Canada, PMDA, Swissmedic), at two tiers: gene + drug
+        and allele + drug. **Read `not_checked` and `compared` before `findings`**:
+        a difference never fails a compile, and an empty `findings` beside an empty
+        `compared` means nothing was compared. A blank testing level is unknown, never
+        a negative.
+
+        **`use` is required**: ClinPGx forbids sale, so `unstated` skips and
+        `commercial` is refused. `snapshot` points at a built label snapshot; omit it
+        and the provisioned `drug_labels` lane is used. Writes the
+        `regulator_label_agreement` record in `verification.json`, no authored cell
+        and no `licensing.csv` row.
+        """
+        declared = normalize_declared_use(use)
+        target = resolve_dir(spec_dir, settings)
+        reference = resolve_source(snapshot, settings) if snapshot else None
+        try:
+            result = await run_sync(
+                lambda: check_drug_labels_(
+                    target, snapshot=reference, mode="best_effort", declared_use=declared
+                )
+            )
+        except LicenseRefusal as exc:
+            raise ToolError(f"refused: {exc}") from exc
+        except DrugLabelError as exc:
+            raise ToolError(f"the drug-label check could not run: {exc}") from exc
+
+        report = DrugLabelReport(
+            spec_dir=str(target),
+            not_checked=result.not_checked,
+            compared=[str(subject) for subject in result.compared],
+            tier_subjects=dict(result.tier_subjects),
+            findings=[
+                LabelDifferenceRow(kind=f.kind, subject=str(f.subject), tier=f.tier, detail=str(f))
+                for f in result.findings
+            ],
+            verdicts=sorted(
+                (
+                    LabelVerdictRow(
+                        subject=str(subject),
+                        tier=subject.tier,
+                        concordance=verdict.concordance,
+                        position=verdict.position,
+                        contested=verdict.contested,
+                    )
+                    for subject, verdict in result.verdicts.items()
+                ),
+                key=lambda row: (row.tier, row.subject),
+            ),
+            arm_summary=arm_summary(result) or None,
+            concordance_arms=dict(result.concordance_arms),
+            position_arms=dict(result.position_arms),
+            withheld=[note for _subject, note in result.withheld],
+            unnamed_alleles=[str(subject) for subject in result.unnamed_alleles],
+            unstated_labels=sorted(result.unstated_labels),
+            unknown_levels=list(result.unknown_levels),
+            regulators=list(result.regulators),
+            dataset=result.dataset,
+            declared_use=result.declared_use,
+            mode=result.mode,
+            warnings=list(result.warnings),
+            attested=_recorded(target, LABEL_CHECK),
+        )
+        report.next_step = _label_next_step(report)
+        return report

@@ -106,6 +106,7 @@ check_repeat_bands(spec_dir="spec")       # repeat_alleles.csv bands vs STRchive
 check_literature_coverage(spec_dir="spec")  # which papers a variant-literature index holds, per locus
 check_pgx(spec_dir="spec", use="non_commercial")      # function_status vs PharmVar and CPIC
 check_clinpgx(spec_dir="spec", use="non_commercial")  # pharm_variants.csv evidence_level vs ClinPGx
+check_drug_labels(spec_dir="spec", use="non_commercial")  # gene/allele/drug claims vs regulators' labels
 ```
 
 **Every one of these writes `verification.json` and none writes an authored cell.** `check_acmg` takes
@@ -121,6 +122,13 @@ records. On a module drafted from CPIC or ClinPGx the leg that reads the draftin
 `check_pgx`: it displays CPIC's function, so its agreement with a CPIC draft confirms names only. An
 allele a source names with no function (PharmVar's `function not assigned`) is not compared, and
 `next_step` counts it with the authored functions no source was found for.
+
+`check_drug_labels` reads a PGx module's gene + drug and allele + drug claims against the labels five
+regulators publish (ClinPGx's drug-label snapshot, the `drug_labels` lane). `use` is required here too,
+and unlike `check_pgx` it writes no `licensing.csv` row. **Regulators disagree with each other**: for
+clopidogrel and CYP2C19 four agencies say Actionable and the EMA Informative, so a finding is two
+authorities apart, never a defect in the row. A label stating no testing level is unknown, never a
+negative, and an `unplaced` position is a verdict the check declined to reach, not agreement.
 
 **Read the denominator, not the conflict list.** `check_pgx` answers `compared` and `routes` (which
 leg answered, snapshot or live); `check_clinpgx` answers `compared` and `not_checked`, which is null

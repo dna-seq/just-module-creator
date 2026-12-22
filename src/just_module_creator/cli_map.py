@@ -66,6 +66,7 @@ _AUTHORING: dict[str, str] = {
     f"{ENRICHER} check-repeat-bands": "check_repeat_bands",
     f"{ENRICHER} pgx": "check_pgx",
     f"{ENRICHER} clinpgx check": "check_clinpgx",
+    f"{ENRICHER} clinpgx check-labels": "check_drug_labels",
     f"{ENRICHER} litvar coverage": "check_literature_coverage",
     f"{ENRICHER} hint variant": "lookup_variant",
     f"{ENRICHER} hint citation": "lookup_citation",
@@ -118,7 +119,6 @@ _ABSTAINED: dict[str, str] = {
         "generates the Atlas gRPC bindings once per source checkout; a released wheel "
         "carries them already"
     ),
-    f"{ENRICHER} clinpgx check-labels": _NOT_YET,
     f"{ENRICHER} alphagenome check": _NOT_YET,
     f"{ENRICHER} litvar gene": _NOT_YET,
     f"{ENRICHER} clinvar-gkm lookup": (

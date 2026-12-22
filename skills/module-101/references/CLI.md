@@ -49,7 +49,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | fact passes | `enrich_facts`, `enrich_literature_pass` | `frequencies`, `gene-metrics`, `dosage`, `literature` |
 | **signing** | — | `keygen`, `sign` (and `close --private-key`) |
 | PGx cross-checks | `check_pgx`, `check_clinpgx` | `pgx`, `clinpgx check` |
-| a drug claim vs five regulators' labels | — | `clinpgx check-labels` |
+| a drug claim vs five regulators' labels | `check_drug_labels` | `clinpgx check-labels` |
 | `acmg_sf` vs the ACMG SF list | `check_acmg` | `check-acmg` |
 | repeat bands vs STRchive | `check_repeat_bands` | `check-repeat-bands` |
 | which papers an index holds per locus | `check_literature_coverage` | `litvar coverage` |
@@ -125,7 +125,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `pgx <dir>` | `function_status` vs PharmVar + CPIC. `--no-pharmvar`, `--no-cpic`, `--use`. Wrapped as `check_pgx`, without `--strict`, which upstream stores and never reads |
 | `clinpgx check <dir> --snapshot S` | `pharm_variants.csv` vs the ClinPGx snapshot, offline-capable. Wrapped as `check_clinpgx`; `snapshot` optional there too |
 | `check-repeat-bands <dir>` | an authored repeat band table vs STRchive. Reads a provisioned snapshot with no flag |
-| `clinpgx check-labels <dir>` | a drug claim vs five regulators' labels |
+| `clinpgx check-labels <dir>` | a drug claim vs five regulators' labels. Wrapped as `check_drug_labels`; `use` is required there, as on the other PGx checks |
 | `alphagenome check <spec>` | a module's variants vs AlphaGenome's precomputed impact scores. Reports, never repairs; offline unless `--threshold` names a cut the local snapshot cannot decide, and it refuses to refine more than `--refinement-cap` rows over the network |
 | `litvar coverage\|gene` | which papers a variant-literature index holds for a module's alleles, and at which tier. Reports only |
 | `draft-repeats <dir>` | STRchive → `repeat_alleles.csv` identity rows |

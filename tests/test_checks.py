@@ -10,8 +10,10 @@ happen again silently.
 from __future__ import annotations
 
 import csv
+import dataclasses
 import json
 import shutil
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -22,9 +24,12 @@ from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
+from just_dna_enricher.drug_labels import DrugLabelResult
+from just_dna_enricher.drug_labels_build import COLUMN_MAP, build_drug_label_snapshot
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
+from just_module_creator.models import DrugLabelReport
 from just_module_creator.tools import checks
 from just_module_creator.tools.checks import NOT_APPLICABLE
 
@@ -239,9 +244,7 @@ async def test_a_clean_record_is_counted_and_withheld_rather_than_printed(checke
     assert any("MESH:D003920" in line for line in data.stale)
 
 
-async def test_the_pgs_half_reaches_the_caller_rather_than_only_the_attestation(
-    checked, spec_dir
-):
+async def test_the_pgs_half_reaches_the_caller_rather_than_only_the_attestation(checked, spec_dir):
     r"""It was running and reporting to nobody, which is worse than not running.
 
     Upstream's `check_identifiers` takes `check_pgs=True` and `verification_records`
@@ -375,9 +378,7 @@ async def test_detail_returns_the_roster_unchanged(checked, spec_dir):
     open_client, _ = checked
     async with open_client() as client:
         data = (
-            await client.call_tool(
-                "check_identifiers", {"spec_dir": str(spec_dir), "detail": True}
-            )
+            await client.call_tool("check_identifiers", {"spec_dir": str(spec_dir), "detail": True})
         ).data
 
     report = _upstream_report()
@@ -484,8 +485,12 @@ async def test_repeat_bands_takes_a_bare_catalogue_file_as_its_docstring_says(
     shutil.copytree(Path(__file__).resolve().parent.parent / "assets" / "htt_cag_repeats", spec_dir)
     catalogue = tmp_path / "STRchive-loci.json"
     catalogue.write_bytes(
-        (Path(__file__).resolve().parent.parent / "assets" / "strchive_htt" / "STRchive-loci.json")
-        .read_bytes()
+        (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "strchive_htt"
+            / "STRchive-loci.json"
+        ).read_bytes()
     )
     async with make_client(offline_settings()) as client:
         report = (
@@ -674,6 +679,7 @@ async def test_pgx_check_carries_a_conflict_field_for_field(
     upstream's real code. A snapshot subclass is used because `offline` admits a
     snapshot client and refuses a live one by type.
     """
+
     class Disagreeing(CpicSnapshotClient):
         def __init__(self) -> None:  # no parquet behind it
             self.release = SnapshotRelease(dataset="cpic_snapshot_test")
@@ -728,8 +734,7 @@ async def test_pgx_check_calls_a_copied_leg_a_copy_and_not_a_comparison(
     assert stamp_draft_digest(pgx_spec, "cpic", "annotation", error=RuntimeError)
 
     authored = [
-        line.split(",")
-        for line in (pgx_spec / "allele_function.csv").read_text().splitlines()[1:]
+        line.split(",") for line in (pgx_spec / "allele_function.csv").read_text().splitlines()[1:]
     ]
     assert len(authored) >= 3
 
@@ -948,9 +953,7 @@ async def test_a_pgx_module_with_no_variants_table_is_checked_from_its_own_table
 
     monkeypatch.setattr(checks, "_check_identifiers", _answer)
     async with open_client() as client:
-        data = (
-            await client.call_tool("check_identifiers", {"spec_dir": str(target)})
-        ).data
+        data = (await client.call_tool("check_identifiers", {"spec_dir": str(target)})).data
 
     assert len(calls) == 1 and str(target) in str(calls[0]["spec_dir"]), "upstream was not asked"
     # The scope travels: the check is only as wide as the tables it read.
@@ -1106,3 +1109,158 @@ async def test_literature_coverage_on_a_module_keyed_by_rsid_lists_nothing_unask
     assert report.total_loci == len({row["rsid"] for row in rows})
     assert report.not_asked == []
     assert "not asked" not in report.next_step
+
+
+# --------------------------------------------------------------------------- #
+# RM175: `clinpgx check-labels`, wrapped as `check_drug_labels`
+# --------------------------------------------------------------------------- #
+#: The five clopidogrel/CYP2C19 labels of ClinPGx's drugLabels.tsv, CREATED 2026-08-05, as
+#: the release on this project's host holds them (read 2026-12-22): four agencies call the
+#: pair Actionable, the EMA Informative. Columns the check does not read are left blank.
+_CLOPIDOGREL_LABELS = (
+    ("PA166104777", "FDA", "Actionable PGx", "CYP2C19", ""),
+    (
+        "PA166104841",
+        "EMA",
+        "Informative PGx",
+        "CYP2C19",
+        "CYP2C19*2; CYP2C19*3; CYP2C19*4; CYP2C19*5; CYP2C19*6; CYP2C19*7; CYP2C19*8",
+    ),
+    ("PA166123535", "PMDA", "Actionable PGx", "CYP2C19", ""),
+    (
+        "PA166127653",
+        "HCSC",
+        "Actionable PGx",
+        "CYP2C19",
+        "CYP2C19*2; CYP2C19*3; CYP2C19*4; CYP2C19*5; CYP2C19*6; CYP2C19*7; CYP2C19*8",
+    ),
+    (
+        "PA166184125",
+        "Swissmedic",
+        "Actionable PGx",
+        "CYP2C19",
+        "CYP2C19*1; CYP2C19*2; CYP2C19*3; CYP2C19*4; CYP2C19*5; CYP2C19*6; CYP2C19*7; CYP2C19*8",
+    ),
+)
+
+
+@pytest.fixture
+def label_snapshot(tmp_path: Path) -> Path:
+    """A drug-label snapshot built by upstream's own builder from a drugLabels.zip."""
+    header = list(COLUMN_MAP)
+    lines = ["\t".join(header)]
+    for label_id, regulator, level, genes, variants in _CLOPIDOGREL_LABELS:
+        cells = dict.fromkeys(header, "")
+        cells.update(
+            {
+                "PharmGKB ID": label_id,
+                "Source": regulator,
+                "Testing Level": level,
+                "Chemicals": "clopidogrel",
+                "Genes": genes,
+                "Variants/Haplotypes": variants,
+            }
+        )
+        lines.append("\t".join(cells[name] for name in header))
+    archive = tmp_path / "drugLabels.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("drugLabels.tsv", "\n".join(lines) + "\n")
+        zf.writestr("CREATED_2026-08-05.txt", "")
+    out = tmp_path / "drug_labels"
+    build_drug_label_snapshot(archive, out)
+    return out
+
+
+async def test_drug_labels_report_both_tiers_and_the_regulators_that_disagree(
+    make_client, pgx_spec: Path, label_snapshot: Path
+) -> None:
+    """The EMA calls clopidogrel/CYP2C19 Informative where four agencies say Actionable."""
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_drug_labels",
+                {
+                    "spec_dir": str(pgx_spec),
+                    "use": "non-commercial",
+                    "snapshot": str(label_snapshot),
+                },
+            )
+        ).data
+    assert report.not_checked is None
+    assert report.dataset == "clinpgx_drug_labels_2026-08-05"
+    assert set(report.regulators) == {row[1] for row in _CLOPIDOGREL_LABELS}
+    assert "CYP2C19 + clopidogrel" in report.compared
+    assert report.tier_subjects["gene"] == 1
+    assert report.tier_subjects["allele"] == len(report.compared) - 1
+    gene_tier = [f for f in report.findings if f.subject == "CYP2C19 + clopidogrel"]
+    assert [f.kind for f in gene_tier] == ["regulators_disagree"]
+    assert "EMA PA166104841 (Informative PGx)" in gene_tier[0].detail
+    assert {row.subject for row in report.verdicts} == set(report.compared)
+    assert report.arm_summary and "concordance:" in report.arm_summary
+    # *10 and onward are named by no label, so the gene tier answers for them.
+    assert "CYP2C19*10 + clopidogrel" in report.unnamed_alleles
+    assert report.declared_use == "non_commercial"
+    assert report.attested is True
+    records = json.loads((pgx_spec / "verification.json").read_text())["records"]
+    assert any(r["check"] == "regulator_label_agreement" for r in records)
+    assert "outranks the labels" in report.next_step
+
+
+async def test_drug_labels_unstated_use_skips_and_says_why(
+    make_client, pgx_spec: Path, label_snapshot: Path
+) -> None:
+    """ClinPGx forbids sale: `unstated` is a skip with a record, never an empty pass."""
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_drug_labels",
+                {"spec_dir": str(pgx_spec), "use": "unstated", "snapshot": str(label_snapshot)},
+            )
+        ).data
+    assert report.not_checked == "not_permitted"
+    assert report.compared == [] and report.findings == []
+    assert report.attested is True
+    assert "non_commercial" in report.next_step
+
+
+async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
+    make_client, tmp_path: Path
+) -> None:
+    target = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", target)
+    before = (
+        (target / "verification.json").read_bytes()
+        if (target / "verification.json").exists()
+        else None
+    )
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_drug_labels", {"spec_dir": str(target), "use": "non_commercial"}
+            )
+        ).data
+    assert report.not_checked == "nothing_to_check"
+    assert report.attested is False
+    after = (
+        (target / "verification.json").read_bytes()
+        if (target / "verification.json").exists()
+        else None
+    )
+    assert after == before
+
+
+async def test_drug_labels_refuse_a_commercial_use(make_client, pgx_spec: Path) -> None:
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError) as excinfo:
+            await client.call_tool(
+                "check_drug_labels", {"spec_dir": str(pgx_spec), "use": "commercial"}
+            )
+    assert "refused" in str(excinfo.value)
+
+
+def test_every_drug_label_result_field_has_a_home_in_the_report() -> None:
+    """Upstream's dataclass against our map, two independent producers (RM175)."""
+    upstream = {f.name for f in dataclasses.fields(DrugLabelResult)}
+    assert "not_checked" in upstream, "the enumeration lost the field it is anchored on"
+    assert set(checks.DRUG_LABEL_FIELDS) == upstream
+    assert set(checks.DRUG_LABEL_FIELDS.values()) <= set(DrugLabelReport.model_fields)

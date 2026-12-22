@@ -173,9 +173,16 @@ GROUPS: tuple[Group, ...] = (
         "pgx",
         "Draft the pharmacogenomics tables from CPIC or a ClinPGx snapshot, and read the "
         "authored allele functions and evidence levels back against PharmVar, CPIC and "
-        "ClinPGx. The checks report and never repair.",
-        ("draft_from_cpic", "draft_from_clinpgx", "check_pgx", "check_clinpgx"),
-        4693,
+        "ClinPGx, and the drug claims against regulators' drug labels. The checks report "
+        "and never repair.",
+        (
+            "draft_from_cpic",
+            "draft_from_clinpgx",
+            "check_pgx",
+            "check_clinpgx",
+            "check_drug_labels",
+        ),
+        6601,
     ),
     Group(
         "drafting",
