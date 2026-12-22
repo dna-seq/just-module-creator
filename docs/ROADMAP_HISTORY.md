@@ -9,6 +9,37 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM158 — carry the release a registry instance holds for each lane
+
+**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead
+
+`registry_caches`' rows carry the instance's lane state and reasons, never which release it holds
+(`CacheLaneStatus.release`, and `release_unreadable` beside a present lane). An author comparing a local lane with
+the deployment's cannot tell whether the two hold the same data. Residual of RM157; `proxy.LANE_LEFT_OUT` names
+both fields until they are read.
+
+## RM157 — carry registry 0.39's new hint, draft and D3 fields
+
+**State:** done 2026-12-22 (lead), residuals: none. Run on the polygon (registry 0.39.0): `lookup_variant`'s registry route (`source`, `rsid_live_asked`; its `withheld` came back blank and was fixed, 6031a1f); `remote_draft` `withheld` for ClinVar and MITOMAP, `withheld_brackets` null and `{}`; D3 as `invalid_spec` with the compiler's sentence (SYMPTOMS updated). Not run there: an online hint (the polygon answers an anonymous one `401 online_hint_needs_a_token`, so `rsid_live_asked: true` and `populations` reach this route only with a token) and a remote `unreadable` lane (none was unreadable that day; tested only). `consider`, `service_error` and `starting_here` are carried on the direct calls, which never ask the hint (the item's "registry route" for them was stale) · **Owner:** lead
+
+Registry 0.39 adds wire fields our tools do not yet carry (docs/UPSTREAM_REGISTRY.md, the 0.39.0 entry). Each is
+read through or left out with a reason, the way `dryrun.ALWAYS_RUN_READ` does for `/check`:
+
+- `/hint/variant(s)`: `source` and `rsid_live_asked` (lookup_variant's registry route, `tools/research.py`).
+- `/hint/trait`: `consider` (search_trait_terms' registry route).
+- `/hint/old-assembly`: `service_error` and `starting_here` (lookup_old_assembly when routed).
+- `POST /drafts`' report: `withheld` (S40, F239; remote_draft).
+- D3: a `pgs.csv` row naming a `model` with no `catalog_score_terms.csv` is `invalid_spec` at publish, check and
+  `/derived`, and no route fetches the Catalog's terms: module-publish and the pgs dossier say the author uploads it
+  (`enrich_module(use=)` fetches it locally), and SYMPTOMS carries the message.
+
+- E1's remote `unreadable` lane state in `/caches`: `tools/proxy.py`'s `_reason` reads `licence_skip` and
+  `route_reason` only, so a remote `unreadable_reason` is dropped, and no test shows routing treats a remote
+  `state="unreadable"` row as not held. (The local lane's `unreadable` is handled in `provisioning.py`.)
+
+`rsid_warnings` on `/check` is done on build/adopt-0.12 (5f0ddd2, f32fee2).
+Lands with build/adopt-0.12.
+
 ## RM178 — the auditor's findings on RM166, RM170 to RM177, fixed before the next cut
 
 **State:** done 2026-12-22 (lead), residuals: none (finding 3's upstream half handed to the liaison, 653758436) · **Owner:** lead · **Opened** 2026-12-22, a fresh auditor (Opus, read-only) over

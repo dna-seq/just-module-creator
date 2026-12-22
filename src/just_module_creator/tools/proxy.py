@@ -85,7 +85,7 @@ _ARCHIVE_PREFIX = "derived/"
 #: arrives as a failing test rather than as a silently dropped answer.
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
-     "provision_lanes", "provision_mb"}
+     "provision_lanes", "provision_mb", "release", "release_unreadable"}
 )
 LANE_LEFT_OUT: dict[str, str] = {
     "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
@@ -99,8 +99,6 @@ LANE_LEFT_OUT: dict[str, str] = {
     "licence_gated": "`licence_skip` carries the consequence, the reason a pull is declined",
     "proxied": "how the proxy answers keyed lookups; `route_for` and `RouteInfo` say which side "
     "answered each call",
-    "release": "not carried yet: which release the instance holds (RM157's residual, RM158)",
-    "release_unreadable": "not carried yet, with `release` (RM158)",
 }
 
 
@@ -113,6 +111,9 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     remote_by_name: dict[str, Any] = {}
     for lane in getattr(remote, "lanes", []) or []:
         remote_by_name[getattr(lane, "name", "")] = lane
+    # RM158: the release each side names, read the same way on both (the enricher's
+    # `lane_status`, which the registry composes for `/caches`), so the two can be compared.
+    local_releases = routing.local_lane_releases()
 
     def _reason(far: Any | None) -> str | None:
         if far is None:
@@ -130,6 +131,7 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     for lane in routing.CACHE_LANES:
         far = remote_by_name.get(lane.name)
         local, local_reason = routing.lane_presence(lane)
+        far_release = (getattr(far, "release", None) or None) if far is not None else None
         rows.append(
             LaneStatus(
                 lane=lane.name,
@@ -146,10 +148,26 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
                 if far is not None
                 else [],
                 provision_mb=getattr(far, "provision_mb", None) if far is not None else None,
+                local_release=local_releases.get(lane.name, (None, None))[0],
+                local_release_unreadable=local_releases.get(lane.name, (None, None))[1],
+                remote_release=far_release,
+                remote_release_unreadable=(
+                    bool(getattr(far, "release_unreadable", False)) if far is not None else None
+                ),
+                release_labels_match=_labels_match(
+                    local_releases.get(lane.name, (None, None))[0], far_release
+                ),
             )
         )
 
     return rows
+
+
+def _labels_match(local: str | None, remote: str | None) -> bool | None:
+    """True or false only when both copies name a release; null otherwise, never true."""
+    if local is None or remote is None:
+        return None
+    return local == remote
 
 
 def _key_columns(csv_name: str) -> tuple[str, ...]:
@@ -531,6 +549,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         is the state provisioning refuses to act on rather than overwrite. A null
         `remote_count` means the instance was not asked, which is not zero. A lane held
         here that still answers oddly may be damaged: `verify_caches` checks its files.
+        `release_differs` names the lanes whose two copies name different releases, so the
+        same lookup can answer differently depending on the side that serves it.
 
         Costs one anonymous request and no credential.
         """
@@ -552,6 +572,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         local_count = sum(1 for r in rows if r.local)
         remote_count = sum(1 for r in rows if r.remote == "present") if remote is not None else None
         unreachable = [r.lane for r in rows if not r.local and (r.remote not in ("present", None))]
+        release_differs = [r.lane for r in rows if r.release_labels_match is False]
 
         here = f"This machine holds {local_count} of {len(rows)} lanes"
         if offline:
@@ -572,6 +593,12 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 "provisions what this machine can have; a lane's `build_command` is how "
                 "to make one it cannot pull."
             )
+            if release_differs:
+                note += (
+                    f" {len(release_differs)} lane(s) held on both sides name different "
+                    f"releases ({', '.join(release_differs)}): the same lookup can answer "
+                    "differently depending on which side serves it."
+                )
 
         return CacheReport(
             snapshot_route=settings.snapshot_route,
@@ -580,6 +607,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             local_count=local_count,
             remote_count=remote_count,
             unreachable=unreachable,
+            release_differs=release_differs,
             proxy_live_legs=(
                 [dict(leg) for leg in legs]
                 if (legs := getattr(remote, "proxy_live_legs", None)) is not None

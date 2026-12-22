@@ -430,6 +430,57 @@ async def test_registry_caches_carries_a_remote_unreadable_lane(make_client, mon
     assert "unreadable" in description
 
 
+async def test_registry_caches_says_which_release_each_side_holds(make_client, monkeypatch):
+    """RM158, from october against the polygon on 2026-12-22: strchive v2.29.1 here and
+    v2.28.0 there, clinvar 2026-12-08 on both, and acmg present on both naming no release.
+    Each row carries both labels; the match is true or false only when both name one, and
+    the report lists the lanes that differ."""
+    here = {
+        "strchive": ("strchive_v2.29.1", False),
+        "clinvar": ("clinvar_2026-12-08", False),
+        "acmg": (None, False),
+        "pharmvar": (None, True),
+    }
+    report = registry_api.CacheStatusReport(
+        enricher_available=True,
+        declared_use="research",
+        lanes=[
+            registry_api.CacheLaneStatus(
+                name=name, serves="test", state="present", route="pullable", release=release
+            )
+            for name, release in [
+                ("strchive", "strchive_v2.28.0"),
+                ("clinvar", "clinvar_2026-12-08"),
+                ("acmg", None),
+                ("pharmvar", "pharmvar_snapshot_1fa9908b2626"),
+            ]
+        ],
+    )
+
+    class _Status:
+        def cache_status(self):
+            return report
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Status())
+    monkeypatch.setattr(routing, "local_lane_releases", lambda: here)
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    rows = {r.lane: r for r in found.lanes}
+    assert (rows["strchive"].local_release, rows["strchive"].remote_release) == (
+        "strchive_v2.29.1", "strchive_v2.28.0"
+    )
+    assert rows["strchive"].release_labels_match is False
+    assert rows["clinvar"].release_labels_match is True
+    assert rows["acmg"].release_labels_match is None, "neither names one: unknown, never a match"
+    assert rows["pharmvar"].local_release_unreadable is True
+    assert rows["pharmvar"].release_labels_match is None
+    assert rows["strchive"].remote_release_unreadable is False
+    not_held = next(r for r in found.lanes if r.lane not in here)
+    assert (not_held.local_release, not_held.local_release_unreadable) == (None, None)
+    assert found.release_differs == ["strchive"]
+    assert "strchive" in found.note
+
+
 # --------------------------------------------------------------------------- #
 # remote_derive: the capture, and the decision list
 # --------------------------------------------------------------------------- #

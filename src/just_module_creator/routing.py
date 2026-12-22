@@ -50,6 +50,7 @@ from typing import Any, Literal
 #: below it went with the guard — `local_lane_presence` had exactly one way to be
 #: unanswerable and it no longer exists.
 from just_dna_enricher.caches import CACHE_LANES, CacheLane
+from just_dna_enricher.caches import lane_status as enricher_lane_status
 from just_dna_enricher.lane_io import LaneInspectionError
 
 from just_module_creator.logging_setup import get_logger
@@ -134,6 +135,22 @@ def local_lane_presence() -> dict[str, bool | None]:
     exists.
     """
     return {lane.name: lane_presence(lane)[0] for lane in CACHE_LANES}
+
+
+def local_lane_releases() -> dict[str, tuple[str | None, bool]]:
+    """`(release, release_unreadable)` of each lane this machine holds (RM158).
+
+    The enricher's own `lane_status`, the reading the registry composes for `/caches`
+    (`release_label` beside a `release.json` that does not parse), so both sides of
+    `registry_caches` name a release the same way. A lane not held here is left out rather
+    than given `(None, False)`: not held is not "names no release". Read-only; an
+    uninspectable directory comes back `unreadable` from upstream and is left out too.
+    """
+    return {
+        status.lane.name: (status.release or None, bool(status.release_unreadable))
+        for status in enricher_lane_status()
+        if status.state in ("present", "stale")
+    }
 
 
 #: The registry client's proxy surface, as the floor buys it. This layer calls five of the

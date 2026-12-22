@@ -4031,6 +4031,35 @@ class LaneStatus(BaseModel):
         description="What provisioning it would cost here, in MB (registry 0.32): `approx_mb` "
         "summed over `provision_lanes`. Null when not stated, which is not free.",
     )
+    local_release: str | None = Field(
+        default=None,
+        description="The release this machine's copy names in its own `release.json`, read by "
+        "the enricher's `lane_status`. Null when the lane is not held here or its snapshot "
+        "names none (`local_release_unreadable` tells a corrupt file apart).",
+    )
+    local_release_unreadable: bool | None = Field(
+        default=None,
+        description="True when this machine's `release.json` exists and does not parse: the "
+        "snapshot is still usable, only its provenance is not. Null when the lane is not "
+        "held here.",
+    )
+    remote_release: str | None = Field(
+        default=None,
+        description="The release the instance's copy names, as it reports it (registry 0.33). "
+        "Null when not asked, not held there, or naming none.",
+    )
+    remote_release_unreadable: bool | None = Field(
+        default=None,
+        description="True when the instance's `release.json` is present and unparseable. Null "
+        "when the instance was not asked.",
+    )
+    release_labels_match: bool | None = Field(
+        default=None,
+        description="Whether both copies name the same release: true or false only when both "
+        "name one, null otherwise, never true by default. A label names a release, never the "
+        "bytes: a stale copy under a newer `release.json` reads the newer label, and "
+        "`verify_caches` checks the files here.",
+    )
 
 
 class CacheReport(BaseModel):
@@ -4065,6 +4094,12 @@ class CacheReport(BaseModel):
         description="Lanes NEITHER side holds. These are the answers no route can "
         "produce from a snapshot: a tool needing one of them fetches live or reports "
         "that the question was not put.",
+    )
+    release_differs: list[str] = Field(
+        default_factory=list,
+        description="Lanes held on both sides whose copies name different releases "
+        "(`release_labels_match` false): a lookup can answer differently depending on which "
+        "side serves it. A lane with no release named on either side is not listed.",
     )
     proxy_live_legs: list[dict] | None = Field(
         default=None,

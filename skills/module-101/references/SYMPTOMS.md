@@ -394,8 +394,9 @@ error carries this phrase, nothing else checked is wrong. The `catalog_score_ter
 **At the registry** (`registry_publish`, `registry_check`, `remote_derive`) the same gap is `invalid_spec`:
 the server fetches no Catalog terms (registry 0.39, its D3), so enrich here and upload the table. Measured
 locally on `metaprs_cad` with the table removed (`validate`: *"Bound model 'metaprs_cad_catalog'
-(PGS002262) needs catalog_score_terms.csv rows. Run the enricher's PGS terms pass."*); the registry's
-wording is its changelog's, not yet seen from a 0.39 instance.
+(PGS002262) needs catalog_score_terms.csv rows. Run the enricher's PGS terms pass."*). The polygon
+(registry 0.39.0) answered `registry_check` on the same copy with that sentence in `errors` and
+`verdict_unavailable: invalid_spec` (2026-12-22).
 
 **`validate` says `valid` and `compile` then refuses**
 **Check the modes first — that is the likely cause.** Several checks are a ladder: a warning under
