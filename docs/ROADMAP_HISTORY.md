@@ -9,6 +9,13 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM177 — `refresh_sidecar` says what the frequencies pass found against stated model frequencies
+
+**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, residual of RM176: `refresh_sidecar` re-derives
+`frequencies.csv` through the same `enrich_frequencies` call as `enrich_facts`, and drops
+`model_frequency_differences`, so a re-derive that compares a score's stated `effect_allele_frequency` with gnomAD
+says nothing about what differs. Carry it (a warning at least), from upstream's own result type in the test. Built: `SidecarPass.advisory`, set on `enrich_frequencies`; the warning's text is one function, `_shared.frequency_differences_warning`, shared with `enrich_facts`.
+
 ## RM176 — `enrich_facts` carries the rest of what the fact passes report
 
 **State:** done 2026-12-22 (lead), residuals: RM177 · **Owner:** lead · **Opened** 2026-12-22, found while building RM173: `enrich_facts` still

@@ -877,6 +877,33 @@ async def test_an_allele_gnomad_does_not_cover_is_not_a_reason_to_refuse(
     assert data.only_in_capture == [] and data.conflicts == []
 
 
+async def test_a_refresh_says_which_stated_model_frequencies_gnomad_contradicts(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """RM177: the frequencies pass reports on its result, never in a row, each model term
+    whose stated `effect_allele_frequency` gnomAD's global frequency contradicts. A refresh
+    dropped it; now a completed refresh says it as a warning, and it does not stop one."""
+    assert "model_frequency_differences" in {f.name for f in fields(FrequencyResult)}
+    original = spec_dir / "frequencies.csv"
+    write_csv(original, [_LCT_PERSISTENCE], header=_FREQUENCY_HEADER)
+    stated = "LCT_lactase 2:135851076:A stated 0.25, gnomAD global 0.267"
+
+    def run(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "frequencies.csv", [_LCT_PERSISTENCE], header=_FREQUENCY_HEADER)
+        return FrequencyResult(rows=[], covered=["rs4988235"], model_frequency_differences=[stated])
+
+    _patch_single_pass(monkeypatch, "frequencies.csv", run)
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "frequencies.csv"}
+        )
+    data = result.data
+
+    assert data.success is True, data.refused
+    told = " ".join(data.warnings)
+    assert stated in told and "Check both sides" in told and "on disk" not in told
+
+
 async def test_a_gene_no_constraint_route_answered_restores_rather_than_reading_as_withdrawn(
     make_client, online, spec_dir, monkeypatch
 ) -> None:

@@ -189,6 +189,24 @@ def offline_for(settings: Settings, requested: bool) -> bool:
     return bool(settings.offline or requested)
 
 
+def frequency_differences_warning(stated: list[str], *, from_disk: bool) -> str | None:
+    """The warning for what gnomAD's frequencies pass found against stated model frequencies
+    (`FrequencyResult.model_frequency_differences`), worded once for `enrich_facts` and
+    `refresh_sidecar` (RM176, RM177). A source disagreeing with an authored value: it names
+    both sides and changes nothing. `from_disk`: the pass skipped offline and compared the
+    frequencies.csv already written."""
+    if not stated:
+        return None
+    return (
+        f"For {len(stated)} model term(s) the stated effect-allele frequency differs from "
+        f"gnomAD's global one: {'; '.join(stated)}. Check both sides: a training cohort's "
+        "frequency can rightly differ from gnomAD's global, a strand flip or a swapped "
+        "effect allele shows the same way, and gnomAD may be the stale side. Nothing was "
+        "changed; an edit to a term is the author's, through `record_override`."
+        + (" Offline, these compare the frequencies.csv already on disk." if from_disk else "")
+    )
+
+
 def to_findings(items: Any) -> list[LintFinding]:
     """Convert upstream ``Finding`` dataclasses, preserving ``level`` verbatim.
 

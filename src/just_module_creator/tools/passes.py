@@ -165,6 +165,7 @@ from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     answered,
     binds_catalog_scores,
+    frequency_differences_warning,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -2173,19 +2174,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 "constraint. Re-run online, or after `provision_caches` gives this machine the "
                 "constraint snapshot."
             )
-        if stated := [d for found in differences.values() for d in found]:
-            warnings.append(
-                f"For {len(stated)} model term(s) the stated effect-allele frequency differs from "
-                f"gnomAD's global one: {'; '.join(stated)}. Check both sides: a training cohort's "
-                "frequency can rightly differ from gnomAD's global, a strand flip or a swapped "
-                "effect allele shows the same way, and gnomAD may be the stale side. Nothing was "
-                "changed; an edit to a term is the author's, through `record_override`."
-                + (
-                    " Offline, these compare the frequencies.csv already on disk."
-                    if "frequencies" in skipped
-                    else ""
-                )
-            )
+        stated = [d for found in differences.values() for d in found]
+        if told := frequency_differences_warning(stated, from_disk="frequencies" in skipped):
+            warnings.append(told)
         if never := [s for subjects in uncovered.values() for s in subjects]:
             warnings.append(
                 f"gnomAD does not cover {len(never)} allele(s): {', '.join(never)}. That is a "

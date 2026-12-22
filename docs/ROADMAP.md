@@ -14,13 +14,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM177 — `refresh_sidecar` says what the frequencies pass found against stated model frequencies
-
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, residual of RM176: `refresh_sidecar` re-derives
-`frequencies.csv` through the same `enrich_frequencies` call as `enrich_facts`, and drops
-`model_frequency_differences`, so a re-derive that compares a score's stated `effect_allele_frequency` with gnomAD
-says nothing about what differs. Carry it (a warning at least), from upstream's own result type in the test.
-
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...

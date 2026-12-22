@@ -176,6 +176,7 @@ from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     answered,
     binds_catalog_scores,
+    frequency_differences_warning,
     narrate,
     normalize_declared_use,
     offline_for,
@@ -243,6 +244,9 @@ class SidecarPass:
     #: For a pass that reports a per-subject outage on its result instead of raising: after
     #: the delete, such a subject has no rows, so it would read as one the source withdrew.
     unanswered: Callable[[Any], str | None] | None = None
+    #: Reads the pass's result and names a finding it reports beside its rows, or None. Said
+    #: as a warning on a completed refresh; it never stops one (RM177).
+    advisory: Callable[[Any], str | None] | None = None
 
 
 @dataclass(frozen=True)
@@ -305,6 +309,15 @@ def _gnomad_did_not_answer(field: str) -> Callable[[Any], str | None]:
         return f"gnomAD left {len(subjects)} without an answer: {', '.join(subjects)}"
 
     return unanswered
+
+
+def _frequency_differences(result: Any) -> str | None:
+    # RM177: the frequencies pass compares each model term's stated `effect_allele_frequency`
+    # with gnomAD's global one and reports what differs on its result, never in a row.
+    return frequency_differences_warning(
+        list(getattr(result, "model_frequency_differences", None) or []),
+        from_disk=bool(getattr(result, "skipped_offline", False)),
+    )
 
 
 def _run_frequencies(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
@@ -450,6 +463,7 @@ ROSTER: dict[str, Sidecar] = {
                 unavailable=(FrequencyUnavailable,),
                 error=(FrequencyEnrichmentError,),
                 unanswered=_gnomad_did_not_answer("unanswered"),
+                advisory=_frequency_differences,
             ),
         ),
     ),
@@ -1273,6 +1287,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         broke: str | None = None
         did_nothing: list[str] = []
         not_asked: list[str] = []
+        advised: list[str] = []
         if not resumed or existing is None or not existing.is_file():
             for index, step in enumerate(chosen.passes, start=1):
                 if ctx:
@@ -1316,6 +1331,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     )
                     break
                 ran.append(step.name)
+                if step.advisory is not None and (said := step.advisory(result)):
+                    advised.append(said)
                 if getattr(result, "skipped_offline", False):
                     did_nothing.append(step.name)
 
@@ -1512,6 +1529,7 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                 ),
             ]
         )
+        warnings.extend(advised)
         if available is None:
             warnings.append(
                 "The re-derived table names no `source` at all, so the authorship question could "
