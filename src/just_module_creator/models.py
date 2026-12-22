@@ -5314,9 +5314,11 @@ class DrugLabelReport(BaseModel):
     )
     record_unchanged: bool | None = Field(
         default=None,
-        description="True when this call left an earlier record as it was: a skip never "
-        "displaces an earlier answer while the authored bytes stand, so the record then "
-        "describes that earlier run. Null when there is no record.",
+        description="True when the record after this call equals the one before it, field by "
+        "field: usually this call kept it (a skip never displaces an earlier answer while the "
+        "authored bytes stand), or it wrote an identical record within the same second "
+        "(`checked_at` has one-second resolution). Either way the record describes that "
+        "earlier run. Null when there is no record.",
     )
     attested: bool = Field(
         description="Whether `verification.json` now carries a `regulator_label_agreement` "
@@ -5396,9 +5398,11 @@ class VariantImpactReport(BaseModel):
     )
     record_unchanged: bool | None = Field(
         default=None,
-        description="True when this call left an earlier record as it was: a skip never "
-        "displaces an earlier answer while the authored bytes stand, so `skipped` then "
-        "describes that earlier run. Null when there is no record.",
+        description="True when the record after this call equals the one before it, field by "
+        "field: usually this call kept it (a skip never displaces an earlier answer while the "
+        "authored bytes stand), or it wrote an identical record within the same second "
+        "(`checked_at` has one-second resolution). Either way `skipped` describes that "
+        "earlier run. Null when there is no record.",
     )
     warnings: list[str] = Field(default_factory=list)
     attested: bool = Field(

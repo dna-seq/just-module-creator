@@ -550,8 +550,9 @@ def _label_next_step(report: DrugLabelReport) -> str:
     said = _label_reading(report)
     if report.record_unchanged:
         said += (
-            f" verification.json keeps the earlier record of {report.recorded_at}: this call "
-            "did not replace it, so the record describes that run."
+            f" verification.json's record equals the one before this call ({report.recorded_at}):"
+            " this call kept it, or wrote the same record within the same second; either way it"
+            " describes that run."
         )
     return said
 
@@ -703,8 +704,9 @@ def _impact_reading(report: VariantImpactReport) -> str:
 def _impact_record_note(report: VariantImpactReport) -> str:
     if report.record_unchanged:
         return (
-            f" verification.json keeps the earlier record of {report.recorded_at}: this call "
-            "did not replace it, so its `skipped` and counts describe that run."
+            f" verification.json's record equals the one before this call ({report.recorded_at}):"
+            " this call kept it, or wrote the same record within the same second; either way its"
+            " `skipped` and counts describe that run."
         )
     if report.skipped:
         return f" Recorded as skipped (`{report.skipped}`)."

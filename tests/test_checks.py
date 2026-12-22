@@ -1272,7 +1272,8 @@ async def test_a_drug_label_skip_after_a_comparison_says_the_record_is_older(
     assert second.not_checked == "not_permitted"
     assert second.record_unchanged is True
     assert second.recorded_at == first.recorded_at is not None
-    assert "keeps the earlier record" in second.next_step
+    assert "equals the one before this call" in second.next_step
+    assert "within the same second" in second.next_step
 
 
 async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
@@ -1547,7 +1548,8 @@ async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_ear
     assert second.refined == []
     assert second.record_unchanged is True
     assert second.recorded_at == _impact_record(spec)["checked_at"]
-    assert "keeps the earlier record" in second.next_step
+    assert "equals the one before this call" in second.next_step
+    assert "within the same second" in second.next_step
 
 
 async def test_variant_impact_refuses_over_the_cap_before_any_request(
