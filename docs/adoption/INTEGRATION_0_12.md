@@ -1,6 +1,6 @@
 # Integration ledger: just-dna 0.12
 
-Read at: `v0.12.1`
+Read at: `v0.12.3` (rows for 0.12.2 and 0.12.3 added 2026-12-22; earlier rows read at `v0.12.1`)
 
 # Ledger: upstream INTEGRATION_0_12.md (tag v0.12.1) against just-module-creator
 
@@ -129,6 +129,21 @@ at that commit).
 | RM597, RM606 | not in our lock | NONE FOUND | |
 | RM612 `cache verify` reads `.env` | not in our lock | caches.py:41,123,162 (explicit dir per lane) | |
 | `RELEASE_RECORDS["0.12.1"]`, `needs_recompile`/`needs_rederive` | yes (format 0.12.1 in lock) | module-revise/SKILL.md:156-178; audit.py:48,1033 (HEAD) | generic, answers come from upstream |
+| "0.12.2": RM616 (S229) `enrich_gwas(client=...)` takes a stand-in client again | yes | pyproject.toml enricher floor (the liaison's 734480c, merged 25db265); `tools/passes.py` injects its gated client | the 0.12.1 exclusion came out with the 0.12.2 floor |
+| "0.12.2": RM614 `gwas --strict` refuses before it writes | yes | 3d8b3c5: `enrich_gwas_effects`' strict warning and `gwas_effects.md` say a refusal writes nothing; the test pins the file unchanged | carried in 0.48.52 |
+| "0.12.2": `DERIVATION_RECORDS["0.12.2"]` empty | yes (generic) | module-revise/SKILL.md (needs_rederive is asked, never restated) | nothing to re-derive |
+| "0.12.3": RM629 duckdb 2 supported, floor `duckdb>=1.3.0` | yes, deferred | pyproject.toml (`duckdb<2` cap kept, comment beside the floors) | the cap's reason holds: duckdb-1 readers share `/just-dna-cache`; lifting it is the lead's later call, not owed by this adoption |
+| "0.12.3": RM631 (our F306) a multi-allelic rsID no longer fails gnomAD's rsID batch | yes | in the lock; F306's live re-run on a copy of `metaprs_cad` | re-run owed by the lead after this lands (LEAD_NOTES); frequency and constraint passes still raise, upstream says |
+| "0.12.3": RM630 (our F305, S242) `alphagenome check` scores an rsID-only row through `resolution.csv` | yes | `VariantImpactReport.unplaced`, `checks._unplaced_rows` and the next-step sentence removed; `tests/test_checks.py::test_variant_impact_decides_authored_rows_and_rows_resolution_places`; module-check/GUIDE.md, CLI.md | the guard went red on the lock move, as designed |
+| "0.12.3": S244 the missing-AVI warning names `cache pull --only alphagenome_avi` first | yes (text passed through) | `check_variant_impact` carries upstream's warnings verbatim; its next step names `provision_caches(lanes=["alphagenome_avi"])` (RM178) | the RM178 hand-off to the liaison is answered by this |
+| "0.12.3": RM617 a refused strict GWAS run no longer warns that it recorded rows | yes (text) | 3d8b3c5 already says the refusal comes before the write | nothing more |
+| "0.12.3": RM618 `EnsemblReferenceError` / `ClinVarReferenceError` at open | yes | `tools/research.py` catches `EnsemblReferenceError`; no code of ours names `ClinVarReferenceError` (a `FileNotFoundError`, raised before 0.12.3 for a snapshot with no parquet) | not traced per tool which arm a damaged ClinVar snapshot now meets; upstream's message names the columns and the pull |
+| "0.12.3": RM623 offline `lookup` anchors a history-lane indel on the local FASTA | yes (by the lock) | `lookup_variant` passes upstream's answer through | no text of ours said "needs a reference anchor" |
+| "0.12.3": RM621 `conclusion_names_other_genotype` spares a named comparison group | yes (by the lock) | SYMPTOMS.md:463 (code and text unchanged upstream) | nothing to change |
+| "0.12.3": RM619 `scaffold.COMPANION_KINDS` for `model_terms.csv` / `score_references.csv` | yes (generated) | `scaffold_module` reads `scaffold.companions_for` (tools/authoring.py) | generated, no list of ours |
+| "0.12.3": RM622, RM626, RM627 `draft-model-terms`: workbook refused by name, U+2212, empty `--column` | yes | `tools/passes.py::_refuse_a_workbook` (F295) still refuses first and names the save; the rest pass through `draft_from_supplement` | ours kept: it says how to save the sheet, upstream's refusal does not |
+| "0.12.3": `RELEASE_RECORDS["0.12.3"]` zero, `DERIVATION_RECORDS["0.12.3"]` names `resolution.csv` | yes (generic) | module-revise/SKILL.md (needs_rederive asked, never restated) | a module re-derives `resolution.csv` through `refresh_sidecar` |
+| S236 `authority=dbsnp` alone does not mean live; read `source` | yes | skills/module-tables/references/resolution.md:261-263 (9d93da0) | carried before this patch; the id is new to the doc |
 | RM543 (D5) drug lower-case in `content_signature`; `members_key` canonical | yes | meta.md:65 (members_key stamped) | drug case-folding / canonical members_key NONE FOUND |
 | RM543: meta.csv / model_organisms.csv refuse a key spelled two ways | yes | SYMPTOMS.md:674-681 (1f5e47c) | |
 | RM547 `resolution_loci` / `proxy_loci` gain `rsid_status`, `fetched_at`; reverse replays withdrawal | yes | NONE FOUND | resolution.md:80-94, :312-314 and module-enrich/GUIDE.md:232 say reverse drops `rsid_status` and nothing assigns `fetched_at`. Installed compiler/reverse.py:834,898 and enricher enrich/orchestration.py:1829,2743 contradict this (by grep of installed code; reverse not run on a withdrawal) |
@@ -225,6 +240,8 @@ Each heading of the doc at v0.12.1, verbatim, with the ledger rows that cover it
 - `#### Corrected derivations` — rows RM506, RM527/RM586, RM556, RM536
 - `### The patches that landed after 0.11.0` — rows RM520, RM532/RM559 repair 1, RM538, RM540, RM564, RM566 (RM558 repair 1 under RM558)
 - `### 0.12.1, the first patch (2026-12-21)` — rows RM577, RM578/RM604, RM579/RM590, RM596, RM585/591/592, RM595, RM597/RM606, RM612, `RELEASE_RECORDS["0.12.1"]`
+- `### 0.12.2, the second patch (2026-12-21)` — rows "0.12.2": RM616 (S229), RM614, `DERIVATION_RECORDS`
+- `### 0.12.3, the third patch (2026-12-22)` — rows "0.12.3": RM629, RM631, RM630, S244, RM617, RM618, RM623, RM621, RM619, RM622/RM626/RM627, the records; S236's row
 - `### What a recompile and a re-derive move` — rows RM543 (both), RM547, RM542 meta columns, manifest `scoring`, `metaprs_cad`/`hirisplex`, RM550, needs_rederive, RM504/RM525, RM518, RM534/RM526, and the five "Dossier columns" rows
 - `## 2. What to change` — a container heading; its items are the rows under it
 - `### Upgrade order` — rows "§2 Upgrade order 1-3", "4", "5"

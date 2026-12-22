@@ -610,36 +610,10 @@ IMPACT_FIELDS: dict[str, str] = {
 }
 
 
-def _unplaced_rows(rows: list) -> list[str]:
-    """variants.csv rows upstream's AVI check cannot look up: no authored coordinates.
-
-    Upstream's `read_local_scores` skips a row missing any of chrom/start/ref/alt and never
-    reads `resolution.csv`, then reports it `absent_from_snapshot` under one shared label
-    (compiler S242, our F305). This names those rows so the report can say
-    the limit; it places nothing. `tests/test_checks.py` runs upstream on a resolved
-    rsID-only row and goes red once upstream reads placement, when this comes out.
-    """
-    unplaced = []
-    for index, row in enumerate(rows, start=1):
-        if not (row.chrom and row.start and row.ref and row.alts):
-            unplaced.append(row.rsid or f"variants.csv row {index}")
-    return unplaced
-
-
 def _impact_next_step(report: VariantImpactReport) -> str:
-    if report.unplaced:
-        lead = (
-            f"{len(report.unplaced)} row(s) carry no authored chrom/start/ref/alts and were "
-            "never looked up (listed in `unplaced`): this check reads authored coordinates "
-            "only, not `resolution.csv`"
-        )
-        # RM178: with no snapshot read nothing was counted, so there is no count to explain.
-        lead += (
-            ", so `subjects` and the attestation count them as one. " if report.subjects else ". "
-        )
-    else:
-        lead = ""
-    return lead + _impact_reading(report)
+    # `unplaced` and its sentence came out with compiler RM630 (0.12.3, our F305): upstream
+    # now scores an rsID-only row at its `resolution.csv` placement, overrides applied.
+    return _impact_reading(report)
 
 
 def _impact_reading(report: VariantImpactReport) -> str:
@@ -657,10 +631,19 @@ def _impact_reading(report: VariantImpactReport) -> str:
             "behind the sign-in is never fetched. Nothing here is a verdict on the module."
             + _impact_record_note(report)
         )
+    # `subjects` counts distinct labels, and since RM630 an rsID-only row is labelled by its
+    # rsID, so two genotype rows of one variant repeat a label in `decided` (upstream's design:
+    # they are one subject). Count labels against labels, and say the rows when they differ.
+    labels = len(set(report.decided))
     head = (
-        f"{len(report.decided)} of {report.subjects} variant(s) decided by the local "
+        f"{labels} of {report.subjects} variant label(s) decided by the local "
         f"snapshot ({report.dataset or 'release unknown'})."
     )
+    if len(report.decided) != labels:
+        head += (
+            f" `decided` lists {len(report.decided)} rows: genotype rows of one variant share "
+            "its label and count once in `subjects` and the attestation."
+        )
     if report.unanswered_by_reason:
         reasons = ", ".join(f"{n} {why}" for why, n in sorted(report.unanswered_by_reason.items()))
         head += f" No answer for: {reasons}. None of these is a low score."
@@ -1602,11 +1585,9 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         # on disk then is an older run's and is not this call's attestation.
         rows = await run_sync(lambda: load_module_variants(target))
         record = _record(target, IMPACT_CHECK) if rows else None
-        unplaced = _unplaced_rows(rows)
         report = VariantImpactReport(
             spec_dir=str(target),
             subjects=result.subjects,
-            unplaced=unplaced,
             decided=list(result.decided),
             straddling=list(result.straddling),
             refined=list(result.refined),

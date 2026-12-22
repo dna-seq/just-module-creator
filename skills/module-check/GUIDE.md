@@ -135,9 +135,9 @@ negative, and an `unplaced` position is a verdict the check declined to reach, n
 
 `check_variant_impact` reads `variants.csv` against AlphaGenome's precomputed impact (AVI) snapshot,
 offline. A PHRED `threshold` asks the AlphaGenome Atlas about the rows whose score interval spans it, and
-only those (needs `ALPHAGENOME_API_KEY`). **It reads authored coordinates only, never `resolution.csv`**:
-an rsID-only row is listed in `unplaced`, never looked up, and all such rows count as one in `subjects`. Each row with no
-answer keeps its reason, and none is a low score. A model's score is evidence beside an authored
+only those (needs `ALPHAGENOME_API_KEY`). An rsID-only row is scored at its `resolution.csv` placement
+(`overrides.csv` applied), so run it after `enrich_module`; a placement that moved needs the check run again. Each row
+with no answer keeps its reason, and none is a low score. A model's score is evidence beside an authored
 `weight`, never authority over it. A skip never replaces an earlier answer in `verification.json`;
 `record_unchanged` says when the record on disk is an older run's.
 

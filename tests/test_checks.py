@@ -1423,49 +1423,32 @@ def _impact_record(spec: Path) -> dict:
     return next(r for r in records if r["check"] == "variant_impact_agreement")
 
 
-async def test_variant_impact_decides_authored_rows_and_names_the_rows_it_never_looked_up(
+async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     make_client, tmp_path: Path, avi_snapshot: Path
 ) -> None:
+    """Compiler RM630 (0.12.3, our F305): an rsID-only row is scored at its `resolution.csv`
+    placement. Before, upstream skipped it and we listed it in `unplaced`; the field is gone,
+    and this is the guard that held its removal to the release that reads placement."""
     spec = _hfe_copy(tmp_path)
-    unplaced = _rows_without_coordinates(spec)
-    assert "rs1800562" in unplaced, "the fixture lost the row this test is about"
-    async with make_client(offline_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot))
-    assert report.decided == ["6:26091590 G>A", "6:26091590 G>T"]
-    assert report.unplaced == unplaced
-    assert report.unanswered_by_reason == {"absent_from_snapshot": len(unplaced)}
-    assert report.dataset == "2026-08-27"
-    assert report.attested is True and report.skipped is None
-    assert report.record_unchanged is False
-    # The attestation counts labels: every unplaced row shares one, so they count once.
-    assert report.subjects == len(report.decided) + 1 == _impact_record(spec)["subjects"]
-    assert report.next_step.startswith(f"{len(unplaced)} row(s) carry no authored")
-    assert "No `threshold` was given" in report.next_step
-
-
-async def test_variant_impact_still_ignores_resolution_csv_upstream(
-    make_client, tmp_path: Path, avi_snapshot: Path
-) -> None:
-    """The guard on `checks._unplaced_rows`: red once upstream reads placement.
-
-    resolution.csv places rs1800562 at chr6:26092913 G>A and the snapshot holds that
-    position, yet upstream reports the row unanswered. When this fails, upstream reads
-    `resolution.csv` (compiler S242, our F305): take `unplaced` and its next-step sentence out
-    once that release is in our lock.
-    """
-    spec = _hfe_copy(tmp_path)
+    rsid_only = _rows_without_coordinates(spec)
+    assert "rs1800562" in rsid_only, "the fixture lost the row this test is about"
     resolution = (spec / "resolution.csv").read_text()
     assert "rs1800562,rs1800562,6,26092913,G," in resolution
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
-    authored = [
-        row
-        for row in csv.DictReader((spec / "variants.csv").open(newline="", encoding="utf-8"))
-        if row["chrom"] and row["start"] and row["ref"] and row["alts"]
-    ]
-    # Counted, not named: upstream's fix (RM630) also changes the label to carry the rsID.
-    assert len(report.decided) == len(authored) == 2
-    assert "rs1800562" in report.unplaced
+    assert {"6:26091590 G>A", "6:26091590 G>T", "rs1800562"} <= set(report.decided)
+    assert "unplaced" not in VariantImpactReport.model_fields
+    assert report.dataset == "2026-08-27"
+    assert report.attested is True and report.skipped is None
+    assert report.record_unchanged is False
+    assert report.subjects == _impact_record(spec)["subjects"] >= len(report.decided)
+    assert "No `threshold` was given" in report.next_step
+    # Two genotype rows of rs1800562 (A/A, A/G) share its label, one subject by upstream's
+    # design, so the sentence counts labels against `subjects`, never rows against labels.
+    assert report.decided.count("rs1800562") == 2
+    labels = len(set(report.decided))
+    assert report.next_step.startswith(f"{labels} of {report.subjects} variant label(s)")
+    assert f"`decided` lists {len(report.decided)} rows" in report.next_step
 
 
 async def test_variant_impact_on_a_module_with_no_variants_does_not_read_an_old_record(
@@ -1500,8 +1483,6 @@ async def test_variant_impact_with_no_snapshot_is_a_skip_with_a_reason(
     assert any("alphagenome build" in w for w in report.warnings)
     assert report.next_step.count("Not compared") == 1
     assert 'provision_caches(lanes=["alphagenome_avi"])' in report.next_step
-    # RM178: nothing was counted, so the sentence about how rows are counted is not said.
-    assert report.unplaced and "count them as one" not in report.next_step
 
 
 async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_earlier_record(

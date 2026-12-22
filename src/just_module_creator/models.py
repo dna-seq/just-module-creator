@@ -5325,7 +5325,7 @@ class UnansweredVariant(BaseModel):
     reason: str = Field(
         description="Why there is no answer, as upstream gives it (`absent_from_snapshot`, "
         "`offline`, `no_client`, `not_scored`, a could-not-ask reason, ...). None of them "
-        "is a zero, and `absent_from_snapshot` on an `unplaced` row means never looked up."
+        "is a zero."
     )
 
 
@@ -5339,14 +5339,8 @@ class VariantImpactReport(BaseModel):
     spec_dir: str
     subjects: int = Field(
         description="Distinct variant labels the check had an opinion about: **the "
-        "denominator** the attestation publishes. Rows in `unplaced` share one label "
-        "upstream, so together they count once."
-    )
-    unplaced: list[str] = Field(
-        default_factory=list,
-        description="Rows with no authored chrom/start/ref/alts, by rsid. Upstream reads "
-        "authored coordinates only, never `resolution.csv`, so these were never looked "
-        "up, although `unanswered` gives them as `absent_from_snapshot`.",
+        "denominator** the attestation publishes. An rsID-only row is scored at its "
+        "`resolution.csv` placement (overrides applied) and labelled by its rsID."
     )
     decided: list[str] = Field(
         default_factory=list, description="Variants the local snapshot decided on its own."
