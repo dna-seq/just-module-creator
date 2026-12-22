@@ -447,6 +447,8 @@ class SavedSheet:
     data_rows: int
     blank_rows_skipped: int
     renamed_headers: list[str] = field(default_factory=list)
+    # F308: a column written with no name, which nothing downstream can bind.
+    blank_headers: list[str] = field(default_factory=list)
     # RM167. Each counter is None when its option was not given: 0 is an answer.
     filtered_out: int | None = None
     estimate_columns: list[str] = field(default_factory=list)
@@ -467,6 +469,7 @@ def sheet_to_csv(
     estimate_column: str | None = None,
     keep_column: str | None = None,
     keep_values: Sequence[str] | None = None,
+    header_rows: int = 1,
 ) -> SavedSheet:
     """Rows ``first..last`` of one sheet as a CSV file, ``first`` taken as the header.
 
@@ -487,10 +490,22 @@ def sheet_to_csv(
     columns and counted, never read for a number it might contain; a filter that matches no row is
     refused, listing what the column holds, rather than writing an empty table.
 
+    ``header_rows`` is how many rows deep the header is, from ``first`` (F308: a supplement
+    that reports the same statistics once per cohort names the keys on one row and the
+    statistics on the next). Each column's name is its non-blank header cells, top to bottom,
+    joined by a space; a blank is never filled from a neighbour, because a read-only workbook
+    shows a merged cell's span as blanks and a blank may as well be a blank. Columns still
+    written with no name are listed in ``blank_headers`` when any written row holds a value
+    there.
+
     Which row is the header is the caller's: this writes the range it is given and stops.
     """
-    if first < 0 or (last is not None and last < first):
-        raise SupplementaryError("The header row is 0-based and the last row is not before it.")
+    if header_rows < 1:
+        raise SupplementaryError("`header_rows` counts the header's rows: at least 1.")
+    if first < 0 or (last is not None and last < first + header_rows - 1):
+        raise SupplementaryError(
+            "The header row is 0-based, and the last row is not inside the header."
+        )
     if (keep_column is None) != (not keep_values):
         raise SupplementaryError(
             "A row filter needs both the column and at least one value to keep."
@@ -502,16 +517,35 @@ def sheet_to_csv(
             "nothing would be written."
         )
     end = populated if last is None else last
-    window = workbook_rows(path, sheet, offset=first, limit=end - first + 1)
-    header, *data = window.rows
-    if all(value is None or str(value).strip() == "" for value in header):
+    if end < first + header_rows - 1:
         raise SupplementaryError(
-            f"Row {first} of {sheet!r} is blank. The header is the row naming the columns; "
-            "read the first rows with read_supplementary to find it."
+            f"A {header_rows}-row header from row {first} runs past the last populated row of "
+            f"{sheet!r} ({populated})."
+        )
+    window = workbook_rows(path, sheet, offset=first, limit=end - first + 1)
+    block, data = window.rows[:header_rows], window.rows[header_rows:]
+    joined = [
+        " ".join(_text(row[column]).strip() for row in block if _text(row[column]).strip())
+        for column in range(window.width)
+    ]
+    if not any(joined):
+        named = (
+            f"Row {first} is"
+            if header_rows == 1
+            else (f"Rows {first} to {first + header_rows - 1} are")
+        )
+        raise SupplementaryError(
+            f"{named} blank in {sheet!r}. The header is the row naming the columns; read the "
+            "first rows with read_supplementary to find it."
         )
     kept = [row for row in data if any(v is not None and str(v).strip() for v in row)]
-    names, renamed = _distinct_headers([_text(value) for value in header])
+    names, renamed = _distinct_headers(joined)
     rows = [[_text(value) for value in row] for row in kept]
+    blank = [
+        f"column {column}: no name, a value in {held} of {len(rows)} row(s)"
+        for column, name in enumerate(names)
+        if not name.strip() and (held := sum(1 for row in rows if row[column].strip()))
+    ]
 
     filtered_out: int | None = None
     if keep_column is not None and keep_values:
@@ -574,6 +608,7 @@ def sheet_to_csv(
         data_rows=len(rows),
         blank_rows_skipped=len(data) - len(kept),
         renamed_headers=renamed,
+        blank_headers=blank,
         filtered_out=filtered_out,
         estimate_columns=added,
         estimates_split=split,

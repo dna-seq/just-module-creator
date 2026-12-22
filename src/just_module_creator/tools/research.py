@@ -2149,6 +2149,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         save_keep_column: str | None = None,
         save_keep_values: list[str] | None = None,
         save_estimate_column: str | None = None,
+        save_header_rows: int = 1,
     ) -> SupplementaryRows:
         """The rows of one sheet in a workbook you already downloaded.
 
@@ -2180,6 +2181,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         there (one trait of a long table); `save_estimate_column` adds `<name> estimate`,
         `lower` and `upper` columns read from cells like `-0.12 (-0.14, -0.097)`. Both name
         a column as the saved header spells it; which column and which values are yours.
+        `save_header_rows` takes a header that many rows deep, each column named by its
+        non-blank cells top to bottom; `saved_blank_headers` lists columns still saved unnamed.
         """
         return await run_sync(
             lambda: _read_workbook(
@@ -2193,6 +2196,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 keep_column=save_keep_column,
                 keep_values=save_keep_values,
                 estimate_column=save_estimate_column,
+                header_rows=save_header_rows,
             )
         )
 
@@ -2734,6 +2738,7 @@ def _read_workbook(
     keep_column: str | None = None,
     keep_values: list[str] | None = None,
     estimate_column: str | None = None,
+    header_rows: int = 1,
 ) -> SupplementaryRows:
     resolved = resolve_source(path, settings)
     if not resolved.is_file():
@@ -2742,11 +2747,16 @@ def _read_workbook(
         raise ToolError("`offset` is 0-based and `limit` is at least 1.")
     if save_to_row is not None and save_from_row is None:
         raise ToolError("`save_to_row` ends a range `save_from_row` starts; give both or neither.")
-    shaping = keep_column is not None or bool(keep_values) or estimate_column is not None
+    shaping = (
+        keep_column is not None
+        or bool(keep_values)
+        or estimate_column is not None
+        or header_rows != 1
+    )
     if shaping and save_from_row is None:
         raise ToolError(
-            "`save_keep_column`, `save_keep_values` and `save_estimate_column` shape the saved "
-            "table; give `save_from_row` with them."
+            "`save_keep_column`, `save_keep_values`, `save_estimate_column` and "
+            "`save_header_rows` shape the saved table; give `save_from_row` with them."
         )
     if (keep_column is None) != (not keep_values):
         raise ToolError(
@@ -2760,7 +2770,9 @@ def _read_workbook(
             slug = re.sub(r"[^A-Za-z0-9]+", "_", sheet).strip("_") or "sheet"
             until = "" if save_to_row is None else f"_to{save_to_row}"
             shape = _shape_tag(keep_column, keep_values, estimate_column)
-            name = f"{resolved.stem}.{slug}.from_row{save_from_row}{until}{shape}.csv"
+            # A deeper header names the columns differently, so it is a different file.
+            depth = "" if header_rows == 1 else f"_h{header_rows}"
+            name = f"{resolved.stem}.{slug}.from_row{save_from_row}{depth}{until}{shape}.csv"
             saved = supplementary.sheet_to_csv(
                 resolved,
                 sheet,
@@ -2770,6 +2782,7 @@ def _read_workbook(
                 estimate_column=estimate_column,
                 keep_column=keep_column,
                 keep_values=keep_values,
+                header_rows=header_rows,
             )
     except supplementary.SupplementaryError as exc:
         raise ToolError(str(exc)) from exc
@@ -2791,6 +2804,7 @@ def _read_workbook(
         saved_data_rows=saved.data_rows if saved else None,
         saved_blank_rows_skipped=saved.blank_rows_skipped if saved else None,
         saved_renamed_headers=saved.renamed_headers if saved else [],
+        saved_blank_headers=saved.blank_headers if saved else [],
         saved_filtered_out=saved.filtered_out if saved else None,
         saved_estimate_columns=saved.estimate_columns if saved else [],
         saved_estimates_split=saved.estimates_split if saved else None,

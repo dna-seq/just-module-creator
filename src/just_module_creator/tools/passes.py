@@ -901,14 +901,18 @@ def _draft_result(
             "usually a cache lane that has not been provisioned yet. Read it before changing "
             "anything about the module."
         )
-    elif dry_run:
-        next_step = "Preview only, nothing written. Re-run with dry_run=false to apply."
     elif not any(t.added or t.already_present or t.differs or t.invalid for t in tables):
         # F189: CIViC on EGFR answered `candidates: 0`, no tables, and "curate the stubbed
         # cells" when there were none. An empty run is an answer of its own, and the place to
-        # read it is what the source withheld and why.
+        # read it is what the source withheld and why. Ahead of the dry-run arm (F309): a
+        # preview that would write nothing must not invite the apply that writes nothing.
         next_step = (
-            "Nothing was drafted, so there are no cells to curate. `withheld` counts what the "
+            (
+                "Preview only: nothing would be drafted, so applying it writes nothing. "
+                if dry_run
+                else "Nothing was drafted, so there are no cells to curate. "
+            )
+            + "`withheld` counts what the "
             "source had and why none of it was written, and `warnings` says what the source "
             "holds; it may simply have nothing for what you asked."
         )
@@ -919,6 +923,8 @@ def _draft_result(
                 " MITOMAP drafts only what ClinVar does not carry: the rows withheld as "
                 "ClinVar's are draft_from_clinvar's to write, so run it on these genes."
             )
+    elif dry_run:
+        next_step = "Preview only, nothing written. Re-run with dry_run=false to apply."
     elif source == "strchive":
         # A binning table has no genotype or weight, and its drafter leaves the bands out
         # by design (F134), so the variant tables' next step names cells it does not have.
@@ -2911,16 +2917,24 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             next_step = _build_mismatch_next_step(
                 build_hint, dry_run, result.added, len(result.groups.get(_LOCUS_MISMATCH, []))
             )
+        elif not result.added:
+            # Ahead of the dry-run arm (F309): upstream's `added` counts the terms a preview
+            # would add, so a preview of 0 would write nothing and must not invite the apply.
+            next_step = (
+                (
+                    "Preview only: no term would be drafted, so applying it writes nothing. "
+                    if dry_run
+                    else "Nothing was drafted. "
+                )
+                + "`source_findings` says how many rows were read and why none "
+                + ("would be" if dry_run else "was")
+                + " written; `withheld` counts them by reason."
+            )
         elif dry_run:
             next_step = (
                 "Preview only, nothing written"
                 + (f"; {stubbed} term(s) would be stubs to decide" if stubbed else "")
                 + ". Re-run with dry_run=false to apply."
-            )
-        elif not result.added:
-            next_step = (
-                "Nothing was drafted. `source_findings` says how many rows were read and why "
-                "none was written; `withheld` counts them by reason."
             )
         else:
             next_step = (

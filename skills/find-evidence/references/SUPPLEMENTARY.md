@@ -248,7 +248,12 @@ under the data: it writes that range as CSV in the supplementary cache, blank ro
 `saved_path` is the drafter's `file`. Two things stay yours. A two-level header (Bell 2021's
 Supplementary Data 2 names four cohorts above four `Effect in SD (95% CI)` columns) is saved from the
 row that names the columns; a repeated name is numbered from its second use (`Effect in SD (95% CI)
-#4`), `saved_renamed_headers` lists each, and which cohort's column to bind is yours. A cell that
+#4`), `saved_renamed_headers` lists each, and which cohort's column to bind is yours. When neither
+row names every column (Chen 2019's ESM Table 3 names `SNP` and `Chr.` on one row and the per-cohort
+statistics on the next), save from the upper row with `save_header_rows=2`: each column is named by
+its header cells top to bottom (`Alleles^a Risk`, `Zulu GWAS Risk allele frequency`), and a blank is
+never filled from its neighbour, so the numbering tells the cohorts' later columns apart.
+`saved_blank_headers` lists any column still saved with no name that holds data: nothing binds it. A cell that
 packs an effect and its interval together (`-0.17 (-0.18, -0.16)`) is not a coefficient, and the
 drafter refuses it as is: name that column in `save_estimate_column`, and the save adds
 `<name> estimate`, `lower` and `upper` columns (a typeset minus folded to `-`, a bare number read as

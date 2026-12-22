@@ -2067,6 +2067,14 @@ class SupplementaryRows(BaseModel):
             "One line per renamed column; bind the one you mean by its saved name."
         ),
     )
+    saved_blank_headers: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Columns saved with no name that hold a value in a written row, by 0-based "
+            "position: nothing can bind them. A header deeper than one row is the usual cause; "
+            "save again with `save_header_rows`."
+        ),
+    )
     saved_filtered_out: int | None = Field(
         default=None,
         description="Rows left out by `save_keep_column`/`save_keep_values`; null when no "

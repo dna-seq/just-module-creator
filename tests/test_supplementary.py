@@ -1125,6 +1125,175 @@ async def test_shaping_without_a_save_or_half_a_filter_is_refused(make_client, t
 
 
 # --------------------------------------------------------------------------- #
+# F308: a header two rows deep
+# --------------------------------------------------------------------------- #
+# Chen et al. 2019, Diabetologia, doi:10.1007/s00125-019-4880-7, ESM Table 3: its title row, a
+# blank, the two header rows and three data rows as the workbook has them (the cohorts' names
+# sit on the first header row over the first of their three columns, the rest blank).
+_CHEN_ESM3: list[list[object]] = [
+    ["ESM Table 3: T2D susceptibility loci with combined Zulu and AADM meta-analysis"],
+    [],
+    [
+        "SNP",
+        "Chr.",
+        "Position\n(bp, build 37)",
+        "Alleles^a",
+        None,
+        "Locus/nearest gene(s)",
+        "Zulu GWAS",
+        None,
+        None,
+        "AADM GWAS",
+        None,
+        None,
+        "Meta-analysis",
+        None,
+        None,
+        None,
+    ],
+    [
+        None,
+        None,
+        None,
+        "Risk",
+        "Other",
+        None,
+        "Risk allele frequency",
+        "p-value",
+        "OR (95% CI)",
+        "Risk allele frequency",
+        "p-value",
+        "OR (95% CI)",
+        "Weighted mean risk allele frequency",
+        "p-value",
+        "OR (95% CI)",
+        "Q p-value Zulu vs AADM",
+    ],
+    [
+        "rs76859863",
+        13,
+        30756207,
+        "G",
+        "A",
+        "LINC00544, KATNAL1",
+        0.823,
+        0.0002,
+        "1.24 (1.11, 1.39)",
+        0.845,
+        0.00014,
+        "1.45 (1.20, 1.76)",
+        0.832,
+        "1.8×10^-7",
+        "1.29 (1.17, 1.42)",
+        0.62,
+    ],
+    [
+        "rs12277475",
+        11,
+        2206933,
+        "T",
+        "C",
+        "INS^b",
+        0.262,
+        "3.5×10^-6",
+        "1.27 (1.15, 1.40)",
+        0.16,
+        0.0071,
+        "1.32 (1.09, 1.59)",
+        0.219,
+        "2.0×10^-7",
+        "1.28 (1.17, 1.40)",
+        0.35,
+    ],
+    [
+        "rs141311255",
+        3,
+        147874634,
+        "C",
+        "T",
+        "LOC440982, AGTR1",
+        0.92,
+        0.00022,
+        "1.38 (1.16, 1.63)",
+        0.964,
+        0.00072,
+        "1.93 (1.31, 2.84)",
+        0.938,
+        "7.5×10^-7",
+        "1.45 (1.24, 1.70)",
+        0.85,
+    ],
+]
+
+
+def _chen_book(path: Path) -> Path:
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = "ESM Table 3"
+    for row, cells in enumerate(_CHEN_ESM3, start=1):
+        for column, value in enumerate(cells, start=1):
+            if value is not None:
+                sheet.cell(row=row, column=column, value=value)
+    book.save(path)
+    return path
+
+
+async def test_a_two_row_header_is_saved_with_every_column_named(make_client, tmp_path) -> None:
+    """F308: one header row names the keys, the next the per-cohort statistics, so a save from
+    either left one half unnamed, and the answer said nothing of it. `save_header_rows` joins a
+    column's header cells top to bottom; a blank is never filled from its neighbour, so the
+    cohort's name reaches only the column it sits over and the numbering tells the rest apart."""
+    book = _chen_book(tmp_path / "esm.xlsx")
+    base = {"path": str(book), "sheet": "ESM Table 3", "limit": 1}
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        one = (await client.call_tool("read_supplementary", {**base, "save_from_row": 3})).data
+        two = (
+            await client.call_tool(
+                "read_supplementary",
+                {
+                    **base,
+                    "save_from_row": 2,
+                    "save_header_rows": 2,
+                    "save_estimate_column": "OR (95% CI)",
+                },
+            )
+        ).data
+        with pytest.raises(ToolError, match="give `save_from_row` with them"):
+            await client.call_tool("read_supplementary", {**base, "save_header_rows": 2})
+        with pytest.raises(ToolError, match="at least 1"):
+            await client.call_tool(
+                "read_supplementary", {**base, "save_from_row": 2, "save_header_rows": 0}
+            )
+
+    assert one.saved_blank_headers == [
+        "column 0: no name, a value in 3 of 3 row(s)",
+        "column 1: no name, a value in 3 of 3 row(s)",
+        "column 2: no name, a value in 3 of 3 row(s)",
+        "column 5: no name, a value in 3 of 3 row(s)",
+    ]
+    assert two.saved_path is not None and two.saved_path != one.saved_path
+    assert two.saved_blank_headers == []
+    assert two.saved_data_rows == 3 and two.saved_estimates_split == 3
+    with Path(two.saved_path).open(encoding="utf-8", newline="") as handle:
+        header, first, *_ = csv.reader(handle)
+    assert header[:9] == [
+        "SNP",
+        "Chr.",
+        "Position (bp, build 37)",
+        "Alleles^a Risk",
+        "Other",
+        "Locus/nearest gene(s)",
+        "Zulu GWAS Risk allele frequency",
+        "p-value",
+        "OR (95% CI)",
+    ]
+    assert header[9:12] == ["AADM GWAS Risk allele frequency", "p-value #2", "OR (95% CI) #2"]
+    assert all(name for name in header), "no column is saved unnamed"
+    assert first[0] == "rs76859863" and first[header.index("OR (95% CI) estimate")] == "1.24"
+
+
+# --------------------------------------------------------------------------- #
 # F302, F303: a table on another build, and a column the author leaves unread
 # --------------------------------------------------------------------------- #
 def test_the_locus_mismatch_name_is_upstreams_stub_reason() -> None:
@@ -1231,6 +1400,40 @@ async def test_the_build_reading_reaches_next_step_in_both_modes(
     for answer in (preview, applied):
         assert "lookup_old_assembly" in answer.next_step
         assert any(f.startswith("just-module-creator: 267 of 270") for f in answer.source_findings)
+
+
+async def test_a_preview_that_would_add_nothing_does_not_invite_the_apply(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F309: Chen 2019's ESM Table 3 saved from its second header row read 40 rows and refused
+    all 40, and the preview still ended "Re-run with dry_run=false to apply". Upstream's `added`
+    counts what a preview would add, so 0 means the apply writes nothing; the stand-in has the
+    shape upstream returned there. A preview that would add a term keeps its invitation."""
+
+    def refuses_all(*_args: object, **_kwargs: object) -> SupplementDraftResult:
+        result = SupplementDraftResult(rows_read=40, added=0)
+        for line in range(2, 39):
+            result._refuse("missing locus", f"line {line} ''")
+        for line in (39, 40, 41):
+            result._refuse("empty effect_allele", f"line {line}")
+        return result
+
+    table = tmp_path / "esm3.csv"
+    table.write_text("rsid,Risk,beta\nrs7903146,T,0.3\n", encoding="utf-8")
+    spec = _drafting_spec(tmp_path)
+    monkeypatch.setattr(passes, "draft_model_terms", refuses_all)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        nothing = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+        monkeypatch.setattr(
+            passes,
+            "draft_model_terms",
+            lambda *_a, **_k: SupplementDraftResult(rows_read=1, added=1),
+        )
+        some = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+    assert sum(nothing.withheld.values()) == 40, "the stand-in's refusals reach the answer"
+    assert nothing.next_step.startswith("Preview only: no term would be drafted")
+    assert "dry_run=false" not in nothing.next_step
+    assert some.next_step == "Preview only, nothing written. Re-run with dry_run=false to apply."
 
 
 @pytest.mark.parametrize("tool", ["describe_supplementary", "read_supplementary"])

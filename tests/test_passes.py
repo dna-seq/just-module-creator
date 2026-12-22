@@ -3067,6 +3067,25 @@ async def test_a_seqrepo_service_is_read_online_and_refused_offline(
     assert proxy.uri == service and not proxy.local_fasta and not proxy.offline
 
 
+async def test_an_empty_preview_does_not_invite_the_apply(make_client, tmp_path, monkeypatch):
+    """F309's twin in the shared draft answer: a preview whose source had nothing to write said
+    "Re-run with dry_run=false to apply", an apply that writes nothing. The empty arm now comes
+    first in both modes."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    empty = CivicDraftResult(
+        withheld={"gene_not_requested": 507}, candidates=0, dataset="civic_01-Nov-2026"
+    )
+    monkeypatch.setattr(passes, "draft_panel_from_civic", lambda *_a, **_k: empty)
+    call = {"spec_dir": str(spec), "genes": ["EGFR"], "use": "commercial", "dry_run": True}
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_civic", call)).data
+    assert report.withheld == {"gene_not_requested": 507}
+    assert report.next_step.startswith("Preview only: nothing would be drafted")
+    assert "dry_run=false" not in report.next_step
+
+
 def _bare_spec(tmp_path: Path) -> Path:
     spec = tmp_path / "spec"
     spec.mkdir()
