@@ -34,11 +34,11 @@ same commit); its row says whether it reaches an answer of ours and through whic
 | §3 `lane_range` (asked as S37) | carried | `variants_in_region` routes to it with no local `ensembl` lane or `JMC_SNAPSHOT_ROUTE=registry` (RM156, `tools/research.py:825`; tests in `tests/test_region_search.py`) |
 | "4. New response fields (additive; a reader that ignores them keeps working)" | carried | per row below; RM157 built them, each test red on HEAD at the time |
 | §4 `/check` `rsid_warnings[]`, and `stale_rsids[].fatal` | carried | `dryrun.py:485-506` (`fatal` splits refusing from warning; `rsid_warnings` partitioned), SYMPTOMS' WITHDRAWN entry |
-| §4 `/hint/variant[s]` `source`, `rsid_live_asked` | carried | `routing.py:420-483`, `lookup_variant`'s registry route (RM157) |
-| §4 `/hint/trait` `consider` | carried | `lookup_identifier` reports `consider` (`tools/research.py:1765`, `models.py:1409`); our direct OLS4 call reads the same field the hint carries |
-| §4 `/hint/old-assembly` `service_error`, `starting_here` | carried | `lookup_old_assembly` (`tools/research.py:1874`, `models.py:1489-1494`); asked directly, not through the hint |
+| §4 `/hint/variant[s]` `source`, `rsid_live_asked` | carried | `routing.variant_fields` (its `proxied` branch), `lookup_variant`'s registry route (RM157; run on the polygon 2026-12-22) |
+| §4 `/hint/trait` `consider` | carried | `lookup_identifier` reports `consider` (`IdentifierStatus.consider` in `models.py`); our direct OLS4 call reads the same field the hint carries |
+| §4 `/hint/old-assembly` `service_error`, `starting_here` | carried | `lookup_old_assembly` (`OldAssemblyRecovery.starting_here` and `.service_error` in `models.py`); asked directly, not through the hint |
 | §4 `/caches` lane state `unreadable`, `unreadable_reason` | carried | `provisioning.py:263-322`, `registry_caches` |
-| §4 `POST /drafts` `withheld`, `withheld_brackets` | carried | `remote_draft` (`tools/proxy.py:1016-1017`), `null` kept apart from `{}` (RM157) |
+| §4 `POST /drafts` `withheld`, `withheld_brackets` | carried | `remote_draft`'s `DraftArchiveReport` (`withheld`, `withheld_brackets` in `tools/proxy.py`), `null` kept apart from `{}` (RM157; run on the polygon 2026-12-22) |
 | §4 `POST /drafts` `offline` | not ours | always `true` on `/drafts`; `remote_draft`'s description already says the server drafts from its snapshots |
 | "5. Behaviour a consumer may notice" | carried | per bullet below |
 | §5 a bound score needs its `catalog_score_terms.csv` uploaded by the author | carried | `skills/module-publish/SKILL.md` (the bound-score paragraph), `skills/module-tables/references/catalog_score_terms.md`; `enrich_module` fills it online |

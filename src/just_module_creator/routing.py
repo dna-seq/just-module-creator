@@ -140,9 +140,9 @@ def local_lane_presence() -> dict[str, bool | None]:
 def local_lane_releases() -> dict[str, tuple[str | None, bool]]:
     """`(release, release_unreadable)` of each lane this machine holds (RM158).
 
-    The enricher's own `lane_status`, the reading the registry composes for `/caches`
-    (`release_label` beside a `release.json` that does not parse), so both sides of
-    `registry_caches` name a release the same way. A lane not held here is left out rather
+    The enricher's own `lane_status`. The registry reads its side through its own helper,
+    but both call the lane's `CacheLane.release_label`, so the two labels compare when both
+    run the same enricher version. A lane not held here is left out rather
     than given `(None, False)`: not held is not "names no release". Read-only; an
     uninspectable directory comes back `unreadable` from upstream and is left out too.
     """

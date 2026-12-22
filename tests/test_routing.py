@@ -434,7 +434,8 @@ async def test_registry_caches_says_which_release_each_side_holds(make_client, m
     """RM158, from october against the polygon on 2026-12-22: strchive v2.29.1 here and
     v2.28.0 there, clinvar 2026-12-08 on both, and acmg present on both naming no release.
     Each row carries both labels; the match is true or false only when both name one, and
-    the report lists the lanes that differ."""
+    the report lists the lanes that differ. The pharmvar row here is synthetic (an
+    unparseable local `release.json`), and ipd_imgt_hla is absent there as measured."""
     here = {
         "strchive": ("strchive_v2.29.1", False),
         "clinvar": ("clinvar_2026-12-08", False),
@@ -454,6 +455,11 @@ async def test_registry_caches_says_which_release_each_side_holds(make_client, m
                 ("acmg", None),
                 ("pharmvar", "pharmvar_snapshot_1fa9908b2626"),
             ]
+        ]
+        + [
+            registry_api.CacheLaneStatus(
+                name="ipd_imgt_hla", serves="test", state="absent", route="pullable"
+            )
         ],
     )
 
@@ -479,6 +485,54 @@ async def test_registry_caches_says_which_release_each_side_holds(make_client, m
     assert (not_held.local_release, not_held.local_release_unreadable) == (None, None)
     assert found.release_differs == ["strchive"]
     assert "strchive" in found.note
+    # The instance sends `release_unreadable: false` for a lane it does not hold; that is
+    # a question nobody asked there, so null (an auditor's finding).
+    assert rows["ipd_imgt_hla"].remote == "absent"
+    assert rows["ipd_imgt_hla"].remote_release_unreadable is None
+
+
+async def test_registry_caches_compares_no_release_when_the_instance_was_not_asked(
+    make_client, monkeypatch
+):
+    """An unreachable instance compared nothing, so `release_differs` is null, never the
+    empty list that reads as "both sides agree" (an auditor's finding on RM158)."""
+
+    class _Down:
+        def cache_status(self):
+            raise RuntimeError("503 down")
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Down())
+    monkeypatch.setattr(routing, "local_lane_releases", lambda: {"clinvar": ("c", False)})
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    assert found.remote_count is None, "the instrument: the instance was not asked"
+    assert found.release_differs is None
+    assert next(r for r in found.lanes if r.lane == "clinvar").local_release == "c"
+
+
+def test_local_lane_releases_reads_held_snapshots_only(monkeypatch):
+    """`local_lane_releases` keeps a present or stale lane's label (null for an empty one)
+    and leaves out a lane with no snapshot here, so not held never reads as "names none"."""
+    from just_dna_enricher.caches import LaneStatus as EnricherLaneStatus
+
+    lanes = {lane.name: lane for lane in routing.CACHE_LANES}
+    where = Path("/nonexistent")
+    statuses = [
+        EnricherLaneStatus(lanes["clinvar"], "present", where, release="clinvar_2026-12-08"),
+        EnricherLaneStatus(lanes["mitomap_miss"], "stale", where, release="mitomap_x"),
+        EnricherLaneStatus(lanes["acmg"], "present", where, release=None),
+        EnricherLaneStatus(lanes["pharmvar"], "present", where, release_unreadable=True),
+        EnricherLaneStatus(lanes["ensembl"], "absent", where),
+        EnricherLaneStatus(lanes["civic"], "occupied", where),
+        EnricherLaneStatus(lanes["mane"], "unreadable", where, unreadable_reason="EACCES"),
+    ]
+    monkeypatch.setattr(routing, "enricher_lane_status", lambda: statuses)
+    assert routing.local_lane_releases() == {
+        "clinvar": ("clinvar_2026-12-08", False),
+        "mitomap_miss": ("mitomap_x", False),
+        "acmg": (None, False),
+        "pharmvar": (None, True),
+    }
 
 
 # --------------------------------------------------------------------------- #

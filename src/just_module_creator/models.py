@@ -4034,14 +4034,15 @@ class LaneStatus(BaseModel):
     local_release: str | None = Field(
         default=None,
         description="The release this machine's copy names in its own `release.json`, read by "
-        "the enricher's `lane_status`. Null when the lane is not held here or its snapshot "
-        "names none (`local_release_unreadable` tells a corrupt file apart).",
+        "the enricher's `lane_status`. Null when that reading finds no snapshot here (absent, "
+        "occupied, or unreadable, which `local` can still read as held) or the snapshot names "
+        "none (`local_release_unreadable` tells a corrupt file apart).",
     )
     local_release_unreadable: bool | None = Field(
         default=None,
         description="True when this machine's `release.json` exists and does not parse: the "
-        "snapshot is still usable, only its provenance is not. Null when the lane is not "
-        "held here.",
+        "snapshot is still usable, only its provenance is not. Null when the enricher's "
+        "`lane_status` finds no snapshot here.",
     )
     remote_release: str | None = Field(
         default=None,
@@ -4051,7 +4052,8 @@ class LaneStatus(BaseModel):
     remote_release_unreadable: bool | None = Field(
         default=None,
         description="True when the instance's `release.json` is present and unparseable. Null "
-        "when the instance was not asked.",
+        "when the instance was not asked or does not report the lane `present`: it works the "
+        "flag out for a present lane only.",
     )
     release_labels_match: bool | None = Field(
         default=None,
@@ -4095,11 +4097,12 @@ class CacheReport(BaseModel):
         "produce from a snapshot: a tool needing one of them fetches live or reports "
         "that the question was not put.",
     )
-    release_differs: list[str] = Field(
-        default_factory=list,
+    release_differs: list[str] | None = Field(
+        default=None,
         description="Lanes held on both sides whose copies name different releases "
         "(`release_labels_match` false): a lookup can answer differently depending on which "
-        "side serves it. A lane with no release named on either side is not listed.",
+        "side serves it. A lane with no release named on either side is not listed. **Null "
+        "when the instance was not asked**, which is not 'nothing differs'.",
     )
     proxy_live_legs: list[dict] | None = Field(
         default=None,

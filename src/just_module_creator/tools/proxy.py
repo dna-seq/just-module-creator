@@ -111,8 +111,8 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     remote_by_name: dict[str, Any] = {}
     for lane in getattr(remote, "lanes", []) or []:
         remote_by_name[getattr(lane, "name", "")] = lane
-    # RM158: the release each side names, read the same way on both (the enricher's
-    # `lane_status`, which the registry composes for `/caches`), so the two can be compared.
+    # RM158: the release each side names. Both read it through the lane's own
+    # `CacheLane.release_label`, so the labels compare when both run one enricher version.
     local_releases = routing.local_lane_releases()
 
     def _reason(far: Any | None) -> str | None:
@@ -151,8 +151,12 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
                 local_release=local_releases.get(lane.name, (None, None))[0],
                 local_release_unreadable=local_releases.get(lane.name, (None, None))[1],
                 remote_release=far_release,
+                # The instance works the flag out for a present lane only and sends `False`
+                # for the rest, so a non-present lane's flag is a question nobody asked.
                 remote_release_unreadable=(
-                    bool(getattr(far, "release_unreadable", False)) if far is not None else None
+                    bool(getattr(far, "release_unreadable", False))
+                    if far is not None and getattr(far, "state", None) == "present"
+                    else None
                 ),
                 release_labels_match=_labels_match(
                     local_releases.get(lane.name, (None, None))[0], far_release
@@ -572,7 +576,13 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         local_count = sum(1 for r in rows if r.local)
         remote_count = sum(1 for r in rows if r.remote == "present") if remote is not None else None
         unreachable = [r.lane for r in rows if not r.local and (r.remote not in ("present", None))]
-        release_differs = [r.lane for r in rows if r.release_labels_match is False]
+        # Null when no label was compared at all (offline, or the instance not reached),
+        # never an empty list that reads as "both sides agree".
+        release_differs = (
+            [r.lane for r in rows if r.release_labels_match is False]
+            if remote is not None
+            else None
+        )
 
         here = f"This machine holds {local_count} of {len(rows)} lanes"
         if offline:
