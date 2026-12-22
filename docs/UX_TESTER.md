@@ -115,6 +115,39 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.51 recheck — the registry route holds on both tools, and the two oldest untested items are closed.**
+2026-12-22 06:15-06:30Z, installed copy 0.48.51, a server of my own over stdio (see the caveat below), lanes as
+`registry_caches(target="test")` reports them: this machine holds 19 of 20, the polygon 18.
+
+- **`registry_caches(target="test")` holds**, and v0.48.51's new fields read as announced:
+  `release_labels_match` is three-valued, `release_differs` names `pharmvar`, `strchive`, `mitomap`,
+  `mitomap_miss`, `unreachable` is `["ensembl_rsid_index"]` (held by neither side), and `local_count` 19 /
+  `remote_count` 18 match the rows. The Kleene rule is honoured on `acmg`, the one lane **both sides hold while
+  neither names a release**: `local_release` and `remote_release` null, `*_unreadable` **false** (so not a read
+  failure — the lane simply carries no label), `release_labels_match` **null**. The `unreadable` state itself is
+  still untested; nothing here is unreadable, and the liaison's chmod probe is still the way in.
+- **`lookup_variant` under `JMC_SNAPSHOT_ROUTE=registry` holds, and hides nothing.** `route.answered_by` is
+  `"registry"` with `target: "test"`, `lanes_needed`/`lanes_local` both `["ensembl","clinvar"]`, and `why`
+  says *"routed out even where a local lane exists. rsID currency (merged or withdrawn) was not asked on this
+  route: the registry answered from its snapshots offline; `rsid_state` is null for that reason."* So
+  `rsid_state` and `rsid_live_asked` are **null, not false**, and `answer_usage` is empty — against the `local`
+  route's `rsid_state: "live"`, `rsid_live_asked: true` and the eutils answer-store line. The §2 non-negotiable
+  ("never let a routed answer hide who answered it") is met: `source: "cache"` is the same word on both routes
+  and names the kind of answer, while `route.answered_by` names the side.
+- **`variants_in_region` on the registry route agrees with the local lane row for row.** The same window
+  (`chrom="2"`, 135851000-135852000) returns **199 rows, identical in order and as a set**, both `truncated:
+  true`, and the registry side names the resume position itself (*"call again with start=135851364"*). It takes
+  no `target`: the instance comes from `route.target`, which is the polygon.
+
+**Caveat on how it was measured, and the gap it exposes:** `JMC_SNAPSHOT_ROUTE` is read at server start and is
+**not** on `userconfig.SAVABLE` (`user_email`, `cache_prewarm`, `cache_full`, `s2_api_key`), so an author cannot
+switch route through the surface at all. The host's child is started without it, so the probe used a server of
+my own from the same installed copy over stdio — the shipped code and the shipped tool surface, not an
+ad-hoc reimplementation. The gap worth watching: `tools/research.py`'s `variants_in_region` failure path tells
+the author *"This machine does hold the `ensembl` lane: set JMC_SNAPSHOT_ROUTE to `auto` or `local` to read it
+here"*, an instruction nothing in the surface can carry out. **Not filed:** I have not reached that branch (the
+polygon answered the window), and a message is dogfooded before it is reported.
+
 **Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-21 22:50Z to 2026-12-22 00:10Z, host MCP,
 installed copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
 cached Cho 2024 sheet yesterday's probe used:
@@ -1422,8 +1455,8 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
 - **F268 is resolved on both halves (2b5263a), and F299 filed in its place.** One offline `enrich_module` over `data/interim/r85_dropped`: the `source=manual` row is kept, the `cache` and `ensembl` rows are dropped and are exactly what `resolution_rows_dropped` names. Upstream's RM569 is in enricher 0.12.0 (*"a run keeps it … and deleting the file loses it"*) and their validator says it on the directory. **F299** (medium, ours): our `note` and two warnings still say a manual row is dropped, `source=manual` included. My own status line had said "unreleased" for a half that shipped in 0.48.42.
 - **Left of the release:** `registry_publish`'s own receipt (#10, needs a polygon publish, and reproducing its case
   needs a version delete, which is attended-only), the registry route of `variants_in_region` and `lookup_variant`
-  (this machine holds every lane, so forcing it needs `JMC_SNAPSHOT_ROUTE=registry` on a server start — the lead
-  checked the polygon leg live when it shipped), `registry_caches`' `unreadable` lane state (nothing here is
+  (**closed 2026-12-22 on 0.48.51**, see the block at the head of In flight: both hold, 199 rows identical),
+  `registry_caches`' `unreadable` lane state (nothing here is
   unreadable; the liaison's chmod probe is the way in), `draft_from_supplement`'s substance. Then the standing list, re-read today rather than trusted: F261-F274 and F279 are all resolved and filed, so
   what is open is F215, F218, F220, F228, F258, F277, F290 and F295-F299, plus the older F34, F64, F82, F184 and
   F191, and F44 via RM152 and RM150.
