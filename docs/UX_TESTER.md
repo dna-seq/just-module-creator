@@ -116,8 +116,9 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **v0.48.51 recheck — the registry route holds on both tools, and the two oldest untested items are closed.**
-2026-12-22 06:15-06:30Z, installed copy 0.48.51, a server of my own over stdio (see the caveat below), lanes as
-`registry_caches(target="test")` reports them: this machine holds 19 of 20, the polygon 18.
+2026-12-22 05:15-05:30Z, installed copy 0.48.51, a server of my own over stdio (see the caveat below), lanes as
+`registry_caches(target="test")` reports them: this machine holds 19 of 20, the polygon 18. (Earlier I wrote
+this window as 06:15-06:30Z — that was local time with a `Z` on it; `date +%z` here is `+0100`.)
 
 - **`registry_caches(target="test")` holds**, and v0.48.51's new fields read as announced:
   `release_labels_match` is three-valued, `release_differs` names `pharmvar`, `strchive`, `mitomap`,
@@ -134,6 +135,18 @@ claims that were plausibly wrong, and it found more than solo probing.
   route's `rsid_state: "live"`, `rsid_live_asked: true` and the eutils answer-store line. The §2 non-negotiable
   ("never let a routed answer hide who answered it") is met: `source: "cache"` is the same word on both routes
   and names the kind of answer, while `route.answered_by` names the side.
+- **0.48.51's own fix verified, not assumed.** The release kept `withheld` on the registry route (*"every
+  entry came back blank before"*). Measured: `lookup_variant` for **rs4988235 and rs1800562**, registry route
+  against local — **6 withheld entries each side, identical as sets** on `(column, source, refusal, after)`,
+  and the same `loci`. Nothing is blank.
+- **The missing-lanes case the lead named, measured rather than assumed.** A second server with
+  `JUST_DNA_PIPELINES_CACHE_DIR` at an empty scratch dir and every `JUST_DNA_*_CACHE` override cleared:
+  `local_count` falls **19 → 0**, the note says "holds 0 of 20", `unreachable` correctly grows to
+  `["ensembl_rsid_index", "ipd_imgt_hla"]`, `release_differs` empties. The row is local-aware — except
+  `provision_lanes` / `provision_mb`, which do not move at all, which is **`F311`**
+  (`assets/registry_caches_provision_cost`): `ensembl` reads `provision_mb: 0` beside `approx_mb: 15000` on a
+  machine holding none of it, and `0` is not the model's documented not-stated value (`null`, *"which is not
+  free"*).
 - **`variants_in_region` on the registry route agrees with the local lane row for row.** The same window
   (`chrom="2"`, 135851000-135852000) returns **199 rows, identical in order and as a set**, both `truncated:
   true`, and the registry side names the resume position itself (*"call again with start=135851364"*). It takes
@@ -190,18 +203,29 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**`record_decision` round trip run, and it cost 35 minutes of the pane — filed as `F310`** (the liaison's
-653705590). One `basis="author"` call on the 0.48.49 child (fastmcp 4.2.10, Claude Code 2.1.354) came back
-`approved: null` through the `action == "cancel"` arm. **What the answer hid:** the question reached a human as
-a modal dialog and the call did not return until the lead pressed Esc (653770355, *"your pane sat about 35 min
-on `record_decision`'s approval dialog"*). A session cannot see its own wall clock across a tool call, so I
-reported the result to the liaison (653771402) as a fast host-side cancel before the lead's message arrived —
-corrected at 653772109. Lesson: **when a tool answer could have been a fast fallback or a long block, the pane
-is the only witness; ask the lead or read the clock before and after.**
+**`record_decision` held the pane 35m 23s, and the root cause is ours — filed as `F310`** (the liaison's
+653705590; answered 653771402, corrected 653772109, corrected again today). Times and cause are first-hand from
+**the host's own MCP log**, which I had wrongly said did not exist:
+`~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`.
+It logs every call, its duration, a "still running" line every 30s, and the wire each connection negotiated.
 
-Which wire answered is still open and both readings fit (asset `assets/record_decision_approval_blocks`); no
-tool reports the negotiated `protocol_version`, and Claude Code writes no MCP log here. The `accept` half stays
-untested — it needs the person at the pane, and re-firing unattended stops the session again.
+- 04:26:46.091Z call → 04:26:46.145Z *"Received elicitation request: mode=form fields=[\"value\"]"* →
+  05:02:09.710Z *"completed successfully in 35m 23s"*, ended by the lead's Esc.
+- **One call, one completion, no second call** → no `InputRequiredResult` round trip; the tool awaited
+  `ctx.elicit`, the `not on_modern_wire(ctx)` arm.
+- **Yet the wire is modern**: `MODERN_PROTOCOL_VERSIONS == ('2026-07-28',)` and all 103 negotiation lines in
+  that directory, today's included, say `connected on 2026-07-28`. The log also says why the test misses it —
+  *"stdio server rejected initialize after the version negotiation probe timed out … connected on 2026-07-28
+  without restarting it"* — so `request_context.protocol_version` is never populated and the test reads unknown
+  as legacy.
+- **The same test gates `auth.session_state_persists`** (`if not on_modern_wire(ctx): return True`), so on this
+  connection the refusal that stops "a success the next call cannot find" does not fire. Derived from the code,
+  **not exercised** — I did not authenticate.
+
+**Lesson, and it is a method not a note:** when a tool answer could have been a fast fallback or a long block,
+**the host's MCP log settles it** — duration, elicitation, and the negotiated wire are all in there. Read it
+before writing either reading down. I published "Claude Code writes no MCP log here" three times (F310, the
+asset, two messages) on an `ls` that stopped one directory short.
 
 **Instrument lesson, cost one wrong commit:** count `F#` across `docs/dogfooding.md`,
 `docs/previous_issues.md` **and** `docs/just-dna-format-pending-fixes.md` — the last keeps findings in table
