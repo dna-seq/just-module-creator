@@ -115,8 +115,8 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-22 from 22:50Z, host MCP, installed
-copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
+**Release 0.48.48 recheck — F302 and F303 hold; two new candidates, 2026-12-21 22:50Z to 2026-12-22 00:10Z, host MCP,
+installed copy 0.48.48.** The lead handed the new surface over by name (653691313). Both fixes confirmed against the same
 cached Cho 2024 sheet yesterday's probe used:
 
 - **F302 holds.** The all-columns-bound dry run still reads 270 rows and stubs 267, and upstream's per-row group
@@ -129,8 +129,10 @@ cached Cho 2024 sheet yesterday's probe used:
   `ls -A` on the module shows `licensing.csv`, `meta.csv`, `model_terms.csv`, `module_spec.yaml`, no `logs/`, and
   nothing under the spec directory names the cache or any host path.
 
-**Both candidates re-measured on 0.48.49 and filed, 2026-12-22 04:05-04:25Z** — `F304` (the two-level header)
-and `F305` (the dry run that invites an apply writing nothing), with `assets/supplement_two_level_header` as the
+**Both candidates re-measured on 0.48.49 and filed, 2026-12-22 04:05-04:25Z** — `F308` (the two-level header)
+and `F309` (the dry run that invites an apply writing nothing); **not** F304/F305, which the
+liaison had already taken for S241 and S242 in `just-dna-format-pending-fixes.md` — count F
+numbers across all three files, not by `## F` headings, with `assets/supplement_two_level_header` as the
 reference example. The row-3 save reproduced 0.48.48's numbers exactly (37 split / 0 plain / 3 empty / 0 unread,
 five renamed headers), the drafter reproduced 40 refused with `missing locus: 37` quoting `line 2 ''`, and the
 `rsid=` refusal re-confirmed. Both paths are byte-identical in 0.48.50: `supplementary.py` does not differ

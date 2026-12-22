@@ -14,12 +14,13 @@ is usable, and what is missing.
 
 ---
 
-## F305 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
+## F309 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
 
 **Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** low (the counts in the same answer contradict it) · **Status:** open, ours. Asset `assets/supplement_two_level_header`.
 
-`draft_from_supplement(dry_run=true)` on the Zulu/AADM T2D supplement (asset, ESM Table 3 saved
-from row 3) read 40 rows and found none of them addable:
+`draft_from_supplement(dry_run=true)` on the Zulu/AADM T2D supplement (asset: Chen J et al. 2019,
+PMID 31049640, ESM Table 3 saved from row 3) read 40 rows — 37 loci and three footnote lines — and
+found none of them addable:
 
 ```
 40 rows read; 0 terms would be added
@@ -46,14 +47,16 @@ build-mismatch case is not affected, because `_build_mismatch_next_step` branche
 This is a wording order, not a behaviour: nothing was written, and `withheld` and `source_findings`
 both say why.
 
-## F304 — a two-level header has no row to save from, and nothing can name the columns the save left blank
+## F308 — a two-level header has no row to save from, and nothing can name the columns the save left blank
 
 **Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** medium (the shape is ordinary in GWAS supplements, and the only route out is an edit outside the tool) · **Status:** open, ours. Asset `assets/supplement_two_level_header`.
 
 Deliberately measured on a second paper: RM167 and `save_estimate_column` were built against Bell
-2021, so measuring there again would measure the tool against the case it was shaped on. Chen et
-al. 2019 (Diabetologia, doi:10.1007/s00125-019-4880-7) ESM Table 3 reports the same three
-statistics once per cohort, so its header is two rows deep and neither row names the whole table:
+2021, so measuring there again would measure the tool against the case it was shaped on. Chen J et
+al. 2019, *Genome-wide association study of type 2 diabetes in Africa*, Diabetologia, PMID
+31049640, doi:10.1007/s00125-019-4880-7 (identity read back from `lookup_citation`). Its ESM Table
+3 reports the same three statistics once per cohort, so its header is two rows deep and neither
+row names the whole table:
 
 ```
 save_from_row=2 → SNP,Chr.,"Position (bp, build 37)",Alleles^a,,Locus/nearest gene(s),Zulu GWAS,,,AADM GWAS,,,Meta-analysis,,,,
@@ -63,16 +66,18 @@ save_from_row=3 → ,,,Risk,Other,,Risk allele frequency,p-value,OR (95% CI),Ris
 Row 2 names the keys and blanks every statistic; row 3 names the statistics and blanks SNP, Chr.
 and Position. `read_supplementary` saves one row as the header, so one half is always unnamed.
 
-**The save reports every rename and no blank.** On the row-3 save,
-`saved_renamed_headers` lists all five numbered duplicates (`p-value #2`, `OR (95% CI) #3`, …) and
-`saved_estimates_split: 37` says the interval split worked; nothing in the answer says eight
-columns were written with no name. `supplementary._distinct_headers` knows it — its docstring
-reads *"Blank names are left blank; nothing binds them"* — and keeps it to itself.
+**The save reports every rename and no blank.** On the row-3 save, `saved_renamed_headers` lists
+all five numbered duplicates (`p-value #2`, `OR (95% CI) #3`, …) and `saved_estimates_split: 37`
+says the interval split worked; nothing in the answer says that five of the 20 written fields
+(columns 0, 1, 2, 5 and 16 — SNP, Chr., Position, Locus/nearest gene(s) and one padding column)
+carry no name at all. `supplementary._distinct_headers` knows it — its docstring reads *"Blank
+names are left blank; nothing binds them"* — and keeps it to itself.
 
 **Neither argument reaches the gap.** `columns` binds `FIELD=HEADER`, and a blank header has no
 name for the right-hand side: `columns=["rsid="]` is refused, *"expected one --column FIELD=HEADER
 per field, got 'rsid='"* (re-confirmed on 0.48.49; that is upstream's CLI flag name reaching an MCP
-caller, a nit of its own). `ignore_columns` drops a column and never renames one.
+caller, and the same empty-binding shape upstream sized as RM627 for F303). `ignore_columns` drops
+a column and never renames one.
 
 What the author gets is a full-table refusal:
 
@@ -83,10 +88,11 @@ empty effect_allele: 3 (line 39, line 40, line 41)
 columns dropped: 13 (, Risk allele frequency, p-value, OR (95% CI), …)
 ```
 
-The drafter is right per row — with no rsID column bound there is no locus, and three rows carry
-no risk allele — and it quotes the unnamed column as `''` rather than guessing. The gap is one
-level up: the only way to a readable table is a hand edit outside the tool, which is the shape
-F303's `ignore_columns` repair removed for the single-level case. Unchanged in 0.48.50
+The 37 are every locus the table has; the 3 are its footnote lines, refused by name rather than
+invented into terms (the Cho 2024 nit, repaired with `save_to_row`). So no real row survives, and
+the drafter is right per row — with no rsID column bound there is no locus. The gap is one level
+up: the only way to a readable table is a hand edit outside the tool, which is the shape F303's
+`ignore_columns` repair removed for the single-level case. Unchanged in 0.48.50
 (`supplementary.py` does not differ between 0.48.49 and 0.48.50).
 
 Not filed as a repair because what the repair should be is a decision: a second header row to
