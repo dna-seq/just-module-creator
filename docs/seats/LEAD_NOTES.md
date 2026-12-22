@@ -4,7 +4,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-22 ~11:30 CET (october lead, session 8b254c7c), the person away:**
+**State at 2026-12-22 ~11:50 CET (october lead, session 8b254c7c), the person away:**
 
 - **Re-runs on 0.12.3 all hold** (drivers `data/interim/rerun_0_12_3/{drive,f312,rm167}.py`, liaison told
   653818238): F306 frequencies completed (688 covered, 293 missing); F312 comparison sentences silent, control fires;
@@ -17,7 +17,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   for its F305 row (653821816).
 - **The three filler items are done**: b408b9b (online cap in the offline next step), 0f61060 (FactPassReport offline
   skip), d4baa7f (record_unchanged wording). Suite 1660 passed at 0df75b2; all pushed.
-- **A second fresh auditor runs over b408b9b, 0f61060, 0df75b2, d4baa7f**; what it finds is fixed before the cut.
+- **The second fresh auditor read b408b9b, 0f61060, 0df75b2, d4baa7f**: 1 defect (offline frequencies skip fills
+  `missing` with unasked alleles, not `[]`) and 2 misleading sentences (the overlap claimed a second row; units
+  mixed), all fixed in 86329b0, red on HEAD, suite 1660 passed, pushed. 86329b0 is text and tests answering that
+  audit; no third audit ran. Nothing is owed before the cut.
 - **Cut on 2026-12-23 before 08:50 CET**: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
   F308-F311, audit fixes"`; the release says "adopted" for 0.12.3 (ledger exit 0). Then `releases`: liaison closes
   #11 and #14; tester probes F310's `waited_s`, F311, `compiled_by`, `absent_rsid_only` and the impact counts.
