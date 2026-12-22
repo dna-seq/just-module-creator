@@ -47,64 +47,72 @@ half is whether the registry means something else by it (a lane it will not serv
 is the author's only route) — in which case the name and our wording are both wrong rather than the
 value.
 
-## F310 — the server's own "which wire am I on" test reads false on the 2026-07-28 wire, so `record_decision` took `ctx.elicit` and held the session 35m 23s
+## F310 — an input-required question has no bound: `record_decision` held the session 35m 23s, across its own server being killed, and reported it as "dismissed, or nobody was there"
 
-**Found:** 2026-12-22 04:26:46-05:02:09Z, tester, plugin 0.48.49, installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high (the session stops; and the same test gates the token-storage refusal) · **Status:** open, ours. Asset `assets/record_decision_approval_blocks`.
+**Found:** 2026-12-22 04:26:46-05:02:09Z, tester, plugin 0.48.49, installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high for an unattended caller (the session stops until a human reaches the pane) · **Status:** open, ours. Asset `assets/record_decision_approval_blocks`.
 
 One `record_decision(basis="author")` call, made to run the round trip the liaison asked for
 (653705590), returned `approved: null` through the `action == "cancel"` arm. The host's own MCP log
-— `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`
-— is the witness for what the tool answer does not carry:
+— `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`,
+which logs every call, its duration, the elicitation, and the wire each connection negotiated — is
+the only witness to what it cost:
 
 ```
 04:26:46.091Z  Calling MCP tool: record_decision
 04:26:46.145Z  Received elicitation request: mode=form fields=["value"]
-04:27:16.092Z  Tool 'record_decision' still running (30s elapsed)      … every 30s …
+               ... "still running (Ns elapsed)" every 30 s ...
+04:50:05.052Z  Sending SIGINT to MCP server process      <- the 0.48.50 reload
+04:50:05.152Z  SIGINT failed, sending SIGTERM
+04:50:05.553Z  SIGTERM failed, sending SIGKILL
+04:50:11.802Z  Successfully connected (transport: stdio) in 6748ms
+05:02:09.445Z  Elicitation response: action=cancel mode=form fields=[]
 05:02:09.710Z  Tool 'record_decision' completed successfully in 35m 23s
 ```
 
-It ended because the lead found the pane and pressed Esc (653770355). **One call, one completion,
-no second call** — so the tool did not return an `InputRequiredResult` and get called again with
-the answer. It awaited `ctx.elicit` inside, which is the `not on_modern_wire(ctx)` arm.
+It ended because the lead found the pane and pressed Esc (653770355).
 
-**And the connection is on the modern wire.** `MODERN_PROTOCOL_VERSIONS` is exactly
-`('2026-07-28',)`, and every one of the 103 negotiation lines in that log directory, today's
-included, says `connected on 2026-07-28`. So `on_modern_wire(ctx)` — `rc.protocol_version in
-MODERN_PROTOCOL_VERSIONS` — evaluated **false on a connection that is modern**.
+**The designed path ran; nothing in the server was blocked.** `on_modern_wire(ctx)` read **true**,
+the tool returned an `InputRequiredResult` promptly, and the host held the question open. Three
+things show it, and the third is the plain one:
 
-The log names the likely cause in the same breath:
+1. The liaison reproduced this log's own negotiation line with a slow-starting stdio server and
+   measured `request_context.protocol_version == "2026-07-28"` and fastmcp's `_is_modern_protocol()`
+   **true** inside a tool on that path — so the field is populated, not left unset.
+2. Claude Code logs an input-required round trip as **one** call: `Calling` → elicitation → one
+   `completed`, with no second `Calling` line. An absent second line proves nothing.
+3. **The server process was SIGKILLed at 04:50:05 and the call still completed successfully at
+   05:02:09.** A tool blocked inside `ctx.elicit` dies with its process. The wait was the host's,
+   and the answer reached a different process than the one that asked — harmless only because
+   `record_decision` writes nothing and its own comment says *"Safe to run twice: this tool writes
+   nothing."*
 
-> *"stdio server rejected initialize after the version negotiation probe timed out, then answered
-> a second server/discover on the same process; connected on 2026-07-28 without restarting it"*
+So the defect is neither the wire nor a missing fallback: `on_modern_wire` is right, and
+`auth.session_state_persists`' token refusal does fire on these connections. What is ours:
 
-Initialize never completed on that process, so nothing populated `request_context.protocol_version`
-for the requests that followed. The wire is modern; the server's reading of it is not. (That the
-negotiation goes this way at all is the host's business, not ours — what is ours is a wire test
-that answers from a field a skipped initialize leaves unset, with no fallback and no uncertainty.)
+1. **Nothing bounds an input-required question, and nothing in the server can.** Once the tool
+   returns the request the wait belongs to the host and runs until a human acts. An unattended seat
+   stops there. The seats base forbids a seat the client's question dialog for this exact reason —
+   `AskUserQuestion` is hooked off for a seat, and an input-required result from our own server
+   reaches the same pane by another road.
+2. **The description does not warn.** *"An `author` decision is shown to the person to approve first
+   ... a host that cannot ask leaves `approved: null`"* reads as a fast fallback. A tool whose
+   answer may be a human's, half an hour later, should say so where the agent chooses it.
+3. **F166's `cancel` arm covers two opposite cases under one wording.** Its comment names `claude -p`
+   answering *"in about a millisecond, with nobody there"*; a 35-minute dismissal lands in the same
+   `approved: null`. The server cannot tell them apart — it was not even running for part of the
+   wait — so a caller deciding whether to retry has nothing to go on.
 
-Two consequences, and the second is worse than the first:
+Not filed as a repair because the choice is a decision: refuse to ask when the caller cannot wait
+(the agent knows whether it is attended; the server does not), or keep asking and say in the
+description that the answer may be a human's and may take as long as one. The `accept` half (a reply
+carrying `content.value is True`) stays untested — it needs the person at the pane, and re-firing
+unattended would stop the session again.
 
-1. **F172's non-blocking path is bypassed exactly where it exists to help.** The `InputRequiredResult`
-   branch is written, tested and correct, and never runs on this host. The tool falls to the arm
-   whose wait nothing bounds, and an unattended seat stops until a human reaches its pane. The seats
-   base forbids a seat the client's question dialog for this reason; `AskUserQuestion` is hooked off
-   for a seat, and an elicitation from our own server reaches the same pane by another road.
-2. **`auth.session_state_persists` gates the token refusal on the same test** — `if not
-   on_modern_wire(ctx): return True`. On this very connection (2026-07-28, stdio, no session id,
-   so a stored token is gone by the next call) that guard returns **true**, and the refusal written
-   to stop a success the next call cannot find does not fire. Derived from the code path, **not
-   exercised**: I did not authenticate to see a token stored, and would not unattended.
-
-Also worth separating from the above: F166's `cancel` arm now covers two opposite cases under one
-wording — its own comment names `claude -p` answering *"in about a millisecond, with nobody
-there"*, and a 35-minute block lands in the same `approved: null`, indistinguishable from the
-answer alone. A caller deciding whether to retry needs them apart.
-
-Not filed as a repair because the choice is a decision: make the wire test fall back (a `server/discover`
-answer, or treating an unset `protocol_version` as unknown rather than as legacy), refuse to ask when
-the caller cannot wait, or keep asking and say in the description that the tool can hold the session.
-The `accept` half (a reply carrying `content.value is True`) stays untested — it needs the person at
-the pane, and re-firing unattended would stop the session again.
+**Two earlier readings were published and are withdrawn**: that the call blocked inside `ctx.elicit`,
+and that `on_modern_wire` read false on a modern connection because a rejected `initialize` left
+`protocol_version` unset. Both rested on "one call, one completion, no second call", which is not
+what that log line means. The liaison's reproduction (653776338) refuted them; point 3 above is the
+check from this session's own log.
 
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 

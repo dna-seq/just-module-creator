@@ -203,24 +203,27 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**`record_decision` held the pane 35m 23s, and the root cause is ours — filed as `F310`** (the liaison's
-653705590; answered 653771402, corrected 653772109, corrected again today). Times and cause are first-hand from
-**the host's own MCP log**, which I had wrongly said did not exist:
-`~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`.
-It logs every call, its duration, a "still running" line every 30s, and the wire each connection negotiated.
+**`record_decision` held the pane 35m 23s — the host was holding an input-required question, on the designed
+path (`F310`).** The liaison reproduced it (653776338) and refuted my root cause; my own log carries the plain
+check they did not have. Times from the host's MCP log,
+`~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`,
+which I had wrongly said did not exist:
 
-- 04:26:46.091Z call → 04:26:46.145Z *"Received elicitation request: mode=form fields=[\"value\"]"* →
-  05:02:09.710Z *"completed successfully in 35m 23s"*, ended by the lead's Esc.
-- **One call, one completion, no second call** → no `InputRequiredResult` round trip; the tool awaited
-  `ctx.elicit`, the `not on_modern_wire(ctx)` arm.
-- **Yet the wire is modern**: `MODERN_PROTOCOL_VERSIONS == ('2026-07-28',)` and all 103 negotiation lines in
-  that directory, today's included, say `connected on 2026-07-28`. The log also says why the test misses it —
-  *"stdio server rejected initialize after the version negotiation probe timed out … connected on 2026-07-28
-  without restarting it"* — so `request_context.protocol_version` is never populated and the test reads unknown
-  as legacy.
-- **The same test gates `auth.session_state_persists`** (`if not on_modern_wire(ctx): return True`), so on this
-  connection the refusal that stops "a success the next call cannot find" does not fire. Derived from the code,
-  **not exercised** — I did not authenticate.
+- 04:26:46.091Z call → 04:26:46.145Z elicitation request → 05:02:09.710Z *"completed successfully in 35m 23s"*,
+  ended by the lead's Esc.
+- **04:50:05 the host SIGKILLed the server process** for the 0.48.50 reload, and the call still completed at
+  05:02:09. A tool awaiting `ctx.elicit` dies with its process — so the tool had already returned, the wait was
+  the host's, and the answer reached a different process than the one that asked.
+- The liaison measured `request_context.protocol_version == "2026-07-28"` and `_is_modern_protocol()` true on
+  exactly this negotiation path, and that **Claude Code logs an input-required round trip as one call**.
+- So `on_modern_wire` is right and needs no fallback, and `auth.session_state_persists`' token refusal **does**
+  fire here. Both of my earlier readings are withdrawn in the finding and the asset.
+
+**Method lesson, and it cost two published readings:** *"one call, one completion, no second call"* is an
+**absence**, and I built a root cause on it. An absence in someone else's log means what that log's author
+decided it means. The check that settled it was a positive one — a process killed mid-wait, a call that still
+returned. Reach for the positive check first; if the only evidence is a gap, say so and ask the seat that can
+reproduce it.
 
 **Lesson, and it is a method not a note:** when a tool answer could have been a fast fallback or a long block,
 **the host's MCP log settles it** — duration, elicitation, and the negotiated wire are all in there. Read it
