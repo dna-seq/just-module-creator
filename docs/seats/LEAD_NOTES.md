@@ -10,7 +10,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   (`"both decided"` matched the old wording), the offline `missing` trap named only in a field description, three
   overclaiming descriptions. All fixed in 01fda48 (the warning half red on HEAD), suite 1660 passed, pushed.
   Nothing is owed before the cut.
-- **Cut on 2026-12-23 before 08:50 CET**: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
+- **Cut on 2026-12-23 before 08:50 CET** (a one-shot wake in session 21b84a1d fires 06:13 CET; session-only, so a restarted lead cuts by hand): `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
   F308-F311, audit fixes"`; then `releases`: liaison closes #11 and #14; tester probes F310's `waited_s`, F311,
   `compiled_by` in a manifest, `absent_rsid_only` and the impact counts, and `enrich_facts` offline (the new
   `missing` warning).
@@ -35,7 +35,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `missing` with unasked alleles, not `[]`) and 2 misleading sentences (the overlap claimed a second row; units
   mixed), all fixed in 86329b0, red on HEAD, suite 1660 passed, pushed. 86329b0 is text and tests answering that
   audit; no third audit ran. Nothing is owed before the cut.
-- **Cut on 2026-12-23 before 08:50 CET**: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
+- **Cut on 2026-12-23 before 08:50 CET** (a one-shot wake in session 21b84a1d fires 06:13 CET; session-only, so a restarted lead cuts by hand): `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
   F308-F311, audit fixes"`; the release says "adopted" for 0.12.3 (ledger exit 0). Then `releases`: liaison closes
   #11 and #14; tester probes F310's `waited_s`, F311, `compiled_by`, `absent_rsid_only` and the impact counts.
 
