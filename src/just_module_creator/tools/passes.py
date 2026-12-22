@@ -42,7 +42,7 @@ import io
 import re
 import time
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -159,6 +159,7 @@ from just_module_creator.net import (
     NetworkServices,
     StoppableGate,
     new_atlas_client,
+    until_stopped,
 )
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
@@ -210,9 +211,7 @@ _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
 # codec error from a layer the author never called. Refused here by what the bytes are, each kind
 # told the step that does reach a table; until the installed enricher refuses by format itself
 # (RM622, S233), this is the only place the format is named.
-def _without_columns(
-    table: Path, ignore: list[str], settings: Settings
-) -> tuple[Path, list[str]]:
+def _without_columns(table: Path, ignore: list[str], settings: Settings) -> tuple[Path, list[str]]:
     """F303: upstream binds a header by its alias whatever the author wants, and its `--column`
     cannot unbind a field, so a column is left unread by leaving it out of a copy the drafter
     reads. The copy goes to the cache (a spec directory drops invented files), named by the file
@@ -3021,7 +3020,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         # `tests/test_passes.py` walks the AST for exactly this.
         gate = StoppableGate(interval=ATLAS_INTERVAL)
         try:
-            result = await _until_stopped(
+            result = await until_stopped(
                 gate,
                 lambda: enrich_expression(
                     target,
@@ -3299,22 +3298,6 @@ def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
     )
 
 
-async def _until_stopped[T](gate: StoppableGate, work: Callable[[], T]) -> T:
-    """Run `work` on a worker thread; a cancelled caller ends its Atlas query at the next page.
-
-    RM153: `run_sync`'s default waits for the thread, so a stopped task held its query (5.3
-    to 8.9 GB in 95 s, F259). Abandoning the thread lets the cancellation unwind here at
-    once, and setting the gate's `stop` makes the thread's next request raise, which upstream
-    neither retries nor translates (S210): it leaves `score_interval` before anything is
-    written. A query whose last page had already come back still writes.
-    """
-    try:
-        return await run_sync(work, abandon_on_cancel=True)
-    except anyio.get_cancelled_exc_class():
-        gate.stop.set()
-        raise
-
-
 class _PlanClient:
     """Stands in for the Atlas client on a dry run: no connection, no key, no query."""
 
@@ -3467,7 +3450,7 @@ async def _expression_for_rows(
                 await ctx.report_progress(progress=ran, total=planned)
             began = time.monotonic()
             try:
-                result = await _until_stopped(
+                result = await until_stopped(
                     gate,
                     lambda g=gene, c=chrom, s=start, e=end: enrich_expression(
                         target,

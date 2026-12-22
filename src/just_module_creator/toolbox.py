@@ -159,11 +159,16 @@ GROUPS: tuple[Group, ...] = (
     Group(
         "catalogue_checks",
         "Does an authored cell agree with the catalogue it names — `acmg_sf` against "
-        "the ACMG secondary-findings list, repeat bands against STRchive — and which "
-        "papers a variant-literature index holds per locus. Each reports and "
-        "none repairs.",
-        ("check_acmg", "check_repeat_bands", "check_literature_coverage"),
-        3400,
+        "the ACMG secondary-findings list, repeat bands against STRchive, variants "
+        "against AlphaGenome's impact scores — and which papers a variant-literature "
+        "index holds per locus. Each reports and none repairs.",
+        (
+            "check_acmg",
+            "check_repeat_bands",
+            "check_literature_coverage",
+            "check_variant_impact",
+        ),
+        5120,
     ),
     # The two checks joined the two drafters at 0.36.0 (F101): `module-check` taught
     # both as bare CLI lines, so a PGx module had no in-surface way to read its

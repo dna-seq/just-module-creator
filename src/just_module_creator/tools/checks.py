@@ -40,7 +40,7 @@ import json
 from pathlib import Path
 
 from anyio.to_thread import run_sync
-from fastmcp import FastMCP
+from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.acmg import (
     AcmgListUnavailable,
@@ -49,10 +49,18 @@ from just_dna_enricher.acmg import (
     verify_acmg_sf,
 )
 from just_dna_enricher.acmg import verification_record as acmg_record
+from just_dna_enricher.alphagenome_check import CHECK as IMPACT_CHECK
+from just_dna_enricher.alphagenome_check import (
+    DEFAULT_REFINEMENT_CAP,
+    VariantImpactError,
+    load_module_variants,
+)
+from just_dna_enricher.alphagenome_check import check_variant_impact as check_variant_impact_
 from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enrich_clinpgx
 from just_dna_enricher.drafting import drafted_unchanged
 from just_dna_enricher.drug_labels import DrugLabelError, arm_summary
 from just_dna_enricher.drug_labels import check_drug_labels as check_drug_labels_
+from just_dna_enricher.expression import ExpressionUnavailable
 from just_dna_enricher.identifiers import (
     NOT_PRESENT,
     IdentifierUnavailable,
@@ -93,16 +101,21 @@ from just_module_creator.models import (
     IdentifierReport,
     IdentifierStatus,
     IdentifierTally,
+    ImpactFindingRow,
     LabelDifferenceRow,
     LabelVerdictRow,
     LiteratureCoverageReportModel,
     LocusCoverageRow,
     PgxCheckReport,
     RepeatBandReport,
+    UnansweredVariant,
     UnaskedLocusRow,
+    VariantImpactReport,
 )
+from just_module_creator.net import ATLAS_INTERVAL, StoppableGate, new_atlas_client, until_stopped
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
+    narrate,
     normalize_declared_use,
     offline_for,
     resolve_dir,
@@ -552,6 +565,96 @@ def _label_next_step(report: DrugLabelReport) -> str:
         f"{len(report.compared)} claim(s) compared and none differs. Read `arm_summary`: "
         "an `unplaced` position is a verdict the check declined to reach, not agreement."
     )
+
+
+#: Every `VariantImpactResult` field, and the report field that carries it (RM175). The
+#: property `subjects` is not a field and is carried explicitly; upstream's result has no
+#: skip field, so `skipped` is read back from the record. `tests/test_checks.py` holds the
+#: keys to upstream's dataclass.
+IMPACT_FIELDS: dict[str, str] = {
+    "findings": "findings",
+    "decided": "decided",
+    "refined": "refined",
+    "unanswered": "unanswered",
+    "straddling": "straddling",
+    "warnings": "warnings",
+    "mode": "mode",
+    "threshold": "threshold",
+    "dataset": "dataset",
+}
+
+
+def _unplaced_rows(rows: list) -> list[str]:
+    """variants.csv rows upstream's AVI check cannot look up: no authored coordinates.
+
+    Upstream's `read_local_scores` skips a row missing any of chrom/start/ref/alt and never
+    reads `resolution.csv`, then reports it `absent_from_snapshot` under one shared label
+    (compiler S242, our F305). This names those rows so the report can say
+    the limit; it places nothing. `tests/test_checks.py` runs upstream on a resolved
+    rsID-only row and goes red once upstream reads placement, when this comes out.
+    """
+    unplaced = []
+    for index, row in enumerate(rows, start=1):
+        if not (row.chrom and row.start and row.ref and row.alts):
+            unplaced.append(row.rsid or f"variants.csv row {index}")
+    return unplaced
+
+
+def _impact_next_step(report: VariantImpactReport) -> str:
+    if report.unplaced:
+        lead = (
+            f"{len(report.unplaced)} row(s) carry no authored chrom/start/ref/alts and were "
+            "never looked up (listed in `unplaced`): this check reads authored coordinates "
+            "only, not `resolution.csv`, so `subjects` and the attestation leave them out. "
+        )
+    else:
+        lead = ""
+    return lead + _impact_reading(report)
+
+
+def _impact_reading(report: VariantImpactReport) -> str:
+    if not report.subjects and not report.warnings:
+        return (
+            "variants.csv has no rows, so the check does not apply and nothing was recorded. "
+            "That is not a skip and not agreement."
+        )
+    if not report.subjects:
+        return (
+            "Not compared: no AVI snapshot was read. Read `warnings`: the snapshot is built "
+            "from an artifact you download (`alphagenome build --input`), never fetched. "
+            "Nothing here is a verdict on the module." + _impact_record_note(report)
+        )
+    head = (
+        f"{len(report.decided)} of {report.subjects} variant(s) decided by the local "
+        f"snapshot ({report.dataset or 'release unknown'})."
+    )
+    if report.unanswered_by_reason:
+        reasons = ", ".join(f"{n} {why}" for why, n in sorted(report.unanswered_by_reason.items()))
+        head += f" No answer for: {reasons}. None of these is a low score."
+    if report.findings:
+        head += (
+            f" {len(report.findings)} finding(s) from the Atlas: a `ref_mismatch` says the "
+            "row's identity is wrong, not its score. A model's score is evidence, never "
+            "authority over an authored `weight`; change a row only on a reason that "
+            "outranks it, and `record_override` keeps that reason."
+        )
+    if report.threshold is None:
+        head += (
+            " No `threshold` was given, so nothing was refined; pass one to ask the Atlas "
+            "about the rows whose interval spans it."
+        )
+    return head + _impact_record_note(report)
+
+
+def _impact_record_note(report: VariantImpactReport) -> str:
+    if report.record_unchanged:
+        return (
+            f" verification.json keeps the earlier record of {report.recorded_at}: this call "
+            "did not replace it, so its `skipped` and counts describe that run."
+        )
+    if report.skipped:
+        return f" Recorded as skipped (`{report.skipped}`)."
+    return ""
 
 
 def register_checks(mcp: FastMCP, settings: Settings) -> None:
@@ -1365,4 +1468,105 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             attested=_recorded(target, LABEL_CHECK),
         )
         report.next_step = _label_next_step(report)
+        return report
+
+    # RM175: `alphagenome check` (registry 0.39's V19). Upstream attests itself, so
+    # `attested` and `skipped` are read back from disk. The Atlas client is built only
+    # for a threshold run that is not offline, on a gate a cancelled call stops (RM153);
+    # a failed handshake passes `client=None`, so upstream records the skip in its own words.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Check variants against AlphaGenome's impact scores",
+            read_only_hint=False,
+            idempotent_hint=True,
+            open_world_hint=True,  # the threshold leg asks the AlphaGenome Atlas
+        ),
+    )
+    async def check_variant_impact(
+        spec_dir: str,
+        threshold: float | None = None,
+        snapshot: str | None = None,
+        refinement_cap: int = DEFAULT_REFINEMENT_CAP,
+        offline: bool = False,
+        ctx: Context | None = None,
+    ) -> VariantImpactReport:
+        """Read a module's variants against AlphaGenome's precomputed impact (AVI) scores.
+
+        The local AVI snapshot decides most rows offline. With a PHRED `threshold`, only
+        the variants whose score interval spans it are asked of the AlphaGenome Atlas:
+        **up to `refinement_cap` requests** (upstream refuses above it, before any
+        request), none without a threshold or offline. Each variant with no answer
+        keeps its reason in `unanswered`; none of them is a zero.
+
+        `snapshot` points at a built AVI snapshot; omit it and the provisioned
+        `alphagenome_avi` lane is used. Refining needs `ALPHAGENOME_API_KEY`. Reports and
+        never repairs: writes the `variant_impact_agreement` record in
+        `verification.json`, no authored cell.
+        """
+        target = resolve_dir(spec_dir, settings)
+        reference = resolve_source(snapshot, settings) if snapshot else None
+        eff_offline = offline_for(settings, offline)
+        refine = threshold is not None and not eff_offline
+        handshake: list[str] = []
+        gate = StoppableGate(interval=ATLAS_INTERVAL)
+
+        def _run():
+            client = None
+            if refine:
+                try:
+                    client = new_atlas_client(gate)
+                except ExpressionUnavailable as exc:
+                    handshake.append(f"{exc}; refining fell back to no client.")
+            return check_variant_impact_(
+                target,
+                reference=reference,
+                client=client,
+                threshold=threshold,
+                mode="best_effort",
+                offline=eff_offline,
+                write=True,
+                refinement_cap=refinement_cap,
+            )
+
+        before = _record(target, IMPACT_CHECK)
+        if ctx and refine:
+            await narrate(ctx, f"Checking {target.name} against AlphaGenome (PHRED {threshold})")
+        try:
+            result = await until_stopped(gate, _run)
+        except VariantImpactError as exc:
+            raise ToolError(f"the variant-impact check could not run: {exc}") from exc
+
+        reasons: dict[str, int] = {}
+        for _label, why in result.unanswered:
+            reasons[why] = reasons.get(why, 0) + 1
+        # Upstream returns before attesting when variants.csv has no rows, so a record
+        # on disk then is an older run's and is not this call's attestation.
+        rows = await run_sync(lambda: load_module_variants(target))
+        record = _record(target, IMPACT_CHECK) if rows else None
+        unplaced = _unplaced_rows(rows)
+        report = VariantImpactReport(
+            spec_dir=str(target),
+            subjects=result.subjects,
+            unplaced=unplaced,
+            decided=list(result.decided),
+            straddling=list(result.straddling),
+            refined=list(result.refined),
+            unanswered=[UnansweredVariant(variant=v, reason=why) for v, why in result.unanswered],
+            unanswered_by_reason=dict(sorted(reasons.items())),
+            findings=[
+                ImpactFindingRow(
+                    kind=f.kind, variant=f.variant, detail=f.detail, observed_ref=f.observed_ref
+                )
+                for f in result.findings
+            ],
+            threshold=result.threshold,
+            dataset=result.dataset,
+            mode=result.mode,
+            skipped=record.get("skipped") if record else None,
+            recorded_at=record.get("checked_at") if record else None,
+            record_unchanged=(record == before) if record else None,
+            warnings=handshake + list(result.warnings),
+            attested=record is not None,
+        )
+        report.next_step = _impact_next_step(report)
         return report

@@ -76,6 +76,7 @@ CORPUS_SIZED = {
     "enrich_literature_pass",
     "enrich_gwas_effects",
     "remote_derive",
+    "check_variant_impact",
 }
 
 #: Prefixes every tool name in this server shares. A backticked word starting with

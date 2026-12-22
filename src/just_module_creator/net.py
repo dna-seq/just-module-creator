@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import anyio
 import httpx
+from anyio.to_thread import run_sync
 from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.eutils import EutilsClient, EutilsSettings
 from just_dna_enricher.expression import (
@@ -118,6 +121,22 @@ def new_atlas_client(gate: StoppableGate) -> Any:
         return connect(key, gate=gate)
     except AtlasUnavailable as exc:
         raise ExpressionUnavailable(f"the Atlas did not answer the handshake: {exc}") from exc
+
+
+async def until_stopped[T](gate: StoppableGate, work: Callable[[], T]) -> T:
+    """Run `work` on a worker thread; a cancelled caller ends its Atlas query at the next page.
+
+    RM153: `run_sync`'s default waits for the thread, so a stopped task held its query (5.3
+    to 8.9 GB in 95 s, F259). Abandoning the thread lets the cancellation unwind here at
+    once, and setting the gate's `stop` makes the thread's next request raise, which upstream
+    neither retries nor translates (S210): it leaves `score_interval` before anything is
+    written. A query whose last page had already come back still writes.
+    """
+    try:
+        return await run_sync(work, abandon_on_cancel=True)
+    except anyio.get_cancelled_exc_class():
+        gate.stop.set()
+        raise
 
 
 def _retry_after_seconds(response: httpx.Response) -> float | None:

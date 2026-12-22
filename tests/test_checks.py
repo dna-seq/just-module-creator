@@ -15,21 +15,25 @@ import json
 import shutil
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
+import polars as pl
 import pytest
-from conftest import REFERENCE_EXAMPLES, offline_settings
+from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
+from just_dna_enricher.alphagenome_check import VariantImpactResult
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
 from just_dna_enricher.drug_labels import DrugLabelResult
 from just_dna_enricher.drug_labels_build import COLUMN_MAP, build_drug_label_snapshot
+from just_dna_enricher.expression import ExpressionUnavailable
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
-from just_module_creator.models import DrugLabelReport
+from just_module_creator.models import DrugLabelReport, VariantImpactReport
 from just_module_creator.tools import checks
 from just_module_creator.tools.checks import NOT_APPLICABLE
 
@@ -1264,3 +1268,243 @@ def test_every_drug_label_result_field_has_a_home_in_the_report() -> None:
     assert "not_checked" in upstream, "the enumeration lost the field it is anchored on"
     assert set(checks.DRUG_LABEL_FIELDS) == upstream
     assert set(checks.DRUG_LABEL_FIELDS.values()) <= set(DrugLabelReport.model_fields)
+
+
+# --------------------------------------------------------------------------- #
+# RM175: `alphagenome check`, wrapped as `check_variant_impact`
+# --------------------------------------------------------------------------- #
+#: Three chr6 positions of the AVI snapshot on this project's host (dataset 2026-08-27,
+#: read 2026-12-22), as `(pos, ref, alt0, alt1, alt2)`: HFE's two authored rows at
+#: 26091590, C282Y (rs1800562, placed by resolution.csv only) at 26092913, and
+#: 26001343, whose G>A score 76 sits in the one knot spanning PHRED 3.0.
+_AVI_ROWS = (
+    (26091590, "G", 158500, 167500, 159400),
+    (26092913, "G", 156400, 157000, 150200),
+    (26001343, "G", 76, 370, 340),
+)
+#: Their knots, `(raw_score_e5, n, phred_lo, phred_hi)`, from the same snapshot.
+_AVI_KNOTS = (
+    (76, 676356, 2.99961, 3.00027),
+    (340, 724066, 3.1758, 3.17648),
+    (370, 722136, 3.19606, 3.19673),
+    (150200, 37222, 28.96313, 28.96313),
+    (156400, 39479, 29.90576, 29.90576),
+    (157000, 42196, 30.02674, 30.02674),
+    (158500, 43007, 30.36396, 30.36396),
+    (159400, 39333, 30.56964, 30.56964),
+    (167500, 15291, 31.84853, 31.84853),
+)
+_STRADDLING = {"chrom": "6", "start": "26001343", "ref": "G", "alts": "A", "genotype": "A/G"}
+
+
+@pytest.fixture
+def avi_snapshot(tmp_path: Path) -> Path:
+    """A three-position AVI snapshot in the layout the real lane holds."""
+    root = tmp_path / "alphagenome_avi"
+    (root / "data").mkdir(parents=True)
+    pl.DataFrame(
+        [("chr6", *row) for row in _AVI_ROWS],
+        schema={
+            "chrom": pl.Categorical,
+            "pos": pl.UInt32,
+            "ref": pl.Categorical,
+            "alt0": pl.Int32,
+            "alt1": pl.Int32,
+            "alt2": pl.Int32,
+        },
+        orient="row",
+    ).write_parquet(root / "data" / "alphagenome_avi-chr6.parquet")
+    pl.DataFrame(
+        list(_AVI_KNOTS),
+        schema={
+            "raw_score_e5": pl.Int32,
+            "n": pl.UInt64,
+            "phred_lo": pl.Float64,
+            "phred_hi": pl.Float64,
+        },
+        orient="row",
+    ).write_parquet(root / "avi_knots.parquet")
+    (root / "release.json").write_text(json.dumps({"dataset": "2026-08-27"}))
+    return root
+
+
+def _hfe_copy(tmp_path: Path, *extra: dict[str, str]) -> Path:
+    target = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", target)
+    if extra:
+        path = target / "variants.csv"
+        with path.open(newline="", encoding="utf-8") as fh:
+            reader = csv.DictReader(fh)
+            fields = list(reader.fieldnames or [])
+            rows = list(reader)
+        for cells in extra:
+            row = dict.fromkeys(fields, "")
+            row.update(cells, state="neutral", conclusion="A probe row for this test.")
+            rows.append(row)
+        with path.open("w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+    return target
+
+
+def _rows_without_coordinates(spec: Path) -> list[str]:
+    with (spec / "variants.csv").open(newline="", encoding="utf-8") as fh:
+        return [
+            row["rsid"]
+            for row in csv.DictReader(fh)
+            if not (row["chrom"] and row["start"] and row["ref"] and row["alts"])
+        ]
+
+
+async def _impact(client, spec: Path, **arguments):
+    return (
+        await client.call_tool("check_variant_impact", {"spec_dir": str(spec), **arguments})
+    ).data
+
+
+def _impact_record(spec: Path) -> dict:
+    records = json.loads((spec / "verification.json").read_text())["records"]
+    return next(r for r in records if r["check"] == "variant_impact_agreement")
+
+
+async def test_variant_impact_decides_authored_rows_and_names_the_rows_it_never_looked_up(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    spec = _hfe_copy(tmp_path)
+    unplaced = _rows_without_coordinates(spec)
+    assert "rs1800562" in unplaced, "the fixture lost the row this test is about"
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot))
+    assert report.decided == ["6:26091590 G>A", "6:26091590 G>T"]
+    assert report.unplaced == unplaced
+    assert report.unanswered_by_reason == {"absent_from_snapshot": len(unplaced)}
+    assert report.dataset == "2026-08-27"
+    assert report.attested is True and report.skipped is None
+    assert report.record_unchanged is False
+    # The attestation counts labels: every unplaced row shares one, so they count once.
+    assert report.subjects == len(report.decided) + 1 == _impact_record(spec)["subjects"]
+    assert report.next_step.startswith(f"{len(unplaced)} row(s) carry no authored")
+    assert "No `threshold` was given" in report.next_step
+
+
+async def test_variant_impact_still_ignores_resolution_csv_upstream(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    """The guard on `checks._unplaced_rows`: red once upstream reads placement.
+
+    resolution.csv places rs1800562 at chr6:26092913 G>A and the snapshot holds that
+    position, yet upstream reports the row unanswered. When this fails, upstream reads
+    `resolution.csv` (compiler S242, our F305): take `unplaced` and its next-step sentence out
+    once that release is in our lock.
+    """
+    spec = _hfe_copy(tmp_path)
+    resolution = (spec / "resolution.csv").read_text()
+    assert "rs1800562,rs1800562,6,26092913,G," in resolution
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot))
+    assert "6:26092913 G>A" not in report.decided
+    assert "rs1800562" in report.unplaced
+
+
+async def test_variant_impact_on_a_module_with_no_variants_does_not_read_an_old_record(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    spec = _hfe_copy(tmp_path)
+    async with make_client(offline_settings()) as client:
+        await _impact(client, spec, snapshot=str(avi_snapshot))
+        header = (spec / "variants.csv").read_text().splitlines()[0]
+        (spec / "variants.csv").write_text(header + "\n")
+        report = await _impact(client, spec, snapshot=str(avi_snapshot))
+    assert _impact_record(spec), "the earlier run's record is the trap this test sets"
+    assert report.subjects == 0 and report.decided == [] and report.warnings == []
+    assert report.attested is False and report.skipped is None
+    assert report.record_unchanged is None
+    assert "does not apply" in report.next_step
+
+
+async def test_variant_impact_with_no_snapshot_is_a_skip_with_a_reason(
+    make_client, tmp_path: Path, monkeypatch
+) -> None:
+    empty = tmp_path / "no_cache"
+    empty.mkdir()
+    monkeypatch.setenv("JUST_DNA_PIPELINES_CACHE_DIR", str(empty))
+    monkeypatch.setenv("JUST_DNA_ALPHAGENOME_AVI_CACHE", str(empty / "alphagenome_avi"))
+    spec = _hfe_copy(tmp_path)
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec)
+    assert report.subjects == 0 and report.decided == []
+    assert report.skipped == "no_reference"
+    assert report.attested is True and report.record_unchanged is False
+    assert any("alphagenome build" in w for w in report.warnings)
+    assert report.next_step.count("Not compared") == 1
+
+
+async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_earlier_record(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    """A skip never displaces an earlier answer, so the report says the record is older."""
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(offline_settings()) as client:
+        first = await _impact(client, spec, snapshot=str(avi_snapshot))
+        second = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+    assert first.straddling == [] and first.record_unchanged is False
+    assert second.straddling == ["6:26001343 G>A"]
+    assert ("6:26001343 G>A", "offline") in {(u.variant, u.reason) for u in second.unanswered}
+    assert second.refined == []
+    assert second.record_unchanged is True
+    assert second.recorded_at == _impact_record(spec)["checked_at"]
+    assert "keeps the earlier record" in second.next_step
+
+
+async def test_variant_impact_refuses_over_the_cap_before_any_request(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError) as excinfo:
+            await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0, refinement_cap=0)
+    assert "over the cap of 0" in str(excinfo.value)
+
+
+async def test_variant_impact_asks_the_atlas_only_about_the_straddling_row(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    asked: list[tuple] = []
+
+    class _Atlas:
+        def score_variant(self, chrom, start, ref, alt, *, scorers):
+            asked.append((chrom, start, ref, alt, scorers))
+            return [SimpleNamespace(scorer=scorers[0], phred=3.1)]
+
+    monkeypatch.setattr(checks, "new_atlas_client", lambda gate: _Atlas())
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+    assert asked == [("6", 26001343, "G", "A", ("AVI_SCORE",))]
+    assert report.refined == ["6:26001343 G>A"]
+    assert report.skipped is None and report.attested is True
+
+
+async def test_a_failed_atlas_handshake_is_said_and_recorded_as_no_client(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    def _refuse(gate):
+        raise ExpressionUnavailable("the Atlas did not answer the handshake: probe")
+
+    monkeypatch.setattr(checks, "new_atlas_client", _refuse)
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+    assert report.warnings[0].startswith("the Atlas did not answer the handshake: probe")
+    assert ("6:26001343 G>A", "no_client") in {(u.variant, u.reason) for u in report.unanswered}
+    assert report.skipped == "offline", "upstream records a missing client as egress-less"
+
+
+def test_every_variant_impact_result_field_has_a_home_in_the_report() -> None:
+    """Upstream's dataclass against our map, two independent producers (RM175)."""
+    upstream = {f.name for f in dataclasses.fields(VariantImpactResult)}
+    assert "unanswered" in upstream, "the enumeration lost the field it is anchored on"
+    assert set(checks.IMPACT_FIELDS) == upstream
+    assert set(checks.IMPACT_FIELDS.values()) <= set(VariantImpactReport.model_fields)
+    assert "subjects" in VariantImpactReport.model_fields, "the property, carried by hand"

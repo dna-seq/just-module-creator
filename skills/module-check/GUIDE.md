@@ -107,6 +107,7 @@ check_literature_coverage(spec_dir="spec")  # which papers a variant-literature 
 check_pgx(spec_dir="spec", use="non_commercial")      # function_status vs PharmVar and CPIC
 check_clinpgx(spec_dir="spec", use="non_commercial")  # pharm_variants.csv evidence_level vs ClinPGx
 check_drug_labels(spec_dir="spec", use="non_commercial")  # gene/allele/drug claims vs regulators' labels
+check_variant_impact(spec_dir="spec")    # variants vs AlphaGenome's precomputed impact scores
 ```
 
 **Every one of these writes `verification.json` and none writes an authored cell.** `check_acmg` takes
@@ -129,6 +130,14 @@ and unlike `check_pgx` it writes no `licensing.csv` row. **Regulators disagree w
 clopidogrel and CYP2C19 four agencies say Actionable and the EMA Informative, so a finding is two
 authorities apart, never a defect in the row. A label stating no testing level is unknown, never a
 negative, and an `unplaced` position is a verdict the check declined to reach, not agreement.
+
+`check_variant_impact` reads `variants.csv` against AlphaGenome's precomputed impact (AVI) snapshot,
+offline. A PHRED `threshold` asks the AlphaGenome Atlas about the rows whose score interval spans it, and
+only those (needs `ALPHAGENOME_API_KEY`). **It reads authored coordinates only, never `resolution.csv`**:
+an rsID-only row is listed in `unplaced`, never looked up, and left out of `subjects`. Each row with no
+answer keeps its reason, and none is a low score. A model's score is evidence beside an authored
+`weight`, never authority over it. A skip never replaces an earlier answer in `verification.json`;
+`record_unchanged` says when the record on disk is an older run's.
 
 **Read the denominator, not the conflict list.** `check_pgx` answers `compared` and `routes` (which
 leg answered, snapshot or live); `check_clinpgx` answers `compared` and `not_checked`, which is null

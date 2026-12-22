@@ -664,6 +664,7 @@ def test_the_wrapped_table_never_says_a_wrapped_tool_is_cli_only() -> None:
         "pgx": "check_pgx",
         "clinpgx check": "check_clinpgx",
         "clinpgx check-labels": "check_drug_labels",
+        "alphagenome check": "check_variant_impact",
         "draft-repeats": "draft_from_strchive",
         "civic": "draft_from_civic",
         "mitomap": "draft_from_mitomap",

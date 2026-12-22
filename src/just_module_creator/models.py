@@ -5196,9 +5196,9 @@ class ImpactFindingRow(BaseModel):
 class UnansweredVariant(BaseModel):
     variant: str
     reason: str = Field(
-        description="Why there is no answer, as upstream gives it: `absent_from_snapshot`, "
-        "`offline` (nobody asked), `no_client`, `not_scored`, `unreachable`, or another "
-        "could-not-ask reason. None of them is a zero."
+        description="Why there is no answer, as upstream gives it (`absent_from_snapshot`, "
+        "`offline`, `no_client`, `not_scored`, a could-not-ask reason, ...). None of them "
+        "is a zero, and `absent_from_snapshot` on an `unplaced` row means never looked up."
     )
 
 
@@ -5211,8 +5211,15 @@ class VariantImpactReport(BaseModel):
 
     spec_dir: str
     subjects: int = Field(
-        description="Distinct variants the check had an opinion about: **the denominator** "
-        "the attestation publishes (a variant can be both decided and unanswered)."
+        description="Distinct variant labels the check had an opinion about: **the "
+        "denominator** the attestation publishes. Rows in `unplaced` share one label "
+        "upstream, so together they count once."
+    )
+    unplaced: list[str] = Field(
+        default_factory=list,
+        description="Rows with no authored chrom/start/ref/alts, by rsid. Upstream reads "
+        "authored coordinates only, never `resolution.csv`, so these were never looked "
+        "up, although `unanswered` gives them as `absent_from_snapshot`.",
     )
     decided: list[str] = Field(
         default_factory=list, description="Variants the local snapshot decided on its own."
@@ -5234,9 +5241,18 @@ class VariantImpactReport(BaseModel):
     mode: str | None = None
     skipped: str | None = Field(
         default=None,
-        description="The skip the attestation records (`no_reference`, `offline`, ...), "
-        "or null when the check ran. Upstream's result has no such field; this is read "
-        "back from `verification.json`.",
+        description="The skip key of the record `verification.json` holds after the call, "
+        "or null when that record says the check ran. Read back from disk: upstream's "
+        "result has no such field.",
+    )
+    recorded_at: str | None = Field(
+        default=None, description="`checked_at` of the record on disk after the call."
+    )
+    record_unchanged: bool | None = Field(
+        default=None,
+        description="True when this call left an earlier record as it was: a skip never "
+        "displaces an earlier answer while the authored bytes stand, so `skipped` then "
+        "describes that earlier run. Null when there is no record.",
     )
     warnings: list[str] = Field(default_factory=list)
     attested: bool = Field(
