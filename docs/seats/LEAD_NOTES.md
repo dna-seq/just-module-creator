@@ -4,6 +4,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~19:10 CET (october lead, session 21b84a1d), the person away:**
+
+- **Desk #927 answered: badge** (D5, 03a0db1, pushed; desk item taken). The 17 badge drafts went to the person's DM
+  in five batches (653972266 to 653972440). Their ✅ per module, or a note to redraw (Codex, from
+  `data/interim/logos/gen/<ns>__<module>/badge.prompt.txt`), comes back there. Then each production amend goes through
+  `registry_amend_version(logo_path=...)` with the owner's token (Anton's for his ten); this seat holds none for prod.
+- **The folder move (october-mx RM5)**: the bosun moves every clone to `/sources/X` at the person's word and restarts
+  the seats; told it (653971992) that this session's 06:13 CET release timer dies with a restart. A restarted lead
+  re-arms it (one-shot `CronCreate`, `13 6 23 12 *`) or, past 06:00, cuts at once.
+- Kit pin v0.1.402 (settings.local.json, untracked).
+
 **State at 2026-12-22 ~11:00 CET (october lead, session 21b84a1d), the person away:**
 
 - **A third fresh auditor read 86329b0**: its test changes all red on the parent; one assertion it had made dead
