@@ -26,6 +26,7 @@ from conftest import offline_settings
 #: Everything that speaks to a registry, and which instance it must default to.
 #: Writes rehearse; catalog reads ask the published world. `authenticate` is a
 #: write in this sense — it stores a credential *for* an instance.
+from just_module_creator import dryrun
 from just_module_creator.auth import (
     GATED_TOOLS,
     unauthenticated_result,
@@ -597,6 +598,8 @@ def test_an_offline_check_sends_unreachable_rsids_to_an_online_rerun() -> None:
     [line] = [u for u in out.unchecked if "could not be ASKED" in u]
     assert "offline=false" in line and "registry_caches" in line
     assert "live Ensembl did not answer" not in line
+    # RM178: the online re-run it points at is refused over the instance's subject cap.
+    assert "enrich_max_variants" in line and str(dryrun.ONLINE_CHECK_CAP_DEFAULT) in line
 
 
 def test_a_check_that_could_not_run_is_listed_not_dropped() -> None:

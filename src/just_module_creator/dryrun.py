@@ -26,6 +26,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from just_dna_registry.config import Settings as RegistryServerSettings
 from just_dna_registry.models.api import (
     AcmgCheck,
     AlleleMismatchEntry,
@@ -41,6 +42,11 @@ from just_dna_registry.models.api import (
 
 #: How many examples a line carries before it only counts the rest.
 _EXAMPLES = 5
+
+#: The registry's default cap on an ONLINE `/check` (its `enrich_max_variants`), read from the
+#: installed server package's settings rather than written here. A deployment may change it, so
+#: the sentence that names it says so (RM178).
+ONLINE_CHECK_CAP_DEFAULT: int = RegistryServerSettings.model_fields["enrich_max_variants"].default
 
 
 @dataclass
@@ -554,7 +560,9 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
             "lane, or a batch only ClinVar answered), so their absence is unchecked rather than "
             "established. An offline re-run gives the same answer: re-run with `offline=false`, "
             "and look for an `unreadable` lane in `registry_caches`, which the registry's "
-            "operator repairs."
+            "operator repairs. An online check is refused (HTTP 422) over the instance's "
+            f"`enrich_max_variants` subjects ({ONLINE_CHECK_CAP_DEFAULT} unless its operator "
+            "changed it); over that, these stay unchecked until the lane is repaired."
         )
     elif e.unreachable_rsids:
         out.causes["unreachable"] = list(e.unreachable_rsids)

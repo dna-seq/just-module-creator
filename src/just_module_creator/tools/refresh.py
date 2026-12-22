@@ -314,9 +314,10 @@ def _gnomad_did_not_answer(field: str) -> Callable[[Any], str | None]:
 def _frequency_differences(result: Any) -> str | None:
     # RM177: the frequencies pass compares each model term's stated `effect_allele_frequency`
     # with gnomAD's global one and reports what differs on its result, never in a row.
+    # `from_disk` is False by construction (RM178): an advisory reaches the report only on a
+    # completed refresh, and a pass that skipped offline sends the refresh to its restore.
     return frequency_differences_warning(
-        list(getattr(result, "model_frequency_differences", None) or []),
-        from_disk=bool(getattr(result, "skipped_offline", False)),
+        list(getattr(result, "model_frequency_differences", None) or []), from_disk=False
     )
 
 
