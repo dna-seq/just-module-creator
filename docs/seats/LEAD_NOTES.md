@@ -4,6 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~05:45 CET (october lead, session 2f9c5066), the person away:**
+
+- **Done and pushed**: RM176 (9c2e95f: `enrich_facts` carries `sources`, `model_frequency_differences`, ClinGen's
+  `dataset`, `mode`; `FACT_PASS_FIELDS`/`FACT_PASS_LEFT_OUT` held to upstream's dataclasses), RM177 (483f7b5:
+  `refresh_sidecar` says the same differences through `SidecarPass.advisory`; one wording in
+  `_shared.frequency_differences_warning`), LEAD.md's adoption paragraph (fef5aad). Suite 1625+ passed.
+- **F306 → compiler S243 → their RM631** (patch, high): gnomAD answers a multi-allelic rsID (rs334) with a pathless
+  error; the enricher reads it as an outage and the whole rsID resolution aborts. Seen live: `enrich_facts`
+  frequencies on a copy of `metaprs_cad` came back `unreachable`. Nothing to change here; re-run that live check
+  once RM631 is in our lock (no reference example states a training frequency, so the differences path ran only
+  in tests).
+- **Auditor** over RM166, RM170 to RM177 launched (this session); its findings are fixed before the cut.
+  Unreleased since 0.48.49: RM166, RM170 to RM177.
+- **Next, in order**: the auditor's findings, then a patch release (`scripts/release.sh`), then RM157/RM158.
+  RM164 blocked on desk #927. october shuts down Wed 2026-12-23 08:50 CET.
+
 **State at 2026-12-22 ~05:10 CET (october lead, session fbda35f1), the person away:**
 
 - **Done**: RM175 whole (f21c973, e5910f7, 70dfbda; pushed; suite 1622 passed): `check_variant_impact` and
