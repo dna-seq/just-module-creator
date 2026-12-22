@@ -1,0 +1,6 @@
+{
+  "https://www.ncbi.nlm.nih.gov/research/litvar2-api/variant/search/gene/HFE": {
+    "file": "gene_HFE.txt",
+    "status": 200
+  }
+}

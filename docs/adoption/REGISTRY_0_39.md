@@ -173,7 +173,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 |---|---|---|
 | "10. The enricher wrap" | not ours | which enricher entry points the registry calls; our own parity with the enricher is accounted in `INTEGRATION_0_<minor>.md` (format's notes) and CLAUDE.md §5 |
 | §10.1 What the registry calls, and for which surface | not ours | the registry's wrap; where its answer reaches us, the route rows above and the V rows below say so |
-| §10.2 What it does not wrap, and why | not ours, with one owed twin | the registry's buckets. Our own map of every enricher command is `cli_map.py` (held both ways by `tests/test_cli_map.py`): `draft-model-terms` → `draft_from_supplement`, `check-repeat-bands` → `check_repeat_bands`, `litvar coverage` → `check_literature_coverage`, `template` → `get_template`, `civic citations` and `clinvar-gkm currency` abstained with reasons; `clinpgx check-labels`, `alphagenome check`, `litvar gene` are not wrapped yet (RM175, on the V19 row) |
+| §10.2 What it does not wrap, and why | not ours | the registry's buckets. Our own map of every enricher command is `cli_map.py` (held both ways by `tests/test_cli_map.py`): `draft-model-terms` → `draft_from_supplement`, `check-repeat-bands` → `check_repeat_bands`, `litvar coverage` → `check_literature_coverage`, `template` → `get_template`, `civic citations` and `clinvar-gkm currency` abstained with reasons; `clinpgx check-labels` → `check_drug_labels`, `alphagenome check` → `check_variant_impact`, `litvar gene` → `lookup_litvar_gene` (RM175, on the V19 row) |
 | D12 (`/drafts` lends snapshots; `draft-model-terms` reads the author's own file) | not ours | the registry's decision; locally `draft_from_supplement` |
 
 ## The registry's verified gaps the note names
@@ -196,7 +196,7 @@ Each is the registry's to fix (their `verified.md` at `d555ff7`, filed in their 
 | V16 `opentargets enrich` reports counts only | not ours | `remote_derive` |
 | V17 `assertions` misreports an unusable ClinVar snapshot | not ours | `remote_derive` |
 | V18 `enrich()` never handed `declared_use` | not ours | server-side enrich (`registry_check`, `registry_publish`) |
-| V19 three upstream checks with no route | owed: RM175 | locally `check-repeat-bands` is `check_repeat_bands`; `clinpgx check-labels` and `alphagenome check` are `cli_map._NOT_YET` ("a gap rather than a decision"), as is `litvar gene` (V50's) |
+| V19 three upstream checks with no route | carried | locally `check-repeat-bands` is `check_repeat_bands`; RM175 wrapped the three `cli_map` had marked not yet: `clinpgx check-labels` → `check_drug_labels`, `alphagenome check` → `check_variant_impact` (`tests/test_checks.py`), `litvar gene` (V50's) → `lookup_litvar_gene` (`tests/test_litvar_gene.py`); `cli_map._NOT_YET` is gone |
 | V21 `/hint/old-assembly` charged to `ncbi` | not ours | not reached: `lookup_old_assembly` asks directly |
 | V22 `assertions` summary omits `not_asked` | not ours | `remote_derive` |
 | V24 `/drafts` drops `unjudged_links` | not ours | `remote_draft(source="clinvar")` |
@@ -214,6 +214,6 @@ Each is the registry's to fix (their `verified.md` at `d555ff7`, filed in their 
 | V40 no guard reads `DRAFT_PROVIDERS` | not ours | registry's test |
 | V45 no recorded decision on upstream's keyed readers | not ours | registry's decision record |
 | V49 resolver keeps `sequences=None` if built early | not ours | server-side enrich |
-| V50 LitVar has no route | not ours | `litvar coverage` is wrapped here (`check_literature_coverage`); `litvar gene` is RM175's |
+| V50 LitVar has no route | not ours | `litvar coverage` is wrapped here (`check_literature_coverage`), and `litvar gene` as `lookup_litvar_gene` (RM175) |
 | V52 `/lanes/cpic` offers `chrom` on `genes` | not ours | `registry_lane_lookup` |
 | V1 to V54 (the note's range for its verified list) | not ours | the ids the note names are the rows above; V54 (version card lacks `panel_provenance`) is the registry console's |

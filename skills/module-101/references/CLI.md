@@ -53,6 +53,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | `acmg_sf` vs the ACMG SF list | `check_acmg` | `check-acmg` |
 | repeat bands vs STRchive | `check_repeat_bands` | `check-repeat-bands` |
 | which papers an index holds per locus | `check_literature_coverage` | `litvar coverage` |
+| which variants a literature index holds under a gene | `lookup_litvar_gene` | `litvar gene` |
 | a module's variants vs AlphaGenome's impact scores | `check_variant_impact` | `alphagenome check` |
 | **fact tables from ClinGen / ClinVar / STRchive** (first fill or re-derive) | `refresh_sidecar(sidecar="gene_validity.csv")`, `refresh_sidecar(sidecar="clinical_assertions.csv")` | `gene-validity`, `strchive-validity`, `assertions` |
 | **published GWAS effect sizes** | `enrich_gwas_effects` | `gwas` |
@@ -128,7 +129,7 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `check-repeat-bands <dir>` | an authored repeat band table vs STRchive. Reads a provisioned snapshot with no flag |
 | `clinpgx check-labels <dir>` | a drug claim vs five regulators' labels. Wrapped as `check_drug_labels`; `use` is required there, as on the other PGx checks |
 | `alphagenome check <spec>` | a module's variants vs AlphaGenome's precomputed impact scores. Reports, never repairs; offline unless `--threshold` names a cut the local snapshot cannot decide, and it refuses to refine more than `--refinement-cap` rows over the network. Wrapped as `check_variant_impact`; it reads authored coordinates only, never `resolution.csv` |
-| `litvar coverage\|gene` | which papers a variant-literature index holds for a module's alleles, and at which tier. Reports only |
+| `litvar coverage\|gene` | which papers a variant-literature index holds for a module's alleles, and at which tier. Reports only. Wrapped as `check_literature_coverage` and `lookup_litvar_gene` |
 | `draft-repeats <dir>` | STRchive → `repeat_alleles.csv` identity rows |
 | `draft-model-terms <dir> --file F --model M --source S --use U` | a paper's supplementary table → `model_terms.csv` for one local score, plus its `meta.csv` outcome; strand checked against Ensembl, an unsettled term stubbed |
 | `hint variant\|citation\|trait\|gene` | look up one identifier. Writes nothing. `--json`, `--offline`, `--ambiguity`, `--frequencies` |

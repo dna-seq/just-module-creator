@@ -5296,7 +5296,12 @@ class LitvarGeneReport(BaseModel):
         "symbol. `unchecked`: not asked, or no answer (see `reason`), which says nothing "
         "about what LitVar holds."
     )
-    reason: str | None = None
+    reason: str | None = Field(
+        default=None,
+        description="Why `unchecked`: `offline`, `unreadable`, or upstream's could-not-ask "
+        "reason (`unreachable`, `retired`).",
+    )
+    detail: str | None = None
     total_nodes: int | None = None
     tiers: list[LitvarTierRow] = Field(default_factory=list)
     without_identity: int | None = Field(

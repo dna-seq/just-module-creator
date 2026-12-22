@@ -145,10 +145,11 @@ GROUPS: tuple[Group, ...] = (
             "lookup_identifier",
             "search_trait_terms",
             "lookup_allele_identity",
+            "lookup_litvar_gene",
             "lookup_old_assembly",
             "variants_in_region",
         ),
-        8268,
+        9680,
     ),
     # The three checks that ask a catalogue about an authored cell and write only the
     # attestation. They are grouped by what they ask rather than by what they cost:

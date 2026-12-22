@@ -69,6 +69,7 @@ _AUTHORING: dict[str, str] = {
     f"{ENRICHER} clinpgx check-labels": "check_drug_labels",
     f"{ENRICHER} alphagenome check": "check_variant_impact",
     f"{ENRICHER} litvar coverage": "check_literature_coverage",
+    f"{ENRICHER} litvar gene": "lookup_litvar_gene",
     f"{ENRICHER} hint variant": "lookup_variant",
     f"{ENRICHER} hint citation": "lookup_citation",
     f"{ENRICHER} hint gene": 'lookup_identifier(kind="gene")',
@@ -102,7 +103,6 @@ _SIGNING = (
     "signing is the key holder's act and deliberately not wrapped: a server that held the "
     "private key would sign whatever its caller asked"
 )
-_NOT_YET = "not wrapped yet; parity is the default, so this is a gap rather than a decision"
 _ABSTAINED: dict[str, str] = {
     f"{COMPILER} keygen": _SIGNING,
     f"{COMPILER} sign": _SIGNING,
@@ -120,7 +120,6 @@ _ABSTAINED: dict[str, str] = {
         "generates the Atlas gRPC bindings once per source checkout; a released wheel "
         "carries them already"
     ),
-    f"{ENRICHER} litvar gene": _NOT_YET,
     f"{ENRICHER} clinvar-gkm lookup": (
         "a diagnostic lookup of the placement witness every enrich already asks: its answer is "
         "recorded on each resolution.csv row (`placement_witness`, `placement_verdict`), and a "

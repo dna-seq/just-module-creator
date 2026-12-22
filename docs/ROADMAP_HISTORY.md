@@ -9,6 +9,13 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM175 — wrap the three enricher commands `cli_map` marks not yet: `clinpgx check-labels`, `alphagenome check`, `litvar gene`
+
+**State:** done 2026-12-22 (lead), residuals: F305 (take `unplaced` out of `check_variant_impact` once compiler S242 is in our lock) · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V19, V50, §10.2):
+`cli_map._NOT_YET` says "a gap rather than a decision" for all three, and no roadmap item held them. Before building,
+read `docs/just-dna-format-pending-fixes.md`'s `alphagenome check` paragraph (it states a reason, no AVI lane, that
+`cli_map` does not), and settle which text is current. Each a tool or a written reason, per CLAUDE.md §5. Built as three tools: `check_drug_labels`, `check_variant_impact`, `lookup_litvar_gene`; `cli_map._NOT_YET` is gone.
+
 ## RM174 — `lookup_variant` carries the enricher's rsID warning, release and history targets
 
 **State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V13's local twin):

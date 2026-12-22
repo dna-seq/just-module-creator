@@ -47,7 +47,9 @@ from just_dna_enricher.gene_spans import SPAN_REASONS, GeneSpanError, gene_span
 from just_dna_enricher.grch37 import recover_rsid
 from just_dna_enricher.lane_io import LaneInspectionError
 from just_dna_enricher.literature import EuropePmcClient
+from just_dna_enricher.litvar import LitvarError, LitvarNode, LitvarUnavailable
 from just_dna_enricher.locations import resolve_ensembl_reference
+from just_dna_enricher.net import could_not_ask_reason
 from just_dna_enricher.resolver import EnsemblReferenceError
 from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
 from just_dna_format.vrs import contig_length, normalize_chrom
@@ -75,6 +77,9 @@ from just_module_creator.models import (
     LintAlteration,
     LintFinding,
     LiteratureSearchResult,
+    LitvarGeneReport,
+    LitvarNodeRow,
+    LitvarTierRow,
     NamespaceAvailability,
     OldAssemblyRecovery,
     OpenAccessResult,
@@ -1144,8 +1149,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             # (`GET /modules/groups`) are the vocabulary, read from it, never a list kept here.
             known = await run_sync(lambda: _listing_groups(client_for(target, settings)))
             raise ToolError(
-                f"Registry error: {refused}. `group` takes the groups {target} defines: "
-                f"{known}." if known else f"Registry error: {refused}."
+                f"Registry error: {refused}. `group` takes the groups {target} defines: {known}."
+                if known
+                else f"Registry error: {refused}."
             ) from refused
         if payload is None:
             raise ToolError(
@@ -2242,6 +2248,62 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             note=note,
         )
 
+    # RM175: `litvar gene` (registry 0.39's V19). It writes nothing, so it sits here beside
+    # the other LitVar read rather than among the checks. `LitvarUnavailable` subclasses
+    # `LitvarError`, so it is caught first: parent-first would make the outage arm dead
+    # code (`tests/test_passes.py` walks the AST for that). A listing upstream could not
+    # parse is unchecked too: nothing is known about what LitVar holds.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="List the variants LitVar holds under a gene",
+            read_only_hint=True,
+            idempotent_hint=True,
+            open_world_hint=True,
+        )
+    )
+    async def lookup_litvar_gene(
+        gene: str, limit: int = 50, offline: bool = False
+    ) -> LitvarGeneReport:
+        """List every node LitVar2 holds under a gene symbol, by tier. One NCBI request.
+
+        A node is one identity LitVar mined from the literature, at the tier upstream gives
+        it (an rsID, a ClinGen allele id, the gene itself, or a bare text mention).
+        `state` keeps three answers apart: `answered`, `none` (LitVar holds no node under
+        this symbol) and `unchecked` (offline, or no readable answer; `reason` says which),
+        which says nothing about what LitVar holds.
+
+        Per tier, `paper_node_links` sums the paper counts the listing stated and `counted`
+        says how many nodes stated one: a node that stated none is not a zero, and one paper
+        under two nodes counts twice. `without_identity` counts nodes with neither an rsID
+        nor a ClinGen id, which no row can be joined on. `nodes` holds up to `limit` nodes,
+        most papers first; `total_nodes` is the whole count.
+        """
+        symbol = gene.strip()
+        if not symbol:
+            raise ToolError("Give a gene symbol, e.g. HFE.")
+        if limit < 0:
+            raise ToolError("limit is how many nodes to list: 0 or more.")
+        if offline_for(settings, offline):
+            report = LitvarGeneReport(gene=symbol, state="unchecked", reason="offline")
+        else:
+            try:
+                found = await run_sync(lambda: services.litvar().gene_nodes(symbol))
+            except LitvarUnavailable as exc:
+                report = LitvarGeneReport(
+                    gene=symbol,
+                    state="unchecked",
+                    reason=could_not_ask_reason(exc),
+                    detail=str(exc),
+                )
+            except LitvarError as exc:
+                report = LitvarGeneReport(
+                    gene=symbol, state="unchecked", reason="unreadable", detail=str(exc)
+                )
+            else:
+                report = _litvar_gene_report(symbol, found, limit)
+        report.next_step = _litvar_gene_next_step(report)
+        return report
+
 
 async def _allele_ids(
     services: NetworkServices, rsid: str | None, offline: bool
@@ -2266,6 +2328,76 @@ async def _allele_ids(
         node_id=answer.node_id,
         reason=answer.reason,
         refusal=alleles.CAID_REFUSAL,
+    )
+
+
+#: Every `LitvarNode` field, and the `LitvarNodeRow` field that carries it (RM175).
+#: `tests/test_litvar_gene.py` holds the keys to upstream's dataclass.
+LITVAR_NODE_FIELDS: dict[str, str] = {
+    "node_id": "node_id",
+    "tier": "tier",
+    "rsid": "rsid",
+    "clingen_id": "clingen_id",
+    "name": "name",
+    "genes": "genes",
+    "pmid_count": "pmid_count",
+}
+
+
+def _litvar_node_row(node: LitvarNode) -> LitvarNodeRow:
+    return LitvarNodeRow(
+        **{ours: getattr(node, theirs) for theirs, ours in LITVAR_NODE_FIELDS.items()}
+    )
+
+
+def _litvar_gene_report(gene: str, found: list[LitvarNode], limit: int) -> LitvarGeneReport:
+    """Group a gene's nodes by the tier upstream gave each; no tier list of ours."""
+    if not found:
+        return LitvarGeneReport(gene=gene, state="none", total_nodes=0, without_identity=0)
+    by_tier: dict[str, list[LitvarNode]] = {}
+    for node in found:
+        by_tier.setdefault(node.tier, []).append(node)
+    tiers = [
+        LitvarTierRow(
+            tier=tier,
+            nodes=len(nodes),
+            counted=sum(1 for n in nodes if n.pmid_count is not None),
+            paper_node_links=sum(n.pmid_count for n in nodes if n.pmid_count is not None),
+        )
+        for tier, nodes in sorted(by_tier.items())
+    ]
+    ranked = sorted(found, key=lambda n: (n.pmid_count is None, -(n.pmid_count or 0), n.node_id))
+    return LitvarGeneReport(
+        gene=gene,
+        state="answered",
+        total_nodes=len(found),
+        tiers=tiers,
+        without_identity=sum(1 for n in found if not n.rsid and not n.clingen_id),
+        nodes=[_litvar_node_row(n) for n in ranked[:limit]],
+    )
+
+
+def _litvar_gene_next_step(report: LitvarGeneReport) -> str:
+    if report.state == "unchecked" and report.reason == "offline":
+        return (
+            "Not asked: offline. LitVar is a live NCBI service with no snapshot, so this "
+            "says nothing about what it holds."
+        )
+    if report.state == "unchecked":
+        return (
+            f"No answer from LitVar (`{report.reason}`): {report.detail}. Nothing is known "
+            "about what it holds; ask again later."
+        )
+    if report.state == "none":
+        return (
+            f"LitVar holds no node under `{report.gene}`. That is LitVar's answer, not the "
+            "literature's: check the symbol is current with `lookup_identifier`."
+        )
+    return (
+        f"{report.total_nodes} node(s) at {len(report.tiers)} tier(s); `nodes` lists "
+        f"{len(report.nodes)}, most papers first. A count is paper-node links as the listing "
+        "stated them, not distinct papers. Which papers back one of your rows is "
+        "`check_literature_coverage`'s question, per locus."
     )
 
 
@@ -2339,7 +2471,7 @@ def _trait_term_search(
             next_step += (
                 f" {len(empty)} obsolete term(s) name no replaced-by, which is not a dead end: "
                 "the ontology's record may list terms to consider, which this search does not "
-                "carry; `lookup_identifier(kind=\"trait\")` on each lists them (`consider`)."
+                'carry; `lookup_identifier(kind="trait")` on each lists them (`consider`).'
             )
         next_step += ' Confirm the one you choose with lookup_identifier(kind="trait").'
         if result.failures:
