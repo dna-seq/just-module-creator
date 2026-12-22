@@ -14,6 +14,7 @@ anyone, only through `TestClient`.
 from __future__ import annotations
 
 import dataclasses
+import inspect
 import io
 import json
 import re
@@ -1224,6 +1225,25 @@ def test_which_link_placed_it_and_whether_currency_was_asked_live_cross_the_seam
     assert (unasked["source"], unasked["rsid_live_asked"]) == (None, None)
     for name in ("source", "rsid_live_asked"):
         assert name in models.VariantLookup.model_fields
+
+
+def test_rsid_state_names_the_states_upstream_declares_and_live_asked_points_at_the_ledger():
+    """F296: the field once listed `current`, a word nothing returns, while every healthy rsID
+    answered `live`. Upstream declares the vocabulary only in a comment on `RsidStatus.state`, so
+    this reads that comment (the producer) and holds our description (the consumer) to it.
+    F297: `rsid_live_asked` is true for a batch the answer store replayed without a request, so its
+    description sends the reader to `answer_usage`, a field of the same answer."""
+    source = inspect.getsource(RsidStatus)
+    declared = re.search(r"^\s*state: str\s*#\s*(.+)$", source, re.MULTILINE)
+    assert declared, "upstream's comment on RsidStatus.state moved: re-read the vocabulary"
+    states = {word.strip() for word in declared.group(1).split("|")}
+    assert "live" in states and len(states) >= 4, states
+    fields = models.VariantLookup.model_fields
+    described = set(re.findall(r"[a-z]+", fields["rsid_state"].description or ""))
+    assert states <= described, states - described
+    assert "current" not in described, "a word upstream does not return"
+    assert "answer_usage" in (fields["rsid_live_asked"].description or "")
+    assert "answer_usage" in fields
 
 
 def _split_merge() -> VariantHint:

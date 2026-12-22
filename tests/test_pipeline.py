@@ -14,6 +14,7 @@ from importlib.metadata import version
 import pytest
 from conftest import REFERENCE_EXAMPLES
 from fastmcp.exceptions import ToolError
+from just_dna_format.manifest import MARKETPLACE_COMPILED_BY
 
 from just_module_creator import dryrun
 
@@ -121,6 +122,22 @@ async def test_a_compile_names_the_just_dna_releases_it_ran_on(client, spec_dir,
         "just-dna-enricher",
     )
     assert result.data.built_with == {name: version(name) for name in named}
+
+
+async def test_the_artifact_names_the_plugin_that_compiled_it(client, spec_dir, tmp_path):
+    """F298: `built_with` reached the caller and not the artifact, whose `compiled_by` was null,
+    so a consumer reading only the manifest could not tell which plugin release wrote it. The
+    value can never be the registry's trusted one, so a local artifact still verifies as local
+    and fails a registry-only verify, as before."""
+    out = tmp_path / "out"
+    result = await client.call_tool(
+        "compile_module", {"spec_dir": str(spec_dir), "output_dir": str(out), "strict": False}
+    )
+    assert result.data.success
+    compilation = json.loads((out / "manifest.json").read_text())["compilation"]
+    assert compilation["compiled_by"] == f"just-module-creator {version('just-module-creator')}"
+    assert compilation["compiled_by"] != MARKETPLACE_COMPILED_BY
+    assert compilation["compiler_version"] == f"just-dna-compiler {version('just-dna-compiler')}"
 
 
 async def test_an_output_dir_inside_the_spec_is_warned_about_and_still_compiles(

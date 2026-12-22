@@ -574,7 +574,11 @@ def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServi
                 )
             )
             result.title = getattr(hint, "title", None)
-            result.findings.extend(to_findings(getattr(hint, "findings", [])))
+            result.findings.extend(
+                quotes.availability_findings(
+                    to_findings(getattr(hint, "findings", [])), pmid, result.text_source
+                )
+            )
             refusal = quotes.title_refusal(quote, result.title)
             if refusal:
                 result.refused = refusal

@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from just_dna_enricher.literature import quote_matches
 
 from just_module_creator import prune
+from just_module_creator.models import OURS, LintFinding
 
 STUDIES = prune.STUDIES
 QUOTE = "provenance_quote"
@@ -132,6 +133,43 @@ def title_refusal(quote: str, title: str | None) -> str | None:
             "passage that states this row's claim. Nothing was written."
         )
     return None
+
+
+#: The opening of upstream's note when Europe PMC lists the paper as not open access and has its
+#: abstract (`just_dna_enricher.lookup`, the availability check). It says the caller's options
+#: before the caller chose one, so it is true of an abstract-only check and false once this call
+#: checked a fuller text (F290). Matched by its opening words because upstream's finding carries
+#: no code; `tests/test_write_quote.py` produces it with upstream's own `lookup_citation`, so a
+#: reworded note fails there rather than passing through unseen.
+NOT_OPEN_ACCESS = "not open access:"
+
+
+def availability_findings(
+    findings: list[LintFinding], pmid: str, text_source: str | None
+) -> list[LintFinding]:
+    """The citation lookup's findings, its open-access note restated for the text this call read.
+
+    Unchanged when the check read only the abstract (or nothing), where upstream's note is the
+    honest one. Otherwise the note goes and one line of ours says what it meant here: Europe PMC
+    does not list the paper as open access, and the quote was checked against the text named.
+    """
+    if text_source in (None, "abstract"):
+        return findings
+    kept = [f for f in findings if not f.message.startswith(NOT_OPEN_ACCESS)]
+    if len(kept) == len(findings):
+        return findings
+    kept.append(
+        LintFinding(
+            source=OURS,
+            level="info",
+            message=(
+                f"Europe PMC does not list PMID {pmid} as open access, but this call retrieved "
+                f"its {text_source} text and checked the quote against that, not against the "
+                "abstract alone."
+            ),
+        )
+    )
+    return kept
 
 
 def verbatim(quote: str, text: str) -> bool:

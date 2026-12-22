@@ -6,6 +6,66 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
+
+**Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** fixed here, unreleased until 0.48.52: `compile_pinned` passes `compiled_by="just-module-creator <release>"`, which can never equal `marketplace-server`, is outside `artifact.digest` and outside the release records' comparison. · Asset `assets/compile_built_with`.
+
+The new field does what it says to the caller. A strict compile of `data/interim/r82_quote` (a copy of `assets/fto_bmi` carrying the written `provenance_quote`) at 16:00:10Z answers
+
+```
+"built_with": {"just-module-creator": "0.48.46", "just-dna-format": "0.12.1",
+               "just-dna-compiler": "0.12.0", "just-dna-enricher": "0.12.0"}
+```
+
+and its description reads *"The plugin and just-dna releases (format, compiler, enricher) this server compiled with … `toolchain` names only polars and python; this names the rest."*
+
+The artifact it wrote in the same call does not carry any of it. `manifest.json`'s `compilation` block has `compiler_version: "just-dna-compiler 0.12.0"`, `toolchain: {"polars": "1.44.2", "python": "3.14.8"}` — and **`compiled_by: null`**. The string `built_with` appears nowhere in the manifest.
+
+That is the half of [#12](https://github.com/dna-seq/just-module-creator/issues/12) a consumer meets: its own complaint was that *"a consumer whose own environment had moved to a newer just-dna saw nothing saying its artifact was written by the plugin's older one, nor which cached plugin copy served the session"*, and a consumer reads the manifest, not this session's tool result.
+
+Upstream already has the slot and we pass nothing into it: `just_dna_compiler.compile_module(..., compiled_by=…)` is *"Provenance tag for the manifest (e.g. marketplace-server)"*, and `_shared.compile_pinned` calls upstream with `resolve_with_ensembl`, `ensembl_cache` and `strict` only. Nothing in the plugin reads or writes `compiled_by`.
+
+What to write there is a decision, not an obvious fill, which is why this is reported rather than patched: the compiler's own verify can *"Demand compile_success and compiled_by=marketplace-server"* for a server-built artifact (`just_dna_compiler/cli.py:260`), so a local tag has to be one that cannot be mistaken for the registry's.
+
+## F290 — `write_provenance_quote` says the quote could only be checked against the abstract, in the same answer that checked it against the fulltext
+
+**Found:** 2026-12-21 00:04-00:06Z, tester, plugin 0.48.45, installed copy, host MCP · **Severity:** low (the write is correct; the reader is told the check was weaker than it was) · **Status:** our half fixed here, unreleased until 0.48.52: when the check read more than the abstract, upstream's open-access note is replaced by one line of ours naming the text checked; an abstract-only check keeps it. The upstream half (the sentence states the caller's options as a finding) is the liaison's to file. · Asset `assets/quote_write_checked`.
+
+Writing a located passage into `assets/fto_bmi`'s one row (PMID 26287746, rs1421085) returns `text_source: "pmc_bioc"`, `verbatim: true` and `rows_written: 1`, and beside it this finding, carried from upstream's citation lookup: *"not open access: a quote can only be checked against the abstract, where a miss is not a verdict"*. The passage was checked against the whole article.
+
+Europe PMC marks the paper not open access and has no fulltext for it; our fetch falls through to PMC's BioC copy, which is why `text_source` is `pmc_bioc`. Upstream emits the sentence whenever `open_access is False` and an abstract exists (`just_dna_enricher/lookup.py`), with no knowledge of what the caller then retrieved — true where it is written, false where we carry it.
+
+Both halves are small. Ours: the note belongs with the retrieval that justified it, so an answer whose `text_source` is not `abstract` either drops it or says what it really means (Europe PMC does not list this paper as open access; the check used PMC's copy). Upstream's: the sentence states the caller's options rather than its own finding.
+
+The refusals themselves hold, and the write is clean: a paraphrase one word off is refused, the article's own title is refused although verbatim, a key the module does not carry is refused before any request, `quote=null` clears offline and keeps `curator`, and the published log line carries a hash and a length, no path and no paste.
+
+## F297 — `rsid_live_asked: true` on an answer whose own usage line says the dbSNP batch was replayed, not asked
+
+**Found:** 2026-12-21 15:54-15:58Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the truth is in `answer_usage`, in the same answer) · **Status:** our half fixed here, unreleased until 0.48.52: the description says true does not mean a request went out and points at `answer_usage` (`live=0`). The upstream half (a store replay is not a live ask) is the liaison's to file. · Asset `assets/region_rows_and_rsid_currency`.
+
+The field, new in 0.48.46: *"Whether `rsid_state` came from a live dbSNP batch: true a completed one, false the batch failed and the dbSNP history lane answered instead (an outage), null no live batch was asked (an offline lookup). The same state from opposite histories."*
+
+Two `lookup_variant` calls four minutes apart, both `rsid_live_asked: true`:
+
+| rsID | `rsid_live_asked` | that answer's own `answer_usage` |
+|---|---|---|
+| rs1800562 (HFE C282Y) | true | `Answer store … db=snp release=Build250306-1408.1 stored=1 live=0` |
+| rs1061170 (CFH Y402H) | true | `Answer store … db=snp release=Build250306-1408.1 stored=0 live=1` |
+
+The first spent no request: the answer store replayed a stored `esummary` under a pinned release, so nothing was asked of dbSNP, and the flag that exists to say whether it was reads the same as for the call that did ask. Upstream sets it from `batch.failure is None` (`just_dna_enricher/identifiers.py:882`) and its own docstring names one such case — *"A completed batch sets `live_asked=True` even when history supplies the verdict"* — while the store's replay is a third case neither text names.
+
+The value's job is attribution, which this layer's rule puts above convenience: a routed answer may not hide who answered it. Ours: say what `true` means (a batch that completed, which the answer store may have served without egress) and point at `answer_usage` for whether anything was spent. Upstream's: a replay is not a live ask, and the two deserve different values.
+
+## F296 — `lookup_variant` documents an `rsid_state` value it never returns
+
+**Found:** 2026-12-21 15:54-15:58Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (an author switching on the documented word matches nothing) · **Status:** fixed here in 29ab256 (RM174; unreleased until 0.48.52): the description uses upstream's own words (live, merged, withdrawn, absent), and `test_rsid_state_names_the_states_upstream_declares_and_live_asked_points_at_the_ledger` holds it to the comment on upstream's `RsidStatus.state`. The value's own defect (F191) is upstream's. · Asset `assets/region_rows_and_rsid_currency`.
+
+The field: *"current | merged | withdrawn | absent — or null if unchecked."* Both real calls answered `rsid_state: "live"`, for rs1800562 and rs1061170.
+
+`live` is upstream's word (`just_dna_enricher/identifiers.py:174`, `state: str  # live | merged | absent | withdrawn`), passed through untouched (`routing.py:468`, `getattr(status, "state", None)`), and the registry client switches on it too (`just_dna_registry/client_cli.py:1314`, `report.rsid_state != "live"`). Nothing anywhere maps `live` to `current`, so the one state an author meets on a healthy rsID is the one the description does not list, and the word it does list is returned by nothing.
+
+The line dates from the server's first commit (`a6dd6d9`, 2026-08-11), so it has never matched. It is also a vocabulary written into a description by hand, which is what §2 asks us to generate or guard rather than keep. `F191` is the other defect on this field and is upstream's: the value `live` itself is wrong for an rsID dbSNP classifies unsupported. Naming the word correctly does not settle that, and settling that does not name the word.
+
 ## F311 — `provision_lanes` and `provision_mb` are described as what it would cost *here*, and come from an answer that cannot know
 
 **Found:** 2026-12-22 05:15-05:30Z, tester, plugin 0.48.51, installed copy, stdio · **Severity:** medium (an author sizing a laptop seat reads `0` for a 15 GB pull) · **Status:** fixed here (lead, unreleased): both descriptions now say the figures are the instance's own cost and point at `provision_caches` for this machine. Not upstream's: the registry's model says "on this box" (its own), and `services/enrich.py` computes it from the instance's lanes. Rejected: filling them locally (two producers under one name) and renaming them. Asset `assets/registry_caches_provision_cost`.

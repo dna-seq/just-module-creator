@@ -108,6 +108,19 @@ def resolve_dir(raw: str, settings: Settings, *, must_exist: bool = True) -> Pat
     return path
 
 
+def compiled_by() -> str:
+    """The manifest's `compilation.compiled_by` for a compile this server runs (F298, issue #12).
+
+    The plugin and its release, so a consumer reading only the artifact learns which plugin copy
+    wrote it; `compiler_version` and `toolchain` beside it name the rest. Upstream leaves the field
+    null for a local compile, and verifies a registry download by its one trusted value,
+    `marketplace-server`, which the registry's own rebuild stamps: this string can never equal it,
+    so a local artifact still reads as local. It is outside `artifact.digest` and outside the
+    release records' comparison ("an environment fact"), so no digest or signature moves.
+    """
+    return f"just-module-creator {_BUILT_WITH['just-module-creator']}"
+
+
 def compile_pinned(spec_dir: Path, output_dir: Path, *, strict: bool) -> CompilationResult:
     """The one call this package makes to upstream's compile, with resolution held on.
 
@@ -116,7 +129,12 @@ def compile_pinned(spec_dir: Path, output_dir: Path, *, strict: bool) -> Compila
     row with `chrom=None` and still succeeds (CLAUDE.md §2, upstream `S14`).
     """
     return compiler.compile_module(
-        spec_dir, output_dir, resolve_with_ensembl=True, ensembl_cache=None, strict=strict
+        spec_dir,
+        output_dir,
+        resolve_with_ensembl=True,
+        ensembl_cache=None,
+        strict=strict,
+        compiled_by=compiled_by(),
     )
 
 

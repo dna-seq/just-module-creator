@@ -989,7 +989,8 @@ class CompileReport(_NamesUpstreamCommands):
         description="The plugin and just-dna releases (format, compiler, enricher) this server "
         "compiled with, read when it started. `toolchain` names only polars and python; this "
         "names the rest. Your own environment's versions say nothing about it: the compile runs "
-        "in the plugin's.",
+        "in the plugin's. The artifact's manifest carries the plugin's half as "
+        "`compilation.compiled_by`.",
     )
     resolution_signature: str | None = Field(default=None, description="Signature of resolution.")
     fully_resolved: bool | None = Field(
@@ -1277,7 +1278,9 @@ class VariantLookup(BaseModel):
         default=None,
         description="Whether `rsid_state` came from a live dbSNP batch: true a completed one, "
         "false the batch failed and the dbSNP history lane answered instead (an outage), null "
-        "no live batch was asked (an offline lookup). The same state from opposite histories.",
+        "no live batch was asked (an offline lookup). The same state from opposite histories. "
+        "True does not mean a request went out: the answer store may have replayed a stored "
+        "batch under a pinned release, and `answer_usage` says which (`live=0`).",
     )
     source: str | None = Field(
         default=None,

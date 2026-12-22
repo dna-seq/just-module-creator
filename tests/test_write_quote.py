@@ -23,8 +23,11 @@ from pathlib import Path
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher import lookup as upstream_lookup
+from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.lookup import CitationHint
 
+from just_module_creator import quotes
 from just_module_creator.models import FullTextResult
 from just_module_creator.tools import provenance
 
@@ -194,6 +197,75 @@ async def test_a_miss_in_an_abstract_is_unchecked_not_a_paraphrase(
     assert out.verbatim is None
     assert out.refused and "unchecked" in out.refused and "abstract" in out.refused
     assert (spec / "studies.csv").read_bytes() == raw
+
+
+class _PubMed:
+    """PubMed's esummary for one PMID: the title only, as `bibliographic` reads it."""
+
+    def __init__(self, title: str) -> None:
+        self.title = title
+
+    def esummary(self, db, ids):
+        return {ids[0]: {"title": self.title, "articleids": []}}
+
+    def close(self) -> None:
+        pass
+
+
+class _NotOpenAccess:
+    """Europe PMC's record for a paper it lists as not open access, with an abstract."""
+
+    def lookup(self, ids):
+        return {ids[0]: {"is_open_access": False, "abstract": "an abstract"}}
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.mark.parametrize(
+    ("source", "pmid", "text", "quote", "title", "kept"),
+    [
+        ("pmc_bioc", SHERLOC_PMID, SHERLOC, SHERLOC_PASSAGE, SHERLOC_TITLE, False),
+        ("abstract", PMID, ABSTRACT, PASSAGE, TITLE, True),
+    ],
+)
+async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
+    make_client, monkeypatch, spec: Path, tmp_path: Path, source, pmid, text, quote, title, kept
+) -> None:
+    """F290: upstream's citation lookup says a paper Europe PMC lists as not open access can only
+    be checked against its abstract. True when the abstract is what came back; false beside a
+    quote this call checked in PMC's copy of the whole article. The note is produced here by
+    upstream's own `lookup_citation`, only its two clients stubbed, so a reworded note fails this
+    test instead of slipping past `quotes.NOT_OPEN_ACCESS`."""
+
+    def fulltext(services, *, pmid, pmcid, doi, max_chars):
+        return FullTextResult(pmid=pmid, retrieved=True, text=text, text_source=source)
+
+    real = upstream_lookup.lookup_citation
+
+    def lookup_citation(*, pmid, doi, offline, clients, pmcid=None):
+        stubs = LookupClients(eutils=_PubMed(title), europepmc=_NotOpenAccess())
+        return real(pmid=pmid, doi=doi, offline=offline, clients=stubs)
+
+    monkeypatch.setattr(provenance, "fulltext", fulltext)
+    monkeypatch.setattr(provenance.enricher_lookup, "lookup_citation", lookup_citation)
+    async with make_client(routed_settings(workspace=str(tmp_path))) as client:
+        out = (
+            await client.call_tool("write_provenance_quote", _args(spec, pmid=pmid, quote=quote))
+        ).data
+
+    assert out.refused is None and out.rows_written >= 1 and out.text_source == source
+    messages = [f.message for f in out.findings]
+    assert any("existence is not identity" in m for m in messages), "upstream's lookup ran"
+    upstreams = [m for m in messages if m.startswith(quotes.NOT_OPEN_ACCESS)]
+    ours = [
+        f for f in out.findings if f.source == "just-module-creator" and "open access" in f.message
+    ]
+    if kept:
+        assert len(upstreams) == 1 and not ours, "an abstract-only check keeps upstream's note"
+    else:
+        assert not upstreams, "the note said the check could only reach the abstract"
+        assert len(ours) == 1 and source in ours[0].message and pmid in ours[0].message
 
 
 async def test_the_title_as_the_article_prints_it_is_refused(
