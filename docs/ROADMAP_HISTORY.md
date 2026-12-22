@@ -9,6 +9,13 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM173 — `enrich_facts` reports the alleles gnomAD answered with an error
+
+**State:** done 2026-12-22 (lead), residuals: RM176 · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V4's local twin):
+`enrich_facts` keeps `covered` and `missing` from `FrequencyResult` and drops `unanswered` ("never in `missing`",
+upstream) and `uncovered`, so an allele whose lookup errored is in no list. Build: both, per pass, with a "re-run"
+reading for `unanswered`; a test with a result carrying each. Built wider than worded: the gene twin `unconsulted` is carried too, and `refresh_sidecar` restores its capture on either, where it had read such a subject as withdrawn.
+
 ## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
 
 **State:** done 2026-12-22 (lead), residuals: RM173, RM174, RM175 (the ledger's owed rows) · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.

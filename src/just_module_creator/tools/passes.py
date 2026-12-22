@@ -2026,9 +2026,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         named, so its request count is set by the module's size. That is a run to
         plan, not a lookup to fire off.
 
-        `missing` is not proof of absence: a gene gnomAD has no constraint entry
-        for and a gene the pass could not reach look the same in the file, which
-        is why the offline flag is reported separately. **No thin path** — these are
+        `missing` is not proof of absence: a gene in `unconsulted` is in it too,
+        though no route answered about it. An allele gnomAD answered with an error
+        is in `unanswered` and no other list (re-run to ask again); one gnomAD never
+        covers is in `uncovered`. **No thin path** — these are
         opt-in check passes that `remote_derive` deliberately skips, so each needs its
         snapshot lane *here*; `registry_caches` says which this machine holds.
         """
@@ -2047,6 +2048,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         before: dict[str, int | None] = {}
         covered: dict[str, list[str]] = {}
         missing: dict[str, list[str]] = {}
+        unanswered: dict[str, list[str]] = {}
+        uncovered: dict[str, list[str]] = {}
+        unconsulted: dict[str, list[str]] = {}
         skipped: list[str] = []
         unreachable: dict[str, str] = {}
         failed: dict[str, str] = {}
@@ -2084,6 +2088,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows[name] = len(getattr(result, "rows", []) or [])
             covered[name] = [str(c) for c in (getattr(result, "covered", []) or [])]
             missing[name] = [str(m) for m in (getattr(result, "missing", []) or [])]
+            # RM173: carried only where the pass's result has the field, so dosage, which
+            # reports none of them, is absent rather than an empty "nothing unanswered".
+            for field, into in (
+                ("unanswered", unanswered),
+                ("uncovered", uncovered),
+                ("unconsulted", unconsulted),
+            ):
+                if hasattr(result, field):
+                    into[name] = sorted(str(s) for s in getattr(result, field))
             if getattr(result, "skipped_offline", False):
                 skipped.append(name)
 
@@ -2100,6 +2113,24 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             warnings.append(
                 f"Offline, so these did nothing: {', '.join(skipped)}. Their sidecars are "
                 "unchanged — an absent row means UNCHECKED, not absent."
+            )
+        if errored := [s for subjects in unanswered.values() for s in subjects]:
+            warnings.append(
+                f"gnomAD answered {len(errored)} allele(s) with an error rather than a record: "
+                f"{', '.join(errored)}. No row was written and they are not in `missing`: "
+                "nothing is known about them. Re-run `enrich_facts`; the merge asks them again."
+            )
+        if unasked := [s for subjects in unconsulted.values() for s in subjects]:
+            warnings.append(
+                f"No constraint route answered {len(unasked)} gene(s): {', '.join(unasked)}. They "
+                "are in `missing` too, but for them that means unasked, not that gnomAD has no "
+                "constraint. Re-run online, or after `provision_caches` gives this machine the "
+                "constraint snapshot."
+            )
+        if never := [s for subjects in uncovered.values() for s in subjects]:
+            warnings.append(
+                f"gnomAD does not cover {len(never)} allele(s): {', '.join(never)}. That is a "
+                "standing answer, not an absence: no re-run will bring a frequency for them."
             )
         if unreachable:
             warnings.append(
@@ -2124,6 +2155,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows_before=before,
             covered=covered,
             missing=missing,
+            unanswered=unanswered,
+            uncovered=uncovered,
+            unconsulted=unconsulted,
             declared_use_applied_to=["dosage"] if "dosage" in ran else [],
             skipped_offline=skipped,
             unreachable=unreachable,

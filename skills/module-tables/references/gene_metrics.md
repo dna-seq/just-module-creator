@@ -343,17 +343,15 @@ snapshot's `release.json` reports `builder_version: 0.5.0`, `built_at: 2026-08-0
 `unresolved_count: 93` — the published snapshot is a **build artifact with its own age**, and nothing
 in the module records which build answered.
 
-### 5 — `missing` is three states collapsed into one, and our tool surface loses the third
+### 5 — `missing` is three states collapsed into one; `unconsulted` tells them apart
 
 `GeneMetricsResult` distinguishes `missing` (gnomAD was asked and has no constraint — a real fact) from
 `unconsulted` (RM98: no snapshot present *and* the API gated off, so **no route was consulted and no
-row is written**). `unconsulted ⊆ missing` by construction, because `strict` must still refuse a run
-that established nothing. **Our `enrich_facts` reports `covered` and `missing` and never
-`unconsulted`** — `grep -rn unconsulted src/just_module_creator/` returns nothing. So an agent reading
-our report cannot tell "gnomAD has no constraint for this gene" from "nothing was asked". The pass
-itself warns in both modes: *"their absence from gene_metrics.csv means unchecked, never 'gnomAD has
-no constraint for this gene'"* — that text arrives only in `warnings`. **A gap in this plugin, not
-upstream.**
+row is written**; since RM361 also a gene the live route answered with an error). `unconsulted ⊆
+missing` by construction, because `strict` must still refuse a run that established nothing. So read
+`missing` only after taking `unconsulted` out of it. `enrich_facts` reports `unconsulted` per pass
+with a warning that names the genes, and `refresh_sidecar` restores its capture rather than reading
+such a gene as withdrawn.
 
 ### 6 — Strict mode refuses on a fact that is usually correct
 

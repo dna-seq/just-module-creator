@@ -243,6 +243,10 @@ Ordered by how likely a first-timer is to hit them.
    640000-641500 serves 880 variants, the identical interval on Y serves none), so a Y-PAR row comes
    back `not_found` — ten absences nobody established. See
    `reference_examples/shox_par1/README.md:95` and `par_boundary/README.md:50`.
+   A third answer sits beside these two: **`unanswered`**, an allele gnomAD answered with an
+   error (RM361 upstream). No row is written, it is in neither `missing` nor `uncovered`, the next
+   run asks it again, and `strict` refuses on it. `enrich_facts` reports all three per pass, and
+   `refresh_sidecar` restores its capture rather than reading such an allele as withdrawn.
 6. **Online only, permanently.** v4.1's sites VCFs are 58 GB (exomes) / 742 GB (genomes), so there is
    no slice to ship and there will not be one (FAQ.md:251, answered *no*). `--offline` makes the pass
    a **no-op with a warning**, keeps any existing file as the pin, and returns `skipped_offline=True`

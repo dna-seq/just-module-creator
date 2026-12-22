@@ -292,6 +292,21 @@ def _catalog_scores_unanswered(result: Any) -> str | None:
     return "; ".join(f"{score}: {reports[score].reason or 'no reason given'}" for score in missing)
 
 
+def _gnomad_did_not_answer(field: str) -> Callable[[Any], str | None]:
+    # RM173. `enrich_frequencies` puts an allele gnomAD answered with an error in `unanswered`
+    # (never in `missing`), and `enrich_gene_metrics` a gene no route answered in `unconsulted`
+    # (in `missing` too); best effort raises for neither. After the capture's delete such a
+    # subject has no rows, so it would read as withdrawn. `uncovered` is deliberately not read:
+    # gnomAD never covers those alleles, so the capture holds no row of theirs to lose.
+    def unanswered(result: Any) -> str | None:
+        subjects = sorted(getattr(result, field))
+        if not subjects:
+            return None
+        return f"gnomAD left {len(subjects)} without an answer: {', '.join(subjects)}"
+
+    return unanswered
+
+
 def _run_frequencies(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
     return enrich_frequencies(spec_dir, mode=mode, offline=offline, write=True)
 
@@ -434,6 +449,7 @@ ROSTER: dict[str, Sidecar] = {
                 _run_frequencies,
                 unavailable=(FrequencyUnavailable,),
                 error=(FrequencyEnrichmentError,),
+                unanswered=_gnomad_did_not_answer("unanswered"),
             ),
         ),
     ),
@@ -448,6 +464,7 @@ ROSTER: dict[str, Sidecar] = {
                 _run_gene_metrics,
                 unavailable=(GeneMetricsUnavailable,),
                 error=(GeneMetricsEnrichmentError,),
+                unanswered=_gnomad_did_not_answer("unconsulted"),
             ),
             SidecarPass(
                 "enrich_dosage_sensitivity",

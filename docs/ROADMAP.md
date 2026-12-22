@@ -29,12 +29,12 @@ read `docs/just-dna-format-pending-fixes.md`'s `alphagenome check` paragraph (it
 currency answer reaches the author as a bare state. Build: carry them on the local route; on the registry route they
 stay null with V13 named until the registry carries them; `VARIANT_HINT_READ` and its test move with it.
 
-## RM173 — `enrich_facts` reports the alleles gnomAD answered with an error
+## RM176 — `enrich_facts` carries the rest of what the fact passes report
 
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V4's local twin):
-`enrich_facts` keeps `covered` and `missing` from `FrequencyResult` and drops `unanswered` ("never in `missing`",
-upstream) and `uncovered`, so an allele whose lookup errored is in no list. Build: both, per pass, with a "re-run"
-reading for `unanswered`; a test with a result carrying each.
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, found while building RM173: `enrich_facts` still
+drops `FrequencyResult.model_frequency_differences` and `sources`, `GeneMetricsResult.sources`, and ClinGen's
+`dataset`. Build: read what each carries in the installed enricher, then carry it per pass or write the reason it
+stays out; a test from upstream's own result types.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 

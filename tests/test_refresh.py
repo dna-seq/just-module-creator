@@ -17,7 +17,7 @@ import inspect
 import io
 import json
 import shutil
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,7 +29,11 @@ from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.assertions import ClinicalAssertionResult
 from just_dna_enricher.catalog_terms import ScoreReport, prepare_catalog_terms
 from just_dna_enricher.enrich import EnrichmentError, SubjectDrift
+from just_dna_enricher.frequencies import FrequencyResult
+from just_dna_enricher.gene_metrics import GeneMetricsResult
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
+from just_dna_format.frequency import FrequencyRow
+from just_dna_format.gene_metrics import GeneMetricsRow
 from just_dna_format.gene_validity import GeneValidityRow
 from just_dna_format.integrity import resolution_signature
 from just_dna_format.layout import DERIVED_SUBDIR, preferred_spelling
@@ -780,6 +784,135 @@ async def test_a_score_the_catalog_did_not_serve_restores_rather_than_reading_as
     assert data.refused is not None and "PGS000013: HTTP 503" in data.refused
     assert original.read_bytes() == before, "the captured bytes must go back verbatim"
     assert data.only_in_capture == [] and data.conflicts == []
+
+
+_FREQUENCY_HEADER = list(FrequencyRow.model_fields)
+# The two LCT alleles the `spec_dir` fixture authors, at their GRCh38 positions.
+_LCT_PERSISTENCE = {
+    "variant_key": "rs4988235",
+    "rsid": "rs4988235",
+    "chrom": "2",
+    "start": "135851076",
+    "ref": "G",
+    "alt": "A",
+    "genome_build": "GRCh38",
+    "population": "global",
+    "allele_count": "40000",
+    "allele_number": "150000",
+    "dataset": "gnomad_r4",
+    "source": "gnomad",
+    "status": "resolved",
+}
+_LCT_SECOND = {
+    **_LCT_PERSISTENCE,
+    "variant_key": "rs182549",
+    "rsid": "rs182549",
+    "start": "135859184",
+    "ref": "C",
+    "alt": "T",
+}
+
+
+def _patch_single_pass(monkeypatch, csv_name: str, run, index: int = 0) -> None:
+    sidecar = module.ROSTER[csv_name]
+    passes = list(sidecar.passes)
+    passes[index] = replace(passes[index], run=run)
+    monkeypatch.setitem(module.ROSTER, csv_name, replace(sidecar, passes=tuple(passes)))
+
+
+async def test_an_allele_gnomad_answered_with_an_error_restores_rather_than_reading_as_withdrawn(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """RM173: `enrich_frequencies` reports an allele gnomAD answered with an error on its
+    result (`unanswered`, RM361 upstream) and raises nothing under best effort. After the
+    capture's delete that allele has no rows, so classifying would call it withdrawn.
+
+    Two alleles, one served back: the fresh table is not empty, so only this guard stops
+    the classification. The result is upstream's own dataclass, so a renamed field fails
+    here rather than reading as an empty list."""
+    assert "unanswered" in {f.name for f in fields(FrequencyResult)}
+    original = spec_dir / "frequencies.csv"
+    write_csv(original, [_LCT_PERSISTENCE, _LCT_SECOND], header=_FREQUENCY_HEADER)
+    before = original.read_bytes()
+
+    def run(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "frequencies.csv", [_LCT_PERSISTENCE], header=_FREQUENCY_HEADER)
+        return FrequencyResult(rows=[], covered=["rs4988235"], unanswered=["rs182549"])
+
+    _patch_single_pass(monkeypatch, "frequencies.csv", run)
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "frequencies.csv"}
+        )
+    data = result.data
+
+    assert data.success is False
+    assert data.restored is True
+    assert data.refused is not None and "rs182549" in data.refused
+    assert original.read_bytes() == before, "the captured bytes must go back verbatim"
+    assert data.only_in_capture == [] and data.conflicts == []
+
+
+async def test_an_allele_gnomad_does_not_cover_is_not_a_reason_to_refuse(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """`uncovered` is a standing answer (never askable), not an outage: such an allele had no
+    row in the capture either, so a guard on it would refuse every refresh of a module with
+    a pseudoautosomal or mitochondrial allele."""
+    original = spec_dir / "frequencies.csv"
+    write_csv(original, [_LCT_PERSISTENCE], header=_FREQUENCY_HEADER)
+
+    def run(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "frequencies.csv", [_LCT_PERSISTENCE], header=_FREQUENCY_HEADER)
+        return FrequencyResult(rows=[], covered=["rs4988235"], uncovered=["rs182549"])
+
+    _patch_single_pass(monkeypatch, "frequencies.csv", run)
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar", {"spec_dir": str(spec_dir), "sidecar": "frequencies.csv"}
+        )
+    data = result.data
+
+    assert data.success is True, data.refused
+    assert data.only_in_capture == [] and data.conflicts == []
+
+
+async def test_a_gene_no_constraint_route_answered_restores_rather_than_reading_as_withdrawn(
+    make_client, online, spec_dir, monkeypatch
+) -> None:
+    """The gene twin: `enrich_gene_metrics` puts a gene the live route answered with an error
+    (and one no route was consulted about) in `unconsulted`, and in `missing` too. Neither
+    leaves a row, so after the delete it would read as withdrawn."""
+    assert "unconsulted" in {f.name for f in fields(GeneMetricsResult)}
+    header = list(GeneMetricsRow.model_fields)
+    lct = {"gene": "LCT", "dataset": "gnomad_r4", "source": "gnomad", "pli": "0.0"}
+    mcm6 = {**lct, "gene": "MCM6", "pli": "0.99"}
+    original = spec_dir / "gene_metrics.csv"
+    write_csv(original, [lct, mcm6], header=header)
+    before = original.read_bytes()
+
+    def run(spec_dir_, mode, offline, use, services):
+        write_csv(spec_dir_ / "gene_metrics.csv", [lct], header=header)
+        return GeneMetricsResult(rows=[], covered=["LCT"], missing=["MCM6"], unconsulted=["MCM6"])
+
+    def dosage(spec_dir_, mode, offline, use, services):
+        # The second producer of the table; it adds a column, not a gene, so it leaves the
+        # file as the constraint pass wrote it.
+        return SimpleNamespace(skipped_offline=False)
+
+    _patch_single_pass(monkeypatch, "gene_metrics.csv", run)
+    _patch_single_pass(monkeypatch, "gene_metrics.csv", dosage, index=1)
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar",
+            {"spec_dir": str(spec_dir), "sidecar": "gene_metrics.csv", "use": "unstated"},
+        )
+    data = result.data
+
+    assert data.success is False
+    assert data.restored is True
+    assert data.refused is not None and "MCM6" in data.refused
+    assert original.read_bytes() == before, "the captured bytes must go back verbatim"
 
 
 async def test_an_unreachable_source_restores_and_is_told_apart_from_a_failure(

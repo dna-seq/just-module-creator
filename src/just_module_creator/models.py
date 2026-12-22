@@ -2804,6 +2804,33 @@ class FactPassReport(BaseModel):
         default_factory=dict,
         description="pass -> what it could not cover. Absence here is not proof of absence.",
     )
+    # RM173: the three below are upstream's own distinctions, carried per pass. A pass whose
+    # result has no such field is absent from the dict, never `[]`: ClinGen's dosage result
+    # reports none of them, and an empty list would read as "nothing unanswered".
+    unanswered: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> alleles gnomAD answered with an error rather than a record or an absence "
+            "(`frequencies` only). No row was written and they are NOT in `missing`: nothing was "
+            "established, and a plain re-run asks them again. Under best effort the pass still "
+            "counts as run (`success` is per pass); strict refuses such a run."
+        ),
+    )
+    uncovered: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> alleles gnomAD does not cover (`frequencies` only): never askable, so a "
+            "standing answer, neither an absence nor an outage. A re-run changes nothing."
+        ),
+    )
+    unconsulted: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> genes no constraint route answered (`gene_metrics` only): offline with no "
+            "snapshot, or the live route answered with an error. They are in `missing` too, but "
+            "for them `missing` means unasked, not that gnomAD has no constraint."
+        ),
+    )
     declared_use_applied_to: list[str] = Field(
         default_factory=list,
         description=(

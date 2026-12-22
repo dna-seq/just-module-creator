@@ -41,9 +41,12 @@ from just_dna_enricher.catalog_terms import ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clients import LookupClients
+from just_dna_enricher.clingen import ClinGenResult
 from just_dna_enricher.clinical import ClinSigComparison
 from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
+from just_dna_enricher.frequencies import FrequencyResult
+from just_dna_enricher.gene_metrics import GeneMetricsResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
@@ -605,6 +608,45 @@ async def test_one_sources_outage_does_not_discard_the_other_passes(monkeypatch,
     # Partition: nothing is silently dropped.
     requested = {"frequencies", "gene_metrics", "dosage"}
     assert set(data.passes_run) | set(data.unreachable) | set(data.failed) == requested
+
+
+async def test_what_gnomad_left_unanswered_is_carried_per_pass(monkeypatch, client, spec_dir):
+    """RM173: `enrich_facts` kept `covered` and `missing` and dropped upstream's other
+    answers, so an allele gnomAD answered with an error (`unanswered`, never in `missing`)
+    was in no list at all, and a gene no constraint route answered read as one gnomAD has
+    no constraint for. Built from upstream's own result types, so a renamed field fails here
+    instead of reading as an empty list; dosage reports none of the three and stays absent."""
+    from just_module_creator.tools import passes as module
+
+    assert {"unanswered", "uncovered"} <= {f.name for f in fields(FrequencyResult)}
+    assert "unconsulted" in {f.name for f in fields(GeneMetricsResult)}
+    results = {
+        "frequencies": FrequencyResult(
+            rows=[],
+            covered=["rs4988235"],
+            unanswered=["rs182549"],
+            uncovered=["rs1800562"],
+        ),
+        "gene_metrics": GeneMetricsResult(
+            rows=[], covered=["LCT"], missing=["MCM6"], unconsulted=["MCM6"]
+        ),
+        "dosage": ClinGenResult(rows=[], covered=["LCT"], missing=[], dataset="clingen"),
+    }
+    monkeypatch.setattr(module, "_run_pass", lambda name, *_: results[name])
+
+    data = (
+        await client.call_tool("enrich_facts", {"spec_dir": str(spec_dir), "use": "unstated"})
+    ).data
+
+    assert data.covered["frequencies"] == ["rs4988235"]
+    assert data.unanswered == {"frequencies": ["rs182549"]}
+    assert data.uncovered == {"frequencies": ["rs1800562"]}
+    assert data.unconsulted == {"gene_metrics": ["MCM6"]}
+    assert "rs182549" not in data.missing["frequencies"]
+    told = " ".join(data.warnings)
+    assert "with an error" in told and "rs182549" in told
+    assert "unasked, not that gnomAD has no constraint" in told and "MCM6" in told
+    assert "standing answer" in told and "rs1800562" in told
 
 
 async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, client, spec_dir):
