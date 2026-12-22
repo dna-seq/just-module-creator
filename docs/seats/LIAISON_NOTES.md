@@ -1,6 +1,7 @@
 # Liaison — notes
 
 The liaison seat's working state, rewritten to the present before a reset (`docs/seats/LIAISON.md`).
+Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
