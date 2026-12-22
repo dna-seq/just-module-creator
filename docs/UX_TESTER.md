@@ -157,14 +157,18 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**`record_decision` round trip run** (the liaison's 653705590, answered 653771402), on the 0.48.49 child whose
-`uv.lock` carries fastmcp 4.2.10, Claude Code 2.1.354. One call, `basis="author"`, came back
-`approved: null` through the `action == "cancel"` arm (F166's): the host declared the elicitation capability and
-the reply parsed, so no `failed`. **It does not show which wire answered** — both end in the same note, and no
-`InputRequiredResult` reached my transcript, which fits the host answering one itself just as well as the
-handshake wire cancelling `ctx.elicit`. Claude Code writes no MCP log here, so the two are not separable from
-the tool answer. **Still owed: the `accept` half** (a reply carrying `content.value is True`), which needs the
-person at the pane — do not re-fire the dialog unattended.
+**`record_decision` round trip run, and it cost 35 minutes of the pane — filed as `F310`** (the liaison's
+653705590). One `basis="author"` call on the 0.48.49 child (fastmcp 4.2.10, Claude Code 2.1.354) came back
+`approved: null` through the `action == "cancel"` arm. **What the answer hid:** the question reached a human as
+a modal dialog and the call did not return until the lead pressed Esc (653770355, *"your pane sat about 35 min
+on `record_decision`'s approval dialog"*). A session cannot see its own wall clock across a tool call, so I
+reported the result to the liaison (653771402) as a fast host-side cancel before the lead's message arrived —
+corrected at 653771xxx. Lesson: **when a tool answer could have been a fast fallback or a long block, the pane
+is the only witness; ask the lead or read the clock before and after.**
+
+Which wire answered is still open and both readings fit (asset `assets/record_decision_approval_blocks`); no
+tool reports the negotiated `protocol_version`, and Claude Code writes no MCP log here. The `accept` half stays
+untested — it needs the person at the pane, and re-firing unattended stops the session again.
 
 **Instrument lesson, cost one wrong commit:** count `F#` across `docs/dogfooding.md`,
 `docs/previous_issues.md` **and** `docs/just-dna-format-pending-fixes.md` — the last keeps findings in table
