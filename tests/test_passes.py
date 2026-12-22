@@ -669,6 +669,33 @@ def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
         assert carried | left_out == {f.name for f in fields(result)}, name
         assert set(module.FACT_PASS_FIELDS[name].values()) <= set(FactPassReport.model_fields)
     assert "model_frequency_differences" in module.FACT_PASS_FIELDS["frequencies"]
+    # RM178: every target is filled from the map or named in the tool, never only declared.
+    by_name = {"rows_written", "covered", "missing", "dataset", "mode", "skipped_offline"}
+    targets = {t for mapped in module.FACT_PASS_FIELDS.values() for t in mapped.values()}
+    assert "unanswered" in targets, "the enumeration lost the field it is anchored on"
+    assert targets == set(module.FACT_PASS_LISTS) | by_name
+    assert module.FACT_PASS_ASKED_ONLY < module.FACT_PASS_LISTS
+
+
+async def test_the_fact_pass_map_decides_what_reaches_the_report(monkeypatch, client, spec_dir):
+    """RM178: a list field left out of `FACT_PASS_FIELDS` is left out of the report, so the
+    map the dataclass test holds is the one the tool reads."""
+    from just_module_creator.tools import passes as module
+
+    results = {
+        "gene_metrics": GeneMetricsResult(rows=[], covered=["LCT"], missing=[], sources=["gnomad"])
+    }
+    monkeypatch.setattr(module, "_run_pass", lambda name, *_: results[name])
+    request = {"spec_dir": str(spec_dir), "passes": ["gene_metrics"]}
+    kept = (await client.call_tool("enrich_facts", request)).data
+    narrowed = {
+        name: {k: v for k, v in mapped.items() if not (name == "gene_metrics" and k == "sources")}
+        for name, mapped in module.FACT_PASS_FIELDS.items()
+    }
+    monkeypatch.setattr(module, "FACT_PASS_FIELDS", narrowed)
+    dropped = (await client.call_tool("enrich_facts", request)).data
+    assert kept.sources == {"gene_metrics": ["gnomad"]}
+    assert dropped.sources == {}
 
 
 async def test_what_the_fact_passes_report_besides_rows_is_carried(monkeypatch, client, spec_dir):
@@ -731,6 +758,8 @@ async def test_an_offline_frequency_comparison_says_it_read_the_table_on_disk(
     assert data.skipped_offline == ["frequencies", "dosage"]
     assert data.model_frequency_differences == {"frequencies": [stated]}
     assert data.dataset == {}
+    # RM178: the skip asked nothing, so upstream's empty defaults are not "nothing unanswered".
+    assert data.unanswered == {} and data.uncovered == {}
     told = " ".join(data.warnings)
     assert stated in told and "compare the frequencies.csv already on disk" in told
 

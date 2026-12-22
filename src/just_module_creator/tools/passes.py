@@ -239,6 +239,15 @@ FACT_PASS_FIELDS: dict[str, dict[str, str]] = {
         "skipped_offline": "skipped_offline",
     },
 }
+#: The `FactPassReport` fields `enrich_facts` fills per pass from `FACT_PASS_FIELDS` (RM178),
+#: sorted. The other targets of the map are filled by name in the tool: `rows_written` (a
+#: count), `covered` and `missing` (upstream's order), `dataset`, `mode`, `skipped_offline`.
+FACT_PASS_LISTS = frozenset(
+    {"unanswered", "uncovered", "unconsulted", "sources", "model_frequency_differences"}
+)
+#: The lists only a question fills (RM173). On an offline skip upstream leaves them at their
+#: empty defaults though nothing was asked, so a skipped pass carries none of them (RM178).
+FACT_PASS_ASKED_ONLY = frozenset({"unanswered", "uncovered", "unconsulted"})
 FACT_PASS_LEFT_OUT: dict[str, dict[str, str]] = {
     "dosage": {
         "source_row": "the licence row the pass writes into the sources table when it covered a "
@@ -2130,17 +2139,24 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows[name] = len(getattr(result, "rows", []) or [])
             covered[name] = [str(c) for c in (getattr(result, "covered", []) or [])]
             missing[name] = [str(m) for m in (getattr(result, "missing", []) or [])]
-            # RM173, RM176: carried only where the pass's result has the field, so a pass
-            # that reports none is absent rather than an empty "nothing unanswered".
-            for field, into in (
-                ("unanswered", unanswered),
-                ("uncovered", uncovered),
-                ("unconsulted", unconsulted),
-                ("sources", sources),
-                ("model_frequency_differences", differences),
-            ):
-                if hasattr(result, field):
-                    into[name] = sorted(str(s) for s in getattr(result, field))
+            # RM173, RM176, RM178: carried as `FACT_PASS_FIELDS` maps them, and only where the
+            # pass's result has the field, so a pass that reports none is absent rather than an
+            # empty "nothing unanswered". An offline skip asked nothing, so its asked-only lists
+            # are absent too: upstream's `[]` there is a default, not an answer.
+            lists = {
+                "unanswered": unanswered,
+                "uncovered": uncovered,
+                "unconsulted": unconsulted,
+                "sources": sources,
+                "model_frequency_differences": differences,
+            }
+            asked = not getattr(result, "skipped_offline", False)
+            for field, into in FACT_PASS_FIELDS[name].items():
+                if into not in FACT_PASS_LISTS or not hasattr(result, field):
+                    continue
+                if into in FACT_PASS_ASKED_ONLY and not asked:
+                    continue
+                lists[into][name] = sorted(str(s) for s in getattr(result, field))
             # ClinGen's offline skip answers `dataset=""`: no release was read, so absent.
             if getattr(result, "dataset", ""):
                 dataset[name] = str(result.dataset)
