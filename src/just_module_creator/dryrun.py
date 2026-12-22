@@ -263,8 +263,8 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
 ALWAYS_RUN_LEFT_OUT: Mapping[str, str] = {
     "mode": "the enricher's own mode; the grading an author reads is `strict`, from the "
     "validation half",
-    "offline": "what offline cost (a snapshot not provisioned) is said in the tier's own `notes`, "
-    "which are read; offline with every snapshot in place costs nothing to report",
+    "offline": "never a line of its own: it decides how `unreachable_rsids` reads, since offline "
+    "that list is what the snapshot could not place and only an online re-run asks (RM170)",
     "sources": "the lanes the tier read, not a finding; `registry_url` names who answered",
 }
 

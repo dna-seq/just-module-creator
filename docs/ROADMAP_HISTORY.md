@@ -11,7 +11,7 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ## RM166 — account for the registry's integration notes: a ledger for just-dna-registry 0.39
 
-**State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
+**State:** done 2026-12-22 (lead), residuals: RM173, RM174, RM175 (the ledger's owed rows) · **Owner:** lead · **Opened** 2026-12-21, writing the lead's receiver duty (kit D366, from agents-kit/builder): just-dna-registry publishes `docs/INTEGRATION_0_39.md` at `v0.39.0`, and this repository installs registry 0.39.0 with no ledger for it. Build: `docs/adoption/REGISTRY_0_39.md` (or the D4 ledger shape extended to name its upstream), `scripts/integration_ledger.py` taught to read the registry's doc at its tag, then the rows built as for the format's minors.
 
 ## RM170 — an offline `registry_check` does not call an unreadable lane a live-Ensembl outage
 

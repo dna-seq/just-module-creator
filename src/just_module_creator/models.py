@@ -2565,7 +2565,9 @@ class PublishPreflight(BaseModel):
         default_factory=list,
         description=(
             "rsIDs whose failure a re-run may clear: live Ensembl could not be *asked* about "
-            "them, or answered an indel whose anchor base could not be read. **A false "
+            "them (offline: the registry's snapshot could not place them, so only a re-run "
+            "with `offline=false` asks), or answered an indel whose anchor base could not be "
+            "read. **A false "
             "`verdict` alongside these means 're-run', not 'go fix your spec'**, unless "
             "`next_step` says other blockers stand too: a strict publish against an unreachable "
             "Ensembl really does refuse, but the variant may be perfectly findable."

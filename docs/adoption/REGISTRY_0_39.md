@@ -164,7 +164,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 | `GET /hint/variant`, `POST /hint/variants` | carried | `lookup_variant`'s registry route (`tools/research.py:573-595`) |
 | `GET /hint/citation`, `/hint/gene`, `/hint/trait`, `/hint/old-assembly` | not ours | asked directly by `lookup_citation`, `lookup_identifier`, `lookup_old_assembly`; reasons on the method rows |
 | `GET /seqrepo/1/*` | carried by upstream's reader | `tools/passes.py:513` |
-| §9.2 `/derived?passes=`: the 11 passes | carried | `remote_derive(passes=[...])` takes upstream's command names as given (`tools/proxy.py:606`); `passes_report` relays each pass's status. Every pass named in the table (`gwas`, `opentargets enrich`, `assertions`, `frequencies`, `gene-metrics`, `dosage`, `gene-validity`, `strchive-validity`, `ld-pairs`, `literature`, `alphagenome expression`) also has a local tool (`enrich_gwas_effects`, `enrich_literature_pass`, `refresh_sidecar` and the other `enrich_*` tools) |
+| §9.2 `/derived?passes=`: the 11 passes | carried | `remote_derive(passes=[...])` takes upstream's command names as given (`tools/proxy.py:606`); `passes_report` relays each pass's status. Each of the eleven also maps to a local tool in `cli_map.py` (checked one by one): `gwas` → `enrich_gwas_effects`; `frequencies`, `gene-metrics`, `dosage` → `enrich_facts`; `opentargets enrich`, `assertions`, `gene-validity`, `strchive-validity`, `ld-pairs` → `refresh_sidecar`; `literature` → `enrich_literature_pass`; `alphagenome expression` → `enrich_expression_effects` |
 | §9.2 `catalog_score_terms.csv` not produced by `/derived` | carried | the author runs `enrich_module` online and uploads it (§5 row) |
 
 ## Section 10: the enricher wrap
@@ -173,7 +173,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 |---|---|---|
 | "10. The enricher wrap" | not ours | which enricher entry points the registry calls; our own parity with the enricher is accounted in `INTEGRATION_0_<minor>.md` (format's notes) and CLAUDE.md §5 |
 | §10.1 What the registry calls, and for which surface | not ours | the registry's wrap; where its answer reaches us, the route rows above and the V rows below say so |
-| §10.2 What it does not wrap, and why | not ours | the registry's buckets. Of the upstream commands it does not route, `check-repeat-bands` and `alphagenome check` have local tools here (`check_repeat_bands`; `enrich_expression_effects` for the Atlas), `draft-model-terms` is `draft_from_supplement` |
+| §10.2 What it does not wrap, and why | not ours, with one owed twin | the registry's buckets. Our own map of every enricher command is `cli_map.py` (held both ways by `tests/test_cli_map.py`): `draft-model-terms` → `draft_from_supplement`, `check-repeat-bands` → `check_repeat_bands`, `litvar coverage` → `check_literature_coverage`, `template` → `get_template`, `civic citations` and `clinvar-gkm currency` abstained with reasons; `clinpgx check-labels`, `alphagenome check`, `litvar gene` are not wrapped yet (RM175, on the V19 row) |
 | D12 (`/drafts` lends snapshots; `draft-model-terms` reads the author's own file) | not ours | the registry's decision; locally `draft_from_supplement` |
 
 ## The registry's verified gaps the note names
@@ -184,19 +184,19 @@ Each is the registry's to fix (their `verified.md` at `d555ff7`, filed in their 
 | id | state | reaches us |
 |---|---|---|
 | V1 offline `unreachable_rsids` advised as a live-Ensembl outage | carried (RM170) | `registry_check`: its reading (`dryrun.read_always_run`, which reads the registry's `/check` report only) told an offline check with an unreadable lane "live Ensembl did not answer ... Re-run", repeating V1. Now, on `offline: true`, it names the snapshot, says an offline re-run gives the same answer, and points at `offline=false` and `registry_caches`; `next_step` says re-run online (`tests/test_registry_targets.py::test_an_offline_check_sends_unreachable_rsids_to_an_online_rerun`, red on HEAD). The registry's own wording stays its fix |
-| V3 CPIC drafter not handed the FASTA | not ours | `remote_draft(source="cpic")`: the withheld indel rows show in `withheld`; `draft_from_cpic` locally reads this machine's FASTA |
-| V4 `/check` drops gnomAD `unanswered` | not ours | `registry_check`; locally `enrich_module`'s frequencies pass reads upstream's result whole |
+| V3 CPIC drafter not handed the FASTA | not ours | `remote_draft(source="cpic")`: the withheld indel rows show in `withheld`; `draft_from_cpic` locally hands upstream this machine's sequences (`tools/passes.py:1756`, `_host_sequences`) |
+| V4 `/check` drops gnomAD `unanswered` | owed: RM173 | `registry_check` relays the registry's report (theirs). **The same drop is ours locally**: `enrich_facts` keeps `covered` and `missing` from upstream's `FrequencyResult` and drops `unanswered` (and `uncovered`), so an allele gnomAD answered with an error is in no list of ours either (`tools/passes.py:2085-2086`; the installed `FrequencyResult` has both fields) |
 | V5 a derived lane whose parent moved reads `present` | not ours | `registry_caches`; our local lane status reads upstream's `stale` (`provisioning.py:320`) |
 | V6 lane proxy cannot key on `rs` | not ours | `registry_lane_lookup` on `dbsnp_history` |
 | V9 `/check` has no HLA assignment result | not ours | `registry_check` |
 | V11 `/drafts` drops `panel_provenance` | not ours | `remote_draft(source="clinvar")` cannot write the block; `draft_from_clinvar` does locally (`panelspec.py`) |
-| V13 variant hint flattens `RsidStatus` | not ours | `lookup_variant`'s registry route carries `rsid_state`, `rsid_current`, `rsid_live_asked` only |
+| V13 variant hint flattens `RsidStatus` | owed: RM174 | `lookup_variant`'s registry route carries `rsid_state`, `rsid_current`, `rsid_live_asked` only (theirs). **Our local route flattens the same way**: `routing.variant_fields` reads `state`, `current`, `live_asked` off the enricher's `RsidStatus` and drops `warning`, `source_release`, `history_targets` (installed fields checked) |
 | V14 `ipd_imgt_hla` cannot answer a keyed lookup | not ours | `registry_lane_lookup` |
 | V15 `/derived` folds a retired source into `unavailable` | not ours | `remote_derive`'s `passes_report` |
 | V16 `opentargets enrich` reports counts only | not ours | `remote_derive` |
 | V17 `assertions` misreports an unusable ClinVar snapshot | not ours | `remote_derive` |
 | V18 `enrich()` never handed `declared_use` | not ours | server-side enrich (`registry_check`, `registry_publish`) |
-| V19 three upstream checks with no route | not ours | `check_repeat_bands` runs locally; the other two are covered in §10.2's row |
+| V19 three upstream checks with no route | owed: RM175 | locally `check-repeat-bands` is `check_repeat_bands`; `clinpgx check-labels` and `alphagenome check` are `cli_map._NOT_YET` ("a gap rather than a decision"), as is `litvar gene` (V50's) |
 | V21 `/hint/old-assembly` charged to `ncbi` | not ours | not reached: `lookup_old_assembly` asks directly |
 | V22 `assertions` summary omits `not_asked` | not ours | `remote_derive` |
 | V24 `/drafts` drops `unjudged_links` | not ours | `remote_draft(source="clinvar")` |
@@ -214,6 +214,6 @@ Each is the registry's to fix (their `verified.md` at `d555ff7`, filed in their 
 | V40 no guard reads `DRAFT_PROVIDERS` | not ours | registry's test |
 | V45 no recorded decision on upstream's keyed readers | not ours | registry's decision record |
 | V49 resolver keeps `sequences=None` if built early | not ours | server-side enrich |
-| V50 LitVar has no route | not ours | no LitVar tool here either; not on any roster we read |
+| V50 LitVar has no route | not ours | `litvar coverage` is wrapped here (`check_literature_coverage`); `litvar gene` is RM175's |
 | V52 `/lanes/cpic` offers `chrom` on `genes` | not ours | `registry_lane_lookup` |
 | V1 to V54 (the note's range for its verified list) | not ours | the ids the note names are the rows above; V54 (version card lacks `panel_provenance`) is the registry console's |

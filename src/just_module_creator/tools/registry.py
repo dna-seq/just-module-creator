@@ -629,9 +629,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         `clin_sig` against ClinVar, an rsID dbSNP has merged away.
 
         **Read `verdict` with `rerun_rather_than_fix` beside it.** A false verdict
-        alongside unreachable rsIDs means *re-run*, not *go fix your spec* — a
-        strict publish against an unreachable Ensembl really does refuse, and that
-        says nothing about whether the variants exist. `unresolved_causes` names
+        alongside unreachable rsIDs means *re-run* (online, if this check ran
+        offline), not *go fix your spec* — a strict publish against an unreachable
+        Ensembl really does refuse, and that says nothing about whether the variants
+        exist. `unresolved_causes` names
         why a position did not resolve where the registry said, and the
         `unresolved:` lines give each cause's remedy. And `verdict: null` means
         the tier did not run at all, which is never a pass.

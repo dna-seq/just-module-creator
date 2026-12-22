@@ -14,6 +14,28 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM175 — wrap the three enricher commands `cli_map` marks not yet: `clinpgx check-labels`, `alphagenome check`, `litvar gene`
+
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V19, V50, §10.2):
+`cli_map._NOT_YET` says "a gap rather than a decision" for all three, and no roadmap item held them. Before building,
+read `docs/just-dna-format-pending-fixes.md`'s `alphagenome check` paragraph (it states a reason, no AVI lane, that
+`cli_map` does not), and settle which text is current. Each a tool or a written reason, per CLAUDE.md §5.
+
+## RM174 — `lookup_variant` carries the enricher's rsID warning, release and history targets
+
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V13's local twin):
+`routing.variant_fields` reads `state`, `current` and `live_asked` off the enricher's `RsidStatus` and drops
+`warning` (with its code), `source_release` and `history_targets`, so a retracted-but-placed or a disagreeing
+currency answer reaches the author as a bare state. Build: carry them on the local route; on the registry route they
+stay null with V13 named until the registry carries them; `VARIANT_HINT_READ` and its test move with it.
+
+## RM173 — `enrich_facts` reports the alleles gnomAD answered with an error
+
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V4's local twin):
+`enrich_facts` keeps `covered` and `missing` from `FrequencyResult` and drops `unanswered` ("never in `missing`",
+upstream) and `uncovered`, so an allele whose lookup errored is in no list. Build: both, per pass, with a "re-run"
+reading for `unanswered`; a test with a result carrying each.
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
