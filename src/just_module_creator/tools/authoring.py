@@ -464,7 +464,7 @@ _YES_NO = parse_elicit_response_type(bool, response_title=_APPROVE_TITLE).schema
 
 
 def _seconds_since(stamp: str | None) -> float | None:
-    """Seconds since an ISO-8601 UTC stamp the host echoed back; null when it echoed none."""
+    """Seconds since an ISO-8601 UTC stamp the host echoed back; null when it echoed none usable."""
     if not stamp:
         return None
     try:
@@ -473,7 +473,9 @@ def _seconds_since(stamp: str | None) -> float | None:
         return None
     if asked.tzinfo is None:
         return None
-    return round((datetime.now(UTC) - asked).total_seconds(), 3)
+    waited = round((datetime.now(UTC) - asked).total_seconds(), 3)
+    # The stamp is the host's echo: a time ahead of this clock is no wait, and not zero either.
+    return waited if waited >= 0 else None
 
 
 def _echo_if_it_differs(csv_text: str, csv_out: list[str]) -> str | None:

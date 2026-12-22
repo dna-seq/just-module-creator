@@ -908,7 +908,7 @@ def _draft_result(
         # preview that would write nothing must not invite the apply that writes nothing.
         next_step = (
             (
-                "Preview only: nothing would be drafted, so applying it writes nothing. "
+                "Preview only: nothing would be drafted, so applying it adds no row. "
                 if dry_run
                 else "Nothing was drafted, so there are no cells to curate. "
             )
@@ -923,6 +923,14 @@ def _draft_result(
                 " MITOMAP drafts only what ClinVar does not carry: the rows withheld as "
                 "ClinVar's are draft_from_clinvar's to write, so run it on these genes."
             )
+    elif dry_run and not any(t.added for t in tables):
+        # The auditor's finding before 0.48.52: a re-run whose every row is already present,
+        # differs or is invalid would add no row, so the preview does not invite the apply.
+        next_step = (
+            "Preview only: no new row would be drafted, so applying it adds none. The source's "
+            "rows are already in the module; read `differs` and `invalid` in `tables` for the "
+            "ones that disagree with what you wrote."
+        )
     elif dry_run:
         next_step = "Preview only, nothing written. Re-run with dry_run=false to apply."
     elif source == "strchive":
@@ -2341,7 +2349,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 warnings.append(
                     "This ran strict, where the ladder escalates on the CATALOG's shape — "
                     "associations served without an id to key on, p-values below float64's "
-                    "range — and refuses before it writes: gwas_effects.csv is as it was. "
+                    "range, effects it could not read — and refuses before it writes: "
+                    "gwas_effects.csv is as it was. "
                     "Neither an escalation nor a fetch failure says your module is wrong; "
                     "re-run with strict=false to record what is holdable."
                 )
@@ -2373,6 +2382,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         skipped = bool(getattr(result, "skipped_offline", False))
         underflows = int(getattr(result, "p_value_underflows", 0) or 0)
         unusable = int(getattr(result, "unusable", 0) or 0)
+        unparsed = int(getattr(result, "unparsed_effects", 0) or 0)
 
         # Aggregated by reason with a count, one line each — never one per row, which over a
         # well-studied variant's dozens of associations is a wall nobody reads. Upstream warns
@@ -2401,6 +2411,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             warnings.append(
                 f"{unusable} association(s) were served without an id this pass can key on and "
                 "are in no row. Every usable association was still recorded."
+            )
+        if unparsed:
+            # Upstream says this through `logging` only, which reaches no MCP caller.
+            warnings.append(
+                f"{unparsed} association(s) carry a `beta` string outside the grammar this pass "
+                "reads (`<number> [<unit>] <increase|decrease>`), so their effect columns are "
+                "withheld; the rows are recorded with every other column."
             )
         if no_allele:
             warnings.append(
@@ -2434,6 +2451,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             requests_made=int(getattr(result, "requests_made", 0) or 0),
             requests_saved=int(getattr(result, "requests_saved", 0) or 0),
             p_value_underflows=underflows,
+            unparsed_effects=unparsed,
             unusable=unusable,
             associations_without_effect_allele=no_allele,
             effect_units=units,
@@ -2919,15 +2937,25 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         elif not result.added:
             # Ahead of the dry-run arm (F309): upstream's `added` counts the terms a preview
             # would add, so a preview of 0 would write nothing and must not invite the apply.
+            # Zero added is not "the apply writes nothing": upstream still appends the outcome
+            # row to meta.csv when it is absent, and records the draft's provenance, even when
+            # every term was already present (the auditor's finding before 0.48.52).
+            outcome = str(getattr(result, "outcome", "") or "")
             next_step = (
                 (
-                    "Preview only: no term would be drafted, so applying it writes nothing. "
+                    "Preview only: no new term would be drafted, so applying it adds none to "
+                    "model_terms.csv"
+                    + (
+                        ", though it would add the outcome row to meta.csv. "
+                        if outcome == "outcome would be added"
+                        else ". "
+                    )
                     if dry_run
-                    else "Nothing was drafted. "
+                    else "No new term was drafted. "
                 )
-                + "`source_findings` says how many rows were read and why none "
-                + ("would be" if dry_run else "was")
-                + " written; `withheld` counts them by reason."
+                + "`source_findings` says how many rows were read and why; `withheld` counts "
+                "those refused or dropped, by reason (a term already in model_terms.csv is in "
+                "neither)."
             )
         elif dry_run:
             next_step = (

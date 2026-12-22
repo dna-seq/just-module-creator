@@ -1028,6 +1028,7 @@ async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_wri
     # rather than a missing one.
     assert strict.data.p_value_underflows is None
     assert strict.data.unusable is None
+    assert strict.data.unparsed_effects is None
     assert strict.data.rows is None
     # Upstream's message, verbatim — including its own sentence saying whose fault this is not.
     assert "strict GWAS enrichment" in strict.data.warnings[0]
@@ -1042,9 +1043,25 @@ async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_wri
     assert lenient.data.success is True
     assert lenient.data.p_value_underflows == 1
     assert lenient.data.unusable == 0
+    assert lenient.data.unparsed_effects == 0
     assert any("below" in w and "float64" in w for w in lenient.data.warnings)
     # Merged on association_id, so re-running did not duplicate the row.
     assert lenient.data.rows == 1
+
+
+async def test_an_effect_the_pass_cannot_read_is_counted_and_said(monkeypatch, client, spec_dir):
+    """RM354: a `beta` string outside upstream's grammar keeps its row and loses its effect
+    columns. Upstream says so through `logging` only, and strict escalates on it, so the count
+    and the warning reach the caller."""
+    _inject_gwas_client(
+        monkeypatch, FakeGwasClient([{**_GWAS_NAMED_ALLELE, "beta": "see supplementary"}])
+    )
+    lenient = await client.call_tool(
+        "enrich_gwas_effects", {"spec_dir": str(spec_dir), "strict": False}
+    )
+    assert lenient.data.success is True and lenient.data.rows == 1
+    assert lenient.data.unparsed_effects == 1
+    assert any("outside the grammar" in w for w in lenient.data.warnings)
 
 
 async def test_the_gwas_pass_is_a_no_op_offline_rather_than_a_failure(client, spec_dir):
@@ -3076,6 +3093,24 @@ async def test_an_empty_preview_does_not_invite_the_apply(make_client, tmp_path,
     assert report.withheld == {"gene_not_requested": 507}
     assert report.next_step.startswith("Preview only: nothing would be drafted")
     assert "dry_run=false" not in report.next_step
+
+
+def test_a_preview_whose_rows_are_all_present_does_not_invite_the_apply(tmp_path) -> None:
+    """A re-run of a draft: every row already present or differing adds none on apply, so the
+    preview names `differs` instead of inviting the apply. One that would add a row still does."""
+    present = FakeReport(
+        "variants.csv",
+        [FakeOutcome("already_present"), FakeOutcome("differs", differences={"x": ("a", "b")})],
+    )
+    common = {"spec_dir": tmp_path, "source": "clinvar", "use": "commercial", "dry_run": True}
+    rerun = passes._draft_result(FakeDraft([present]), **common)
+    assert rerun.tables[0].already_present == 1, "the outcomes reach the table"
+    assert rerun.next_step.startswith("Preview only: no new row would be drafted")
+    assert "dry_run=false" not in rerun.next_step
+    fresh = passes._draft_result(
+        FakeDraft([FakeReport("variants.csv", [FakeOutcome("added")])]), **common
+    )
+    assert "dry_run=false" in fresh.next_step
 
 
 def _bare_spec(tmp_path: Path) -> Path:

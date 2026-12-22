@@ -1293,6 +1293,30 @@ async def test_a_two_row_header_is_saved_with_every_column_named(make_client, tm
     assert first[0] == "rs76859863" and first[header.index("OR (95% CI) estimate")] == "1.24"
 
 
+def test_a_blank_header_is_counted_over_the_rows_the_filter_kept(tmp_path: Path) -> None:
+    """A column whose only value sits in a row the filter dropped is empty in the file, so it is
+    not listed, and the count's denominator is the rows written."""
+    workbook = Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.title = "T1"
+    for cells in [
+        ("SNP", "Trait", None, "Beta"),
+        ("rs4988235", "height", "x", "0.1"),
+        ("rs1421085", "bmi", None, "0.2"),
+    ]:
+        sheet.append(cells)
+    book = tmp_path / "long.xlsx"
+    workbook.save(book)
+    saved = S.sheet_to_csv(
+        book, "T1", 0, None, tmp_path / "out.csv", keep_column="Trait", keep_values=["bmi"]
+    )
+    assert saved.data_rows == 1 and saved.filtered_out == 1
+    assert saved.blank_headers == []
+    whole = S.sheet_to_csv(book, "T1", 0, None, tmp_path / "all.csv")
+    assert whole.blank_headers == ["column 2: no name, a value in 1 of 2 row(s)"]
+
+
 # --------------------------------------------------------------------------- #
 # F302, F303: a table on another build, and a column the author leaves unread
 # --------------------------------------------------------------------------- #
@@ -1431,9 +1455,30 @@ async def test_a_preview_that_would_add_nothing_does_not_invite_the_apply(
         )
         some = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
     assert sum(nothing.withheld.values()) == 40, "the stand-in's refusals reach the answer"
-    assert nothing.next_step.startswith("Preview only: no term would be drafted")
-    assert "dry_run=false" not in nothing.next_step
+    assert nothing.next_step.startswith("Preview only: no new term would be drafted")
+    assert "dry_run=false" not in nothing.next_step and "meta.csv" not in nothing.next_step
     assert some.next_step == "Preview only, nothing written. Re-run with dry_run=false to apply."
+
+
+async def test_a_preview_adding_no_term_still_says_the_outcome_row_it_would_add(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """Zero terms added is not "the apply writes nothing": with every term already in
+    model_terms.csv, upstream still appends the absent outcome row to meta.csv."""
+    monkeypatch.setattr(
+        passes,
+        "draft_model_terms",
+        lambda *_a, **_k: SupplementDraftResult(
+            rows_read=1, added=0, outcome="outcome would be added"
+        ),
+    )
+    table = tmp_path / "esm3.csv"
+    table.write_text("rsid,Risk,beta\nrs7903146,T,0.3\n", encoding="utf-8")
+    spec = _drafting_spec(tmp_path)
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        answer = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+    assert answer.next_step.startswith("Preview only: no new term would be drafted")
+    assert "outcome row to meta.csv" in answer.next_step
 
 
 @pytest.mark.parametrize("tool", ["describe_supplementary", "read_supplementary"])

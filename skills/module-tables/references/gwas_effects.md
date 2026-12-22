@@ -256,7 +256,8 @@ Ordered by how likely a first-timer is to hit them.
 8. **`--strict` escalates on the wrong thing if you assume the sibling passes' rule.** It does
    **not** escalate on `missing` — the Catalog's silence is a fact about the variant and true of most
    variants, so escalating it would refuse nearly every module. It escalates on `unusable`
-   (associations served without an id to key on) and `p_value_underflows`. So `--strict` will fail
+   (associations served without an id to key on), `p_value_underflows` and `unparsed_effects` (an
+   effect string the pass could not read, its columns withheld; RM354). So `--strict` will fail
    `hfe_hemochromatosis` for six underflows that are the Catalog's shape, not an authoring mistake.
    A strict refusal writes nothing (enricher 0.12.2, RM614): `gwas_effects.csv` stays as it was, so
    re-run with `strict=false` to record what is holdable.

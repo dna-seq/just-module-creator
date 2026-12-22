@@ -817,7 +817,8 @@ class DecisionStated(BaseModel):
         default=None,
         description="Seconds the question to the person stood before its answer: about zero is "
         "a host that dismissed it with nobody asked, minutes a person or an open session nobody "
-        "attended. Null when no question was put, or the host did not echo the time back.",
+        "attended. Null when no question was put, when it failed before an answer, or when "
+        "the host echoed back no usable time.",
     )
     note: str = Field(description="What the record will and will not establish.")
 
@@ -2952,7 +2953,8 @@ class GwasReport(BaseModel):
     mode: str = Field(
         description=(
             "strict | best_effort. Under strict this pass escalates on the CATALOG's shape — "
-            "`unusable` or `p_value_underflows` — never on `missing`, and never on anything "
+            "`unusable`, `p_value_underflows` or `unparsed_effects` — never on `missing`, and "
+            "never on anything "
             "you authored. A strict failure here is not a verdict on the module."
         )
     )
@@ -3001,6 +3003,15 @@ class GwasReport(BaseModel):
             "escalates on it because the artifact holds less than the Catalog published. `null` "
             "means the pass failed before anything was counted — read `warnings`, which carries "
             "upstream's own message and its counts."
+        ),
+    )
+    unparsed_effects: int | None = Field(
+        default=None,
+        description=(
+            "Associations whose effect string this pass could not read (RM354), so their effect "
+            "columns are withheld while the row is kept. The Catalog's shape, not an authoring "
+            "mistake; strict escalates on it too. `null` means the pass failed before anything "
+            "was counted."
         ),
     )
     unusable: int | None = Field(
@@ -4045,13 +4056,14 @@ class LaneStatus(BaseModel):
         description="The instance's own answer (registry 0.32): the lanes it would fetch or "
         "build to hold this one, itself included, less what it already holds. Nothing about "
         "this machine; `provision_caches` prices that. Empty when the instance holds it or "
-        "states none.",
+        "states none, and also where it could not read the lane: read `remote` first.",
     )
     provision_mb: int | None = Field(
         default=None,
         description="What provisioning this lane would cost the instance, in MB: `approx_mb` "
         "summed over `provision_lanes`, so `0` where the instance holds it, whatever this "
-        "machine holds. Null when not stated, which is not free.",
+        "machine holds, and `0` too where `remote` is `unreadable`, which is no free pull. "
+        "Null when not stated, which is not free.",
     )
     local_release: str | None = Field(
         default=None,

@@ -504,7 +504,7 @@ def sheet_to_csv(
         raise SupplementaryError("`header_rows` counts the header's rows: at least 1.")
     if first < 0 or (last is not None and last < first + header_rows - 1):
         raise SupplementaryError(
-            "The header row is 0-based, and the last row is not inside the header."
+            "The header row is 0-based, and the last row comes before the header ends."
         )
     if (keep_column is None) != (not keep_values):
         raise SupplementaryError(
@@ -541,11 +541,6 @@ def sheet_to_csv(
     kept = [row for row in data if any(v is not None and str(v).strip() for v in row)]
     names, renamed = _distinct_headers(joined)
     rows = [[_text(value) for value in row] for row in kept]
-    blank = [
-        f"column {column}: no name, a value in {held} of {len(rows)} row(s)"
-        for column, name in enumerate(names)
-        if not name.strip() and (held := sum(1 for row in rows if row[column].strip()))
-    ]
 
     filtered_out: int | None = None
     if keep_column is not None and keep_values:
@@ -562,6 +557,13 @@ def sheet_to_csv(
             )
         filtered_out = len(rows) - len(matching)
         rows = matching
+    # Over the rows written, after the filter: a column that holds a value only in a row the
+    # filter dropped is empty in the file (the auditor's finding before 0.48.52).
+    blank = [
+        f"column {column}: no name, a value in {held} of {len(rows)} row(s)"
+        for column, name in enumerate(names)
+        if not name.strip() and (held := sum(1 for row in rows if row[column].strip()))
+    ]
 
     split = plain = empty = unread = None
     examples: list[str] = []

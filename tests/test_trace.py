@@ -641,9 +641,11 @@ async def test_no_question_put_has_no_wait(module, make_client) -> None:
     assert (result.structured_content or {})["waited_s"] is None
 
 
-@pytest.mark.parametrize("echoed", [None, "", "yesterday", "2026-12-22T05:02:09"])
+@pytest.mark.parametrize(
+    "echoed", [None, "", "yesterday", "2026-12-22T05:02:09", "2999-01-01T00:00:00+00:00"]
+)
 def test_a_time_the_host_did_not_echo_whole_is_unknown(echoed) -> None:
-    """A missing, unreadable or zone-less stamp is not a zero-second wait."""
+    """A missing, unreadable, zone-less or future stamp is not a zero-second wait."""
     assert authoring._seconds_since(echoed) is None
     assert authoring._seconds_since("2026-12-22T05:02:09+00:00") > 0
 
