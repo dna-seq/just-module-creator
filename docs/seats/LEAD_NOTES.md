@@ -4,6 +4,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~05:10 CET (october lead, session fbda35f1), the person away:**
+
+- **Done**: RM175 whole (f21c973, e5910f7, 70dfbda; pushed; suite 1622 passed): `check_variant_impact` and
+  `lookup_litvar_gene` join `check_drug_labels`; `cli_map._NOT_YET` gone; the registry 0.39 ledger owes nothing
+  (`integration_ledger.py 0.39 --upstream registry` exit 0). `passes._until_stopped` is now `net.until_stopped`.
+- **F305 / compiler S242 → their RM630**: `alphagenome check` reads authored coordinates only. Our report lists such
+  rows in `unplaced`; **when `test_variant_impact_still_ignores_resolution_csv_upstream` goes red** (RM630's patch
+  can arrive on an in-range `uv lock`), take `unplaced`, `_unplaced_rows` and its next-step sentence out.
+- **Owed before the next cut**: a fresh auditor over RM166 and RM170 to RM175 (the role's unattended rule; none ran).
+  Unreleased since 0.48.49: RM166, RM170 to RM175.
+- **Next, in order**: RM176 (`enrich_facts` drops `model_frequency_differences` and `sources`), LEAD.md's adoption
+  paragraph via `change-priming` (still says RM166 owed and the script covers the compiler only), RM157/RM158.
+  RM164 blocked on desk #927. october shuts down Wed 2026-12-23 08:50 CET.
+
 **State at 2026-12-22 ~04:15 CET (october lead, session 195f98c9), the person away:**
 
 - **Done**: RM175 1 of 3, `check_drug_labels` (wraps `clinpgx check-labels`), run live on october's `drug_labels`
