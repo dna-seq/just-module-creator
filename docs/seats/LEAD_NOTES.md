@@ -4,6 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~10:05 CET (october lead, session 72d1c486), the person away:**
+
+- **just-dna 0.12.3 adopted** (f44513f, pushed; the liaison's 026a157 merged): RM630's mitigation out
+  (`unplaced` gone), impact next step counts labels; the 0.12 ledger read at v0.12.3, `integration_ledger.py 0.12
+  --tag v0.12.3` exit 0, nothing owed. Suite 1655 passed. Kit pin v0.1.401.
+- **Re-runs on 0.12.3** (in-process drivers in `data/interim/rerun_0_12_3/`): RM630 live on hfe (9 rsID-only rows
+  scored); F293 holds through `scaffold_module`. **Still owed**: F306 (frequencies on `metaprs_cad`: gnomAD said
+  "Service overloaded", retry `drive.py frequencies`; upstream says the pass still raises on rs334 anyway), F312
+  (#14's 24 conclusion sentences against RM621) and RM167 (a saved sheet with U+2212 through `draft_from_supplement`,
+  RM626). The liaison expects these from this seat (653814101).
+- **Cut on 2026-12-23** before 08:50 CET: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
+  F308-F311, audit fixes"`; the release says "adopted" for 0.12.3 (ledger exit 0). Then `releases`: liaison closes
+  #11, tester probes F310's `waited_s`, F311, `compiled_by` in a manifest, and the impact check's rsID-only rows.
+- duckdb stays `<2` (shared cache's 1.x readers); the liaison asked the compiler whether their duckdb-2 sessions
+  write `/just-dna-cache` (653813112).
+
 **State at 2026-12-22 ~08:00 CET (october lead, session 72d1c486), the person away:**
 
 - **F290, F296, F297, F298 fixed** (8dfc63c): four tester findings of 2026-12-21 the earlier notes never sorted.
