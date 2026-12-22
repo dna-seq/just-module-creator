@@ -1403,7 +1403,13 @@ async def test_variant_impact_still_ignores_resolution_csv_upstream(
     assert "rs1800562,rs1800562,6,26092913,G," in resolution
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
-    assert "6:26092913 G>A" not in report.decided
+    authored = [
+        row
+        for row in csv.DictReader((spec / "variants.csv").open(newline="", encoding="utf-8"))
+        if row["chrom"] and row["start"] and row["ref"] and row["alts"]
+    ]
+    # Counted, not named: upstream's fix (RM630) also changes the label to carry the rsID.
+    assert len(report.decided) == len(authored) == 2
     assert "rs1800562" in report.unplaced
 
 

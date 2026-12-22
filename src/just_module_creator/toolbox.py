@@ -139,7 +139,8 @@ GROUPS: tuple[Group, ...] = (
         "Is this gene symbol / ontology CURIE current, which terms a trait name matches, does it "
         "agree with the row, and "
         "what allele does a source's bare variant NAME denote, which rs-number an hg19 "
-        "coordinate carries, and which variants the Ensembl snapshot records in a gene or window.",
+        "coordinate carries, which variants the Ensembl snapshot records in a gene or window, and "
+        "which variants LitVar's literature index holds under a gene.",
         (
             "check_identifiers",
             "lookup_identifier",

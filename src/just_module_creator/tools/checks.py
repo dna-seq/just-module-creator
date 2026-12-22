@@ -605,7 +605,7 @@ def _impact_next_step(report: VariantImpactReport) -> str:
         lead = (
             f"{len(report.unplaced)} row(s) carry no authored chrom/start/ref/alts and were "
             "never looked up (listed in `unplaced`): this check reads authored coordinates "
-            "only, not `resolution.csv`, so `subjects` and the attestation leave them out. "
+            "only, not `resolution.csv`, so `subjects` and the attestation count them as one. "
         )
     else:
         lead = ""
