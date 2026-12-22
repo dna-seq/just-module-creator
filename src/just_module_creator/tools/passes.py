@@ -206,6 +206,45 @@ _REGENERATE = (
 
 _FACT_PASSES = ("frequencies", "gene_metrics", "dosage")
 
+#: Each fact pass's upstream result, field by field (RM176): the `FactPassReport` field that
+#: carries it. `FACT_PASS_LEFT_OUT` names the rest with the reason. `tests/test_passes.py`
+#: holds the two together to `dataclasses.fields` of `FrequencyResult`, `GeneMetricsResult`
+#: and `ClinGenResult`, so a field upstream adds fails there rather than being dropped here.
+FACT_PASS_FIELDS: dict[str, dict[str, str]] = {
+    "frequencies": {
+        "rows": "rows_written",
+        "covered": "covered",
+        "missing": "missing",
+        "uncovered": "uncovered",
+        "unanswered": "unanswered",
+        "sources": "sources",
+        "mode": "mode",
+        "skipped_offline": "skipped_offline",
+        "model_frequency_differences": "model_frequency_differences",
+    },
+    "gene_metrics": {
+        "rows": "rows_written",
+        "covered": "covered",
+        "missing": "missing",
+        "unconsulted": "unconsulted",
+        "sources": "sources",
+        "mode": "mode",
+    },
+    "dosage": {
+        "rows": "rows_written",
+        "covered": "covered",
+        "missing": "missing",
+        "dataset": "dataset",
+        "skipped_offline": "skipped_offline",
+    },
+}
+FACT_PASS_LEFT_OUT: dict[str, dict[str, str]] = {
+    "dosage": {
+        "source_row": "the licence row the pass writes into the sources table when it covered a "
+        "gene; that file carries it, and `declared_use_applied_to` names the pass that read `use`",
+    },
+}
+
 
 # F295: upstream's reader opens `file` as utf-8 text and sniffs a delimiter, so a workbook met a
 # codec error from a layer the author never called. Refused here by what the bytes are, each kind
@@ -2050,6 +2089,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         unanswered: dict[str, list[str]] = {}
         uncovered: dict[str, list[str]] = {}
         unconsulted: dict[str, list[str]] = {}
+        sources: dict[str, list[str]] = {}
+        differences: dict[str, list[str]] = {}
+        dataset: dict[str, str] = {}
         skipped: list[str] = []
         unreachable: dict[str, str] = {}
         failed: dict[str, str] = {}
@@ -2087,15 +2129,20 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows[name] = len(getattr(result, "rows", []) or [])
             covered[name] = [str(c) for c in (getattr(result, "covered", []) or [])]
             missing[name] = [str(m) for m in (getattr(result, "missing", []) or [])]
-            # RM173: carried only where the pass's result has the field, so dosage, which
-            # reports none of them, is absent rather than an empty "nothing unanswered".
+            # RM173, RM176: carried only where the pass's result has the field, so a pass
+            # that reports none is absent rather than an empty "nothing unanswered".
             for field, into in (
                 ("unanswered", unanswered),
                 ("uncovered", uncovered),
                 ("unconsulted", unconsulted),
+                ("sources", sources),
+                ("model_frequency_differences", differences),
             ):
                 if hasattr(result, field):
                     into[name] = sorted(str(s) for s in getattr(result, field))
+            # ClinGen's offline skip answers `dataset=""`: no release was read, so absent.
+            if getattr(result, "dataset", ""):
+                dataset[name] = str(result.dataset)
             if getattr(result, "skipped_offline", False):
                 skipped.append(name)
 
@@ -2125,6 +2172,19 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 "are in `missing` too, but for them that means unasked, not that gnomAD has no "
                 "constraint. Re-run online, or after `provision_caches` gives this machine the "
                 "constraint snapshot."
+            )
+        if stated := [d for found in differences.values() for d in found]:
+            warnings.append(
+                f"For {len(stated)} model term(s) the stated effect-allele frequency differs from "
+                f"gnomAD's global one: {'; '.join(stated)}. Check both sides: a training cohort's "
+                "frequency can rightly differ from gnomAD's global, a strand flip or a swapped "
+                "effect allele shows the same way, and gnomAD may be the stale side. Nothing was "
+                "changed; an edit to a term is the author's, through `record_override`."
+                + (
+                    " Offline, these compare the frequencies.csv already on disk."
+                    if "frequencies" in skipped
+                    else ""
+                )
             )
         if never := [s for subjects in uncovered.values() for s in subjects]:
             warnings.append(
@@ -2157,6 +2217,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             unanswered=unanswered,
             uncovered=uncovered,
             unconsulted=unconsulted,
+            sources=sources,
+            model_frequency_differences=differences,
+            dataset=dataset,
+            mode=mode,
             declared_use_applied_to=["dosage"] if "dosage" in ran else [],
             skipped_offline=skipped,
             unreachable=unreachable,

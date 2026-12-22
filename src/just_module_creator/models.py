@@ -2852,6 +2852,33 @@ class FactPassReport(BaseModel):
             "for them `missing` means unasked, not that gnomAD has no constraint."
         ),
     )
+    # RM176: the rest of what the passes report, absent for a pass whose result lacks it.
+    sources: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> the `source` values the rows of its sidecar name after the merge "
+            "(`frequencies`, `gene_metrics`). The whole table, not what this run asked, and not "
+            "the module's licensing/sources table."
+        ),
+    )
+    model_frequency_differences: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> model terms whose stated `effect_allele_frequency` differs from gnomAD's "
+            "global frequency (`frequencies` only), in upstream's words. A source disagreeing "
+            "with an authored value: check cohort, strand and the effect allele, and either side "
+            "may be wrong. `[]` is not agreement: upstream skips ambiguous placements and terms "
+            "with no resolved global row, and counts none of them."
+        ),
+    )
+    dataset: dict[str, str] = Field(
+        default_factory=dict,
+        description=(
+            "pass -> the release of its source it read (`dosage`: the ClinGen curation list). "
+            "Absent when the pass read none, e.g. skipped offline."
+        ),
+    )
+    mode: str = Field(default="best_effort", description="strict | best_effort, as passed.")
     declared_use_applied_to: list[str] = Field(
         default_factory=list,
         description=(

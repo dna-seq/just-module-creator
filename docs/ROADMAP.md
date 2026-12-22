@@ -14,12 +14,12 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM176 — `enrich_facts` carries the rest of what the fact passes report
+## RM177 — `refresh_sidecar` says what the frequencies pass found against stated model frequencies
 
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, found while building RM173: `enrich_facts` still
-drops `FrequencyResult.model_frequency_differences` and `sources`, `GeneMetricsResult.sources`, and ClinGen's
-`dataset`. Build: read what each carries in the installed enricher, then carry it per pass or write the reason it
-stays out; a test from upstream's own result types.
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, residual of RM176: `refresh_sidecar` re-derives
+`frequencies.csv` through the same `enrich_frequencies` call as `enrich_facts`, and drops
+`model_frequency_differences`, so a re-derive that compares a score's stated `effect_allele_frequency` with gnomAD
+says nothing about what differs. Carry it (a warning at least), from upstream's own result type in the test.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 

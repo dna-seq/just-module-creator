@@ -217,7 +217,7 @@ GROUPS: tuple[Group, ...] = (
             "top_expression_effects",
             "refresh_sidecar",
         ),
-        13138,
+        16650,
     ),
     Group(
         "review",

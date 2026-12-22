@@ -9,6 +9,13 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM176 — `enrich_facts` carries the rest of what the fact passes report
+
+**State:** done 2026-12-22 (lead), residuals: RM177 · **Owner:** lead · **Opened** 2026-12-22, found while building RM173: `enrich_facts` still
+drops `FrequencyResult.model_frequency_differences` and `sources`, `GeneMetricsResult.sources`, and ClinGen's
+`dataset`. Build: read what each carries in the installed enricher, then carry it per pass or write the reason it
+stays out; a test from upstream's own result types. Built: `FACT_PASS_FIELDS` / `FACT_PASS_LEFT_OUT` in `tools/passes.py`, held to the three dataclasses; `sources`, `model_frequency_differences`, `dataset` and `mode` reach `FactPassReport`; ClinGen's `source_row` stays out (the sources table carries it).
+
 ## RM175 — wrap the three enricher commands `cli_map` marks not yet: `clinpgx check-labels`, `alphagenome check`, `litvar gene`
 
 **State:** done 2026-12-22 (lead), residuals: F305 (take `unplaced` out of `check_variant_impact` once compiler S242 is in our lock) · **Owner:** lead · **Opened** 2026-12-22, from the registry 0.39 ledger (V19, V50, §10.2):

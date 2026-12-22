@@ -649,6 +649,92 @@ async def test_what_gnomad_left_unanswered_is_carried_per_pass(monkeypatch, clie
     assert "standing answer" in told and "rs1800562" in told
 
 
+def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
+    """RM176: each fact pass's upstream result, field by field, either reaches the report or
+    is named with the reason it stays out. A field upstream adds fails here instead of being
+    dropped, which is how `model_frequency_differences` and `sources` went missing."""
+    from just_module_creator.models import FactPassReport
+    from just_module_creator.tools import passes as module
+
+    upstream = {
+        "frequencies": FrequencyResult,
+        "gene_metrics": GeneMetricsResult,
+        "dosage": ClinGenResult,
+    }
+    assert set(module.FACT_PASS_FIELDS) == set(upstream) == set(module._FACT_PASSES)
+    for name, result in upstream.items():
+        carried = set(module.FACT_PASS_FIELDS[name])
+        left_out = set(module.FACT_PASS_LEFT_OUT.get(name, {}))
+        assert not carried & left_out, name
+        assert carried | left_out == {f.name for f in fields(result)}, name
+        assert set(module.FACT_PASS_FIELDS[name].values()) <= set(FactPassReport.model_fields)
+    assert "model_frequency_differences" in module.FACT_PASS_FIELDS["frequencies"]
+
+
+async def test_what_the_fact_passes_report_besides_rows_is_carried(monkeypatch, client, spec_dir):
+    """RM176: `enrich_facts` dropped `model_frequency_differences`, `sources` and ClinGen's
+    `dataset`. A stated training frequency gnomAD contradicts reaches the report in upstream's
+    words and a warning that names both sides; a pass whose result lacks a field stays absent."""
+    from just_module_creator.tools import passes as module
+
+    stated = "LCT_lactase 2:135851076:G stated 0.25, gnomAD global 0.512"
+    results = {
+        "frequencies": FrequencyResult(
+            rows=[],
+            covered=["rs4988235"],
+            sources=["gnomad"],
+            model_frequency_differences=[stated],
+        ),
+        "gene_metrics": GeneMetricsResult(rows=[], covered=["LCT"], missing=[], sources=["gnomad"]),
+        "dosage": ClinGenResult(rows=[], covered=["LCT"], missing=[], dataset="2026-12-08"),
+    }
+    monkeypatch.setattr(module, "_run_pass", lambda name, *_: results[name])
+
+    data = (
+        await client.call_tool(
+            "enrich_facts", {"spec_dir": str(spec_dir), "use": "unstated", "strict": True}
+        )
+    ).data
+
+    assert data.model_frequency_differences == {"frequencies": [stated]}
+    assert data.sources == {"frequencies": ["gnomad"], "gene_metrics": ["gnomad"]}
+    assert data.dataset == {"dosage": "2026-12-08"}
+    assert data.mode == "strict"
+    told = " ".join(data.warnings)
+    assert stated in told and "Check both sides" in told and "on disk" not in told
+
+
+async def test_an_offline_frequency_comparison_says_it_read_the_table_on_disk(
+    monkeypatch, client, spec_dir
+):
+    """RM176: offline, upstream still compares the stated frequencies with the frequencies.csv
+    already written. The warning says so rather than leaving "did nothing" beside a finding;
+    ClinGen's offline skip answers `dataset=""`, which is no release read and stays absent."""
+    from just_module_creator.tools import passes as module
+
+    stated = "LCT_lactase 2:135851076:G stated 0.25, gnomAD global 0.512"
+    results = {
+        "frequencies": FrequencyResult(
+            rows=[], skipped_offline=True, model_frequency_differences=[stated]
+        ),
+        "dosage": ClinGenResult(rows=[], covered=[], missing=[], dataset="", skipped_offline=True),
+    }
+    monkeypatch.setattr(module, "_run_pass", lambda name, *_: results[name])
+
+    data = (
+        await client.call_tool(
+            "enrich_facts",
+            {"spec_dir": str(spec_dir), "passes": ["frequencies", "dosage"], "offline": True},
+        )
+    ).data
+
+    assert data.skipped_offline == ["frequencies", "dosage"]
+    assert data.model_frequency_differences == {"frequencies": [stated]}
+    assert data.dataset == {}
+    told = " ".join(data.warnings)
+    assert stated in told and "compare the frequencies.csv already on disk" in told
+
+
 async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, client, spec_dir):
     """`unreachable` and `failed` answer different questions and must not merge.
 
