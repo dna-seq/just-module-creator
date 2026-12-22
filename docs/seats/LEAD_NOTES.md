@@ -4,6 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~03:00 CET (october lead, session c1c6dbf2), the person away:**
+
+- **Done**: RM174 (29ab256, pushed; suite 1599 passed). `lookup_variant` carries `rsid_warning_code`,
+  `rsid_source_release`, `rsid_history_targets`; V13 carried. The registry 0.39 ledger owes only V19 (RM175).
+- **Next, in order**: RM175 (design in the handoff: both lanes it needs exist on october now), RM176, LEAD.md's
+  adoption paragraph via `change-priming`, RM157/RM158. Unreleased since 0.48.49: RM166, RM170 to RM174.
+- Liaison told: the `alphagenome check` paragraph of `docs/just-dna-format-pending-fixes.md` is stale (AVI lane built).
+- The full suite took 8 min 15 s under the machine's load tonight; run `scripts/suite.sh` in the background.
+
 **State at 2026-12-22 ~02:20 CET (october lead, session 22eaaceb), the person away:**
 
 - **Done**: RM173 (5f3fe41, pushed; suite 1597 passed). `enrich_facts` carries `unanswered`, `uncovered` and the
