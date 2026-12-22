@@ -157,8 +157,18 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**Owed, needs a current child:** the liaison's `record_decision` round trip in Claude Code (653705590) — fastmcp
-4.2.10 is in main's lock and reads `input_responses` by their wire names only, F172's path.
+**`record_decision` round trip run** (the liaison's 653705590, answered 653771402), on the 0.48.49 child whose
+`uv.lock` carries fastmcp 4.2.10, Claude Code 2.1.354. One call, `basis="author"`, came back
+`approved: null` through the `action == "cancel"` arm (F166's): the host declared the elicitation capability and
+the reply parsed, so no `failed`. **It does not show which wire answered** — both end in the same note, and no
+`InputRequiredResult` reached my transcript, which fits the host answering one itself just as well as the
+handshake wire cancelling `ctx.elicit`. Claude Code writes no MCP log here, so the two are not separable from
+the tool answer. **Still owed: the `accept` half** (a reply carrying `content.value is True`), which needs the
+person at the pane — do not re-fire the dialog unattended.
+
+**Instrument lesson, cost one wrong commit:** count `F#` across `docs/dogfooding.md`,
+`docs/previous_issues.md` **and** `docs/just-dna-format-pending-fixes.md` — the last keeps findings in table
+rows, which a `^## F` grep does not see. `grep -rn "F3[0-9][0-9]" docs/` is the instrument.
 
 **Blind spot to isolate later:** on that sheet `coefficient` was bound to an odds-ratio column without remark.
 Had the header worked, 37 ORs near 1.2 would have been written as additive weights. Worth a probe of its own
