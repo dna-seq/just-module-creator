@@ -14,6 +14,54 @@ is usable, and what is missing.
 
 ---
 
+## F310 — `record_decision(basis="author")` stops the session until a human dismisses a dialog, and reports it as "dismissed, or nobody was there"
+
+**Found:** 2026-12-22 04:30-06:05Z, tester, plugin 0.48.49 (fastmcp 4.2.10), installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high for any unattended caller (the session stops; nothing in the tool bounds the wait) · **Status:** open, ours. Asset `assets/record_decision_approval_blocks`.
+
+One `basis="author"` call, made to run the round trip the liaison asked for (653705590), returned
+
+```json
+{"basis":"author","recording":"off","approved":null,
+ "note":"… The question was dismissed, or nobody was there to answer it, so it is kept as stated, `approved: null` …"}
+```
+
+which is the `action == "cancel"` arm. The answer says nothing about what it cost, and a session
+cannot see its own wall clock across a tool call. The lead found the pane and said so (653770355):
+*"your pane sat about 35 min on `record_decision`'s approval dialog … The person is away, so I
+answered it with Esc (cancel)."* The question had reached a human as a modal dialog, and the call
+did not return until another agent dismissed it.
+
+So the `cancel` arm covers two opposite cases under one wording. Its own comment names only the
+fast one — *"`claude -p` answers `cancel` in about a millisecond, with nobody there"* (F166) — and
+a 35-minute block lands in the same `approved: null`, indistinguishable afterwards.
+
+Three things are missing, and each is separable:
+
+1. **Nothing bounds the wait.** `ctx.elicit` is awaited with no timeout, and `_shared.narrate`
+   cannot report progress from inside it, so the caller sees neither a deadline nor a heartbeat.
+2. **The description does not warn.** *"An `author` decision is shown to the person to approve
+   first … a host that cannot ask leaves `approved: null`"* reads as a fast fallback. A tool that
+   can hold the session should say so where the agent chooses it.
+3. **A dismissal and an unanswered question read alike.** Whether the wait was a millisecond or
+   half an hour is exactly what a caller deciding whether to retry needs.
+
+The seats base forbids a seat the client's question dialog because *"a dialog stops the session
+until someone reaches its pane"*. `AskUserQuestion` is hooked off for a seat; an elicitation from
+our own server is not, and reaches the same pane by another road.
+
+**Which wire answered is still open**, and the blocking fits either reading: the handshake wire
+with `ctx.elicit` rendered as a modal, or the 2026-07-28 wire with Claude Code rendering the
+`InputRequiredResult` as the same modal and calling again with the answer. Claude Code writes no
+MCP log here and no tool reports the negotiated `protocol_version`, so nothing on disk separates
+them. The first reading would contradict `CLAUDE.md` §11's *"Claude Code 2.1.330 negotiates this
+wire"*; **a tool (or a field) naming the wire would settle it**, and three §11 behaviours branch
+on it.
+
+Not filed as a repair because the choice is a decision: refuse to ask when the caller cannot wait,
+bound the wait and report the timeout as its own state, or keep asking and say in the description
+that it blocks. The `accept` half (a reply carrying `content.value is True`) stays untested — it
+needs the person at the pane, and re-firing the dialog unattended would stop the session again.
+
 ## F309 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
 
 **Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** low (the counts in the same answer contradict it) · **Status:** open, ours. Asset `assets/supplement_two_level_header`.
