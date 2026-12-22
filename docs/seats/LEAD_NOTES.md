@@ -4,6 +4,18 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~02:20 CET (october lead, session 22eaaceb), the person away:**
+
+- **Done**: RM173 (5f3fe41, pushed; suite 1597 passed). `enrich_facts` carries `unanswered`, `uncovered` and the
+  gene twin `unconsulted` per pass. `refresh_sidecar` restores its capture when gnomAD left a frequency or constraint
+  subject unanswered; before, it classified that subject as withdrawn (red on HEAD). V4 carried. The registry 0.39
+  ledger owes V13 (RM174) and V19 (RM175). RM176 filed: `enrich_facts` still drops `model_frequency_differences`
+  and `sources`.
+- **Next, in order**: RM174 (design in the handoff), RM175, RM176, LEAD.md's adoption paragraph via
+  `change-priming`, RM157/RM158. Unreleased since 0.48.49: RM166, RM170 to RM173.
+- Seen in passing: a 3.5 h pytest under the kit's `land.sh` (agents-kit/builder, `.worktrees/beads-gascity`, pid
+  39441, `--wait 720`). Not ours; tell the kit's builder if it is still there.
+
 **State at 2026-12-22 ~02:30 CET (october lead, session 4ed4dd33), the person away:**
 
 - **Done this session**: RM166, the registry 0.39 ledger (`docs/adoption/REGISTRY_0_39.md`, read at `d555ff7`
