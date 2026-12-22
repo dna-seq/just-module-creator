@@ -2447,6 +2447,14 @@ class DuplicateCheck(BaseModel):
     registry_url: str = Field(description="Which registry answered.")
 
 
+class ListingGroupRow(BaseModel):
+    """One listing group (tab) a registry instance defines, in its own words."""
+
+    key: str = Field(description="What `registry_search`'s `group` takes.")
+    label: str | None = Field(default=None, description="Its display name.")
+    description: str | None = Field(default=None, description="What it selects.")
+
+
 class InstanceHealth(BaseModel):
     """What one registry instance says about itself."""
 
@@ -2497,6 +2505,14 @@ class InstanceHealth(BaseModel):
     contract_note: str | None = Field(
         default=None,
         description="Upstream's own sentence about the mismatch, verbatim, when there is one.",
+    )
+    groups: list[ListingGroupRow] | None = Field(
+        default=None,
+        description=(
+            "The listing groups this instance defines (`GET /modules/groups`), the values "
+            "`registry_search`'s `group` takes. null when they could not be read, which is "
+            "not 'no groups'."
+        ),
     )
     message: str = Field(description="What this means, in one line.")
 

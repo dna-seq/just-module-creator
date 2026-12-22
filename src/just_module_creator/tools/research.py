@@ -76,6 +76,7 @@ from just_module_creator.models import (
     InstanceHealth,
     LintAlteration,
     LintFinding,
+    ListingGroupRow,
     LiteratureSearchResult,
     LitvarGeneReport,
     LitvarNodeRow,
@@ -171,16 +172,23 @@ def _module_card(card: dict) -> RegistryModule:
     )
 
 
-def _listing_groups(client: Any) -> str:
-    """The listing groups an instance defines, `key` (description) each; empty if unreadable."""
+def _read_groups(client: Any) -> list[ListingGroupRow] | None:
+    """The listing groups an instance defines (`GET /modules/groups`); None if unreadable."""
     try:
         groups = client.groups()
     except (RegistryError, httpx.HTTPError):
-        return ""
-    return "; ".join(
-        f"`{g.get('key')}` ({g.get('description', '').rstrip('.')})"
+        return None
+    return [
+        ListingGroupRow(key=str(g["key"]), label=g.get("label"), description=g.get("description"))
         for g in groups
         if isinstance(g, dict) and g.get("key")
+    ]
+
+
+def _listing_groups(client: Any) -> str:
+    """The listing groups an instance defines, `key` (description) each; empty if unreadable."""
+    return "; ".join(
+        f"`{g.key}` ({(g.description or '').rstrip('.')})" for g in _read_groups(client) or []
     )
 
 
@@ -1099,7 +1107,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         reaches one directly. **No single `group` lists an instance whole**, so a
         zero from a plain search is never evidence that nothing is published —
         `next_step` says so on the result. `group` is the registry's own
-        vocabulary: an unknown one is refused with the groups the instance defines.
+        vocabulary: `registry_health` lists the groups the instance defines, and an
+        unknown one is refused with them.
 
         Nothing here infers `group` from `target`: no rule forces the `test-`
         prefix on a polygon namespace, so a silent default would hide an
@@ -1684,15 +1693,22 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
 
         url = settings.registry_url_for(target)
 
-        def _health() -> tuple[dict, VersionInfo | None, VersionInfo]:
+        def _health() -> tuple[dict, VersionInfo | None, VersionInfo, list | None]:
             with client_for(target, settings) as client:
                 # Two calls, because they answer different questions and the second is
                 # the one a publish actually turns on. `server_version` returns None
-                # rather than raising when the deployment predates `/version`.
-                return client.health(), client.server_version(), client.local_version
+                # rather than raising when the deployment predates `/version`. The last
+                # is RM172's "or asked for" half (RM178): the groups `registry_search`
+                # takes, readable without a refused search; unreadable is None.
+                return (
+                    client.health(),
+                    client.server_version(),
+                    client.local_version,
+                    _read_groups(client),
+                )
 
         try:
-            payload, server_versions, client_versions = await run_sync(_health)
+            payload, server_versions, client_versions, groups = await run_sync(_health)
         except RegistryError as exc:
             return InstanceHealth(
                 reachable=False,
@@ -1744,6 +1760,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             client_format=client_format,
             contract_compatible=compatible,
             contract_note=contract_note,
+            groups=groups,
             message=(
                 f"{payload.get('status', 'unknown')}, registry {payload.get('version')}. {note}"
             ),

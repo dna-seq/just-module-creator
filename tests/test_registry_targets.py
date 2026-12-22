@@ -1129,6 +1129,9 @@ class _StubHealthClient:
     def server_version(self):
         return self._server
 
+    def groups(self):
+        return _UnknownGroupClient().groups()
+
 
 async def _health_against(make_client, monkeypatch, *, server: str, client: str):
     from just_module_creator.tools import research
@@ -1156,6 +1159,14 @@ async def test_health_reports_a_contract_mismatch_a_green_status_would_hide(
     # has to name what stops working — an author told only "mismatch" retries.
     assert "CONTRACT DOES NOT MATCH" in health.message
     assert "publish" in health.message and "409" in health.message
+
+
+async def test_health_lists_the_groups_a_search_takes(make_client, monkeypatch):
+    """RM172's "or asked for" half (RM178): the instance's groups without a refused search."""
+    health = await _health_against(make_client, monkeypatch, server="0.7.0", client="0.7.0")
+    assert [(g.key, g.description) for g in health.groups] == [
+        (g["key"], g["description"]) for g in _UnknownGroupClient().groups()
+    ]
 
 
 async def test_a_matching_contract_says_so_rather_than_staying_silent(make_client, monkeypatch):

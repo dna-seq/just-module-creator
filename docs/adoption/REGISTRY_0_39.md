@@ -84,7 +84,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 | `gene_claims` | carried: `registry_claims` (tools/research.py:1203) |
 | `get_module` | carried: `_read_owner` (tools/registry.py:97), `registry_get_module` (tools/research.py:1517) |
 | `get_tarball` | not ours: `registry_download` fetches the files and verifies them against the manifest; one unverified tarball adds nothing an author needs |
-| `groups` | carried (RM172): `registry_search` refuses an unknown `group` with the groups the instance defines, read from `GET /modules/groups` (`tools/research.py`, `_listing_groups`; `tests/test_registry_targets.py::test_an_unknown_group_is_refused_with_the_groups_the_instance_defines`, red on HEAD) |
+| `groups` | carried (RM172, RM178): `registry_search` refuses an unknown `group` with the groups the instance defines, and `registry_health` lists them in `groups`, both read from `GET /modules/groups` (`tools/research.py`, `_read_groups`; `tests/test_registry_targets.py::test_an_unknown_group_is_refused_with_the_groups_the_instance_defines` and `::test_health_lists_the_groups_a_search_takes`, each red on HEAD) |
 | `health` | carried: `registry_health` (tools/research.py:1658) |
 | `highlight_review` | carried: `registry_review` (tools/registry.py:2342) |
 | `hint_citation` | not ours: `lookup_citation` asks the same sources directly; no snapshot lane stands behind the hint (`docs/just-dna-format-pending-fixes.md`, the proxy table; `routing.PROXY_METHODS` keeps it on the roster test) |
