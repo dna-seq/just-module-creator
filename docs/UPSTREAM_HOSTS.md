@@ -11,6 +11,8 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.356** (read 2026-12-23 ~00:0x UTC from the local `changelog.md` cache, 2.1.355 and 2.1.356).
+  - *Nothing for us:* both say only "Bug fixes and reliability improvements".
 - **Claude Code 2.1.354** (read 2026-12-21 from the public `CHANGELOG.md`; the local cache still ended at 2.1.353).
   - *Nothing for us:* Opus 5.6 and Sonnet 5.6 become the default models, and skills' `model:` frontmatter fixes (our
     skills set no `model:`, and nothing in `src/`, `skills/`, `scripts/` or the manifests names a model id); connector
@@ -74,7 +76,7 @@ and a version past the mark is read from the host's release notes against the li
     duplicate), the missing review action is #67571, running sessions losing hooks #66711. Excluding `.git` would not
     save us while the install follows `main`; a ref that moves only at a release would.
     *Watching* (D299, 2026-12-19): #56793 (👍 on the issue, and on mocenigo's comment of 2026-12-18, a second user
-    reprompted for approval at every prompt under a git-installed plugin), #67571 (👍, no comments yet). Both open.
+    reprompted for approval at every prompt under a git-installed plugin), #67571 (👍, no comments yet). Both open. 2026-12-23 ~00:0x UTC: #56793 gained max-sixty's measurement of 2026-12-22 (Codex 0.179.0 hashes the whole installed copy before every hook: 1,402 ms with a 235 MB `.git` on macOS, 233 ms on 4-core Linux, against 8 ms for a four-file plugin); 👍 given. No maintainer comment; #67571 unchanged; uv#21968 unchanged.
   - *Breaks us (F265), and the cause is uv's, not Codex's:* a package whose `.dist-info` arrived before its files reads as
     installed for good. Reproduced here on uv 0.13.15 with SIGINT, SIGTERM and SIGKILL; `uv sync` and `--check` then exit
     0, `--reinstall-package` repairs it. astral-sh/uv#21968 is the open issue; a comment with our real case waits on the
