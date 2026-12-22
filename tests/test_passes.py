@@ -680,8 +680,7 @@ def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
 async def test_the_fact_pass_map_decides_what_reaches_the_report(monkeypatch, client, spec_dir):
     """RM178: a list field left out of `FACT_PASS_FIELDS` is left out of the report, so the
     map the dataclass test holds is the one the tool reads."""
-    from just_module_creator.tools import passes as module
-
+    module = passes
     results = {
         "gene_metrics": GeneMetricsResult(rows=[], covered=["LCT"], missing=[], sources=["gnomad"])
     }

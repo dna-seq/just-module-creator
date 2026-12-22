@@ -178,6 +178,8 @@ def _read_groups(client: Any) -> list[ListingGroupRow] | None:
         groups = client.groups()
     except (RegistryError, httpx.HTTPError):
         return None
+    if not isinstance(groups, list):  # an answer that is no list of groups is not "none"
+        return None
     return [
         ListingGroupRow(key=str(g["key"]), label=g.get("label"), description=g.get("description"))
         for g in groups
@@ -2407,6 +2409,12 @@ def _litvar_gene_next_step(report: LitvarGeneReport) -> str:
             "known about what it holds, and a re-run will not help: the enricher has to move "
             "to LitVar's new endpoint first. Report it upstream if no newer just-dna-enricher "
             "release does."
+        )
+    if report.state == "unchecked" and report.reason == "unreadable":
+        return (
+            f"LitVar answered with something the enricher could not read: {report.detail}. "
+            "Nothing is known about what it holds. Ask once more; if it repeats, LitVar changed "
+            "its reply and the enricher has to follow, so report it upstream."
         )
     if report.state == "unchecked":
         return (

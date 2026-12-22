@@ -1584,6 +1584,10 @@ async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddle
     assert clear.skipped is None and clear.attested is True
     assert "over the cap of 0" in str(excinfo.value)
     assert connects.handshakes == 0
+    # The control: the same patches do reach `connect` when a row straddles under the cap.
+    async with make_client(routed_settings()) as client:
+        straddled = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+    assert straddled.refined == ["6:26001343 G>A"] and connects.handshakes == 1
 
 
 async def test_a_failed_atlas_handshake_is_a_skip_that_keeps_the_earlier_record(
@@ -1665,11 +1669,12 @@ async def test_every_drug_label_field_upstream_fills_reaches_the_report(
     spec = _hfe_copy(tmp_path)
     async with make_client(offline_settings()) as client:
         report = (
-            await client.call_tool(
-                "check_drug_labels", {"spec_dir": str(spec), "use": "non_commercial"}
-            )
+            await client.call_tool("check_drug_labels", {"spec_dir": str(spec), "use": "unstated"})
         ).data
     assert _left_at_default(report, DrugLabelReport, checks.DRUG_LABEL_FIELDS) == []
+    # `declared_use` is required, so no default can expose it: the argument differs instead,
+    # and the report must carry upstream's value (the use it read), not the one passed in.
+    assert report.declared_use == full.declared_use == "non_commercial"
 
 
 async def test_every_variant_impact_field_upstream_fills_reaches_the_report(

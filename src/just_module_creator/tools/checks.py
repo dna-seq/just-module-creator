@@ -1559,6 +1559,8 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             # writing nothing, and connect (a TLS handshake) only when a variant straddles. A
             # failed handshake still passes `client=None`, which upstream records as a skip
             # that keeps an earlier record; a client that answered nothing would attest `ran`.
+            # The probe reads the module and the snapshot a second time; unmeasured, and
+            # bounded by the module's own rows.
             if (
                 refine
                 and check_variant_impact_(

@@ -240,7 +240,7 @@ FACT_PASS_FIELDS: dict[str, dict[str, str]] = {
     },
 }
 #: The `FactPassReport` fields `enrich_facts` fills per pass from `FACT_PASS_FIELDS` (RM178),
-#: sorted. The other targets of the map are filled by name in the tool: `rows_written` (a
+#: each list sorted. The other targets of the map are filled by name in the tool: `rows_written` (a
 #: count), `covered` and `missing` (upstream's order), `dataset`, `mode`, `skipped_offline`.
 FACT_PASS_LISTS = frozenset(
     {"unanswered", "uncovered", "unconsulted", "sources", "model_frequency_differences"}
@@ -2096,11 +2096,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         before: dict[str, int | None] = {}
         covered: dict[str, list[str]] = {}
         missing: dict[str, list[str]] = {}
-        unanswered: dict[str, list[str]] = {}
-        uncovered: dict[str, list[str]] = {}
-        unconsulted: dict[str, list[str]] = {}
-        sources: dict[str, list[str]] = {}
-        differences: dict[str, list[str]] = {}
+        # One dict per `FACT_PASS_LISTS` member, keyed by it, so a member added there is filled.
+        per_pass: dict[str, dict[str, list[str]]] = {field: {} for field in FACT_PASS_LISTS}
+        unanswered = per_pass["unanswered"]
+        uncovered = per_pass["uncovered"]
+        unconsulted = per_pass["unconsulted"]
+        sources = per_pass["sources"]
+        differences = per_pass["model_frequency_differences"]
         dataset: dict[str, str] = {}
         skipped: list[str] = []
         unreachable: dict[str, str] = {}
@@ -2143,20 +2145,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             # pass's result has the field, so a pass that reports none is absent rather than an
             # empty "nothing unanswered". An offline skip asked nothing, so its asked-only lists
             # are absent too: upstream's `[]` there is a default, not an answer.
-            lists = {
-                "unanswered": unanswered,
-                "uncovered": uncovered,
-                "unconsulted": unconsulted,
-                "sources": sources,
-                "model_frequency_differences": differences,
-            }
             asked = not getattr(result, "skipped_offline", False)
             for field, into in FACT_PASS_FIELDS[name].items():
                 if into not in FACT_PASS_LISTS or not hasattr(result, field):
                     continue
                 if into in FACT_PASS_ASKED_ONLY and not asked:
                     continue
-                lists[into][name] = sorted(str(s) for s in getattr(result, field))
+                per_pass[into][name] = sorted(str(s) for s in getattr(result, field))
             # ClinGen's offline skip answers `dataset=""`: no release was read, so absent.
             if getattr(result, "dataset", ""):
                 dataset[name] = str(result.dataset)
