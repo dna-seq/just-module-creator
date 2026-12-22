@@ -12,7 +12,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   three items, all built and each red on HEAD: RM170 (an offline `registry_check` points unplaceable rsIDs at
   `offline=false`, not an offline re-run), RM171 (`remote_derive` names the frequencies charge), RM172
   (`registry_search` refuses an unknown `group` and lists the instance's groups). Unreleased.
-- **Next, in order**: LEAD.md's adoption paragraph still says "RM166 owed" and that the script covers the
+- **A recheck reopened three ledger rows** (each was a local twin of a registry gap): RM173 (`enrich_facts` drops
+  `unanswered`), RM174 (`lookup_variant` drops the `RsidStatus` warning), RM175 (three `cli_map._NOT_YET` commands). The
+  ledger owes those three and nothing else. Also fixed: `offline` moved into dryrun's read roster, and the two
+  `rerun_rather_than_fix` descriptions now say re-run online.
+- **Next, in order**: RM173, RM174, RM175 (unattended); LEAD.md's adoption paragraph still says "RM166 owed" and that the script covers the
   compiler's minors only; update it through `change-priming`. Then RM157/RM158. A patch release is the lead's call
   (RM166 and RM170 to RM172 since 0.48.49).
 - The tester pushed 70e203e (0.48.48 recheck: F302 and F303 hold, two candidates on a two-level header); I have not
