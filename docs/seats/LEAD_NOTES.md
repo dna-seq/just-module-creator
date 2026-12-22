@@ -4,6 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~05:15 UTC / 06:15 CET (october lead, session 183675fe), the person away:**
+
+- **RM178 done** (81d014f..3c47f0f, 12 commits; moved to ROADMAP_HISTORY): every auditor finding fixed, each test
+  red on HEAD (finding 8's two populated-result tests red on a mutation instead). Defect 1 was reworked after an
+  advisor check: the first lazy-client version made a failed handshake attest `ran` over an earlier refined record
+  (shown on HEAD); now an offline `write=False` probe decides whether to connect (dc434b3). Run live: impact
+  check with threshold 3.0 (Atlas refined the row), drug labels compare then skip (record kept), `registry_health`
+  on both instances (six groups each). Finding 3's upstream half: liaison filed compiler **S244** (our F307).
+- **In flight**: a fresh auditor over 483f7b5..HEAD (the role's rule before a cut); full suite on dc434b3+. Push
+  once the suite is green. Fix what the auditor finds before the cut.
+- **Next, in order**: the auditor's findings, then the patch release `scripts/release.sh 0.48.50 "..."` (unreleased
+  since 0.48.49: RM166, RM170 to RM178), then RM157/RM158. RM164 blocked on desk #927. Re-run the live frequencies
+  check on a copy of `metaprs_cad` once compiler RM631 (F306) is in our lock. october shuts down Wed 2026-12-23
+  08:50 CET.
+- Small, not filed: `registry.py`'s offline-rerun `next_step` does not repeat the online cap (the `unchecked` line
+  carries it); `FactPassReport` field descriptions do not say an offline-skipped pass is absent; `_read_groups`
+  returns `[]` for a non-list payload.
+
 **State at 2026-12-22 ~05:45 CET (october lead, session 2f9c5066), the person away:**
 
 - **Done and pushed**: RM176 (9c2e95f: `enrich_facts` carries `sources`, `model_frequency_differences`, ClinGen's
