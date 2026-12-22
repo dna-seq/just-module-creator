@@ -15,9 +15,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   frequencies on a copy of `metaprs_cad` came back `unreachable`. Nothing to change here; re-run that live check
   once RM631 is in our lock (no reference example states a training frequency, so the differences path ran only
   in tests).
-- **Auditor** over RM166, RM170 to RM177 launched (this session); its findings are fixed before the cut.
-  Unreleased since 0.48.49: RM166, RM170 to RM177.
-- **Next, in order**: the auditor's findings, then a patch release (`scripts/release.sh`), then RM157/RM158.
+- **Auditor ran** over RM166, RM170 to RM177: 2 defects, 6 misleading texts, 4 nits, all filed as **RM178**
+  (d3bcd22), owed before the cut. Unreleased since 0.48.49: RM166, RM170 to RM177.
+- **Next, in order**: RM178 (finding 3's upstream half goes to the liaison), then a patch release
+  (`scripts/release.sh`), then RM157/RM158.
   RM164 blocked on desk #927. october shuts down Wed 2026-12-23 08:50 CET.
 
 **State at 2026-12-22 ~05:10 CET (october lead, session fbda35f1), the person away:**
