@@ -4,6 +4,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~11:00 CET (october lead, session 21b84a1d), the person away:**
+
+- **A third fresh auditor read 86329b0**: its test changes all red on the parent; one assertion it had made dead
+  (`"both decided"` matched the old wording), the offline `missing` trap named only in a field description, three
+  overclaiming descriptions. All fixed in 01fda48 (the warning half red on HEAD), suite 1660 passed, pushed.
+  Nothing is owed before the cut.
+- **Cut on 2026-12-23 before 08:50 CET**: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
+  F308-F311, audit fixes"`; then `releases`: liaison closes #11 and #14; tester probes F310's `waited_s`, F311,
+  `compiled_by` in a manifest, `absent_rsid_only` and the impact counts, and `enrich_facts` offline (the new
+  `missing` warning).
+- **Filler after the cut, unattended**: hoist the ~230 inline imports in `tests/` (20 files, 49 in
+  `test_passes.py`; CLAUDE.md §2), one file per commit, suite after each; check grep hits inside string fixtures
+  before moving one. Not before the cut: a repo-wide churn the day before a release buys nothing.
+
 **State at 2026-12-22 ~11:50 CET (october lead, session 8b254c7c), the person away:**
 
 - **Re-runs on 0.12.3 all hold** (drivers `data/interim/rerun_0_12_3/{drive,f312,rm167}.py`, liaison told
