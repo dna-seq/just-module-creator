@@ -37,9 +37,10 @@ suite, then the cut. A defect the build finds goes to the liaison before the ups
 **The adoption is done only when the ledger is** (D4; `CLAUDE.md` §8; the person, 2026-12-21: "adoption is not
 counted as complete untill the whole doc is accounted for"): every item of the note has its row in
 `docs/adoption/INTEGRATION_0_<minor>.md`, carried (code and test named), not ours (why) or owed (an `RMn`), and
-`scripts/integration_ledger.py <minor>` exits 0 before a release says "adopted". That ledger and its script cover just-dna-compiler's minors. just-dna-registry's notes
-(`docs/INTEGRATION_0_39.md` on, at its tag) get the same kind of ledger; the first, for 0.39, which this repository
-already installs, is owed (RM166). The kit gives the ledger to the pm
+`scripts/integration_ledger.py <minor>` exits 0 before a release says "adopted". just-dna-registry's notes
+(`docs/INTEGRATION_0_39.md` on) get the same kind of ledger, `docs/adoption/REGISTRY_0_<minor>.md`, checked with
+`--upstream registry`, which counts the registry's `V<n>` ids and takes a commit as `Read at:` when the note was
+committed after its tag (RM166, 2026-12-22: 0.39's note is not in `v0.39.0`). The kit gives the ledger to the pm
 by default (adoption-ledger); here this seat fills it until the pm's priming takes it, and whenever the pm's card is
 dark. Building what a row owes is this seat's either way. Tracked: observer(script:integration_ledger.py)
 reactor(LLM:lead).
