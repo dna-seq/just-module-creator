@@ -537,10 +537,27 @@ LABEL_CHECK = "regulator_label_agreement"
 
 
 def _label_next_step(report: DrugLabelReport) -> str:
+    said = _label_reading(report)
+    if report.record_unchanged:
+        said += (
+            f" verification.json keeps the earlier record of {report.recorded_at}: this call "
+            "did not replace it, so the record describes that run."
+        )
+    return said
+
+
+def _label_reading(report: DrugLabelReport) -> str:
     if report.not_checked == "not_permitted":
         return (
             "Not compared: ClinPGx forbids sale and the declared `use` does not permit it. "
             'Declare `use="non_commercial"` if that describes the module.'
+        )
+    if report.not_checked == "nothing_to_check":
+        # RM178: no label could answer this module, so no lane would change the answer.
+        return (
+            "Not compared: the module states no gene + drug claim (no `diplotypes.csv` or "
+            "`pharm_variants.csv`, or neither names a drug), so no drug label speaks to it. "
+            "This check does not apply; that is not agreement, and no cache changes it."
         )
     if report.not_checked is not None:
         return (
@@ -1426,6 +1443,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         declared = normalize_declared_use(use)
         target = resolve_dir(spec_dir, settings)
         reference = resolve_source(snapshot, settings) if snapshot else None
+        before = _record(target, LABEL_CHECK)
         try:
             result = await run_sync(
                 lambda: check_drug_labels_(
@@ -1437,6 +1455,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         except DrugLabelError as exc:
             raise ToolError(f"the drug-label check could not run: {exc}") from exc
 
+        record = _record(target, LABEL_CHECK)
         report = DrugLabelReport(
             spec_dir=str(target),
             not_checked=result.not_checked,
@@ -1471,7 +1490,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             declared_use=result.declared_use,
             mode=result.mode,
             warnings=list(result.warnings),
-            attested=_recorded(target, LABEL_CHECK),
+            # RM178: a skip keeps an earlier record (upstream RM72), as for the impact check.
+            recorded_at=record.get("checked_at") if record else None,
+            record_unchanged=(record == before) if record else None,
+            attested=record is not None,
         )
         report.next_step = _label_next_step(report)
         return report

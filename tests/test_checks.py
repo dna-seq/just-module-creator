@@ -1233,7 +1233,25 @@ async def test_drug_labels_unstated_use_skips_and_says_why(
     assert report.not_checked == "not_permitted"
     assert report.compared == [] and report.findings == []
     assert report.attested is True
+    assert report.record_unchanged is False
     assert "non_commercial" in report.next_step
+
+
+async def test_a_drug_label_skip_after_a_comparison_says_the_record_is_older(
+    make_client, pgx_spec: Path, label_snapshot: Path
+) -> None:
+    """RM178: the skip does not displace the earlier answer, and the report says so."""
+    arguments = {"spec_dir": str(pgx_spec), "snapshot": str(label_snapshot)}
+    async with make_client(offline_settings()) as client:
+        first = (
+            await client.call_tool("check_drug_labels", arguments | {"use": "non_commercial"})
+        ).data
+        second = (await client.call_tool("check_drug_labels", arguments | {"use": "unstated"})).data
+    assert first.not_checked is None and first.record_unchanged is False
+    assert second.not_checked == "not_permitted"
+    assert second.record_unchanged is True
+    assert second.recorded_at == first.recorded_at is not None
+    assert "keeps the earlier record" in second.next_step
 
 
 async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
@@ -1254,6 +1272,7 @@ async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
         ).data
     assert report.not_checked == "nothing_to_check"
     assert report.attested is False
+    assert "does not apply" in report.next_step and "provision_caches" not in report.next_step
     after = (
         (target / "verification.json").read_bytes()
         if (target / "verification.json").exists()

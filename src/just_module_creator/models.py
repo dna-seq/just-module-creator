@@ -5204,6 +5204,15 @@ class DrugLabelReport(BaseModel):
     declared_use: str
     mode: str | None = None
     warnings: list[str] = Field(default_factory=list)
+    recorded_at: str | None = Field(
+        default=None, description="`checked_at` of the record on disk after the call."
+    )
+    record_unchanged: bool | None = Field(
+        default=None,
+        description="True when this call left an earlier record as it was: a skip never "
+        "displaces an earlier answer while the authored bytes stand, so the record then "
+        "describes that earlier run. Null when there is no record.",
+    )
     attested: bool = Field(
         description="Whether `verification.json` now carries a `regulator_label_agreement` "
         "record. A module with no PGx table gets none, deliberately."
