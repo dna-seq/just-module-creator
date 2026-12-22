@@ -18,6 +18,7 @@ import json
 import os
 from collections import Counter
 from dataclasses import asdict
+from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 from typing import get_args, get_origin
@@ -460,6 +461,19 @@ def _unplaced_next_step(errors: list[str]) -> str | None:
 _APPROVAL = "approve_decision"
 _APPROVE_TITLE = "Approve this wording"
 _YES_NO = parse_elicit_response_type(bool, response_title=_APPROVE_TITLE).schema
+
+
+def _seconds_since(stamp: str | None) -> float | None:
+    """Seconds since an ISO-8601 UTC stamp the host echoed back; null when it echoed none."""
+    if not stamp:
+        return None
+    try:
+        asked = datetime.fromisoformat(stamp)
+    except ValueError:
+        return None
+    if asked.tzinfo is None:
+        return None
+    return round((datetime.now(UTC) - asked).total_seconds(), 3)
 
 
 def _echo_if_it_differs(csv_text: str, csv_out: list[str]) -> str | None:
@@ -1191,6 +1205,17 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     # labelled unseen, never refused (refusing would push the record into prose).
     # Reversal: drop the elicit block and the `approved` field; the hook then records every
     # author decision from its arguments, as 0.48.14 did.
+    #
+    # F310: the question has no bound, and none is the server's to set. On the 2026-07-28 wire the
+    # tool returns at once and the HOST holds the question; an open Claude Code session held it
+    # 35 min until someone pressed Esc, logged as one call (measured by the liaison under headless
+    # Claude Code, 2026-12-22: `on_modern_wire` read true). Rejected: a fallback in the wire test
+    # (measured wrong) and a server-side timeout (no server wait exists on that path; on the
+    # handshake arm it would drop an answer a person gave late). What is ours: the description says
+    # the call holds until a person answers, and `waited_s` says how long the question stood, so a
+    # one-millisecond cancel (`claude -p`, F166) and a 35-min one read apart. The modern arm times
+    # it through `request_state`, which the host echoes; a host that does not leaves it null.
+    # Not asking at all when nobody is there changes decision 4 and is the person's to decide.
     @mcp.tool(
         annotations=ToolAnnotations(title="State a decision for the ledger", read_only_hint=True)
     )
@@ -1212,7 +1237,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         `recalled` (from knowledge, not read here) or `author` (the person decided; `why` is
         an English paraphrase of it). An `author` decision is shown to the person to approve
         first: declined, nothing is recorded (`approved: false`); dismissed, or a host that
-        cannot ask, leaves `approved: null`, kept as stated. `trace_module` reads it back as
+        cannot ask, leaves `approved: null`, kept as stated. The question holds the call until a
+        person answers at the host, and nothing in this server times it out: with nobody at the
+        session, do not state an `author` decision. `trace_module` reads it back as
         `anchored` (the passage is in a fetched text and names the variants the decision
         names), else `declared` or `recalled`. Anchored is never a verdict that the passage
         supports it.
@@ -1250,6 +1277,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         action: str | None = None
         said_yes = False
         failed: str | None = None
+        waited_s: float | None = None
         if basis == "author" and ctx is not None and can_ask:
             question = f"Record this as your decision about {subject} ({verdict})?\n\n{why}"
             if on_modern_wire(ctx):
@@ -1267,14 +1295,17 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
                                     message=question, requested_schema=_YES_NO
                                 )
                             )
-                        }
+                        },
+                        request_state=datetime.now(UTC).isoformat(),
                     )
+                waited_s = _seconds_since(ctx.request_state)
                 if isinstance(reply, ElicitResult):
                     action = reply.action
                     said_yes = action == "accept" and (reply.content or {}).get("value") is True
                 else:
                     failed = f"the host answered with a {type(reply).__name__}, not the question's"
             else:
+                put = datetime.now(UTC)
                 try:
                     answer = await ctx.elicit(
                         question, response_type=bool, response_title=_APPROVE_TITLE
@@ -1282,6 +1313,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
                 except MCPError as exc:
                     failed = exc.error.message
                 else:
+                    waited_s = round((datetime.now(UTC) - put).total_seconds(), 3)
                     if isinstance(answer, CancelledElicitation):
                         action = "cancel"
                     elif isinstance(answer, AcceptedElicitation):
@@ -1302,9 +1334,11 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         elif action == "cancel":
             # F166: `claude -p` answers `cancel` in about a millisecond, with nobody there, and a
             # person closing the dialog answers the same. Neither is a refusal: kept as stated
-            # and unseen, like a host that cannot ask. Only `decline` is a no.
+            # and unseen, like a host that cannot ask. Only `decline` is a no. An open session
+            # with nobody at it answers nothing until someone closes it (F310): `waited_s` tells
+            # the two apart.
             note += (
-                " The question was dismissed, or nobody was there to answer it, so it is kept as "
+                " The question was dismissed (a headless host does so at once), so it is kept as "
                 "stated, `approved: null`: record only wording they approved in the chat."
             )
         elif action is not None:
@@ -1322,6 +1356,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             basis=basis,
             recording="off" if off else "hook",
             approved=approved,
+            waited_s=waited_s,
             note=note,
         )
 

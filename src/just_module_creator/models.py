@@ -811,7 +811,13 @@ class DecisionStated(BaseModel):
         default=None,
         description="For an `author` decision: `true` the person approved the wording when "
         "asked, `false` they declined (or the question failed) and nothing is recorded, `null` "
-        "no answer seen (another basis, a dismissed question, or a host with nobody to ask).",
+        "no answer seen (another basis, a dismissed question, or a host that cannot ask).",
+    )
+    waited_s: float | None = Field(
+        default=None,
+        description="Seconds the question to the person stood before its answer: about zero is "
+        "a host that dismissed it with nobody asked, minutes a person or an open session nobody "
+        "attended. Null when no question was put, or the host did not echo the time back.",
     )
     note: str = Field(description="What the record will and will not establish.")
 

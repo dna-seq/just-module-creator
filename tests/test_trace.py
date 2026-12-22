@@ -13,6 +13,7 @@ import csv
 import io
 import json
 import shutil
+import time
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ from just_dna_format.spec import StudyRow
 
 from just_module_creator import trace, tracehook
 from just_module_creator.server import build_server
+from just_module_creator.tools import authoring
 
 ROOT = Path(__file__).parent.parent
 CLAUDE = "mcp__plugin_just-module-creator_just-module-creator__"
@@ -608,6 +610,42 @@ async def test_the_modern_wire_reads_a_no_and_a_dismissal_as_the_handshake_does(
 
     result = await modern_wire_answer(module, reply)
     assert result["approved"] is approved and said in result["note"]
+
+
+@pytest.mark.parametrize("wire", ["handshake", "modern"])
+async def test_how_long_the_question_stood_is_said(module, make_client, wire) -> None:
+    """F310: `claude -p` cancels in a millisecond and an open session nobody attends held the
+    same question 35 min; both read `approved: null`, so the wait is said beside it. The modern
+    wire times it through the `request_state` the host echoes back."""
+
+    async def dismiss_late(message, response_type, params, context):
+        time.sleep(0.3)
+        return ElicitResult(action="cancel")
+
+    if wire == "modern":
+        result = await modern_wire_answer(module, dismiss_late)
+    else:
+        result = await state_as_author(make_client, module, dismiss_late)
+    assert result["approved"] is None and "dismissed" in result["note"]
+    assert result["waited_s"] is not None and 0.3 <= result["waited_s"] < 30
+
+
+async def test_no_question_put_has_no_wait(module, make_client) -> None:
+    """Null is "no question timed", never zero: a host that cannot ask, or another basis."""
+    assert (await state_as_author(make_client, module, None))["waited_s"] is None
+    async with make_client(offline_settings()) as client:
+        result = await client.call_tool(
+            "record_decision",
+            {**AUTHOR_DECISION, "spec_dir": str(module), "basis": "recalled"},
+        )
+    assert (result.structured_content or {})["waited_s"] is None
+
+
+@pytest.mark.parametrize("echoed", [None, "", "yesterday", "2026-12-22T05:02:09"])
+def test_a_time_the_host_did_not_echo_whole_is_unknown(echoed) -> None:
+    """A missing, unreadable or zone-less stamp is not a zero-second wait."""
+    assert authoring._seconds_since(echoed) is None
+    assert authoring._seconds_since("2026-12-22T05:02:09+00:00") > 0
 
 
 async def test_wording_the_person_did_not_approve_is_never_recorded(

@@ -74,8 +74,10 @@ how a weight was set. Give `basis="read"` with a `passage` copied verbatim from 
 session, `recalled` when the reason comes from knowledge, or `author` for the person's own decision in
 an English paraphrase ("Author decided to ..."). The tool shows that wording to the person to approve;
 `approved: false` means they declined it and nothing was recorded, so ask how they would put it and call
-again. `approved: null` means no answer was seen (a host that cannot ask, a dismissed question, or a run
-with nobody there): it is kept as stated, so pass only wording they approved in the chat.
+again. `approved: null` means no answer was seen (a host that cannot ask, or a dismissed question): it is
+kept as stated, so pass only wording they approved in the chat. The question holds the call until someone
+answers at the host, and nothing times it out: an open session nobody attends waits until a person reaches
+it. So with nobody there, do not state an `author` decision; `waited_s` says how long the question stood.
 `trace_module` reads each back as `anchored`, `declared` or
 `recalled`. **`anchored` says where a passage is, never that it supports the reason:** it needs the
 passage verbatim in a fetched text and naming the variants the decision names. A passage can name the

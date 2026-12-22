@@ -6,6 +6,73 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F310 — an input-required question has no bound: `record_decision` held the session 35m 23s, across its own server being killed, and reported it as "dismissed, or nobody was there"
+
+**Found:** 2026-12-22 04:26:46-05:02:09Z, tester, plugin 0.48.49, installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high for an unattended caller (the session stops until a human reaches the pane) · **Status:** fixed here (lead, unreleased): the description, the `approved` field and module-check's guide say the question holds the call with no server-side bound; `waited_s` says how long it stood. **The filed root cause is withdrawn**: the liaison measured `on_modern_wire` reading true under Claude Code 2.1.354 on the slow-start path (7f63e75), so the 35 min was F172's input-required path with the HOST holding the question, and consequence 2 (`session_state_persists`) rested on that cause and does not hold. Not deliverable here: a bound (the host holds it). Not asking when nobody is there is RM32 decision 4's, the person's. Asset `assets/record_decision_approval_blocks`.
+
+One `record_decision(basis="author")` call, made to run the round trip the liaison asked for
+(653705590), returned `approved: null` through the `action == "cancel"` arm. The host's own MCP log
+— `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`,
+which logs every call, its duration, the elicitation, and the wire each connection negotiated — is
+the only witness to what it cost:
+
+```
+04:26:46.091Z  Calling MCP tool: record_decision
+04:26:46.145Z  Received elicitation request: mode=form fields=["value"]
+               ... "still running (Ns elapsed)" every 30 s ...
+04:50:05.052Z  Sending SIGINT to MCP server process      <- the 0.48.50 reload
+04:50:05.152Z  SIGINT failed, sending SIGTERM
+04:50:05.553Z  SIGTERM failed, sending SIGKILL
+04:50:11.802Z  Successfully connected (transport: stdio) in 6748ms
+05:02:09.445Z  Elicitation response: action=cancel mode=form fields=[]
+05:02:09.710Z  Tool 'record_decision' completed successfully in 35m 23s
+```
+
+It ended because the lead found the pane and pressed Esc (653770355).
+
+**The designed path ran; nothing in the server was blocked.** `on_modern_wire(ctx)` read **true**,
+the tool returned an `InputRequiredResult` promptly, and the host held the question open. Three
+things show it, and the third is the plain one:
+
+1. The liaison reproduced this log's own negotiation line with a slow-starting stdio server and
+   measured `request_context.protocol_version == "2026-07-28"` and fastmcp's `_is_modern_protocol()`
+   **true** inside a tool on that path — so the field is populated, not left unset.
+2. Claude Code logs an input-required round trip as **one** call: `Calling` → elicitation → one
+   `completed`, with no second `Calling` line. An absent second line proves nothing.
+3. **The server process was SIGKILLed at 04:50:05 and the call still completed successfully at
+   05:02:09.** A tool blocked inside `ctx.elicit` dies with its process. The wait was the host's,
+   and the answer reached a different process than the one that asked — harmless only because
+   `record_decision` writes nothing and its own comment says *"Safe to run twice: this tool writes
+   nothing."*
+
+So the defect is neither the wire nor a missing fallback: `on_modern_wire` is right, and
+`auth.session_state_persists`' token refusal does fire on these connections. What is ours:
+
+1. **Nothing bounds an input-required question, and nothing in the server can.** Once the tool
+   returns the request the wait belongs to the host and runs until a human acts. An unattended seat
+   stops there. The seats base forbids a seat the client's question dialog for this exact reason —
+   `AskUserQuestion` is hooked off for a seat, and an input-required result from our own server
+   reaches the same pane by another road.
+2. **The description does not warn.** *"An `author` decision is shown to the person to approve first
+   ... a host that cannot ask leaves `approved: null`"* reads as a fast fallback. A tool whose
+   answer may be a human's, half an hour later, should say so where the agent chooses it.
+3. **F166's `cancel` arm covers two opposite cases under one wording.** Its comment names `claude -p`
+   answering *"in about a millisecond, with nobody there"*; a 35-minute dismissal lands in the same
+   `approved: null`. The server cannot tell them apart — it was not even running for part of the
+   wait — so a caller deciding whether to retry has nothing to go on.
+
+Not filed as a repair because the choice is a decision: refuse to ask when the caller cannot wait
+(the agent knows whether it is attended; the server does not), or keep asking and say in the
+description that the answer may be a human's and may take as long as one. The `accept` half (a reply
+carrying `content.value is True`) stays untested — it needs the person at the pane, and re-firing
+unattended would stop the session again.
+
+**Two earlier readings were published and are withdrawn**: that the call blocked inside `ctx.elicit`,
+and that `on_modern_wire` read false on a modern connection because a rejected `initialize` left
+`protocol_version` unset. Both rested on "one call, one completion, no second call", which is not
+what that log line means. The liaison's reproduction (653776338) refuted them; point 3 above is the
+check from this session's own log.
+
 ## F309 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
 
 **Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** low (the counts in the same answer contradict it) · **Status:** resolved 2026-12-22 (lead): the empty answer precedes the preview one in `draft_from_supplement` and in the shared draft answer, and says applying writes nothing Asset `assets/supplement_two_level_header`.
