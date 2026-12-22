@@ -248,6 +248,14 @@ def _repeated_quotes(spec: Path) -> str | None:
         return None
 
 
+#: The online re-run a next step points at is refused over the instance's subject cap; the step
+#: says so itself rather than leaving it to the `unchecked` line a reader may not reach.
+_ONLINE_CAP_NOTE = (
+    " An online check is refused (HTTP 422) over the instance's `enrich_max_variants` subjects "
+    f"({dryrun.ONLINE_CHECK_CAP_DEFAULT} unless its operator changed it)."
+)
+
+
 def _preflight(
     report: object,
     *,
@@ -375,7 +383,7 @@ def _preflight(
         next_step = (
             f"Would not publish, for two kinds of reason. A re-run{how} may clear the rsIDs in "
             "`rerun_rather_than_fix`; it repeats the rest of `blocking`, so fix that in the spec "
-            "and then re-run."
+            "and then re-run." + (_ONLINE_CAP_NOTE if rerun_online else "")
         )
     elif verdict is False and rerun and rerun_online:
         next_step = (
@@ -383,7 +391,7 @@ def _preflight(
             "(`rerun_rather_than_fix`): the registry's snapshot could not place them, and an "
             "offline re-run gives the same answer. RE-RUN with `offline=false` before changing "
             "the spec; `unchecked` says what else to look at. That says nothing about whether "
-            "the variants exist."
+            "the variants exist." + _ONLINE_CAP_NOTE
         )
     elif verdict is False and rerun:
         next_step = (

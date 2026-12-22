@@ -600,6 +600,31 @@ def test_an_offline_check_sends_unreachable_rsids_to_an_online_rerun() -> None:
     assert "live Ensembl did not answer" not in line
     # RM178: the online re-run it points at is refused over the instance's subject cap.
     assert "enrich_max_variants" in line and str(dryrun.ONLINE_CHECK_CAP_DEFAULT) in line
+    # And the next step that sends the author online says the cap itself.
+    assert "enrich_max_variants" in out.next_step
+    assert str(dryrun.ONLINE_CHECK_CAP_DEFAULT) in out.next_step
+
+
+def test_an_offline_rerun_beside_a_spec_defect_names_the_online_cap_too() -> None:
+    """The two-reasons step sends the author online as well, so it carries the same cap."""
+    enrichment = _Enrichment(
+        unresolved=["rs6567160"], unreachable_rsids=["rs6567160"], offline=True
+    )
+    invalid = _Validation(errors=["variants.csv: bad row"])
+    out = _project(_Check(invalid, enrichment=enrichment, would_publish=False))
+
+    assert out.next_step.startswith("Would not publish, for two kinds of reason")
+    assert "offline=false" in out.next_step
+    assert str(dryrun.ONLINE_CHECK_CAP_DEFAULT) in out.next_step
+
+
+def test_a_live_rerun_does_not_carry_the_online_cap() -> None:
+    """Online already, the cap is not news: only an offline check's step names it."""
+    enrichment = _Enrichment(unresolved=["rs6567160"], unreachable_rsids=["rs6567160"])
+    out = _project(_Check(_Validation(), enrichment=enrichment, would_publish=False))
+
+    assert "re-run" in out.next_step.lower()
+    assert "enrich_max_variants" not in out.next_step
 
 
 def test_a_check_that_could_not_run_is_listed_not_dropped() -> None:
