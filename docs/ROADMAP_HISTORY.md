@@ -9,6 +9,21 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM148 — find variants by gene or region in the Ensembl snapshot
+
+**State:** done in v0.48.46, residuals: none (closed 2026-12-22 by the lead: the state line still waited on the polygon serving 0.39, which it has since 2026-12-21, and its route ran live as RM156) · **Owner:** just-module-creator/lead · **Opened** 2026-11-29, from issue #7
+
+The `ensembl` lane is the Hugging Face dataset `just-dna-seq/ensembl_variations_split`
+(`just_dna_enricher.locations`), and it already backs the verification half of #7:
+`lookup_variant` for one row, and `enrich_module` for a module (`ref_mismatches`,
+`allele_mismatches`, `stale_rsids`). What no tool does is the other half: list the
+Ensembl records in a GRCh38 window, or in a gene's span (`gene_spans.gene_span`, MANE).
+The enricher's public reader, `resolver.lookup_loci`, answers only by rsID or exact
+position, and the lane's parquet layout is upstream's, so building the range scan here
+would reach into it (CLAUDE.md §2). Once the reader ships in what we install: a tool
+taking `gene` or `chrom`/`start`/`end`, routed like `lookup_variant` (`LANES_FOR`), with a
+row cap and `truncated`, its answer a list of candidates to check rather than cells to copy.
+
 ## RM158 — carry the release a registry instance holds for each lane
 
 **State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead
