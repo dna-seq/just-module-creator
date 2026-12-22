@@ -1453,6 +1453,9 @@ async def test_variant_impact_with_no_snapshot_is_a_skip_with_a_reason(
     assert report.attested is True and report.record_unchanged is False
     assert any("alphagenome build" in w for w in report.warnings)
     assert report.next_step.count("Not compared") == 1
+    assert 'provision_caches(lanes=["alphagenome_avi"])' in report.next_step
+    # RM178: nothing was counted, so the sentence about how rows are counted is not said.
+    assert report.unplaced and "count them as one" not in report.next_step
 
 
 async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_earlier_record(

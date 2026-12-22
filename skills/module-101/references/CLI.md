@@ -161,7 +161,8 @@ Three of them are worth knowing about by name:
   released wheel carries the bindings already; a source build generates them.
 - **`alphagenome build` takes `--input` and has no default URL.** The source artifact sits behind a
   sign-in whose eligibility clause bars classes of holder, so acquiring it is the operator's own act
-  and this tier never fetches it.
+  and this tier never fetches it. The snapshot built from it is published, so a machine that only
+  reads it pulls it instead: `provision_caches(lanes=["alphagenome_avi"])`.
 
 Every pass takes `--strict` / `--best-effort`, and every pass that can degrade takes `--offline`.
 `--offline` is the only switch; an explicit `--*-cache` path is the inject-only escape hatch and is

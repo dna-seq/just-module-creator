@@ -604,7 +604,11 @@ def _impact_next_step(report: VariantImpactReport) -> str:
         lead = (
             f"{len(report.unplaced)} row(s) carry no authored chrom/start/ref/alts and were "
             "never looked up (listed in `unplaced`): this check reads authored coordinates "
-            "only, not `resolution.csv`, so `subjects` and the attestation count them as one. "
+            "only, not `resolution.csv`"
+        )
+        # RM178: with no snapshot read nothing was counted, so there is no count to explain.
+        lead += (
+            ", so `subjects` and the attestation count them as one. " if report.subjects else ". "
         )
     else:
         lead = ""
@@ -619,9 +623,12 @@ def _impact_reading(report: VariantImpactReport) -> str:
         )
     if not report.subjects:
         return (
-            "Not compared: no AVI snapshot was read. Read `warnings`: the snapshot is built "
-            "from an artifact you download (`alphagenome build --input`), never fetched. "
-            "Nothing here is a verdict on the module." + _impact_record_note(report)
+            "Not compared: no AVI snapshot was read; `warnings` says why. The built snapshot "
+            'is published on the Hub: `provision_caches(lanes=["alphagenome_avi"])` pulls '
+            "it (about 30 GB), or point `snapshot` at one you built. Where `warnings` says it "
+            "is never fetched, that is upstream's older sentence: only the source artifact "
+            "behind the sign-in is never fetched. Nothing here is a verdict on the module."
+            + _impact_record_note(report)
         )
     head = (
         f"{len(report.decided)} of {report.subjects} variant(s) decided by the local "
