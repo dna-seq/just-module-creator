@@ -299,6 +299,7 @@ def _preflight(
     non_blocking: list[str] = []
     unchecked: list[str] = []
     rerun: list[str] = []
+    rerun_online = False
 
     if errors:
         blocking.append(f"{len(errors)} validation error(s) under strict — see `errors`.")
@@ -342,6 +343,7 @@ def _preflight(
         non_blocking += reading.non_blocking
         unchecked += reading.unchecked
         rerun = reading.rerun
+        rerun_online = reading.rerun_online
         causes = reading.causes
         settled = reading.settled
         misapplied = dryrun.cache_remedy_misapplied(errors, causes)
@@ -369,10 +371,19 @@ def _preflight(
             "publishing anyway — a clean verdict is not a claim that the module is good."
         )
     elif verdict is False and rerun and (settled or errors or not name_ok or elsewhere):
+        how = " with `offline=false`" if rerun_online else ""
         next_step = (
-            "Would not publish, for two kinds of reason. A re-run may clear the rsIDs in "
+            f"Would not publish, for two kinds of reason. A re-run{how} may clear the rsIDs in "
             "`rerun_rather_than_fix`; it repeats the rest of `blocking`, so fix that in the spec "
             "and then re-run."
+        )
+    elif verdict is False and rerun and rerun_online:
+        next_step = (
+            "Would not publish — but some rsIDs could not be asked about offline "
+            "(`rerun_rather_than_fix`): the registry's snapshot could not place them, and an "
+            "offline re-run gives the same answer. RE-RUN with `offline=false` before changing "
+            "the spec; `unchecked` says what else to look at. That says nothing about whether "
+            "the variants exist."
         )
     elif verdict is False and rerun:
         next_step = (
@@ -1747,7 +1758,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             message = (
                 f"Replaced the API key of {account} on {describe(target, settings)}; the old one "
                 f"is dead. The new key is in `data.token` and is shown this once: "
-                f"{unsaved}, so save it now with `registry_accounts(action=\"add\")`, or put it "
+                f'{unsaved}, so save it now with `registry_accounts(action="add")`, or put it '
                 f"where the old one came from (an environment variable or a header)."
             )
         if revoke_others:

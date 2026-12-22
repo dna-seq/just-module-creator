@@ -579,6 +579,26 @@ def test_unreachable_rsids_turn_a_false_verdict_into_rerun_not_fix() -> None:
     assert any("could not be ASKED" in u for u in out.unchecked)
 
 
+def test_an_offline_check_sends_unreachable_rsids_to_an_online_rerun() -> None:
+    """Offline, `unreachable_rsids` holds what the registry's snapshot could not place (RM170).
+
+    The installed enricher folds an unreadable lane's leftovers into the list offline
+    (`snapshot_unreachable`), so "re-run" alone would repeat the same offline answer forever.
+    """
+    enrichment = _Enrichment(
+        unresolved=["rs6567160"], unreachable_rsids=["rs6567160"], offline=True
+    )
+    out = _project(_Check(_Validation(), enrichment=enrichment, would_publish=False))
+
+    assert out.verdict is False
+    assert out.rerun_rather_than_fix == ["rs6567160"]
+    assert "offline=false" in out.next_step
+    assert "before changing the spec" in out.next_step.lower()
+    [line] = [u for u in out.unchecked if "could not be ASKED" in u]
+    assert "offline=false" in line and "registry_caches" in line
+    assert "live Ensembl did not answer" not in line
+
+
 def test_a_check_that_could_not_run_is_listed_not_dropped() -> None:
     """`clin_sig_not_checked` never blocks, and must never vanish either."""
     enrichment = _Enrichment(clin_sig_not_checked="no ClinVar snapshot on this deployment")
@@ -1576,3 +1596,39 @@ async def test_free_to_publish_is_null_where_the_lookup_cannot_say(
 
     assert payload["free_to_publish"] is free
     assert [v["canonical_id"] for v in payload["published_as"]] == held
+
+
+class _UnknownGroupClient:
+    """Refuses the listing as the registry does an unknown group, and lists its groups."""
+
+    def list_modules(self, **kwargs):
+        from just_dna_registry import RegistryError
+
+        raise RegistryError(422, "unknown group")
+
+    def groups(self):
+        return [
+            {"key": "all", "label": "All", "description": "Everything published."},
+            {"key": "curated", "label": "Curated", "description": "Has a highlighted review."},
+        ]
+
+
+async def test_an_unknown_group_is_refused_with_the_groups_the_instance_defines(
+    make_client, monkeypatch
+):
+    """RM172: the vocabulary is the instance's (`GET /modules/groups`), read when it matters."""
+    from just_module_creator.tools import research
+
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: _UnknownGroupClient())
+
+    settings = Settings(offline=False, _env_file=None, api_key=None)  # type: ignore[call-arg]
+    async with make_client(settings=settings) as client:
+        result = await client.call_tool(
+            "registry_search", {"target": "prod", "group": "featurd"}, raise_on_error=False
+        )
+
+    assert result.is_error
+    text = result.content[0].text  # type: ignore[union-attr]
+    assert "422" in text
+    assert "`all` (Everything published)" in text
+    assert "`curated`" in text

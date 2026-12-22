@@ -166,6 +166,19 @@ def _module_card(card: dict) -> RegistryModule:
     )
 
 
+def _listing_groups(client: Any) -> str:
+    """The listing groups an instance defines, `key` (description) each; empty if unreadable."""
+    try:
+        groups = client.groups()
+    except (RegistryError, httpx.HTTPError):
+        return ""
+    return "; ".join(
+        f"`{g.get('key')}` ({g.get('description', '').rstrip('.')})"
+        for g in groups
+        if isinstance(g, dict) and g.get("key")
+    )
+
+
 def _search_next_step(*, total: int, group: str | None, namespace: str | None) -> str:
     """What a search page establishes, and the zero it must not be read as.
 
@@ -1078,7 +1091,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         reaches one directly. **No single `group` lists an instance whole**, so a
         zero from a plain search is never evidence that nothing is published —
         `next_step` says so on the result. `group` is the registry's own
-        vocabulary and it 422s on a value it does not know.
+        vocabulary: an unknown one is refused with the groups the instance defines.
 
         Nothing here infers `group` from `target`: no rule forces the `test-`
         prefix on a polygon namespace, so a silent default would hide an
@@ -1115,10 +1128,22 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                     return None, info
             return client.list_modules(**params), None
 
+        refused: RegistryError | None = None
         try:
             payload, refused_by = await run_sync(_search)
         except RegistryError as exc:
-            raise ToolError(f"Registry error: {exc}") from exc
+            if not (group and exc.status_code == 422):
+                raise ToolError(f"Registry error: {exc}") from exc
+            refused = exc
+            payload, refused_by = None, None
+        if refused is not None:
+            # An unknown `group` is a 422 naming nothing: the instance's own groups
+            # (`GET /modules/groups`) are the vocabulary, read from it, never a list kept here.
+            known = await run_sync(lambda: _listing_groups(client_for(target, settings)))
+            raise ToolError(
+                f"Registry error: {refused}. `group` takes the groups {target} defines: "
+                f"{known}." if known else f"Registry error: {refused}."
+            ) from refused
         if payload is None:
             raise ToolError(
                 older_instance(target, refused_by, "`pgs_id`")

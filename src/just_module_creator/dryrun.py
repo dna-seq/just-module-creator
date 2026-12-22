@@ -270,8 +270,16 @@ ALWAYS_RUN_LEFT_OUT: Mapping[str, str] = {
 
 #: `PlacementSummary` fields read, and those left out with the reason.
 PLACEMENT_READ: frozenset[str] = frozenset(
-    {"witnesses", "placed", "contested", "withheld", "undecided", "single_witness", "not_asked",
-     "not_checked"}
+    {
+        "witnesses",
+        "placed",
+        "contested",
+        "withheld",
+        "undecided",
+        "single_witness",
+        "not_asked",
+        "not_checked",
+    }
 )
 PLACEMENT_LEFT_OUT: Mapping[str, str] = {
     "compared": "a count of rsIDs a second authority also placed; the lines name what was not "
@@ -303,6 +311,8 @@ class AlwaysRunReading:
     causes: dict[str, list[str]] = field(default_factory=dict)
     #: Something a re-run repeats blocks the publish (so "re-run" is not the whole answer).
     settled: bool = False
+    #: The check ran offline, so only an online re-run can ask about the unreachable rsIDs.
+    rerun_online: bool = False
 
 
 def _mismatch(entry: AlleleMismatchEntry) -> str:
@@ -512,9 +522,11 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     answered = [(key, items, advice) for key, items, advice in _causes(e) if items]
     unresolved_list = out.blocking if strict and e.unresolved else out.non_blocking
     if e.unresolved:
-        why = " The lines beginning `unresolved:` say why, where the registry said." if (
-            answered or e.unanchored_rsids or e.unreachable_rsids
-        ) else ""
+        why = (
+            " The lines beginning `unresolved:` say why, where the registry said."
+            if (answered or e.unanchored_rsids or e.unreachable_rsids)
+            else ""
+        )
         if strict:
             out.blocking.append(
                 f"{len(e.unresolved)} position(s) did not resolve, which blocks under strict.{why}"
@@ -530,7 +542,21 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     if answered and strict and e.unresolved:
         out.settled = True
 
-    if e.unreachable_rsids:
+    if e.unreachable_rsids and e.offline:
+        # Offline, upstream folds the rsIDs an unreadable Ensembl lane (or a ClinVar-only batch)
+        # left unplaced into this list (`snapshot_unreachable`, enricher 0.12): no live service was
+        # asked, so the same call offline gives the same answer (registry V1, RM170).
+        out.causes["unreachable"] = list(e.unreachable_rsids)
+        out.rerun_online = True
+        out.unchecked.append(
+            f"{len(e.unreachable_rsids)} rsID(s) could not be ASKED about — the check ran "
+            "offline and the registry's snapshot could not place them (an unreadable Ensembl "
+            "lane, or a batch only ClinVar answered), so their absence is unchecked rather than "
+            "established. An offline re-run gives the same answer: re-run with `offline=false`, "
+            "and look for an `unreadable` lane in `registry_caches`, which the registry's "
+            "operator repairs."
+        )
+    elif e.unreachable_rsids:
         out.causes["unreachable"] = list(e.unreachable_rsids)
         out.unchecked.append(
             f"{len(e.unreachable_rsids)} rsID(s) could not be ASKED about — live Ensembl did not "

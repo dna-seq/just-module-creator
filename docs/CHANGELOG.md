@@ -5,6 +5,14 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Registry 0.39's integration note is accounted for whole (RM166)**: `docs/adoption/REGISTRY_0_39.md` holds a row for every heading of just-dna-registry's `INTEGRATION_0_39.md`, every id it names, each of the 83 client methods, and each of the registry's verified gaps the note names. It is read at `d555ff7`, because the `v0.39.0` tag does not contain the note. `scripts/integration_ledger.py 0.39 --upstream registry` checks it and exits 0. The script now reads the registry's notes as well as the format's: it counts `V<n>` ids for the registry and accepts a commit as the `Read at:` ref. Its output for the format's 0.8 to 0.12 ledgers is unchanged.
+
+- **An offline `registry_check` no longer sends unplaceable rsIDs to an offline re-run (RM170)**: when the check ran offline, `unreachable_rsids` holds what the registry's snapshot could not place. The installed enricher puts an unreadable lane's leftovers there. The reading now says that an offline re-run gives the same answer, and points at `offline=false` and `registry_caches`. `next_step` says to re-run online. Before, it said "live Ensembl did not answer ... Re-run", the registry's own V1.
+
+- **`remote_derive` states what its frequencies pass costs (RM171)**: one gnomAD lookup per rsID and per placed model term, up to three per unplaced term, charged before the pass runs. Past the allowance the call is refused and nothing is spent.
+
+- **`registry_search` lists the groups an instance has (RM172)**: an unknown `group` is refused with every group the instance defines and its description, read from `GET /modules/groups`.
+
 ## [0.48.49] — 2026-12-22
 
 - **Dependencies (the weekly bump, 5c4670d)**: just-dna-compiler 0.12.1, which both registry instances serve (the enricher stays at 0.12.0), fastmcp 4.2.10, mcp 2.4.0 and 20 more. The 0.12 integration ledger read at v0.12.1 owes nothing. Compiler 0.12.1 declares `needs_rederive` for `sources.csv` and `gwas_effects.csv`, so `audit_module` now names a re-derive on a module compiled on 0.12.0. Seven typing errors in the suite fixed.

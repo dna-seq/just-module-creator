@@ -43,7 +43,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 | "5. Behaviour a consumer may notice" | carried | per bullet below |
 | §5 a bound score needs its `catalog_score_terms.csv` uploaded by the author | carried | `skills/module-publish/SKILL.md` (the bound-score paragraph), `skills/module-tables/references/catalog_score_terms.md`; `enrich_module` fills it online |
 | §5 `model_terms.csv`, `score_references.csv`, `catalog_score_terms.csv` carried through publish | carried | all three in the installed registry's `just_dna_registry.specfiles.RECOGNIZED_SPEC_FILES` (checked); `registry_publish` hands the spec directory to `client.publish`, which uploads that set |
-| §5 `/derived?passes=frequencies` charges model terms against the gnomAD allowance, refusal with nothing spent | owed: RM171 | `remote_derive`'s description says passes are "charged per upstream" and names neither the per-term charge nor the budget refusal |
+| §5 `/derived?passes=frequencies` charges model terms against the gnomAD allowance, refusal with nothing spent | carried (RM171) | `remote_derive`'s description names the per-rsID and per-term charge and the refusal; `remote_derive` joined `CORPUS_SIZED` in `tests/test_surface_and_auth.py` (red on HEAD) |
 | §5 ClinVar drafts come from the 2026-12-08 release, citation roles (RM495) | carried | `remote_draft` reads the server's lane; this machine's lane re-pulled to 2026-12-08 (RM165, 0.48.49); RM495's roles are the format 0.12 ledger's row |
 | "6. Nothing else moved" (routes, parameters, rate limits, seqrepo naming) | carried | nothing to do; the suite on the 0.39 client |
 
@@ -84,7 +84,7 @@ same commit); its row says whether it reaches an answer of ours and through whic
 | `gene_claims` | carried: `registry_claims` (tools/research.py:1203) |
 | `get_module` | carried: `_read_owner` (tools/registry.py:97), `registry_get_module` (tools/research.py:1517) |
 | `get_tarball` | not ours: `registry_download` fetches the files and verifies them against the manifest; one unverified tarball adds nothing an author needs |
-| `groups` | owed: RM172 (`registry_search` takes `group` and names only `test`; nothing lists `all`, `featured`, `curated` from `GET /modules/groups`) |
+| `groups` | carried (RM172): `registry_search` refuses an unknown `group` with the groups the instance defines, read from `GET /modules/groups` (`tools/research.py`, `_listing_groups`; `tests/test_registry_targets.py::test_an_unknown_group_is_refused_with_the_groups_the_instance_defines`, red on HEAD) |
 | `health` | carried: `registry_health` (tools/research.py:1658) |
 | `highlight_review` | carried: `registry_review` (tools/registry.py:2342) |
 | `hint_citation` | not ours: `lookup_citation` asks the same sources directly; no snapshot lane stands behind the hint (`docs/just-dna-format-pending-fixes.md`, the proxy table; `routing.PROXY_METHODS` keeps it on the roster test) |
@@ -183,7 +183,7 @@ Each is the registry's to fix (their `verified.md` at `d555ff7`, filed in their 
 
 | id | state | reaches us |
 |---|---|---|
-| V1 offline `unreachable_rsids` advised as a live-Ensembl outage | owed: RM170 | through `registry_check`, and the same upstream fold reaches our **local** dry run: `dryrun.py:533-539` tells an offline run with an unreadable lane that "live Ensembl did not answer ... Re-run". The wording is ours to fix |
+| V1 offline `unreachable_rsids` advised as a live-Ensembl outage | carried (RM170) | `registry_check`: its reading (`dryrun.read_always_run`, which reads the registry's `/check` report only) told an offline check with an unreadable lane "live Ensembl did not answer ... Re-run", repeating V1. Now, on `offline: true`, it names the snapshot, says an offline re-run gives the same answer, and points at `offline=false` and `registry_caches`; `next_step` says re-run online (`tests/test_registry_targets.py::test_an_offline_check_sends_unreachable_rsids_to_an_online_rerun`, red on HEAD). The registry's own wording stays its fix |
 | V3 CPIC drafter not handed the FASTA | not ours | `remote_draft(source="cpic")`: the withheld indel rows show in `withheld`; `draft_from_cpic` locally reads this machine's FASTA |
 | V4 `/check` drops gnomAD `unanswered` | not ours | `registry_check`; locally `enrich_module`'s frequencies pass reads upstream's result whole |
 | V5 a derived lane whose parent moved reads `present` | not ours | `registry_caches`; our local lane status reads upstream's `stale` (`provisioning.py:320`) |

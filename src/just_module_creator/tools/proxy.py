@@ -639,7 +639,11 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         passes by command name (`gwas`, `frequencies`, `gene-metrics`, `literature`,
         `alphagenome expression`, …; registry 0.30); `passes_report` says what each did.
         They answer from the server's snapshots unless `live=true`, which lets a pass's
-        live leg run, charged per upstream. `alphagenome expression` scores one interval
+        live leg run, charged to your daily allowance per upstream before it runs:
+        `frequencies` spends one gnomAD lookup per rsID and per placed model term of a
+        bound score, up to three per unplaced term, and refuses past your budget with
+        nothing spent.
+        `alphagenome expression` scores one interval
         (`gene`, `chrom`, `start`, `end`) where the operator enabled it. A spec too broken
         to enrich is a refusal here rather than an empty archive.
         """
