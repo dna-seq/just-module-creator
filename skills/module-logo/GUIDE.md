@@ -32,12 +32,22 @@ names count, what the compiler hashes, what the registry renames) are in
 
 ## The prompt
 
-Write one vivid visual description that reflects the module's health or genetics theme, its dominant
-colour (`display.color`) and its key symbolism. **The icon must fill the entire frame edge to edge,
-with no whitespace or margins**: it is shown as a tiny thumbnail, 20 to 48 px, where a margin leaves
-a speck in the middle of the slot. Ask for a square image, a flat vector style, and no words or
-letters (text does not survive a thumbnail, and generators misspell it). The worked example, as
-just-dna-lite's module-creator agent has used it:
+**The default is the catalog's badge** (the person, 2026-12-22, desk #927: "A: 1"), so a new logo sits
+beside the `just-dna-seq/*` logos already in the production catalog as one family: a ring in the
+module's colour (`display.color`), a small rainbow-helix medallion breaking the ring at the top right,
+one simple illustration of the theme in the upper half, the short title in the lower half, everything
+outside the ring transparent, a 10:9 canvas. The prompt to fill in is
+[`references/logo.md`](../module-tables/references/logo.md) (*A prompt that reproduces it*). Where the
+generator takes an input image (Codex's does), attach one of the catalog's badges and ask for "exactly
+the family style of the attached reference image": that is how the 17 drafts of 2026-12-21 were drawn.
+
+What the choice costs, said to an author who asks: at 20 to 28 px, the size just-dna-lite's report
+shows, the title words cannot be read, and the logo reads as a coloured ring around a small picture.
+Keep the title to a word or two so it at least survives the catalog card.
+
+**An author who asks for just-dna-lite's look instead** gets its edge-to-edge prompt: one vivid
+description of the theme, its colour and its symbolism, the icon filling the frame with no margins, a
+square image, flat vector, no words. Its worked example:
 
 > A glowing double helix wrapped around a heart filling the entire frame edge-to-edge, deep purple
 > and teal gradient, flat vector style, no background whitespace, no margins.
@@ -46,12 +56,7 @@ just-dna-lite's module-creator agent has used it:
 it goes into `logs/authoring.log`, which publishes. Never put the author's name, a path, spec text,
 a row, a genotype or a sample in it.
 
-The `just-dna-seq/*` logos in the production catalog (read 2026-12-21) share an older family look: a circular
-ring in the module's colour, a small rainbow-helix medallion breaking the ring at the top right, and
-the title inside the ring, on a transparent 10:9 canvas. An author who asks for a logo that matches
-that family gets the badge prompt in [`references/logo.md`](../module-tables/references/logo.md)
-(*A prompt that reproduces it*) instead of the one above; the title text it asks for is the one
-place words belong.
+The title inside the badge is the one place words belong; the illustration itself carries none.
 
 ## Who draws it
 
@@ -60,16 +65,17 @@ place words belong.
   `place_logo`. Measured on Codex CLI 0.179 through `codex exec`: a 1254 x 1254 RGB PNG of about
   1.7 MB, with a transparent background only when the prompt asks for one.
 - **Claude Code:** it cannot generate images. Give the author the prompt, verbatim, and ask them to
-  make a square image with any generator they use and tell you where they saved it. If they would
+  make the image with any generator they use and tell you where they saved it. If they would
   rather not, stop there: the icon fallback is fine. **Do not substitute a picture drawn in code**
   (an SVG, a matplotlib figure): a logo must be a raster PNG or JPEG, and a diagram is not what was
   asked for.
 - **An image the author already has** (their own artwork, a lab mark) is placed the same way. Whose
   artwork it is, the module records nowhere; ask before placing someone else's.
 
-Look at the image before placing it. One with a white or coloured margin around a small mark goes
-back to the generator with the "edge to edge, no margins" line made stronger: `place_logo` checks the
-bytes and the size and does not crop.
+Look at the image before placing it. A badge with an opaque background behind the ring, or any
+picture with a wide margin around a small mark, goes back to the generator with that line of the
+prompt made stronger (the badge's "everything outside the large circle is fully transparent", the
+edge-to-edge prompt's "no margins"): `place_logo` checks the bytes and the size and does not crop.
 
 ## Placing it
 

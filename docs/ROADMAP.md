@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
-**State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
+**State:** unattended: desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
 Investigate how it was done, take the prompt, replicate here (including updating icons within registry), if calude
 has image generation capacities - use that. Codex/gpt has some builtin for this, so for codex plugin use that"
 

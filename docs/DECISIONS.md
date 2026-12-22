@@ -40,3 +40,16 @@ the missing parts". **Rejected:** adoption as the floor bump plus a sweep of new
 earlier "a floor bump is not adoption" rule), which let a whole new kind of module, HIrisPlex's `model_terms.csv`
 with `meta.csv`, ship reachable only from its own dossier.
 
+
+## D5 — Module logos take the catalog's badge style (2026-12-22)
+
+A logo the plugin helps draw is the badge the 16 `just-dna-seq/*` logos in the production catalog share: a ring in
+the module's colour, a small rainbow-helix medallion breaking it at the top right, one illustration in the upper half
+and the title in the lower, transparent outside the ring, 10:9. The person, on desk
+[#927](https://github.com/fogbank-isles/desk/issues/927): "A: 1 Send all drafts to my zulip in batches of 4, I vet
+them". Why: one family across the catalog, visible to everyone who browses it; the ring and colour still tell modules
+apart at 28 px. Accepted cost: the title cannot be read at the size just-dna-lite's report shows it. **Rejected:**
+just-dna-lite's edge-to-edge illustration with no words (the guide's default since 2026-12-21, kept for an author who
+asks for it), which would have shown the catalog two families side by side; and both by place, which needs a second
+image field upstream. Production logos still change only on the person's yes per module, and with each owner's
+token.

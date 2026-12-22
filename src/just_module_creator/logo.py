@@ -126,7 +126,8 @@ def warnings_for(facts: ImageFacts) -> list[str]:
     if facts.size > HEAVY_BYTES:
         out.append(
             f"It weighs {facts.size // 1024} KiB, and every card that shows it downloads that for "
-            "a 20-48 px picture. A 512 x 512 export of the same image is plenty."
+            "a 20-48 px picture. An export about 600 px on its long side, in the same shape, is "
+            "plenty."
         )
     if facts.kind == "jpeg":
         out.append(

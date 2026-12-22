@@ -206,10 +206,9 @@ superhuman's single photographic fill. No frame-filling helix as the only subjec
 
 ## A prompt that reproduces it
 
-**Not the default.** [`module-logo`](../../module-logo/GUIDE.md) uses just-dna-lite's edge-to-edge
-prompt, on the person's word (2026-12-21: "take the prompt, replicate here"). This one is for an
-author who asks for a logo that matches the badge family above. Fill in the two braces and hand it to
-an image agent.
+**The default** for [`module-logo`](../../module-logo/GUIDE.md) (the person, 2026-12-22, desk #927: "A: 1",
+the badge over just-dna-lite's edge-to-edge style, which stays for an author who asks for it). Fill in
+the two braces and hand it to an image agent; where it takes an input image, attach a catalog badge too.
 
 > A flat vector circular badge logo for a genetics annotation module about **{SUBJECT}**.
 > Composition: one large open circle centred in the frame, its ring drawn as a clean solid stroke in
