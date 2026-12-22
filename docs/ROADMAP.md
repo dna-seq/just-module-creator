@@ -14,32 +14,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM178 — the auditor's findings on RM166, RM170 to RM177, fixed before the next cut
-
-**State:** unattended · **Owner:** lead · **Opened** 2026-12-22, a fresh auditor (Opus, read-only) over
-v0.48.49..483f7b5. Each finding was checked against the source by the auditor; re-check each before fixing.
-Defects:
-1. `check_variant_impact` (`tools/checks.py` `_run`) builds the Atlas client (`new_atlas_client` → a 30 s TLS
-   handshake) before upstream computes `straddling` or applies `refinement_cap`, against the docstring's "before
-   any request". Build it only when something straddles, or pass a client that connects on first use; the cap test
-   runs offline and cannot see it.
-2. `enrich_facts`: on frequencies' offline skip, `unanswered`/`uncovered` come back `[]` (upstream's defaults)
-   though nothing was asked. Leave the three RM173 fields out for a pass in `skipped`.
-Misleading text:
-3. `check_variant_impact`'s no-snapshot reading says the AVI snapshot is "never fetched"; the enricher pulls it from
-   the Hub. Name `provision_caches(lanes=["alphagenome_avi"])`. Upstream's skip warning carries the same stale
-   sentence: hand it to the liaison.
-4. `lookup_litvar_gene`'s reading says "ask again later" for `retired` too; branch on it (upgrade, not re-run).
-5. `check_drug_labels` with `not_checked="nothing_to_check"` points at the `drug_labels` lane; give it its own sentence.
-6. `check_variant_impact`'s "unplaced rows count once in `subjects`" sentence is said when `subjects == 0`.
-7. RM172 asked for the groups "when a group is unknown **or asked for**"; only the refusal is built. Carry the list,
-   or record why that half was dropped.
-8. The changelog's "a test holds every field" overstates: `FACT_PASS_FIELDS`, `DRUG_LABEL_FIELDS` and
-   `IMPACT_FIELDS` drive no code, so a dropped kwarg stays green. Build the reports from the maps, or reword.
-Nits: the [Unreleased] changelog lines still say "still owed / still drops" beside the entries that close them
-(RM173 to RM177); `frequency_differences_warning(from_disk=)` is unreachable from `refresh_sidecar`;
-`check_drug_labels` lacks `record_unchanged`; RM170's `offline=false` advice omits the 500-subject online cap.
-
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** blocked: desk #927 (which style; built: `module-logo`, `place_logo`, and both styles' proposals for the 17 production modules without a logo, in `data/interim/logos/`, posted in the channel's `logos` topic); prod amends wait on the person's yes per module and on the owners' tokens · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...

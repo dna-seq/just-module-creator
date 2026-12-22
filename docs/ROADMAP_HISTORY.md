@@ -9,6 +9,34 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM178 — the auditor's findings on RM166, RM170 to RM177, fixed before the next cut
+
+**State:** done 2026-12-22 (lead), residuals: none (finding 3's upstream half handed to the liaison, 653758436) · **Owner:** lead · **Opened** 2026-12-22, a fresh auditor (Opus, read-only) over
+v0.48.49..483f7b5. Each finding was checked against the source by the auditor; re-check each before fixing.
+Defects:
+1. `check_variant_impact` (`tools/checks.py` `_run`) builds the Atlas client (`new_atlas_client` → a 30 s TLS
+   handshake) before upstream computes `straddling` or applies `refinement_cap`, against the docstring's "before
+   any request". Build it only when something straddles, or pass a client that connects on first use; the cap test
+   runs offline and cannot see it.
+2. `enrich_facts`: on frequencies' offline skip, `unanswered`/`uncovered` come back `[]` (upstream's defaults)
+   though nothing was asked. Leave the three RM173 fields out for a pass in `skipped`.
+Misleading text:
+3. `check_variant_impact`'s no-snapshot reading says the AVI snapshot is "never fetched"; the enricher pulls it from
+   the Hub. Name `provision_caches(lanes=["alphagenome_avi"])`. Upstream's skip warning carries the same stale
+   sentence: hand it to the liaison.
+4. `lookup_litvar_gene`'s reading says "ask again later" for `retired` too; branch on it (upgrade, not re-run).
+5. `check_drug_labels` with `not_checked="nothing_to_check"` points at the `drug_labels` lane; give it its own sentence.
+6. `check_variant_impact`'s "unplaced rows count once in `subjects`" sentence is said when `subjects == 0`.
+7. RM172 asked for the groups "when a group is unknown **or asked for**"; only the refusal is built. Carry the list,
+   or record why that half was dropped.
+8. The changelog's "a test holds every field" overstates: `FACT_PASS_FIELDS`, `DRUG_LABEL_FIELDS` and
+   `IMPACT_FIELDS` drive no code, so a dropped kwarg stays green. Build the reports from the maps, or reword.
+Nits: the [Unreleased] changelog lines still say "still owed / still drops" beside the entries that close them
+(RM173 to RM177); `frequency_differences_warning(from_disk=)` is unreachable from `refresh_sidecar`;
+`check_drug_labels` lacks `record_unchanged`; RM170's `offline=false` advice omits the 500-subject online cap.
+
+**Shipped:** each finding re-checked against the source and fixed, each fix's test red on HEAD (finding 8's two populated-result tests red on a mutation that drops `dataset`, since HEAD carried every field): defect 1 (81d014f, `net.LazyAtlasClient`), defect 2 and finding 8's facts half (12d3679, the lists filled from `FACT_PASS_FIELDS`), finding 8's other two maps (1fcf5f2, a populated-result test per tool), 3 and 6 (d9afa3a), 5 and `record_unchanged` (18275d2), 4 (a9f63f2), 7 (8c4107d, the groups in `registry_health`), the cap and `from_disk` nits (6961c7a), and the changelog's stale lines in the commit that closes this.
+
 ## RM177 — `refresh_sidecar` says what the frequencies pass found against stated model frequencies
 
 **State:** done 2026-12-22 (lead), residuals: none · **Owner:** lead · **Opened** 2026-12-22, residual of RM176: `refresh_sidecar` re-derives
