@@ -4,6 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-22 ~11:30 CET (october lead, session 8b254c7c), the person away:**
+
+- **Re-runs on 0.12.3 all hold** (drivers `data/interim/rerun_0_12_3/{drive,f312,rm167}.py`, liaison told
+  653818238): F306 frequencies completed (688 covered, 293 missing); F312 comparison sentences silent, control fires;
+  RM626 U+2212 drafts as ASCII (40 terms), RM622 workbook refused by our F295 message, RM627 `start=` reads "fields
+  left unread". The liaison closes their rows and #14 at the release.
+- **The audit of f44513f found a defect, fixed in 0df75b2**: `unplaced` came out before S242 part 2 (their 0.13).
+  Now `absent_rsid_only` (rsID-only rows answered `absent_from_snapshot`, ambiguous; copying upstream's private
+  placement would be the only way to split them). Guard: `test_variant_impact_names_an_rsid_only_row_it_never_looked_up_as_ambiguous`
+  goes red at their 0.13 → take the field and `_absent_rsid_only` out. Counts in labels on both sides. Liaison told
+  for its F305 row (653821816).
+- **The three filler items are done**: b408b9b (online cap in the offline next step), 0f61060 (FactPassReport offline
+  skip), d4baa7f (record_unchanged wording). Suite 1660 passed at 0df75b2; all pushed.
+- **A second fresh auditor runs over b408b9b, 0f61060, 0df75b2, d4baa7f**; what it finds is fixed before the cut.
+- **Cut on 2026-12-23 before 08:50 CET**: `scripts/release.sh 0.48.52 "just-dna 0.12.3, F290, F296-F298,
+  F308-F311, audit fixes"`; the release says "adopted" for 0.12.3 (ledger exit 0). Then `releases`: liaison closes
+  #11 and #14; tester probes F310's `waited_s`, F311, `compiled_by`, `absent_rsid_only` and the impact counts.
+
 **State at 2026-12-22 ~10:05 CET (october lead, session 72d1c486), the person away:**
 
 - **just-dna 0.12.3 adopted** (f44513f, pushed; the liaison's 026a157 merged): RM630's mitigation out
@@ -129,9 +147,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Done**: RM175 whole (f21c973, e5910f7, 70dfbda; pushed; suite 1622 passed): `check_variant_impact` and
   `lookup_litvar_gene` join `check_drug_labels`; `cli_map._NOT_YET` gone; the registry 0.39 ledger owes nothing
   (`integration_ledger.py 0.39 --upstream registry` exit 0). `passes._until_stopped` is now `net.until_stopped`.
-- **F305 / compiler S242 → their RM630**: `alphagenome check` reads authored coordinates only. Our report lists such
-  rows in `unplaced`; **when `test_variant_impact_still_ignores_resolution_csv_upstream` goes red** (RM630's patch
-  can arrive on an in-range `uv lock`), take `unplaced`, `_unplaced_rows` and its next-step sentence out.
+- F305 / compiler S242 → RM630: superseded, see the 11:30 block (`absent_rsid_only`).
 - **Owed before the next cut**: a fresh auditor over RM166 and RM170 to RM175 (the role's unattended rule; none ran).
   Unreleased since 0.48.49: RM166, RM170 to RM175.
 - **Next, in order**: RM176 (`enrich_facts` drops `model_frequency_differences` and `sources`), LEAD.md's adoption
