@@ -545,6 +545,10 @@ each consumer must change or check. **An adoption is not complete until three th
    its state (`carried`, `owed: RMn`, `not ours: why`). Read the doc **at the tag our lock installs**, never the
    trunk copy, and write that tag at the ledger's top. `scripts/integration_ledger.py MINOR` diffs the doc's
    headings and ids against the ledger and fails on any unaccounted item: a reader skips, a diff does not.
+   **just-dna-registry writes the same notes** (from 0.39) in `../just-dna-registry`; their ledger is
+   `docs/adoption/REGISTRY_0_<minor>.md`, checked with `--upstream registry`, which also counts the registry's
+   verified gaps (`V<n>`). When a note was committed after its tag (0.39's was), read it at that commit, name the
+   commit at the ledger's top, and say the tag lacks it.
 2. **References match upstream's schemas.** Each dossier in `skills/module-tables/references/` names only
    columns, vocabularies and warning codes that `describe_table` / `table_requirements` return, and every new
    warning code has a `SYMPTOMS.md` entry.

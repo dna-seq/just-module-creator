@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
 """Is upstream's integration doc for a minor accounted for whole in our ledger? (D4)
 
-    uv run python scripts/integration_ledger.py 0.12            # the tag the ledger names
+    uv run python scripts/integration_ledger.py 0.12            # the ref the ledger names
     uv run python scripts/integration_ledger.py 0.12 --tag v0.12.1
+    uv run python scripts/integration_ledger.py 0.39 --upstream registry
 
-Upstream writes `docs/INTEGRATION_0_<minor>.md` in ../just-dna-format for every minor; ours is
-`docs/adoption/INTEGRATION_0_<minor>.md`. This reads upstream's doc at the tag (the ledger's
-`Read at: vX.Y.Z` line, or `--tag`), takes every heading and every RM/S/D id it names, and reports
-each one the ledger does not mention. A reader skips an item; a diff does not. It also counts the
-ledger's `owed:` rows: a minor is adopted only when that count is zero (CLAUDE.md §8).
+Two upstreams write integration notes this repository receives (LEAD.md): just-dna-format (format,
+compiler, enricher) writes `docs/INTEGRATION_0_<minor>.md` in ../just-dna-format, ledgered here
+as `docs/adoption/INTEGRATION_0_<minor>.md`; just-dna-registry writes the same name in
+../just-dna-registry, ledgered as `docs/adoption/REGISTRY_0_<minor>.md`. This reads upstream's doc
+at the ledger's `Read at:` ref (a tag `vX.Y.Z`, or a commit when the note was written after its
+tag, as registry 0.39's was) or `--tag`, takes every heading and every id it names, and reports
+each one the ledger does not mention. Ids are RM/S/D for both; for the registry also its verified
+gaps `V<n>`, since several of them change what a routed tool here answers. A reader skips an item;
+a diff does not. It also counts the ledger's `owed:` rows: a minor is adopted only when that count
+is zero (CLAUDE.md §8).
 
 Exit 0: every heading and id is in the ledger and nothing is owed. Exit 1: something is missing or
 owed (listed). Exit 2: the doc or the ledger could not be read. Standard library only; it reads the
@@ -31,9 +37,13 @@ _COMMON = subprocess.run(
     capture_output=True,
     text=True,
 ).stdout.strip()
-UPSTREAM = (Path(_COMMON).parent if _COMMON else ROOT).parent / "just-dna-format"
-IDS = re.compile(r"\b(?:RM|S|D)\d+\b")
-TAG_LINE = re.compile(r"^Read at:\s*`?(v\d+\.\d+\.\d+)`?", re.MULTILINE)
+SOURCES = (Path(_COMMON).parent if _COMMON else ROOT).parent
+#: Per upstream: its sibling checkout, our ledger's file-name prefix, and the ids its notes use.
+UPSTREAMS: dict[str, tuple[str, str, re.Pattern[str]]] = {
+    "format": ("just-dna-format", "INTEGRATION", re.compile(r"\b(?:RM|S|D)\d+\b")),
+    "registry": ("just-dna-registry", "REGISTRY", re.compile(r"\b(?:RM|S|D|V)\d+\b")),
+}
+TAG_LINE = re.compile(r"^Read at:\s*`?(v\d+\.\d+\.\d+|[0-9a-f]{7,40})`?", re.MULTILINE)
 
 
 def normalize(text: str) -> str:
@@ -42,16 +52,16 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def upstream_doc(minor: str, tag: str) -> str:
+def upstream_doc(upstream: Path, minor: str, tag: str) -> str:
     path = f"docs/INTEGRATION_0_{minor.split('.')[-1]}.md"
     shown = subprocess.run(
-        ["git", "-C", str(UPSTREAM), "show", f"{tag}:{path}"],
+        ["git", "-C", str(upstream), "show", f"{tag}:{path}"],
         capture_output=True,
         text=True,
     )
     if shown.returncode != 0:
         why = shown.stderr.strip()
-        sys.exit(f"integration_ledger: cannot read {path} at {tag} in {UPSTREAM}: {why}")
+        sys.exit(f"integration_ledger: cannot read {path} at {tag} in {upstream}: {why}")
     return shown.stdout
 
 
@@ -59,11 +69,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Is an integration doc accounted for whole?")
     parser.add_argument("minor", help="the minor, e.g. 0.12")
     parser.add_argument(
-        "--tag", help="upstream tag to read the doc at (default: the ledger's `Read at:` line)"
+        "--tag",
+        help="upstream tag or commit to read the doc at (default: the ledger's `Read at:` line)",
     )
+    parser.add_argument(
+        "--upstream",
+        choices=sorted(UPSTREAMS),
+        default="format",
+        help="whose note (default: format)",
+    )
+    parser.add_argument(
+        "--upstream-dir", type=Path, help="the upstream checkout (default: sibling)"
+    )
+    parser.add_argument("--ledger", type=Path, help="the ledger file (default: docs/adoption/...)")
     args = parser.parse_args()
 
-    ledger_path = ROOT / "docs" / "adoption" / f"INTEGRATION_0_{args.minor.split('.')[-1]}.md"
+    checkout, prefix, ids_pattern = UPSTREAMS[args.upstream]
+    upstream = args.upstream_dir or SOURCES / checkout
+    name = f"{prefix}_0_{args.minor.split('.')[-1]}.md"
+    ledger_path = args.ledger or ROOT / "docs" / "adoption" / name
     if not ledger_path.is_file():
         print(f"integration_ledger: no ledger at {ledger_path}", file=sys.stderr)
         return 2
@@ -77,18 +101,18 @@ def main() -> int:
             return 2
         tag = found.group(1)
 
-    doc = upstream_doc(args.minor, tag)
+    doc = upstream_doc(upstream, args.minor, tag)
     lines = doc.splitlines()
     headings = [line.lstrip("#").strip() for line in lines if re.match(r"^#{1,6} ", line)]
-    ids = sorted(set(IDS.findall(doc)), key=lambda i: (i.rstrip("0123456789"), len(i), i))
+    ids = sorted(set(ids_pattern.findall(doc)), key=lambda i: (i.rstrip("0123456789"), len(i), i))
 
     have = normalize(ledger)
-    have_ids = set(IDS.findall(ledger))
+    have_ids = set(ids_pattern.findall(ledger))
     missing_headings = [h for h in headings if normalize(h) not in have]
     missing_ids = [i for i in ids if i not in have_ids]
     owed = [line.strip() for line in ledger.splitlines() if re.search(r"\bowed:", line)]
 
-    where = ledger_path.relative_to(ROOT)
+    where = ledger_path.relative_to(ROOT) if ledger_path.is_relative_to(ROOT) else ledger_path
     print(f"{where} against upstream {tag}: {len(headings)} headings, {len(ids)} ids")
     for heading in missing_headings:
         print(f"  heading not in the ledger: {heading}")
