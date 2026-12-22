@@ -10,8 +10,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   server bound; `waited_s` (timed through `request_state` on the modern wire; whether Claude Code echoes it is not yet
   seen live). The skip-when-nobody-is-there fork is the person's: **desk #935** (held under the budget), default keep
   asking. **F311 fixed** (343ffa0): `provision_*` described as the instance's own cost. Suite 1647 passed; pushed.
-- **Unreleased since 0.48.51**: F308, F309, the 0.12.2 floor, F310, F311. A fresh auditor was started over them
-  (this session); its findings are fixed before the cut.
+- **Unreleased since 0.48.51**: F308, F309, the 0.12.2 floor, F310, F311, and the fresh auditor's 9 findings, all
+  fixed (2c3c54c, each behaviour fix red on HEAD; suite 1652 passed; pushed). Nothing is owed before the cut.
 - **Release waits until 2026-12-23** (the role: at most one a day unless urgent; 0.48.50 and 0.48.51 went out on the
   22nd). Cut before october's shutdown, Wed 08:50 CET, with `scripts/release.sh`; then tell the liaison (#11 closes)
   and the tester (probe F310's `waited_s` live).
