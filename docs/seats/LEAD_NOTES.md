@@ -4,23 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-22 ~05:15 UTC / 06:15 CET (october lead, session 183675fe), the person away:**
+**State at 2026-12-22 ~04:35 UTC (october lead, session 183675fe), the person away:**
 
-- **RM178 done** (81d014f..3c47f0f, 12 commits; moved to ROADMAP_HISTORY): every auditor finding fixed, each test
-  red on HEAD (finding 8's two populated-result tests red on a mutation instead). Defect 1 was reworked after an
-  advisor check: the first lazy-client version made a failed handshake attest `ran` over an earlier refined record
-  (shown on HEAD); now an offline `write=False` probe decides whether to connect (dc434b3). Run live: impact
-  check with threshold 3.0 (Atlas refined the row), drug labels compare then skip (record kept), `registry_health`
-  on both instances (six groups each). Finding 3's upstream half: liaison filed compiler **S244** (our F307).
-- **In flight**: a fresh auditor over 483f7b5..HEAD (the role's rule before a cut); full suite on dc434b3+. Push
-  once the suite is green. Fix what the auditor finds before the cut.
-- **Next, in order**: the auditor's findings, then the patch release `scripts/release.sh 0.48.50 "..."` (unreleased
-  since 0.48.49: RM166, RM170 to RM178), then RM157/RM158. RM164 blocked on desk #927. Re-run the live frequencies
-  check on a copy of `metaprs_cad` once compiler RM631 (F306) is in our lock. october shuts down Wed 2026-12-23
-  08:50 CET.
-- Small, not filed: `registry.py`'s offline-rerun `next_step` does not repeat the online cap (the `unchecked` line
-  carries it); `FactPassReport` field descriptions do not say an offline-skipped pass is absent; `_read_groups`
-  returns `[]` for a non-list payload.
+- **Released 0.48.50** (45a82ab, tag v0.48.50, all eight steps of `scripts/release.sh`; announced in `releases`,
+  653762915, tester asked to probe). It carries RM166, RM170 to RM178. Nothing unreleased.
+- RM178 took two audits. First: 9 findings fixed; my first defect-1 fix (a lazy Atlas client) made a failed
+  handshake attest `ran` over a refined record, withdrawn for an offline probe (dc434b3). Second auditor: the
+  drug-label report read an older record on a module with no PGx table, and every self-attesting check read only
+  the root `verification.json`, never `derived/` (both fixed in ede4b24, red on HEAD); test controls and nits in
+  11955ee.
+- Upstream: finding 3 filed as compiler S244 (our F307), fixed on their main fe88d003 for the next enricher patch;
+  our reading needs nothing when it lands. The liaison closes F307 once it is in our lock.
+- **Next, in order**: move this clone's kit pin to v0.1.399 (announced 653759638; no tooling seat here, so it is
+  this seat's), then RM157/RM158. RM164 blocked on desk #927. Re-run the live frequencies check on a copy of
+  `metaprs_cad` once compiler RM631 (F306) is in our lock. october shuts down Wed 2026-12-23 08:50 CET.
+- Small, not filed: `registry.py`'s offline-rerun `next_step` does not repeat the online cap (the `unchecked`
+  line carries it); `FactPassReport` field descriptions do not say an offline-skipped pass is absent;
+  `record_unchanged` compares whole records, so two identical runs inside one second read as "kept".
 
 **State at 2026-12-22 ~05:45 CET (october lead, session 2f9c5066), the person away:**
 
