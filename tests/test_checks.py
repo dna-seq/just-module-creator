@@ -1427,8 +1427,9 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     make_client, tmp_path: Path, avi_snapshot: Path
 ) -> None:
     """Compiler RM630 (0.12.3, our F305): an rsID-only row is scored at its `resolution.csv`
-    placement. Before, upstream skipped it and we listed it in `unplaced`; the field is gone,
-    and this is the guard that held its removal to the release that reads placement."""
+    placement and labelled by its rsID. hfe carries 12 distinct variants; the snapshot holds
+    6:26091590 (two authored ALTs) and 6:26092913, where resolution.csv places rs1800562, whose
+    A/A and A/G rows share one label."""
     spec = _hfe_copy(tmp_path)
     rsid_only = _rows_without_coordinates(spec)
     assert "rs1800562" in rsid_only, "the fixture lost the row this test is about"
@@ -1436,19 +1437,66 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     assert "rs1800562,rs1800562,6,26092913,G," in resolution
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
-    assert {"6:26091590 G>A", "6:26091590 G>T", "rs1800562"} <= set(report.decided)
-    assert "unplaced" not in VariantImpactReport.model_fields
+    assert "decided" in VariantImpactReport.model_fields
+    assert sorted(report.decided) == ["6:26091590 G>A", "6:26091590 G>T", "rs1800562", "rs1800562"]
+    assert report.subjects == _impact_record(spec)["subjects"] == 12
+    assert report.unanswered_by_reason == {"absent_from_snapshot": 9}
+    assert "rs1800562" not in {u.variant for u in report.unanswered}
+    # The nine rsID-only rows resolution.csv places off the three snapshot positions: looked up
+    # and absent, which the report cannot tell from never looked up, so it names them.
+    assert len(report.absent_rsid_only) == 9 and "rs1800562" not in report.absent_rsid_only
+    assert set(report.absent_rsid_only) <= set(rsid_only)
+    assert "9 rsID-only row(s) came back absent_from_snapshot" in report.next_step
     assert report.dataset == "2026-08-27"
     assert report.attested is True and report.skipped is None
     assert report.record_unchanged is False
-    assert report.subjects == _impact_record(spec)["subjects"] >= len(report.decided)
+    assert report.next_step.startswith("3 of 12 variant label(s)")
+    assert "`decided` holds 4 entries, one per scored allele" in report.next_step
+    assert "No answer for 9 label(s) (9 absent_from_snapshot)" in report.next_step
+    assert "both decided" not in report.next_step
     assert "No `threshold` was given" in report.next_step
-    # Two genotype rows of rs1800562 (A/A, A/G) share its label, one subject by upstream's
-    # design, so the sentence counts labels against `subjects`, never rows against labels.
+
+
+async def test_variant_impact_names_an_rsid_only_row_it_never_looked_up_as_ambiguous(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    """With no resolution.csv, rs1800562's rows have no placement and are never looked up, yet
+    upstream answers them `absent_from_snapshot`, a looked-up absence's reason. This is the guard
+    for `absent_rsid_only`: it goes red when upstream gives such a row a reason of its own (compiler
+    S242 part 2, sized into their 0.13), and then the field and `_absent_rsid_only` come out."""
+    spec = _hfe_copy(tmp_path)
+    (spec / "resolution.csv").unlink()
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot))
+    assert sorted(report.decided) == ["6:26091590 G>A", "6:26091590 G>T"]
+    assert ("rs1800562", "absent_from_snapshot") in {
+        (u.variant, u.reason) for u in report.unanswered
+    }
+    assert "rs1800562" in report.absent_rsid_only
+    assert set(report.absent_rsid_only) <= set(_rows_without_coordinates(spec))
+    assert "or never looked up" in report.next_step
+
+
+async def test_variant_impact_says_a_label_decided_for_one_row_and_silent_for_another(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    """A reference-homozygous rs1800562 row (G/G) calls none of the locus's ALTs, so upstream
+    never places it, while the A/A and A/G rows are decided under the same label. The sentence
+    says the overlap instead of counting the label on both sides past `subjects`."""
+    spec = _hfe_copy(tmp_path, {"rsid": "rs1800562", "genotype": "G/G", "gene": "HFE"})
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot))
+    assert report.subjects == 12
     assert report.decided.count("rs1800562") == 2
-    labels = len(set(report.decided))
-    assert report.next_step.startswith(f"{labels} of {report.subjects} variant label(s)")
-    assert f"`decided` lists {len(report.decided)} rows" in report.next_step
+    assert ("rs1800562", "absent_from_snapshot") in {
+        (u.variant, u.reason) for u in report.unanswered
+    }
+    assert "rs1800562" in report.absent_rsid_only
+    assert report.next_step.startswith("3 of 12 variant label(s)")
+    assert "No answer for 10 label(s)" in report.next_step
+    assert "1 label(s) are both decided for one row and unanswered for another (rs1800562)" in (
+        report.next_step
+    )
 
 
 async def test_variant_impact_on_a_module_with_no_variants_does_not_read_an_old_record(

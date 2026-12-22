@@ -610,9 +610,33 @@ IMPACT_FIELDS: dict[str, str] = {
 }
 
 
+#: Upstream's reason for a row with no snapshot answer, which 0.12.3 also gives a row it never
+#: looked up (compiler S242 part 2, sized into 0.13: a reason of its own).
+ABSENT_FROM_SNAPSHOT = "absent_from_snapshot"
+
+
+def _absent_rsid_only(rows: list, unanswered: list[tuple[str, str]]) -> list[str]:
+    """rsID-only rows upstream answered `absent_from_snapshot`, a reason with two readings.
+
+    Since compiler RM630 (0.12.3, our F305) an rsID-only row is scored at its `resolution.csv`
+    placement, labelled by its rsID, but only where that names a usable locus and the row's
+    genotype calls one of the locus's ALTs; otherwise it is never looked up and still comes back
+    `absent_from_snapshot`, the reason a looked-up absence gets. Telling the two apart would mean
+    copying upstream's private placement rule, so this names the rows and the report says both
+    readings. `tests/test_checks.py` runs upstream on an unresolved rsID-only row and goes red
+    once upstream gives it a reason of its own (S242 part 2, their 0.13), when this comes out.
+    """
+    absent = {label for label, why in unanswered if why == ABSENT_FROM_SNAPSHOT}
+    return sorted(
+        {
+            row.rsid
+            for row in rows
+            if row.rsid in absent and not (row.chrom and row.start and row.ref and row.alts)
+        }
+    )
+
+
 def _impact_next_step(report: VariantImpactReport) -> str:
-    # `unplaced` and its sentence came out with compiler RM630 (0.12.3, our F305): upstream
-    # now scores an rsID-only row at its `resolution.csv` placement, overrides applied.
     return _impact_reading(report)
 
 
@@ -626,27 +650,41 @@ def _impact_reading(report: VariantImpactReport) -> str:
         return (
             "Not compared: no AVI snapshot was read; `warnings` says why. The built snapshot "
             'is published on the Hub: `provision_caches(lanes=["alphagenome_avi"])` pulls '
-            "it (about 30 GB), or point `snapshot` at one you built. Where `warnings` says it "
-            "is never fetched, that is upstream's older sentence: only the source artifact "
-            "behind the sign-in is never fetched. Nothing here is a verdict on the module."
-            + _impact_record_note(report)
+            "it (about 30 GB), or point `snapshot` at one you built. Nothing here is a verdict "
+            "on the module." + _impact_record_note(report)
         )
-    # `subjects` counts distinct labels, and since RM630 an rsID-only row is labelled by its
-    # rsID, so two genotype rows of one variant repeat a label in `decided` (upstream's design:
-    # they are one subject). Count labels against labels, and say the rows when they differ.
-    labels = len(set(report.decided))
+    # `subjects` counts distinct labels; `decided` and `unanswered` hold one entry per scored
+    # allele or row, and since RM630 an rsID-only row is labelled by its rsID, so one label can
+    # repeat, and can be decided for one row and unanswered for another. Both halves of the
+    # sentence count labels, and an overlap is said, so the two never add past `subjects`.
+    decided = set(report.decided)
     head = (
-        f"{labels} of {report.subjects} variant label(s) decided by the local "
+        f"{len(decided)} of {report.subjects} variant label(s) decided by the local "
         f"snapshot ({report.dataset or 'release unknown'})."
     )
-    if len(report.decided) != labels:
+    if len(report.decided) != len(decided):
         head += (
-            f" `decided` lists {len(report.decided)} rows: genotype rows of one variant share "
-            "its label and count once in `subjects` and the attestation."
+            f" `decided` holds {len(report.decided)} entries, one per scored allele, so a "
+            "variant scored at two alleles or by two genotype rows repeats its label; it "
+            "counts once in `subjects` and the attestation."
         )
-    if report.unanswered_by_reason:
+    if report.unanswered:
+        silent = {u.variant for u in report.unanswered}
         reasons = ", ".join(f"{n} {why}" for why, n in sorted(report.unanswered_by_reason.items()))
-        head += f" No answer for: {reasons}. None of these is a low score."
+        head += f" No answer for {len(silent)} label(s) ({reasons}). None of these is a low score."
+        if both := sorted(decided & silent):
+            head += (
+                f" {len(both)} label(s) are both decided for one row and unanswered for another "
+                f"({', '.join(both[:5])}{' and more' if len(both) > 5 else ''})."
+            )
+    if report.absent_rsid_only:
+        head += (
+            f" {len(report.absent_rsid_only)} rsID-only row(s) came back {ABSENT_FROM_SNAPSHOT} "
+            "(`absent_rsid_only`): each was either looked up and absent, or never looked up "
+            "because `resolution.csv` names no usable locus or the row's genotype calls none of "
+            "the locus's ALTs (a reference-homozygous row, for one). Upstream gives both the same "
+            "reason until compiler 0.13, and this report cannot tell them apart."
+        )
     if report.findings:
         head += (
             f" {len(report.findings)} finding(s) from the Atlas: a `ref_mismatch` says the "
@@ -1588,6 +1626,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         report = VariantImpactReport(
             spec_dir=str(target),
             subjects=result.subjects,
+            absent_rsid_only=_absent_rsid_only(rows, list(result.unanswered)),
             decided=list(result.decided),
             straddling=list(result.straddling),
             refined=list(result.refined),

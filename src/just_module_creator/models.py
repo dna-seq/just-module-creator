@@ -5339,7 +5339,8 @@ class UnansweredVariant(BaseModel):
     reason: str = Field(
         description="Why there is no answer, as upstream gives it (`absent_from_snapshot`, "
         "`offline`, `no_client`, `not_scored`, a could-not-ask reason, ...). None of them "
-        "is a zero."
+        "is a zero, and `absent_from_snapshot` on a row in `absent_rsid_only` may mean never "
+        "looked up."
     )
 
 
@@ -5353,11 +5354,21 @@ class VariantImpactReport(BaseModel):
     spec_dir: str
     subjects: int = Field(
         description="Distinct variant labels the check had an opinion about: **the "
-        "denominator** the attestation publishes. An rsID-only row is scored at its "
-        "`resolution.csv` placement (overrides applied) and labelled by its rsID."
+        "denominator** the attestation publishes. An rsID-only row is labelled by its rsID, "
+        "and scored at its `resolution.csv` placement (overrides applied) where that names a "
+        "usable locus and the row's genotype calls one of the locus's ALTs."
+    )
+    absent_rsid_only: list[str] = Field(
+        default_factory=list,
+        description="rsID-only rows (no authored chrom/start/ref/alts) answered "
+        "`absent_from_snapshot`, by rsid. Each was either looked up and absent, or never "
+        "looked up (no usable `resolution.csv` locus, or a genotype calling none of the "
+        "locus's ALTs): upstream gives both one reason until compiler 0.13 separates them.",
     )
     decided: list[str] = Field(
-        default_factory=list, description="Variants the local snapshot decided on its own."
+        default_factory=list,
+        description="Variants the local snapshot decided on its own, one entry per scored "
+        "allele: a label repeats for a variant scored at two alleles or by two genotype rows.",
     )
     straddling: list[str] = Field(
         default_factory=list,
