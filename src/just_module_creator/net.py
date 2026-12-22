@@ -123,6 +123,53 @@ def new_atlas_client(gate: StoppableGate) -> Any:
         raise ExpressionUnavailable(f"the Atlas did not answer the handshake: {exc}") from exc
 
 
+class LazyAtlasClient:
+    """Upstream's Atlas client, connected at its first query rather than when it is built.
+
+    RM178: `connect` is a TLS handshake (30 s when the Atlas is slow), and upstream's AVI check
+    decides from the knot table, offline, whether any variant straddles the threshold and
+    whether the cap refuses. A client connected up front spent the handshake on runs that
+    asked nothing. A failed handshake is kept and raised again, as a fresh `AtlasUnavailable`
+    carrying it as cause, for every later query, so it costs once; upstream reads it as
+    could-not-ask for that variant. `failure` holds it for the caller's report.
+    """
+
+    def __init__(self, connect_now: Callable[[], Any]) -> None:
+        self._connect_now = connect_now
+        self._client: Any = None
+        self._lock = threading.Lock()
+        self.failure: AtlasUnavailable | None = None
+
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._connected(), name)
+
+    def _connected(self) -> Any:
+        with self._lock:
+            if self._client is None:
+                if self.failure is not None:
+                    raise AtlasUnavailable(str(self.failure)) from self.failure
+                try:
+                    self._client = self._connect_now()
+                except AtlasUnavailable as exc:
+                    self.failure = exc
+                    raise
+            return self._client
+
+
+def lazy_atlas_client(gate: StoppableGate) -> LazyAtlasClient | None:
+    """A client that connects on first use, or None when none could be built.
+
+    None on the same conditions as `new_atlas_client` (no ``ALPHAGENOME_API_KEY``, no
+    ``atlas`` bindings), decided without a request, so upstream's own no-client branch speaks.
+    """
+    key = env_value("ALPHAGENOME_API_KEY") or ""
+    if not ATLAS_CLIENT_AVAILABLE or not key:
+        return None
+    return LazyAtlasClient(lambda: connect(key, gate=gate))
+
+
 async def until_stopped[T](gate: StoppableGate, work: Callable[[], T]) -> T:
     """Run `work` on a worker thread; a cancelled caller ends its Atlas query at the next page.
 

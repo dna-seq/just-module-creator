@@ -25,15 +25,17 @@ from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
 from just_dna_enricher.alphagenome_check import VariantImpactResult
+from just_dna_enricher.atlas_client import AtlasUnavailable
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
 from just_dna_enricher.drug_labels import DrugLabelResult
 from just_dna_enricher.drug_labels_build import COLUMN_MAP, build_drug_label_snapshot
-from just_dna_enricher.expression import ExpressionUnavailable
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
+from just_module_creator import net
 from just_module_creator.models import DrugLabelReport, VariantImpactReport
+from just_module_creator.net import LazyAtlasClient
 from just_module_creator.tools import checks
 from just_module_creator.tools.checks import NOT_APPLICABLE
 
@@ -1473,38 +1475,85 @@ async def test_variant_impact_refuses_over_the_cap_before_any_request(
     assert "over the cap of 0" in str(excinfo.value)
 
 
+class _Connects:
+    """Counts the handshakes a `LazyAtlasClient` makes, and what each query asked."""
+
+    def __init__(self, refuse: bool = False) -> None:
+        self.handshakes = 0
+        self.asked: list[tuple] = []
+        self.refuse = refuse
+
+    def __call__(self):
+        self.handshakes += 1
+        if self.refuse:
+            raise AtlasUnavailable("probe: no answer to the handshake")
+        return self
+
+    def score_variant(self, chrom, start, ref, alt, *, scorers):
+        self.asked.append((chrom, start, ref, alt, scorers))
+        return [SimpleNamespace(scorer=scorers[0], phred=3.1)]
+
+
+def _lazy(monkeypatch, connects: _Connects) -> None:
+    monkeypatch.setattr(checks, "lazy_atlas_client", lambda gate: LazyAtlasClient(connects))
+
+
 async def test_variant_impact_asks_the_atlas_only_about_the_straddling_row(
     make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
 ) -> None:
-    asked: list[tuple] = []
-
-    class _Atlas:
-        def score_variant(self, chrom, start, ref, alt, *, scorers):
-            asked.append((chrom, start, ref, alt, scorers))
-            return [SimpleNamespace(scorer=scorers[0], phred=3.1)]
-
-    monkeypatch.setattr(checks, "new_atlas_client", lambda gate: _Atlas())
+    connects = _Connects()
+    _lazy(monkeypatch, connects)
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
-    assert asked == [("6", 26001343, "G", "A", ("AVI_SCORE",))]
+    assert connects.asked == [("6", 26001343, "G", "A", ("AVI_SCORE",))]
+    assert connects.handshakes == 1
     assert report.refined == ["6:26001343 G>A"]
     assert report.skipped is None and report.attested is True
 
 
-async def test_a_failed_atlas_handshake_is_said_and_recorded_as_no_client(
+async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddles(
     make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
 ) -> None:
-    def _refuse(gate):
-        raise ExpressionUnavailable("the Atlas did not answer the handshake: probe")
+    """RM178: no handshake when nothing straddles, nor when the cap refuses, online.
 
-    monkeypatch.setattr(checks, "new_atlas_client", _refuse)
+    Patched at upstream's `connect` with a key set, so the tool's own client factory runs.
+    """
+    connects = _Connects()
+    monkeypatch.setenv("ALPHAGENOME_API_KEY", "probe-key")
+    monkeypatch.setattr(net, "ATLAS_CLIENT_AVAILABLE", True)
+    monkeypatch.setattr(net, "connect", lambda key, gate: connects())
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        clear = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=10.0)
+        with pytest.raises(ToolError) as excinfo:
+            await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0, refinement_cap=0)
+    assert clear.threshold == 10.0 and clear.straddling == [] and clear.refined == []
+    assert "over the cap of 0" in str(excinfo.value)
+    assert connects.handshakes == 0
+
+
+async def test_a_failed_atlas_handshake_is_said_and_recorded_as_could_not_ask(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    connects = _Connects(refuse=True)
+    _lazy(monkeypatch, connects)
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
     assert report.warnings[0].startswith("the Atlas did not answer the handshake: probe")
-    assert ("6:26001343 G>A", "no_client") in {(u.variant, u.reason) for u in report.unanswered}
-    assert report.skipped == "offline", "upstream records a missing client as egress-less"
+    assert ("6:26001343 G>A", "unreachable") in {(u.variant, u.reason) for u in report.unanswered}
+    assert report.refined == [] and report.skipped is None
+
+
+def test_a_failed_handshake_is_made_once_and_raised_again() -> None:
+    connects = _Connects(refuse=True)
+    lazy = LazyAtlasClient(connects)
+    for _ in range(2):
+        with pytest.raises(AtlasUnavailable):
+            lazy.score_variant("6", 26001343, "G", "A", scorers=("AVI_SCORE",))
+    assert connects.handshakes == 1
+    assert isinstance(lazy.failure, AtlasUnavailable)
 
 
 def test_every_variant_impact_result_field_has_a_home_in_the_report() -> None:
