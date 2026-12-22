@@ -2341,15 +2341,14 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 warnings.append(
                     "This ran strict, where the ladder escalates on the CATALOG's shape — "
                     "associations served without an id to key on, p-values below float64's "
-                    "range — and does so AFTER the write. So read the message: an escalation "
-                    "means gwas_effects.csv holds everything best_effort would have written, "
-                    "while a fetch failure means nothing was written. Neither says your module "
-                    "is wrong; re-run with strict=false to record what is holdable."
+                    "range — and refuses before it writes: gwas_effects.csv is as it was. "
+                    "Neither an escalation nor a fetch failure says your module is wrong; "
+                    "re-run with strict=false to record what is holdable."
                 )
             # Every counter stays `null`. The pass raised before it reported any of them, and
             # `0` would be a real answer — on a strict escalation a wrong one, since the message
-            # itself names non-zero counts and the sidecar is already on disk. A counter that
-            # nothing counted is not a counter that counted nothing.
+            # itself names non-zero counts. A counter that nothing counted is not a counter that
+            # counted nothing. (Since enricher 0.12.2, RM614, the escalation precedes the write.)
             return GwasReport(
                 success=False,
                 spec_dir=str(target),

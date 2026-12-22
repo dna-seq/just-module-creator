@@ -1003,45 +1003,37 @@ async def test_a_published_effect_is_reported_and_never_becomes_a_weight(
     assert "1.2" in (spec_dir / "variants.csv").read_text()
 
 
-async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_after_writing(
+async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_writing(
     monkeypatch, client, spec_dir
 ):
-    """`--strict` here fires on the USUAL answer, and it fires after the sidecar is written.
+    """`--strict` here fires on the USUAL answer, and since enricher 0.12.2 (RM614) it refuses
+    before the sidecar is written; until then it raised after the write and the row was on disk.
 
-    Upstream covers this ladder in neither direction — `strict` appears nowhere in
-    `enricher/tests/test_gwas.py` — so what it actually does is asserted here rather than
-    taken from its docstring. Observed: one association whose p-value the Catalog publishes
-    as `0.0` is enough to raise, `gwas_effects.csv` is on disk with that row in it when the
-    raise happens, and the same input under `best_effort` reports the count and succeeds.
-    A shipped flagship module (`reference_examples/hfe_hemochromatosis`) carries six of
-    these, so a strict failure here is not a verdict on the module.
+    One association whose p-value the Catalog publishes as `0.0` is enough to raise, and the
+    same input under `best_effort` reports the count and succeeds. A shipped flagship module
+    (`reference_examples/hfe_hemochromatosis`) carries six of these, so a strict failure here
+    is not a verdict on the module.
     """
     gwas_client = FakeGwasClient([_GWAS_UNDERFLOW])
     _inject_gwas_client(monkeypatch, gwas_client)
+    written = spec_dir / "gwas_effects.csv"
+    assert not written.exists()
 
     strict = await client.call_tool(
         "enrich_gwas_effects", {"spec_dir": str(spec_dir), "strict": True}
     )
     assert strict.data.success is False
     assert strict.data.mode == "strict"
-    # Not zero. The message names non-zero counts and the sidecar is on disk, so a `0` here
-    # would be a wrong answer rather than a missing one.
+    # Not zero. The message names non-zero counts, so a `0` here would be a wrong answer
+    # rather than a missing one.
     assert strict.data.p_value_underflows is None
     assert strict.data.unusable is None
     assert strict.data.rows is None
     # Upstream's message, verbatim — including its own sentence saying whose fault this is not.
     assert "strict GWAS enrichment" in strict.data.warnings[0]
     assert "authoring mistake" in strict.data.warnings[0]
-    assert any("AFTER the write" in w for w in strict.data.warnings)
-
-    # The escalation is raised after the write, so the row is on disk despite success=False.
-    written = spec_dir / "gwas_effects.csv"
-    assert written.is_file()
-    rows = list(csv.DictReader(written.read_text().splitlines()))
-    assert [r["association_id"] for r in rows] == ["119912762"]
-    # The number is withheld and the curated string is kept — the row is not lost.
-    assert rows[0]["p_value"] == "3e-493"
-    assert rows[0]["p_value_num"] == ""
+    assert any("refuses before it writes" in w for w in strict.data.warnings)
+    assert not written.exists(), "a strict refusal writes nothing"
 
     # Same input, best_effort: the count is reported and the pass completes.
     lenient = await client.call_tool(

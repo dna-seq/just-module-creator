@@ -258,6 +258,8 @@ Ordered by how likely a first-timer is to hit them.
    variants, so escalating it would refuse nearly every module. It escalates on `unusable`
    (associations served without an id to key on) and `p_value_underflows`. So `--strict` will fail
    `hfe_hemochromatosis` for six underflows that are the Catalog's shape, not an authoring mistake.
+   A strict refusal writes nothing (enricher 0.12.2, RM614): `gwas_effects.csv` stays as it was, so
+   re-run with `strict=false` to record what is holdable.
 
    > 🚧 **ROADWORKS — `--strict` fails a shipped flagship module today.**
    > **Current state.** Re-confirmed: the strict gate escalates on `p_value_underflows`, and
