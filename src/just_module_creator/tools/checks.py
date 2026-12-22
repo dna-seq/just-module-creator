@@ -60,6 +60,7 @@ from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enr
 from just_dna_enricher.drafting import drafted_unchanged
 from just_dna_enricher.drug_labels import DrugLabelError, arm_summary
 from just_dna_enricher.drug_labels import check_drug_labels as check_drug_labels_
+from just_dna_enricher.expression import ExpressionUnavailable
 from just_dna_enricher.identifiers import (
     NOT_PRESENT,
     IdentifierUnavailable,
@@ -111,7 +112,7 @@ from just_module_creator.models import (
     UnaskedLocusRow,
     VariantImpactReport,
 )
-from just_module_creator.net import ATLAS_INTERVAL, StoppableGate, lazy_atlas_client, until_stopped
+from just_module_creator.net import ATLAS_INTERVAL, StoppableGate, new_atlas_client, until_stopped
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     narrate,
@@ -1499,11 +1500,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         return report
 
     # RM175: `alphagenome check` (registry 0.39's V19). Upstream attests itself, so
-    # `attested` and `skipped` are read back from disk. The Atlas client exists only for a
-    # threshold run that is not offline, on a gate a cancelled call stops (RM153), and it
-    # connects at its first query (RM178): upstream decides the straddle and the cap offline,
-    # so a run that asks nothing pays no handshake. A failed handshake reaches upstream as
-    # `AtlasUnavailable` on each query, which it records per variant as could-not-ask.
+    # `attested` and `skipped` are read back from disk. The Atlas client is built only for a
+    # threshold run that is not offline and has a straddling variant (RM178: an offline probe
+    # that writes nothing says which), on a gate a cancelled call stops (RM153); a failed
+    # handshake passes `client=None`, so upstream records the skip in its own words.
     @mcp.tool(
         annotations=ToolAnnotations(
             title="Check variants against AlphaGenome's impact scores",
@@ -1537,12 +1537,30 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         reference = resolve_source(snapshot, settings) if snapshot else None
         eff_offline = offline_for(settings, offline)
         refine = threshold is not None and not eff_offline
+        handshake: list[str] = []
         gate = StoppableGate(interval=ATLAS_INTERVAL)
-        # Connected at the first straddling variant's query, never before upstream's offline
-        # straddle and cap decisions (RM178).
-        client = lazy_atlas_client(gate) if refine else None
 
         def _run():
+            client = None
+            # RM178: upstream decides the straddle and the cap offline, so ask it that first,
+            # writing nothing, and connect (a TLS handshake) only when a variant straddles. A
+            # failed handshake still passes `client=None`, which upstream records as a skip
+            # that keeps an earlier record; a client that answered nothing would attest `ran`.
+            if (
+                refine
+                and check_variant_impact_(
+                    target,
+                    reference=reference,
+                    threshold=threshold,
+                    offline=True,
+                    write=False,
+                    refinement_cap=refinement_cap,
+                ).straddling
+            ):
+                try:
+                    client = new_atlas_client(gate)
+                except ExpressionUnavailable as exc:
+                    handshake.append(f"{exc}; refining fell back to no client.")
             return check_variant_impact_(
                 target,
                 reference=reference,
@@ -1570,14 +1588,6 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         rows = await run_sync(lambda: load_module_variants(target))
         record = _record(target, IMPACT_CHECK) if rows else None
         unplaced = _unplaced_rows(rows)
-        handshake = (
-            [
-                f"the Atlas did not answer the handshake: {client.failure}; no straddling "
-                "variant was refined, each is unanswered as could-not-ask."
-            ]
-            if client is not None and client.failure is not None
-            else []
-        )
         report = VariantImpactReport(
             spec_dir=str(target),
             subjects=result.subjects,
