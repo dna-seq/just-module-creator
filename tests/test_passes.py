@@ -61,7 +61,7 @@ from just_dna_format.resolution import ResolutionRow
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
-from just_module_creator.models import DraftResult
+from just_module_creator.models import DraftResult, FactPassReport
 from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes
@@ -653,7 +653,6 @@ def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
     """RM176: each fact pass's upstream result, field by field, either reaches the report or
     is named with the reason it stays out. A field upstream adds fails here instead of being
     dropped, which is how `model_frequency_differences` and `sources` went missing."""
-    from just_module_creator.models import FactPassReport
     from just_module_creator.tools import passes as module
 
     upstream = {
@@ -675,6 +674,16 @@ def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
     assert "unanswered" in targets, "the enumeration lost the field it is anchored on"
     assert targets == set(module.FACT_PASS_LISTS) | by_name
     assert module.FACT_PASS_ASKED_ONLY < module.FACT_PASS_LISTS
+
+
+def test_every_field_an_offline_skip_leaves_absent_says_so() -> None:
+    """An offline skip drops the asked-only lists and keeps `[]` in `covered`/`missing`; each
+    field's description says which, so a reader of the schema is not left to guess."""
+    asked_only = passes.FACT_PASS_ASKED_ONLY
+    assert "unanswered" in asked_only, "the enumeration lost the field it is anchored on"
+    for name in asked_only | {"covered", "missing", "passes_run"}:
+        description = FactPassReport.model_fields[name].description or ""
+        assert "skipped_offline" in description, name
 
 
 async def test_the_fact_pass_map_decides_what_reaches_the_report(monkeypatch, client, spec_dir):

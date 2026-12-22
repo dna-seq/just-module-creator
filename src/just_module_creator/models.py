@@ -2840,7 +2840,11 @@ class FactPassReport(BaseModel):
 
     success: bool = Field(description="Whether every requested pass completed.")
     spec_dir: str = Field(description="The spec directory.")
-    passes_run: list[str] = Field(description="Which passes actually ran.")
+    passes_run: list[str] = Field(
+        description=(
+            "Which passes ran. A pass in `skipped_offline` is listed too, though it asked nothing."
+        )
+    )
     rows_written: dict[str, int] = Field(
         default_factory=dict,
         description=(
@@ -2853,11 +2857,18 @@ class FactPassReport(BaseModel):
         description="pass -> rows in its sidecar just before it ran; null when there was no file.",
     )
     covered: dict[str, list[str]] = Field(
-        default_factory=dict, description="pass -> what it found."
+        default_factory=dict,
+        description=(
+            "pass -> what it found. A pass in `skipped_offline` asked nothing, so its `[]` here "
+            "is not an answer."
+        ),
     )
     missing: dict[str, list[str]] = Field(
         default_factory=dict,
-        description="pass -> what it could not cover. Absence here is not proof of absence.",
+        description=(
+            "pass -> what it could not cover. Absence here is not proof of absence, and a pass "
+            "in `skipped_offline` asked nothing, so its `[]` here is not an answer."
+        ),
     )
     # RM173: the three below are upstream's own distinctions, carried per pass. A pass whose
     # result has no such field is absent from the dict, never `[]`: ClinGen's dosage result
@@ -2868,14 +2879,16 @@ class FactPassReport(BaseModel):
             "pass -> alleles gnomAD answered with an error rather than a record or an absence "
             "(`frequencies` only). No row was written and they are NOT in `missing`: nothing was "
             "established, and a plain re-run asks them again. Under best effort the pass still "
-            "counts as run (`success` is per pass); strict refuses such a run."
+            "counts as run (`success` is per pass); strict refuses such a run. Absent for a pass "
+            "in `skipped_offline`, which asked nothing."
         ),
     )
     uncovered: dict[str, list[str]] = Field(
         default_factory=dict,
         description=(
             "pass -> alleles gnomAD does not cover (`frequencies` only): never askable, so a "
-            "standing answer, neither an absence nor an outage. A re-run changes nothing."
+            "standing answer, neither an absence nor an outage. A re-run changes nothing. Absent "
+            "for a pass in `skipped_offline`."
         ),
     )
     unconsulted: dict[str, list[str]] = Field(
@@ -2883,7 +2896,8 @@ class FactPassReport(BaseModel):
         description=(
             "pass -> genes no constraint route answered (`gene_metrics` only): offline with no "
             "snapshot, or the live route answered with an error. They are in `missing` too, but "
-            "for them `missing` means unasked, not that gnomAD has no constraint."
+            "for them `missing` means unasked, not that gnomAD has no constraint. Absent for a "
+            "pass in `skipped_offline`."
         ),
     )
     # RM176: the rest of what the passes report, absent for a pass whose result lacks it.
