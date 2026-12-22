@@ -91,6 +91,7 @@ from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
 from just_dna_format.layout import sidecar_write_path
 from just_dna_format.pgx import AlleleFunctionRow
+from just_dna_format.spec import VariantRow
 from just_dna_format.spelling import gene_key
 from mcp.types import ToolAnnotations
 
@@ -616,7 +617,7 @@ IMPACT_FIELDS: dict[str, str] = {
 ABSENT_FROM_SNAPSHOT = "absent_from_snapshot"
 
 
-def _absent_rsid_only(rows: list, unanswered: list[tuple[str, str]]) -> list[str]:
+def _absent_rsid_only(rows: list[VariantRow], unanswered: list[tuple[str, str]]) -> list[str]:
     """rsID-only rows upstream answered `absent_from_snapshot`, a reason with two readings.
 
     Since compiler RM630 (0.12.3, our F305) an rsID-only row is scored at its `resolution.csv`
@@ -672,16 +673,23 @@ def _impact_reading(report: VariantImpactReport) -> str:
     if report.unanswered:
         silent = {u.variant for u in report.unanswered}
         reasons = ", ".join(f"{n} {why}" for why, n in sorted(report.unanswered_by_reason.items()))
-        head += f" No answer for {len(silent)} label(s) ({reasons}). None of these is a low score."
+        head += (
+            f" No answer for {len(silent)} label(s) ({len(report.unanswered)} entries: "
+            f"{reasons}). None of these is a low score."
+        )
         if both := sorted(decided & silent):
+            # Upstream lists a decided row again when a threshold it could not refine falls in
+            # its interval (`offline`, `no_client`); a second row of one variant does it too.
             head += (
-                f" {len(both)} label(s) are both decided for one row and unanswered for another "
-                f"({', '.join(both[:5])}{' and more' if len(both) > 5 else ''})."
+                f" {len(both)} label(s) are in both `decided` and `unanswered` "
+                f"({', '.join(both[:5])}{' and more' if len(both) > 5 else ''}): a decided row "
+                "left unrefined, or another row of the same variant with no answer."
             )
     if report.absent_rsid_only:
         head += (
-            f" {len(report.absent_rsid_only)} rsID-only row(s) came back {ABSENT_FROM_SNAPSHOT} "
-            "(`absent_rsid_only`): each was either looked up and absent, or never looked up "
+            f" {len(report.absent_rsid_only)} rsID(s) whose rsID-only rows came back "
+            f"{ABSENT_FROM_SNAPSHOT} (`absent_rsid_only`): each was either looked up and absent, "
+            "or never looked up "
             "because `resolution.csv` names no usable locus or the row's genotype calls none of "
             "the locus's ALTs (a reference-homozygous row, for one). Upstream gives both the same "
             "reason until compiler 0.13, and this report cannot tell them apart."

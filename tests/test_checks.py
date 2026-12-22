@@ -1438,7 +1438,6 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     assert "rs1800562,rs1800562,6,26092913,G," in resolution
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
-    assert "decided" in VariantImpactReport.model_fields
     assert sorted(report.decided) == ["6:26091590 G>A", "6:26091590 G>T", "rs1800562", "rs1800562"]
     assert report.subjects == _impact_record(spec)["subjects"] == 12
     assert report.unanswered_by_reason == {"absent_from_snapshot": 9}
@@ -1447,13 +1446,13 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     # and absent, which the report cannot tell from never looked up, so it names them.
     assert len(report.absent_rsid_only) == 9 and "rs1800562" not in report.absent_rsid_only
     assert set(report.absent_rsid_only) <= set(rsid_only)
-    assert "9 rsID-only row(s) came back absent_from_snapshot" in report.next_step
+    assert "9 rsID(s) whose rsID-only rows came back absent_from_snapshot" in report.next_step
     assert report.dataset == "2026-08-27"
     assert report.attested is True and report.skipped is None
     assert report.record_unchanged is False
     assert report.next_step.startswith("3 of 12 variant label(s)")
     assert "`decided` holds 4 entries, one per scored allele" in report.next_step
-    assert "No answer for 9 label(s) (9 absent_from_snapshot)" in report.next_step
+    assert "No answer for 9 label(s) (9 entries: 9 absent_from_snapshot)" in report.next_step
     assert "both decided" not in report.next_step
     assert "No `threshold` was given" in report.next_step
 
@@ -1495,9 +1494,7 @@ async def test_variant_impact_says_a_label_decided_for_one_row_and_silent_for_an
     assert "rs1800562" in report.absent_rsid_only
     assert report.next_step.startswith("3 of 12 variant label(s)")
     assert "No answer for 10 label(s)" in report.next_step
-    assert "1 label(s) are both decided for one row and unanswered for another (rs1800562)" in (
-        report.next_step
-    )
+    assert "1 label(s) are in both `decided` and `unanswered` (rs1800562)" in report.next_step
 
 
 async def test_variant_impact_on_a_module_with_no_variants_does_not_read_an_old_record(
@@ -1546,6 +1543,9 @@ async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_ear
     assert second.straddling == ["6:26001343 G>A"]
     assert ("6:26001343 G>A", "offline") in {(u.variant, u.reason) for u in second.unanswered}
     assert second.refined == []
+    # Decided from the snapshot and listed again as unrefined: one row, said as such.
+    assert "6:26001343 G>A" in second.decided
+    assert "(6:26001343 G>A): a decided row left unrefined" in second.next_step
     assert second.record_unchanged is True
     assert second.recorded_at == _impact_record(spec)["checked_at"]
     assert "equals the one before this call" in second.next_step

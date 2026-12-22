@@ -653,7 +653,7 @@ def test_every_fact_pass_field_is_carried_or_left_out_with_a_reason():
     """RM176: each fact pass's upstream result, field by field, either reaches the report or
     is named with the reason it stays out. A field upstream adds fails here instead of being
     dropped, which is how `model_frequency_differences` and `sources` went missing."""
-    from just_module_creator.tools import passes as module
+    module = passes
 
     upstream = {
         "frequencies": FrequencyResult,
@@ -745,12 +745,16 @@ async def test_an_offline_frequency_comparison_says_it_read_the_table_on_disk(
     """RM176: offline, upstream still compares the stated frequencies with the frequencies.csv
     already written. The warning says so rather than leaving "did nothing" beside a finding;
     ClinGen's offline skip answers `dataset=""`, which is no release read and stays absent."""
-    from just_module_creator.tools import passes as module
+    module = passes
 
     stated = "LCT_lactase 2:135851076:G stated 0.25, gnomAD global 0.512"
     results = {
+        # Built as upstream's offline skip builds it: `missing` is every allele with no row.
         "frequencies": FrequencyResult(
-            rows=[], skipped_offline=True, model_frequency_differences=[stated]
+            rows=[],
+            skipped_offline=True,
+            model_frequency_differences=[stated],
+            missing=["2:135851076:G:A"],
         ),
         "dosage": ClinGenResult(rows=[], covered=[], missing=[], dataset="", skipped_offline=True),
     }
@@ -768,6 +772,9 @@ async def test_an_offline_frequency_comparison_says_it_read_the_table_on_disk(
     assert data.dataset == {}
     # RM178: the skip asked nothing, so upstream's empty defaults are not "nothing unanswered".
     assert data.unanswered == {} and data.uncovered == {}
+    # Upstream's unasked alleles pass through, and the schema says they are unasked.
+    assert data.missing == {"frequencies": ["2:135851076:G:A"], "dosage": []}
+    assert "UNASKED" in (FactPassReport.model_fields["missing"].description or "")
     told = " ".join(data.warnings)
     assert stated in told and "compare the frequencies.csv already on disk" in told
 

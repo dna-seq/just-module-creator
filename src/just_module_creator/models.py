@@ -2860,14 +2860,15 @@ class FactPassReport(BaseModel):
         default_factory=dict,
         description=(
             "pass -> what it found. A pass in `skipped_offline` asked nothing, so its `[]` here "
-            "is not an answer."
+            "is not an answer, and its `missing` is unasked."
         ),
     )
     missing: dict[str, list[str]] = Field(
         default_factory=dict,
         description=(
-            "pass -> what it could not cover. Absence here is not proof of absence, and a pass "
-            "in `skipped_offline` asked nothing, so its `[]` here is not an answer."
+            "pass -> what it could not cover. Absence here is not proof of absence. For a pass "
+            "in `skipped_offline` nothing was asked: `frequencies` lists every resolved allele "
+            "its sidecar has no row for, UNASKED rather than absent, and the others give `[]`."
         ),
     )
     # RM173: the three below are upstream's own distinctions, carried per pass. A pass whose
