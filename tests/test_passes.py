@@ -777,6 +777,8 @@ async def test_an_offline_frequency_comparison_says_it_read_the_table_on_disk(
     assert "UNASKED" in (FactPassReport.model_fields["missing"].description or "")
     told = " ".join(data.warnings)
     assert stated in told and "compare the frequencies.csv already on disk" in told
+    assert "`missing` lists were never asked of any source: frequencies (1 allele(s))" in told
+    assert "dosage (" not in told
 
 
 async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, client, spec_dir):

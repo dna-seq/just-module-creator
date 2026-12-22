@@ -1453,7 +1453,7 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     assert report.next_step.startswith("3 of 12 variant label(s)")
     assert "`decided` holds 4 entries, one per scored allele" in report.next_step
     assert "No answer for 9 label(s) (9 entries: 9 absent_from_snapshot)" in report.next_step
-    assert "both decided" not in report.next_step
+    assert "in both `decided`" not in report.next_step
     assert "No `threshold` was given" in report.next_step
 
 

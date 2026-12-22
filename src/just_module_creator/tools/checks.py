@@ -658,7 +658,8 @@ def _impact_reading(report: VariantImpactReport) -> str:
     # `subjects` counts distinct labels; `decided` and `unanswered` hold one entry per scored
     # allele or row, and since RM630 an rsID-only row is labelled by its rsID, so one label can
     # repeat, and can be decided for one row and unanswered for another. Both halves of the
-    # sentence count labels, and an overlap is said, so the two never add past `subjects`.
+    # sentence count labels, and an overlap is counted: where the halves add past `subjects`,
+    # the sentence names by how much.
     decided = set(report.decided)
     head = (
         f"{len(decided)} of {report.subjects} variant label(s) decided by the local "

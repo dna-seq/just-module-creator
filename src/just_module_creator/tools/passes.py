@@ -2186,6 +2186,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 f"Offline, so these did nothing: {', '.join(skipped)}. Their sidecars are "
                 "unchanged — an absent row means UNCHECKED, not absent."
             )
+            # Upstream's offline frequencies skip fills `missing` with every allele it would have
+            # asked; the field description says so, but an agent reads the warning first.
+            if unasked_missing := [n for n in skipped if missing.get(n)]:
+                warnings.append(
+                    "Their `missing` lists were never asked of any source: "
+                    + ", ".join(f"{n} ({len(missing[n])} allele(s))" for n in unasked_missing)
+                    + ". Those alleles have no row on disk, which says nothing about whether "
+                    "the source knows them."
+                )
         if errored := [s for subjects in unanswered.values() for s in subjects]:
             warnings.append(
                 f"gnomAD answered {len(errored)} allele(s) with an error rather than a record: "

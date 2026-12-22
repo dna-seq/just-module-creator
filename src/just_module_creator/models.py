@@ -2867,8 +2867,9 @@ class FactPassReport(BaseModel):
         default_factory=dict,
         description=(
             "pass -> what it could not cover. Absence here is not proof of absence. For a pass "
-            "in `skipped_offline` nothing was asked: `frequencies` lists every resolved allele "
-            "its sidecar has no row for, UNASKED rather than absent, and the others give `[]`."
+            "in `skipped_offline` nothing was asked: `frequencies` lists every allele it would "
+            "have asked (resolved alleles and model-term probes) that its sidecar has no row for, "
+            "UNASKED rather than absent, and the others give `[]`."
         ),
     )
     # RM173: the three below are upstream's own distinctions, carried per pass. A pass whose
@@ -5364,7 +5365,8 @@ class VariantImpactReport(BaseModel):
     absent_rsid_only: list[str] = Field(
         default_factory=list,
         description="rsID-only rows (no authored chrom/start/ref/alts) answered "
-        "`absent_from_snapshot`, by rsid. Each was either looked up and absent, or never "
+        "`absent_from_snapshot`, one entry per rsID (rows sharing an rsID are one entry). "
+        "Each was either looked up and absent, or never "
         "looked up (no usable `resolution.csv` locus, or a genotype calling none of the "
         "locus's ALTs): upstream gives both one reason until compiler 0.13 separates them.",
     )
