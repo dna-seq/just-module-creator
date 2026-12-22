@@ -58,7 +58,12 @@ from just_dna_enricher.alphagenome_check import (
 from just_dna_enricher.alphagenome_check import check_variant_impact as check_variant_impact_
 from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enrich_clinpgx
 from just_dna_enricher.drafting import drafted_unchanged
-from just_dna_enricher.drug_labels import DrugLabelError, arm_summary
+from just_dna_enricher.drug_labels import (
+    DIPLOTYPES_CSV,
+    PHARM_VARIANTS_CSV,
+    DrugLabelError,
+    arm_summary,
+)
 from just_dna_enricher.drug_labels import check_drug_labels as check_drug_labels_
 from just_dna_enricher.expression import ExpressionUnavailable
 from just_dna_enricher.identifiers import (
@@ -84,6 +89,7 @@ from just_dna_enricher.strchive import (
 from just_dna_enricher.strchive import check_repeat_bands as check_repeat_bands_
 from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
+from just_dna_format.layout import sidecar_write_path
 from just_dna_format.pgx import AlleleFunctionRow
 from just_dna_format.spelling import gene_key
 from mcp.types import ToolAnnotations
@@ -299,8 +305,11 @@ def _record(target: Path, check: str) -> dict | None:
     can honestly report is what is on disk afterwards, read back rather than inferred
     from the call having returned: a pass that declined to mint a record on a module
     with nothing in scope returns normally and leaves the file untouched.
+
+    Read where upstream writes it, `sidecar_write_path`: a split module's record is in
+    `derived/`, and reading only the root reported it unattested (RM178's second auditor).
     """
-    path = target / "verification.json"
+    path = sidecar_write_path(target, "verification.json")
     if not path.exists():
         return None
     try:
@@ -1456,7 +1465,11 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         except DrugLabelError as exc:
             raise ToolError(f"the drug-label check could not run: {exc}") from exc
 
-        record = _record(target, LABEL_CHECK)
+        # Upstream returns before attesting when the module carries neither PGx table, so a
+        # record on disk then is an older run's, never this call's (RM178's auditor; the impact
+        # check's no-rows rule).
+        has_table = any((target / name).is_file() for name in (DIPLOTYPES_CSV, PHARM_VARIANTS_CSV))
+        record = _record(target, LABEL_CHECK) if has_table else None
         report = DrugLabelReport(
             spec_dir=str(target),
             not_checked=result.not_checked,

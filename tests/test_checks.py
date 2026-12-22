@@ -1236,6 +1236,28 @@ async def test_drug_labels_unstated_use_skips_and_says_why(
     assert "non_commercial" in report.next_step
 
 
+async def test_a_split_modules_record_in_derived_is_read_back(
+    make_client, pgx_spec: Path, label_snapshot: Path
+) -> None:
+    """RM178's second auditor: upstream writes `verification.json` where it reads it, so on a
+    split module the record lands in `derived/`, and the report must find it there."""
+    (pgx_spec / "derived").mkdir(exist_ok=True)
+    root = pgx_spec / "verification.json"
+    held = json.loads(root.read_text())["records"] if root.exists() else []
+    root.unlink(missing_ok=True)
+    assert all(r["check"] != "regulator_label_agreement" for r in held)
+    (pgx_spec / "derived" / "verification.json").write_text(json.dumps({"records": held}))
+    arguments = {"spec_dir": str(pgx_spec), "snapshot": str(label_snapshot)}
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool("check_drug_labels", arguments | {"use": "non_commercial"})
+        ).data
+    written = json.loads((pgx_spec / "derived" / "verification.json").read_text())["records"]
+    [label] = [r for r in written if r["check"] == "regulator_label_agreement"]
+    assert not root.exists()
+    assert report.attested is True and report.recorded_at == label["checked_at"]
+
+
 async def test_a_drug_label_skip_after_a_comparison_says_the_record_is_older(
     make_client, pgx_spec: Path, label_snapshot: Path
 ) -> None:
@@ -1258,11 +1280,15 @@ async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
 ) -> None:
     target = tmp_path / "hfe"
     shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", target)
-    before = (
-        (target / "verification.json").read_bytes()
-        if (target / "verification.json").exists()
-        else None
-    )
+    # RM178's auditor: an older record on disk is not this call's, and must not read as one.
+    older = {
+        "check": "regulator_label_agreement",
+        "checked_at": "2026-01-01T00:00:00Z",
+        "subjects": 1,
+        "findings": 0,
+    }
+    (target / "verification.json").write_text(json.dumps({"records": [older]}))
+    before = (target / "verification.json").read_bytes()
     async with make_client(offline_settings()) as client:
         report = (
             await client.call_tool(
@@ -1271,7 +1297,9 @@ async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
         ).data
     assert report.not_checked == "nothing_to_check"
     assert report.attested is False
+    assert report.recorded_at is None and report.record_unchanged is None
     assert "does not apply" in report.next_step and "provision_caches" not in report.next_step
+    assert "earlier record" not in report.next_step
     after = (
         (target / "verification.json").read_bytes()
         if (target / "verification.json").exists()
