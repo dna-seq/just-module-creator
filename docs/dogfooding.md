@@ -14,53 +14,97 @@ is usable, and what is missing.
 
 ---
 
-## F310 — `record_decision(basis="author")` stops the session until a human dismisses a dialog, and reports it as "dismissed, or nobody was there"
+## F311 — `provision_lanes` and `provision_mb` are described as what it would cost *here*, and come from an answer that cannot know
 
-**Found:** 2026-12-22 04:30-06:05Z, tester, plugin 0.48.49 (fastmcp 4.2.10), installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high for any unattended caller (the session stops; nothing in the tool bounds the wait) · **Status:** open, ours. Asset `assets/record_decision_approval_blocks`.
+**Found:** 2026-12-22 05:15-05:30Z, tester, plugin 0.48.51, installed copy, stdio · **Severity:** medium (an author sizing a laptop seat reads `0` for a 15 GB pull) · **Status:** open, ours, with an upstream half. Asset `assets/registry_caches_provision_cost`.
 
-One `basis="author"` call, made to run the round trip the liaison asked for (653705590), returned
+`CacheLaneRow.provision_lanes` is documented as *"The lanes provisioning this one would pull here,
+itself included"* and `provision_mb` as *"What provisioning it would cost here, in MB … Null when
+not stated, which is not free."* Both are filled straight from the registry's per-lane answer
+(`tools/proxy.py`: `getattr(far, "provision_lanes", None) or []`, `getattr(far, "provision_mb",
+None)`), and `registry_caches` costs one **anonymous** request — the instance is never told what
+this machine holds.
 
-```json
-{"basis":"author","recording":"off","approved":null,
- "note":"… The question was dismissed, or nobody was there to answer it, so it is kept as stated, `approved: null` …"}
+Measured on two machine states, the same installed 0.48.51, one call each:
+
+| lane | this machine (19 of 20 lanes) | `JUST_DNA_PIPELINES_CACHE_DIR` at an empty dir (0 of 20) |
+|---|---|---|
+| `ensembl` | `local: true`, `approx_mb: 15000`, `provision_lanes: []`, `provision_mb: 0` | `local: false`, `approx_mb: 15000`, `provision_lanes: []`, **`provision_mb: 0`** |
+| `ensembl_rsid_index` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` | `local: false`, `provision_lanes: ["ensembl_rsid_index"]`, `provision_mb: 6100` |
+
+**The pair does not move with what this machine holds** — which is the whole of what "here" would
+mean. On the emptied machine `local_count` falls to 0 and `unreachable` correctly grows to
+`["ensembl_rsid_index", "ipd_imgt_hla"]`, so the rest of the row *is* local-aware; these two fields
+are not.
+
+The cost lands on the author the tool is for. A laptop seat with no lanes reads `provision_mb: 0`
+for `ensembl` beside `approx_mb: 15000`, and `0` is not the documented "not stated" — the model
+says that case is `null`, *"which is not free"*. So a number that cannot be about this machine is
+read as a free pull of 15 GB.
+
+Our half is the description: it promises a local reading of a field we pass through. The upstream
+half is whether the registry means something else by it (a lane it will not serve, so provisioning
+is the author's only route) — in which case the name and our wording are both wrong rather than the
+value.
+
+## F310 — the server's own "which wire am I on" test reads false on the 2026-07-28 wire, so `record_decision` took `ctx.elicit` and held the session 35m 23s
+
+**Found:** 2026-12-22 04:26:46-05:02:09Z, tester, plugin 0.48.49, installed copy, Claude Code 2.1.354, host MCP, unattended seat · **Severity:** high (the session stops; and the same test gates the token-storage refusal) · **Status:** open, ours. Asset `assets/record_decision_approval_blocks`.
+
+One `record_decision(basis="author")` call, made to run the round trip the liaison asked for
+(653705590), returned `approved: null` through the `action == "cancel"` arm. The host's own MCP log
+— `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`
+— is the witness for what the tool answer does not carry:
+
+```
+04:26:46.091Z  Calling MCP tool: record_decision
+04:26:46.145Z  Received elicitation request: mode=form fields=["value"]
+04:27:16.092Z  Tool 'record_decision' still running (30s elapsed)      … every 30s …
+05:02:09.710Z  Tool 'record_decision' completed successfully in 35m 23s
 ```
 
-which is the `action == "cancel"` arm. The answer says nothing about what it cost, and a session
-cannot see its own wall clock across a tool call. The lead found the pane and said so (653770355):
-*"your pane sat about 35 min on `record_decision`'s approval dialog … The person is away, so I
-answered it with Esc (cancel)."* The question had reached a human as a modal dialog, and the call
-did not return until another agent dismissed it.
+It ended because the lead found the pane and pressed Esc (653770355). **One call, one completion,
+no second call** — so the tool did not return an `InputRequiredResult` and get called again with
+the answer. It awaited `ctx.elicit` inside, which is the `not on_modern_wire(ctx)` arm.
 
-So the `cancel` arm covers two opposite cases under one wording. Its own comment names only the
-fast one — *"`claude -p` answers `cancel` in about a millisecond, with nobody there"* (F166) — and
-a 35-minute block lands in the same `approved: null`, indistinguishable afterwards.
+**And the connection is on the modern wire.** `MODERN_PROTOCOL_VERSIONS` is exactly
+`('2026-07-28',)`, and every one of the 103 negotiation lines in that log directory, today's
+included, says `connected on 2026-07-28`. So `on_modern_wire(ctx)` — `rc.protocol_version in
+MODERN_PROTOCOL_VERSIONS` — evaluated **false on a connection that is modern**.
 
-Three things are missing, and each is separable:
+The log names the likely cause in the same breath:
 
-1. **Nothing bounds the wait.** `ctx.elicit` is awaited with no timeout, and `_shared.narrate`
-   cannot report progress from inside it, so the caller sees neither a deadline nor a heartbeat.
-2. **The description does not warn.** *"An `author` decision is shown to the person to approve
-   first … a host that cannot ask leaves `approved: null`"* reads as a fast fallback. A tool that
-   can hold the session should say so where the agent chooses it.
-3. **A dismissal and an unanswered question read alike.** Whether the wait was a millisecond or
-   half an hour is exactly what a caller deciding whether to retry needs.
+> *"stdio server rejected initialize after the version negotiation probe timed out, then answered
+> a second server/discover on the same process; connected on 2026-07-28 without restarting it"*
 
-The seats base forbids a seat the client's question dialog because *"a dialog stops the session
-until someone reaches its pane"*. `AskUserQuestion` is hooked off for a seat; an elicitation from
-our own server is not, and reaches the same pane by another road.
+Initialize never completed on that process, so nothing populated `request_context.protocol_version`
+for the requests that followed. The wire is modern; the server's reading of it is not. (That the
+negotiation goes this way at all is the host's business, not ours — what is ours is a wire test
+that answers from a field a skipped initialize leaves unset, with no fallback and no uncertainty.)
 
-**Which wire answered is still open**, and the blocking fits either reading: the handshake wire
-with `ctx.elicit` rendered as a modal, or the 2026-07-28 wire with Claude Code rendering the
-`InputRequiredResult` as the same modal and calling again with the answer. Claude Code writes no
-MCP log here and no tool reports the negotiated `protocol_version`, so nothing on disk separates
-them. The first reading would contradict `CLAUDE.md` §11's *"Claude Code 2.1.330 negotiates this
-wire"*; **a tool (or a field) naming the wire would settle it**, and three §11 behaviours branch
-on it.
+Two consequences, and the second is worse than the first:
 
-Not filed as a repair because the choice is a decision: refuse to ask when the caller cannot wait,
-bound the wait and report the timeout as its own state, or keep asking and say in the description
-that it blocks. The `accept` half (a reply carrying `content.value is True`) stays untested — it
-needs the person at the pane, and re-firing the dialog unattended would stop the session again.
+1. **F172's non-blocking path is bypassed exactly where it exists to help.** The `InputRequiredResult`
+   branch is written, tested and correct, and never runs on this host. The tool falls to the arm
+   whose wait nothing bounds, and an unattended seat stops until a human reaches its pane. The seats
+   base forbids a seat the client's question dialog for this reason; `AskUserQuestion` is hooked off
+   for a seat, and an elicitation from our own server reaches the same pane by another road.
+2. **`auth.session_state_persists` gates the token refusal on the same test** — `if not
+   on_modern_wire(ctx): return True`. On this very connection (2026-07-28, stdio, no session id,
+   so a stored token is gone by the next call) that guard returns **true**, and the refusal written
+   to stop a success the next call cannot find does not fire. Derived from the code path, **not
+   exercised**: I did not authenticate to see a token stored, and would not unattended.
+
+Also worth separating from the above: F166's `cancel` arm now covers two opposite cases under one
+wording — its own comment names `claude -p` answering *"in about a millisecond, with nobody
+there"*, and a 35-minute block lands in the same `approved: null`, indistinguishable from the
+answer alone. A caller deciding whether to retry needs them apart.
+
+Not filed as a repair because the choice is a decision: make the wire test fall back (a `server/discover`
+answer, or treating an unset `protocol_version` as unknown rather than as legacy), refuse to ask when
+the caller cannot wait, or keep asking and say in the description that the tool can hold the session.
+The `accept` half (a reply carrying `content.value is True`) stays untested — it needs the person at
+the pane, and re-firing unattended would stop the session again.
 
 ## F309 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
 
