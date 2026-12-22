@@ -11,10 +11,14 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   (registry 0.39.0). `lookup_variant`'s registry route returned every `withheld` entry blank (dicts in
   `as_report_rows` shape read as attributes; F194's twin; red on HEAD). `registry_caches` now carries each side's
   release label and `release_differs`: october vs the polygon differ on pharmvar, strchive, mitomap, mitomap_miss.
-  Live records in `data/interim/rm157_live/`. Swept: no other `list[dict]` field of the registry's models is read
-  element-wise.
-- **Unreleased**: 6031a1f, fc1f22e. One release a day: 0.48.50 went out today, so cut a patch at the next start
-  (`scripts/release.sh`) before october shuts down Wed 2026-12-23 08:50 CET.
+  Live records in `data/interim/rm157_live/`. Swept: the registry's models and the client's `list[dict]` returns
+  are all read by key now.
+- **Released 0.48.51** (a55ab70, all eight steps; announced 653770067, tester asked to probe): RM157, RM158, the
+  withheld fix, and a fresh auditor's 8 findings (a79554d). Cut the same day as 0.48.50 because the withheld bug
+  hit every machine lacking an `ensembl` or `clinvar` lane. Nothing unreleased. Issue #7 answered by the liaison.
+- The tester pushed c1c0344 (F304/F305 findings on two-level headers) mid-run; merged in 6d60a4d. Read them next:
+  they are this seat's to sort (fix here or hand upstream).
+- Enricher 0.12.2 is on PyPI (653768922); the liaison's deps branch takes it. F306's fix is enricher 0.12.3.
 - **Plan**: nothing buildable unattended. RM164 blocked on desk #927; RM16, RM24, RM25 wait until 2027-01-05; RM32
   needs a person at a session on each host. The three small unfiled items in the block below are the filler.
 - **F306**: compiler RM631 is merged on their main for enricher 0.12.3 (653766068). Once it is in our lock, re-run
