@@ -24,11 +24,18 @@ from fastmcp.exceptions import ToolError
 from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
-from just_dna_enricher.alphagenome_check import VariantImpactResult
+from just_dna_enricher.alphagenome_check import ImpactFinding, VariantImpactResult
 from just_dna_enricher.atlas_client import AtlasUnavailable
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
-from just_dna_enricher.drug_labels import DrugLabelResult
+from just_dna_enricher.drug_labels import (
+    VALID_LABEL_CONCORDANCE,
+    VALID_LABEL_POSITION,
+    DrugLabelResult,
+    LabelFinding,
+    LabelSubject,
+    LabelVerdict,
+)
 from just_dna_enricher.drug_labels_build import COLUMN_MAP, build_drug_label_snapshot
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
@@ -1563,3 +1570,85 @@ def test_every_variant_impact_result_field_has_a_home_in_the_report() -> None:
     assert set(checks.IMPACT_FIELDS) == upstream
     assert set(checks.IMPACT_FIELDS.values()) <= set(VariantImpactReport.model_fields)
     assert "subjects" in VariantImpactReport.model_fields, "the property, carried by hand"
+
+
+def _left_at_default(report, model, fields: dict[str, str]) -> list[str]:
+    """The report fields a mapped upstream field should have filled and did not (RM178).
+
+    Run on a result where every field differs from its default, so a field the tool forgot
+    to pass keeps the model's default and is named here. The map alone could not see that.
+    """
+    return sorted(
+        into
+        for into in fields.values()
+        if getattr(report, into) == model.model_fields[into].get_default(call_default_factory=True)
+    )
+
+
+async def test_every_drug_label_field_upstream_fills_reaches_the_report(
+    make_client, tmp_path: Path, monkeypatch
+) -> None:
+    allele = LabelSubject(gene="CYP2C19", allele="*2", drug="clopidogrel")
+    full = DrugLabelResult(
+        findings=[LabelFinding(kind="regulators_disagree", subject=allele, calls=())],
+        compared=[allele],
+        withheld=[(allele, "no label reaches this pair")],
+        verdicts={
+            allele: LabelVerdict(concordance="discordant", position="opposed", contested=True)
+        },
+        tier_subjects={"allele": 1},
+        unnamed_alleles=[allele],
+        unstated_labels={"PA166104776"},
+        concordance_arms={"discordant": 1},
+        position_arms={"opposed": 1},
+        unknown_levels=["Unheard Of"],
+        warnings=["a warning"],
+        mode="strict",
+        declared_use="non_commercial",
+        dataset="clinpgx_drug_labels_2026-08-05",
+        regulators=["FDA"],
+        not_checked="no_reference",
+    )
+    assert {"discordant"} <= VALID_LABEL_CONCORDANCE and {"opposed"} <= VALID_LABEL_POSITION
+    unset = [
+        f.name
+        for f in dataclasses.fields(DrugLabelResult)
+        if getattr(full, f.name) == getattr(DrugLabelResult(), f.name)
+    ]
+    assert unset == [], "the probe must set every field away from its default"
+    monkeypatch.setattr(checks, "check_drug_labels_", lambda *a, **k: full)
+    spec = _hfe_copy(tmp_path)
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_drug_labels", {"spec_dir": str(spec), "use": "non_commercial"}
+            )
+        ).data
+    assert _left_at_default(report, DrugLabelReport, checks.DRUG_LABEL_FIELDS) == []
+
+
+async def test_every_variant_impact_field_upstream_fills_reaches_the_report(
+    make_client, tmp_path: Path, monkeypatch
+) -> None:
+    full = VariantImpactResult(
+        findings=[ImpactFinding(kind="ref_mismatch", variant="6:26001343 G>A", detail="d")],
+        decided=["6:26091590 G>A"],
+        refined=["6:26001343 G>A"],
+        unanswered=[("6:26092913 G>A", "offline")],
+        straddling=["6:26001343 G>A"],
+        warnings=["a warning"],
+        mode="strict",
+        threshold=3.0,
+        dataset="2026-08-27",
+    )
+    unset = [
+        f.name
+        for f in dataclasses.fields(VariantImpactResult)
+        if getattr(full, f.name) == getattr(VariantImpactResult(), f.name)
+    ]
+    assert unset == [], "the probe must set every field away from its default"
+    monkeypatch.setattr(checks, "check_variant_impact_", lambda *a, **k: full)
+    spec = _hfe_copy(tmp_path)
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec)
+    assert _left_at_default(report, VariantImpactReport, checks.IMPACT_FIELDS) == []
