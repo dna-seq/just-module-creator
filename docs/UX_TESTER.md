@@ -129,8 +129,12 @@ cached Cho 2024 sheet yesterday's probe used:
   `ls -A` on the module shows `licensing.csv`, `meta.csv`, `model_terms.csv`, `module_spec.yaml`, no `logs/`, and
   nothing under the spec directory names the cache or any host path.
 
-**Two candidates, measured on 0.48.48 and to be re-measured on 0.48.49 before filing** (0.48.49 changed
-`_packed_estimate` and the build-mismatch `next_step`, neither arm these sit on). Probe paper: the Zulu/AADM T2D
+**Both candidates re-measured on 0.48.49 and filed, 2026-12-22 04:05-04:25Z** — `F304` (the two-level header)
+and `F305` (the dry run that invites an apply writing nothing), with `assets/supplement_two_level_header` as the
+reference example. The row-3 save reproduced 0.48.48's numbers exactly (37 split / 0 plain / 3 empty / 0 unread,
+five renamed headers), the drafter reproduced 40 refused with `missing locus: 37` quoting `line 2 ''`, and the
+`rsid=` refusal re-confirmed. Both paths are byte-identical in 0.48.50: `supplementary.py` does not differ
+between the two releases and the `next_step` arms are unchanged, so no third measurement is owed. Probe paper: the Zulu/AADM T2D
 meta-analysis (Diabetologia, `125_2019_4880_MOESM2_ESM.xlsx`, ESM Table 3) — a second RM167 case, chosen because
 the lead built RM167 against Bell 2021 and a tool measured on its own case is measured against itself.
 
@@ -151,7 +155,7 @@ the lead built RM167 against Bell 2021 and a tool measured on its own case is me
 cache file cannot go stale; 0.48.49's `_packed_estimate` now refuses a reading whose bounds do not hold the
 estimate.
 
-**Owed, needs a 0.48.49 child:** the liaison's `record_decision` round trip in Claude Code (653705590) — fastmcp
+**Owed, needs a current child:** the liaison's `record_decision` round trip in Claude Code (653705590) — fastmcp
 4.2.10 is in main's lock and reads `input_responses` by their wire names only, F172's path.
 
 **Blind spot to isolate later:** on that sheet `coefficient` was bound to an odds-ratio column without remark.

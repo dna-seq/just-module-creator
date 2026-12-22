@@ -14,6 +14,85 @@ is usable, and what is missing.
 
 ---
 
+## F305 — a dry run that would write nothing still ends "Re-run with dry_run=false to apply"
+
+**Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** low (the counts in the same answer contradict it) · **Status:** open, ours. Asset `assets/supplement_two_level_header`.
+
+`draft_from_supplement(dry_run=true)` on the Zulu/AADM T2D supplement (asset, ESM Table 3 saved
+from row 3) read 40 rows and found none of them addable:
+
+```
+40 rows read; 0 terms would be added
+forward 0 (including 0 no_witness), flipped 0, stubbed 0, refused 40, zero dropped 0
+next_step: "Preview only, nothing written. Re-run with dry_run=false to apply."
+```
+
+The preview invites the apply that its own counts say will write nothing. The honest sentence is
+already written, one arm down:
+
+```python
+elif dry_run:
+    next_step = ("Preview only, nothing written" + (f"; {stubbed} term(s) would be stubs to decide" if stubbed else "") + ". Re-run with dry_run=false to apply.")
+elif not result.added:
+    next_step = ("Nothing was drafted. `source_findings` says how many rows were read and why "
+                 "none was written; `withheld` counts them by reason.")
+```
+
+`elif dry_run` precedes `elif not result.added`, so the second arm is reachable only on an applied
+run — after the author has spent the call the preview existed to save. Unchanged in 0.48.50; the
+build-mismatch case is not affected, because `_build_mismatch_next_step` branches above both and
+0.48.49 already gave it a dry-run wording of its own (RM169).
+
+This is a wording order, not a behaviour: nothing was written, and `withheld` and `source_findings`
+both say why.
+
+## F304 — a two-level header has no row to save from, and nothing can name the columns the save left blank
+
+**Found:** 2026-12-22 04:05-04:25Z, tester, plugin 0.48.49, installed copy, host MCP · **Severity:** medium (the shape is ordinary in GWAS supplements, and the only route out is an edit outside the tool) · **Status:** open, ours. Asset `assets/supplement_two_level_header`.
+
+Deliberately measured on a second paper: RM167 and `save_estimate_column` were built against Bell
+2021, so measuring there again would measure the tool against the case it was shaped on. Chen et
+al. 2019 (Diabetologia, doi:10.1007/s00125-019-4880-7) ESM Table 3 reports the same three
+statistics once per cohort, so its header is two rows deep and neither row names the whole table:
+
+```
+save_from_row=2 → SNP,Chr.,"Position (bp, build 37)",Alleles^a,,Locus/nearest gene(s),Zulu GWAS,,,AADM GWAS,,,Meta-analysis,,,,
+save_from_row=3 → ,,,Risk,Other,,Risk allele frequency,p-value,OR (95% CI),Risk allele frequency #2,p-value #2,OR (95% CI) #2,…
+```
+
+Row 2 names the keys and blanks every statistic; row 3 names the statistics and blanks SNP, Chr.
+and Position. `read_supplementary` saves one row as the header, so one half is always unnamed.
+
+**The save reports every rename and no blank.** On the row-3 save,
+`saved_renamed_headers` lists all five numbered duplicates (`p-value #2`, `OR (95% CI) #3`, …) and
+`saved_estimates_split: 37` says the interval split worked; nothing in the answer says eight
+columns were written with no name. `supplementary._distinct_headers` knows it — its docstring
+reads *"Blank names are left blank; nothing binds them"* — and keeps it to itself.
+
+**Neither argument reaches the gap.** `columns` binds `FIELD=HEADER`, and a blank header has no
+name for the right-hand side: `columns=["rsid="]` is refused, *"expected one --column FIELD=HEADER
+per field, got 'rsid='"* (re-confirmed on 0.48.49; that is upstream's CLI flag name reaching an MCP
+caller, a nit of its own). `ignore_columns` drops a column and never renames one.
+
+What the author gets is a full-table refusal:
+
+```
+40 rows read; 0 terms would be added … refused 40
+missing locus: 37 (line 2 '', line 3 '', line 4 '', line 5 '', line 6 '' and 32 more)
+empty effect_allele: 3 (line 39, line 40, line 41)
+columns dropped: 13 (, Risk allele frequency, p-value, OR (95% CI), …)
+```
+
+The drafter is right per row — with no rsID column bound there is no locus, and three rows carry
+no risk allele — and it quotes the unnamed column as `''` rather than guessing. The gap is one
+level up: the only way to a readable table is a hand edit outside the tool, which is the shape
+F303's `ignore_columns` repair removed for the single-level case. Unchanged in 0.48.50
+(`supplementary.py` does not differ between 0.48.49 and 0.48.50).
+
+Not filed as a repair because what the repair should be is a decision: a second header row to
+merge down (`save_header_rows=[2, 3]`, joining `Zulu GWAS` + `p-value`), a `save_rename_columns`
+by position, or binding by position in `columns`. Each changes a different surface.
+
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** open, ours. Asset `assets/compile_built_with`.
