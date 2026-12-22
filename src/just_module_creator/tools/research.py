@@ -2383,6 +2383,14 @@ def _litvar_gene_next_step(report: LitvarGeneReport) -> str:
             "Not asked: offline. LitVar is a live NCBI service with no snapshot, so this "
             "says nothing about what it holds."
         )
+    if report.state == "unchecked" and report.reason == "retired":
+        # RM178: a retired endpoint is cleared by an upgrade, never by asking again.
+        return (
+            f"LitVar retired the endpoint this asks (`retired`): {report.detail}. Nothing is "
+            "known about what it holds, and a re-run will not help: the enricher has to move "
+            "to LitVar's new endpoint first. Report it upstream if no newer just-dna-enricher "
+            "release does."
+        )
     if report.state == "unchecked":
         return (
             f"No answer from LitVar (`{report.reason}`): {report.detail}. Nothing is known "

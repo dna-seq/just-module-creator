@@ -128,6 +128,9 @@ async def test_a_service_that_cannot_answer_is_unchecked_never_none(
     report, _ = await _ask(monkeypatch, make_client, _online(), fail, gene="HFE")
     assert (report.state, report.reason, report.total_nodes) == ("unchecked", reason, None)
     assert report.tiers == [] and "Nothing is known" in report.next_step
+    # RM178: an outage is cleared by asking again, a retired endpoint only by an upgrade.
+    assert ("ask again later" in report.next_step) is (reason == "unreachable")
+    assert ("re-run will not help" in report.next_step) is (reason == "retired")
 
 
 async def test_offline_asks_nothing(monkeypatch, make_client):
