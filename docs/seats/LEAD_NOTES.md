@@ -16,7 +16,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   tester's pane). The liaison (653775487) says do NOT build an `on_modern_wire` fallback: the host log shows the
   elicit was pushed and answered, so the server's handshake-era view may be true; the liaison owns that
   reproduction. The defect to fix is the unbounded wait and the `cancel` arm reading a 35-min block and a 1-ms
-  dismissal alike. Then F311 (medium; `registry_caches` `provision_mb` does not move when the local cache is
+  dismissal alike. **Corrected by the liaison (653776381)**: measured under headless Claude Code, `on_modern_wire`
+  reads true and the 35 min was F172's input-required path, the HOST holding the question open without bound
+  (logged as one call). So the server cannot bound that wait; what is ours is the description (say it blocks
+  until someone answers) and whether to ask at all when nobody can; the host's half goes to the liaison. Then F311 (medium; `registry_caches` `provision_mb` does not move when the local cache is
   empty). Then the auditor, then `scripts/release.sh`.
 - The tester's host MCP log lives at `~/.cache/claude-cli-nodejs/-data-sources-just-module-creator/mcp-logs-plugin-just-module-creator-just-module-creator/`
   (durations, the negotiated wire).
