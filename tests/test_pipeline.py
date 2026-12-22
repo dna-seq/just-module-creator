@@ -14,7 +14,6 @@ from importlib.metadata import version
 import pytest
 from conftest import REFERENCE_EXAMPLES
 from fastmcp.exceptions import ToolError
-from just_dna_format.manifest import MARKETPLACE_COMPILED_BY
 
 from just_module_creator import dryrun
 
@@ -136,7 +135,6 @@ async def test_the_artifact_names_the_plugin_that_compiled_it(client, spec_dir, 
     assert result.data.success
     compilation = json.loads((out / "manifest.json").read_text())["compilation"]
     assert compilation["compiled_by"] == f"just-module-creator {version('just-module-creator')}"
-    assert compilation["compiled_by"] != MARKETPLACE_COMPILED_BY
     assert compilation["compiler_version"] == f"just-dna-compiler {version('just-dna-compiler')}"
 
 

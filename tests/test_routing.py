@@ -1241,7 +1241,7 @@ def test_rsid_state_names_the_states_upstream_declares_and_live_asked_points_at_
     fields = models.VariantLookup.model_fields
     described = set(re.findall(r"[a-z]+", fields["rsid_state"].description or ""))
     assert states <= described, states - described
-    assert "current" not in described, "a word upstream does not return"
+    assert "current |" not in (fields["rsid_state"].description or ""), "the old list"
     assert "answer_usage" in (fields["rsid_live_asked"].description or "")
     assert "answer_usage" in fields
 

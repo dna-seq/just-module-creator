@@ -170,8 +170,9 @@ writes an unencrypted PKCS#8 key: it bootstraps a key, it is not a key-managemen
 deliberately takes no private key** — a key that reaches a tool argument has been logged.
 
 ⚠️ **CHECK — a bare `just-dna-compiler verify` rejects every locally-compiled module**, ours included,
-because `--require-marketplace` defaults on and the reference compiler leaves `compiled_by` null by
-design. That is the registry's policy rather than a verdict on your artifact. The guarantee that is
+because `--require-marketplace` defaults on and demands `compiled_by == marketplace-server`, which a
+local compile never carries (`compile_module` writes `just-module-creator <release>`; the bare CLI
+leaves it null). That is the registry's policy rather than a verdict on your artifact. The guarantee that is
 actually load-bearing is the pinned `--public-key`.
 
 ## What needs a pilot, and what you may simply fix

@@ -93,8 +93,9 @@ so two runs of one module read the same history snapshot unless that setting mov
 | `sweep BEFORE AFTER` | what a *release* changed about compiled output, per axis. `--spec-root`, `--release` (runs the release gate: a measured movement no `ReleaseRecord` declares exits 1), `--json`. It needs the previous release actually installed, so it is a release-sequence command rather than a test — and it is the producer's, not an author's |
 
 **`verify`'s `--require-marketplace` defaults to on, and that is the registry's policy, not yours.**
-A bare `verify` rejects every locally-compiled module — ours included — because the reference
-compiler leaves `compiled_by` null by design. It is a fork, one policy per install route; the
+A bare `verify` rejects every locally-compiled module — ours included — because it demands
+`compiled_by == marketplace-server`, which a local compile never carries (`compile_module` writes
+`just-module-creator <release>`; the bare CLI leaves it null). It is a fork, one policy per install route; the
 guarantee that is actually load-bearing is the pinned `--public-key`.
 
 Use the `just-dna-enricher` entry point rather than `python -m just_dna_enricher.cli`, which is

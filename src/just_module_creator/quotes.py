@@ -135,13 +135,19 @@ def title_refusal(quote: str, title: str | None) -> str | None:
     return None
 
 
-#: The opening of upstream's note when Europe PMC lists the paper as not open access and has its
-#: abstract (`just_dna_enricher.lookup`, the availability check). It says the caller's options
-#: before the caller chose one, so it is true of an abstract-only check and false once this call
-#: checked a fuller text (F290). Matched by its opening words because upstream's finding carries
-#: no code; `tests/test_write_quote.py` produces it with upstream's own `lookup_citation`, so a
-#: reworded note fails there rather than passing through unseen.
-NOT_OPEN_ACCESS = "not open access:"
+#: Upstream's note when Europe PMC lists the paper as not open access and has its abstract
+#: (`just_dna_enricher.lookup`, the availability check). It says the caller's options before the
+#: caller chose one, so it is true of an abstract-only check and false once this call checked a
+#: fuller text (F290). Matched whole, because upstream's finding carries no code and another note
+#: under the same opening words must not vanish with it; `tests/test_write_quote.py` produces it
+#: with upstream's own `lookup_citation`, so a reworded note fails there rather than slipping by.
+NOT_OPEN_ACCESS = (
+    "not open access: a quote can only be checked against the abstract, where a miss is not a "
+    "verdict"
+)
+
+#: How the answer names each fuller text `fetch_fulltext` can return.
+_TEXT_NAMES = {"fulltext": "Europe PMC's full text", "pmc_bioc": "PMC's BioC copy of the article"}
 
 
 def availability_findings(
@@ -155,7 +161,7 @@ def availability_findings(
     """
     if text_source in (None, "abstract"):
         return findings
-    kept = [f for f in findings if not f.message.startswith(NOT_OPEN_ACCESS)]
+    kept = [f for f in findings if f.message != NOT_OPEN_ACCESS]
     if len(kept) == len(findings):
         return findings
     kept.append(
@@ -164,8 +170,8 @@ def availability_findings(
             level="info",
             message=(
                 f"Europe PMC does not list PMID {pmid} as open access, but this call retrieved "
-                f"its {text_source} text and checked the quote against that, not against the "
-                "abstract alone."
+                f"{_TEXT_NAMES.get(text_source, f'its {text_source} text')} (`{text_source}`) "
+                "and checked the quote against that, not against the abstract alone."
             ),
         )
     )
