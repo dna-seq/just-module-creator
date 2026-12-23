@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.56] — 2026-12-23
+
 - **The registry client is no longer capped at its minor** (D6): `just-dna-registry>=0.42.0`, where 0.48.54 and 0.48.55 carried `<0.43`. The contract is the `just-dna-format` minor, which format, compiler and enricher hold at one minor, any patch; a registry release floors its own format, so a cap on its minor only refused a registry release on the same format until the plugin was re-released. `tests/test_dependency_pins.py` holds both rules.
 
 ## [0.48.55] — 2026-12-23
