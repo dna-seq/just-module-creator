@@ -14,25 +14,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM180 — adopt just-dna 0.13
-
-**State:** urgent, release tonight: the registries deploy 0.40.1, 0.41.0 and 0.42.0 onto BOTH instances on 2026-12-24 03:00 CET, and 0.42's catalog sweep republishes every module under format 0.13 that night, so every released plugin loses catalog reads until ours ships (liaison 654405079, correcting the 12-26 date). Released right after the liaison reports both instances on 0.42. Lockstep both ways: a format-0.13 client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Built on `adopt-0.13` (`6231322d`, pushed): everything listed before, plus RM612 (`853ffdf0`, `verify_caches` is upstream's `verify_lanes`), F191's `rsid_warnings` (`27744e29`), RM593 tested and RM640 checked live, the four `SYMPTOMS.md` entries (`6231322d`). Left: four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42; drafting), the suite (running, scratch uv cache while `/data` hangs), merge, `scripts/release.sh` · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
-
-The compiler's note, [at v0.13.0](https://github.com/dna-seq/just-dna-compiler/blob/v0.13.0/docs/INTEGRATION_0_13.md), and the
-registry's 0.42 note are the checklists (D4): two ledgers. 0.13.0's `DERIVATION_RECORDS` misses RM601 (fixed for 0.13.1): read
-it from the note's "Corrected derivations", not from `needs_rederive`. RM647 part 1 is in 0.13.0, so `lookup_variant(rsid="12332")`
-no longer lands on rs332's record once we adopt. Format first: a 0.12 format refuses
-every 0.13 `VerificationRecord` (RM560's `drafted_copies`), so a module enriched under 0.13 reaches us unreadable until
-we adopt. The liaison's probe: 1661 pass, 1 skip, 4 fail, all ours and all §3 items:
-`test_variant_impact_names_an_rsid_only_row_it_never_looked_up_as_ambiguous` and its neighbour (RM630's `unplaced`
-replaces our `absent_rsid_only`: take the field and `_absent_rsid_only` out), and two `test_write_quote.py` tests
-(RM634 reworded the open-access note: match `citation_not_open_access` on the code). Also owed: the RM616
-`GwasClient` stand-in, RM610 `plan_only`, RM611/615 `group_kinds` / `report`, RM612 `verify_lanes`; checks of RM593,
-RM562 `repeated_in_batch` and RM640; a `SYMPTOMS.md` entry for each of the four new warning codes.
-The release probe (`675d8e9`) adds two fails in `test_old_assembly.py`: our `C282Y` overlap stand-in has only
-`id/start/end/alleles`, and RM646 requires `assembly_name`, `source` and `id` on every GRCh37 overlap feature; copy the
-shape of the recorded reply `assets/grch37_replies/overlap_19_45411941.json`. Done on main (it holds under 0.12 too).
-
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** unattended: desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...

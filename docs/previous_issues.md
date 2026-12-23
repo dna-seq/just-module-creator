@@ -6,6 +6,77 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F191 — `lookup_variant` says `rsid_state: live` for an rsID dbSNP classifies unsupported, which 0.11's `enrich_module` writes as withdrawn
+
+**Re-probed 2026-12-19 on 0.48.43: still reproduces** — `lookup_variant(rsid="rs2152382691")` answers `rsid_state: "live"` from a live dbSNP call, and the offline route says `null` instead, which is the honest shape.
+
+**Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
+stdio · **Severity:** medium · **Status:** resolved: fixed here in 27744e29, released in 0.48.54 (2026-12-23). With the dbsnp_history lane absent, upstream writes live as RM515 decided and warns in rsid_warnings; enrich_module now carries those warnings into its answer online, where only the dry run read them. The lane-held case was gone already on 0.48.52 (just-dna 0.12.3).
+Upstream's (enricher), filed as format S186
+(2026-12-10), answered the same day as compiler RM515, which 0.12.3 carries.
+
+The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
+`rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
+dbSNP's own record (`variation/v0/refsnp/2152382691`, read the same day) holds it as `unsupported_snapshot_data`,
+build 157. On 0.11 the same server's `enrich_module` writes it `rsid_status=withdrawn`, `authority=dbsnp`, and
+validate and compile refuse the row (F190). So one install answers "live" to the lookup an agent uses to decide a
+row and "withdrawn" at enrich; an agent that checked first is told the rsID is fine.
+
+`rsid_state` is the enricher's `RsidStatus.state` from its currency leg, passed through by `routing.variant_fields`;
+the 0.11 `dbsnp_history` lane that knows the classification is not consulted by `lookup.lookup_variant`. Ours to
+carry nothing: a merge of the two answers here would be a second producer of upstream's value.
+
+**Wider than the lookup: one row, online kept and compiled, offline refused** (upstream's S186 answer, reproduced
+here 2026-12-10 on `adopt-0.11` 6f939a5, stdio). `enrich_module(offline=false)` on a copy of
+`assets/dbsnp_withdrawn_rsid` answers `success: true` with no warning and writes rs2152382691 at `6:56464724 C>A`
+with `authority=ensembl`, `rsid_status=live`, `source_release=ensembl_116`; `compile_module(strict=false)` then
+stops only on the probe's missing `studies.csv`. Offline, the same row is written `withdrawn` and refused in both
+modes (F190). So whether a module carrying this row compiles depends on the author's network flag, and the online
+path is the default. Upstream's cause: eutils returns the id with empty `chrpos`/`spdi`, and `classify_rsid` reads
+neither; RM515 proposes reading the empty placement.
+
+**Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`); the enrich half from
+`assets/dbsnp_withdrawn_rsid` (its README, "Online").
+
+**Recheck on 0.48.52, 2026-12-23 16:10-16:30Z: fixed where the `dbsnp_history` lane is held, alive without it.**
+With the lane (this machine, host MCP), both halves close: `lookup_variant(rsid="rs2152382691")` answers
+`rsid_state: "withdrawn"`, `rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`,
+`checked` naming `dbsnp_history`; `enrich_module` writes `rsid_status=withdrawn` online (`authority=ensembl`) and
+offline (`authority=dbsnp`), both at `6:56464724 C>A`; and `compile_module` warns the same way in **both** modes,
+the only error on each being the probe's missing `studies.csv`. So nothing there turns on the author's network
+flag any more.
+
+**Without the lane it survives, and the pass is now the quiet one.** A server of my own from the same installed
+copy with `JUST_DNA_DBSNP_HISTORY_CACHE` at an empty directory — `registry_caches` confirms `dbsnp_history`
+`local: false`, 18 lanes — on a third copy of `assets/dbsnp_withdrawn_rsid`:
+
+- `lookup_variant` answers **`rsid_state: "live"`**, the value this finding is about, but no longer silently: it
+  warns *"dbSNP serves the rsID without a placement. It may be current but placed on no GRCh38 contig or
+  unsupported. There is no readable dbsnp_history lane. Install it with `cache pull --only dbsnp_history`"*,
+  `rsid_warning_code: "rsid_served_without_placement"`. The state is still `live` where the tool has just said it
+  cannot tell, and `null` is the shape that reading has on the registry route.
+- `enrich_module(offline=false)` writes **`rsid_status=live`** into `resolution.csv` and says nothing at all: no
+  warning about the rsID, no mention of the missing lane, `stale_rsids` naming only the rs332 control.
+- `compile_module(strict=false)` then ships the row with no `rsid_retracted_but_placed` and no mention of it.
+
+A machine that holds every lane is not the state an author starts in, so what a fresh install meets is the old
+behaviour with one warning added at the lookup and none at the pass. **Recorded, not filed separately:** with the
+lane, 0.11's refusal of such a row is now a warning in both compile modes, so a module carrying a retracted rsID
+compiles today where it did not in December.
+
+**The liaison's question answered, 2026-12-23 18:30Z** (654405458: does the run's `verification.json` carry the
+`rsid_currency` record, and does `compile_module` surface it?). **Both yes, and neither helps.** The lane-absent
+run's record reads `subjects: 2, findings: 2, source: "dbsnp"` — and **`detail: null`**, so it names no rsID and no
+reason. The record is identical, field for field, to the lane-*held* run's, so nothing in it tells the two states
+apart. `compile_module` does surface it, as *"verification.json records 2 finding(s) across 1 check(s):
+rsid_currency (2 of 2) … Read the record's `detail` for which rows"* — the same line in both runs, pointing at the
+empty field, which is **F315**. So in the lane-absent run that count is the whole of what a compile says about a
+retracted rsID, where the lane-held run also says *"dbSNP retracted rs2152382691"* by name. The one state-bearing
+trace either way is `resolution.csv`'s `rsid_status`.
+
+Nothing here contradicts the compiler's S254 answer: upstream warns three ways, and the two that carry the identity
+(the log line, `EnrichmentResult.rsid_warnings`) do not reach the author through `enrich_module`, which is ours.
+
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
