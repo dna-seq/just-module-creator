@@ -16,9 +16,10 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM179 — adopt just-dna-registry 0.40
 
-**State:** planned in 2026-12-25: both instances take registry 0.41 (format still 0.12) at 03:00 CET that day, so the client
-lock moves to 0.41, which carries 0.40's surface, with the fixes below in the same change; built before then on a branch
-from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`) · **Owner:** lead · **Opened** 2026-12-23, the liaison's handoff (654188517)
+**State:** superseded by RM180: the registry goes 0.39 -> 0.41 (2026-12-25 03:00 CET) -> 0.42 (2026-12-26 03:00 CET,
+format 0.13), and our client moves 0.39 -> 0.42 in one step with RM180. Its work so far is on branch
+`adopt-registry-0.41` (`40ca7f7`, pushed: the four new dry-run legs), to merge into RM180's branch. Only the `stale`
+lane fix ships alone, in 0.48.53 before 2026-12-25 03:00 CET · **Owner:** lead · **Opened** 2026-12-23, the liaison's handoff (654188517)
 
 0.40.0 is on PyPI since 2026-12-23 04:52 UTC; both instances served 0.39.3 at 05:03. Its note,
 [INTEGRATION_0_40.md](https://github.com/dna-seq/just-dna-registry/blob/v0.40.0/docs/INTEGRATION_0_40.md), is the
@@ -57,11 +58,12 @@ and read the entry back; a second reverse into the same directory appends, never
 
 ## RM180 — adopt just-dna 0.13
 
-**State:** after RM179: lands on main with just-dna-registry 0.42, the release that carries format 0.13
-([note at 6066aa7](https://github.com/dna-seq/just-dna-registry/blob/6066aa7/docs/INTEGRATION_0_42.md): server and
-clients move together). Built on branch `adopt-0.13` (`9f5f36d`, pushed: RM630 `unplaced`, RM634's code, suite 1666
-passed); the liaison's `liaison/preview-registry-0.42` (`f312c04`) is the branch to merge once RM179 is on main ·
-**Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+**State:** planned in 2026-12-26: built and rehearsed before 03:00 CET that day, released right after both
+instances report registry 0.42 (the liaison watches `/api/v1/version` and says). Lockstep both ways: a format-0.13
+client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Build on
+`adopt-0.13` (`9f5f36d`): merge `liaison/preview-registry-0.42` (`49926ba`, PyPI `just-dna-registry>=0.42.0,<0.43`)
+and `adopt-registry-0.41` (`40ca7f7`), regenerate the lock, then the guard tests, the dry-run items, `stale_reason`
+and four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42) · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, [at v0.13.0](https://github.com/dna-seq/just-dna-compiler/blob/v0.13.0/docs/INTEGRATION_0_13.md), and the
 registry's 0.42 note are the checklists (D4): two ledgers. 0.13.0's `DERIVATION_RECORDS` misses RM601 (fixed for 0.13.1): read
