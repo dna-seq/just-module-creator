@@ -2601,8 +2601,8 @@ def _supplementary_list(
                 log.warning("fullTextXML for %s is not the article: %s", pmcid, refusal)
                 notes.append(
                     f"Europe PMC's text of {pmcid}, which would name every file, could not be "
-                    f"read ({refusal}); a rate limit clears with time, so one retry later is "
-                    "worth it. This answer is not from it."
+                    f"read ({refusal}). A retry later may get through, but for some articles the "
+                    "route stays shut for hours; this answer is not from it."
                 )
         except ServiceUnavailable as exc:
             log.warning("fullTextXML unavailable for %s: %s", pmcid, exc)
