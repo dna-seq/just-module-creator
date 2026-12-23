@@ -39,15 +39,27 @@ currency warning that does not refuse: rs2152382691 (withdrawn): dbSNP retracted
 2026-12-23, dbsnp_history_release dbsnp_157)"*), and the expected *"verification.json is stale"* warning, since
 `variants.csv` here is edited after the attestation was written.
 
-## The fixture's own wrong coordinate, which became F319
+## The fixture's own wrong coordinate: no finding, and why I briefly thought there was one
 
 `haplotypes.csv` here first carried `6,31431780,T` for rs2395029, authored from memory; `lookup_variant` places
-it at **6:31464003 T>G** on GRCh38, and the file now says so. The interesting part is what each surface said
-while the wrong value was in place: `registry_check` with `identifiers=true` answered `valid: true`,
-`verdict: true` and never mentioned it, `validate_module(strict=true)` the same, and `enrich_module`'s own
-answer carried three warnings, none of them this one — while the `verification.json` that same enrich wrote
-holds `rsid_coordinate_agreement`, 1 finding, naming both positions, and `compile_module` says it twice in
-plain words. Filed as **F319**.
+it at **6:31464003 T>G** on GRCh38, and the file now says so. Two dry runs passed over the wrong value with
+`valid: true`, `verdict: true` and no line about it, which looked like a surface that cannot see a wrong
+coordinate. It is not. Those two runs were made on a module whose `resolution.csv` came from `assets/fto_bmi`
+and held no row for rs2395029 at all, so there was nothing to compare the authored pair against — the honest
+answer, not a silence.
+
+Once a local `enrich_module` has written that row, every surface says it:
+
+- `enrich_module` → `different_events`: *"rs2395029: rs2395029 resolves to 6:31464003, a different variant from
+  6:31431780:T (placement same_event)"*
+- `validate_module(strict=true)` and `registry_check(identifiers=true)` → `warnings`: *"haplotypes.csv: 1 row(s)
+  authored an identity the resolution table disagrees with… rs2395029: authored start=31431780 contradicts the
+  resolution table's start=31464003, so the rest of that row's coordinate is left unfilled"*
+- `compile_module` → the same sentence, plus the verification record's count
+
+Filed as F319 and **withdrawn the same evening**: the first reading came from printing only `enrich_module`'s
+`warnings` list and cutting the others' at 400 characters. Kept here because the fixture is the evidence, and
+because the real lesson is about the reader, not the tool.
 
 Rate limit: the polygon's `enrich` bucket refused the fourth dry run of this round with HTTP 429 (*"retry after
 21s"*), with the instance's own sentence. Run these one at a time.

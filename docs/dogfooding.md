@@ -14,37 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F319 — a wrong coordinate on an authored row is invisible until the compile: enrich, validate and the publish dry run all pass it
-
-**Found:** 2026-12-23 22:10-22:40Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon 0.42 ·
-**Severity:** medium (the author's pre-publish check is `registry_check`, and it returns `verdict: true` over a
-row whose coordinate contradicts Ensembl) · **Status:** open; mostly upstream's — `EnrichmentResult` carries no
-field for the disagreement its own `verification.json` records, so nothing downstream of the enrich answer can
-render it. To the liaison. Asset `assets/registry_check_always_run`.
-
-Found by accident: `haplotypes.csv` in my own fixture authored rs2395029 at `6:31431780`, a GRCh37 position.
-What each surface said about it, same module, same machine:
-
-| call | answer |
-|---|---|
-| `enrich_module(offline=false)` | three warnings, **none of them this one**; `ref_mismatches: []`, `ref_checked: 3` |
-| the `verification.json` that same call wrote | `rsid_coordinate_agreement`, subjects 1, findings 1: *"rs2395029 authored at 6:31431780, but Ensembl maps rs2395029 to ['6:31464003'] (reference disagreement — may be a dbSNP merge, or a coordinate from another build)"* |
-| `validate_module(strict=true)` | `valid: true`, one unrelated warning |
-| `registry_check(..., identifiers=true)` on the polygon | `valid: true`, **`verdict: true`**, nothing in `blocking`, `non_blocking` or `unchecked` |
-| `compile_module` | says it **twice**, plainly: the verification record's count, and *"haplotypes.csv: 1 row(s) authored an identity the resolution table disagrees with… rs2395029: authored start=31431780 contradicts the resolution table's start=31464003"* |
-
-So the one call an author makes to ask *"would this publish?"* answers yes, and the fact that would make them fix
-the row first arrives one stage later. `describe_table` lists `compiler.resolution._verify (rsid vs coordinate)`
-as the redundancy bearing those `haplotypes.csv` columns, so the check is real and ran — it is the reporting
-path that stops at the record.
-
-Upstream's half: `EnrichmentResult` has fields for `ref_mismatches` and the build diagnosis beside them, and
-none for the rsID-against-coordinate pair, so the enrich answer cannot carry it and the registry's dry run,
-built on that answer, cannot either. Ours, if we want it sooner: read the record we just wrote, as
-`compile_module` already does.
-
----
-
 ## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
 
 **Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
@@ -125,9 +94,10 @@ with `dry_run=false` when you have decided"* — a write run that on this instan
 own outcome, the whole point of the call, is in `passes_report` and in no line of the step; the 14 names in
 `not_produced` get a sentence, the one pass the caller asked about gets none.
 
-The release note says a plan's status is *"named in `next_step`"*. Read in `tools/proxy.py` (near the
-`plan_only` next-step line), that is written for the `planned` arm; `planned` was never observed here, so what
-is measured is only that the `failed` arm says nothing.
+The code says the same: `tools/proxy.py` appends a sentence to `next_step` for a `planned` pass (*"was planned,
+not run… Drop `plan_only` to score the interval"*) and another for a status the client does not know (*"read it
+as did not run"*). There is no arm for `failed`, so the one status this deployment can produce is the one the
+step does not mention. `planned` itself was never observed here.
 
 ---
 

@@ -128,6 +128,10 @@ in the same server process to confirm `dbsnp_history local: false` before anythi
 | `enrich_module(offline=false)` | no warning at all; `stale_rsids` named only rs332 | warns, naming rs2152382691, upstream's sentence and its `cache pull --only dbsnp_history` repair line |
 | `registry_check` (polygon 0.42) | not run | `non_blocking`: rs2152382691 (withdrawn), dbSNP retracted it, `dbsnp_history_release dbsnp_157` |
 
+The registry's row is also the lane-held control for the same warning: the instance holds `dbsnp_history`, so
+its sentence reads *"(withdrawn): dbSNP retracted rs2152382691"* where this machine, without the lane, reads
+*"(live): dbSNP serves the rsID without a placement"*. Same rsID, same evening, two states of the same check.
+
 The warning's own words: *"1 rsID(s) drew a currency warning that does not refuse (`rsid_warnings`;
 verification.json's rsid_currency record holds the same): rs2152382691 (live): dbSNP serves the rsID without a
 placement. It may be current but placed on no GRCh38 contig or unsupported. There is no readable dbsnp_history

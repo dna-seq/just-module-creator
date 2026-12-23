@@ -148,11 +148,13 @@ installed 0.48.54 through its own stdio server (the host's MCP child was still 0
   stop the server, so a killed batch keeps spending the budget and writing files under the directory the next
   probe is about.** `unanswered`'s own timeout branch stays unmeasured.
 
-**F319 filed**, found by my own fixture's wrong coordinate: `registry_check(identifiers=true)` answers
-`verdict: true` and `validate_module(strict=true)` answers `valid: true` over an rs2395029 authored at a GRCh37
-position, `enrich_module`'s answer carries three warnings and not that one, and only `compile_module` names it —
-twice. The enrich's own `verification.json` holds the finding, so the reporting path stops at the record;
-upstream's `EnrichmentResult` has no field for it.
+**F319 filed and withdrawn within the hour**, and it is the sharpest lesson of the round. My fixture authored
+rs2395029 at a GRCh37 position; two dry runs passed it with `verdict: true`, so I filed a finding that the
+surface cannot see a wrong coordinate. It can: `enrich_module` says it in `different_events`, `validate_module`
+and `registry_check` say it in `warnings`, `compile_module` twice. I had printed only `enrich_module`'s
+`warnings` list and cut the others at 400 characters — and the two silent dry runs had run before any local
+enrich wrote a `resolution.csv` row for that rsID, so there was nothing to compare yet. **Grep every key of the
+saved JSON for the subject before calling a surface silent; a truncated print is not a reading.**
 
 Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
 to be handed for the line to appear, and hand it that.
