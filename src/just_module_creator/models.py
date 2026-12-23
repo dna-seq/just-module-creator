@@ -2999,6 +2999,13 @@ class GwasReport(BaseModel):
     covered: list[str] = Field(
         default_factory=list, description="rsIDs the Catalog served at least one association for."
     )
+    unanswered: list[str] = Field(
+        default_factory=list,
+        description=(
+            "rsIDs whose Catalog pages timed out (enricher 0.13, RM606): in neither `covered` "
+            "nor `missing`, with no row written. Unchecked, never absent; a re-run asks again."
+        ),
+    )
     missing: list[str] = Field(
         default_factory=list,
         description=(

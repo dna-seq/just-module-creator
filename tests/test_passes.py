@@ -19,6 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import anyio
+import httpx
 import just_dna_enricher.expression as upstream_expression
 import just_dna_enricher.prs_supplement_draft as upstream_supplement
 import just_dna_format.verification as upstream_verification
@@ -47,7 +48,7 @@ from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
 from just_dna_enricher.frequencies import FrequencyResult
 from just_dna_enricher.gene_metrics import GeneMetricsResult
-from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT, GwasError
 from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
@@ -1090,6 +1091,36 @@ async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_wri
     assert any("below" in w and "float64" in w for w in lenient.data.warnings)
     # Merged on association_id, so re-running did not duplicate the row.
     assert lenient.data.rows == 1
+
+
+class _TimingOutGwasClient(FakeGwasClient):
+    """The Catalog's page read times out, as upstream wraps it: `GwasError` from `ReadTimeout`."""
+
+    def association_pages(self, rsid: str) -> list[list[dict]]:
+        self.calls.append(f"assoc:{rsid}")
+        try:
+            raise httpx.ReadTimeout("The read operation timed out")
+        except httpx.ReadTimeout as exc:
+            raise GwasError(f"GWAS Catalog associations for {rsid}: read timeout") from exc
+
+
+async def test_an_rsid_the_catalog_never_answered_is_unchecked_not_missing(
+    monkeypatch, client, spec_dir
+):
+    """RM606 (enricher 0.13): a timed-out page leaves the rsID in `unanswered`, out of both
+    `covered` and `missing`, and upstream says it only through `logging`. Read as `missing`
+    (or not at all) it would claim no association was ever published for it."""
+    fake = _TimingOutGwasClient([_GWAS_NAMED_ALLELE])
+    _inject_gwas_client(monkeypatch, fake)
+    report = (
+        await client.call_tool("enrich_gwas_effects", {"spec_dir": str(spec_dir), "strict": False})
+    ).data
+    asked = [call.removeprefix("assoc:") for call in fake.calls if call.startswith("assoc:")]
+    assert asked, "the instrument: the pass asked the Catalog"
+    assert report.unanswered == asked
+    assert not set(asked) & set(report.missing) and not set(asked) & set(report.covered)
+    [line] = [w for w in report.warnings if "were not answered" in w]
+    assert "unchecked, not absent" in line and asked[0] in line
 
 
 async def test_an_effect_the_pass_cannot_read_is_counted_and_said(monkeypatch, client, spec_dir):
@@ -3878,7 +3909,7 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     assert sum(result.withheld.values()) == refused + zero
     assert "indel event needs review" not in result.withheld
     assert result.withheld["zero coefficients dropped"] == zero
-    # RM615: the model_terms.csv append's own report, beside the groups.
+    # RM611: the model_terms.csv append's own report, beside the groups.
     (table,) = result.tables
     assert (table.csv, table.added) == ("model_terms.csv", forward + flipped + stubbed)
     with (spec / "model_terms.csv").open(encoding="utf-8", newline="") as handle:

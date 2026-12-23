@@ -2454,6 +2454,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 f"{', '.join(units)}. These betas are on different and possibly uninterpretable "
                 "scales and do not combine."
             )
+        # RM606 (enricher 0.13): a read timeout leaves the rsID out of `covered` and `missing`
+        # alike, and upstream says so only through `logging`. Unchecked, never "no association".
+        unanswered = [str(u) for u in (getattr(result, "unanswered", []) or [])]
+        if unanswered:
+            warnings.append(
+                f"{len(unanswered)} rsID(s) were not answered (the Catalog's pages timed out), so "
+                f"nothing was written for them and they are unchecked, not absent: "
+                f"{', '.join(unanswered)}. Re-run the pass; rows already written are kept."
+            )
         if not study_facts:
             warnings.append(
                 "study_facts was off, so ancestry is null on every row this run wrote. The merge "
@@ -2471,6 +2480,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows=None if skipped else len(rows),
             covered=[str(c) for c in (getattr(result, "covered", []) or [])],
             missing=[str(m) for m in (getattr(result, "missing", []) or [])],
+            unanswered=unanswered,
             requests_made=int(getattr(result, "requests_made", 0) or 0),
             requests_saved=int(getattr(result, "requests_saved", 0) or 0),
             p_value_underflows=underflows,
@@ -2923,7 +2933,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        # Compiler 0.13 (RM611, our S225): upstream names every group's kind in `group_kinds`
+        # Compiler 0.13 (RM615, our S228): upstream names every group's kind in `group_kinds`
         # (`drafted`, `stub`, `refused`, `dropped`, `note`), so this reads it where it held the
         # names by hand. `withheld` is what was not written: the refused and the dropped.
         kinds = result.group_kinds
@@ -2991,7 +3001,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             candidates=result.rows_read,
             withheld=withheld,
-            # Compiler 0.13 (RM615, our S228): the model_terms.csv append's own report.
+            # Compiler 0.13 (RM611, our S225): the model_terms.csv append's own report.
             tables=_tables(result, written=not dry_run),
             source_findings=findings,
             next_step=next_step,
