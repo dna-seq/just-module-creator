@@ -35,8 +35,10 @@ client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted
 
 ## RM180 — adopt just-dna 0.13
 
-**State:** open: lands once just-dna 0.13 is on PyPI; a preview build on the liaison's `liaison/preview-0.13`
-(`568963f`) is unattended meanwhile · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+**State:** open: lands once a just-dna-registry release admits `just-dna-format` 0.13 (every client up to 0.40.1
+caps it `<0.13`, so `uv lock` has no solution; compiler 0.13.0 is on PyPI since 2026-12-23 05:56 UTC); a preview build
+on the liaison's `liaison/preview-0.13` (`675d8e9`, the cap overridden there only) is unattended meanwhile ·
+**Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, complete for preview at `d537508f`, is the checklist (D4). Format first: a 0.12 format refuses
 every 0.13 `VerificationRecord` (RM560's `drafted_copies`), so a module enriched under 0.13 reaches us unreadable until
@@ -46,6 +48,9 @@ replaces our `absent_rsid_only`: take the field and `_absent_rsid_only` out), an
 (RM634 reworded the open-access note: match `citation_not_open_access` on the code). Also owed: the RM616
 `GwasClient` stand-in, RM610 `plan_only`, RM611/615 `group_kinds` / `report`, RM612 `verify_lanes`; checks of RM593,
 RM562 `repeated_in_batch` and RM640; a `SYMPTOMS.md` entry for each of the four new warning codes.
+The release probe (`675d8e9`) adds two fails in `test_old_assembly.py`: our `C282Y` overlap stand-in has only
+`id/start/end/alleles`, and RM646 requires `assembly_name`, `source` and `id` on every GRCh37 overlap feature; copy the
+shape of the recorded reply `assets/grch37_replies/overlap_19_45411941.json`.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
