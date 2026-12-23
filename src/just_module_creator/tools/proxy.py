@@ -887,6 +887,23 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 f" `{_EXPRESSION_PASS}` was planned, not run: {planned[0].get('detail')}. Drop "
                 "`plan_only` to score the interval."
             )
+        # F317: a plan that came back anything but `planned` planned nothing, and the dry-run
+        # sentence above ("re-run with dry_run=false") sends the caller to a run the same
+        # instance answers the same way. Say the plan's own outcome, in the instance's words.
+        if plan_only and not planned:
+            asked = [e for e in passes_report or [] if e.get("command") == _EXPRESSION_PASS]
+            if asked:
+                next_step += (
+                    f" The plan was not made: `{_EXPRESSION_PASS}` came back "
+                    f"`{asked[0].get('status')}`: {asked[0].get('detail')}. A run without "
+                    "`plan_only` asks the same instance the same pass, so expect the same answer "
+                    "there until that changes."
+                )
+            else:
+                next_step += (
+                    " The plan was not made: the instance's report carries no "
+                    f"`{_EXPRESSION_PASS}` entry, so nothing says what the interval would cost."
+                )
 
         return DerivedTreeReport(
             spec_dir=str(source),

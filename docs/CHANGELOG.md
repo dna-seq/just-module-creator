@@ -5,6 +5,9 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A failed or offline GWAS pass no longer reports empty lists (F318)**: `enrich_gwas_effects`' `covered`, `missing` and `unanswered` are now null when the pass raised before reporting or was a no-op offline, as its counters already were. An empty `unanswered` on a run that asked nothing said no rsID went unchecked. Found by the tester on a run the Catalog rate-limited.
+- **A `remote_derive` plan that was not made says so (F317)**: with `plan_only=true`, an expression pass that came back anything but `planned` (the polygon answers `failed`, "no Atlas client") now gets its own sentence in `next_step`, the instance's status and words, and that a run without `plan_only` meets the same answer there. Before, the step gave only the dry-run advice to re-run with `dry_run=false`. Found by the tester.
+
 ## [0.48.56] — 2026-12-23
 
 - **The registry client is no longer capped at its minor** (D6): `just-dna-registry>=0.42.0`, where 0.48.54 and 0.48.55 carried `<0.43`. The contract is the `just-dna-format` minor, which format, compiler and enricher hold at one minor, any patch; a registry release floors its own format, so a cap on its minor only refused a registry release on the same format until the plugin was re-released. `tests/test_dependency_pins.py` holds both rules.
