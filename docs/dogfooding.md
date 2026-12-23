@@ -117,8 +117,9 @@ added nothing and is silent on one that added a row for a gene already present.
 **Re-probed 2026-12-19 on 0.48.43: still reproduces** — `lookup_variant(rsid="rs2152382691")` answers `rsid_state: "live"` from a live dbSNP call, and the offline route says `null` instead, which is the honest shape.
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
-stdio · **Severity:** medium · **Status:** **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:10-16:18Z — to move.** Was open; upstream's (enricher), filed as format S186 (2026-12-10),
-answered the same day as compiler RM515, which 0.12.3 carries.
+stdio · **Severity:** medium · **Status:** **open, narrowed on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:10-16:30Z: gone where this
+machine holds the `dbsnp_history` lane, alive without it. Not to move.** Upstream's (enricher), filed as format S186
+(2026-12-10), answered the same day as compiler RM515, which 0.12.3 carries.
 
 The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
 `rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
@@ -143,16 +144,31 @@ neither; RM515 proposes reading the empty placement.
 **Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`); the enrich half from
 `assets/dbsnp_withdrawn_rsid` (its README, "Online").
 
-**Recheck on 0.48.52, 2026-12-23 16:10-16:18Z, installed copy, host MCP: fixed, both halves.**
-`lookup_variant(rsid="rs2152382691")` answers `rsid_state: "withdrawn"` with `rsid_live_asked: true`,
-`rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`, and `checked` naming
-`dbsnp_history` — the lane the lookup did not consult when this was filed. The wider half is gone with it: on two
-fresh copies of `assets/dbsnp_withdrawn_rsid`, `enrich_module` writes `rsid_status=withdrawn` online
-(`authority=ensembl`) and offline (`authority=dbsnp`), both at `6:56464724 C>A`, and `compile_module(strict=false)`
-warns the same way on both, the one error being the probe's missing `studies.csv`. So the compile no longer turns
-on the author's network flag. **Recorded, not filed:** 0.11's refusal is now a warning in both modes
-(`rsid_retracted_but_placed`, the archived placement used), so a module carrying a retracted rsID compiles today
-where it did not in December.
+**Recheck on 0.48.52, 2026-12-23 16:10-16:30Z: fixed where the `dbsnp_history` lane is held, alive without it.**
+With the lane (this machine, host MCP), both halves close: `lookup_variant(rsid="rs2152382691")` answers
+`rsid_state: "withdrawn"`, `rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`,
+`checked` naming `dbsnp_history`; `enrich_module` writes `rsid_status=withdrawn` online (`authority=ensembl`) and
+offline (`authority=dbsnp`), both at `6:56464724 C>A`; and `compile_module` warns the same way in **both** modes,
+the only error on each being the probe's missing `studies.csv`. So nothing there turns on the author's network
+flag any more.
+
+**Without the lane it survives, and the pass is now the quiet one.** A server of my own from the same installed
+copy with `JUST_DNA_DBSNP_HISTORY_CACHE` at an empty directory — `registry_caches` confirms `dbsnp_history`
+`local: false`, 18 lanes — on a third copy of `assets/dbsnp_withdrawn_rsid`:
+
+- `lookup_variant` answers **`rsid_state: "live"`**, the value this finding is about, but no longer silently: it
+  warns *"dbSNP serves the rsID without a placement. It may be current but placed on no GRCh38 contig or
+  unsupported. There is no readable dbsnp_history lane. Install it with `cache pull --only dbsnp_history`"*,
+  `rsid_warning_code: "rsid_served_without_placement"`. The state is still `live` where the tool has just said it
+  cannot tell, and `null` is the shape that reading has on the registry route.
+- `enrich_module(offline=false)` writes **`rsid_status=live`** into `resolution.csv` and says nothing at all: no
+  warning about the rsID, no mention of the missing lane, `stale_rsids` naming only the rs332 control.
+- `compile_module(strict=false)` then ships the row with no `rsid_retracted_but_placed` and no mention of it.
+
+A machine that holds every lane is not the state an author starts in, so what a fresh install meets is the old
+behaviour with one warning added at the lookup and none at the pass. **Recorded, not filed separately:** with the
+lane, 0.11's refusal of such a row is now a warning in both compile modes, so a module carrying a retracted rsID
+compiles today where it did not in December.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 

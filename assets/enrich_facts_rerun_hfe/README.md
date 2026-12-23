@@ -55,8 +55,15 @@ Released with just-dna 0.12.3. A fresh copy of `assets/reference_examples/hfe_he
 `sources.csv` after the second run holds **one** ClinGen row, layer `annotation`, dataset
 `clingen_dosage_23 Dec,2026`. The second row at layer `gene_metrics` that F215 is about is not written, although the
 run still reports ClinGen among `sources.gene_metrics` — the pass sees the dosage pass's rows in the table it
-rewrites and no longer declares them as its own. The control is in the same answer: `gnomad,gene_metrics` *is* in
-`sources.csv`, so the pass's licence-recording path ran.
+rewrites and no longer declares them as its own. `gnomad,gene_metrics` is in `sources.csv`, but it was there
+after the first run too, so it discriminates nothing by itself.
+
+**The control that does** (`data/interim/r89_f215b`, 16:24-16:27Z): a fresh copy, `enrich_facts(passes=["dosage"])`
+first — one ClinGen row at layer `annotation`, `gene_metrics.csv` holding ClinGen's ratings and nothing else — then
+`enrich_facts(passes=["gene_metrics"])` alone, which is the pass rewriting a table that already carries ClinGen's
+rows. It wrote `gnomad,gene_metrics` into `sources.csv` **in that run**, so its licence-recording path ran, and
+wrote no `clingen,gene_metrics` beside it, though it still reports `sources.gene_metrics: ["clingen", "gnomad"]`.
+That is F215's exact state, and the fix holds in it.
 
 F216's warning holds as fixed and now names all three passes: *"No row was added by: frequencies, gene_metrics,
 dosage; the table's row count is what it was before (rows were counted, not compared)."*
