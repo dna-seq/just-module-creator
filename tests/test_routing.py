@@ -2354,15 +2354,23 @@ async def test_an_unreadable_lane_reaches_the_caller_as_words_never_as_an_oserro
 ):
     """The door, not just the decision: `registry_caches` answers with the lane unknown and
     its reason, and an offline `lookup_variant` (routed local, so upstream's resolver runs)
-    answers with upstream's own "not consulted locally" warning instead of raising."""
+    answers with upstream's own warning instead of raising.
+
+    Enricher 0.12.3 words that warning "ClinVar snapshot could not be read: could not inspect
+    ..." where 0.12.0 said "clinvar was not consulted locally", so the test holds the part both
+    carry: a warning naming the lane, with upstream's `LaneInspectionError` text."""
     async with make_client(offline_settings()) as client:
         lookup = await client.call_tool(
             "lookup_variant", {"rsid": "rs4988235"}, raise_on_error=False
         )
         caches = await client.call_tool("registry_caches", {"target": "test"}, raise_on_error=False)
     assert not lookup.is_error and not caches.is_error
-    messages = [f["message"] for f in (lookup.structured_content or {})["findings"]]
-    assert any("clinvar was not consulted locally" in m for m in messages)
+    warnings = [
+        f["message"].casefold()
+        for f in (lookup.structured_content or {})["findings"]
+        if f["level"] == "warning"
+    ]
+    assert any("clinvar" in m and "could not inspect" in m for m in warnings), warnings
     lanes = {row["lane"]: row for row in (caches.structured_content or {})["lanes"]}
     assert lanes["clinvar"]["local"] is None
     assert "could not inspect" in lanes["clinvar"]["local_reason"]
