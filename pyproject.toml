@@ -80,8 +80,8 @@ dependencies = [
     # floors format 0.12.3, whose only move is the release record. It carries our S234 (#14,
     # RM621), S231 (RM619), S240 (RM627), the U+2212 half of S239 (RM626) and the enricher items
     # below; its release record measured no move over 24 reference modules.
-    "just-dna-compiler>=0.12.3,<0.13",
-    "just-dna-format>=0.12.3,<0.13",
+    "just-dna-compiler>=0.13.0,<0.14",
+    "just-dna-format>=0.13.0,<0.14",
     # 0.8.7 for RM444: `lookup_old_assembly`'s trimmed `next_step` (F152) leaves the
     # `ref`/`alts` and overlap wording to upstream's own message, which 0.8.6 lacks.
     # 0.8.8 for RM445: a pull put the hub's release label over kept files it never fetched,
@@ -94,7 +94,7 @@ dependencies = [
     # >=0.12.3: S243 (RM631, a multi-allelic rsID in a gnomAD batch no longer loses the whole
     # link), S242 (RM630, the AlphaGenome check places rsID-only rows), S233 (RM622) and S244
     # (the AVI warning names `cache pull`). It floors duckdb >=1.3.0; our `<2` cap below stands.
-    "just-dna-enricher[atlas]>=0.12.3,<0.13",
+    "just-dna-enricher[atlas]>=0.13.0,<0.14",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling
@@ -192,6 +192,8 @@ build-backend = "uv_build"
 #    on (format's RM344); every just-dna tool on this machine reads that cache, 0.7 ones included.
 # Lift them once nothing on this machine reads the shared cache with duckdb 1.
 constraint-dependencies = ["polars<2", "duckdb<2"]
+# 0.13 probe only (throwaway branch): every published registry client caps format <0.13.
+override-dependencies = ["just-dna-format>=0.13.0,<0.14"]
 
 # Second root module: the EASRP manuscript CLI lives at src/manuscript/,
 # same layout as glucose-forecasting. uv_build defaults to one module named
@@ -242,8 +244,3 @@ include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
 
-# 0.13 consumer preview (throwaway branch, never main): the three tiers by commit.
-[tool.uv.sources]
-just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "schema" }
-just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "compiler" }
-just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "enricher" }
