@@ -14,6 +14,21 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM184 — a drafted panel keeps a trace of the positions the drafter dropped
+
+**State:** unattended · **Owner:** lead · **Opened** 2026-12-24, from [#19](https://github.com/dna-seq/just-module-creator/issues/19)
+
+CPIC marks some haplotype positions with an IUPAC ambiguity code ("either base"). Upstream's CPIC drafter skips them,
+because `HaplotypeRow.allele` takes plain bases only, and the matcher then reads the absent position as the reference
+base: the opposite of what CPIC says. The representation is upstream's (compiler S259) and the matcher's is -lite's;
+both are filed. Ours: once a draft is written, the module keeps no record of what it left out, so a later reader
+cannot tell an "either base" gap from a position CPIC never listed. Build: `draft_from_cpic` (and any drafter whose
+upstream report names dropped positions) appends each dropped haplotype position, with the code CPIC gave, to
+`logs/authoring.log`, and the tool's result names the affected haplotypes. First check what upstream's result
+actually carries for the skip (the issue's answer says a `skipped` list; our `_draft_result` reads `skipped` as a
+bool), and file upstream if the positions are not exposed. Ends when S259 ships and the drafter writes the positions
+itself; then this log line is superseded.
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** unattended: desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
