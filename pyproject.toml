@@ -143,7 +143,7 @@ dependencies = [
     # 0.39.0 (on PyPI 2026-12-21) floors the trio `>=0.12.1,<0.13`, so it moves with the 0.12
     # adoption and the trial override on format comes out; it adds `lane_range` (RM156) and
     # recognises all three 0.12 tables in `specfiles.py` (D2).
-    "just-dna-registry>=0.39.0",
+    "just-dna-registry>=0.42.0,<0.43",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.
@@ -192,8 +192,6 @@ build-backend = "uv_build"
 #    on (format's RM344); every just-dna tool on this machine reads that cache, 0.7 ones included.
 # Lift them once nothing on this machine reads the shared cache with duckdb 1.
 constraint-dependencies = ["polars<2", "duckdb<2"]
-# 0.13 probe only (throwaway branch): every published registry client caps format <0.13.
-override-dependencies = ["just-dna-format>=0.13.0,<0.14"]
 
 # Second root module: the EASRP manuscript CLI lives at src/manuscript/,
 # same layout as glucose-forecasting. uv_build defaults to one module named
