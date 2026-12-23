@@ -115,18 +115,21 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**0.12.3's floor recheck — F191, F258 and F215 are all gone; nothing new filed.** 2026-12-23 16:10-16:18Z,
+**0.12.3's floor recheck — F258 and F215 are gone; F191 is gone only where the `dbsnp_history` lane is held.** 2026-12-23 16:10-16:30Z,
 installed copy 0.48.52, host MCP, unattended. No release since 0.48.52, so the subject is the floor it moved
 (just-dna 0.12.1 → 0.12.3) and the three open findings whose fix was upstream's and pending.
 
-- **F191, both halves.** `lookup_variant(rsid="rs2152382691")` now answers `rsid_state: "withdrawn"`, with
-  `rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"` and `dbsnp_history` in
-  `checked` — the lane the lookup did not consult when F191 was filed (RM515 is in 0.12.3). The wider half went
-  with it: `enrich_module` on two fresh copies of `assets/dbsnp_withdrawn_rsid` writes `withdrawn` online
-  (`authority=ensembl`) and offline (`authority=dbsnp`), both at `6:56464724 C>A`, and both compiles warn the
-  same way with the probe's missing `studies.csv` as the only error. The compile no longer turns on the author's
-  network flag. **Recorded, not filed:** 0.11's *refusal* of such a row is now a warning in both modes, so a
-  module carrying a retracted rsID compiles today where it did not in December.
+- **F191: fixed where the lane is held, alive without it — it stays open, narrowed.** With `dbsnp_history` on
+  this machine, both halves close: `lookup_variant(rs2152382691)` answers `rsid_state: "withdrawn"` with
+  `dbsnp_history` in `checked` (RM515 is in 0.12.3), `enrich_module` writes `withdrawn` online
+  (`authority=ensembl`) as well as offline (`authority=dbsnp`), and both compiles warn alike in **both** modes.
+  Then the question the first pass did not ask: a server of my own with `JUST_DNA_DBSNP_HISTORY_CACHE` at an empty
+  directory (18 lanes, `local: false`) puts the finding straight back — `lookup_variant` says `rsid_state: "live"`,
+  `enrich_module` writes `rsid_status=live` **with no warning of any kind**, and the compile ships the row
+  silently. The lookup does warn there (`rsid_served_without_placement`, naming the lane and
+  `cache pull --only dbsnp_history`); the pass that writes the cell does not, which is the wrong way round. A
+  machine holding every lane is not where an author starts. **Recorded, not filed:** with the lane, 0.11's refusal
+  of such a row is a warning in both modes today.
 - **F258, with the control the F310 lesson demands.** The same `data/interim/r69_rv_invalid`, byte-identical
   since 2026-12-15, still placing rs776994377 in `resolution.csv`: `validate_module` answers the bad cell and
   nothing else, no `derived_row_orphan` anywhere. Absence proves nothing by itself, so two controls: with the row
@@ -135,19 +138,25 @@ installed copy 0.48.52, host MCP, unattended. No release since 0.48.52, so the s
   sentence now says the next enrich drops the row itself and only a `source=manual` one is the author's to
   delete, in place of "Delete those rows".
 - **F215.** Two `enrich_facts` runs on a fresh HFE copy, nothing changed between them: `sources.csv` ends with one
-  ClinGen row, layer `annotation`. The second run still names ClinGen in `sources.gene_metrics` but writes no
-  licence row for it, and `gnomad,gene_metrics` in the same file is the control that the recording path ran.
+  ClinGen row, layer `annotation`. That alone discriminates nothing, since `gnomad,gene_metrics` was already there
+  after run 1. The control that does: on a second fresh copy, `passes=["dosage"]` first, then
+  `passes=["gene_metrics"]` alone — the pass rewriting a table that already carries ClinGen's rows writes
+  `gnomad,gene_metrics` **in that run** and no `clingen,gene_metrics`, though it still reports ClinGen in
+  `sources.gene_metrics`.
 - **F220 cannot be settled in one sitting** and was not: both runs read `clingen_dosage_23 Dec,2026`, so the date
   line never moved and `dosage` stayed at 2. `data/interim/r89_f215` is left as the day-0 baseline; the probe is a
   third run once ClinGen's file date advances.
 
-Copies: `data/interim/r89_f191_on`, `r89_f191_off`, `r89_f258_ctl`, `r89_f258_ctl2`, `r89_f215`. The three
-reference examples carry the recheck sections. The lead moves the three findings; they are marked "to move" in
-`dogfooding.md`, not moved here.
+Copies: `data/interim/r89_f191_on`, `r89_f191_off`, `r89_f191_nolane`, `r89_f258_ctl`, `r89_f258_ctl2`,
+`r89_f215`, `r89_f215b`. The three reference examples carry the recheck sections. **F258 and F215 are marked "to
+move" in `dogfooding.md` for the lead; F191 is not — it is narrowed and stays open.**
+
+**Method, the second time this has cost a correction:** the first pass called F191 and F215 fixed on checks that
+could not have failed — a value read on the one machine that holds every lane, and a licence row that was already
+there. Ask of a green recheck what state would have shown the old behaviour, and put the tool in it.
 
 **Seen on the way, not filed:** `registry_caches(target="test")` now reads `unreachable: []` and `remote_count`
-19 — the polygon has gained `ensembl_rsid_index` and `ipd_imgt_hla` is the only lane it lacks — and
-`release_differs` has grown `pharmvar` to four lanes.
+19 — the polygon has gained `ensembl_rsid_index`, and `ipd_imgt_hla` is the one lane it lacks.
 
 **Waiting on the next release:** F314's fix (`cafb603`, unreleased) is rechecked on the installed copy when it
 ships, never against the checkout. The lead answered the `core.fileMode` note: it stays false, because turning it

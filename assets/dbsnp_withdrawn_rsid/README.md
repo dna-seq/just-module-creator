@@ -67,7 +67,7 @@ dbsnp_history_release dbsnp_157). The compile used the archived dbSNP placement.
 (upstream RM546; the one error left is the missing `studies.csv`). That an unplaced withdrawal still refuses in both
 modes is upstream's word (RM546's changelog entry), not measured here.
 
-## Recheck on 0.48.52 (2026-12-23 16:10-16:18Z, installed copy, host MCP, unattended) — F191 is gone
+## Recheck on 0.48.52 (2026-12-23 16:10-16:30Z, installed copy, unattended) — F191 is gone where the lane is held
 
 Released with just-dna 0.12.3. Two fresh copies of this directory (`data/interim/r89_f191_on`, `r89_f191_off`),
 one `enrich_module` each, then `compile_module(strict=false)` on both.
@@ -77,7 +77,7 @@ one `enrich_module` each, then `compile_module(strict=false)` on both.
 | `offline=false` | `withdrawn` | `ensembl` | warns *"dbSNP retracted rs2152382691 (fetched_at 2026-12-23, dbsnp_history_release dbsnp_157). The compile used Ensembl's placement."* |
 | `offline=true` | `withdrawn` | `dbsnp` | warns the same, *"(fetched_at unknown …). The compile used the archived dbSNP placement."* |
 
-Both place it at `6:56464724 C>A`; the one error on each is the probe's missing `studies.csv`. So the two paths no
+Both place it at `6:56464724 C>A`; the one error on each is the probe's missing `studies.csv`. Both compiles answer the same way under `strict=true`. So the two paths no
 longer disagree, which is what **F191** was: the online run used to write `rsid_status=live` and say nothing.
 `lookup_variant(rsid="rs2152382691")` agrees with them now — `rsid_state: "withdrawn"`, `rsid_live_asked: true`,
 `rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`, and `checked` names
@@ -88,3 +88,19 @@ longer disagree, which is what **F191** was: the online run used to write `rsid_
 README's 0.11 section quotes). Under 0.12.3 neither refuses: the compile warns `rsid_retracted_but_placed` and ships
 the archived placement, and `enrich_module`'s own warning says so and leaves the call to the pilot. A module
 carrying a retracted rsID therefore compiles today where it did not in December.
+
+### Without the `dbsnp_history` lane, F191 survives — and the pass is the quiet one
+
+A machine holding every lane is not the state an author starts in, and the fix above reads the lane. Same installed
+copy, a server of my own over stdio with `JUST_DNA_DBSNP_HISTORY_CACHE` at an empty directory; `registry_caches`
+first, to see `dbsnp_history` `local: false` and 18 lanes rather than 19. A third copy, `data/interim/r89_f191_nolane`:
+
+| call | answer |
+|---|---|
+| `lookup_variant(rsid="rs2152382691")` | `rsid_state: "live"`, `rsid_warning_code: "rsid_served_without_placement"`, `rsid_source_release: null`, `checked` without `dbsnp_history`, and the warning *"dbSNP serves the rsID without a placement. It may be current but placed on no GRCh38 contig or unsupported. There is no readable dbsnp_history lane. Install it with `cache pull --only dbsnp_history`."* |
+| `enrich_module(offline=false)` | `resolution.csv` gets `rsid_status=live`, `authority=ensembl`. **No warning about the rsID at all**, and `stale_rsids` names only the rs332 control |
+| `compile_module(strict=false)` | the row ships; no `rsid_retracted_but_placed`, no mention. The one error is the missing `studies.csv` |
+
+So the lookup now names the gap and its remedy, and the pass that writes the cell says nothing — the reverse of what
+an author needs, since the lookup is advisory and `resolution.csv` is what compiles. `rsid_state` also reads `live`
+in the same answer that says the tool cannot tell; `null` is the shape that reading takes on the registry route.
