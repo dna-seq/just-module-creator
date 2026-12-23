@@ -1332,20 +1332,18 @@ class VariantLookup(BaseModel):
         default=None,
         description="The code of the enricher's rsID warning (a placed-but-withdrawn id, a "
         "history disagreeing with the live answer); its sentence is in `findings`. Null for "
-        "no warning, an rsID not checked, or a registry answer (its route does not carry it "
-        "yet, registry V13): read `rsid_state` and `route` beside it.",
+        "no warning or an rsID not checked: read `rsid_state` beside it.",
     )
     rsid_source_release: str | None = Field(
         default=None,
         description="The dbSNP history release that classified the rsID, when that lane "
-        "did. Null when no history release answered, the rsID was not checked, or the "
-        "registry answered (V13): read `rsid_state` and `route` beside it.",
+        "did. Null when no history release answered or the rsID was not checked: read "
+        "`rsid_state` beside it.",
     )
     rsid_history_targets: list[str] | None = Field(
         default=None,
         description="Where dbSNP history says a merged rsID ended up; more than one is a "
-        "split. `[]` means none reported; null that the rsID was not checked or the "
-        "route does not carry it (the registry's, V13): read `route` beside it.",
+        "split. `[]` means none reported; null that the rsID was not checked.",
     )
     pubmind: list[dict] = Field(
         default_factory=list,
@@ -4050,7 +4048,9 @@ class LaneStatus(BaseModel):
     remote_reason: str | None = Field(
         default=None,
         description="Beside `remote: unreadable`, why the instance could not inspect the "
-        "lane. Otherwise why the instance would decline to acquire the lane (`licence_skip`, "
+        "lane; beside `remote: stale`, the instance's `stale_reason`, naming each parent that "
+        "moved since the lane was built (still held: the operator rebuilds it there with "
+        "`registry warm-caches --lane <name> --apply`). Otherwise why the instance would decline to acquire the lane (`licence_skip`, "
         "futile however often a pull is run), or else why nobody can pull or build it "
         "(upstream's `route_reason`), in the sentence recorded beside the lane upstream. "
         "It is about acquiring the lane, not about whether it is held: beside "

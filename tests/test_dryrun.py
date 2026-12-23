@@ -20,11 +20,14 @@ from just_dna_format.spec import VariantRow
 from just_dna_registry.models.api import (
     AcmgCheck,
     AlleleMismatchEntry,
+    AnswerUsageEntry,
     CheckReport,
+    ClinSigComparisonSummary,
     ClinSigConflictEntry,
     EnrichmentReport,
     FrequencyCheck,
     FunctionConflictEntry,
+    HlaAssignmentSummary,
     IdentifierCheck,
     LiteratureCheck,
     PgxCheck,
@@ -350,6 +353,15 @@ _ONE_EACH = {
         alleles=4, identified=3, complete=False, unmintable_reasons={"no refget table": 1}
     ),
     "notes": ["no local snapshot for ensembl; resolution used the live APIs instead"],
+    "clin_sig_comparison": ClinSigComparisonSummary(compared=0, no_record=1, not_asked=0),
+    "hla_assignment": HlaAssignmentSummary(
+        subjects=2, findings=None, skipped="no_reference", detail="no allele lists held"
+    ),
+    "answer_usage": [
+        AnswerUsageEntry(
+            source="clinvar", release="2026-12-08", stored=12, live=3, store_enabled=True
+        )
+    ],
 }
 
 
@@ -365,6 +377,53 @@ def test_each_field_read_yields_a_line_of_its_own(name: str) -> None:
     filled = _lines(dryrun.read_always_run(EnrichmentReport(**{name: value}), strict=True))
     assert empty == [], "an empty report says nothing"
     assert filled, f"{name} filled alone yields no line"
+
+
+def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they_add() -> None:
+    """Registry 0.40's three always-run fields. An empty conflict list over values ClinVar
+    has no record for is a comparison with nothing; the values never asked reach `notes` as
+    the registry's own sentence, so they get no second line; an HLA check with `findings:
+    null` compared nothing, while `0` is an answer; stored answers are said only where some
+    subject came from one."""
+    def lines(**fields) -> list[str]:
+        return _lines(dryrun.read_always_run(EnrichmentReport(**fields), strict=True))
+
+    conflict = _ONE_EACH["clin_sig_conflicts"]
+    counted = lines(
+        clin_sig_conflicts=conflict,
+        clin_sig_comparison=ClinSigComparisonSummary(compared=7, no_record=0, not_asked=0),
+    )
+    assert counted == [
+        "1 clin_sig call(s) (of 7 compared) disagree with ClinVar — never blocking, and worth "
+        "reading: the compiler leaves your row alone."
+    ]
+    no_record = " ".join(
+        lines(clin_sig_comparison=ClinSigComparisonSummary(compared=0, no_record=3, not_asked=0))
+    )
+    assert "3 authored clin_sig value(s)" in no_record and "no record" in no_record
+    assert lines(
+        clin_sig_comparison=ClinSigComparisonSummary(
+            compared=5, no_record=0, not_asked=2, not_asked_reasons={"no_locus": 2}
+        )
+    ) == [], "the registry's own partial sentence arrives in notes"
+
+    skipped = lines(hla_assignment=_ONE_EACH["hla_assignment"])
+    assert len(skipped) == 1 and "compared none of 2" in skipped[0]
+    assert "no_reference" in skipped[0] and "operator" in skipped[0]
+    clean = HlaAssignmentSummary(subjects=2, findings=0, release="3.62.0", detail="")
+    assert lines(hla_assignment=clean) == [], "0 is an answer: nothing deleted"
+    found = HlaAssignmentSummary(
+        subjects=2, findings=1, release="3.62.0", detail="HLA-B*57:01:99 is not assigned"
+    )
+    assert lines(hla_assignment=found) == [
+        "1 of 2 HLA allele name(s) are deleted or never assigned in IPD-IMGT/HLA 3.62.0: "
+        "HLA-B*57:01:99 is not assigned"
+    ]
+
+    live_only = AnswerUsageEntry(source="ensembl", release="115", stored=0, live=9)
+    assert lines(answer_usage=[live_only]) == [], "every subject asked live: nothing to add"
+    stored = " ".join(lines(answer_usage=[live_only, *_ONE_EACH["answer_usage"]]))
+    assert "clinvar 2026-12-08: 12 stored, 3 live" in stored and "ensembl" not in stored
 
 
 def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:

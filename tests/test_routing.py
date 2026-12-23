@@ -436,13 +436,25 @@ async def test_registry_caches_counts_a_stale_remote_lane_as_held(make_client, m
     a parent that moved since. "Treat it as held": counted in `remote_count`, never listed in
     `unreachable`, which would send an operator to pull a lane the instance has. The 0.39 client
     types `state` as a plain string, so an installed release meets it as soon as an instance
-    serves 0.40."""
+    serves 0.40. Its `stale_reason` (0.40, read from the 0.41 client on) is the row's
+    `remote_reason`: the sentence below is the shape of the enricher's MITOMAP increment's."""
     lane = next(lane for lane in routing.CACHE_LANES if not routing.lane_presence(lane)[0]).name
+    why = (
+        "the clinvar parent has moved since this increment was built (pinned 2026-12-01, "
+        "now 2026-12-08); rebuild it with `just-dna-enricher mitomap miss`"
+    )
     report = registry_api.CacheStatusReport(
         enricher_available=True,
         declared_use="research",
         lanes=[
-            registry_api.CacheLaneStatus(name=lane, serves="test", state="stale", route="local")
+            registry_api.CacheLaneStatus(
+                name=lane,
+                serves="test",
+                state="stale",
+                route="local",
+                stale_reason=why,
+                route_reason="nothing publishes it",
+            )
         ],
     )
 
@@ -455,10 +467,12 @@ async def test_registry_caches_counts_a_stale_remote_lane_as_held(make_client, m
         found = (await client.call_tool("registry_caches", {"target": "test"})).data
     row = next(r for r in found.lanes if r.lane == lane)
     assert row.remote == "stale" and row.local is False
+    assert row.remote_reason == why
     assert found.remote_count == 1
     assert lane not in found.unreachable
     description = models.LaneStatus.model_fields["remote"].description or ""
     assert "stale" in description
+    assert "stale_reason" in (models.LaneStatus.model_fields["remote_reason"].description or "")
 
 
 async def test_registry_caches_says_which_release_each_side_holds(make_client, monkeypatch):
@@ -1319,16 +1333,39 @@ def test_the_rsid_warning_code_release_and_merge_targets_cross_the_local_seam():
     unchecked = routing.variant_fields(VariantHint(rsid="rs4988235"), proxied=False)
     assert unchecked["rsid_history_targets"] is None, "no status: not reported, not none"
 
-    # The registry's route does not carry them (V13): null, never an empty answer.
+    # Registry 0.40 closed V13: its route carries the three, flattened. An rsID it never
+    # checked arrives with `[]` targets and no state, which is no answer: null, as here.
     there = routing.variant_fields(
-        registry_api.VariantHintReport(rsid="rs1801133", rsid_state="merged"), proxied=True
+        registry_api.VariantHintReport(
+            rsid="rs7412",
+            rsid_state="merged",
+            rsid_source_release="dbsnp_157",
+            rsid_history_targets=["rs3978522", "rs3978589"],
+        ),
+        proxied=True,
     )
     assert there["rsid_state"] == "merged", "the instrument"
-    assert (
-        there["rsid_warning_code"],
-        there["rsid_source_release"],
-        there["rsid_history_targets"],
-    ) == (None, None, None)
+    assert (there["rsid_source_release"], there["rsid_history_targets"]) == (
+        "dbsnp_157",
+        ["rs3978522", "rs3978589"],
+    )
+    coded = routing.variant_fields(
+        registry_api.VariantHintReport(
+            rsid="rs1801133",
+            rsid_state="live",
+            rsid_warning=str(disagrees),
+            rsid_warning_code=disagrees.code,
+        ),
+        proxied=True,
+    )
+    assert (coded["rsid_warning_code"], coded["rsid_history_targets"]) == (
+        "rsid_currency_disagrees",
+        [],
+    )
+    never = routing.variant_fields(
+        registry_api.VariantHintReport(rsid="rs4988235", rsid_history_targets=[]), proxied=True
+    )
+    assert never["rsid_history_targets"] is None, "no state: not reported, not none"
     for name in ("rsid_warning_code", "rsid_source_release", "rsid_history_targets"):
         assert name in models.VariantLookup.model_fields
 
@@ -2414,5 +2451,6 @@ def test_every_field_of_the_registrys_lane_and_variant_answers_is_read_or_left_o
     assert set(proxy.LANE_READ) | set(proxy.LANE_LEFT_OUT) == lane
     assert not set(proxy.LANE_READ) & set(proxy.LANE_LEFT_OUT)
     variant = set(registry_api.VariantHintReport.model_fields)
-    assert {"rsid", "source", "rsid_live_asked"} <= variant, "the instrument"
-    assert set(routing.VARIANT_HINT_READ) == variant
+    assert {"rsid", "source", "rsid_live_asked", "rsid_warning_code"} <= variant, "the instrument"
+    assert set(routing.VARIANT_HINT_READ) | set(routing.VARIANT_HINT_LEFT_OUT) == variant
+    assert not set(routing.VARIANT_HINT_READ) & set(routing.VARIANT_HINT_LEFT_OUT)

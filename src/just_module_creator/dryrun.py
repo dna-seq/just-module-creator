@@ -30,8 +30,11 @@ from just_dna_registry.config import Settings as RegistryServerSettings
 from just_dna_registry.models.api import (
     AcmgCheck,
     AlleleMismatchEntry,
+    AnswerUsageEntry,
+    ClinSigComparisonSummary,
     EnrichmentReport,
     FrequencyCheck,
+    HlaAssignmentSummary,
     IdentifierCheck,
     LaneAgreementCheck,
     LiteratureCheck,
@@ -308,6 +311,9 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "par_twins_dropped",
         "vrs",
         "notes",
+        "clin_sig_comparison",
+        "hla_assignment",
+        "answer_usage",
     }
 )
 
@@ -529,6 +535,70 @@ def cache_remedy_misapplied(
     )
 
 
+def _clin_sig_comparison(c: ClinSigComparisonSummary | None, out: AlwaysRunReading) -> None:
+    """Registry 0.40: what the clin_sig cross-check compared, beside the conflicts it found.
+
+    Null means it did not run, which `clin_sig_not_checked` says. The values it never asked
+    reach `notes` as the registry's own "partial" sentence, so they are not said twice here; the
+    ones ClinVar holds no record for are said nowhere else, and an empty conflict list over them
+    is a comparison with nothing, never agreement.
+    """
+    if c is None:
+        return
+    if c.no_record:
+        out.unchecked.append(
+            f"{c.no_record} authored clin_sig value(s) were put to ClinVar, which holds no record "
+            "at their coordinates: nothing was compared for them, so no conflict is not agreement."
+        )
+
+
+def _hla_assignment(h: HlaAssignmentSummary | None, out: AlwaysRunReading) -> None:
+    """Registry 0.40: whether the module's HLA allele names are ones IPD-IMGT/HLA assigns.
+
+    Null when the module authors no HLA allele name. `findings: null` means nothing was
+    compared (`skipped` says why), never none found.
+    """
+    if h is None:
+        return
+    if h.findings is None:
+        why = h.skipped or "no reason given"
+        operator = (
+            " Only the instance's operator can build the allele lists."
+            if h.skipped == "no_reference"
+            else ""
+        )
+        out.unchecked.append(
+            f"the HLA allele-name check compared none of {h.subjects} name(s) ({why}).{operator} "
+            f"{h.detail}".rstrip()
+        )
+        return
+    if h.findings:
+        against = f" {h.release}" if h.release else ""
+        out.non_blocking.append(
+            f"{h.findings} of {h.subjects} HLA allele name(s) are deleted or never assigned in "
+            f"IPD-IMGT/HLA{against}: {h.detail}"
+        )
+
+
+def _answer_usage(usage: Sequence[AnswerUsageEntry], out: AlwaysRunReading) -> None:
+    """Registry 0.40: which subjects came from the instance's stored answers, per source.
+
+    Said only where some did: a stored answer is as old as its release, so a check answered
+    from one says what that release said, not what the source says today.
+    """
+    stored = [u for u in usage if u.stored]
+    if not stored:
+        return
+    each = [
+        f"{u.source} {u.release or '(release not stated)'}: {u.stored} stored, {u.live} live"
+        for u in sorted(stored, key=lambda u: (u.source, u.release or ""))
+    ]
+    out.non_blocking.append(
+        "some subjects were answered from the registry's stored answers rather than asked live "
+        f"({_listed(each, '; ')}); a stored answer is as old as its release."
+    )
+
+
 def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     """Project the tier every `registry_check` runs, whatever passes were asked for.
 
@@ -631,10 +701,18 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
             f"the ClinVar clin_sig cross-check did not run: {e.clin_sig_not_checked}"
         )
     if e.clin_sig_conflicts:
-        out.non_blocking.append(
-            f"{len(e.clin_sig_conflicts)} clin_sig call(s) disagree with ClinVar — never blocking, "
-            "and worth reading: the compiler leaves your row alone."
+        of = (
+            f" (of {e.clin_sig_comparison.compared} compared)"
+            if e.clin_sig_comparison is not None
+            else ""
         )
+        out.non_blocking.append(
+            f"{len(e.clin_sig_conflicts)} clin_sig call(s){of} disagree with ClinVar — never "
+            "blocking, and worth reading: the compiler leaves your row alone."
+        )
+    _clin_sig_comparison(e.clin_sig_comparison, out)
+    _hla_assignment(e.hla_assignment, out)
+    _answer_usage(e.answer_usage, out)
     if e.par_twins_dropped:
         out.non_blocking.append(
             f"{len(e.par_twins_dropped)} pseudoautosomal spelling(s) were recorded once on X and "

@@ -80,12 +80,12 @@ _WHOLE_REWRITE = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_call
 _ARCHIVE_PREFIX = "derived/"
 
 
-#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39), and those left out with the
+#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39; `stale_reason` 0.40), and those left out with the
 #: reason; `tests/test_routing.py` holds the two to the model, so a field the registry adds
 #: arrives as a failing test rather than as a silently dropped answer.
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
-     "provision_lanes", "provision_mb", "release", "release_unreadable"}
+     "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason"}
 )
 LANE_LEFT_OUT: dict[str, str] = {
     "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
@@ -121,8 +121,12 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
         # Registry 0.39 (E1): an instance that could not inspect a lane says so as
         # `state: unreadable` with the cause and remedy beside it. That comes first: it is
         # why the lane is not held there, which outranks why it could not be fetched again.
+        # Registry 0.40: beside `state: stale`, why the lane no longer matches its parents,
+        # naming each moved parent. It is why the lane is held but out of date, which says
+        # more to the reader than why it could not be fetched again.
         return (
             getattr(far, "unreadable_reason", None)
+            or getattr(far, "stale_reason", None)
             or getattr(far, "licence_skip", None)
             or getattr(far, "route_reason", None)
         )
