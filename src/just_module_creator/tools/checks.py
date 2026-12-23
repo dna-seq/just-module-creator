@@ -91,7 +91,6 @@ from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
 from just_dna_format.layout import sidecar_write_path
 from just_dna_format.pgx import AlleleFunctionRow
-from just_dna_format.spec import VariantRow
 from just_dna_format.spelling import gene_key
 from mcp.types import ToolAnnotations
 
@@ -612,30 +611,10 @@ IMPACT_FIELDS: dict[str, str] = {
 }
 
 
-#: Upstream's reason for a row with no snapshot answer, which 0.12.3 also gives a row it never
-#: looked up (compiler S242 part 2, sized into 0.13: a reason of its own).
-ABSENT_FROM_SNAPSHOT = "absent_from_snapshot"
-
-
-def _absent_rsid_only(rows: list[VariantRow], unanswered: list[tuple[str, str]]) -> list[str]:
-    """rsID-only rows upstream answered `absent_from_snapshot`, a reason with two readings.
-
-    Since compiler RM630 (0.12.3, our F305) an rsID-only row is scored at its `resolution.csv`
-    placement, labelled by its rsID, but only where that names a usable locus and the row's
-    genotype calls one of the locus's ALTs; otherwise it is never looked up and still comes back
-    `absent_from_snapshot`, the reason a looked-up absence gets. Telling the two apart would mean
-    copying upstream's private placement rule, so this names the rows and the report says both
-    readings. `tests/test_checks.py` runs upstream on an unresolved rsID-only row and goes red
-    once upstream gives it a reason of its own (S242 part 2, their 0.13), when this comes out.
-    """
-    absent = {label for label, why in unanswered if why == ABSENT_FROM_SNAPSHOT}
-    return sorted(
-        {
-            row.rsid
-            for row in rows
-            if row.rsid in absent and not (row.chrom and row.start and row.ref and row.alts)
-        }
-    )
+#: Upstream's reason for a row it never looked up (compiler RM630, 0.13; our F305 part 2): an
+#: rsID-only row `resolution.csv` places at no usable locus, or whose genotype calls none of the
+#: locus's ALTs. `absent_from_snapshot` now means looked up and absent, and nothing else.
+UNPLACED = "unplaced"
 
 
 def _impact_next_step(report: VariantImpactReport) -> str:
@@ -686,14 +665,11 @@ def _impact_reading(report: VariantImpactReport) -> str:
                 f"({', '.join(both[:5])}{' and more' if len(both) > 5 else ''}): a decided row "
                 "left unrefined, or another row of the same variant with no answer."
             )
-    if report.absent_rsid_only:
+    if unplaced := report.unanswered_by_reason.get(UNPLACED):
         head += (
-            f" {len(report.absent_rsid_only)} rsID(s) whose rsID-only rows came back "
-            f"{ABSENT_FROM_SNAPSHOT} (`absent_rsid_only`): each was either looked up and absent, "
-            "or never looked up "
-            "because `resolution.csv` names no usable locus or the row's genotype calls none of "
-            "the locus's ALTs (a reference-homozygous row, for one). Upstream gives both the same "
-            "reason until compiler 0.13, and this report cannot tell them apart."
+            f" {unplaced} {UNPLACED} entries were never looked up: `resolution.csv` places their "
+            "rsID at no usable locus, or the row's genotype calls none of the locus's ALTs (a "
+            "reference-homozygous row, for one)."
         )
     if report.findings:
         head += (
@@ -1637,7 +1613,6 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         report = VariantImpactReport(
             spec_dir=str(target),
             subjects=result.subjects,
-            absent_rsid_only=_absent_rsid_only(rows, list(result.unanswered)),
             decided=list(result.decided),
             straddling=list(result.straddling),
             refined=list(result.refined),

@@ -236,7 +236,8 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     be checked against its abstract. True when the abstract is what came back; false beside a
     quote this call checked in PMC's copy of the whole article. The note is produced here by
     upstream's own `lookup_citation`, only its two clients stubbed, so a reworded note fails this
-    test instead of slipping past `quotes.NOT_OPEN_ACCESS`."""
+    test instead of slipping past `quotes.NOT_OPEN_ACCESS`, the code it carries since
+    enricher 0.13 (RM634)."""
 
     def fulltext(services, *, pmid, pmcid, doi, max_chars):
         return FullTextResult(pmid=pmid, retrieved=True, text=text, text_source=source)
@@ -257,7 +258,8 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     assert out.refused is None and out.rows_written >= 1 and out.text_source == source
     messages = [f.message for f in out.findings]
     assert any("existence is not identity" in m for m in messages), "upstream's lookup ran"
-    upstreams = [m for m in messages if m == quotes.NOT_OPEN_ACCESS]
+    upstreams = [f for f in out.findings if f.code == quotes.NOT_OPEN_ACCESS]
+    assert all(f.source == "upstream" for f in upstreams)
     ours = [
         f for f in out.findings if f.source == "just-module-creator" and "open access" in f.message
     ]

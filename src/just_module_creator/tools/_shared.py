@@ -238,13 +238,17 @@ def to_findings(items: Any) -> list[LintFinding]:
         # The registry's reports carry findings as plain dicts (`VariantHintReport.findings`),
         # where `getattr` reads nothing: every one arrived as `info` with its dict as the
         # message, a PubMind `warning` among them (F194). Read a mapping by key.
+        # Since format 0.13 a message may be a `CodedWarning`, a `str` whose `.code` names it;
+        # the registry's dict findings carry the code as a key (its 0.42).
+        message = _field(f, "message", str(f))
         out.append(
             LintFinding(
                 source=UPSTREAM,
                 row=_field(f, "row", None),
                 column=_field(f, "column", None),
                 level=_field(f, "level", "info"),
-                message=_field(f, "message", str(f)),
+                message=message,
+                code=_field(f, "code", None) or getattr(message, "code", None),
                 line=_field(f, "line", None),
             )
         )

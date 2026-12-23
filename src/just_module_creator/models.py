@@ -663,6 +663,13 @@ class LintFinding(BaseModel):
             "did not locate one; never inferred from `row` here."
         ),
     )
+    code: str | None = Field(
+        default=None,
+        description=(
+            "The warning code upstream named this finding with (`citation_not_open_access`, "
+            "...), stable where the sentence is reworded. null when upstream gave none."
+        ),
+    )
     on_this_surface: str | None = Field(
         default=None,
         description=(
@@ -5343,8 +5350,8 @@ class UnansweredVariant(BaseModel):
     reason: str = Field(
         description="Why there is no answer, as upstream gives it (`absent_from_snapshot`, "
         "`offline`, `no_client`, `not_scored`, a could-not-ask reason, ...). None of them "
-        "is a zero, and `absent_from_snapshot` on a row in `absent_rsid_only` may mean never "
-        "looked up."
+        "is a zero. `unplaced` is a row never looked up (no usable `resolution.csv` locus, or "
+        "a genotype calling none of the locus's ALTs); `absent_from_snapshot` was looked up."
     )
 
 
@@ -5361,14 +5368,6 @@ class VariantImpactReport(BaseModel):
         "denominator** the attestation publishes. An rsID-only row is labelled by its rsID, "
         "and scored at its `resolution.csv` placement (overrides applied) where that names a "
         "usable locus and the row's genotype calls one of the locus's ALTs."
-    )
-    absent_rsid_only: list[str] = Field(
-        default_factory=list,
-        description="rsID-only rows (no authored chrom/start/ref/alts) answered "
-        "`absent_from_snapshot`, one entry per rsID (rows sharing an rsID are one entry). "
-        "Each was either looked up and absent, or never "
-        "looked up (no usable `resolution.csv` locus, or a genotype calling none of the "
-        "locus's ALTs): upstream gives both one reason until compiler 0.13 separates them.",
     )
     decided: list[str] = Field(
         default_factory=list,
