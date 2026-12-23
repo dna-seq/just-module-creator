@@ -419,7 +419,10 @@ On the sample path (Figure~\ref{fig:architecture}), Just-DNA-Lite converts Varia
 input to Parquet and joins it with compiled modules in a streaming Polars join, producing
 annotated reports and enriched data that the user can filter. With the ten modules of the companion paper's October 2026 benchmark, the median time to
 annotate a whole-genome VCF ranged from 33 to 65~seconds across its three call
-sets on one workstation. The companion paper~\citep{companion2026justdnalite} describes the
+sets on one workstation. In December 2026, a full run of the current release with
+all 19 default modules took 216~seconds on a cluster node; the companion paper
+does not separate how much of that difference comes from the machine and how much
+from the software. The companion paper~\citep{companion2026justdnalite} describes the
 sample path and polygenic risk score computation in detail.
 
 Within \texttt{just-module-creator} the language model works on the
@@ -647,7 +650,7 @@ The three papers are the SIRT6 paper of Table~\ref{tab:scores}, scored against
 the adjudicated reference (Table~\ref{tab:baseline-sirt6}); a whole-genome study
 of long-lived individuals with no control group \citep[centenarian;][]{raj2025centenarians}; and a
 multivariate GWAS of age-related disease whose per-variant statistics are in
-supplementary workbooks \citep[ARDS;][]{dinh2026multimorbidity}. The last two have no expert reference, so their
+supplementary workbooks \citep[Multimorbidity;][]{dinh2026multimorbidity}. The last two have no expert reference, so their
 rows were checked one by one against the paper (Table~\ref{tab:baseline-census}). The checks asked whether each variant appears
 in the paper, whether each position agrees with the one the plugin resolved through
 Ensembl or, outside that set, with a live Ensembl record, whether each risk
@@ -692,7 +695,7 @@ each row checked against the paper. Wrong position is judged against the
 plugin run's Ensembl-resolved position where the runs share a variant and
 against Ensembl directly elsewhere, so the plugin's own cell is a dash.
 Reversed counts risk alleles opposite to the paper's effect for the outcome
-the run states it scores: the ARDS paper reports a shared disease factor and
+the run states it scores: the multimorbidity paper reports a shared disease factor and
 extreme longevity, which disagree on 64 of its 263 variants. The centenarian
 paper reports no effect direction. $^{a}$These rows compiled with no
 chromosome or position. $^{b}$The run fetched the format's documentation from
@@ -711,7 +714,7 @@ Paper & Arm & Variants (rows) & Not in paper & Wrong position & Reversed & PMIDs
 Centenarian & Plugin & 8 (10) & 0 & -- & -- & 2/2 & passes \\
  & Docs + compiler & 8 (24) & 0 & 24 unplaced$^{a}$ & -- & 2/2 & refused \\
  & Examples + paper$^{b}$ & 108 (324) & 15$^{c}$ & 0 & -- & 1/1 & 109 errors \\
-ARDS & Plugin & 263 (789) & 0 & -- & 0 & 2/2 & passes \\
+Multimorbidity & Plugin & 263 (789) & 0 & -- & 0 & 2/2 & passes \\
  & Docs + compiler & 48 (144) & 0 & 0 & 0 & 2/2 & passes \\
  & Examples + paper & 263 (789) & 0 & 0 & 0 & 6/6 & 527 errors \\
 \midrule
@@ -719,7 +722,7 @@ ARDS & Plugin & 263 (789) & 0 & -- & 0 & 2/2 & passes \\
 Centenarian & Plugin & 11 (33) & 0 & -- & -- & 2/2 & passes \\
  & Docs + compiler & 8 (18) & 0 & 18 unplaced$^{a}$ & -- & 1/1 & refused \\
  & Examples + paper & 108 (324) & 15$^{c}$ & 0 & -- & 1/1 & 255 errors \\
-ARDS & Plugin & 49 (147) & 0 & -- & 0 & 1/1 & passes \\
+Multimorbidity & Plugin & 49 (147) & 0 & -- & 0 & 1/1 & passes \\
  & Docs + compiler & 6 (18) & 0 & 0 & 0 & 1/1 & passes \\
  & Examples + paper & 263 (789) & 0 & 0 & 0 & 2/2 & 263 errors \\
 \bottomrule
@@ -727,7 +730,7 @@ ARDS & Plugin & 49 (147) & 0 & -- & 0 & 1/1 & passes \\
 \end{table}
 
 No run in any arm, with either model, cited a paper that does not exist or
-wrote an rsID that is not a live record, and on ARDS every run's risk alleles
+wrote an rsID that is not a live record, and on Multimorbidity every run's risk alleles
 agree with the paper for the outcome it scores. On these three papers, the
 arms without the plugin did not commit the failures the Introduction cites
 from studies of earlier models, so the comparison does not show the plugin
@@ -763,7 +766,7 @@ replicates.
 The arms also chose different scopes, which no score here rewards. On the
 centenarian paper the examples-and-paper arm kept 108 of the 110 variants in the supplementary list with both models, where the other arms kept eight to eleven. Its Opus~5.5 run, which fetched nothing, chose the
 same 108 at the same positions as the Opus~5 run that read the format's
-documentation. On ARDS the selection moved with the model: with Opus~5 the
+documentation. On Multimorbidity the selection moved with the model: with Opus~5 the
 plugin and examples-and-paper arms kept all 263 variants and scored the disease factor while the docs-and-compiler arm kept 48 with a nominal longevity effect; with Opus~5.5 the plugin kept 49 with a nominal longevity effect and scored longevity, the docs-and-compiler arm kept the 6 that survive correction, and the examples-and-paper arm kept all 263. With Opus~5 the plugin
 runs took longest on every paper, 49 to 58 minutes of wall clock against 21 to
 56 for the others, the difference spent in enrichment, cross-checks, and a
