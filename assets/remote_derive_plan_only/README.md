@@ -30,6 +30,11 @@ comes back `failed`, from the instance's own enricher:
             client. Install it with `pip install 'just-dna-enricher[atlas]'` …"}
 ```
 
+`plan_only` was sent: the client appends it as a query parameter (`just_dna_registry/client.py`, *"sent only when
+asked, so an older server is not handed a word it ignores"*), so what came back is the instance's answer to a
+plan, not a flag dropped on our side — and a call that only prices an interval should not need the Atlas client
+the refusal names.
+
 So **the `planned` arm is unexercised**: no instance reachable from here can plan that pass today. Production was
 not tried, because `remote_derive` uploads the authored spec and that would send a probe module to the production
 instance.

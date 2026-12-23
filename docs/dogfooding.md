@@ -14,32 +14,37 @@ is usable, and what is missing.
 
 ---
 
-## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
+## F318 — a GWAS pass that wrote 225 rows to disk reports `rows: null`, `covered: []` and `missing: []`
 
-**Found:** 2026-12-23 21:00-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
-**Severity:** medium (an author re-reads the report of a run that asked nothing and sees a module with no
-associations; `unanswered: []` is the field added this release to prevent exactly that reading) · **Status:**
-open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three fields' types in `models.py`).
-Asset `assets/gwas_failed_pass_lists`.
+**Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
+**Severity:** medium (the report denies a sidecar the same call wrote, and the sidecar is merge-not-clobber, so a
+re-run will not redo it) · **Status:** open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the
+three list fields' types in `models.py`). Asset `assets/gwas_failed_pass_lists`.
 
-Two runs on the same two-rsID module, differing only in whether the Catalog answered:
+Two runs on the same two-rsID module (rs1421085, and rs2152382691 which the Catalog holds nothing for), differing
+only in whether a study-facts call met the Catalog's rate limit:
 
-| | the Catalog answered 429 | the pass completed |
+| | run 1, 429 on a study's ancestries page | run 2, completed |
 |---|---|---|
 | `success` | `false` | `true` |
 | `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
 | `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
+| `gwas_effects.csv` on disk | **written: 224 associations plus the `not_found` row** | the same 225 lines |
 
-The integers are deliberate: the failure arm omits them and the comment above it says why — *"`0` would be a real
-answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits the three
-lists too, but they are `list[str]`, so omitting them yields `[]`, and `[]` is an answer. The completing run is
-the control: the lists do fill, so their emptiness in the failed run is not a property of the module.
+The two files differ only in their `fetched_at` column. So the failed run did the work, wrote the table, and then
+reported no rows, no covered rsID and no missing one.
 
-`unanswered` is the field this release added so that an unchecked rsID is never read as an absent one; on the one
-run where every rsID went unchecked, it says none did.
+The integers are deliberate, and right: the failure arm omits them, under a comment saying *"`0` would be a real
+answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits `covered`,
+`missing` and `unanswered` too — but those are `list[str]`, not `list[str] | None`, so omitting them yields `[]`,
+which is an answer rather than a silence. `unanswered` is the field this release added so an unchecked rsID is
+never read as an absent one; here it says none went unchecked on the run that could not say.
 
-Not the same thing as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing
-in our surface sets the Catalog's timeout, so provoking one means hammering EBI.
+What it costs the author: `gwas_effects.csv` is merge-not-clobber (the tool's own note says so), so a re-run after
+this report keeps the rows already written and the module quietly carries a table its report never mentioned.
+
+Not the same as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing in our
+surface sets the Catalog's timeout, so provoking one means hammering EBI.
 
 ---
 
@@ -61,6 +66,11 @@ deployment), with a wording mitigation possible here. To the liaison. Asset `ass
 start=53767032, end=53767052)` against that same instance, minutes later, comes back with that pass
 `status: "failed"` and the instance's own reason: *"no Atlas client, so nothing was queried: the `[atlas]` extra
 is not installed… Install it with `pip install 'just-dna-enricher[atlas]'`."*
+
+`plan_only` does reach the instance: the client appends it as a query parameter (`just_dna_registry/client.py`,
+*"sent only when asked, so an older server is not handed a word it ignores"*), so this is the instance's answer
+to a plan, not a flag we dropped — and a plan that only prices an interval should not need the Atlas client the
+refusal names.
 
 The field's description is about the caching proxy's operator-gated legs, which is a different mechanism from the
 enricher the derive route runs server-side — but the field names the pass, by the same command name `passes`
