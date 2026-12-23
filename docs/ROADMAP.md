@@ -35,10 +35,10 @@ client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted
 
 ## RM180 — adopt just-dna 0.13
 
-**State:** open: lands once a just-dna-registry release admits `just-dna-format` 0.13 (every client up to 0.40.1
-caps it `<0.13`, so `uv lock` has no solution; compiler 0.13.0 is on PyPI since 2026-12-23 05:56 UTC); a preview build
-on the liaison's `liaison/preview-0.13` (`675d8e9`, the cap overridden there only) is unattended meanwhile ·
-**Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+**State:** unattended: built on a branch from the liaison's `liaison/preview-0.13` (`675d8e9`, the registry cap
+overridden there only); it lands on main once a just-dna-registry release admits `just-dna-format` 0.13 (every client up
+to 0.40.1 caps it `<0.13`, and 0.41 stays on 0.12: 0.13 gets a registry minor of its own, numbered by their pm, 654210825);
+compiler 0.13.0 is on PyPI since 2026-12-23 05:56 UTC · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, complete for preview at `d537508f`, is the checklist (D4). Format first: a 0.12 format refuses
 every 0.13 `VerificationRecord` (RM560's `drafted_copies`), so a module enriched under 0.13 reaches us unreadable until
