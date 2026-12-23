@@ -16,7 +16,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   workaround of theirs (CLAUDE.md §8), and the fix is in their next patch.
 - **Still waiting on the person**: their ✅ per logo badge in DM (desk #927 block below). `/sources/just-module-creator-rm31`
   is their move, desk #944 (the sysadmin's); untouched.
-- **Filler, unattended**: the inline-import hoist in `tests/` (block below). Kit pin v0.1.405; v0.1.406 next.
+- **F314 fixed** (cafb603, unreleased): a dismissal names both causes and the measured wait. The tester's five
+  probes of 0.48.52 all held (4ce7d2f). RM180 now waits on a registry client admitting format 0.13 (liaison 654206679).
+- **Filler, unattended**: the inline-import hoist in `tests/` (block below). Kit pin v0.1.406. The suite took 18 min
+  this morning (1667 passed): the box is busy, so run it in the background.
 
 **State at 2026-12-22 ~19:10 CET (october lead, session 21b84a1d), the person away:**
 
