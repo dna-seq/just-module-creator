@@ -9,6 +9,17 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM183 — pyright clean against upstream's `py.typed` (RM544)
+
+**State:** done in 6e7e3be6 (on `adopt-0.13`, released with RM180), residuals: none. pyright reported 46 errors (26 in `src/`, 20 in
+`tests/`), almost all `reportPrivateImportUsage` now that format, compiler and enricher 0.13 ship `py.typed` (their
+RM544); a few are type mismatches on the newly typed `Vocabulary`, `AuthoringReference` and `EuropePmcRecord`. Import
+each name from the module that exports it (or from upstream's public re-export), type the rest; never `# type: ignore`
+a name upstream keeps private: ask the liaison to file it. The 0.13 ledger's three RM544 rows are `owed: RM183`; the
+release says "adopted" only once they are carried · **Owner:** lead · **Opened** 2026-12-23, the 0.13 ledger
+
+Every name had a public home in the module that defines it, so none went to the liaison and nothing is `# type: ignore`d; pyright reports 0 errors and the three ledger rows are carried.
+
 ## RM179 — adopt just-dna-registry 0.40
 
 **State:** superseded by RM180: the registry goes 0.39 -> 0.41 (2026-12-25 03:00 CET) -> 0.42 (2026-12-26 03:00 CET,
