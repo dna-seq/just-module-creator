@@ -20,6 +20,8 @@ from types import SimpleNamespace
 
 import anyio
 import httpx
+import just_dna_enricher.download as upstream_download
+import just_dna_enricher.ensembl as upstream_ensembl
 import just_dna_enricher.expression as upstream_expression
 import just_dna_enricher.prs_supplement_draft as upstream_supplement
 import just_dna_format.verification as upstream_verification
@@ -56,11 +58,11 @@ from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
-from just_dna_enricher.verification import read_verification
 from just_dna_enricher.vrs import MintResult
 from just_dna_format.findings import CodedWarning
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
+from just_dna_format.verification import read_verification
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
@@ -3866,8 +3868,8 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     coefficient (counted apart), and a note on a written term (`indel event needs review`).
     Held against upstream's own counters in its summary line, not against our name list."""
     monkeypatch.setattr(upstream_supplement, "resolve_ensembl_reference", lambda: None)
-    monkeypatch.setattr(upstream_supplement.download, "ensure_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(upstream_supplement.ensembl, "EnsemblResolver", _PlacingResolver)
+    monkeypatch.setattr(upstream_download, "ensure_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(upstream_ensembl, "EnsemblResolver", _PlacingResolver)
     spec = tmp_path / "spec"
     spec.mkdir()
     shutil.copy(REFERENCE_EXAMPLES.parent / "fto_bmi" / "module_spec.yaml", spec)

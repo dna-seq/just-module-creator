@@ -40,17 +40,18 @@ from typing import Any
 #:      provisioning_closure); print('ok')"
 #:
 #: Run 2026-09-12, verbatim: `ok`. Checked against the wheel and not the sibling tree,
-#: because a checkout says nothing about what an install has.
+#: because a checkout says nothing about what an install has. `LicenseRefusal` and
+#: `check_declared_use` come from `licensing`, which defines them: `caches` only imports
+#: them, and since 0.13 ships `py.typed` the type checker calls that import private (RM183).
 from just_dna_enricher.caches import (
-    LicenseRefusal,
     RebuildRequest,
-    check_declared_use,
     lane_status,
     parent_snapshots,
     prepare_lane,
     provisioning_closure,
     rebuild_lane,
 )
+from just_dna_enricher.licensing import LicenseRefusal, check_declared_use
 
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import CachePlan, CachePlanLane

@@ -246,8 +246,9 @@ def litvar_allele_ids(client: LitvarClient, rsid: str) -> RsidAlleleIds:
         log.warning("LitVar could not answer for %s (%s)", rsid, exc)
         reason = "index_retired" if could_not_ask_reason(exc) == RETIRED else "index_unreachable"
         return RsidAlleleIds(rsid=rsid, state="unchecked", caids=None, reason=reason)
-    raw = detail.get("clingen_ids") or []
-    caids = sorted({str(c).strip().upper() for c in raw if str(c).strip()})
+    raw = detail.get("clingen_ids")
+    listed = raw if isinstance(raw, list) else []
+    caids = sorted({str(c).strip().upper() for c in listed if str(c).strip()})
     return RsidAlleleIds(
         rsid=rsid,
         state="listed" if caids else "indexed_without_ids",

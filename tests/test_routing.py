@@ -28,12 +28,13 @@ import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
+from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.key_compare import lane_compare
-from just_dna_enricher.lookup import RsidStatus, VariantHint
+from just_dna_enricher.lookup import VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.findings import CodedWarning
 from just_dna_format.layout import sidecar_write_path
-from just_dna_format.spec import PanelProvenance
+from just_dna_format.manifest import PanelProvenance
 from just_dna_registry.client import RegistryClient, VersionMismatchError
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
@@ -1035,7 +1036,7 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
     """
     import dataclasses
 
-    from just_dna_enricher.lookup import CitationHint, RsidStatus, VariantHint
+    from just_dna_enricher.lookup import CitationHint, VariantHint
 
     reads: list[tuple[Any, set[str]]] = [
         # routing.variant_fields, local branch — plus `snapshots`, which is READ to reverse
@@ -1235,8 +1236,6 @@ def test_the_local_translation_flattens_the_enrichers_own_status_object():
     `RsidStatus` is a nested object there and two flat fields on the far side; a reader
     that only knew one shape would return `rsid_state=None` for a merged rsID.
     """
-    from just_dna_enricher.lookup import RsidStatus, VariantHint
-
     from just_module_creator import routing as r
 
     hint = VariantHint(
@@ -1566,7 +1565,7 @@ async def test_a_registry_report_with_no_locus_falls_back_live_and_says_so(
 
     live = VariantHint(
         rsid="rs2152382691",
-        loci=[{"chrom": "6", "start": 56464724, "ref": "C", "alts": ["A"]}],
+        loci=[{"chrom": "6", "start": 56464724, "ref": "C", "alts": "A"}],
     )
     asked_live: list[bool] = []
 

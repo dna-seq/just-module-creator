@@ -32,7 +32,7 @@ from pathlib import Path
 
 import yaml
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
-from just_dna_format.spec import PanelProvenance
+from just_dna_format.manifest import PanelProvenance
 
 from just_module_creator.overrides import utc_now
 from just_module_creator.tools.provenance import append_move

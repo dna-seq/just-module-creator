@@ -28,14 +28,10 @@ from typing import Any
 import anyio
 import httpx
 from anyio.to_thread import run_sync
+from just_dna_enricher.atlas_client import AtlasUnavailable, connect
 from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.eutils import EutilsClient, EutilsSettings
-from just_dna_enricher.expression import (
-    ATLAS_CLIENT_AVAILABLE,
-    AtlasUnavailable,
-    ExpressionUnavailable,
-    connect,
-)
+from just_dna_enricher.expression import ATLAS_CLIENT_AVAILABLE, ExpressionUnavailable
 from just_dna_enricher.grch37 import Grch37Client, Grch37Settings
 from just_dna_enricher.literature import CrossrefClient, EuropePmcClient
 from just_dna_enricher.litvar import LitvarClient

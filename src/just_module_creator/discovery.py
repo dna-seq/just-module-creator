@@ -43,10 +43,11 @@ from just_dna_enricher.licensing import TERMS_BY_SOURCE
 from just_dna_enricher.literature import (
     DEFAULT_EUROPEPMC_BASE,
     EuropePmcClient,
+    EuropePmcRecord,
     FulltextUnavailable,
     LiteratureUnavailable,
 )
-from just_dna_format.spec import DOI_PATTERN
+from just_dna_format.spelling import DOI_PATTERN
 
 from just_module_creator.models import (
     OURS,
@@ -1558,7 +1559,7 @@ def fulltext(
     """
     client = services.lookup_clients.europepmc or EuropePmcClient()
     findings = [LintFinding(source=OURS, level="info", message=_NO_PASSAGE_NOTE)]
-    record: dict | None = None
+    record: EuropePmcRecord | None = None
     asked_pubmed = False
 
     if doi and not pmid and not pmcid:
@@ -1633,11 +1634,12 @@ def fulltext(
                 )
             )
 
-    if not text and record and record.get("abstract"):
+    abstract = (record or {}).get("abstract")
+    if not text and abstract:
         # Named as a substitute, never passed off as the article. Europe PMC
         # returns abstracts for paywalled records too, which is why this is worth
         # falling back to at all.
-        text = record["abstract"]
+        text = abstract
         source = "abstract"
         findings.append(
             LintFinding(

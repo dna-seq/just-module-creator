@@ -643,7 +643,7 @@ async def test_every_machine_produced_sidecar_answers_its_columns(client):
     the tool passes through, so this is a comparison rather than an echo.
     """
     from just_dna_compiler import hints
-    from just_dna_format.reference import authored_field_names
+    from just_dna_format.base import authored_field_names
 
     from just_module_creator.tools.authoring import _PRODUCED_MODELS
 

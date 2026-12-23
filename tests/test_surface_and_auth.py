@@ -643,7 +643,7 @@ def test_the_dotenv_sweep_actually_finds_the_loader_that_broke_this():
     import just_dna_enricher.locations as locations
     from conftest import _refuse_dotenv
 
-    assert locations.load_dotenv is _refuse_dotenv
+    assert vars(locations)["load_dotenv"] is _refuse_dotenv
 
 
 async def test_paper_citations_accepts_an_unambiguous_direction(client):

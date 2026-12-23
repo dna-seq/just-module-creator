@@ -19,12 +19,15 @@ from __future__ import annotations
 import csv
 import shutil
 from pathlib import Path
+from typing import cast
 
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher import lookup as upstream_lookup
 from just_dna_enricher.clients import LookupClients
+from just_dna_enricher.eutils import EutilsClient
+from just_dna_enricher.literature import EuropePmcClient
 from just_dna_enricher.lookup import CitationHint
 
 from just_module_creator import quotes
@@ -245,7 +248,11 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     real = upstream_lookup.lookup_citation
 
     def lookup_citation(*, pmid, doi, offline, clients, pmcid=None):
-        stubs = LookupClients(eutils=_PubMed(title), europepmc=_NotOpenAccess())
+        # Stand-ins for the two clients, shaped as the lookup calls them, not subclasses.
+        stubs = LookupClients(
+            eutils=cast(EutilsClient, _PubMed(title)),
+            europepmc=cast(EuropePmcClient, _NotOpenAccess()),
+        )
         return real(pmid=pmid, doi=doi, offline=offline, clients=stubs)
 
     monkeypatch.setattr(provenance, "fulltext", fulltext)

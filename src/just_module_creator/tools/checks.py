@@ -56,7 +56,7 @@ from just_dna_enricher.alphagenome_check import (
     load_module_variants,
 )
 from just_dna_enricher.alphagenome_check import check_variant_impact as check_variant_impact_
-from just_dna_enricher.clinpgx import CLINPGX_TERMS, ClinPgxEnrichmentError, enrich_clinpgx
+from just_dna_enricher.clinpgx import ClinPgxEnrichmentError, enrich_clinpgx
 from just_dna_enricher.drafting import drafted_unchanged
 from just_dna_enricher.drug_labels import (
     DIPLOTYPES_CSV,
@@ -76,7 +76,7 @@ from just_dna_enricher.identifiers import (
 from just_dna_enricher.identifiers import (
     check_identifiers as _check_identifiers,
 )
-from just_dna_enricher.licensing import LicenseRefusal, read_sources_file
+from just_dna_enricher.licensing import CLINPGX_TERMS, LicenseRefusal, read_sources_file
 from just_dna_enricher.litvar import LitvarError
 from just_dna_enricher.litvar import check_literature_coverage as check_literature_coverage_
 from just_dna_enricher.litvar import verification_records as litvar_records
@@ -84,11 +84,11 @@ from just_dna_enricher.pgx import PgxEnrichmentError, enrich_pgx
 from just_dna_enricher.strchive import (
     REPEAT_ALLELES_CSV,
     StrchiveError,
-    format_group_key,
 )
 from just_dna_enricher.strchive import check_repeat_bands as check_repeat_bands_
 from just_dna_enricher.verification import record_verification
 from just_dna_enricher.verification import skipped as acmg_skipped
+from just_dna_format.binning import format_group_key
 from just_dna_format.layout import sidecar_write_path
 from just_dna_format.pgx import AlleleFunctionRow
 from just_dna_format.spelling import gene_key

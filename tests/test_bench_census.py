@@ -15,6 +15,7 @@ import shutil
 from pathlib import Path
 
 from just_dna_compiler import hints
+from just_dna_format import base
 from just_dna_format.spec import VariantRow
 
 from just_module_creator.bench import ASSERTION_COLUMNS, census
@@ -53,7 +54,7 @@ def test_a_column_absent_from_the_header_is_not_a_file_full_of_withheld_cells():
     )
     # And it is genuinely a field of the model, or this test is asserting the
     # wrong distinction.
-    assert "stat_significance" in hints.authored_field_names(VariantRow)
+    assert "stat_significance" in base.authored_field_names(VariantRow)
 
 
 def test_a_column_that_is_not_a_field_of_the_table_kind_is_a_different_fact():
@@ -116,7 +117,7 @@ def test_a_value_outside_the_closed_vocabulary_is_named_and_not_counted_as_asser
 
     assert direction.off_vocabulary == ["riskk"]
     assert direction.asserted == len(rows) - 1, "an unrecognised cell claims nothing"
-    assert "riskk" not in hints.field_vocabularies(VariantRow)["direction"]["options"]
+    assert "riskk" not in base.field_vocabularies(VariantRow)["direction"]["options"]
 
 
 def test_machine_written_sidecars_are_not_counted_as_what_the_author_asserted():

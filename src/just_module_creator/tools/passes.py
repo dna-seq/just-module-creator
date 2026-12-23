@@ -61,15 +61,15 @@ from just_dna_enricher.answer_store import answer_run
 from just_dna_enricher.civic_draft import (
     CivicDraftError,
     draft_panel_from_civic,
-    resolve_civic_reference,
 )
 from just_dna_enricher.clingen import (
     ClinGenError,
     ClinGenUnavailable,
     enrich_dosage_sensitivity,
 )
-from just_dna_enricher.clinpgx_draft import ClinPgxEnrichmentError, draft_pharm_variants
-from just_dna_enricher.clinvar_draft import ClinVarDraftError, draft_gene_panel
+from just_dna_enricher.clinpgx import ClinPgxEnrichmentError
+from just_dna_enricher.clinpgx_draft import draft_pharm_variants
+from just_dna_enricher.clinvar_draft import DEFAULT_CLIN_SIG, ClinVarDraftError, draft_gene_panel
 from just_dna_enricher.cpic import CpicError
 from just_dna_enricher.enrich import EnrichmentError, enrich
 from just_dna_enricher.expression import (
@@ -104,6 +104,7 @@ from just_dna_enricher.licensing import (
     check_declared_use,
 )
 from just_dna_enricher.literature import LiteratureEnrichmentError, enrich_literature
+from just_dna_enricher.locations import resolve_civic_reference
 from just_dna_enricher.mitomap_draft import (
     MitomapDraftError,
     draft_panel_from_mitomap_miss,
@@ -111,16 +112,15 @@ from just_dna_enricher.mitomap_draft import (
 from just_dna_enricher.pgx_draft import draft_gene
 from just_dna_enricher.prs_supplement_draft import draft_model_terms
 from just_dna_enricher.pubmind_draft import (
-    DEFAULT_CLIN_SIG,
     PubMindDraftError,
     draft_gene_panel_from_pubmind,
 )
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
-from just_dna_enricher.verification import read_verification
 from just_dna_format import layout
 from just_dna_format.snapshot import read_release
+from just_dna_format.verification import read_verification
 from just_dna_format.vocab import (
     TEMPLATE_PLACEHOLDER,
     VALID_DECLARED_USE,

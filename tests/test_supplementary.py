@@ -1162,7 +1162,7 @@ async def test_shaping_without_a_save_or_half_a_filter_is_refused(make_client, t
 # Chen et al. 2019, Diabetologia, doi:10.1007/s00125-019-4880-7, ESM Table 3: its title row, a
 # blank, the two header rows and three data rows as the workbook has them (the cohorts' names
 # sit on the first header row over the first of their three columns, the rest blank).
-_CHEN_ESM3: list[list[object]] = [
+_CHEN_ESM3: list[list[str | int | float | None]] = [
     ["ESM Table 3: T2D susceptibility loci with combined Zulu and AADM meta-analysis"],
     [],
     [

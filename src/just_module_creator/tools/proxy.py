@@ -43,7 +43,7 @@ from just_dna_format.layout import (
     SidecarCollision,
     sidecar_write_path,
 )
-from just_dna_format.spec import PanelProvenance
+from just_dna_format.manifest import PanelProvenance
 from just_dna_registry import RegistryError
 from just_dna_registry.specfiles import (
     DERIVED_FILES,

@@ -24,7 +24,7 @@ import pytest
 from conftest import REFERENCE_EXAMPLES
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.hints import DERIVED_TABLE_MODELS
-from just_dna_enricher.verification import read_verification
+from just_dna_format.verification import read_verification
 
 from just_module_creator import compare
 from just_module_creator.compare import _window
