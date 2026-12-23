@@ -4,16 +4,18 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-23 ~20:10 CET (october lead, session 0629aa75), the person present:**
+**State at 2026-12-23 ~21:20 CET (october lead, session 0629aa75, reset after this), the person present:**
 
-- **RM180 is urgent, release tonight** (liaison 654405079): both registries take 0.42 at 2026-12-24 03:00 CET and its
-  sweep republishes every module under format 0.13; a plugin below it loses catalog reads. Release right after the
-  liaison reports both instances on 0.42: merge `adopt-0.13` to main, `scripts/release.sh 0.48.54 "..."`, `releases` post.
-- Done on `adopt-0.13` this session: RM612 (`853ffdf0`), F191's `rsid_warnings` (`27744e29`, move F191 to resolved
-  after the merge), RM593 test + RM640 live check + four SYMPTOMS entries (`6231322d`). Ledgers drafting.
-- **`/data` was reformatted and its reads hang** (D state, btrfs): `uv run` blocks on `UV_CACHE_DIR=/data/uv`. Run
-  everything with `UV_CACHE_DIR` set to a scratch directory off `/data`, and `uv run --no-sync`; the suite
-  runs that way. Told the liaison: `symbolic_deletion_spellable` is logged only, no result field (654421622).
+- **RM180 releases tonight** after the liaison reports both instances on registry 0.42 (deploy 2026-12-24 03:00 CET;
+  654405079). `adopt-0.13` at `a69ec0eb`, pushed. All four ledgers written; registry 0.40/0.41/0.42 exit 0; compiler
+  0.13 has 3 rows `owed: RM183` (pyright vs `py.typed`). Build RM183, then the suite, merge, `scripts/release.sh 0.48.54`.
+- Built this session: RM612 `853ffdf0`, F191 `27744e29` (move F191 to resolved after the merge), RM593/RM640/SYMPTOMS
+  `6231322d`, registry ledgers + RM545 in module-diff `ca28e672`, RM606 `unanswered` + RM611/RM615 ids `bc48a1f4`,
+  RM624/RM560 guides `8bdb67b9`. Suite at `27744e29`: 1680 pass, 1 install-timing test that passes alone.
+- **`/data` writes crawl** (sysadmin 654422633): run uv with `UV_CACHE_DIR=$HOME/.cache/uv`, write nothing to `/data`.
+- Open for the liaison: `symbolic_deletion_spellable` reaches no result field (654421622). RM601: 0.13.0's
+  `DERIVATION_RECORDS` lacks it, so `audit_module(enriched_with=0.12.x)` answers clear where the note says re-derive
+  (upstream's record, fixed for 0.13.1); the ledger says not ours.
 
 **State at 2026-12-23 ~18:40 CET (october lead, session eb1d0b59, reset after this), the person present:**
 
