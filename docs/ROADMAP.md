@@ -33,6 +33,17 @@ client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted
 3. Parity: four `/check` legs on `registry_check`, `hint_litvar`, `/hint/variant`'s rsID-history fields, ClinVar
    `panel_provenance` / `unjudged_links` on `remote_draft`, `hla_assignment` / `answer_usage`.
 
+## RM182 — a written quote carries the figure its row states
+
+**State:** unattended · **Owner:** just-module-creator/lead · **Opened** 2026-12-23, just-dna-curation's lead (654314917)
+
+`write_provenance_quote` refuses a passage that is not verbatim in the paper or that is its title. It does not ask
+whether the passage carries the row's own claim. just-dna-curation measured 10,036 quotes and found that length is no
+signal: their shortest quotes are rows of a paper's results table (variant, allele, odds ratio, interval, p-value),
+the best witnesses they hold. What separates a witness from a dud is whether the figure the row states (an effect
+size, a frequency, a p-value) is printed in the quote. Build: when the row carries such a figure, the tool reports
+whether the quote holds it, as three values (found, not found, no figure to look for), and never refuses on it.
+
 ## RM181 — a reversed spec records where it came from
 
 **State:** unattended · **Owner:** just-module-creator/lead · **Opened** 2026-12-23, just-dna-curation's lead (654313074)
