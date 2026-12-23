@@ -33,6 +33,17 @@ client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted
 3. Parity: four `/check` legs on `registry_check`, `hint_litvar`, `/hint/variant`'s rsID-history fields, ClinVar
    `panel_provenance` / `unjudged_links` on `remote_draft`, `hla_assignment` / `answer_usage`.
 
+## RM181 — a reversed spec records where it came from
+
+**State:** unattended · **Owner:** just-module-creator/lead · **Opened** 2026-12-23, just-dna-curation's lead (654313074)
+
+`reverse_module` says which check records the reverse lost, and nothing about the artifact it came from. just-dna-curation
+built `seed/PULL.json` by hand for this, and a night of comparison found 3,705 cells where their own rewrites sat in a
+column holding a guideline's words; a recorded origin would have made that a query. Build: the reversed spec's
+`logs/authoring.log` (a recognized spec file, so it survives a rebuild, and it publishes) gets one entry naming the
+source module, its version and its `content_signature`, never an absolute path. Test: reverse a reference artifact
+and read the entry back; a second reverse into the same directory appends, never overwrites.
+
 ## RM180 — adopt just-dna 0.13
 
 **State:** unattended: built on a branch from the liaison's `liaison/preview-0.13` (`675d8e9`, the registry cap
