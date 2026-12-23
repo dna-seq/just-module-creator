@@ -14,6 +14,35 @@ is usable, and what is missing.
 
 ---
 
+## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
+
+**Found:** 2026-12-23 21:00-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
+**Severity:** medium (an author re-reads the report of a run that asked nothing and sees a module with no
+associations; `unanswered: []` is the field added this release to prevent exactly that reading) · **Status:**
+open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three fields' types in `models.py`).
+Asset `assets/gwas_failed_pass_lists`.
+
+Two runs on the same two-rsID module, differing only in whether the Catalog answered:
+
+| | the Catalog answered 429 | the pass completed |
+|---|---|---|
+| `success` | `false` | `true` |
+| `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
+| `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
+
+The integers are deliberate: the failure arm omits them and the comment above it says why — *"`0` would be a real
+answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits the three
+lists too, but they are `list[str]`, so omitting them yields `[]`, and `[]` is an answer. The completing run is
+the control: the lists do fill, so their emptiness in the failed run is not a property of the module.
+
+`unanswered` is the field this release added so that an unchecked rsID is never read as an absent one; on the one
+run where every rsID went unchecked, it says none did.
+
+Not the same thing as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing
+in our surface sets the Catalog's timeout, so provoking one means hammering EBI.
+
+---
+
 ## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry

@@ -132,11 +132,11 @@ installed 0.48.54 through its own stdio server (the host's MCP child was still 0
   open for a pass the same deployment answers "no Atlas client" for, and a plan whose only pass failed is told to
   re-run it for real. The `planned` status stays unmeasured in consequence — no reachable instance can plan it,
   and production is not an option because the call uploads the spec.
-- **Still running when this was written:** `enrich_gwas_effects`' `unanswered`. The first run met a GWAS Catalog
-  429 and came back `success: false`, `rows: null`, `requests_made: null` — and `covered`, `missing` and
-  `unanswered` all `[]`, which asserts "none" where the integers next to them correctly say "nothing counted".
-  The failure arm of `tools/passes.py` omits the three lists, so they take their `list[str]` default. A control
-  run on a completing pass is what settles whether to file it.
+- **F318 filed** off `enrich_gwas_effects`: a run the Catalog answered 429 came back `success: false` with
+  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]` — an answer, not a silence.
+  The control settled it: a completing run on the same module fills `covered` and `missing`. `unanswered`'s own
+  timeout branch stays unmeasured; a 429 is a different arm and nothing in our surface sets the Catalog's
+  timeout.
 
 Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
 to be handed for the line to appear, and hand it that.
