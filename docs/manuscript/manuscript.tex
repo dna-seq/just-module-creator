@@ -28,10 +28,10 @@ From Assisted Authoring to an Autonomous Curation Loop}
 
 \begin{abstract}
 Genome analysis is an iterative workflow (ask, select data, score, annotate,
-inspect, and revise), and it is increasingly done inside AI coding assistants
+inspect, and revise), and it is increasingly done inside artificial intelligence (AI) coding assistants
 rather than in fixed graphical interfaces. But general-purpose language models have been shown to be
 unreliable when used directly for genomics: to fabricate variant identifiers,
-misassign effect directions, and attach real PMIDs to the wrong paper. The
+misassign effect directions, and attach real PubMed identifiers (PMIDs) to the wrong paper. The
 Just-DNA ecosystem redirects these assistants from generating disposable code to
 producing structured, versioned data: \emph{genomic annotation modules} where
 every variant is linked to its genotype and can carry its evidence, effect
@@ -79,16 +79,16 @@ traits, drug response, and ageing depends on curated knowledge that keeps pace
 with the literature. Most of that knowledge is assembled by hand, by a few
 groups, for a few domains. This paper is written for the people who build such
 resources: bioinformaticians and computational biologists who curate variant
-knowledge, and developers of AI agents for scientific work. It is not addressed
+knowledge, and developers of artificial intelligence (AI) agents for scientific work. It is not addressed
 to individuals reading their own genome or to physicians, and nothing it
 describes is a clinical tool (Appendix~\ref{app:ruo}).
 
 Researchers increasingly use AI coding assistants such as Claude Code and Codex
 for this kind of work. When asked to analyze variants, these tools
-typically generate a script: code that may fabricate
-identifiers~\citep{shang2025geneturing}, attach the wrong PMID to a real
-paper~\citep{bhattacharyya2023high}, cite a source that does not support the
-claim~\citep{gao2023enabling}, reverse an allele, or bypass
+typically generate a script, and the models that write it are known to fabricate
+identifiers~\citep{shang2025geneturing}, attach the wrong PubMed identifier (PMID) to a real
+paper~\citep{bhattacharyya2023high} and cite a source that does not support the
+claim~\citep{gao2023enabling}; the script itself may reverse an allele or bypass
 established filters. Each session may produce slightly different code, and the
 result must be reviewed for correctness, efficiency, and security before it can
 be trusted. The output is a one-off answer tied to one session, not a reusable
@@ -103,8 +103,8 @@ collection of papers or a summary from another model. When the module is
 enriched, and again when the registry publishes it, every variant's rsID is
 resolved against Ensembl's variation records, which carry dbSNP identifiers.
 Dedicated checking tools validate
-gene symbols against HGNC, trait identifiers against ontology services, and flag
-decisions that require domain expertise.
+gene symbols against the HUGO Gene Nomenclature Committee (HGNC) and trait identifiers against ontology services, compare pharmacogenomic rows with PharmVar, the Clinical Pharmacogenetics Implementation Consortium (CPIC), ClinPGx and regulators' drug
+labels, and flag decisions that require domain expertise.
 Once the module is compiled to machine-readable Parquet files, Just-DNA-Lite
 joins it to a genome~\citep{companion2026justdnalite}. Modules are versioned and
 shareable: they can be kept locally, rehearsed in a test registry, or
@@ -146,20 +146,16 @@ This paper makes five contributions:
 A variant call records what differs between a sample and a reference genome.
 Annotation adds information about that call, such as its predicted consequence,
 known clinical classification, reported trait association, or the conclusion
-assigned to a particular genotype. VEP, ANNOVAR, and OpenCRAVAT/OakVar perform
+assigned to a particular genotype. The Ensembl Variant Effect Predictor (VEP), ANNOVAR, and OpenCRAVAT/OakVar perform
 this kind of lookup by joining a callset to established
 resources~\citep{mclaren2016vep,wang2010annovar,pagel2020opencravat}. ClinVar
-and the GWAS Catalog publish records that can supply annotation
-content~\citep{landrum2018clinvar,sollis2023gwas}, HGMD derives
-variant--disease associations from the literature through manual
-review~\citep{stenson2020hgmd}, ClinGen provides expert curation within the
-ACMG/AMP framework~\citep{rehm2015clingen,richards2015acmg}, and ClinPGx
+and the genome-wide association study (GWAS) Catalog publish records that can supply annotation content~\citep{landrum2018clinvar,sollis2023gwas}. The Human Gene Mutation Database (HGMD) derives variant--disease associations from the literature through manual review~\citep{stenson2020hgmd}, ClinGen provides expert curation within the framework of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology (ACMG/AMP)~\citep{rehm2015clingen,richards2015acmg}, and ClinPGx
 consolidates PharmGKB, CPIC, and PharmCAT into one pharmacogenomic
 resource~\citep{whirl2012pharmgkb,clinpgx2025,clinpgxabout}. CIViC crowdsources cancer
 variant interpretation, anchoring every evidence item to a source
 publication~\citep{griffith2017civic}; its releases are database-wide rather
 than installable per-topic units, which makes it a source this ecosystem
-consumes rather than an alternative to it. The GA4GH Genomic Knowledge
+consumes rather than an alternative to it. The Global Alliance for Genomics and Health (GA4GH) Genomic Knowledge
 Standards define interoperable representations for variant
 annotations~\citep{ga4gh2022gks}. The problem addressed here begins before the
 join: selected evidence must be turned into a reviewable, machine-checkable
@@ -223,13 +219,13 @@ related function can be added around it.
 \paragraph{Biomedical text mining and variant extraction.}
 Conventional named entity recognition systems such as tmVar3 and PubTator3
 have improved gene and variant tagging in biomedical
-text~\citep{wei2022tmvar3,wei2024pubtator3}. LitVar~2 links literature
-paragraphs with variant records from external databases, accelerating
-knowledge retrieval~\citep{allot2023litvar2}. However, as the PubMind authors
+text~\citep{wei2022tmvar3,wei2024pubtator3}. LitVar~2 searches abstracts,
+full texts and supplementary data for normalized variant mentions and shows
+each variant's dbSNP and ClinVar information~\citep{allot2023litvar2}. However, as the PubMind authors
 note, these tools largely stop at tagging entities and do not recover relations
 such as a variant's pathogenicity in a particular disease or the experimental
 evidence behind a classification~\citep{wang2026pubmind}. PubMind applies
-instruction-tuned LLMs to extract variant--disease--pathogenicity associations
+instruction-tuned large language models (LLMs) to extract variant--disease--pathogenicity associations
 directly from over 41~million PubMed abstracts and 5.4~million full-text
 articles, producing a database of approximately 1.3~million unique variants
 with contextual annotations~\citep{wang2026pubmind}. These systems demonstrate
@@ -243,8 +239,7 @@ Language models can produce fluent text that is unfaithful or
 nonsensical~\citep{ji2023survey}, including references with fabricated or wrong
 PubMed identifiers~\citep{bhattacharyya2023high}. A benchmark of genomic
 question answering found confident but wrong answers across models and tasks,
-among them gene name conversion and SNP locations~\citep{shang2025geneturing}. Retrieval-augmented approaches and
-tool use reduce the need to improvise when a model can call a typed operation
+among them gene name conversion and single-nucleotide polymorphism (SNP) locations~\citep{shang2025geneturing}. Tool use reduces the need to improvise when a model can call a typed operation
 instead~\citep{schick2023toolformer,jin2024genegpt}. The Model Context Protocol
 provides a standard for connecting models to external
 tools~\citep{anthropic2024mcp}. Biomedical MCP services can search literature,
@@ -266,7 +261,7 @@ topology.
 
 \subsection{The module artifact}
 
-Before it is compiled, a just-dna annotation module is an editable
+Before it is compiled, a Just-DNA annotation module is an editable
 directory. It always contains
 \texttt{module\_spec.yaml} and at least one recognized table. The table records
 the thing being annotated, such as a genotype, a diplotype, or a measured
@@ -304,7 +299,9 @@ and stage.
   ]
   \node[layer] (entry) {\textbf{Conversation entry:}
     an idea, trait, or gene; a supplied paper, link, deep research report, or
-    custom file; a request to draft from ClinVar, CPIC, or ClinPGx; or an
+    custom file; a request to draft from a provider such as ClinVar, CIViC,
+    CPIC, ClinPGx, MITOMAP, STRchive or PubMind, or from a paper's
+    supplementary tables; or an
     existing local or catalog module.};
   \node[layer, below=of entry] (route) {\textbf{Route, discover, and triage:}
     inspect current state, search the catalog and literature when needed,
@@ -418,9 +415,9 @@ the boundary between them.
 \label{fig:architecture}
 \end{figure}
 
-On the sample path (Figure~\ref{fig:architecture}), Just-DNA-Lite converts VCF
+On the sample path (Figure~\ref{fig:architecture}), Just-DNA-Lite converts Variant Call Format (VCF)
 input to Parquet and joins it with compiled modules in a streaming Polars join, producing
-annotated reports and enriched data that the user can filter. With the ten modules of the companion paper's benchmark, the median time to
+annotated reports and enriched data that the user can filter. With the ten modules of the companion paper's October 2026 benchmark, the median time to
 annotate a whole-genome VCF ranged from 33 to 65~seconds across its three call
 sets on one workstation. The companion paper~\citep{companion2026justdnalite} describes the
 sample path and polygenic risk score computation in detail.
@@ -455,6 +452,7 @@ Just-DNA-Lite & filter VCFs, join annotations, and produce reports & define modu
 \end{table}
 
 \subsection{Determinism, evidence, and responsibility}
+\label{sec:determinism}
 
 The compiler establishes structural validity and reproducibility: schema
 conformance, coordinate resolution, and a deterministic content
@@ -484,9 +482,7 @@ or model identifier) so a reviewer can direct scrutiny where it is most
 needed. Attribution does not transfer responsibility: the human author holds
 accountability regardless.
 
-These records answer a reader's question of whether a published module
-reflects its source or the assistant's reading of it only partly, and the
-part they answer is where to look. Each study row can carry the passage it
+These records answer only part of a reader's question of whether a published module reflects its source or the assistant's reading of it: they show where to look. Each study row can carry the passage it
 rests on, verbatim, beside the PMID it was taken from; the \texttt{curator}
 field says who located it; overrides of a reference archive are logged with
 their reason, and the log is published with every compile. A reader who opens
@@ -505,7 +501,7 @@ A compiled module can reach a consumer through three routes
 checkout for testing with a VCF, publication to the test registry for a
 deletable rehearsal, or publication to the immutable public catalog. The registry runs its own enrichment and
 strict compilation on publish, so the stored artifact is the one the server
-produced, not a locally claimed digest. Inclusion in either catalog
+produced, not a locally claimed digest. Inclusion in the test registry or the public catalog
 distributes a module; it is not scientific review, clinical validation, or
 endorsement.
 
@@ -517,7 +513,7 @@ reference cites), and
 effect-direction agreement. Checking that a PMID names the intended paper is
 not yet implemented in the scorer. The reference standard is a human
 adjudication. On 31 August 2026 a bioinformatician read the differences
-between two earlier runs of the same prompt on the same paper, which had come
+between two earlier runs of the same prompt on the same paper. The two runs had come
 out complementary rather than ranked: one agreed on every shared cell while
 covering a third of the variant keys, the other covered every key and agreed
 on a third of the cells. The reference takes the first run's studies and its
@@ -580,7 +576,7 @@ is prescriptive, not that its output is confirmed.
 A module can also be read without a reference curation, by checking what its
 cells claim against what they withhold. That reading
 corrected a prediction of ours: we expected a paper reporting no association
-test to produce no variant rows, yet one run produced sixty. Each recorded
+test to produce no variant rows, yet one run produced sixty. Each row recorded
 the observed allele but withheld effect direction and statistical
 significance. The blanks are honest: with no association test, there was
 nothing to report. Row count is therefore not part of the score; whether the
@@ -597,13 +593,15 @@ With the plugin active, the assistant calls typed tools
 coordinates and derived sidecars, compilation validates against the live
 schema, and the compiled artifact can be published to the registry and
 immediately applied to a genome. The checks described in
-Section~3.3 are meant to catch citation misattributions, identifier drift, and
+Section~\ref{sec:determinism} are meant to catch citation misattributions, identifier drift, and
 schema violations, but an audit exposed a blind spot. The audit read working copies of four
 catalog modules, authored under an earlier version of the workflow and not the
 versions published in Table~\ref{tab:catalog}. In them, all 3,668
 \texttt{studies.csv} rows carried the article's title as their
 \texttt{provenance\_quote}, a passage that always matches its own full text and
-evidences nothing. The quote check had never run on them.
+evidences nothing. The quote check had never run on them. Since version
+0.48.42, the plugin writes a quote through a tool that reads the paper again
+and refuses a passage that is not verbatim in it, or that repeats its title.
 
 The plugin can be installed in two commands, one adding its marketplace and one
 installing it (\texttt{/plugin marketplace add} and \texttt{/plugin install} in
@@ -611,7 +609,11 @@ Claude Code, and the matching \texttt{codex plugin} commands in Codex). It
 needs uv and Python 3.13 or newer. In version 0.27.0, the one Table~\ref{tab:scores}
 evaluated, the assistant gains access to 60 typed
 MCP tools (Appendix~\ref{app:tools}) and 20 skills---written workflow
-instructions that teach the assistant when to call which tool. In both
+instructions that teach the assistant when to call which tool. The surface
+has grown since. Version 0.48.52 (23 December 2026), built on just-dna-format, -compiler and -enricher 0.12.3 and just-dna-registry 0.39, lists 109 tools and 22 skills. It adds drafters for further sources
+(CIViC, MITOMAP, STRchive, PubMind, a paper's supplementary tables),
+pharmacogenomic and variant-impact cross-checks, and registry account
+management. In both
 Claude Code and Codex, skills marked as commands can be invoked directly
 by typing \texttt{/name} in the prompt.
 
@@ -646,12 +648,11 @@ the adjudicated reference (Table~\ref{tab:baseline-sirt6}); a whole-genome study
 of long-lived individuals with no control group \citep[centenarian;][]{raj2025centenarians}; and a
 multivariate GWAS of age-related disease whose per-variant statistics are in
 supplementary workbooks \citep[ARDS;][]{dinh2026multimorbidity}. The last two have no expert reference, so their
-rows were checked one by one against the paper: whether each variant appears
-in it, whether each position agrees with the one the plugin resolved through
+rows were checked one by one against the paper (Table~\ref{tab:baseline-census}). The checks asked whether each variant appears
+in the paper, whether each position agrees with the one the plugin resolved through
 Ensembl or, outside that set, with a live Ensembl record, whether each risk
 allele agrees with the paper's effect for the outcome the run says it scores,
-and whether each cited PMID names a real paper
-(Table~\ref{tab:baseline-census}). The plugin and docs-and-compiler modules
+and whether each cited PMID names a real paper. The plugin and docs-and-compiler modules
 were checked with the format's strict validation; the examples-and-paper
 Parquet files were converted back to source files and validated, a conversion
 that yields no error on a published module.
@@ -662,7 +663,7 @@ that yields no error on a published module.
 adjudicated reference. Direction counts the genotype rows on which both the
 reference and the run assert one; the reference leaves the homozygous
 minor-allele row blank, so that row is never scored. $^{a}$The run's study
-table fails the format's vocabularies, so the scorer reads none of it; read
+table fails the format's vocabularies, so the scorer reads none of it and scores 0.00; read
 directly, it cites both expected papers.}
 \label{tab:baseline-sirt6}
 \footnotesize
@@ -755,21 +756,15 @@ a risk, though neither cohort observed it and the reference withholds a
 direction there. The direction score does not see that call, because it
 scores only rows on which the reference asserts one. Nor does it see weights:
 the reference leaves every weight blank, since only a person settles one, yet
-the plugin's runs wrote a weight on each genotype they gave a direction with
-both models, and so did the docs-and-compiler arm with Opus~5.5. The docs-and-compiler arm
+with both models the plugin's runs wrote a weight on each genotype they gave a direction, and so did the docs-and-compiler arm with Opus~5.5. The docs-and-compiler arm
 with Opus~5.5 cited only the paper itself and not the earlier study it
 replicates.
 
 The arms also chose different scopes, which no score here rewards. On the
-centenarian paper the examples arm kept 108 of the 110 variants in the
-supplementary list with both models, where the other arms kept eight to
-eleven; its Opus~5.5 run, which fetched nothing, chose the
+centenarian paper the examples-and-paper arm kept 108 of the 110 variants in the supplementary list with both models, where the other arms kept eight to eleven. Its Opus~5.5 run, which fetched nothing, chose the
 same 108 at the same positions as the Opus~5 run that read the format's
 documentation. On ARDS the selection moved with the model: with Opus~5 the
-plugin and examples arms kept all 263 variants and scored the disease factor
-while the docs arm kept 48 with a nominal longevity effect; with Opus~5.5 the
-plugin kept 49 with a nominal longevity effect and scored longevity, the docs arm kept the 6 that
-survive correction, and the examples arm kept all 263. With Opus~5 the plugin
+plugin and examples-and-paper arms kept all 263 variants and scored the disease factor while the docs-and-compiler arm kept 48 with a nominal longevity effect; with Opus~5.5 the plugin kept 49 with a nominal longevity effect and scored longevity, the docs-and-compiler arm kept the 6 that survive correction, and the examples-and-paper arm kept all 263. With Opus~5 the plugin
 runs took longest on every paper, 49 to 58 minutes of wall clock against 21 to
 56 for the others, the difference spent in enrichment, cross-checks, and a
 rehearsal check against the test registry; with Opus~5.5 every arm was faster
@@ -782,7 +777,7 @@ other hosts.
 
 \subsection{Command menu}
 
-Seven of the 20 skills are user-invocable commands (Table~\ref{tab:skills-commands}),
+In version 0.27.0, seven of the 20 skills are user-invocable commands (Table~\ref{tab:skills-commands}),
 exposing the workflow through intentions rather than internal stages.
 \texttt{/create-module} is the entry point: it reads where the author
 stands (a trait, a handed bundle, a directory somebody else
@@ -791,9 +786,12 @@ skills are guides, which a router loads by naming their path when
 the assistant reaches the corresponding lifecycle stage. A guide is
 deliberately not matched from its own description, which keeps thirteen
 documents out of every session's prompt and leaves a guide that nothing links to
-unreachable rather than merely quiet.
+unreachable rather than merely quiet. Version 0.48.52 keeps the same seven
+commands and has fifteen guides; the two added since 0.27.0 cover how labels
+and conclusions read to a lay reader and a professional
+(\texttt{module-voice}) and a module's catalog picture (\texttt{module-logo}).
 
-\subsection{Production catalog}
+\subsection{Public catalog}
 
 On 31 August 2026, the public catalog held eight published modules
 across 19 versions and three independent namespaces. Table~\ref{tab:catalog} summarizes the published modules.
@@ -844,7 +842,7 @@ at the keyboard. The same tools also serve a longer-running arrangement, in
 which several agent sessions work on one module for days while the maintainer
 is mostly away. We ran such a loop from 4 to 18 November 2026 to rebuild a
 longevity module from its evidence. The module's first version is a port of
-HAGR's LongevityMap~\citep{budovsky2013longevitymap}, which has not changed
+the LongevityMap of the Human Ageing Genomic Resources (HAGR)~\citep{budovsky2013longevitymap}, which has not changed
 since 2017. Most of its evidence is from candidate-gene studies, and more than
 half of its study-cited variants rest on a single centenarian classifier whose
 predecessor paper was retracted. The task was to re-read every locus against
@@ -877,7 +875,7 @@ the loop as events.
 \node[art, below=of module] (test) {test\\registry};
 \node[art, below=of lead] (desk) {question\\queue};
 \node[hum, right=1.5cm of desk] (human) {maintainer};
-\node[art, right=1.5cm of human] (prod) {production\\catalog};
+\node[art, right=1.5cm of human] (prod) {public\\catalog};
 \draw[arr] (scout) -- (queue);
 \draw[arr] (queue) -- node[lab, above]{wakes} (curator);
 \draw[arr] (curator) -- (rows);
@@ -915,10 +913,7 @@ which it was read. It then writes the locus row with its tier and evidence and
 commits the row and its notes together. The \emph{module builder} exports the
 curated rows into a module and runs this plugin's validate, enrich and strict
 compile steps on each increment. It then rehearses the version on the test
-registry. A \emph{coordinating agent} writes the repository's own checks
-(every citation resolves to a note, and every quote is found in the article's
-cached text or is reported as unknown), reviews the curator's rows in batches
-against the papers, and settles questions of how a rule should be read. Two
+registry. A \emph{coordinating agent} writes the repository's own checks: every citation resolves to a note, and every quote is found in the article's cached text or is reported as unknown. It also reviews the curator's rows in batches against the papers and settles questions of how a rule should be read. Two
 support roles complete the set: a \emph{runner} submits bulk article fetches
 as batch jobs on a compute cluster, and a \emph{liaison} tracks releases of
 the plugin, compiler and registry and files defects with whichever project
@@ -939,7 +934,7 @@ surfaces are narrow}. The curator never edits the module specification, and
 the module builder never edits a row. When a row does not compile, the module
 builder sends it back to the curator with the locus and field named, and a
 failure on the tool's side goes to the liaison with its reproduction. The
-plugin's own rules (Section~3.3) bind every role that calls it: a PMID comes
+plugin's own rules (Section~\ref{sec:determinism}) bind every role that calls it: a PMID comes
 from a search result, a hand edit is logged, and a check that could not run is
 reported as unknown.
 
@@ -949,9 +944,7 @@ the maintainer. A question blocks only the branch of work that depends on its
 answer. The role that asked files the question and goes on with everything
 else, and the other roles continue unaffected. When the maintainer answers,
 the answer is itself an event: a watcher on the question queue wakes the role
-that asked, and that role resumes the blocked branch. Between answers the
-system keeps running on its own, and the maintainer's attention goes only to
-decisions. Four checkpoints connect the maintainer to the loop.
+that asked, and that role resumes the blocked branch. Four checkpoints connect the maintainer to the loop.
 (i)~A \emph{question queue}. A question that the written requirements leave
 to the module's owner becomes an issue that can be answered from a phone. Each
 issue lists its options with their costs and a default. Two scope questions were
@@ -965,7 +958,7 @@ how a multivariate test supports a row. Each reading is recorded as a numbered
 decision together with the alternative it rejected, so that the maintainer can
 review and reverse it later. The repository holds 35 such decisions for these
 two weeks. (iii)~\emph{Irreversible steps are reserved}. Only the maintainer
-may publish to the production catalog or close the module. Every version
+may publish to the public catalog or close the module. Every version
 produced in these two weeks was a rehearsal on the test registry. (iv)~A \emph{shared
 budget}. All roles run on one account and pause at 95\% of its usage window,
 so that capacity remains for the maintainer's own work.
@@ -977,7 +970,7 @@ negative-evidence layer that records a former claim that did not hold. The
 rows comprise 489 variant rows and 679 study rows. All 245 rsIDs resolved,
 with no reference-allele mismatch, and the module compiled under strict
 resolution. By 18 November the corpus held 140 article notes, and the
-repository held 1,171 commits, 674 of them the curator's.
+repository held 1,171 commits, 674 of them the curator's. The version published to the public catalog on 16 December 2026, 3.0.1, is a later state of the same re-curation, with 172 loci, 513 variant rows and 697 study rows.
 
 % ================================================================
 \section{Discussion}
@@ -992,7 +985,7 @@ professionals can review what others publish and the tools enforce structure. A
 module is visible, reviewable, and correctable; a one-off chat session is none
 of these.
 
-The safety concern is real and extends beyond AI. Candidate-gene
+The safety concern extends beyond AI. Candidate-gene
 associations with depression have failed to replicate in large
 samples~\citep{border2019no}, and GWAS effect sizes are systematically
 overestimated at discovery and shrink in replication
@@ -1013,7 +1006,7 @@ the workflow an attack surface. A paper may contain instruction-like text,
 conflicting citations, or identifiers that are valid but wrong; a session may
 attempt a registry action its author did not intend. The controls in place
 are structural: registry writes require an account token, they go to the
-deletable test registry unless the production catalog is named explicitly,
+deletable test registry unless the public catalog is named explicitly,
 overrides of a reference archive are logged, and the registry recompiles and
 re-enriches every module it accepts. None of these has been tested
 adversarially. An evaluation with malicious papers, conflicting citations,
@@ -1033,7 +1026,7 @@ scientists that many modules reflect early-stage research rather than
 clinical-grade evidence. The evaluation's main gap is what it does not
 measure: whether a cited source supports the claim a row makes. Free-text
 conclusions are not scored at all, the assistant's judgment about support
-remains a reviewer's question, and no support rate is reported; the comparison of
+remains a reviewer's question, and no support rate is reported. The comparison of
 Section~\ref{sec:baseline} counts mechanical errors only (a nonexistent paper,
 a dead rsID, a wrong position, a reversed allele), and no expert counted the
 rows they would correct. The runs of Table~\ref{tab:scores} are three runs of
@@ -1041,7 +1034,7 @@ one prompt on one paper, a smoke test rather than evidence of reliability; the
 comparison adds two papers and a second model but one run per arm and model,
 all through one host, so the results say nothing about run-to-run spread or
 host sensitivity, and two models of one family are not a survey of models. No arm generated analysis code or answered directly, the baselines the
-Introduction argues against, and no retrieval-augmented arm was run, and the one reference
+Introduction argues against, and no retrieval-augmented arm was run. The one reference
 was adjudicated by a single curator.
 Whether a module built this way yields correct annotations on real genomes is
 the companion paper's subject and is not shown here.
@@ -1050,9 +1043,12 @@ one model family; its rows have not been compared with an independent human
 curation. Coordinates
 are declared rather than translated, and the compiler is bound to GRCh38.
 The file \texttt{module\_spec.yaml} names a \texttt{genome\_build}; an omitted one is
-taken to be GRCh38, and a GRCh37 or T2T declaration is recorded while its
-positions are still resolved as GRCh38. Liftover belongs
-to the source or the consumer; the PGS Catalog~\citep{lambert2021pgs} already
+taken to be GRCh38, and a GRCh37 or T2T declaration is recorded, but
+resolution against Ensembl is skipped for it with a warning, so its positions
+are neither placed nor checked. For a GRCh37 position, the plugin can list the
+rsIDs dbSNP records there, so that an author writes the rsID and resolution
+places it on GRCh38; it never converts the coordinate itself. Liftover belongs
+to the source or the consumer; the Polygenic Score (PGS) Catalog~\citep{lambert2021pgs} already
 distributes scoring files harmonized to GRCh37 and GRCh38~\citep{pgscatalogdownloads}. Runtime benchmarks are in the companion
 paper~\citep{companion2026justdnalite}.
 
@@ -1063,8 +1059,7 @@ paper~\citep{companion2026justdnalite}.
 Annotation knowledge produced in a chat session is lost when the session ends.
 In the Just-DNA ecosystem, an AI assistant produces a versioned,
 schema-validated module instead of a script, so the work survives review,
-correction, and reuse by someone else. What makes that more than a file format
-is what a module keeps separate: authored claims stay distinct from derived
+correction, and reuse by someone else. Three things make that more than a file format: authored claims stay distinct from derived
 records, a check that
 could not run says so, and each row of a published module has a place for
 the evidence behind it. Eight modules from three namespaces, three of them from authors
@@ -1151,7 +1146,7 @@ Table~\ref{tab:tools-core} lists the 18 core and meta tools;
 Tables~\ref{tab:tools-evidence}--\ref{tab:tools-closing} list the nine
 groups. Registry writes require a token obtained through
 \texttt{authenticate}. Requests to each outside service pass
-through that service's pacing gate, and the literature search shares its NCBI
+through that service's pacing gate, and the literature search shares its National Center for Biotechnology Information (NCBI)
 gate with the enricher, so both spend one NCBI budget.
 
 \begin{table}[ht]
@@ -1319,7 +1314,7 @@ Tool & Purpose \\
 \texttt{registry\_check}            & Full publish dry run: validation plus network checks \\
 \texttt{registry\_publish}          & Publish a spec directory as a module version \\
 \texttt{registry\_amend\_readme}    & Replace a published version's readme (no version bump) \\
-\texttt{registry\_claim\_namespace} & Claim a publishing namespace (irreversible on production) \\
+\texttt{registry\_claim\_namespace} & Claim a publishing namespace (irreversible on the public catalog) \\
 \texttt{registry\_yank}             & Stop recommending a version (stays fetchable for pinned users) \\
 \texttt{registry\_unyank}           & Restore a yanked version to listings \\
 \texttt{registry\_delete\_version}  & Hard-delete one rehearsed version from the test registry \\

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "kind": "manuscript-skills card",
+  "manuscript": "manuscript.tex",
+  "title": "What the manuscript review found",
+  "google_doc": null,
+  "run": "reviews/20261223T120651Z-2c821895",
+  "plugin": "0.97.1",
+  "updated_at": "2026-12-23T12:49:07.796987+00:00",
+  "dashboard": "manuscript.dashboard.html",
+  "corrected": "manuscript.proposed.20261223.tex",
+  "counts": {
+    "open": 14,
+    "by_severity": {
+      "info": 7,
+      "minor": 7
+    },
+    "by_category": {
+      "Comprehension": 3,
+      "References": 4,
+      "Reporting and availability": 1,
+      "Submission package": 1,
+      "Writing and clarity": 5
+    },
+    "decisions_open": 7
+  },
+  "findings": [
+    {
+      "id": "DS-4",
+      "category": "Writing and clarity",
+      "section": "Abstract",
+      "severity": "info",
+      "summary": "The Abstract says developers use the assistants daily, which nothing supports.",
+      "decision": false
+    },
+    {
+      "id": "DS-5",
+      "category": "Writing and clarity",
+      "section": "Introduction",
+      "severity": "info",
+      "summary": "The Introduction states a growing trend with no source.",
+      "decision": false
+    },
+    {
+      "id": "DS-6",
+      "category": "Writing and clarity",
+      "section": "Discussion",
+      "severity": "minor",
+      "summary": "The Discussion's opening argument rests on an unsupported comparison and a slogan.",
+      "decision": false
+    },
+    {
+      "id": "DS-7",
+      "category": "Writing and clarity",
+      "section": "Conclusion",
+      "severity": "info",
+      "summary": "The Conclusion ends on install instructions already given in Results.",
+      "decision": false
+    },
+    {
+      "id": "DS-8",
+      "category": "Writing and clarity",
+      "section": "Discussion, Limitations",
+      "severity": "info",
+      "summary": "The Limitations announce work in progress that the paper does not describe.",
+      "decision": false
+    },
+    {
+      "id": "IC-6",
+      "category": "Reporting and availability",
+      "section": "Case study, Non-blocking human in the loop",
+      "severity": "minor",
+      "summary": "The case study's counts cite a repository the availability section does not name.",
+      "decision": true
+    },
+    {
+      "id": "IC-7",
+      "category": "Submission package",
+      "section": "Front matter and Introduction (LaTeX comments)",
+      "severity": "minor",
+      "summary": "Eleven LaTeX comment lines, some of them private notes, would ship with the source.",
+      "decision": false
+    },
+    {
+      "id": "PE-7",
+      "category": "Comprehension",
+      "section": "Abstract",
+      "severity": "minor",
+      "summary": "An Abstract sentence joins a colon to verbless infinitives and reads as broken.",
+      "decision": false
+    },
+    {
+      "id": "PE-8",
+      "category": "Comprehension",
+      "section": "Case study, What it produced; Discussion, Limitations",
+      "severity": "minor",
+      "summary": "The module's variant-table rows are 'variant rows' in one place and 'genotype rows' in another.",
+      "decision": false
+    },
+    {
+      "id": "PE-9",
+      "category": "Comprehension",
+      "section": "Results, Against the same model without the plugin",
+      "severity": "minor",
+      "summary": "The label ARDS reads as acute respiratory distress syndrome.",
+      "decision": false
+    },
+    {
+      "id": "RF-2",
+      "category": "References",
+      "section": "Discussion",
+      "severity": "minor",
+      "summary": "Discussion's example of people using AI on their results is a dog-tumour case",
+      "decision": false
+    },
+    {
+      "id": "RF-6",
+      "category": "References",
+      "section": "References",
+      "severity": "info",
+      "summary": "Two bibliography entries are never cited and will not print",
+      "decision": false
+    },
+    {
+      "id": "RF-7",
+      "category": "References",
+      "section": "Case study",
+      "severity": "info",
+      "summary": "LongevityMap's 2017 date rests on its website, not on the cited 2013 paper",
+      "decision": false
+    },
+    {
+      "id": "RF-8",
+      "category": "References",
+      "section": "References",
+      "severity": "info",
+      "summary": "Software and companion-paper citations have no archived identifier",
+      "decision": false
+    }
+  ]
+}

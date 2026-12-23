@@ -141,6 +141,21 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **October shuts down** (moved again: Wed 2026-12-23 08:50 CET, power cut, sysadmin 653545673) Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
   reformatted (the sysadmin, zulip 651754929, 651966653, 650876124): `sources` is in the copy, so `reviews/` travels.
   Keep writes on /data small; everything of this seat's is on origin/main.
+- **Pass 2026-12-23** (done for the lead on Anton's ask: "update manuscript and generate gdoc ... run manuscript improve
+  on it and apply what does not need my attention"). The text was brought to plugin 0.48.52 (just-dna 0.12.3, registry
+  0.39), with each fact read from the code: the checking tools and drafting providers; the current surface (109 tools,
+  22 skills; the 0.27.0 appendix stays, D14); `write_provenance_quote` since 0.48.42; the GRCh37 sentence, which was
+  wrong against 0.12.3 (resolution is skipped with a warning, not done as GRCh38); and 3.0.1 on the catalog with
+  its counts. Both of the record's held proposals went in. Then manuscript-improve ran in conservative mode
+  (run `reviews/20261223T120651Z-2c821895`): integrity, references (sceptic not started), prose edit, deslop and
+  two fresh re-checks. Peer review, figures, journal selection and story were not run. It applied 53 recorded
+  edits, among them: errors attributed to the models rather than to code, the SIRT6 footnote's scorer value of
+  0.00, "Section 3.3" made a `\ref`, and one name, "public catalog". The paper builds to 21 pages with tectonic
+  from pixi (`~/.pixi/bin/tectonic`; this checkout has no `.env`). **Waits on Anton**: the run's D1-D6 (news
+  citation in the Discussion, naming the longevity-loci repository, the "not viable" sentence, the "we are
+  developing" sentence, the ARDS label, the companion's current timing) and 3 proposals in
+  `manuscript.review.20261223.docx` (the October `manuscript.review.docx` was kept beside it). The earlier open
+  questions (#553 venue and the others) are unchanged.
 
 ## Blind spots
 
