@@ -54,6 +54,9 @@ touched; measuring `differs` honestly means a truncated scratch copy of the 157 
 env override pointed at it. So what is shown here is the absent arm and the null `intact`, not the comparison
 itself.
 
+**Both were measured on 2026-12-23** (the section below): the altered file, and the Hub listing leg, which
+is the route this lane takes.
+
 ### The control: a lane that is held, and one that is not, in the same call
 
 `verify_caches(lanes=["dbsnp_history", "ensembl_rsid_index", "acmg"])` with no override, against the real cache:
@@ -69,9 +72,11 @@ answer with one lane absent and one file unanswerable, where `true` would have b
 arm therefore is measured, and so is the lane whose directory the env override moved; `differs` is still not,
 and measuring it honestly means a truncated copy of a lane under `data/interim/`, never the real cache.
 
+**Measured on 2026-12-23, exactly that way** — the section below.
+
 ---
 
-# The `differs` arm, measured (2026-12-23 22:10–22:15Z)
+# The `differs` arm, measured (2026-12-23 22:10–22:20Z)
 
 Run by the tester on the installed **0.48.55**, own stdio server, lanes as `JUST_DNA_DBSNP_HISTORY_CACHE`
 named them. The real cache at `/just-dna-cache` was never written to: every state below was provoked on a
@@ -89,11 +94,18 @@ The control first: the copy, untouched, reads exactly what the real lane reads �
 | one file `chmod 000` | `cannot_say: 1, equal: 1` | — (the reason is in `cannot_say`) | `null` | `unreadable` |
 | the whole `data/` directory `chmod 000` | `cannot_say: 2` | — | `null` | `unreadable` |
 
-**The check could have failed, and it is a content check, not a size check.** A one-byte flip that leaves the
-size identical is caught, with upstream's own distinction between the two reasons (*the file size differs* /
-*the file digest differs*). That was the open question: the lane carries a pull record with one
+**The check could have failed, and on this route it is a content check, not a size check.** A one-byte flip
+that leaves the size identical is caught, with upstream's own distinction between the two reasons (*the file
+size differs* / *the file digest differs*). That was the open question: the lane carries a pull record with one
 `release_sha256`, not a per-file manifest, so size-only comparison was the plausible way it could have been
 hollow.
+
+**Which route this is.** `dbsnp_history` is a pulled lane, so upstream's `download._verify_listing` asks the
+Hugging Face Hub for the release's listing and `_compare_file` reads each entry's size and then its sha256 or
+git blob id. So the Hub leg is what was measured, egress and all, and two consequences follow: the fixture
+reproduces `differs` only while the Hub still serves that release, and the **manifest** route is now the
+unmeasured one. The only lane on this machine carrying a `manifest.json` is `ensembl_variations`, 27 GB, so
+measuring that one is not a copy-and-flip — it is hashing the snapshot set in place.
 
 **Kleene holds across lanes.** `verify_caches(["dbsnp_history", "ensembl_rsid_index", "acmg"])` with the
 damaged copy in place: `ensembl_rsid_index` `absent`, `acmg` one `cannot_say` (no manifest, no pull record),
@@ -106,18 +118,41 @@ run **without** `--repair`, with that variable, reports the copy's own damage
 (`dbsnp_history: cannot_say=0 differs=1 equal=1 missing=0`), never the real cache's. So the variable does pin
 the directory that was checked, which is what the comment in `caches.py` claims of it.
 
-## `registry_caches` on an unreadable lane: the state that had never been exercised
+## `registry_caches` on an unreadable lane: the lane-level state, and the one it does not reach
 
 With `data/` still `chmod 000`, `registry_caches(target="test")` reads that lane `local: **null**`, never
 `false`, with `local_reason: "unreadable: could not inspect snapshot at <COPY>/data: [Errno 13] Permission
-denied"`, and `local_release_unreadable` and `release_labels_match` null beside it. `local_count` falls from
-19 to 18 in the same breath, so an unreadable lane is not counted as held either. Unknown is not absent, on
-the wire.
+denied"`. `local_count` falls from 19 to 18 in the same breath (the control, lane readable, reads 19), so an
+unreadable lane is not counted as held either. Unknown is not absent, in that row.
+
+**`local_release_unreadable: true` is still never seen**, and this round says why rather than calling it
+closed. `chmod 000` on the lane's `release.json` does not leave a held lane with an unreadable label: it makes
+the whole lane unreadable, `local: null` with the same `unreadable:` reason naming `release.json`, and
+`local_release_unreadable` stays **null**. The label is read from the file whose failure ends the inspection,
+so an arm where the lane is held and only its label cannot be read may not be reachable from outside at all.
+What has been open since 0.48.51 is half closed: the lane-level `unreadable` word is measured, the
+`*_unreadable` booleans are not.
 
 ## What this round did not reach
 
-`_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`) is still unmeasured: a
-permission error on the lane's files does not produce it, because upstream still reports where it looked. It
-needs a lookup that fails outright, and nothing here provokes one.
+`_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`) was produced by none of the
+four permission states tried — one payload file, the whole `data/` directory, `pull-record.json`, and the lane
+root itself. Each answers `state: "checked"` with one `cannot_say` carrying upstream's own sentence (*"The
+cache could not be read (could not inspect snapshot at …)"*), because upstream still reports where it looked.
+Only a lookup that fails before that would reach the arm, and none of those four is one.
+
+## The manifest route, and the cost the docstring states (22:32-22:35Z)
+
+`verify_caches(lanes=["ensembl"])` on the real cache, read-only, at `nice -n 18 ionice -c3`:
+**125 files, every one `equal`**, `intact: true`, `directory` `/just-dna-cache/ensembl_variations`. It took
+**130 s** wall, against the docstring's *"Ensembl's 27 GB took 134 s on one disk"* — so that cost claim is
+within 3% here, and it is a claim an author pays, not a number read off a dump.
+
+That is the manifest route's `equal` arm. Its `differs` arm is not measured and the copy-and-flip that measured
+the other route does not scale to it: the lane is 27 GB. What can be said without measuring it is where the two
+routes part: both end in upstream's `_compare_file`, which is the function that answered *"The file digest
+differs."* above; what the manifest route supplies differently is the reference (a manifest entry's `size` and
+`sha256`, where the pulled route supplies the Hub listing's). An entry with no `sha256` is `cannot_say` there,
+not a pass.
 
 The reading of a `cannot_say` caused by permissions is **F320**.

@@ -115,33 +115,68 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**v0.48.55, the `verify_caches` damage arms (2026-12-23 22:10-22:15Z).** The one item on my own unmeasured list
+**Where this seat works:** the worktree `.worktrees/tester-f272`, at the trunk's tip; its `data/interim/` holds
+the `r*` fixtures, while the probe driver `call.py` lives in the main clone's `data/interim/`. A session that
+starts in the main checkout finds the worktree with `git worktree list`.
+
+
+**v0.48.55, the `verify_caches` damage arms (2026-12-23 22:10-22:20Z).** The one item on my own unmeasured list
 that waits on nobody's clock: the `differs` arm, which the 0.48.54 round left open because measuring it honestly
 needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna-cache` never written to.
 
 - **`differs`, `missing` and `intact: false` all measured**, on a `cp -a` copy of `dbsnp_history` (150 MB) with
   `JUST_DNA_DBSNP_HISTORY_CACHE` pointed at it. The control came first: the untouched copy reads `equal: 2`,
   `intact: true`, `directory` the copy, so the instrument was aimed before anything broke.
-- **It is a content check, not a size check.** A byte appended gives *"The file size differs."*; a byte **flipped
-  with the size unchanged** gives *"The file digest differs."* That was the open question, since this lane's
-  record is one `release_sha256` over a pull, not a per-file manifest.
+- **On this route it is a content check, not a size check.** A byte appended gives *"The file size differs."*;
+  a byte **flipped with the size unchanged** gives *"The file digest differs."* That was the open question,
+  since this lane's record is one `release_sha256` over a pull, not a per-file manifest. The route is the Hub's
+  listing (`download._verify_listing`, `_compare_file` reading each entry's size then its sha256 or git blob
+  id), so the **manifest** route is now the unmeasured one, and the only lane here carrying a `manifest.json`
+  is `ensembl_variations` at 27 GB — not a copy-and-flip job. The left fixture reproduces `differs` only while
+  the Hub still serves that release.
 - **The repair line was run, not read.** `cache verify --help` lists `--only` and `--repair`, and the printed
   command minus `--repair` reports the copy's damage and not the real cache's: the variable does pin the
   directory, which is what `caches.py`'s comment claims.
 - **Kleene across lanes holds**: one `differs` beside an `absent` lane and a recordless one gives `intact:
   false`, not null.
-- **`registry_caches`' `unreadable` state, named untested since 0.48.51, is now measured** — `chmod 000` on the
-  copy's `data/`: `local: null` (never false), `local_reason` carrying `Errno 13`, `local_release_unreadable`
-  and `release_labels_match` null, and `local_count` 19 -> 18, so an unreadable lane is not counted as held.
-- **F320 filed** off the same state: `verify_caches` answers `state: "checked"` where no file was compared, and
-  the `next_step` written for a `cannot_say` lane spends both its readings on records that cannot be compared,
-  closing *"Neither is damage"*, with no word for a permission error or its repair. Low: the answer carries
-  `lane_state: "unreadable"` and the Errno beside it.
-- **Still unmeasured**: `_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`). A
-  permission error does not produce it — upstream still reports where it looked.
+- **`registry_caches`' lane-level `unreadable` state is measured; its `*_unreadable` booleans are not** —
+  `chmod 000` on the copy's `data/` gives `local: null` (never false), the `Errno 13` reason, and `local_count`
+  19 -> 18 against the readable control, so an unreadable lane is not counted as held. But `chmod 000` on
+  `release.json` does **not** leave a held lane with an unreadable label: the lane goes `local: null` the same
+  way and `local_release_unreadable` stays null. So `true` on those booleans has still never been seen, and the
+  0.48.51 item is half closed, not closed. I first wrote it as closed; this is the correction.
+- **F320 filed**, narrowed after a second reading: the `next_step` written for a `cannot_say` lane spends both
+  its readings on records that cannot be compared and closes *"Neither is damage"*, with no word for a
+  permission error or the host's repair; and `registry_caches`' note says *"holds 18 of 20"* with no word that
+  one of the two is unknown rather than absent. Low. **Not** part of it: `state: "checked"` over an
+  all-`cannot_say` lane, which `acmg` reads the same way for having no record — the word means upstream looked.
+- **Still unmeasured**: `_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`), under
+  **four** permission states — a payload file, the `data/` directory, `pull-record.json`, the lane root. Each
+  answers `checked` with one `cannot_say`, because upstream still reports where it looked.
 
 The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
 so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.
+
+**The manifest route measured too** (22:32-22:35Z, installed 0.48.56, read-only on the real cache at
+`nice -n 18 ionice -c3`): `verify_caches(["ensembl"])` reads **125 files all `equal`**, `intact: true`, in
+**130 s** against the docstring's *"Ensembl's 27 GB took 134 s on one disk"* — the stated cost holds within 3%.
+Its `differs` arm stays unmeasured and the copy-and-flip does not scale to 27 GB; both routes end in upstream's
+`_compare_file`, and what the manifest supplies differently is the reference (entry `size` + `sha256`), so an
+entry with no `sha256` is `cannot_say` there rather than a pass.
+
+**0.48.56 checked as installed, and D6 is not exercisable yet** (22:35Z). The copy starts and answers: both
+instances serve registry **0.42.0** with `server_format` and `client_format` 0.13.0 and `contract_compatible:
+true`, and the installed `just-dna-registry` is 0.42.0. D6 lifted the `<0.43` cap, so what it buys shows only
+once a 0.43 client exists to resolve; nothing in the surface can show the cap gone before that. Read off the
+running server, not the directory listing.
+
+**Owed at the next release, not against the checkout:** the lead's fixes for **F318** (the GWAS pass's three
+lists go null when nothing was asked) and **F317** (a plan that was not made says so) are in `[Unreleased]` as
+of `f70e5182`; 0.48.56 carries only D6, the uncapped registry client. 0.48.56 is installed here. F318's trigger is the one that can be
+provoked politely: an **offline** no-op run, which the changelog says now yields null lists too (a 429 cannot
+be asked for), with the completing online run as the control. F317's is `remote_derive(plan_only=true)` with
+the alphagenome pass against the polygon, which answers `failed`, "no Atlas client". The lead has already moved
+both into `previous_issues.md`.
 
 
 **v0.48.54, the live round against the 0.42 instances (2026-12-23 20:30-21:05Z).** The lead's list, probed on the
