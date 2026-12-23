@@ -170,3 +170,5 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   count (moved, 2026-12-01: it read as true of all 24). Open rest (a later date, citing the snapshot) is in the
   record as proposals, gated on the person. The paper builds to 21 pages.
 - No revision marks in the master (`@rev` count 0, read 2026-12-01): no segment is signed yet.
+
+- 2026-12-23 (lead, on Anton's word): the paper as of 94422e9 is a Google Doc, [just-module-creator paper v0.48.52](https://docs.google.com/document/d/1keo8l_wcN1AT0TmTNmjmbMg3FqgmkeGGhNajb52i6AY/edit), with [its PDF](https://drive.google.com/file/d/1be7N_uLmjY735KSTU_WQkJcq2Ti12tWk/view) for the figures, in Anton's Drive folder 1EPrNlfBHjOIEyKtLqu4ZBJPqCv4TZAc-. Rendered by pandoc from manuscript.tex with citeproc (the tikz figures do not survive pandoc). The next round replaces both. Decisions D1 to D6 of the pass wait on Anton.
