@@ -6,6 +6,45 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F314 — a dismissal always reads "a headless host does so at once", including the 35-minute one F310 was filed about
+
+**Found:** 2026-12-23 05:28-05:32Z, tester, plugin 0.48.52, installed copy, headless host · **Severity:** low (`waited_s` is in the same answer and contradicts it) · **Status:** fixed 2026-12-23 by the lead: the sentence names both causes and the measured wait, never one cause (red on HEAD in test_how_long_the_question_stood_is_said) Asset `assets/record_decision_cancel_wording`.
+
+Found while measuring F310's fix. `record_decision(basis="author")` under `claude -p`, which
+answers at once with nobody there (F166), returned
+
+```json
+{"approved":null,"waited_s":0.144,
+ "note":"... The question was dismissed (a headless host does so at once), so it is kept as
+         stated, `approved: null` ..."}
+```
+
+**`waited_s: 0.144` is the good news and closes F310's open half**: the stamp came back, so Claude
+Code does echo `request_state`, and the fix works on the real host rather than only in the suite,
+which echoes the stamp itself.
+
+The parenthetical is the defect. In `tools/authoring.py` the cancel arm appends a **fixed string**
+and reads no `waited_s`:
+
+```python
+elif action == "cancel":
+    note += (" The question was dismissed (a headless host does so at once), so it is kept as "
+             "stated, `approved: null`: record only wording they approved in the chat.")
+```
+
+The arm is chosen by `action == "cancel"` alone. The dismissal that took **35m 23s** in an attended
+pane on 2026-12-22 (F310, `assets/record_decision_approval_blocks`) reached this same arm, so under
+0.48.52 it would be reported as something a headless host did at once. The comment directly above
+says *"`waited_s` tells the two apart"* — the pair does tell them apart; the prose picks one and
+states it.
+
+The wording this replaced covered both and was not false: *"The question was dismissed, or nobody
+was there to answer it."*
+
+Not filed as a repair because the shape of the fix is a choice: branch the sentence on `waited_s`
+(and pick the boundary), go back to naming both causes, or drop the parenthetical and let the field
+speak. Severity stays low either way, because the number that contradicts the sentence is beside it.
+
 ## F313 — `list_supplementary` called every Elsevier paper `not_determinable`, and Elsevier's files were two requests away
 
 **Found:** 2026-12-23, just-dna-curation's curator (a direct message to the lead), on real authoring · **Severity:** medium (Elsevier, Cell Press and The Lancet carry much of the GWAS literature; the tables read as unreachable) · **Status:** fixed here, unreleased: `supplementary._elsevier_inventory` and `_probe_elsevier`, the PII from `research._elsevier_pii`.

@@ -57,9 +57,10 @@ PATTERNED_PREFIXES: dict[str, str] = {
 
 #: Elsevier (Cell Press and The Lancet included) serves supplements by the article's PII, not
 #: its DOI: ``1-s2.0-<PII>-mmc<N>.<ext>`` on its open CDN, which answers an absent key with
-#: 404. The PII is Crossref's ``alternative-id``. Measured 2026-12-23 on 10.1016/j.xcrm.2022.100776
-#: (PII S2666379122003317: mmc1.pdf, mmc2.xlsx and mmc3.pdf answer, mmc4 under no extension), after a curator
-#: reached two papers' tables this way that every other route had failed on.
+#: 404. The PII is Crossref's ``alternative-id``. Measured 2026-12-23 on
+#: 10.1016/j.xcrm.2022.100776 (PII S2666379122003317: mmc1.pdf, mmc2.xlsx and mmc3.pdf
+#: answer, mmc4 under no extension), after a curator reached two papers' tables this way
+#: that every other route had failed on.
 ELSEVIER_HOST = "https://ars.els-cdn.com/content/image"
 
 #: A PII as Crossref lists it: ``S`` and sixteen characters, the last a check digit or X.
@@ -233,6 +234,28 @@ def parse_jats_supplementary(xml: str, base_url: str) -> list[SupplementaryFile]
             caption=caption,
         )
     return list(found.values())
+
+
+# Europe PMC can answer a rate limit with HTTP 200 and an `errorBean` body instead of
+# the article (the curator's 2026-12-23 report on PMC4884152: `errMsg` "Failed: HTTP
+# error code: 429"). Parsed as an article it lists no file, which read as "published
+# none". A body with no JATS `<article` element is no answer about the article at all.
+_ERR_MSG = re.compile(r"<(?:\w+:)?errMsg>(.*?)</(?:\w+:)?errMsg>", re.S)
+
+
+def europepmc_refusal(xml: str) -> str | None:
+    """Why a ``fullTextXML`` body is not the article, or None when it is one.
+
+    An ``errorBean`` gives its ``errMsg`` (which carries the real status, 429 among
+    them); any other body without an ``<article`` element is named as such.
+    """
+    if re.search(r"<article[\s>]", xml):
+        return None
+    message = _ERR_MSG.search(xml)
+    if message:
+        why = message.group(1).strip()
+        return f"Europe PMC answered with an error instead of the article: {why}"
+    return f"Europe PMC's answer is not an article ({len(xml)} bytes, no <article> element)"
 
 
 def workbook_sheets(path: Path) -> tuple[list[str], list[str]]:
