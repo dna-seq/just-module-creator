@@ -241,3 +241,9 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
+
+# 0.13 consumer preview (throwaway branch, never main): the three tiers by commit.
+[tool.uv.sources]
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "d537508f0ef4b062d666a0eb66007f76af81a3f2", subdirectory = "enricher" }
