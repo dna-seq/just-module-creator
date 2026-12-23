@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~18:40 CET (october lead, session eb1d0b59, reset after this), the person present:**
+
+- **RM180 built on `adopt-0.13` (`40c4798`, pushed)**: the merges and six blocks, each test red on HEAD
+  (`red_against_head.py`). RM180's state line says what is left; the handoff gives the order. The full suite runs
+  detached: `.worktrees/adopt-0.13/data/interim/suite_20261223T173438Z.{log,exit}`. An earlier run on the bare
+  merge died at 90 % with no exit recorded.
+- **Handed to the liaison** (654400865): upstream's expression plan counts a window as `end - start` (60 against
+  the live 63 for the 21-base HFE window); our dry-run tests pin 60 and go red at their fix.
+- **Two notices that touch this work**: october goes through a 2 h maintenance with reboots from about 21:15 CET
+  (ngp/lead 654397393), so the branch is pushed; the registry gains the short names `registry.just-dna.life` and
+  `polygon.just-dna.life` (sysadmin 654399403, the old names kept as aliases): check `targets.py` once they serve.
+- The tester's v0.48.53 probe (654389544): F314 holds; `registry_caches`' `stale` and the errorBean fix are
+  unmeasurable until the 12-25 deploy. Its note that 0.48.52's "not yet seen live" line on `request_state` is
+  overtaken: a changelog fix, filler.
+
 **State at 2026-12-23 ~18:30 CET (october lead, session 21b84a1d, reset after this), the person away:**
 
 - **0.48.53 released** (tag on `373c7e89`; merged past a peer's push, suite rerun, reinstalled, fto_bmi strict

@@ -18,10 +18,12 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 **State:** planned in 2026-12-26: built and rehearsed before 03:00 CET that day, released right after both
 instances report registry 0.42 (the liaison watches `/api/v1/version` and says). Lockstep both ways: a format-0.13
-client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Build on
-`adopt-0.13` (`9f5f36d`): merge `liaison/preview-registry-0.42` (`49926ba`, PyPI `just-dna-registry>=0.42.0,<0.43`)
-and `adopt-registry-0.41` (`40ca7f7`), regenerate the lock, then the guard tests, the dry-run items, `stale_reason`
-and four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42) · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Building on
+`adopt-0.13` (`40c4798`, pushed): the liaison's 0.42 preview, `adopt-registry-0.41` and main merged, lock by `uv lock`;
+built: registry 0.40's lane, variant-hint and always-run fields, the literature/frequency counts, 0.42's draft report
+(and ClinVar's panel block carried), `plan_only` and `planned`, `drafted_copies`, compiler RM611/615/562 and RM610.
+Left: RM612 (`verify_caches` onto upstream's `verify_lanes`), checks RM593/RM640, `SYMPTOMS.md` for the four new
+warning codes, RM601's note, then four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42), the suite, the rehearsal · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, [at v0.13.0](https://github.com/dna-seq/just-dna-compiler/blob/v0.13.0/docs/INTEGRATION_0_13.md), and the
 registry's 0.42 note are the checklists (D4): two ledgers. 0.13.0's `DERIVATION_RECORDS` misses RM601 (fixed for 0.13.1): read
