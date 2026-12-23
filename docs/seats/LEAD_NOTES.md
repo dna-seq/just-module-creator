@@ -4,6 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~20:30 CET (october lead, session b1b2500b), the person present:**
+
+- **RM183 done** (`6e7e3be6` on `adopt-0.13`, pushed): pyright 0 errors, every name imported from its defining module,
+  none private; 0.13 ledger exit 0. Main merged into the branch (`99d1d2bc`), RM183 moved to history (`b561967e`).
+- **Full suite running** on `b561967e`: `.worktrees/adopt-0.13/data/interim/suite_20261223T192416Z.{log,exit}`.
+- **Next**: the liaison's word that both instances report registry 0.42 (after 2026-12-24 03:00 CET), then merge
+  `adopt-0.13` into main, `UV_CACHE_DIR=$HOME/.cache/uv scripts/release.sh 0.48.54 "..."`, the `releases` post, then
+  `scripts/move_finding.py F191 "resolved: fixed here in 27744e29 (released in 0.48.54)"`.
+- Watchdog restarted for the issues watch (seat table b0d59f9e).
+
 **State at 2026-12-23 ~21:20 CET (october lead, session 0629aa75, reset after this), the person present:**
 
 - **RM180 releases tonight** after the liaison reports both instances on registry 0.42 (deploy 2026-12-24 03:00 CET;
