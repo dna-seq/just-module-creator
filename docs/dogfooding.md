@@ -14,32 +14,67 @@ is usable, and what is missing.
 
 ---
 
+## F319 — a wrong coordinate on an authored row is invisible until the compile: enrich, validate and the publish dry run all pass it
+
+**Found:** 2026-12-23 22:10-22:40Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon 0.42 ·
+**Severity:** medium (the author's pre-publish check is `registry_check`, and it returns `verdict: true` over a
+row whose coordinate contradicts Ensembl) · **Status:** open; mostly upstream's — `EnrichmentResult` carries no
+field for the disagreement its own `verification.json` records, so nothing downstream of the enrich answer can
+render it. To the liaison. Asset `assets/registry_check_always_run`.
+
+Found by accident: `haplotypes.csv` in my own fixture authored rs2395029 at `6:31431780`, a GRCh37 position.
+What each surface said about it, same module, same machine:
+
+| call | answer |
+|---|---|
+| `enrich_module(offline=false)` | three warnings, **none of them this one**; `ref_mismatches: []`, `ref_checked: 3` |
+| the `verification.json` that same call wrote | `rsid_coordinate_agreement`, subjects 1, findings 1: *"rs2395029 authored at 6:31431780, but Ensembl maps rs2395029 to ['6:31464003'] (reference disagreement — may be a dbSNP merge, or a coordinate from another build)"* |
+| `validate_module(strict=true)` | `valid: true`, one unrelated warning |
+| `registry_check(..., identifiers=true)` on the polygon | `valid: true`, **`verdict: true`**, nothing in `blocking`, `non_blocking` or `unchecked` |
+| `compile_module` | says it **twice**, plainly: the verification record's count, and *"haplotypes.csv: 1 row(s) authored an identity the resolution table disagrees with… rs2395029: authored start=31431780 contradicts the resolution table's start=31464003"* |
+
+So the one call an author makes to ask *"would this publish?"* answers yes, and the fact that would make them fix
+the row first arrives one stage later. `describe_table` lists `compiler.resolution._verify (rsid vs coordinate)`
+as the redundancy bearing those `haplotypes.csv` columns, so the check is real and ran — it is the reporting
+path that stops at the record.
+
+Upstream's half: `EnrichmentResult` has fields for `ref_mismatches` and the build diagnosis beside them, and
+none for the rsID-against-coordinate pair, so the enrich answer cannot carry it and the registry's dry run,
+built on that answer, cannot either. Ours, if we want it sooner: read the record we just wrote, as
+`compile_module` already does.
+
+---
+
 ## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
 
-**Found:** 2026-12-23 21:00-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
-**Severity:** medium (an author re-reads the report of a run that asked nothing and sees a module with no
-associations; `unanswered: []` is the field added this release to prevent exactly that reading) · **Status:**
-open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three fields' types in `models.py`).
+**Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
+**Severity:** medium (`unanswered` is the field this release added so an unchecked rsID is never read as an
+absent one, and on the one run where nothing could be checked it says none went unchecked) · **Status:** open;
+ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three list fields' types in `models.py`).
 Asset `assets/gwas_failed_pass_lists`.
 
-Two runs on the same two-rsID module, differing only in whether the Catalog answered:
+Two runs on the same two-rsID module (rs1421085, and rs2152382691 which the Catalog holds nothing for), differing
+only in whether a study-facts call met the Catalog's rate limit:
 
-| | the Catalog answered 429 | the pass completed |
+| | run 1, 429 on a study's ancestries page | run 2, completed |
 |---|---|---|
 | `success` | `false` | `true` |
 | `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
 | `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
 
-The integers are deliberate: the failure arm omits them and the comment above it says why — *"`0` would be a real
-answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits the three
-lists too, but they are `list[str]`, so omitting them yields `[]`, and `[]` is an answer. The completing run is
-the control: the lists do fill, so their emptiness in the failed run is not a property of the module.
+The integers are deliberate, and right: the failure arm omits them, under a comment saying *"`0` would be a real
+answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits `covered`,
+`missing` and `unanswered` too — but those are `list[str]`, not `list[str] | None`, so omitting them yields `[]`,
+which is an answer rather than a silence. Run 2 is the control: the lists do fill on the same module when the
+pass completes, so their emptiness in run 1 is not a fact about the module.
 
-`unanswered` is the field this release added so that an unchecked rsID is never read as an absent one; on the one
-run where every rsID went unchecked, it says none did.
+Two things this finding does **not** rest on. Whether a failed pass leaves a `gwas_effects.csv` behind is **not
+measured**: a file did appear under run 1's directory, and its rows are stamped a minute before run 1 began, so
+an earlier timed-out driver's orphaned server wrote it, not run 1. And run 1's 429 was probably self-inflicted —
+two passes of mine were reading the Catalog at once.
 
-Not the same thing as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing
-in our surface sets the Catalog's timeout, so provoking one means hammering EBI.
+Not the same as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing in our
+surface sets the Catalog's timeout, so provoking one means hammering EBI.
 
 ---
 
@@ -61,6 +96,12 @@ deployment), with a wording mitigation possible here. To the liaison. Asset `ass
 start=53767032, end=53767052)` against that same instance, minutes later, comes back with that pass
 `status: "failed"` and the instance's own reason: *"no Atlas client, so nothing was queried: the `[atlas]` extra
 is not installed… Install it with `pip install 'just-dna-enricher[atlas]'`."*
+
+`plan_only` does reach the instance: the client appends it as a query parameter (`just_dna_registry/client.py`,
+*"sent only when asked, so an older server is not handed a word it ignores"*), so this is the instance's answer
+to a plan, not a flag we dropped. The leg was asked for, too: `remote_derive` sends `offline = not live` and
+`live` defaults to false, so the first run of this probe asked the plan offline; re-run with `live=true` and the
+same interval, the answer is identical, `status: failed` with the same sentence.
 
 The field's description is about the caching proxy's operator-gated legs, which is a different mechanism from the
 enricher the derive route runs server-side — but the field names the pass, by the same command name `passes`
@@ -84,8 +125,9 @@ with `dry_run=false` when you have decided"* — a write run that on this instan
 own outcome, the whole point of the call, is in `passes_report` and in no line of the step; the 14 names in
 `not_produced` get a sentence, the one pass the caller asked about gets none.
 
-The release note says a plan's status is *"named in `next_step`"*, which holds for `planned` and not for the arm
-that was reachable.
+The release note says a plan's status is *"named in `next_step`"*. Read in `tools/proxy.py` (near the
+`plan_only` next-step line), that is written for the `planned` arm; `planned` was never observed here, so what
+is measured is only that the `failed` arm says nothing.
 
 ---
 

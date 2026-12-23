@@ -121,22 +121,38 @@ installed 0.48.54 through its own stdio server (the host's MCP child was still 0
 - **F191 fixed**, and measured in the state that failed: lane absent, online. Recorded in `previous_issues.md`,
   where the lead moved it; `assets/dbsnp_withdrawn_rsid` carries the before/after table.
 - **The three always-run fields all render conditionally**, which is the whole lesson of the probe: the first run
-  on an unmodified `assets/fto_bmi` produced none of the three lines and proved nothing. Each needed its own
-  trigger — an authored `clin_sig` ClinVar holds no record for, an HLA allele name in `haplotypes.csv`, and a
-  second identical dry run for the answer store. `assets/registry_check_always_run` carries both files and the
-  answers.
-- **The 0.48.53 stale-lane change is exercisable at last** and holds (four lanes in `release_differs`, each held);
-  `verify_caches` reads an absent lane `absent` with `intact: null`, naming the directory the env override gave
-  it. `assets/cache_lane_states_0_42`.
+  on an unmodified `assets/fto_bmi` produced none of the three lines and proved nothing. Two of the three then
+  fired once handed a trigger — an authored `clin_sig` ClinVar holds no record for, an HLA allele name in
+  `haplotypes.csv`; `answer_usage` came with the added row, not with a repeated run. `clin_sig_comparison`'s own
+  `compared` count took a fourth run: it prints only inside the conflict line, so it needed a call ClinVar
+  contradicts (`benign` on rs1421085, which ClinVar files `risk_factor`) — *"3 clin_sig call(s) (of 3 compared)
+  disagree with ClinVar"*. A local `enrich_module` confirmed the conflict before the dry run was spent.
+  `assets/registry_check_always_run`.
+- **The 0.48.53 stale-lane change is still not exercisable**, and I first read this wrong. `stale` is the
+  instance's state for its own lane, in each row's `remote`; on both instances every lane reads `present` or
+  `absent`. What is new and visible is `release_differs`, the local-against-remote release labels (four lanes),
+  which is a different feature. `verify_caches` reads an absent lane `absent` with `intact: null`, naming the
+  directory the env override gave it; its `differs` arm is unmeasured.
+  Its `checked` arm is measured too, on the real cache: `dbsnp_history` and `acmg` read `checked`,
+  `ensembl_rsid_index` `absent`, and `intact` stays null with one `cannot_say` among them.
+  `assets/cache_lane_states_0_42`.
 - **F316 and F317 filed** off `remote_derive(plan_only=true)`: `registry_caches` calls the alphagenome live leg
   open for a pass the same deployment answers "no Atlas client" for, and a plan whose only pass failed is told to
   re-run it for real. The `planned` status stays unmeasured in consequence — no reachable instance can plan it,
   and production is not an option because the call uploads the spec.
 - **F318 filed** off `enrich_gwas_effects`: a run the Catalog answered 429 came back `success: false` with
-  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]` — an answer, not a silence.
-  The control settled it: a completing run on the same module fills `covered` and `missing`. `unanswered`'s own
-  timeout branch stays unmeasured; a 429 is a different arm and nothing in our surface sets the Catalog's
-  timeout.
+  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]`. The control is a
+  completing run on the same module, which fills `covered` and `missing`. I briefly also claimed that run had
+  written the sidecar; the timestamps say an earlier driver of mine, killed by `timeout` with its server still
+  working, wrote it — and that same orphan probably caused the 429. **Lesson: a `timeout` on the driver does not
+  stop the server, so a killed batch keeps spending the budget and writing files under the directory the next
+  probe is about.** `unanswered`'s own timeout branch stays unmeasured.
+
+**F319 filed**, found by my own fixture's wrong coordinate: `registry_check(identifiers=true)` answers
+`verdict: true` and `validate_module(strict=true)` answers `valid: true` over an rs2395029 authored at a GRCh37
+position, `enrich_module`'s answer carries three warnings and not that one, and only `compile_module` names it —
+twice. The enrich's own `verification.json` holds the finding, so the reporting path stops at the record;
+upstream's `EnrichmentResult` has no field for it.
 
 Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
 to be handed for the line to appear, and hand it that.

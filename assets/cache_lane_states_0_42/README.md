@@ -1,25 +1,35 @@
 # What a lane's state reads as, once an instance serves registry 0.42
 
 Run 2026-12-23 20:35-20:45Z by the tester on the installed 0.48.54, own stdio server, against the polygon
-(registry 0.42.0). Two claims were waiting on this deployment; both are now measured.
+(registry 0.42.0). Two claims were waiting on this deployment. One is measured; the other is still out of reach,
+and the first reading of this probe got that wrong.
 
-## `registry_caches` counts a stale lane as held (0.48.53's change, unexercisable until now)
+## `registry_caches` counts a stale lane as held: STILL not exercisable, for a different reason
 
-0.48.53 shipped it against registry 0.40's new `stale` state while both instances still served 0.39.3, so it could
-not be exercised: every lane read present or absent. With 0.42 deployed, `registry_caches(target="test")` answers
-`local_count: 18`, `remote_count: 19`, `unreachable: []` and
+0.48.53 shipped that change against registry 0.40's `stale` state while both instances served 0.39.3, so no lane
+could read `stale`. With 0.42 deployed the state is available, and **no lane uses it**:
+`registry_caches(target="test")` answers `remote: "present"` for 19 of the 20 lanes and `remote: "absent"` for
+`ipd_imgt_hla`, with `unreachable: []`. Nothing reads `stale`, so the arm that counts one as held is still
+unmeasured. The instance decides that state over its own lanes, so there is nothing an author can do from here to
+provoke it; it waits for a parent to move under one of the polygon's lanes.
+
+What the same call *does* now show, and what I first mistook for it, is a different feature: the local-against-
+remote release comparison.
 
 ```
+local_count: 18, remote_count: 19, unreachable: []
 release_differs: ["pharmvar", "strchive", "mitomap", "mitomap_miss"]
 ```
 
-Each of the four reads `local: true` with `release_labels_match: false` — this machine's `strchive_v2.29.1`
-against the instance's `strchive_v2.28.0`, and so on. That is the point of the change: a lane whose parent moved is
-**held**, not missing, so nobody is sent to pull what they already have. Here three of the four are *newer* here
-than on the instance, which the row says plainly by naming both releases rather than one verdict.
+Each of the four reads `local: true` with `release_labels_match: false`, both labels named
+(`strchive_v2.29.1` here against the instance's `strchive_v2.28.0`, `pharmvar_snapshot_9885ab99972d` against
+`pharmvar_snapshot_1fa9908b2626`, and so on). The row names both releases rather than deciding which is newer,
+which is the honest shape: `pharmvar`'s label is an opaque hash with no order at all, and `mitomap_miss`'s is a
+join of three dates that moved in both directions.
 
-`registry_caches` also now requires `target`, like every other catalog read; called without it the tool refuses
-with a missing-argument error rather than guessing an instance.
+`registry_caches` requires `target`, like every other catalog read; called without it the tool refuses with a
+missing-argument error rather than guessing an instance. Not new in 0.48.54: the 0.48.53 copy's signature is the
+same.
 
 ## `verify_caches` is upstream's `verify_lanes`, and an absent lane names where it looked
 
@@ -40,4 +50,21 @@ somewhere real and the same call hashes files instead.
 
 Not measured: a lane whose files are present but altered (`differs`), and the Hugging Face listing leg for a
 pulled lane without a manifest. Neither was provoked on the real cache at `/just-dna-cache`, which this probe never
-touched.
+touched; measuring `differs` honestly means a truncated scratch copy of the 157 MB `dbsnp_history` lane and the
+env override pointed at it. So what is shown here is the absent arm and the null `intact`, not the comparison
+itself.
+
+### The control: a lane that is held, and one that is not, in the same call
+
+`verify_caches(lanes=["dbsnp_history", "ensembl_rsid_index", "acmg"])` with no override, against the real cache:
+
+| lane | `state` | `directory` | answers |
+|---|---|---|---|
+| `dbsnp_history` | `checked` | `/just-dna-cache/dbsnp_history` | 4, none a problem |
+| `acmg` | `checked` | `/just-dna-cache/acmg_sf` | 4, one `cannot_say` |
+| `ensembl_rsid_index` | `absent` | `/just-dna-cache/ensembl_rsid_index` | none; *"no snapshot where the lane looks, so nothing was compared"* |
+
+`totals` reads `equal: 2, differs: 0, missing: 0, cannot_say: 1`, and **`intact` is `null`** again — the right
+answer with one lane absent and one file unanswerable, where `true` would have been the finding. The `checked`
+arm therefore is measured, and so is the lane whose directory the env override moved; `differs` is still not,
+and measuring it honestly means a truncated copy of a lane under `data/interim/`, never the real cache.

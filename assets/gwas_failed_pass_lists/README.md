@@ -19,7 +19,15 @@ The two runs differ only in whether the Catalog answered.
 
 Run 2 is the control that makes run 1 readable: the lists do populate when the pass completes, so their emptiness
 in run 1 is not "this module has nothing to report". Both rsIDs were in the module both times, and in run 1
-neither appears anywhere.
+neither appears anywhere in the report.
+
+**Who wrote the sidecar is not established, and the first reading of this probe got it wrong.** A
+`gwas_effects.csv` of 225 lines does sit in run 1's directory, and it is tempting to read that as the failed run
+writing a table it then reported nothing about. Its rows are stamped `fetched_at 20:53:58Z`; run 1's server only
+began reading the Catalog at 20:56:09Z, and the file's mtime (20:58:02Z) is after run 1's report had already been
+written (20:57:19Z). The writer was an earlier driver of mine that `timeout` killed at 115 s, whose server went
+on working. So: whether a failed pass leaves a sidecar behind is **unmeasured here**, and run 1's 429 was
+probably self-inflicted, two of my own passes reading the Catalog at once.
 
 The integers get this right on purpose. `tools/passes.py`'s failure arm carries a comment saying so — *"`0` would
 be a real answer… A counter that nothing counted is not a counter that counted nothing"* — and omits them, so

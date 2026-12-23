@@ -30,7 +30,12 @@ comes back `failed`, from the instance's own enricher:
             client. Install it with `pip install 'just-dna-enricher[atlas]'` …"}
 ```
 
-So **the `planned` arm is unexercised**: no instance reachable from here can plan that pass today. Production was
+`plan_only` was sent: the client appends it as a query parameter (`just_dna_registry/client.py`, *"sent only
+when asked, so an older server is not handed a word it ignores"*), so what came back is the instance's answer to
+a plan, not a flag dropped on our side. And the first run of this probe asked offline, which was my mistake —
+`remote_derive` sends `offline = not live`, and `live` defaults to false, so the live leg the plan is about had
+not been asked for. **Re-run with `live=true`, same interval: byte-identical answer**, `status: failed` with the
+same sentence. So: no instance reachable from here can plan that pass today. Production was
 not tried, because `remote_derive` uploads the authored spec and that would send a probe module to the production
 instance.
 
