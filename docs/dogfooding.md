@@ -52,39 +52,6 @@ Not filed upstream: `lane_state`, the per-file reasons and the `cannot_say` coun
 
 ---
 
-## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
-
-**Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
-**Severity:** medium (`unanswered` is the field this release added so an unchecked rsID is never read as an
-absent one, and on the one run where nothing could be checked it says none went unchecked) · **Status:** open;
-ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three list fields' types in `models.py`).
-Asset `assets/gwas_failed_pass_lists`.
-
-Two runs on the same two-rsID module (rs1421085, and rs2152382691 which the Catalog holds nothing for), differing
-only in whether a study-facts call met the Catalog's rate limit:
-
-| | run 1, 429 on a study's ancestries page | run 2, completed |
-|---|---|---|
-| `success` | `false` | `true` |
-| `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
-| `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
-
-The integers are deliberate, and right: the failure arm omits them, under a comment saying *"`0` would be a real
-answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits `covered`,
-`missing` and `unanswered` too — but those are `list[str]`, not `list[str] | None`, so omitting them yields `[]`,
-which is an answer rather than a silence. Run 2 is the control: the lists do fill on the same module when the
-pass completes, so their emptiness in run 1 is not a fact about the module.
-
-Two things this finding does **not** rest on. Whether a failed pass leaves a `gwas_effects.csv` behind is **not
-measured**: a file did appear under run 1's directory, and its rows are stamped a minute before run 1 began, so
-an earlier timed-out driver's orphaned server wrote it, not run 1. And run 1's 429 was probably self-inflicted —
-two passes of mine were reading the Catalog at once.
-
-Not the same as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing in our
-surface sets the Catalog's timeout, so provoking one means hammering EBI.
-
----
-
 ## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
@@ -117,25 +84,6 @@ the hint route and the wording owes that qualifier, or the flag is stale against
 cannot tell which, and that is the defect. It also blocks the probe the release asked for: with no reachable
 instance able to plan the pass, `plan_only`'s `planned` status stays unmeasured (production was not tried,
 because `remote_derive` uploads the spec).
-
----
-
-## F317 — a `plan_only` run whose only pass failed is told to re-run it for real
-
-**Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
-0.42.0 · **Severity:** low (the outcome is in the report, one field away) · **Status:** open; ours
-(`tools/proxy.py`'s `remote_derive`). Asset `assets/remote_derive_plan_only`.
-
-`plan_only=true` plans one pass and nothing else, and refuses when that pass is not asked for. When the plan comes
-back `failed`, `next_step` is still the generic dry-run sentence: *"Nothing was written. Read `decisions`… Re-run
-with `dry_run=false` when you have decided"* — a write run that on this instance fails the same way. The plan's
-own outcome, the whole point of the call, is in `passes_report` and in no line of the step; the 14 names in
-`not_produced` get a sentence, the one pass the caller asked about gets none.
-
-The code says the same: `tools/proxy.py` appends a sentence to `next_step` for a `planned` pass (*"was planned,
-not run… Drop `plan_only` to score the interval"*) and another for a status the client does not know (*"read it
-as did not run"*). There is no arm for `failed`, so the one status this deployment can produce is the one the
-step does not mention. `planned` itself was never observed here.
 
 ---
 

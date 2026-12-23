@@ -2996,19 +2996,28 @@ class GwasReport(BaseModel):
             "and any existing file kept whatever it already held."
         ),
     )
-    covered: list[str] = Field(
-        default_factory=list, description="rsIDs the Catalog served at least one association for."
-    )
-    unanswered: list[str] = Field(
-        default_factory=list,
+    # F318: the three lists are null on a failed pass, as the counters are. An empty list is an
+    # answer ("nothing went unchecked"), and on a pass that raised before reporting nothing was.
+    covered: list[str] | None = Field(
+        default=None,
         description=(
-            "rsIDs whose Catalog pages timed out (enricher 0.13, RM606): in neither `covered` "
-            "nor `missing`, with no row written. Unchecked, never absent; a re-run asks again."
+            "rsIDs the Catalog served at least one association for. `null` when the pass failed "
+            "before reporting or was a no-op offline, never an empty answer."
         ),
     )
-    missing: list[str] = Field(
-        default_factory=list,
+    unanswered: list[str] | None = Field(
+        default=None,
         description=(
+            "rsIDs whose Catalog pages timed out (enricher 0.13, RM606): in neither `covered` "
+            "nor `missing`, with no row written. Unchecked, never absent; a re-run asks again. "
+            "`null` when the pass failed before reporting or was a no-op offline: then every rsID "
+            "is unchecked."
+        ),
+    )
+    missing: list[str] | None = Field(
+        default=None,
+        description=(
+            "`null` when the pass failed before reporting or was a no-op offline. "
             "rsIDs the Catalog holds nothing for. **Not a shortfall** — no genome-wide "
             "association has been published for them, which is itself a fact about the variant, "
             "and each one is written as a `not_found` row rather than left silent. True of most "

@@ -2478,9 +2478,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             # On a no-op the pass returns no rows, which says nothing about the file: an existing
             # gwas_effects.csv keeps whatever it held, so `0` would assert something unchecked.
             rows=None if skipped else len(rows),
-            covered=[str(c) for c in (getattr(result, "covered", []) or [])],
-            missing=[str(m) for m in (getattr(result, "missing", []) or [])],
-            unanswered=unanswered,
+            # F318: a no-op asked the Catalog nothing, so its lists are no answer either.
+            covered=None if skipped else [str(c) for c in (getattr(result, "covered", []) or [])],
+            missing=None if skipped else [str(m) for m in (getattr(result, "missing", []) or [])],
+            unanswered=None if skipped else unanswered,
             requests_made=int(getattr(result, "requests_made", 0) or 0),
             requests_saved=int(getattr(result, "requests_saved", 0) or 0),
             p_value_underflows=underflows,

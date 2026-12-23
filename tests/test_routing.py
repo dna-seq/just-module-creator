@@ -2329,6 +2329,40 @@ async def test_remote_derive_plans_the_expression_pass_and_reads_an_unknown_stat
     assert "status this client does not know (deferred)" in report.next_step
 
 
+async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
+    monkeypatch, make_client, tmp_path
+):
+    """F317: the polygon answered a plan `failed`, "no Atlas client" (tester, 2026-12-23), and
+    `next_step` said only "re-run with dry_run=false", a run the same instance refuses alike."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    detail = "no Atlas client, so nothing was queried: the `[atlas]` extra is not installed"
+    passes_block = [
+        {"command": "alphagenome expression", "status": "failed", "tables": [], "detail": detail}
+    ]
+    archive = _archive(
+        {"check.json": json.dumps({"files_absent": [], "passes": passes_block}).encode()}
+    )
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    async with make_client(settings) as client:
+        report = (
+            await client.call_tool(
+                "remote_derive",
+                {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_fto",
+                 "gene": "FTO", "chrom": "16", "start": 53767032, "end": 53767052,
+                 "passes": ["alphagenome expression"], "live": True, "plan_only": True},
+            )
+        ).data
+    assert "The plan was not made: `alphagenome expression` came back `failed`" in report.next_step
+    assert "no Atlas client" in report.next_step
+    assert "was planned, not run" not in report.next_step
+
+
 class _LaneStub:
     """Answers as the polygon answered on 2026-11-13 for `mane` / `summary`, APOE."""
 
