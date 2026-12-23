@@ -60,3 +60,25 @@ The fix is right and the mechanism works: the host echoes, the stamp is read, a 
 future stamp is refused (`_seconds_since`, pinned by the suite). Nothing here says `approved: null`
 is the wrong outcome for a dismissal, or that the 35-minute case should be a refusal. The claim is
 about one parenthetical that reads a cause off a branch that does not carry it.
+
+## Recheck on 0.48.53 (2026-12-23 16:49Z, installed copy, `claude -p`): fixed
+
+The same call, the same headless host:
+
+```json
+{"spec_dir":"…/assets/fto_bmi","subject":"rs1421085","verdict":"kept","basis":"author",
+ "recording":"off","approved":null,"waited_s":0.452,
+ "note":"JMC_TRACE=0 here, so the hook records nothing and this decision is not kept.
+         The question was dismissed after 0.452 s: a person closing it and a host with nobody
+         there both answer so. It is kept as stated, `approved: null`: record only wording they
+         approved in the chat."}
+```
+
+The parenthetical is gone. The sentence now reads the measured wait into itself (`after 0.452 s`), names **both**
+causes, and draws no boundary between them — so the 35m 23s attended dismissal of 2026-12-22 would be reported as
+"dismissed after 2123 s", with both readings open, which is what the branch can honestly say. The arm builds the
+wait from `waited_s` and leaves it out when there is none.
+
+Second measurement of the host echo, on a second release: `waited_s` is non-null again (0.452 against 0.144), so
+Claude Code echoing `request_state` is not a one-off. 0.48.52's changelog line *"whether Claude Code echoes
+`request_state` is not yet seen live"* is overtaken by these two runs.

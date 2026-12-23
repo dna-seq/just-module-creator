@@ -115,6 +115,30 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.53 recheck — F314 holds fixed on the real host; the other two items shipped cannot be exercised here
+yet, and I say so rather than counting them.** 2026-12-23 16:45-16:57Z, installed copy 0.48.53 (the host's own
+child was still the older process, so this ran through `claude -p` and a server of my own over stdio from the
+0.48.53 directory).
+
+- **F314 fixed, measured, not read off the source.** `record_decision(basis="author")` under `claude -p`:
+  `waited_s: 0.452`, note *"The question was dismissed after 0.452 s: a person closing it and a host with nobody
+  there both answer so."* Both causes, the measured wait, no boundary drawn — so the 35m 23s attended dismissal
+  would read "dismissed after 2123 s" with both readings open. **Second measurement of the host echo on a second
+  release** (0.452 against 0.144), so Claude Code echoing `request_state` is not a one-off: 0.48.52's changelog
+  line *"whether Claude Code echoes `request_state` is not yet seen live"* is overtaken, for the lead to correct.
+- **`registry_caches` counting a `stale` lane as held: not exercisable today.** `stale` arrives with registry
+  0.40, and `registry_health` says both instances serve **0.39.3** (polygon and production alike, `server_format`
+  0.12.1 against our client's 0.12.3, `contract_compatible: true`). Every lane reads `present` or `absent` on both,
+  `unreachable: []`, counts 19/19. So the change is forward-looking and nothing here can show it working or
+  failing. The probe is the 12-25 deploy, or the liaison's side.
+- **`list_supplementary`'s errorBean fix: not reached.** Europe PMC answered PMC4884152 normally, so the article
+  came back `found` / `europepmc_xml` with its three NIHMS files, no URLs, and the two notes about the author
+  manuscript — the ordinary path, no regression. The rate-limited body is what the fix is about, and provoking a
+  429 would mean hammering Europe PMC, so it stays unmeasured until one happens.
+
+The lead moved F258, F215 and F314 into `previous_issues.md` (dc676dee, cafb603); F314's entry there carries this
+recheck, and F215's control was corrected in the same pass.
+
 **0.12.3's floor recheck — F258 and F215 are gone; F191 is gone only where the `dbsnp_history` lane is held.** 2026-12-23 16:10-16:30Z,
 installed copy 0.48.52, host MCP, unattended. No release since 0.48.52, so the subject is the floor it moved
 (just-dna 0.12.1 → 0.12.3) and the three open findings whose fix was upstream's and pending.
