@@ -48,6 +48,7 @@ from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
 from just_dna_enricher.frequencies import FrequencyResult
 from just_dna_enricher.gene_metrics import GeneMetricsResult
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
 from just_dna_enricher.pgx_draft import PgxDraftResult
@@ -56,6 +57,7 @@ from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
 from just_dna_enricher.verification import read_verification
 from just_dna_enricher.vrs import MintResult
+from just_dna_format.findings import CodedWarning
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
 
@@ -3919,3 +3921,46 @@ async def test_checks_scoped_to_the_rows_a_run_wrote_say_the_carried_rows_were_n
         ).data
     assert whole.checks_scoped_to_written is False
     assert not any(w.startswith("verify_written_only:") for w in whole.warnings)
+
+
+async def test_an_rsid_currency_warning_reaches_the_enrich_answer(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F191 (upstream's answer to S254): with the dbSNP history lane absent, the rsID check
+    still runs live and warns in `rsid_warnings`. Only the dry run read the field, so an
+    online enrich of rs2152382691 said nothing at all."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    text = (
+        "dbSNP serves the rsID without a placement. It may be current but placed on no GRCh38 "
+        "contig or unsupported. There is no readable dbsnp_history lane. "
+        "Install it with `cache pull --only dbsnp_history`."
+    )
+
+    class _Result:
+        rows: list[ResolutionRow] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        clin_sig_comparison = None
+        stale_rsids: list[str] = []
+        rsid_warnings = [
+            RsidStatus(
+                "rs2152382691",
+                "live",
+                warning=CodedWarning("rsid_served_without_placement", text),
+                live_asked=True,
+            )
+        ]
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    [line] = [w for w in report.warnings if "currency warning" in w]
+    assert line.startswith("1 rsID(s) drew a currency warning that does not refuse")
+    assert f"rs2152382691 (live): {text}" in line, "upstream's words, never re-worded"

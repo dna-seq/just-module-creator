@@ -1389,6 +1389,23 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 f"(`clin_sig_not_asked`: {', '.join(not_asked)}): unchecked, not agreed. "
                 f"Upstream's count: {comparison}."
             )
+        # F191 (S254, the compiler's answer): with the dbSNP history lane absent an rsID check
+        # still runs live and warns in `rsid_warnings`, a currency warning that refuses nothing.
+        # Only the dry run read it; here it was dropped, so the run said nothing. Upstream's own
+        # words, never re-worded, as `dryrun` does.
+        currency = [
+            f"{w.rsid} ({w.state}"
+            + (", from dbSNP's history while dbSNP was out" if w.live_asked is False else "")
+            + f"): {w.warning}"
+            for w in getattr(result, "rsid_warnings", []) or []
+        ]
+        if currency:
+            warnings.append(
+                f"{len(currency)} rsID(s) drew a currency warning that does not refuse "
+                "(`rsid_warnings`; verification.json's rsid_currency record holds the same): "
+                + "; ".join(currency)
+                + "."
+            )
         placed, unplaced = _withdrawn_lines(getattr(result, "rows", []) or [])
         if placed:
             warnings.append(
