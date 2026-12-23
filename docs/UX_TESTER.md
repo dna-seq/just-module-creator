@@ -115,6 +115,25 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**F315, and the liaison's question answered.** 2026-12-23 18:20-18:45Z, installed copy 0.48.53, a server of my
+own over stdio (the host's child did not start after the reboot: the watchdog reports 3 plugins not started).
+
+- The liaison asked (654405458) whether my lane-absent F191 run wrote the `rsid_currency` record and whether the
+  compile surfaces it. **Both yes, and neither helps**: the record says `subjects: 2, findings: 2` with
+  **`detail: null`**, identical field for field to the lane-held run, and the compile's line pointing at that
+  detail is the same in both. So nothing in `verification.json` tells the two states apart; `resolution.csv`'s
+  `rsid_status` is the only trace that does.
+- **F315 filed** from that: the compile says *"Read the record's `detail` for which rows"* and `rsid_currency`
+  writes its findings with no detail. Upstream's — the record is the enricher's, the sentence the compiler's
+  (`manifest.py`). The control is in the same file: every other record has a detail, and this check's **offline**
+  record has one too, with zero findings. Reproduced on three runs.
+- `registry_check` on the probe module could not reach the network tier (no `studies.csv`, so `invalid_spec`), so
+  whether the registry's dry run renders `rsid_warnings` is still unmeasured. A valid module would be needed; not
+  worth building one for it, since the gap the liaison named is in `enrich_module`, not in the dry run.
+- **The /data reformat cost this seat nothing**: the enricher lanes live on `/just-dna-cache` (root disk, 76 GB),
+  and `registry_caches` read 18 of 20 with `dbsnp_history` deliberately blanked, so the other 18 survived. Nothing
+  of mine is under `/data`, which other seats report hanging in D state tonight.
+
 **v0.48.53 recheck — F314 holds fixed on the real host; the other two items shipped cannot be exercised here
 yet, and I say so rather than counting them.** 2026-12-23 16:45-16:57Z, installed copy 0.48.53 (the host's own
 child was still the older process, so this ran through `claude -p` and a server of my own over stdio from the

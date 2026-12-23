@@ -14,6 +14,38 @@ is usable, and what is missing.
 
 ---
 
+## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
+
+**Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),
+installed copy · **Severity:** medium (the one check with findings is the one that says nothing; an author is sent
+to an empty field) · **Status:** open; upstream's — the record is the enricher's
+(`verification.json`), the sentence is the compiler's (`compiler/manifest.py`, two places). To the liaison.
+Asset `assets/dbsnp_withdrawn_rsid` (its F315 section).
+
+`compile_module` warns: *"verification.json records 2 finding(s) across 1 check(s): rsid_currency (2 of 2). A
+finding is a disagreement between this module and a source, not a defect — the archive is the stale side often
+enough that this never fails a build. **Read the record's `detail` for which rows**, and record why the module is
+right in `provenance.json`'s `outranks` where it is."*
+
+The record it points at, written by the same toolchain in the same run:
+
+```json
+{"check": "rsid_currency", "subjects": 2, "findings": 2, "skipped": null, "detail": null,
+ "source": "dbsnp", "producer": "just-dna-enricher 0.12.3", "independence": "independent"}
+```
+
+So the only check with findings is the only one an author cannot act on. **The control is in the same file**: every
+other record carries a detail, `clinical_significance`'s naming the rsID outright (*"1 authored clin_sig value(s)
+had no ClinVar record at their resolved coordinate, so they were not compared: rs2152382691"*), and
+`rsid_currency`'s **offline** record carries one too (*"the live dbSNP currency check requires a connection"*,
+`skipped: "offline"`, 0 findings). The field is filled where there is nothing to report and null where there is.
+
+Measured on `assets/dbsnp_withdrawn_rsid`, whose two rows are exactly the two findings (rs332 merged into
+rs121909001, rs2152382691 retracted or served without a placement). Reproduced on three runs: online with the
+`dbsnp_history` lane, online without it, and on 0.48.53. It matters most in the lane-absent run, where this count
+is the **only** trace in the compile that anything is wrong with an rsID — the explicit *"dbSNP retracted
+rs2152382691"* warning needs the lane (F191).
+
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
 **Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
@@ -134,6 +166,19 @@ A machine that holds every lane is not the state an author starts in, so what a 
 behaviour with one warning added at the lookup and none at the pass. **Recorded, not filed separately:** with the
 lane, 0.11's refusal of such a row is now a warning in both compile modes, so a module carrying a retracted rsID
 compiles today where it did not in December.
+
+**The liaison's question answered, 2026-12-23 18:30Z** (654405458: does the run's `verification.json` carry the
+`rsid_currency` record, and does `compile_module` surface it?). **Both yes, and neither helps.** The lane-absent
+run's record reads `subjects: 2, findings: 2, source: "dbsnp"` — and **`detail: null`**, so it names no rsID and no
+reason. The record is identical, field for field, to the lane-*held* run's, so nothing in it tells the two states
+apart. `compile_module` does surface it, as *"verification.json records 2 finding(s) across 1 check(s):
+rsid_currency (2 of 2) … Read the record's `detail` for which rows"* — the same line in both runs, pointing at the
+empty field, which is **F315**. So in the lane-absent run that count is the whole of what a compile says about a
+retracted rsID, where the lane-held run also says *"dbSNP retracted rs2152382691"* by name. The one state-bearing
+trace either way is `resolution.csv`'s `rsid_status`.
+
+Nothing here contradicts the compiler's S254 answer: upstream warns three ways, and the two that carry the identity
+(the log line, `EnrichmentResult.rsid_warnings`) do not reach the author through `enrich_module`, which is ours.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 

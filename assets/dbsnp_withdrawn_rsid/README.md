@@ -104,3 +104,13 @@ first, to see `dbsnp_history` `local: false` and 18 lanes rather than 19. A thir
 So the lookup now names the gap and its remedy, and the pass that writes the cell says nothing — the reverse of what
 an author needs, since the lookup is advisory and `resolution.csv` is what compiles. `rsid_state` also reads `live`
 in the same answer that says the tool cannot tell; `null` is the shape that reading takes on the registry route.
+
+### F315: the compile points at a `detail` that is null
+
+The same three runs write `verification.json` with a `rsid_currency` record of `subjects: 2, findings: 2` — the two
+rows of this probe — and `detail: null`, online, with the lane and without it. `compile_module` reports it as
+*"verification.json records 2 finding(s) across 1 check(s): rsid_currency (2 of 2) … Read the record's `detail` for
+which rows"*. The control is the same file: `clinical_significance` names rs2152382691 in its detail, and this very
+check's **offline** record carries one (*"the live dbSNP currency check requires a connection"*, `skipped: "offline"`,
+0 findings). Filed as **F315**; the record is the enricher's and the sentence the compiler's
+(`compiler/manifest.py`).
