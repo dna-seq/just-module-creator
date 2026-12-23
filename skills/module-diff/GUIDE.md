@@ -74,6 +74,12 @@ Route 3 is still a deliberate act by the holder, so **row 3 remains the only can
 who reordered rows and sees a moved digest will hunt for a delete or a toolchain change and find
 neither. Filed upstream.
 
+**The opposite case: a signature that moves with no edit.** Format 0.13 (RM545) reads a DOI or an ontology term in its
+key form, so an authored value written another way signs differently under 0.13 than
+under 0.12. A module published under 0.12 and recompiled here under 0.13 can then show a different
+`content_signature` with no authored change, until the registry re-derives its published signatures
+(`rederive-signatures`, an operator's step). Read which facts differ before calling it a change of content.
+
 **A provenance column also moves the digest and no signature** — but note that is the *mechanism*
 demonstrated by hand, not what a re-run does. No merge restamps `fetched_at`.
 
