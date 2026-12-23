@@ -4,6 +4,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~20:10 CET (october lead, session 0629aa75), the person present:**
+
+- **RM180 is urgent, release tonight** (liaison 654405079): both registries take 0.42 at 2026-12-24 03:00 CET and its
+  sweep republishes every module under format 0.13; a plugin below it loses catalog reads. Release right after the
+  liaison reports both instances on 0.42: merge `adopt-0.13` to main, `scripts/release.sh 0.48.54 "..."`, `releases` post.
+- Done on `adopt-0.13` this session: RM612 (`853ffdf0`), F191's `rsid_warnings` (`27744e29`, move F191 to resolved
+  after the merge), RM593 test + RM640 live check + four SYMPTOMS entries (`6231322d`). Ledgers drafting.
+- **`/data` was reformatted and its reads hang** (D state, btrfs): `uv run` blocks on `UV_CACHE_DIR=/data/uv`. Run
+  everything with `UV_CACHE_DIR` set to a scratch directory off `/data`, and `uv run --no-sync`; the suite
+  runs that way. Told the liaison: `symbolic_deletion_spellable` is logged only, no result field (654421622).
+
 **State at 2026-12-23 ~18:40 CET (october lead, session eb1d0b59, reset after this), the person present:**
 
 - **RM180 built on `adopt-0.13` (`40c4798`, pushed)**: the merges and six blocks, each test red on HEAD
