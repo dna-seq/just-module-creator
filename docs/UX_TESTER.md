@@ -156,6 +156,14 @@ and `registry_check` say it in `warnings`, `compile_module` twice. I had printed
 enrich wrote a `resolution.csv` row for that rsID, so there was nothing to compare yet. **Grep every key of the
 saved JSON for the subject before calling a surface silent; a truncated print is not a reading.**
 
+**v0.48.55 (released the same evening) probed too.** Issue #18's contract-refusal wording is **not reachable
+from this machine**: the arm needs an instance on another just-dna-format 0.x minor, and both serve 0.13.0
+while we install 0.13.0. It becomes exercisable at the next format minor, in the window where one instance has
+upgraded and the other has not. The same function's `ModeMismatchError` arm *is* reachable, by pointing
+`JMC_REGISTRY_TEST_URL` at production, and holds. `assets/contract_refusal_wording`, which also records the one
+thing weighed and not filed: catalog reads in that misdirected state answer normally and label production's
+answer `target: "test"`.
+
 Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
 to be handed for the line to appear, and hand it that.
 
