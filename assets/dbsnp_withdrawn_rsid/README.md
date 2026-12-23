@@ -66,3 +66,25 @@ refuses it: the warning *"dbSNP retracted rs2152382691 (fetched_at unknown,
 dbsnp_history_release dbsnp_157). The compile used the archived dbSNP placement."* is all it says of the row
 (upstream RM546; the one error left is the missing `studies.csv`). That an unplaced withdrawal still refuses in both
 modes is upstream's word (RM546's changelog entry), not measured here.
+
+## Recheck on 0.48.52 (2026-12-23 16:10-16:18Z, installed copy, host MCP, unattended) — F191 is gone
+
+Released with just-dna 0.12.3. Two fresh copies of this directory (`data/interim/r89_f191_on`, `r89_f191_off`),
+one `enrich_module` each, then `compile_module(strict=false)` on both.
+
+| | `rsid_status` in resolution.csv | `authority` | compile |
+|---|---|---|---|
+| `offline=false` | `withdrawn` | `ensembl` | warns *"dbSNP retracted rs2152382691 (fetched_at 2026-12-23, dbsnp_history_release dbsnp_157). The compile used Ensembl's placement."* |
+| `offline=true` | `withdrawn` | `dbsnp` | warns the same, *"(fetched_at unknown …). The compile used the archived dbSNP placement."* |
+
+Both place it at `6:56464724 C>A`; the one error on each is the probe's missing `studies.csv`. So the two paths no
+longer disagree, which is what **F191** was: the online run used to write `rsid_status=live` and say nothing.
+`lookup_variant(rsid="rs2152382691")` agrees with them now — `rsid_state: "withdrawn"`, `rsid_live_asked: true`,
+`rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`, and `checked` names
+`dbsnp_history`, the lane the lookup did not consult when F191 was filed.
+
+**A second change, in the opposite direction, recorded rather than filed:** under 0.11 both validate and compile
+**refused** this row (*"dbSNP has WITHDRAWN rs2152382691 … this refuses in best_effort too"*, the sentence this
+README's 0.11 section quotes). Under 0.12.3 neither refuses: the compile warns `rsid_retracted_but_placed` and ships
+the archived placement, and `enrich_module`'s own warning says so and leaves the call to the pilot. A module
+carrying a retracted rsID therefore compiles today where it did not in December.

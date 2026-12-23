@@ -32,3 +32,29 @@ next version of the same module. It should go through; under another name it sho
 
 `test-sheep/test_hfe_hemochromatosis@0.1.2` is left on the polygon for the purge. Production was not tried: this seat
 has no account there.
+
+## Recheck on 0.48.52 (2026-12-23 16:12-16:16Z, installed copy, host MCP, unattended) — F258 is gone
+
+Released with just-dna 0.12.3, which carries upstream's answer to S209. The input is the same
+`data/interim/r69_rv_invalid` the finding was measured on, byte-identical (both `variants.csv` and `resolution.csv`
+still have their 2026-12-15 18:33Z mtimes), and `resolution.csv` still places rs776994377 at `6:26087518 T>C`.
+
+`validate_module(strict=false)` now answers the bad cell and nothing else: *"variants.csv line 2 [state]: Value
+error, state must be one of \[…\], got: 'harmful'"*. The sentence F258 was filed for — *"resolution.csv places 1
+identity(ies) no table in this module names: \['rs776994377'\]. Delete those rows"* — is absent, and so are the
+three that followed it from the same dropped row (`clinical_assertions.csv`, `gwas_effects.csv`, `studies.csv`).
+`warnings_summary` carries no `derived_row_orphan` at all.
+
+**Two controls, because an absent warning is not a fix.** Both are copies of the same spec with the invalid cell's
+row *removed* rather than invalid, so the identity is genuinely gone:
+
+| control | what was removed | what fired |
+|---|---|---|
+| `r89_f258_ctl` | rs776994377's row in `variants.csv` only | `derived_row_orphan: 2` — the `clinical_assertions.csv` coordinate and the `gwas_effects.csv` identity — plus `study_variant_orphan`. Not the `resolution.csv` arm, and rightly: `gwas_effects.csv` and `studies.csv` still name the identity |
+| `r89_f258_ctl2` | rs776994377 from `variants.csv`, `clinical_assertions.csv`, `gwas_effects.csv` and `studies.csv`, leaving only `resolution.csv` | exactly the arm F258 is about, once |
+
+So the check is alive and its own sentence still reachable. **Its remedy changed too**, which is the other half of
+the finding: it now reads *"resolution.csv places 1 identity(ies) no table in this module names:
+\['rs776994377'\]. The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming
+both. Delete a `manual` one yourself if its variant is gone for good"* — no longer a bare "Delete those rows" over
+placements a re-derive restores by itself.
