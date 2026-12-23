@@ -148,6 +148,12 @@ needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna
 The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
 so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.
 
+**Owed at the next release, not against the checkout:** the lead's fixes for **F318** (the GWAS pass's three
+lists go null when nothing was asked) and **F317** (a plan that was not made says so) are in `[Unreleased]` as
+of `f70e5182`; 0.48.56 carries only D6, the uncapped registry client. 0.48.56 is installed here. F318's control
+is the completing run on the same two-rsID module; F317's is `remote_derive(plan_only=true)` with the
+alphagenome pass against the polygon, which answers `failed`, "no Atlas client".
+
 
 **v0.48.54, the live round against the 0.42 instances (2026-12-23 20:30-21:05Z).** The lead's list, probed on the
 installed 0.48.54 through its own stdio server (the host's MCP child was still 0.48.53).
