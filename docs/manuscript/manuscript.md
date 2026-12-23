@@ -34,6 +34,8 @@ A variant call records what differs between a sample and a reference genome. Ann
 
 Table <a href="#tab:comparison" data-reference-type="ref" data-reference="tab:comparison">1</a> narrows the comparison to systems adjacent to the authoring task: annotation engines, extension-based annotation platforms, expert-curated knowledgebases, structured literature extraction, unconstrained model drafting, and `just-module-creator`.
 
+<div id="tab:comparison">
+
 | System | Kind / primary task |  |  |  |  |  |
 |:---|:---|:--:|:--:|:--:|:--:|:--:|
 | Ensembl VEP / ANNOVAR | annotation engine / consequence prediction against a callset | – | – | – | – |  |
@@ -43,7 +45,9 @@ Table <a href="#tab:comparison" data-reference-type="ref" data-reference="tab:c
 | Raw LLM | general-purpose model / unconstrained drafting | – | – | – |  | – |
 | just-module-creator | authoring plugin / create, review, and publish installable modules |  |  |  |  |  |
 
-Qualitative comparison of systems adjacent to annotation authoring. The rows have different primary tasks; the capability columns compare how their structured outputs are created, checked, and shared, as each system documents them. No system was run against another on the same task, so the table says nothing about which produces more accurate records. Runtime annotation speed is outside this comparison and is covered in the companion platform paper . {#tab:comparison}
+Qualitative comparison of systems adjacent to annotation authoring. The rows have different primary tasks; the capability columns compare how their structured outputs are created, checked, and shared, as each system documents them. No system was run against another on the same task, so the table says nothing about which produces more accurate records. Runtime annotation speed is outside this comparison and is covered in the companion platform paper .
+
+</div>
 
 <div class="minipage">
 
@@ -89,11 +93,13 @@ Module authoring and sample analysis remain separate until Just-DNA-Lite joins a
 <figcaption>The two paths of the Just-DNA ecosystem.</figcaption>
 </figure>
 
-On the sample path (Figure <a href="#fig:architecture" data-reference-type="ref" data-reference="fig:architecture">2</a>), Just-DNA-Lite converts Variant Call Format (VCF) input to Parquet and joins it with compiled modules in a streaming Polars join, producing annotated reports and enriched data that the user can filter. With the ten modules of the companion paper’s October 2026 benchmark, the median time to annotate a whole-genome VCF ranged from 33 to 65 seconds across its three call sets on one workstation. In December 2026, a full run of the current release with all 19 default modules took 216 seconds on a cluster node; the companion paper does not separate how much of that difference comes from the machine and how much from the software. The companion paper  describes the sample path and polygenic risk score computation in detail.
+On the sample path (Figure <a href="#fig:architecture" data-reference-type="ref" data-reference="fig:architecture">2</a>), Just-DNA-Lite converts Variant Call Format (VCF) input to Parquet and joins it with compiled modules in a streaming Polars join, producing annotated reports and enriched data that the user can filter. With the ten modules of the companion paper’s October 2026 benchmark, the median time to annotate a whole-genome VCF ranged from 33 to 65 seconds across its three call sets on one workstation. In December 2026, a full run of the current release with all 19 default modules took 216 seconds on a cluster node. The companion paper  describes the sample path and polygenic risk score computation in detail.
 
 Within `just-module-creator` the language model works on the knowledge path: it searches, reads and drafts. VCF filtering, module joins and polygenic scoring remain ordinary software steps with explicit inputs and repeatable code. One optional command crosses to the sample path: when the author asks, `/module-install-local` has the assistant run a module on genomes held by a local Just-DNA-Lite and read which variants each genome carries. The run goes through Just-DNA-Lite’s own server, and the plugin’s code itself still opens no genome. Those per-genome results then reach the assistant’s model provider.
 
 Table <a href="#tab:packages" data-reference-type="ref" data-reference="tab:packages">2</a> lists each component’s responsibility and boundary.
+
+<div id="tab:packages">
 
 | Component | Responsibility | Does not |
 |:---|:---|:---|
@@ -104,7 +110,9 @@ Table <a href="#tab:packages" data-reference-type="ref" data-reference="tab:pac
 | `just-dna-registry` | publish, discover, and download modules | author module rows |
 | Just-DNA-Lite | filter VCFs, join annotations, and produce reports | define module schema or compiler rules |
 
-Responsibilities across the Just-DNA ecosystem. {#tab:packages}
+Responsibilities across the Just-DNA ecosystem.
+
+</div>
 
 ## Determinism, evidence, and responsibility
 
@@ -132,13 +140,17 @@ The plugin’s scorer evaluates variant recall over rsID–genotype pairs, citat
 
 Recall is reported at two grains, because recovering the right variant with wrong genotypes and recovering half the variants exactly are distinct failures that partial credit averages away. *Decoy rate* replaces precision: a variant absent from one curation may still be correct, whereas a decoy is one an expert designated non-associated.
 
+<div id="tab:scores">
+
 | Run | rsID recall | Pair recall | Decoy rate | Citation recall | Direction |
 |:----|------------:|------------:|-----------:|----------------:|----------:|
 | 1   |        1.00 |        0.67 |       0.00 |            1.00 |      1.00 |
 | 2   |        1.00 |        1.00 |       0.00 |            1.00 |      1.00 |
 | 3   |        1.00 |        1.00 |       0.00 |            1.00 |      1.00 |
 
-Three runs of one prompt scored against an expert-adjudicated reference module (a merge of two earlier runs). Every run used plugin 0.27.0 with just-dna-compiler 0.6.6, in Claude Code 2.1.251 with Claude Opus 5. {#tab:scores}
+Three runs of one prompt scored against an expert-adjudicated reference module (a merge of two earlier runs). Every run used plugin 0.27.0 with just-dna-compiler 0.6.6, in Claude Code 2.1.251 with Claude Opus 5.
+
+</div>
 
 Table <a href="#tab:scores" data-reference-type="ref" data-reference="tab:scores">3</a> reports three runs of one prompt on one paper : a smoke test showing that the workflow runs end to end and what its output looks like, not evidence of reliability across papers, traits, or models. All three recovered the variant the paper supports, cited both it and the earlier study it replicates , agreed on effect direction, and introduced no decoy. Two matched the reference on every genotype row, including a homozygous row that asserts nothing because neither cohort observed a carrier. All three declined to propagate the seed paper’s description of the variant as stop-gained, which the study it cites classifies as intronic at the same coordinate.
 
@@ -208,6 +220,8 @@ In version 0.27.0, seven of the 20 skills are user-invocable commands (Table <a
 
 On 31 August 2026, the public catalog held eight published modules across 19 versions and three independent namespaces. Table <a href="#tab:catalog" data-reference-type="ref" data-reference="tab:catalog">4</a> summarizes the published modules.
 
+<div id="tab:catalog">
+
 | Module                    | Variants | Studies | Genes | Versions        |
 |:--------------------------|---------:|--------:|------:|:----------------|
 | big_five_personality_snps |      330 |     390 |   185 | 4               |
@@ -220,7 +234,9 @@ On 31 August 2026, the public catalog held eight published modules across 19 ver
 | lactose_tolerance         |        2 |       8 |     1 | 2               |
 | **Total**                 |  **885** |         |       | **19 versions** |
 
-Modules published to the public catalog as of 31 August 2026. All modules target GRCh38 and were compiled with strict resolution. {#tab:catalog}
+Modules published to the public catalog as of 31 August 2026. All modules target GRCh38 and were compiled with strict resolution.
+
+</div>
 
 Two of the three namespaces belong to authors outside the development team, and three of the eight modules are theirs. These counts show that the path from authoring to an installable module works for more than its developers; they are a feasibility signal, not evidence that the modules are correct or useful. Module sizes range from 2 to 474 variants. Four versions of `big_five_personality_snps` show that a published module can be revised and republished. Two modules on the same trait (`placebo_response_research` via Codex, `placebo_response_claude` via Claude Code) were created by the same author to compare the two assistants; both compiled against the same schema and are published side by side. By 25 November 2026 the catalog held 24 modules in five namespaces.
 
@@ -297,6 +313,8 @@ A Claude Code or Codex plugin is a bundle of two kinds of asset. **MCP tools** a
 
 The tools are organized into a core set and nine optional groups. By default all of them are listed; in an optional layered mode only the core set is listed and a session reveals the other groups through `toolbox`. Table <a href="#tab:tools-core" data-reference-type="ref" data-reference="tab:tools-core">5</a> lists the 18 core and meta tools; Tables <a href="#tab:tools-evidence" data-reference-type="ref" data-reference="tab:tools-evidence">6</a>–<a href="#tab:tools-closing" data-reference-type="ref" data-reference="tab:tools-closing">14</a> list the nine groups. Registry writes require a token obtained through `authenticate`. Requests to each outside service pass through that service’s pacing gate, and the literature search shares its National Center for Biotechnology Information (NCBI) gate with the enricher, so both spend one NCBI budget.
 
+<div id="tab:tools-core">
+
 | Tool | Purpose |
 |:---|:---|
 | `list_tables` | List authorable table kinds and what each row represents |
@@ -318,7 +336,11 @@ The tools are organized into a core set and nine optional groups. By default all
 | `authenticate` | Provide a registry token to unlock write tools for this session |
 | `toolbox` | List optional tool groups and reveal them to the session |
 
-Core tools (always listed) and the meta-tool. {#tab:tools-core}
+Core tools (always listed) and the meta-tool.
+
+</div>
+
+<div id="tab:tools-evidence">
 
 | Tool | Purpose |
 |:---|:---|
@@ -329,21 +351,33 @@ Core tools (always listed) and the meta-tool. {#tab:tools-core}
 | `fetch_supplementary` | Download one supplementary file to the cache |
 | `describe_supplementary` | Sheets in a downloaded workbook and their column names |
 
-Evidence group: read a paper, its citations, and its supplementary tables. {#tab:tools-evidence}
+Evidence group: read a paper, its citations, and its supplementary tables.
+
+</div>
+
+<div id="tab:tools-identifiers">
 
 | Tool | Purpose |
 |:---|:---|
 | `check_identifiers` | Check every gene symbol (HGNC) and trait CURIE (OLS4) in a spec |
 | `lookup_identifier` | Check one gene symbol or trait CURIE |
 
-Identifiers group: check gene symbols and ontology CURIEs. {#tab:tools-identifiers}
+Identifiers group: check gene symbols and ontology CURIEs.
+
+</div>
+
+<div id="tab:tools-pgx">
 
 | Tool | Purpose |
 |:---|:---|
 | `draft_from_cpic` | Draft haplotypes, allele function, and diplotypes from CPIC |
 | `draft_from_clinpgx` | Draft `pharm_variants.csv` from a ClinPGx snapshot |
 
-Pharmacogenomics (PGx) group: draft from curated PGx sources. {#tab:tools-pgx}
+Pharmacogenomics (PGx) group: draft from curated PGx sources.
+
+</div>
+
+<div id="tab:tools-passes">
 
 | Tool | Purpose |
 |:---|:---|
@@ -352,7 +386,11 @@ Pharmacogenomics (PGx) group: draft from curated PGx sources. {#tab:tools-pgx}
 | `enrich_gwas_effects` | Record the GWAS Catalog’s published effect sizes for the module’s rsIDs |
 | `refresh_sidecar` | Re-derive one sidecar against its source, keeping curated rows |
 
-Passes group: fill or re-derive machine-written sidecars. {#tab:tools-passes}
+Passes group: fill or re-derive machine-written sidecars.
+
+</div>
+
+<div id="tab:tools-review">
 
 | Tool | Purpose |
 |:---|:---|
@@ -361,7 +399,11 @@ Passes group: fill or re-derive machine-written sidecars. {#tab:tools-passes}
 | `review_logs` | Show what is in the module’s logs (publishing them is permanent) |
 | `study_facts` | Per-study facts the GWAS pass wrote into `gwas_effects.csv` |
 
-Review group: read a module back and surface decisions. {#tab:tools-review}
+Review group: read a module back and surface decisions.
+
+</div>
+
+<div id="tab:tools-integrity">
 
 | Tool | Purpose |
 |:---|:---|
@@ -371,7 +413,11 @@ Review group: read a module back and surface decisions. {#tab:tools-review}
 | `verify_artifact` | Re-hash every file in a compiled artifact and recompute the digest |
 | `reverse_module` | Turn a compiled artifact back into an authored spec directory |
 
-Integrity group: compare, sign, verify, and reverse modules. {#tab:tools-integrity}
+Integrity group: compare, sign, verify, and reverse modules.
+
+</div>
+
+<div id="tab:tools-catalog">
 
 | Tool | Purpose |
 |:---|:---|
@@ -382,7 +428,11 @@ Integrity group: compare, sign, verify, and reverse modules. {#tab:tools-integri
 | `registry_namespace_available` | Check whether a namespace is legal and unclaimed |
 | `registry_download` | Download and integrity-verify a published module version |
 
-Catalog group: read the registry. {#tab:tools-catalog}
+Catalog group: read the registry.
+
+</div>
+
+<div id="tab:tools-publish">
 
 | Tool | Purpose |
 |:---|:---|
@@ -397,7 +447,11 @@ Catalog group: read the registry. {#tab:tools-catalog}
 | `registry_delete_version` | Hard-delete one rehearsed version from the test registry |
 | `registry_delete_module` | Hard-delete all rehearsed versions from the test registry |
 
-Publish group: write to the registry (token required). {#tab:tools-publish}
+Publish group: write to the registry (token required).
+
+</div>
+
+<div id="tab:tools-closing">
 
 | Tool | Purpose |
 |:---|:---|
@@ -405,11 +459,15 @@ Publish group: write to the registry (token required). {#tab:tools-publish}
 | `describe_spec_file` | Describe `module_spec.yaml`: every key and block it carries |
 | `authoring_reference` | The complete generated description of the authoring DSL as JSON |
 
-Closing group: finish and describe. {#tab:tools-closing}
+Closing group: finish and describe.
+
+</div>
 
 ## Skills (20, version 0.27.0)
 
 Skills are Markdown documents loaded into the assistant’s context when needed. Seven are **commands** (Table <a href="#tab:skills-commands" data-reference-type="ref" data-reference="tab:skills-commands">15</a>), which the user invokes by typing `/name` in the assistant’s prompt. The other thirteen are **guides** (Table <a href="#tab:skills-guides" data-reference-type="ref" data-reference="tab:skills-guides">16</a>), which a router loads by naming their path when the assistant reaches the corresponding stage.
+
+<div id="tab:skills-commands">
 
 | Command | Purpose |
 |:---|:---|
@@ -421,7 +479,11 @@ Skills are Markdown documents loaded into the assistant’s context when needed.
 | `/module-symptom` | Explain a message from the toolchain |
 | `/module-install-local` | Install a compiled module into Just-DNA-Lite locally |
 
-User-invocable commands (7). Each is typed as `/name` in the assistant prompt. {#tab:skills-commands}
+User-invocable commands (7). Each is typed as `/name` in the assistant prompt.
+
+</div>
+
+<div id="tab:skills-guides">
 
 | Guide | Purpose |
 |:---|:---|
@@ -439,4 +501,6 @@ User-invocable commands (7). Each is typed as `/name` in the assistant prompt. {
 | `module-weights` | The weight column everyone fills and nobody declares |
 | `module-consumer` | The annotation consumer’s side of the seam |
 
-Guides (13). Each is loaded by a router or a preceding skill rather than invoked by the user directly. {#tab:skills-guides}
+Guides (13). Each is loaded by a router or a preceding skill rather than invoked by the user directly.
+
+</div>

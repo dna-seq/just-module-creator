@@ -369,6 +369,21 @@ title_quote_refusal:
     again and refuses a passage that is not verbatim in it, or that repeats its title." Appendix tables stay at
     0.27.0 (desk issue 369's default).
   applied_2026_12_23: The proposed sentence is in Results since the update pass of 2026-12-23, on Anton's request to update the manuscript.
+companion_timing_split:
+  checked: '2026-12-23'
+  fact: The companion's v0.8 masters (just-dna-lite docs/manuscript/v0.8, f3ba433 and 2d43467) time the release
+    on one cluster node with controls, 23 December 2026. The node is about twice as slow as the October workstation
+    (release 0.3.25, the October modules, 69.1 s against 33.2 s); the current code with the same modules about 1.5
+    times (106.7 s); the modules' December versions a further 1.2 to 1.4 times (130.7 s). The 19 default modules
+    took a median of 216.4 s.
+  applied: Our Results sentence said the companion paper does not separate the machine from the software, no
+    longer true; the clause is deleted, an out-of-date statement narrowed by the writer seat. The 216 s figure
+    stands.
+  proposed: New text, for the authors. After "took 216~seconds on a cluster node.", add "On that node, the
+    companion paper attributes a factor of about two to the machine, about 1.5 to the code and 1.2 to 1.4 to the
+    modules' growth since October."
+  settings: .manuscript-skills.yaml's related_manuscripts now names v0.8; the related_manuscripts entry above
+    keeps v0.7, where its October figures were read.
 publication_sequence:
 - Recover paper2 later-round raw outputs and tie the printed table to exact prompt/reference/model/host/plugin/server-build/attempt
   identifiers before posting. Git distinguishes this round from the committed preparation corpus; no numerical
