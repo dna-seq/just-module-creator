@@ -50,7 +50,7 @@ replaces our `absent_rsid_only`: take the field and `_absent_rsid_only` out), an
 RM562 `repeated_in_batch` and RM640; a `SYMPTOMS.md` entry for each of the four new warning codes.
 The release probe (`675d8e9`) adds two fails in `test_old_assembly.py`: our `C282Y` overlap stand-in has only
 `id/start/end/alleles`, and RM646 requires `assembly_name`, `source` and `id` on every GRCh37 overlap feature; copy the
-shape of the recorded reply `assets/grch37_replies/overlap_19_45411941.json`.
+shape of the recorded reply `assets/grch37_replies/overlap_19_45411941.json`. Done on main (it holds under 0.12 too).
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
