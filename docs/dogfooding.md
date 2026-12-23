@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F320 — the step written for a lane nobody could read names two causes, and neither of them is permissions
 
-**Found:** 2026-12-23 22:10-22:30Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
+**Found:** 2026-12-23 22:10-22:20Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
 the `dbsnp_history` lane with its own variable pointed at it ·
 **Severity:** low (the answer carries every fact the step leaves out: `lane_state`, and the per-file reason
 naming `Errno 13`) · **Status:** open; ours (`tools/caches.py`'s `_report`, the third `next_step`; the second

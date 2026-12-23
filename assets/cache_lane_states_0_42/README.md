@@ -54,6 +54,9 @@ touched; measuring `differs` honestly means a truncated scratch copy of the 157 
 env override pointed at it. So what is shown here is the absent arm and the null `intact`, not the comparison
 itself.
 
+**Both were measured on 2026-12-23** (the section below): the altered file, and the Hub listing leg, which
+is the route this lane takes.
+
 ### The control: a lane that is held, and one that is not, in the same call
 
 `verify_caches(lanes=["dbsnp_history", "ensembl_rsid_index", "acmg"])` with no override, against the real cache:
@@ -73,7 +76,7 @@ and measuring it honestly means a truncated copy of a lane under `data/interim/`
 
 ---
 
-# The `differs` arm, measured (2026-12-23 22:10–22:15Z)
+# The `differs` arm, measured (2026-12-23 22:10–22:20Z)
 
 Run by the tester on the installed **0.48.55**, own stdio server, lanes as `JUST_DNA_DBSNP_HISTORY_CACHE`
 named them. The real cache at `/just-dna-cache` was never written to: every state below was provoked on a
@@ -91,11 +94,18 @@ The control first: the copy, untouched, reads exactly what the real lane reads �
 | one file `chmod 000` | `cannot_say: 1, equal: 1` | — (the reason is in `cannot_say`) | `null` | `unreadable` |
 | the whole `data/` directory `chmod 000` | `cannot_say: 2` | — | `null` | `unreadable` |
 
-**The check could have failed, and it is a content check, not a size check.** A one-byte flip that leaves the
-size identical is caught, with upstream's own distinction between the two reasons (*the file size differs* /
-*the file digest differs*). That was the open question: the lane carries a pull record with one
+**The check could have failed, and on this route it is a content check, not a size check.** A one-byte flip
+that leaves the size identical is caught, with upstream's own distinction between the two reasons (*the file
+size differs* / *the file digest differs*). That was the open question: the lane carries a pull record with one
 `release_sha256`, not a per-file manifest, so size-only comparison was the plausible way it could have been
 hollow.
+
+**Which route this is.** `dbsnp_history` is a pulled lane, so upstream's `download._verify_listing` asks the
+Hugging Face Hub for the release's listing and `_compare_file` reads each entry's size and then its sha256 or
+git blob id. So the Hub leg is what was measured, egress and all, and two consequences follow: the fixture
+reproduces `differs` only while the Hub still serves that release, and the **manifest** route is now the
+unmeasured one. The only lane on this machine carrying a `manifest.json` is `ensembl_variations`, 27 GB, so
+measuring that one is not a copy-and-flip — it is hashing the snapshot set in place.
 
 **Kleene holds across lanes.** `verify_caches(["dbsnp_history", "ensembl_rsid_index", "acmg"])` with the
 damaged copy in place: `ensembl_rsid_index` `absent`, `acmg` one `cannot_say` (no manifest, no pull record),

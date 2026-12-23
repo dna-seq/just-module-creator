@@ -115,16 +115,25 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**v0.48.55, the `verify_caches` damage arms (2026-12-23 22:10-22:15Z).** The one item on my own unmeasured list
+**Where this seat works:** the worktree `.worktrees/tester-f272`, at the trunk's tip; its `data/interim/` holds
+the `r*` fixtures, while the probe driver `call.py` lives in the main clone's `data/interim/`. A session that
+starts in the main checkout finds the worktree with `git worktree list`.
+
+
+**v0.48.55, the `verify_caches` damage arms (2026-12-23 22:10-22:20Z).** The one item on my own unmeasured list
 that waits on nobody's clock: the `differs` arm, which the 0.48.54 round left open because measuring it honestly
 needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna-cache` never written to.
 
 - **`differs`, `missing` and `intact: false` all measured**, on a `cp -a` copy of `dbsnp_history` (150 MB) with
   `JUST_DNA_DBSNP_HISTORY_CACHE` pointed at it. The control came first: the untouched copy reads `equal: 2`,
   `intact: true`, `directory` the copy, so the instrument was aimed before anything broke.
-- **It is a content check, not a size check.** A byte appended gives *"The file size differs."*; a byte **flipped
-  with the size unchanged** gives *"The file digest differs."* That was the open question, since this lane's
-  record is one `release_sha256` over a pull, not a per-file manifest.
+- **On this route it is a content check, not a size check.** A byte appended gives *"The file size differs."*;
+  a byte **flipped with the size unchanged** gives *"The file digest differs."* That was the open question,
+  since this lane's record is one `release_sha256` over a pull, not a per-file manifest. The route is the Hub's
+  listing (`download._verify_listing`, `_compare_file` reading each entry's size then its sha256 or git blob
+  id), so the **manifest** route is now the unmeasured one, and the only lane here carrying a `manifest.json`
+  is `ensembl_variations` at 27 GB — not a copy-and-flip job. The left fixture reproduces `differs` only while
+  the Hub still serves that release.
 - **The repair line was run, not read.** `cache verify --help` lists `--only` and `--repair`, and the printed
   command minus `--repair` reports the copy's damage and not the real cache's: the variable does pin the
   directory, which is what `caches.py`'s comment claims.
@@ -150,9 +159,11 @@ so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at 
 
 **Owed at the next release, not against the checkout:** the lead's fixes for **F318** (the GWAS pass's three
 lists go null when nothing was asked) and **F317** (a plan that was not made says so) are in `[Unreleased]` as
-of `f70e5182`; 0.48.56 carries only D6, the uncapped registry client. 0.48.56 is installed here. F318's control
-is the completing run on the same two-rsID module; F317's is `remote_derive(plan_only=true)` with the
-alphagenome pass against the polygon, which answers `failed`, "no Atlas client".
+of `f70e5182`; 0.48.56 carries only D6, the uncapped registry client. 0.48.56 is installed here. F318's trigger is the one that can be
+provoked politely: an **offline** no-op run, which the changelog says now yields null lists too (a 429 cannot
+be asked for), with the completing online run as the control. F317's is `remote_derive(plan_only=true)` with
+the alphagenome pass against the polygon, which answers `failed`, "no Atlas client". The lead has already moved
+both into `previous_issues.md`.
 
 
 **v0.48.54, the live round against the 0.42 instances (2026-12-23 20:30-21:05Z).** The lead's list, probed on the
