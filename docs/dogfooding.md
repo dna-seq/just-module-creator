@@ -24,14 +24,23 @@ The description: *"The lane's `licence`, its notice and its `redistribution` sta
 
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
-**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
+**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:12-16:16Z — to move.** Was open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
 
 With `state` set to `harmful` on rs776994377's only row, `validate_module` reports the bad cell, drops the row, and then warns *"resolution.csv places 1 identity(ies) no table in this module names: ['rs776994377']. Delete those rows"*. The variant is in `variants.csv`; its row only failed to load. Three more warnings follow from the same dropped row (`clinical_assertions.csv`, `gwas_effects.csv`, `studies.csv`), but this is the one that instructs a deletion, and a `source=manual` placement deleted on its word is not re-derived. The check already withholds itself when a locus table *"loaded no row"*, for this reason; a table that loaded some of its rows is not covered.
+
+**Recheck on 0.48.52, 2026-12-23 16:12-16:16Z, installed copy, host MCP: fixed.** The same
+`data/interim/r69_rv_invalid`, byte-identical since 2026-12-15 (both mtimes unchanged) and still placing
+rs776994377 in `resolution.csv`, now gets the bad cell and nothing else from `validate_module(strict=false)`: no
+orphan warning, and `warnings_summary` carries no `derived_row_orphan`. Two controls say the check is alive rather
+than gone — with the row *removed* instead of invalid, the `clinical_assertions.csv` and `gwas_effects.csv` arms
+fire, and with the identity stripped from every table but `resolution.csv` its own arm fires, once. Its remedy
+moved too: *"The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming
+both. Delete a `manual` one yourself if its variant is gone for good"*, in place of "Delete those rows".
 
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
+**Status:** **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:13-16:18Z — to move.** Was open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
 "gene_metrics", …)`, to the liaison). Asset `assets/enrich_facts_rerun_hfe`.
 
 On a copy of the HFE reference, the first `enrich_facts` wrote one ClinGen licence row, layer `annotation` (the dosage
@@ -40,6 +49,13 @@ pass's own). A second run with nothing changed left both sidecars byte-identical
 and on the second run those include the ClinGen rows the dosage pass merged in. `clingen.py` guards this exact case
 for itself (*"`covered` rather than `out` is the predicate because `out` carries the rows a previous run merged
 in"*); the sibling pass does not. The published `licensing.csv` then depends on how many times the tool ran.
+
+**Recheck on 0.48.52, 2026-12-23 16:13-16:18Z, installed copy, host MCP: fixed.** A fresh copy of the HFE
+reference (`data/interim/r89_f215`), two `enrich_facts` runs on the defaults with nothing changed between them.
+`sources.csv` ends with **one** ClinGen row, layer `annotation` — the second at layer `gene_metrics` is not
+written, though the second run still reports ClinGen among `sources.gene_metrics`. The control is in the same
+answer: `gnomad,gene_metrics` is written, so the pass's licence-recording path ran. F220 is untouched by this: both
+runs read `clingen_dosage_23 Dec,2026`, so the date line never moved.
 
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
@@ -101,8 +117,8 @@ added nothing and is silent on one that added a row for a gene already present.
 **Re-probed 2026-12-19 on 0.48.43: still reproduces** — `lookup_variant(rsid="rs2152382691")` answers `rsid_state: "live"` from a live dbSNP call, and the offline route says `null` instead, which is the honest shape.
 
 **Found:** 2026-12-10, tester, plugin 0.48.29 (enricher 0.10.0) and `adopt-0.11` (6f939a5, enricher 0.11.0),
-stdio · **Severity:** medium · **Status:** open; upstream's (enricher), filed as format S186 (2026-12-10),
-answered the same day as compiler RM515 (a proposed minor; not in our lock).
+stdio · **Severity:** medium · **Status:** **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:10-16:18Z — to move.** Was open; upstream's (enricher), filed as format S186 (2026-12-10),
+answered the same day as compiler RM515, which 0.12.3 carries.
 
 The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
 `rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
@@ -126,6 +142,17 @@ neither; RM515 proposes reading the empty placement.
 
 **Reproduce:** `assets/lookup_route_divergence/` (`local_0.10.json`, `local_0.11.json`); the enrich half from
 `assets/dbsnp_withdrawn_rsid` (its README, "Online").
+
+**Recheck on 0.48.52, 2026-12-23 16:10-16:18Z, installed copy, host MCP: fixed, both halves.**
+`lookup_variant(rsid="rs2152382691")` answers `rsid_state: "withdrawn"` with `rsid_live_asked: true`,
+`rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"`, and `checked` naming
+`dbsnp_history` — the lane the lookup did not consult when this was filed. The wider half is gone with it: on two
+fresh copies of `assets/dbsnp_withdrawn_rsid`, `enrich_module` writes `rsid_status=withdrawn` online
+(`authority=ensembl`) and offline (`authority=dbsnp`), both at `6:56464724 C>A`, and `compile_module(strict=false)`
+warns the same way on both, the one error being the probe's missing `studies.csv`. So the compile no longer turns
+on the author's network flag. **Recorded, not filed:** 0.11's refusal is now a warning in both modes
+(`rsid_retracted_but_placed`, the archived placement used), so a module carrying a retracted rsID compiles today
+where it did not in December.
 
 ## F184 — `draft_from_clinvar` drafts the ACMG interpretation guideline as a study for the variant
 

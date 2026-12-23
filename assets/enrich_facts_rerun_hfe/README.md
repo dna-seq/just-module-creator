@@ -41,3 +41,26 @@ A third run on the same copy: `rows_before {frequencies: 156, gene_metrics: 2, d
 before (rows were counted, not compared) ... upstream does not report whether rows already present were asked again:
 that is unchecked."* **F216 holds fixed.** The dosage pass's 2 → 3 is a second ClinGen row for HFE, from the next
 day's export: F220, `assets/clingen_dosage_daily_rows`. F215 is unchanged (RM534 not released).
+
+## Recheck on 0.48.52 (2026-12-23 16:13-16:18Z, installed copy, host MCP, unattended) — F215 is gone
+
+Released with just-dna 0.12.3. A fresh copy of `assets/reference_examples/hfe_hemochromatosis` under
+`data/interim/r89_f215`, two `enrich_facts` runs on the defaults, nothing changed between them.
+
+| | `rows_written` | `rows_before` | `sources` |
+|---|---|---|---|
+| first run | frequencies 156, gene_metrics 1, dosage 2 | frequencies null, gene_metrics null, dosage 1 | frequencies gnomad; gene_metrics gnomad |
+| second run | 156, 2, 2 | 156, 2, 2 | frequencies gnomad; **gene_metrics clingen, gnomad** |
+
+`sources.csv` after the second run holds **one** ClinGen row, layer `annotation`, dataset
+`clingen_dosage_23 Dec,2026`. The second row at layer `gene_metrics` that F215 is about is not written, although the
+run still reports ClinGen among `sources.gene_metrics` — the pass sees the dosage pass's rows in the table it
+rewrites and no longer declares them as its own. The control is in the same answer: `gnomad,gene_metrics` *is* in
+`sources.csv`, so the pass's licence-recording path ran.
+
+F216's warning holds as fixed and now names all three passes: *"No row was added by: frequencies, gene_metrics,
+dosage; the table's row count is what it was before (rows were counted, not compared)."*
+
+**F220 is not settled by this run** and cannot be in one sitting: both runs read the same ClinGen export
+(`clingen_dosage_23 Dec,2026`), so the date line never moved and `dosage` stayed at 2. `data/interim/r89_f215` is
+left as the day-0 baseline for it: a third run on a later day, after ClinGen's file date advances, is the probe.

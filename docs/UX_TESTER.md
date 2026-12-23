@@ -115,6 +115,44 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**0.12.3's floor recheck — F191, F258 and F215 are all gone; nothing new filed.** 2026-12-23 16:10-16:18Z,
+installed copy 0.48.52, host MCP, unattended. No release since 0.48.52, so the subject is the floor it moved
+(just-dna 0.12.1 → 0.12.3) and the three open findings whose fix was upstream's and pending.
+
+- **F191, both halves.** `lookup_variant(rsid="rs2152382691")` now answers `rsid_state: "withdrawn"`, with
+  `rsid_warning_code: "rsid_retracted_but_placed"`, `rsid_source_release: "dbsnp_157"` and `dbsnp_history` in
+  `checked` — the lane the lookup did not consult when F191 was filed (RM515 is in 0.12.3). The wider half went
+  with it: `enrich_module` on two fresh copies of `assets/dbsnp_withdrawn_rsid` writes `withdrawn` online
+  (`authority=ensembl`) and offline (`authority=dbsnp`), both at `6:56464724 C>A`, and both compiles warn the
+  same way with the probe's missing `studies.csv` as the only error. The compile no longer turns on the author's
+  network flag. **Recorded, not filed:** 0.11's *refusal* of such a row is now a warning in both modes, so a
+  module carrying a retracted rsID compiles today where it did not in December.
+- **F258, with the control the F310 lesson demands.** The same `data/interim/r69_rv_invalid`, byte-identical
+  since 2026-12-15, still placing rs776994377 in `resolution.csv`: `validate_module` answers the bad cell and
+  nothing else, no `derived_row_orphan` anywhere. Absence proves nothing by itself, so two controls: with the row
+  *removed* instead of invalid the `clinical_assertions.csv` and `gwas_effects.csv` arms fire; with the identity
+  stripped from every table but `resolution.csv`, that arm fires too, once. The remedy moved as well — the
+  sentence now says the next enrich drops the row itself and only a `source=manual` one is the author's to
+  delete, in place of "Delete those rows".
+- **F215.** Two `enrich_facts` runs on a fresh HFE copy, nothing changed between them: `sources.csv` ends with one
+  ClinGen row, layer `annotation`. The second run still names ClinGen in `sources.gene_metrics` but writes no
+  licence row for it, and `gnomad,gene_metrics` in the same file is the control that the recording path ran.
+- **F220 cannot be settled in one sitting** and was not: both runs read `clingen_dosage_23 Dec,2026`, so the date
+  line never moved and `dosage` stayed at 2. `data/interim/r89_f215` is left as the day-0 baseline; the probe is a
+  third run once ClinGen's file date advances.
+
+Copies: `data/interim/r89_f191_on`, `r89_f191_off`, `r89_f258_ctl`, `r89_f258_ctl2`, `r89_f215`. The three
+reference examples carry the recheck sections. The lead moves the three findings; they are marked "to move" in
+`dogfooding.md`, not moved here.
+
+**Seen on the way, not filed:** `registry_caches(target="test")` now reads `unreachable: []` and `remote_count`
+19 — the polygon has gained `ensembl_rsid_index` and `ipd_imgt_hla` is the only lane it lacks — and
+`release_differs` has grown `pharmvar` to four lanes.
+
+**Waiting on the next release:** F314's fix (`cafb603`, unreleased) is rechecked on the installed copy when it
+ships, never against the checkout. The lead answered the `core.fileMode` note: it stays false, because turning it
+on shows 221 mode changes.
+
 **v0.48.52 recheck — F308, F309, F311 and F298 all hold on the installed copy; F310's open half is closed;
 one new finding (`F314`).** 2026-12-23 05:26-05:32Z, installed copy 0.48.52, a server of my own over stdio plus
 one `claude -p` run. The clone moved to `/sources` since the last block; paths below are the new ones.
