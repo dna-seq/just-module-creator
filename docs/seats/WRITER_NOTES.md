@@ -156,6 +156,18 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   developing" sentence, the ARDS label, the companion's current timing) and 3 proposals in
   `manuscript.review.20261223.docx` (the October `manuscript.review.docx` was kept beside it). The earlier open
   questions (#553 venue and the others) are unchanged.
+- **Writer pass 2026-12-23 evening** (after the lead's pass above): the companion's masters moved to
+  `just-dna-lite/docs/manuscript/v0.8/` (b1723f8); `.manuscript-skills.yaml` now reads v0.8. Its 4.1 now separates
+  machine (~2x), code (~1.5x) and modules (1.2-1.4x) on one node, so our clause "the companion paper does not
+  separate..." was deleted (f68ed3e); the split as a sentence is a proposal in the record's
+  `companion_timing_split`. Our 216 s matches its 216.4 s median. Desk #553 #484 #485 #524 unchanged. Daily line
+  posted (zulip 654334224).
+- **Who decided the 2026-12-23 pass**: Anton (co-author, `rev-marks.toml`), through the lead seat on his machine.
+  The priming keeps new text as a proposal for the person until a venue is chosen and sends a co-author's word on a
+  claim to the person when he is not on the team file; whether Anton's word decides here was not checked from the
+  team file (not found on this machine). Nothing reverted; said to the person in the 2026-12-23 report.
+- **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
+  lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
 ## Blind spots
 
