@@ -74,7 +74,6 @@ from just_dna_enricher.cpic import CpicError
 from just_dna_enricher.enrich import EnrichmentError, enrich
 from just_dna_enricher.expression import (
     MEASURED_SNVS_PER_SECOND,
-    SNVS_PER_BASE,
     ExpressionError,
     ExpressionUnavailable,
     enrich_expression,
@@ -3404,24 +3403,6 @@ def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
     )
 
 
-class _PlanClient:
-    """Stands in for the Atlas client on a dry run: no connection, no key, no query."""
-
-    def score_interval(self, *_args: object, **_kwargs: object) -> tuple[()]:
-        return ()
-
-
-def _nothing_scored_note(gene: str, contig: str, first: int, last: int) -> str:
-    """The opening of upstream's "the Atlas attributed no scored variant" warning for one window.
-
-    Since 0.12 (RM566) `enrich_expression` counts candidates page by page and warns on none, so a
-    plan, which asks nothing, always meets it: it would say the window lies past the attribution
-    horizon, which nobody measured. The dry run drops it by this exact prefix;
-    `test_an_interval_dry_run_prices_and_asks_nothing` fails if upstream rewords it.
-    """
-    return f"{gene}: the Atlas attributed no scored variant in {contig}:{first}-{last}."
-
-
 async def _expression_interval_plan(
     target: Path,
     gene: str,
@@ -3435,9 +3416,9 @@ async def _expression_interval_plan(
 ) -> ExpressionReport:
     """What an interval query would cost, with nothing asked (F259).
 
-    Upstream's own pass runs up to the query, through its public `client` argument, so the
-    licence refusal, the build warning and the gene's widened span are the ones a real run
-    meets. Its `write=False` alone skips only the write, after the whole query.
+    Upstream's own pass plans it (compiler 0.13, RM610, our S224: `plan_only=True` checks a
+    writing run's inputs and stops before connecting), so the licence refusal, the build
+    warning, the gene's widened span and the cost are the ones a real run meets.
     """
     try:
         result = await run_sync(
@@ -3447,9 +3428,8 @@ async def _expression_interval_plan(
                 chrom=chrom,
                 start=start,
                 end=end,
-                client=_PlanClient(),
                 declared_use=declared,
-                write=False,
+                plan_only=True,
             )
         )
     except ExpressionError as exc:
@@ -3471,10 +3451,10 @@ async def _expression_interval_plan(
             next_step="Nothing was asked: `warnings` says why a run would not query either.",
         )
     contig, first, last = result.interval
-    unasked = _nothing_scored_note(gene, contig, first, last)
-    warnings = [w for w in result.warnings if not w.startswith(unasked)]
-    snvs = (last - first + 1) * SNVS_PER_BASE
-    minutes = snvs / MEASURED_SNVS_PER_SECOND / 60
+    warnings = list(result.warnings)
+    # Upstream's estimate, as its plan states it; it reads the window as `end - start` bases.
+    snvs = result.estimated_snvs or 0
+    minutes = (result.estimated_seconds or 0.0) / 60
     # Upstream filters by `min_score` before it tests `max_rows`, so with one set the SNV count
     # is not the number the cap will see, and only the query can say what is (F264). Since 0.12
     # (RM566, F259) the cap is tested page by page, so a run over it stops early, after paying

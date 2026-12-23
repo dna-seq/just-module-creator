@@ -3409,34 +3409,14 @@ async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path
     body = json.loads(out.content[0].text)
     assert body["success"] is True and body["dry_run"] is True, body
     assert body["interval"] == "6:26092903-26092923"
-    # What the live query of this window returned (assets/atlas_dry_run_queries_hfe).
-    assert body["estimated_snvs"] == 63
+    # Upstream's plan (RM610) reads the window as `end - start` = 20 bases, so 60; the live
+    # query of this 21-base window returned 63 (assets/atlas_dry_run_queries_hfe). Handed
+    # upstream as an off-by-one; this goes red when their estimate counts both ends.
+    assert body["estimated_snvs"] == 60
     assert body["candidates"] is None and body["written"] is None
     assert not any("attributed no scored variant" in w for w in body["warnings"])
     assert "over max_rows (10)" in body["next_step"]
     assert not (spec / "expression_effects.csv").exists()
-
-
-def test_the_plan_drops_a_warning_upstream_really_gives(tmp_path):
-    """The positive anchor for the dry run's filter: upstream's own pass, handed the plan's
-    client, warns with exactly the prefix the plan drops. If upstream rewords the warning, the
-    prefix stops matching, the dry-run test above still passes, and this one fails."""
-    spec = tmp_path / "hfe"
-    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
-    result = upstream_expression.enrich_expression(
-        spec,
-        "HFE",
-        chrom="6",
-        start=26092903,
-        end=26092923,
-        client=passes._PlanClient(),
-        declared_use="non_commercial",
-        write=False,
-    )
-    assert result.interval is not None
-    contig, first, last = result.interval
-    prefix = passes._nothing_scored_note("HFE", contig, first, last)
-    assert [w for w in result.warnings if w.startswith(prefix)], result.warnings
 
 
 async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
@@ -3472,7 +3452,7 @@ async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
     assert "set min_score first" in bare["next_step"]
     assert "set min_score" not in scored["next_step"]
     assert "min_score=0.4 leaves" in scored["next_step"]
-    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 63
+    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 60, "upstream's plan, end - start"
 
 
 @pytest.mark.parametrize(
