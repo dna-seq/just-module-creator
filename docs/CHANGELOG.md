@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.52] — 2026-12-23
+
 - **`list_supplementary` finds Elsevier's supplements (F313)**: a `10.1016` DOI (Cell Press and The Lancet included) was `not_determinable`, "no pattern known". Elsevier keys its files on the article's PII, which Crossref lists as `alternative-id`, on an open CDN (`ars.els-cdn.com/content/image/1-s2.0-<PII>-mmc<N>.<ext>`, 404 for an absent key). The pattern rung now asks Crossref for the PII and probes `mmc1`, `mmc2`… like Springer's, and the fallback for listed files no host serves asks it too. Crossref naming no PII, or not answering, stays `not_determinable` and says which. Reported by just-dna-curation's curator, who reached Nethander 2022's and Wendt 2023's tables this way after every other route failed; checked live through the tool on Nethander 2022, which lists `mmc1.pdf`, `mmc2.xlsx` and `mmc3.pdf`. Upstream's `CrossrefClient.work` keeps no `alternative-id`, so the record is read through a paced service of ours.
 
 - **A module logo defaults to the catalog's badge** (D5, the person on desk #927): `module-logo` now hands an image generator the badge prompt from `references/logo.md` (a ring in the module's colour, the helix medallion, the title inside, transparent outside, 10:9), and says how the 17 drafts were drawn from a reference badge; just-dna-lite's edge-to-edge prompt stays for an author who asks for it. `place_logo`'s heavy-file warning no longer suggests a square 512 x 512 export. Text only, beside that one warning string.
