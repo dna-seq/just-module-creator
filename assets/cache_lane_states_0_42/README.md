@@ -58,11 +58,11 @@ itself.
 
 `verify_caches(lanes=["dbsnp_history", "ensembl_rsid_index", "acmg"])` with no override, against the real cache:
 
-| lane | `state` | `directory` | answers |
+| lane | `state` | `directory` | `answers` (a four-key counter, not a list) |
 |---|---|---|---|
-| `dbsnp_history` | `checked` | `/just-dna-cache/dbsnp_history` | 4, none a problem |
-| `acmg` | `checked` | `/just-dna-cache/acmg_sf` | 4, one `cannot_say` |
-| `ensembl_rsid_index` | `absent` | `/just-dna-cache/ensembl_rsid_index` | none; *"no snapshot where the lane looks, so nothing was compared"* |
+| `dbsnp_history` | `checked` | `/just-dna-cache/dbsnp_history` | `equal: 2`, everything else 0 |
+| `acmg` | `checked` | `/just-dna-cache/acmg_sf` | `cannot_say: 1`, everything else 0, with the reason: *"There is no manifest sha256 and no pull record (built here or pulled before records existed)"* |
+| `ensembl_rsid_index` | `absent` | `/just-dna-cache/ensembl_rsid_index` | `{}`; *"no snapshot where the lane looks, so nothing was compared"* |
 
 `totals` reads `equal: 2, differs: 0, missing: 0, cannot_say: 1`, and **`intact` is `null`** again — the right
 answer with one lane absent and one file unanswerable, where `true` would have been the finding. The `checked`
