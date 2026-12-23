@@ -18,6 +18,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   is their move, desk #944 (the sysadmin's); untouched.
 - **F314 fixed** (cafb603, unreleased): a dismissal names both causes and the measured wait. The tester's five
   probes of 0.48.52 all held (4ce7d2f). RM180 now waits on a registry client admitting format 0.13 (liaison 654206679).
+- **RM180 started**: c086df9 (the C282Y stand-in, on main). What remains is built on a branch from
+  `liaison/preview-0.13` (`675d8e9`): RM630 ×2 and RM634 ×2 tests, then the §3 items. october shut down at 08:50 CET
+  on 2026-12-23; after the reboot, start there.
 - **Filler, unattended**: the inline-import hoist in `tests/` (block below). Kit pin v0.1.406. The suite took 18 min
   this morning (1667 passed): the box is busy, so run it in the background.
 
