@@ -157,6 +157,13 @@ needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna
 The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
 so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.
 
+**The manifest route measured too** (22:32-22:35Z, installed 0.48.56, read-only on the real cache at
+`nice -n 18 ionice -c3`): `verify_caches(["ensembl"])` reads **125 files all `equal`**, `intact: true`, in
+**130 s** against the docstring's *"Ensembl's 27 GB took 134 s on one disk"* — the stated cost holds within 3%.
+Its `differs` arm stays unmeasured and the copy-and-flip does not scale to 27 GB; both routes end in upstream's
+`_compare_file`, and what the manifest supplies differently is the reference (entry `size` + `sha256`), so an
+entry with no `sha256` is `cannot_say` there rather than a pass.
+
 **0.48.56 checked as installed, and D6 is not exercisable yet** (22:35Z). The copy starts and answers: both
 instances serve registry **0.42.0** with `server_format` and `client_format` 0.13.0 and `contract_compatible:
 true`, and the installed `just-dna-registry` is 0.42.0. D6 lifted the `<0.43` cap, so what it buys shows only

@@ -141,4 +141,18 @@ root itself. Each answers `state: "checked"` with one `cannot_say` carrying upst
 cache could not be read (could not inspect snapshot at …)"*), because upstream still reports where it looked.
 Only a lookup that fails before that would reach the arm, and none of those four is one.
 
+## The manifest route, and the cost the docstring states (22:32-22:35Z)
+
+`verify_caches(lanes=["ensembl"])` on the real cache, read-only, at `nice -n 18 ionice -c3`:
+**125 files, every one `equal`**, `intact: true`, `directory` `/just-dna-cache/ensembl_variations`. It took
+**130 s** wall, against the docstring's *"Ensembl's 27 GB took 134 s on one disk"* — so that cost claim is
+within 3% here, and it is a claim an author pays, not a number read off a dump.
+
+That is the manifest route's `equal` arm. Its `differs` arm is not measured and the copy-and-flip that measured
+the other route does not scale to it: the lane is 27 GB. What can be said without measuring it is where the two
+routes part: both end in upstream's `_compare_file`, which is the function that answered *"The file digest
+differs."* above; what the manifest route supplies differently is the reference (a manifest entry's `size` and
+`sha256`, where the pulled route supplies the Hub listing's). An entry with no `sha256` is `cannot_say` there,
+not a pass.
+
 The reading of a `cannot_say` caused by permissions is **F320**.
