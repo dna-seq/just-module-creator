@@ -92,15 +92,47 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "witnesses nothing about a claim. Quote the passage that states the finding, or leave "
             "the cell empty."
         )
-    missed = block.quotes_authored - block.quotes_found - block.quotes_unchecked
+    # Registry 0.40 (its note's §3): `quotes_found` is out of `quotes_checked`, the quotes a
+    # retrieved text settled; the rest of those are the misses.
+    missed = block.quotes_checked - block.quotes_found
     if missed > 0:
+        first = (
+            " The full text was read and lacks the quote for PMID "
+            f"{_listed(block.fulltext_misses)}: look at those first."
+            if block.fulltext_misses
+            else ""
+        )
         found.append(
-            f"{missed} of {block.quotes_authored} quote(s) were not found in their article's text."
+            f"{missed} of {block.quotes_checked} quote(s) a retrieved text could settle were not "
+            f"found in it.{first}"
         )
     if block.quotes_unchecked:
+        unexamined = (
+            f" {block.quotes_unexamined} of them were never looked up: `literature.csv` pins their "
+            "citation at another quote count, so re-run `enrich_literature_pass` online to "
+            "re-derive it."
+            if block.quotes_unexamined
+            else ""
+        )
         unchecked.append(
             f"{block.quotes_unchecked} of {block.quotes_authored} quote(s) could not be checked: "
-            "no text that could settle them was retrieved. Not failures, and not passes."
+            "no text that could settle them was retrieved, or only an abstract, where a miss is "
+            f"not a verdict. Not failures, and not passes.{unexamined}"
+        )
+    # Beside `missing_pmids`: a work cited by DOI alone, or a row cited `pmid=NONE`, is outside
+    # every PubMed lookup, so an empty `missing_pmids` says nothing about it.
+    if block.citations_without_pmid:
+        quoted = (
+            f", {block.quotes_without_pmid} of them quoted" if block.quotes_without_pmid else ""
+        )
+        unchecked.append(
+            f"{block.citations_without_pmid} row(s) are cited with `pmid=NONE`{quoted}: no PubMed "
+            "lookup reaches them, so `missing_pmids` says nothing about them."
+        )
+    unasked = sorted(c.doi for c in block.doi_citations if c.exists is None)
+    if unasked:
+        unchecked.append(
+            f"{len(unasked)} work(s) cited by DOI alone were not established: {_listed(unasked)}."
         )
     return found, unchecked
 
@@ -118,6 +150,13 @@ def _frequencies(block: FrequencyCheck) -> tuple[list[str], list[str]]:
     if block.uncovered:
         unchecked.append(
             f"{len(block.uncovered)} allele(s) gnomAD cannot cover: {_listed(block.uncovered)}."
+        )
+    # Registry 0.40: an allele gnomAD answered with an error, never in `missing`.
+    if block.unanswered:
+        unchecked.append(
+            f"{len(block.unanswered)} allele(s) gnomAD answered with an error rather than a "
+            f"record, so nothing is established about them: {_listed(block.unanswered)}. "
+            "Re-run to ask again."
         )
     return found, unchecked
 
@@ -535,6 +574,12 @@ def cache_remedy_misapplied(
     )
 
 
+def _history_answered(live_asked: bool | None) -> str:
+    """Registry 0.40: `false` is dbSNP's history answering while dbSNP was out, so the state
+    may be older than dbSNP's; `null` (no live batch asked) and `true` add nothing."""
+    return ", from dbSNP's history while dbSNP was out" if live_asked is False else ""
+
+
 def _clin_sig_comparison(c: ClinSigComparisonSummary | None, out: AlwaysRunReading) -> None:
     """Registry 0.40: what the clin_sig cross-check compared, beside the conflicts it found.
 
@@ -622,7 +667,9 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
         )
         out.settled = True
     moved = [
-        f"{s.rsid} is {s.state}" + (f" (now {s.current})" if s.current else "")
+        f"{s.rsid} is {s.state}"
+        + (f" (now {s.current})" if s.current else "")
+        + _history_answered(s.live_asked)
         for s in e.stale_rsids
         if not s.fatal and s.state != "live"
     ]
@@ -635,7 +682,10 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     # both modes instead of refusing, and lands here rather than in `stale_rsids`. Upstream's
     # own words carry the reason, so they are passed through, never re-worded.
     if e.rsid_warnings:
-        warned = [f"{w.rsid} ({w.state}): {w.warning}" for w in e.rsid_warnings]
+        warned = [
+            f"{w.rsid} ({w.state}{_history_answered(w.live_asked)}): {w.warning}"
+            for w in e.rsid_warnings
+        ]
         out.non_blocking.append(
             f"{len(warned)} rsID(s) drew a currency warning that does not refuse: "
             f"{_listed(warned, '; ')}."

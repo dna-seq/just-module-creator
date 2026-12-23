@@ -80,9 +80,9 @@ _WHOLE_REWRITE = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_call
 _ARCHIVE_PREFIX = "derived/"
 
 
-#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39; `stale_reason` 0.40), and those left out with the
-#: reason; `tests/test_routing.py` holds the two to the model, so a field the registry adds
-#: arrives as a failing test rather than as a silently dropped answer.
+#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39; `stale_reason` 0.40), and those
+#: left out with the reason; `tests/test_routing.py` holds the two to the model, so a field the
+#: registry adds arrives as a failing test rather than as a silently dropped answer.
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
      "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason"}

@@ -24,6 +24,7 @@ from just_dna_registry.models.api import (
     CheckReport,
     ClinSigComparisonSummary,
     ClinSigConflictEntry,
+    DoiCitationEntry,
     EnrichmentReport,
     FrequencyCheck,
     FunctionConflictEntry,
@@ -147,7 +148,11 @@ def test_what_each_pass_found_is_named() -> None:
     report = EnrichmentReport(
         frequencies=FrequencyCheck(covered=1, missing=["16:53786615:T:A"]),
         literature=LiteratureCheck(
-            missing_pmids=["99999999"], quotes_authored=5, quotes_found=2, quotes_unchecked=1
+            missing_pmids=["99999999"],
+            quotes_authored=5,
+            quotes_checked=4,
+            quotes_found=2,
+            quotes_unchecked=1,
         ),
         identifiers=IdentifierCheck(checked_traits=1, stale_pgs=["PGS000001 is absent"]),
         acmg=AcmgCheck(checked=2, list_version="3.3", mismatches=["HFE is listed (rows 1, 2)"]),
@@ -166,7 +171,7 @@ def test_what_each_pass_found_is_named() -> None:
         "frequencies: 1 allele(s)",
         "16:53786615:T:A",
         "99999999",
-        "literature: 2 of 5 quote(s) were not found",
+        "literature: 2 of 4 quote(s) a retrieved text could settle were not found",
         "PGS000001 is absent",
         "acmg: 1 gene(s)",
         "CYP2C19 *2: you say normal, cpic reports none",
@@ -424,6 +429,63 @@ def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they
     assert lines(answer_usage=[live_only]) == [], "every subject asked live: nothing to add"
     stored = " ".join(lines(answer_usage=[live_only, *_ONE_EACH["answer_usage"]]))
     assert "clinvar 2026-12-08: 12 stored, 3 live" in stored and "ensembl" not in stored
+
+
+def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_never_read() -> None:
+    """Registry 0.40's note, §3: `quotes_found` is out of `quotes_checked`, not
+    `quotes_authored`. The old arithmetic (authored - found - unchecked) agreed with it only
+    while every quote was either settled or unchecked; with unexamined quotes and DOI-only
+    citations the counts beside `missing_pmids` are what an empty list must be read against."""
+    block = LiteratureCheck(
+        quotes_authored=9,
+        quotes_checked=4,
+        quotes_found=3,
+        quotes_unchecked=5,
+        quotes_unexamined=2,
+        fulltext_misses=["11788828"],
+        citations_without_pmid=3,
+        quotes_without_pmid=1,
+        doi_citations=[
+            DoiCitationEntry(doi="10.1038/ng.3654", exists=True, asked=True),
+            DoiCitationEntry(doi="10.1007/s00125-019-4880-7", exists=None, asked=False),
+        ],
+    )
+    reading = read_passes(EnrichmentReport(literature=block), PASSES)
+    found = "\n".join(reading.non_blocking)
+    unchecked = "\n".join(reading.unchecked)
+    assert "1 of 4 quote(s) a retrieved text could settle were not found" in found
+    assert "PMID 11788828: look at those first" in found
+    assert "5 of 9 quote(s) could not be checked" in unchecked
+    assert "2 of them were never looked up" in unchecked and "enrich_literature_pass" in unchecked
+    assert "3 row(s) are cited with `pmid=NONE`, 1 of them quoted" in unchecked
+    assert "10.1007/s00125-019-4880-7" in unchecked and "10.1038/ng.3654" not in unchecked
+
+
+def test_an_allele_gnomad_answered_with_an_error_is_unchecked_never_missing() -> None:
+    """Registry 0.40: `frequencies.unanswered` holds what gnomAD answered with an error."""
+    block = FrequencyCheck(covered=3, missing=["16:53786615:T:A"], unanswered=["11:5227002:T:A"])
+    reading = read_passes(EnrichmentReport(frequencies=block), PASSES)
+    assert any("16:53786615:T:A" in line for line in reading.non_blocking), "the instrument"
+    unchecked = [line for line in reading.unchecked if "11:5227002:T:A" in line]
+    assert len(unchecked) == 1 and "error" in unchecked[0] and "Re-run" in unchecked[0]
+    assert not any("11:5227002:T:A" in line for line in reading.non_blocking)
+
+
+def test_an_rsid_state_from_dbsnps_history_says_so() -> None:
+    """Registry 0.40: `live_asked: false` is dbSNP's history answering while dbSNP was out."""
+    report = EnrichmentReport(
+        stale_rsids=[
+            StaleRsidEntry(
+                rsid="rs1800562", state="merged", current="rs1800563", fatal=False,
+                live_asked=False,
+            ),
+            StaleRsidEntry(rsid="rs1799945", state="merged", current="rs1799946", fatal=False),
+        ]
+    )
+    said = " ".join(dryrun.read_always_run(report, strict=True).non_blocking)
+    assert "rs1800562 is merged (now rs1800563), from dbSNP's history while dbSNP was out" in said
+    assert "rs1799945 is merged (now rs1799946)" in said
+    assert said.count("from dbSNP's history") == 1, "null `live_asked` adds nothing"
 
 
 def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:

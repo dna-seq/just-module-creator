@@ -4050,9 +4050,10 @@ class LaneStatus(BaseModel):
         description="Beside `remote: unreadable`, why the instance could not inspect the "
         "lane; beside `remote: stale`, the instance's `stale_reason`, naming each parent that "
         "moved since the lane was built (still held: the operator rebuilds it there with "
-        "`registry warm-caches --lane <name> --apply`). Otherwise why the instance would decline to acquire the lane (`licence_skip`, "
-        "futile however often a pull is run), or else why nobody can pull or build it "
-        "(upstream's `route_reason`), in the sentence recorded beside the lane upstream. "
+        "`registry warm-caches --lane <name> --apply`). Otherwise why the instance would "
+        "decline to acquire the lane (`licence_skip`, futile however often a pull is run), "
+        "or else why nobody can pull or build it (upstream's `route_reason`), in the sentence "
+        "recorded beside the lane upstream. "
         "It is about acquiring the lane, not about whether it is held: beside "
         "`remote: present` it says the instance holds a lane nobody can fetch again.",
     )
