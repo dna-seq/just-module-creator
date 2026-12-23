@@ -53,3 +53,15 @@ just-dna-lite's edge-to-edge illustration with no words (the guide's default sin
 asks for it), which would have shown the catalog two families side by side; and both by place, which needs a second
 image field upstream. Production logos still change only on the person's yes per module, and with each owner's
 token.
+
+## D6 — Upstream pins follow the contract: one format minor, any patch; the registry client uncapped (2026-12-23)
+
+`just-dna-format`, `just-dna-compiler` and `just-dna-enricher` are pinned to exactly one 0.x minor, any patch
+(`>=0.13.0,<0.14`, the same as `~=0.13.0`), all three on the same minor. `just-dna-registry` gets a floor and no
+ceiling. The person, reading the 0.48.54 pins: "why strict caps to patch? Contract compatibility is between minor
+versions, should be =~ current minor." Why: a registry refuses a client on another format 0.x minor in either
+direction, so the format minor is the contract; the registry client's own minor is not, and every registry release
+floors its own format, so a registry on another format minor cannot resolve beside our three pins anyway. A ceiling
+on it only refused registry patches and minors on the same format until we cut a release. `<0.43` came in with the
+0.42 preview (`49926bab`) and shipped in 0.48.54 and 0.48.55. **Rejected:** keeping the registry capped at its minor,
+which buys nothing the format pin does not already hold. `tests/test_dependency_pins.py` holds both halves.

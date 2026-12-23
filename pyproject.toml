@@ -143,7 +143,12 @@ dependencies = [
     # 0.39.0 (on PyPI 2026-12-21) floors the trio `>=0.12.1,<0.13`, so it moves with the 0.12
     # adoption and the trial override on format comes out; it adds `lane_range` (RM156) and
     # recognises all three 0.12 tables in `specfiles.py` (D2).
-    "just-dna-registry>=0.42.0,<0.43",
+    # No ceiling (D6, 2026-12-23): the contract is the format minor, held by the three pins above,
+    # and every registry release floors its own format, so a registry on another format minor
+    # cannot resolve beside them. A ceiling here only refused registry patches and minors on the
+    # same format until we cut a release (0.48.54 to 0.48.55 carried `<0.43`, from the 0.42
+    # preview). `tests/test_dependency_pins.py` holds both halves.
+    "just-dna-registry>=0.42.0",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.

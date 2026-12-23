@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The registry client is no longer capped at its minor** (D6): `just-dna-registry>=0.42.0`, where 0.48.54 and 0.48.55 carried `<0.43`. The contract is the `just-dna-format` minor, which format, compiler and enricher hold at one minor, any patch; a registry release floors its own format, so a cap on its minor only refused a registry release on the same format until the plugin was re-released. `tests/test_dependency_pins.py` holds both rules.
+
 ## [0.48.55] — 2026-12-23
 
 - **A contract refusal says which side moves** (issue #18): a publish, check, validate or download refused for a `just-dna-format` contract mismatch now says it is not an outage (a retry gets the same answer), names the format the instance serves and the one the plugin runs, and says whether the plugin is behind (update it) or the instance is (its operator upgrades it). The same holds when the refusal arrives as a plain 409 carrying upstream's sentence. Asked by antonkulaga on #18.
