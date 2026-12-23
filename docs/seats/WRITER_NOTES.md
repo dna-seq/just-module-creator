@@ -141,6 +141,33 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **October shuts down** (moved again: Wed 2026-12-23 08:50 CET, power cut, sysadmin 653545673) Mon 2026-12-21 08:50 CET (power cut); /data is failing and will be copied to ~/data and
   reformatted (the sysadmin, zulip 651754929, 651966653, 650876124): `sources` is in the copy, so `reviews/` travels.
   Keep writes on /data small; everything of this seat's is on origin/main.
+- **Pass 2026-12-23** (done for the lead on Anton's ask: "update manuscript and generate gdoc ... run manuscript improve
+  on it and apply what does not need my attention"). The text was brought to plugin 0.48.52 (just-dna 0.12.3, registry
+  0.39), with each fact read from the code: the checking tools and drafting providers; the current surface (109 tools,
+  22 skills; the 0.27.0 appendix stays, D14); `write_provenance_quote` since 0.48.42; the GRCh37 sentence, which was
+  wrong against 0.12.3 (resolution is skipped with a warning, not done as GRCh38); and 3.0.1 on the catalog with
+  its counts. Both of the record's held proposals went in. Then manuscript-improve ran in conservative mode
+  (run `reviews/20261223T120651Z-2c821895`): integrity, references (sceptic not started), prose edit, deslop and
+  two fresh re-checks. Peer review, figures, journal selection and story were not run. It applied 53 recorded
+  edits, among them: errors attributed to the models rather than to code, the SIRT6 footnote's scorer value of
+  0.00, "Section 3.3" made a `\ref`, and one name, "public catalog". The paper builds to 21 pages with tectonic
+  from pixi (`~/.pixi/bin/tectonic`; this checkout has no `.env`). **Waits on Anton**: the run's D1-D6 (news
+  citation in the Discussion, naming the longevity-loci repository, the "not viable" sentence, the "we are
+  developing" sentence, the ARDS label, the companion's current timing) and 3 proposals in
+  `manuscript.review.20261223.docx` (the October `manuscript.review.docx` was kept beside it). The earlier open
+  questions (#553 venue and the others) are unchanged.
+- **Writer pass 2026-12-23 evening** (after the lead's pass above): the companion's masters moved to
+  `just-dna-lite/docs/manuscript/v0.8/` (b1723f8); `.manuscript-skills.yaml` now reads v0.8. Its 4.1 now separates
+  machine (~2x), code (~1.5x) and modules (1.2-1.4x) on one node, so our clause "the companion paper does not
+  separate..." was deleted (f68ed3e); the split as a sentence is a proposal in the record's
+  `companion_timing_split`. Our 216 s matches its 216.4 s median. Desk #553 #484 #485 #524 unchanged. Daily line
+  posted (zulip 654334224).
+- **Who decided the 2026-12-23 pass**: Anton (co-author, `rev-marks.toml`), through the lead seat on his machine.
+  The priming keeps new text as a proposal for the person until a venue is chosen and sends a co-author's word on a
+  claim to the person when he is not on the team file; whether Anton's word decides here was not checked from the
+  team file (not found on this machine). Nothing reverted; said to the person in the 2026-12-23 report.
+- **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
+  lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
 ## Blind spots
 
@@ -155,3 +182,5 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   count (moved, 2026-12-01: it read as true of all 24). Open rest (a later date, citing the snapshot) is in the
   record as proposals, gated on the person. The paper builds to 21 pages.
 - No revision marks in the master (`@rev` count 0, read 2026-12-01): no segment is signed yet.
+
+- 2026-12-23 (lead, on Anton's word): the paper as of 94422e9 is a Google Doc, [just-module-creator paper v0.48.52](https://docs.google.com/document/d/1s-S8NJo1H8krB698jYCrN3MeAAzrt3DMoTdVtOvxZUI/edit), with [its PDF](https://drive.google.com/file/d/1UajRNKqUhIKDgd8I5OQmpJjkdUF6rBUt/view) for the figures, in Anton's Drive folder 1EPrNlfBHjOIEyKtLqu4ZBJPqCv4TZAc-. Rendered by pandoc from manuscript.tex with citeproc (the tikz figures do not survive pandoc). The next round replaces both. Anton answered D1 to D6 the same day (654314331), applied in 44d47de: D1, D3 kept; D2 no repository named, his question to Newton relayed through the secretary; D5 ARDS renamed Multimorbidity; D6 December timing added. D4 waits on him with the passage quoted in full.

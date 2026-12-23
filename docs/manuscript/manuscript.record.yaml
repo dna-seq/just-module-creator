@@ -1,6 +1,6 @@
 manuscript: manuscript.tex
-updated: '2026-12-19'
-status: Whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 7 are settled (D14 on 2026-12-19), 3 wait on desk questions (D4, D6, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
+updated: '2026-12-23'
+status: Update and conservative improvement pass of 2026-12-23 (pass_2026_12_23) brought the text to plugin 0.48.52 and applied 53 recorded edits, leaving 6 new author decisions (D1-D6 of that run). Earlier, the whole-manuscript improvement run of 2026-10-26/27 applied 99 recorded edits and left 17 author decisions; read against the master on 2026-11-30 (decisions_reading), 7 are settled (D14 on 2026-12-19), 3 wait on desk questions (D4, D6, D17) and 7 are open with a state each (states_2026_12_04), most of them after the journal (D6, desk issue 553).
 priority_provenance:
   paper1: Current author choices are in paper1-just-dna-lite.record.yaml and final October 2026 strategy
     section.
@@ -348,6 +348,7 @@ loop_module_status:
     manuscript.changes.xlsx is the October run's output and holds no edit made since.
   proposed: New text, for the person, after the journal (desk issue 553). In Limitations, after "independent
     human curation.", add "The module reached the production catalog on 16 December 2026, as version 3.0.1."
+  applied_2026_12_23: On Anton's request to update the manuscript (2026-12-23), the date and version went in, and the improvement pass of that day moved them into the case study's results paragraph with 3.0.1's counts read from the registry (172 loci, 513 variant rows = weights_rows, 697 study rows); Limitations no longer carries them.
   unchanged: The rows are still not compared with an independent human curation; the review that put 3.0.0 on
     hold was just-dna-curation's model-reviewer, a model. The section's counts stay those of 16 and 18 November
     (164 rows); 3.0.1 reports 172 loci.
@@ -367,6 +368,22 @@ title_quote_refusal:
     never run on them.", add "Since version 0.48.42, the plugin writes a quote through a tool that reads the paper
     again and refuses a passage that is not verbatim in it, or that repeats its title." Appendix tables stay at
     0.27.0 (desk issue 369's default).
+  applied_2026_12_23: The proposed sentence is in Results since the update pass of 2026-12-23, on Anton's request to update the manuscript.
+companion_timing_split:
+  checked: '2026-12-23'
+  fact: The companion's v0.8 masters (just-dna-lite docs/manuscript/v0.8, f3ba433 and 2d43467) time the release
+    on one cluster node with controls, 23 December 2026. The node is about twice as slow as the October workstation
+    (release 0.3.25, the October modules, 69.1 s against 33.2 s); the current code with the same modules about 1.5
+    times (106.7 s); the modules' December versions a further 1.2 to 1.4 times (130.7 s). The 19 default modules
+    took a median of 216.4 s.
+  applied: Our Results sentence said the companion paper does not separate the machine from the software, no
+    longer true; the clause is deleted, an out-of-date statement narrowed by the writer seat. The 216 s figure
+    stands.
+  proposed: New text, for the authors. After "took 216~seconds on a cluster node.", add "On that node, the
+    companion paper attributes a factor of about two to the machine, about 1.5 to the code and 1.2 to 1.4 to the
+    modules' growth since October."
+  settings: .manuscript-skills.yaml's related_manuscripts now names v0.8; the related_manuscripts entry above
+    keeps v0.7, where its October figures were read.
 publication_sequence:
 - Recover paper2 later-round raw outputs and tie the printed table to exact prompt/reference/model/host/plugin/server-build/attempt
   identifiers before posting. Git distinguishes this round from the committed preparation corpus; no numerical
@@ -640,3 +657,30 @@ checks:
   manuscript_sha256: 2cee64b67799590c52a1c25282fe6cecabe7e8c289f19624975deb2b2060f855
   output: reviews/20261026T154912Z-1fd1e924/manuscript-improve/report.md
   summary: 88 problems confirmed (1 blocker, 23 major), 38 fixed by 99 applied edits; corrected version adds 17 proposals; 17 author decisions; referees recommend major revision at BMC Bioinformatics, Application Note or rejection at Bioinformatics; Eurotech reviews 11 of 19 caught in full, 7 in part.
+- skill: manuscript-improve
+  scope: update pass, unattended, edits conservative; integrity check, reference check (sceptic seat not started), prose edit, deslop, two independent re-checks; peer review, figures, journal selection and story not run (reasons in the run index)
+  date: '2026-12-23'
+  output: reviews/20261223T120651Z-2c821895/manuscript-improve/stage-report.md
+  summary: 25 problems confirmed (14 minor, 11 optional, none blocker), 16 addressed by 53 applied edits; corrected version adds 3 proposals; 6 author decisions; outputs manuscript.review.20261223.docx, manuscript.changes.20261223.xlsx, manuscript.proposed.20261223.tex, manuscript.dashboard.html.
+pass_2026_12_23:
+  asked: Anton, 2026-12-23, "can you update manuscript and generate gdoc ... Also, run manuscript improve on it and apply what does not need my attention."
+  update_to_release: Text brought to plugin 0.48.52 (just-dna 0.12.3, just-dna-registry 0.39), each fact read from the code; benchmark facts (0.27.0, 0.48.20) and the 0.27.0 appendix left as history (D14).
+  update_edits:
+  - Introduction, checking tools now include PharmVar, CPIC, ClinPGx and regulators' drug labels.
+  - Figure 1 entry, drafting providers ClinVar, CIViC, CPIC, ClinPGx, MITOMAP, STRchive, PubMind and a paper's supplementary tables.
+  - Results, a sentence on write_provenance_quote since 0.48.42 (the title_quote_refusal proposal).
+  - Results, current surface 109 tools and 22 skills at 0.48.52, with what was added since 0.27.0.
+  - Command menu, 0.48.52 keeps seven commands and has fifteen guides (module-voice, module-logo added).
+  - Limitations, a GRCh37 or T2T declaration is recorded and resolution is skipped with a warning (was "still resolved as GRCh38", wrong against format 0.12.3 spec.py genome_build and enricher resolver.py); lookup_old_assembly recovers rsIDs and never converts.
+  - Case study, 3.0.1 on the public catalog since 16 December 2026 with its counts (the loop_module_status proposal).
+  improve_run: reviews/20261223T120651Z-2c821895 (gitignored; the dashboard is committed as manuscript.dashboard.html)
+  bib_edit_outside_ledger: RF-C6 (wang2026pubmind volume 17, article 9962) applied to references.bib; collect.py refuses a change record on the bib, so the record was unlinked and the issue logged in the run.
+  build: tectonic 0.17.0 from conda-forge via pixi (~/.pixi/bin/tectonic); this checkout has no .env and ~/.local/bin/tectonic is gone, so MANUSCRIPT_TECTONIC was passed on the command line; 21 pages.
+  decisions_open:
+  - D1 Discussion cites a news report (one engineer, ChatGPT, his dog's cancer vaccine) for people using AI on their own results; default keep, or describe it as it is (RF-C2), or find a better source, or drop it.
+  - D2 Name the longevity-loci repository in Code and data availability; default add it if public.
+  - D3 "Restricting this is not viable" in the Discussion; default keep, or DS-C3's rewording as the authors' position.
+  - D4 "We are developing mechanisms ..." in Limitations; default keep, or name the work, or cut.
+  - D5 The label ARDS reads as acute respiratory distress syndrome; default keep, or rename (multimorbidity), or spell out.
+  - D6 Add the companion paper's current timing (about 3.5 min with 19 modules) beside the dated October figure; default no.
+  proposals_open: DS-C1 drop "daily" (Abstract), DS-C2 drop "increasingly" unless a source (Introduction), DS-C4 end the Conclusion on the research-use statement; RF-C7 Toolformer pages and DOI after checking the proceedings.

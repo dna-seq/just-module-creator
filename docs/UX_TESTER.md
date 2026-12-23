@@ -115,6 +115,52 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.52 recheck — F308, F309, F311 and F298 all hold on the installed copy; F310's open half is closed;
+one new finding (`F314`).** 2026-12-23 05:26-05:32Z, installed copy 0.48.52, a server of my own over stdio plus
+one `claude -p` run. The clone moved to `/sources` since the last block; paths below are the new ones.
+
+- **F310's host half, which nothing could measure before: closed.** The fix turns on the host echoing
+  `request_state` back, and the suite's helper echoes it itself, so only a real host settles it. The obvious
+  probe is the one the fix warns against (the question holds the call). **A headless host answers at once
+  (F166)**, so `claude -p` measures the echo with nobody blocked: `waited_s: 0.144`, **not null**. Claude Code
+  does echo it. *Method worth keeping: `claude -p` is a real host that cannot block, so it exercises any
+  host-side elicitation path without risking a pane.*
+- **F314 filed** from that same run (`assets/record_decision_cancel_wording`): the cancel arm appends a fixed
+  string, *"The question was dismissed (a headless host does so at once)"*, reading no `waited_s` — so the
+  35m 23s attended dismissal of 2026-12-22 would now be reported as something a headless host did at once. Low:
+  the number that contradicts it is in the same answer.
+- **F311 holds**, and the redefinition is what makes it right: the field is now the instance's own cost, and the
+  values are **invariant** across this machine (19 of 20 lanes) and an emptied cache base (0 of 20), which is
+  correct under the new meaning. `ensembl` reads `prov_mb: 0` because the polygon holds it; `ipd_imgt_hla`,
+  which the polygon lacks, reads `provision_lanes: ["ipd_imgt_hla"], prov_mb: 1` in both states.
+  `ensembl_rsid_index` has left `unreachable` — the polygon now holds it, so remote is 19 of 20.
+- **F308 holds, and goes further than filed.** `saved_blank_headers` now names each unnamed column *with how
+  many rows carry a value*: `column 0: no name, a value in 40 of 40 row(s)`, then 37 of 40 for columns 1, 2
+  and 5. Checked against the file cell by cell: exact. The fifth blank column (16) is left out, and rightly —
+  0 of 40 rows carry a value there, so it is padding, not a lost column.
+- **F309 holds**: the preview now reads *"Preview only: no new term would be drafted, so applying it adds none
+  to model_terms.csv"*, with the same 40 read / 0 addable / 37 missing locus underneath.
+- **F298 holds, and its load-bearing claim is checked, not taken.** `manifest.json` carries
+  `compiled_by: "just-module-creator 0.48.52"`. The claim that it moves no digest: the same `fto_bmi` compiled
+  on 0.48.51 (compiled_by null, compiler 0.12.1) and 0.48.52 (compiler 0.12.3) gives **identical**
+  `artifact_digest` (`sha256:7341502f…`) and `content_signature` (`sha256:d519efda…`).
+- **`check_variant_impact`'s `absent_rsid_only` holds**, on `fto_bmi`, which is the rsID-only case
+  (`variants.csv` has no coordinate columns; `resolution.csv` places rs1421085). `subjects: 1`,
+  `absent_rsid_only: ["rs1421085"]`, `decided` twice for the two C-bearing genotype rows, and the `next_step`
+  names the reason the third row was never asked — *"a reference-homozygous row, for one"* — which is exactly
+  this module's `T/T` row against `ref=T, alt=C`.
+- **`enrich_facts` offline carries the new warning**: *"Their `missing` lists were never asked of any source:
+  frequencies (1 allele(s)). Those alleles have no row on disk, which says nothing about whether the source
+  knows them."* Unknown is not absent, on the wire.
+
+**Numbering, again:** `F313` was taken by the Elsevier `list_supplementary` finding while I was away, so mine is
+`F314`. The instrument stands: `grep -rno "F3[0-9][0-9]" docs/*.md | sed 's/.*://' | sort -u`, over all three
+files.
+
+**Host note for the lead:** this clone carries `core.fileMode false` from the NTFS tree and now sits on ext4
+(`/sources`). `/sources/CLAUDE.md` says to compare `git -c core.fileMode=true status` with plain `git status`
+before turning it on. Not mine to change; naming it because a new script committed here would land `100644`.
+
 **v0.48.51 recheck — the registry route holds on both tools, and the two oldest untested items are closed.**
 2026-12-22 05:15-05:30Z, installed copy 0.48.51, a server of my own over stdio (see the caveat below), lanes as
 `registry_caches(target="test")` reports them: this machine holds 19 of 20, the polygon 18. (Earlier I wrote

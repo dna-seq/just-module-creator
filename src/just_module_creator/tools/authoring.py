@@ -1338,10 +1338,13 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             # person closing the dialog answers the same. Neither is a refusal: kept as stated
             # and unseen, like a host that cannot ask. Only `decline` is a no. An open session
             # with nobody at it answers nothing until someone closes it (F310): `waited_s` tells
-            # the two apart.
+            # the two apart. The sentence names both causes and says the wait, never picking one:
+            # a boundary between "at once" and "a person" would be a guess (F314).
+            after = f" after {waited_s:g} s" if waited_s is not None else ""
             note += (
-                " The question was dismissed (a headless host does so at once), so it is kept as "
-                "stated, `approved: null`: record only wording they approved in the chat."
+                f" The question was dismissed{after}: a person closing it and a host with nobody "
+                "there both answer so. It is kept as stated, `approved: null`: record only "
+                "wording they approved in the chat."
             )
         elif action is not None:
             # A yes/no answer: accepting the form with a no is a decline too.

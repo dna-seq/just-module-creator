@@ -4,6 +4,26 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~06:30 CET (october lead, session 21b84a1d), the person away:**
+
+- **0.48.52 released** (0a50844, tag v0.48.52 pushed, reinstalled, fto_bmi strict through the installed copy).
+  Posted in `releases` (654192577): the liaison closes #11 and #14; the tester probes F310, F311, `compiled_by`,
+  `absent_rsid_only` and the impact counts, and `enrich_facts` offline.
+- **Two adoptions filed**: RM179 (registry 0.40: lands once both instances serve it; `registry_caches`' `stale`
+  first) and RM180 (just-dna 0.13: waits for PyPI; preview on `liaison/preview-0.13`). Both `unattended`.
+- **`lookup_variant` with a bare number** (`rsid="12332"`): the registry route is fixed in 0.39.3; the local route
+  reads the wrong record until the enricher's RM647 part 1. No `rs` prefix at our boundary: it would be a
+  workaround of theirs (CLAUDE.md §8), and the fix is in their next patch.
+- **Still waiting on the person**: their ✅ per logo badge in DM (desk #927 block below). `/sources/just-module-creator-rm31`
+  is their move, desk #944 (the sysadmin's); untouched.
+- **F314 fixed** (cafb603, unreleased): a dismissal names both causes and the measured wait. The tester's five
+  probes of 0.48.52 all held (4ce7d2f). RM180 now waits on a registry client admitting format 0.13 (liaison 654206679).
+- **RM180 started**: c086df9 (the C282Y stand-in, on main). What remains is built on a branch from
+  `liaison/preview-0.13` (`675d8e9`): RM630 ×2 and RM634 ×2 tests, then the §3 items. october shut down at 08:50 CET
+  on 2026-12-23; after the reboot, start there.
+- **Filler, unattended**: the inline-import hoist in `tests/` (block below). Kit pin v0.1.406. The suite took 18 min
+  this morning (1667 passed): the box is busy, so run it in the background.
+
 **State at 2026-12-22 ~19:10 CET (october lead, session 21b84a1d), the person away:**
 
 - **Desk #927 answered: badge** (D5, 03a0db1, pushed; desk item taken). The 17 badge drafts went to the person's DM
@@ -910,3 +930,4 @@ The pm seat is free, so the lead holds it (`classes/pm/PM.md`, `## Duty: milesto
 - **2026-12-22 (cluster lead): Anton's "ibioma" (653507569) is most likely the IBIMA plugin catalogue**, which serves manuscript-skills 0.97.0 (manuscript-skills/lead, 654019604). Its location is not public on GitHub; asked manuscript-skills/lead where it lives and how a plugin is added (654043347, reply-by 2026-12-23 12:00 CET). On the answer: list just-module-creator there (github dna-seq/just-module-creator, main).
 - **Done 2026-12-22: listed in the IBIMA catalogue** ([ibima-marketplace#53](https://github.com/longevity-genie/ibima-marketplace/pull/53), merged), pinned to 0.48.51 (a55ab70). **Owed:** the pin workflow `pin-just-module-creator.yml` (copied from manuscript-skills', kept in the scratchpad) is refused without the `workflow` scope on this machine's gh token; asked Anton to run `gh auth refresh -h github.com -s workflow`. Until then, after each release, bump the entry by hand with `.github/scripts/pin_release.py just-module-creator` in that repo and a merged pull request.
 - 2026-12-23: Elsevier rung for list_supplementary landed (579455a, F313). Pre-existing failure, not from this change: tests/test_routing.py::test_an_unreadable_lane_reaches_the_caller_as_words_never_as_an_oserror (lookup_variant offline gives no "clinvar was not consulted locally" finding); fails without 579455a too.
+- 2026-12-23 (cluster lead): the routing test above is fixed in 067751c (enricher 0.12.3 rewords the unreadable-ClinVar warning; the test now holds "clinvar" + "could not inspect"). Same commit: list_supplementary treats Europe PMC's 200-with-errorBean (a 429 in disguise) as no answer, never none_published (curator, 654167487); on main, unreleased. IBIMA pin moved by hand to 0.48.52 ([ibima-marketplace#57](https://github.com/longevity-genie/ibima-marketplace/pull/57), merged 6b0bb16); the pin workflow still waits on Anton's `gh auth refresh -h github.com -s workflow`.

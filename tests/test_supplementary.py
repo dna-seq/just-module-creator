@@ -667,7 +667,10 @@ def test_a_doi_alone_reaches_the_articles_own_file_list(monkeypatch, tmp_path) -
     """F274: a DOI-only call never looked up the PMCID, so one paper had two answers."""
     doi, pmcid = "10.1007/s00125-019-4880-7", "PMC6560001"
     name = "125_2019_4880_MOESM2_ESM.xlsx"
-    xml = f'<supplementary-material><media xlink:href="{name}"/></supplementary-material>'
+    xml = (
+        f'<article><supplementary-material><media xlink:href="{name}"/>'
+        "</supplementary-material></article>"
+    )
     services = build_services(offline_settings(workspace=str(tmp_path)))
     host = _host(
         {
@@ -681,6 +684,34 @@ def test_a_doi_alone_reaches_the_articles_own_file_list(monkeypatch, tmp_path) -
     result = research._supplementary_list(services, doi, None, None)
     assert (result.verdict, result.rung, result.pmcid) == ("found", "europepmc_xml", pmcid)
     assert [f.name for f in result.files] == [name]
+
+
+# The body Europe PMC sent for PMC4884152 under a rate limit, with HTTP 200 (just-dna-curation's
+# curator, 2026-12-23); the namespace attributes are left out.
+_RATE_LIMITED = (
+    "<ns4:errorBean><errCode>0</errCode>"
+    "<errMsg>Failed: HTTP error code: 429</errMsg></ns4:errorBean>"
+)
+
+
+def test_a_rate_limit_sent_as_200_is_no_answer_never_published_none(monkeypatch, tmp_path) -> None:
+    """Parsed as an article, the error body listed no file, and with no publisher pattern the
+    answer was `none_published`: a rate limit read as "this paper has no supplement"."""
+    doi, pmcid = "10.1093/hmg/ddy271", "PMC4884152"
+    assert S.europepmc_refusal(_RATE_LIMITED) == (
+        "Europe PMC answered with an error instead of the article: Failed: HTTP error code: 429"
+    )
+    assert S.europepmc_refusal("<article><body/></article>") is None, "the instrument"
+    services = build_services(offline_settings(workspace=str(tmp_path)))
+    host = _host(
+        {f"{S.ESM_HOST}/{pmcid}/fullTextXML": httpx.Response(200, text=_RATE_LIMITED)},
+        monkeypatch,
+    )
+    monkeypatch.setattr(services, "register", lambda _service: host)
+    result = research._supplementary_list(services, doi, None, pmcid)
+    assert result.verdict == "not_determinable"
+    assert any("HTTP error code: 429" in note and "retry" in note for note in result.notes)
+    assert not any("lists no supplementary file" in note for note in result.notes)
 
 
 def _fetch_with(routes: dict[str, httpx.Response], url: str, monkeypatch, tmp_path: Path):

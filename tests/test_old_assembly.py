@@ -207,8 +207,22 @@ async def test_a_second_ask_says_it_came_from_the_hosts_stored_answers(
     ]
 
 
-# HFE p.C282Y as GRCh37's overlap endpoint records it (assets/old_assembly_strand_flip_hfe).
-C282Y = [{"id": "rs1800562", "start": 26093141, "end": 26093141, "alleles": ["G", "A"]}]
+# HFE p.C282Y as GRCh37's overlap endpoint records it (assets/old_assembly_strand_flip_hfe), in the
+# shape of the recorded reply assets/grch37_replies/overlap_19_45411941.json: compiler 0.13 (RM646)
+# refuses a feature without `assembly_name`, `source` and `id`.
+C282Y = [
+    {
+        "id": "rs1800562",
+        "source": "dbSNP",
+        "assembly_name": "GRCh37",
+        "feature_type": "variation",
+        "seq_region_name": "6",
+        "strand": 1,
+        "start": 26093141,
+        "end": 26093141,
+        "alleles": ["G", "A"],
+    }
+]
 
 
 async def test_a_substitution_on_the_other_strand_is_never_sent_to_a_neighbouring_base(
