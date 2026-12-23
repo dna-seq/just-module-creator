@@ -86,6 +86,10 @@ def test_the_recorded_title_quotes_are_named() -> None:
         "identifiers": "not_requested",
         "acmg": "ran",
         "pgx": "not_requested",
+        "repeat_bands": "not_requested",
+        "drug_labels": "not_requested",
+        "variant_impact": "not_requested",
+        "litvar": "not_requested",
     }
 
 

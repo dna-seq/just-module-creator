@@ -33,7 +33,9 @@ from just_dna_registry.models.api import (
     EnrichmentReport,
     FrequencyCheck,
     IdentifierCheck,
+    LaneAgreementCheck,
     LiteratureCheck,
+    LitvarCheck,
     PgxCheck,
     PlacementSummary,
     SpellingSummary,
@@ -169,6 +171,44 @@ def _consulted(block: PgxCheck) -> int:
     return sum(1 for source in block.sources if block.routes.get(source) != "skipped")
 
 
+def _lane_agreement(block: LaneAgreementCheck) -> tuple[list[str], list[str]]:
+    """Registry 0.40's three lane legs (`repeat_bands`, `drug_labels`, `variant_impact`): claims
+    against a snapshot. `withheld` is never an absence, and `not_checked` says why nothing was."""
+    found = [f"{line}" for line in block.findings]
+    unchecked: list[str] = []
+    if block.not_checked:
+        unchecked.append(f"nothing was compared: {block.not_checked}.")
+    if block.withheld_count:
+        unchecked.append(
+            f"{block.withheld_count} claim(s) had nothing to compare with"
+            + (f": {_listed(block.withheld, '; ')}" if block.withheld else "")
+            + ". Not an absence."
+        )
+    return found, unchecked
+
+
+def _litvar(block: LitvarCheck) -> tuple[list[str], list[str]]:
+    """Registry 0.40: LitVar's papers per locus, by the tier that answered. A count of papers is
+    evidence beside a row, never a verdict on it; a locus with none at all is worth reading."""
+    found: list[str] = []
+    unchecked: list[str] = []
+    absent = [locus.rsid for locus in block.loci if locus.tier == "absent"]
+    if absent:
+        found.append(
+            f"{len(absent)} locus/loci have no paper in LitVar at the position or the allele: "
+            f"{_listed(absent)}. Evidence to read, not a defect in the row."
+        )
+    unasked = [locus.rsid for locus in block.loci if locus.tier == "unchecked"]
+    if unasked:
+        unchecked.append(f"{len(unasked)} locus/loci were not established: {_listed(unasked)}.")
+    if block.without_rsid:
+        unchecked.append(
+            f"{len(block.without_rsid)} locus/loci carry no rsID, which LitVar cannot be asked: "
+            f"{_listed(block.without_rsid)}."
+        )
+    return found, unchecked
+
+
 @dataclass(frozen=True)
 class _Pass:
     read: Callable[[Any], tuple[list[str], list[str]]]
@@ -185,6 +225,11 @@ PASSES: Mapping[str, _Pass] = {
     "identifiers": _Pass(_identifiers, lambda b: b.checked_traits + b.checked_genes),
     "acmg": _Pass(_acmg, lambda b: b.checked),
     "pgx": _Pass(_pgx, _consulted),
+    # Registry 0.40's four `/check` legs, off by default like the five above.
+    "repeat_bands": _Pass(_lane_agreement, lambda b: b.compared),
+    "drug_labels": _Pass(_lane_agreement, lambda b: b.compared),
+    "variant_impact": _Pass(_lane_agreement, lambda b: b.compared),
+    "litvar": _Pass(_litvar, lambda b: sum(1 for x in b.loci if x.tier != "unchecked")),
 }
 
 
@@ -202,8 +247,9 @@ def _status(name: str, block: Any) -> str:
         return "retired"
     if skipped:
         return "skipped"
-    # PGx reports no reason when a module has nothing any of its sources reads.
-    if block.warnings or name == "pgx":
+    # PGx reports no reason when a module has nothing any of its sources reads; a lane leg
+    # that compared nothing says why as `not_checked`.
+    if block.warnings or name == "pgx" or getattr(block, "not_checked", None):
         return "could_not_run"
     return "ran"
 

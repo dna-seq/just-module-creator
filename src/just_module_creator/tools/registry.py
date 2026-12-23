@@ -627,6 +627,11 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         acmg: bool = False,
         pgx: bool = False,
         declared_use: str | None = None,
+        repeat_bands: bool = False,
+        drug_labels: bool = False,
+        variant_impact: bool = False,
+        impact_threshold: float | None = None,
+        litvar: bool = False,
         target: RegistryTarget = DEFAULT_WRITE_TARGET,
     ) -> PublishPreflight:
         """The full publish dry run: validation plus everything the network tier finds.
@@ -666,7 +671,11 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         pass — but it is where a fabricated row shows up. `pgx=true` needs
         `declared_use="non_commercial"` to actually run: every PGx upstream
         forbids sale, so on `unstated` each source is skipped with a reason rather
-        than queried, and `"commercial"` is refused outright.
+        than queried, and `"commercial"` is refused outright. Four more legs, also off:
+        `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
+        terms, so `declared_use` again), `variant_impact` (AlphaGenome's scores; with
+        `impact_threshold`, the Atlas for the rows that straddle it) and `litvar`
+        (papers per locus).
         """
         token = await resolve_api_key(ctx, settings, target, namespace)
         if token is None:
@@ -699,6 +708,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             "identifiers": identifiers,
             "acmg": acmg,
             "pgx": pgx,
+            "repeat_bands": repeat_bands,
+            "drug_labels": drug_labels,
+            "variant_impact": variant_impact,
+            "litvar": litvar,
         }
         repeated = await run_sync(lambda: _repeated_quotes(spec))
         try:
@@ -710,6 +723,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                     strict=strict,
                     offline=offline,
                     declared_use=declared_use,
+                    impact_threshold=impact_threshold,
                     **asked,
                 )
             )
