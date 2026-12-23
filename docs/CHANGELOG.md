@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.54] — 2026-12-23
+
 - **Type-clean against upstream's `py.typed`** (RM183, RM544 of format, compiler and enricher 0.13): every name the type checker called private now comes from the module that defines it (`read_verification` from format's `verification`, `PanelProvenance` from its `manifest`, `RsidStatus` from the enricher's `identifiers`, and so on), and the code reads the newly typed `Vocabulary`, `EuropePmcRecord` and LitVar node as typed; none needed a private name. A LitVar node whose `clingen_ids` is not a list is now read as listing none, where a string would have been split into characters. `uv run pyright` reports 0 errors where 0.13 brought 46.
 - **The guides say what 0.13's drafters now write** (RM180): ClinVar, MITOMAP and PubMind drafts carry `direction` and `stat_significance=unknown` on a definite call, and CIViC's carry `stat_significance=unknown` (RM624); `module-curate` says a drafted `direction` is the call's sign, kept only if the author's model agrees. `LAYOUT.md` says `draft_rows.csv` (RM560) stays in the spec directory, travels in an upload, and is in no artifact or download, so the author keeps their copy.
 - **`enrich_gwas_effects` names the rsIDs the Catalog never answered** (RM180, enricher 0.13 RM606): a page read that timed out leaves the rsID out of both `covered` and `missing` and writes no row for it; upstream says so only in its log. The report's new `unanswered` lists them, with a warning that they are unchecked, not absent, and that a re-run asks again.
