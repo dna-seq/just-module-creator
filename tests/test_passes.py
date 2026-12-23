@@ -102,6 +102,10 @@ class FakeReport:
         return [o for o in self.outcomes if o.status == "already_present"]
 
     @property
+    def repeated_in_batch(self):
+        return [o for o in self.outcomes if o.status == "repeated_in_batch"]
+
+    @property
     def differs(self):
         return [o for o in self.outcomes if o.status == "differs"]
 
@@ -189,6 +193,25 @@ def test_the_four_row_statuses_survive_the_boundary() -> None:
     assert (table.added, table.already_present, table.differs, table.invalid) == (2, 1, 1, 1)
     # `shifted` explains a digest change that is not a content change.
     assert table.shifted == 2
+
+
+def test_a_key_this_draft_repeated_is_counted_apart_from_one_the_spec_held(tmp_path) -> None:
+    """Compiler 0.13 (RM562): a second row of the same draft under one key is
+    `repeated_in_batch`, not `already_present`. Built on upstream's own `DraftReport`, whose
+    properties sort the outcomes, so a status it adds or moves fails here."""
+    report = DraftReport(
+        csv_name="variants.csv",
+        path=tmp_path / "variants.csv",
+        outcomes=[
+            RowOutcome(("rs1801133",), "added"),
+            RowOutcome(("rs1801133",), "repeated_in_batch"),
+            RowOutcome(("rs1801133",), "repeated_in_batch"),
+            RowOutcome(("rs4988235",), "already_present"),
+        ],
+        written=True,
+    )
+    (table,) = _tables(FakeDraft([report]), written=True)
+    assert (table.added, table.already_present, table.repeated_in_batch) == (1, 1, 2)
 
 
 def test_a_disagreement_is_reported_with_both_values() -> None:
@@ -3873,6 +3896,9 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     assert sum(result.withheld.values()) == refused + zero
     assert "indel event needs review" not in result.withheld
     assert result.withheld["zero coefficients dropped"] == zero
+    # RM615: the model_terms.csv append's own report, beside the groups.
+    (table,) = result.tables
+    assert (table.csv, table.added) == ("model_terms.csv", forward + flipped + stubbed)
     with (spec / "model_terms.csv").open(encoding="utf-8", newline="") as handle:
         written = {row["rsid"] for row in csv.DictReader(handle)}
     assert written == {"rs4988235", "rs113993960"}

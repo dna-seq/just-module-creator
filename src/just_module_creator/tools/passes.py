@@ -110,7 +110,7 @@ from just_dna_enricher.mitomap_draft import (
     draft_panel_from_mitomap_miss,
 )
 from just_dna_enricher.pgx_draft import draft_gene
-from just_dna_enricher.prs_supplement_draft import PRS_SUPPLEMENT_STUB_REASONS, draft_model_terms
+from just_dna_enricher.prs_supplement_draft import draft_model_terms
 from just_dna_enricher.pubmind_draft import (
     DEFAULT_CLIN_SIG,
     PubMindDraftError,
@@ -335,9 +335,6 @@ def _refuse_a_workbook(table: Path) -> None:
             f"{table.name} is a zip archive, not a table. Unpack it and pass the table inside."
         )
 
-
-# Upstream's prs_supplement_draft group for a zero coefficient: not written, not in `refused`.
-_ZERO_DROPPED = "zero coefficients dropped"
 
 #: The sidecar each fact pass merges into; `dosage` writes onto `gene_metrics.csv`.
 _FACT_SIDECAR = {
@@ -798,6 +795,7 @@ def _tables(result: Any, *, written: bool) -> list[DraftedTable]:
                 csv=report.csv_name,
                 added=len(report.added),
                 already_present=len(report.already_present),
+                repeated_in_batch=len(report.repeated_in_batch),
                 differs=len(report.differs),
                 invalid=len(report.invalid),
                 differences=differences,
@@ -2909,21 +2907,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        # Upstream's groups mix four kinds with no public classification. `forward`, `flipped`
-        # and `no_witness` are written as read or reoriented, a stub reason is written as a stub
-        # to decide; `indel event needs review` is a note on a term ALSO in one of those, so it
-        # is written too. `zero coefficients dropped` is not written and not in `refused`; every
-        # other group is a refusal. Labels cannot tell them apart (a repeated locus carries the
-        # written term's rsID), so the names are held by a test against upstream's counters,
-        # and a disagreement at run time is said rather than reported as a count.
-        written = {"forward", "flipped", "no_witness", *PRS_SUPPLEMENT_STUB_REASONS}
-        notes = {"indel event needs review"}
+        # Compiler 0.13 (RM611, our S225): upstream names every group's kind in `group_kinds`
+        # (`drafted`, `stub`, `refused`, `dropped`, `note`), so this reads it where it held the
+        # names by hand. `withheld` is what was not written: the refused and the dropped.
+        kinds = result.group_kinds
         withheld = {
             reason: len(rows)
             for reason, rows in sorted(result.groups.items())
-            if reason not in written and reason not in notes and rows
+            if kinds.get(reason) in ("refused", "dropped") and rows
         }
-        dropped = len(result.groups.get(_ZERO_DROPPED, []))
         findings = result.lines(dry_run)
         if ignored:
             findings.append(
@@ -2932,13 +2924,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         build_hint = _build_mismatch_hint(result.groups, result.rows_read)
         if build_hint:
             findings.append(f"just-module-creator: {build_hint}")
-        if sum(withheld.values()) != result.refused + dropped:
-            findings.append(
-                f"just-module-creator: `withheld` sums to {sum(withheld.values())}, upstream "
-                f"counted {result.refused} refused and {dropped} dropped; a group this tool does "
-                "not classify was reported, so read the groups above rather than `withheld`."
-            )
-        stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
+        stubbed = sum(
+            len(rows) for reason, rows in result.groups.items() if kinds.get(reason) == "stub"
+        )
         if build_hint:
             next_step = _build_mismatch_next_step(
                 build_hint, dry_run, result.added, len(result.groups.get(_LOCUS_MISMATCH, []))
@@ -2987,6 +2975,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             candidates=result.rows_read,
             withheld=withheld,
+            # Compiler 0.13 (RM615, our S228): the model_terms.csv append's own report.
+            tables=_tables(result, written=not dry_run),
             source_findings=findings,
             next_step=next_step,
         )

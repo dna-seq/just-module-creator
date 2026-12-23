@@ -2696,8 +2696,13 @@ class DraftedTable(BaseModel):
     csv: str = Field(description="The table kind written.")
     added: int = Field(description="Rows newly written.")
     already_present: int = Field(
-        description="Keys already taken, by a spec row or an earlier row of this draft; a "
-        "repeat is dropped unread and may differ (module-draft)."
+        description="Keys a row the spec already held took; a repeat is dropped unread and may "
+        "differ (module-draft)."
+    )
+    repeated_in_batch: int = Field(
+        default=0,
+        description="Rows this same draft repeated under a key it had just written (format "
+        "0.13, RM562), dropped unread like `already_present`, which counted them until 0.13.",
     )
     differs: int = Field(
         description=(
