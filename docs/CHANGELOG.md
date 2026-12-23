@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.57] — 2026-12-23
+
 - **A failed or offline GWAS pass no longer reports empty lists (F318)**: `enrich_gwas_effects`' `covered`, `missing` and `unanswered` are now null when the pass raised before reporting or was a no-op offline, as its counters already were. An empty `unanswered` on a run that asked nothing said no rsID went unchecked. Found by the tester on a run the Catalog rate-limited.
 - **A `remote_derive` plan that was not made says so (F317)**: with `plan_only=true`, an expression pass that came back anything but `planned` (the polygon answers `failed`, "no Atlas client") now gets its own sentence in `next_step`, the instance's status and words, and that a run without `plan_only` meets the same answer there. Before, the step gave only the dry-run advice to re-run with `dry_run=false`. Found by the tester.
 
