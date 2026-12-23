@@ -4460,9 +4460,9 @@ class LaneVerification(BaseModel):
     )
     directory: str | None = Field(
         default=None,
-        description="Where it was read: the directory the passes read (`lane.resolve()`), or, "
-        "for a lane holding no readable snapshot, where `cache status` looked. Null when "
-        "nothing was read.",
+        description="Where upstream looked: the directory `cache status` reads, `.env` "
+        "included, which is the one the passes read for a held lane. Null when the lookup "
+        "itself failed.",
     )
     env_var: str | None = Field(
         default=None, description="The lane's variable, which pins `directory` for a CLI run."
