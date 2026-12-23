@@ -157,6 +157,12 @@ needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna
 The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
 so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.
 
+**0.48.56 checked as installed, and D6 is not exercisable yet** (22:35Z). The copy starts and answers: both
+instances serve registry **0.42.0** with `server_format` and `client_format` 0.13.0 and `contract_compatible:
+true`, and the installed `just-dna-registry` is 0.42.0. D6 lifted the `<0.43` cap, so what it buys shows only
+once a 0.43 client exists to resolve; nothing in the surface can show the cap gone before that. Read off the
+running server, not the directory listing.
+
 **Owed at the next release, not against the checkout:** the lead's fixes for **F318** (the GWAS pass's three
 lists go null when nothing was asked) and **F317** (a plan that was not made says so) are in `[Unreleased]` as
 of `f70e5182`; 0.48.56 carries only D6, the uncapped registry client. 0.48.56 is installed here. F318's trigger is the one that can be
