@@ -628,6 +628,9 @@ async def test_how_long_the_question_stood_is_said(module, make_client, wire) ->
         result = await state_as_author(make_client, module, dismiss_late)
     assert result["approved"] is None and "dismissed" in result["note"]
     assert result["waited_s"] is not None and 0.3 <= result["waited_s"] < 30
+    # F314: the sentence says the wait it measured, and blames neither cause for it.
+    assert f"dismissed after {result['waited_s']:g} s" in result["note"]
+    assert "at once" not in result["note"] and "a person closing it" in result["note"]
 
 
 async def test_no_question_put_has_no_wait(module, make_client) -> None:
