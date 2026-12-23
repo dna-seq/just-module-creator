@@ -7,6 +7,7 @@ cheap check that our compile wrapper is not quietly dropping authored content.
 
 from __future__ import annotations
 
+import csv
 import json
 import shutil
 from importlib.metadata import version
@@ -27,9 +28,7 @@ async def test_validate_passes_on_a_complete_spec(client, spec_dir):
     calls one predicate from both sides, and the pair agrees now — which is what
     `test_strict_validate_agrees_with_strict_compile` asserts directly.
     """
-    result = await client.call_tool(
-        "validate_module", {"spec_dir": str(spec_dir), "strict": False}
-    )
+    result = await client.call_tool("validate_module", {"spec_dir": str(spec_dir), "strict": False})
     assert result.data.valid
     assert result.data.errors == []
     assert result.data.strict is False
@@ -78,9 +77,7 @@ async def test_validate_refuses_an_unreplaced_placeholder(client, tmp_path):
     )
     (spec / "studies.csv").write_text("rsid,pmid\nrs4988235,11788828\n")
 
-    result = await client.call_tool(
-        "validate_module", {"spec_dir": str(spec), "strict": True}
-    )
+    result = await client.call_tool("validate_module", {"spec_dir": str(spec), "strict": True})
     assert not result.data.valid
     assert any("REPLACE" in e for e in result.data.errors)
 
@@ -221,9 +218,7 @@ async def test_compile_surfaces_warnings_on_success(client, spec_dir, tmp_path):
     assert any("resolution.csv" in w for w in result.data.warnings)
 
 
-async def test_recompiling_an_untouched_spec_reproduces_the_digest(
-    client, spec_dir, tmp_path
-):
+async def test_recompiling_an_untouched_spec_reproduces_the_digest(client, spec_dir, tmp_path):
     first = await client.call_tool(
         "compile_module",
         {"spec_dir": str(spec_dir), "output_dir": str(tmp_path / "a"), "strict": False},
@@ -235,9 +230,7 @@ async def test_recompiling_an_untouched_spec_reproduces_the_digest(
     assert first.data.artifact_digest == second.data.artifact_digest
 
 
-async def test_verify_reports_an_unchecked_signature_as_unchecked(
-    client, spec_dir, tmp_path
-):
+async def test_verify_reports_an_unchecked_signature_as_unchecked(client, spec_dir, tmp_path):
     out = tmp_path / "out"
     await client.call_tool(
         "compile_module",
@@ -250,9 +243,7 @@ async def test_verify_reports_an_unchecked_signature_as_unchecked(
     assert "SIGNATURE was not checked" in result.data.message
 
 
-async def test_reverse_round_trip_preserves_the_content_signature(
-    client, spec_dir, tmp_path
-):
+async def test_reverse_round_trip_preserves_the_content_signature(client, spec_dir, tmp_path):
     out, rev = tmp_path / "out", tmp_path / "rev"
     await client.call_tool(
         "compile_module",
@@ -407,3 +398,52 @@ async def test_the_signature_names_the_files_it_leaves_out(client, tmp_path):
     studies.write_text("\n".join(rows[:-1]) + "\n")
     moved = (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data
     assert moved.content_signature != before.content_signature  # covered: moved
+
+
+def _rows(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _write_rows(path, rows) -> None:
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+async def test_a_haplotype_site_with_no_reference_base_is_named_by_its_code(client, tmp_path):
+    """Compiler 0.13 RM593 (our S221), §3 check 7 of its integration note: a site a definition
+    omits, whose reference base the artifact lacks, is named once per gene under
+    `haplotype_site_without_ref` by both the pre-flight and the compile, and does not refuse.
+
+    Built as upstream's own test builds it: CYP2C19's rs12769205 given a second hosting locus,
+    so no single reference base can be filled at it.
+    """
+    spec = shutil.copytree(REFERENCE_EXAMPLES / "cyp2c19_star_alleles", tmp_path / "spec")
+    loci = _rows(spec / "resolution.csv")
+    [locus] = [row for row in loci if row["rsid"] == "rs12769205"]
+    rows = _rows(spec / "haplotypes.csv")
+    for row in rows:
+        row["chrom"] = locus["chrom"]
+    _write_rows(spec / "haplotypes.csv", rows)
+    second = dict(
+        locus, start=str(int(locus["start"]) + 5), locus_index="1", vrs_id="", vrs_spec=""
+    )
+    _write_rows(spec / "resolution.csv", [*loci, second])
+    site = f"{locus['chrom']}:{locus['start']} rs12769205"
+
+    validated = (
+        await client.call_tool("validate_module", {"spec_dir": str(spec), "strict": True})
+    ).data
+    compiled = (
+        await client.call_tool(
+            "compile_module",
+            {"spec_dir": str(spec), "output_dir": str(tmp_path / "out"), "strict": True},
+        )
+    ).data
+    assert compiled.success, "strict still compiles: the code warns, it never refuses"
+    for answer in (validated, compiled):
+        assert answer.warnings_summary.get("haplotype_site_without_ref") == 1
+        [line] = [w for w in answer.warnings if "lack a reference base" in w]
+        assert site in line and "several hosting loci" in line

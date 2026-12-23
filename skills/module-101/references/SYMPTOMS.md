@@ -111,6 +111,14 @@ The same message **without** `<<REPLACE>>` is an authored row that fails on type
 
 ## Resolution and enrichment
 
+**`symbolic_deletion_spellable`: `N symbolic deletion(s) the reference spells at the stated anchor. Check POS and use the spelled alleles`** (0.13)
+From the enricher during `enrich_module`, about a `<DEL:n>` allele of known length: the reference has the
+bases there, so the deletion can be written out as ordinary alleles, and a spelled allele gets a VRS id
+where a symbolic one never does. The examples give each anchor with its spelled form. In compiler 0.13.0
+the warning is only logged (the server's stderr), not carried in the answer: filed upstream. **What to
+do:** check that the record's `start` is the base before the deletion (VCF's anchor) before taking the
+spelling; a wrong anchor spells the wrong bases. Writing the spelled alleles is a logged edit of the row.
+
 **`<rsid>: not in the injected Ensembl snapshot`** / **`<rsid>: not in the injected ClinVar snapshot`**
 The local snapshot does not contain it — **not** a claim that the source does not. Online, the live
 link runs next. Offline, that is the end of the road and the row stays unresolved. Knowing a cache is
@@ -372,6 +380,23 @@ Run the enrichment online so the live answer is recorded: as the message says, a
 recorded live answer has only the historical one, and would read the id as withdrawn.
 
 ## Validation and compile
+
+**`haplotype_site_without_ref`: `haplotypes.csv: <gene>: N site(s) with null ref (<reason>) — haplotypes that omit each site lack a reference base in the artifact`** (0.13)
+From `validate_module` and `compile_module`, once per gene and reason; it never refuses, `strict` included.
+A star-allele table lists only the sites where a haplotype differs from the reference, so every haplotype
+that omits a site is read as carrying the reference base there. Here the artifact has no reference base at
+that site (the reason says why: several hosting loci, an indel spelled two ways, no placement), so those
+haplotypes cannot be matched at it. The line names each site and how many haplotypes omit it. **What to
+do:** `audit_module`'s `haplotype_sites_without_ref` lists the choices and what each costs; usually the
+site's `resolution.csv` row needs one placement with a `ref`, written through a logged edit.
+
+**`study_effect_units_disagree`: `N site(s) have conflicting study effect units after whitespace normalization`** (0.13)
+From `validate_module` and `compile_module`; it never refuses. The studies a site's weights join cite give
+its effect in different units (the line quotes each spelling), so `weights.parquet` carries a null
+`effect_unit` there. Two spellings of one unit (`per allele` against `per-allele`) are a typo; two units
+(`OR` against `beta`) are two kinds of number. **What to do:** read the cited studies; fix a spelling in
+`studies.csv`, or leave the unit null at that site, knowing a reader then cannot tell what the number
+measures. Which unit a study reports is read off the paper, never chosen to make the warning go.
 
 **`strict compile: N variant(s) have unresolved genomic positions after resolution`**
 Rows the compile could not place, refused together under `strict` (a plain compile warns and ships them,
@@ -826,6 +851,13 @@ of the `population` cell. A cohort no superpopulation covers stays uncoded and n
 also picks the panel `ld_pairs` asks in, so re-run that pass on rows you filled.
 
 ## Checks
+
+**`citation_not_open_access`: `Europe PMC does not list this paper as open access but serves the abstract.`** (0.13)
+An `info` finding from `lookup_citation` (and the check behind `write_provenance_quote`), not a compile
+warning. The full text is not served, so a quote can be taken from the abstract only. `write_provenance_quote`
+matches it by this code, since the sentence changed in 0.13. **What to do:** quote from the abstract if
+the claim is there; otherwise `find-evidence` lists the legal routes to the full text (PMC, the publisher's
+open copy). A quote never comes from a source the tool did not retrieve.
 
 **`acmg_sf=false but <GENE> is on ACMG SF v3.3`**
 The column is gene-level list membership. If the row is about a variant in a listed gene that is not

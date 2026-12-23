@@ -207,6 +207,10 @@ it drags in when present:
   novel value is refused.
 - **`clinvar` / `pathogenic` / `benign`** — genuinely tri-state in the parquet (nullable Boolean).
   `None` is "unstated", `False` is "the curator stated not-pathogenic". Do not collapse them.
+  `pathogenic` and `benign` mirror the row's `clin_sig`, from whichever source made the call: a
+  MITOMAP draft sets them, and since 0.13 a fresh PubMind draft sets them on a definite call and
+  leaves `clinvar` blank (RM640). So never read `pathogenic=True` as "ClinVar says so": ClinVar
+  membership is `clinvar`, and it does not say who made the call.
 
 ## Gotchas
 
