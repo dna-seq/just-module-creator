@@ -24,9 +24,10 @@ base: the opposite of what CPIC says. The representation is upstream's (compiler
 both are filed. Ours: once a draft is written, the module keeps no record of what it left out, so a later reader
 cannot tell an "either base" gap from a position CPIC never listed. Build: `draft_from_cpic` (and any drafter whose
 upstream report names dropped positions) appends each dropped haplotype position, with the code CPIC gave, to
-`logs/authoring.log`, and the tool's result names the affected haplotypes. First check what upstream's result
-actually carries for the skip (the issue's answer says a `skipped` list; our `_draft_result` reads `skipped` as a
-bool), and file upstream if the positions are not exposed. Ends when S259 ships and the drafter writes the positions
+`logs/authoring.log`, and the tool's result names the affected haplotypes. Checked 2026-12-24 against the installed enricher 0.13:
+`CpicDefiningVariant.unusable` names the reason per position, but the draft's warnings aggregate per gene and show
+three examples (`_unusable_warnings`), so the full list reaches us only if we read the defining variants ourselves
+or upstream's draft report lists every one; prefer the second, filed as a note before building. Ends when S259 ships and the drafter writes the positions
 itself; then this log line is superseded.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
