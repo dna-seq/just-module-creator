@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~18:30 CET (october lead, session 21b84a1d, reset after this), the person away:**
+
+- **0.48.53 released** (tag on `373c7e89`; merged past a peer's push, suite rerun, reinstalled, fto_bmi strict
+  through the install): `registry_caches` counts a `stale` lane as held, F314, the Europe PMC errorBean. Posted in
+  `releases` (654387196): the tester probes `registry_caches` after 2026-12-25 03:00 CET (both instances on 0.41).
+- **RM180 is planned for 2026-12-26**: the registry deploys 0.42 (format 0.13) at 03:00 CET; ours goes out right after
+  the liaison reports both instances on 0.42 (lockstep: either side alone gets HTTP 409). RM179 folded into it, moved
+  to history. Branches: `adopt-0.13` (`9f5f36d`), `adopt-registry-0.41` (`40ca7f7`, two guard tests red by design
+  until the always-run fields and `stale_reason` are read), the liaison's `liaison/preview-registry-0.42`
+  (`49926ba`). The full build order is in the handoff to the next lead (hand.sh) and in RM180's state line.
+- **F258, F215 resolved** (dc676dee). F191 open, narrowed: fixed only where `dbsnp_history` is held (S254).
+  `scripts/move_finding.py` replaces the whole rest of the status line, so a status written as "resolved ... to
+  move" loses its text; filler: make it keep what follows `open`.
+- **Desk**: #255, #366, #623 taken; #255's rename waits on a `winternewt` polygon token (default: leave
+  `test-sheep`); #935 true as written. RM164's badges wait on the person's ✅ in DM.
+- Kit pin v0.1.409. The suite takes ~25-30 min on this machine now: background it.
+
 **State at 2026-12-23 ~06:30 CET (october lead, session 21b84a1d), the person away:**
 
 - **0.48.52 released** (0a50844, tag v0.48.52 pushed, reinstalled, fto_bmi strict through the installed copy).

@@ -167,6 +167,12 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
     return rows
 
 
+#: The remote lane states that mean the instance holds the lane. Registry 0.40 (its note's §1)
+#: added `stale`: on disk and answering, over a parent that moved since it was built. "Treat it
+#: as held"; read as absent, it would send an operator to pull a lane that is there.
+HELD: tuple[str, ...] = ("present", "stale")
+
+
 def _labels_match(local: str | None, remote: str | None) -> bool | None:
     """True or false only when both copies name a release; null otherwise, never true."""
     if local is None or remote is None:
@@ -574,8 +580,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
 
         rows = _lane_rows(target, remote)
         local_count = sum(1 for r in rows if r.local)
-        remote_count = sum(1 for r in rows if r.remote == "present") if remote is not None else None
-        unreachable = [r.lane for r in rows if not r.local and (r.remote not in ("present", None))]
+        remote_count = sum(1 for r in rows if r.remote in HELD) if remote is not None else None
+        unreachable = [r.lane for r in rows if not r.local and r.remote not in (*HELD, None)]
         # Null when no label was compared at all (offline, or the instance not reached),
         # never an empty list that reads as "both sides agree".
         release_differs = (

@@ -4033,9 +4033,11 @@ class LaneStatus(BaseModel):
     )
     remote: str | None = Field(
         default=None,
-        description="What the instance reports: `present`, `absent`, `partial`, `unreadable`, "
-        "or null if it was not asked. `partial` is the one state provisioning refuses to act on "
-        "rather than overwrite, so reporting it as absent would send an operator to run "
+        description="What the instance reports: `present`, `stale`, `absent`, `partial`, "
+        "`unreadable`, or null if it was not asked. `stale` (registry 0.40): held and answering, "
+        "built over a parent that moved since, so it counts as held. `partial` is the one "
+        "state provisioning refuses to act on rather than overwrite, so reporting it as "
+        "absent would send an operator to run "
         "a pull that is going to decline. `unreadable`: the instance could not inspect it, "
         "so it is not held there; `remote_reason` gives the instance's cause and remedy.",
     )
@@ -4147,7 +4149,8 @@ class CacheReport(BaseModel):
     )
     remote_count: int | None = Field(
         default=None,
-        description="How many the instance holds, or **null if it was not asked** — "
+        description="How many the instance holds (`present` or `stale`), or **null if it "
+        "was not asked** — "
         "which is not zero. Null whenever the instance could not be reached, or when "
         "`JMC_OFFLINE` is set, since asking an instance is egress.",
     )

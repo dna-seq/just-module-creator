@@ -14,54 +14,14 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM179 — adopt just-dna-registry 0.40
-
-**State:** planned in 2026-12-25: both instances take registry 0.41 (format still 0.12) at 03:00 CET that day, so the client
-lock moves to 0.41, which carries 0.40's surface, with the fixes below in the same change; built before then on a branch
-from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`) · **Owner:** lead · **Opened** 2026-12-23, the liaison's handoff (654188517)
-
-0.40.0 is on PyPI since 2026-12-23 04:52 UTC; both instances served 0.39.3 at 05:03. Its note,
-[INTEGRATION_0_40.md](https://github.com/dna-seq/just-dna-registry/blob/v0.40.0/docs/INTEGRATION_0_40.md), is the
-checklist (D4); the ledger is `docs/adoption/REGISTRY_0_40.md`, ours to write. The liaison's probe of our suite on its
-client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted in `docs/UPSTREAM_REGISTRY.md`):
-
-1. `registry_caches` counts only `present` as held, so a `stale` lane reads as unreachable and `stale_reason` is
-   dropped. This breaks us the moment an instance serves 0.40.
-2. The dry run reads clean where nothing was asked: `clin_sig_conflicts` without `clin_sig_comparison`; missed quotes
-   counted out of `quotes_authored` where the server counts `quotes_found` out of `quotes_checked`;
-   `frequencies.unanswered` unread; `missing_pmids` without the DOI-only counts.
-3. Parity: four `/check` legs on `registry_check`, `hint_litvar`, `/hint/variant`'s rsID-history fields, ClinVar
-   `panel_provenance` / `unjudged_links` on `remote_draft`, `hla_assignment` / `answer_usage`.
-
-## RM182 — a written quote carries the figure its row states
-
-**State:** unattended · **Owner:** just-module-creator/lead · **Opened** 2026-12-23, just-dna-curation's lead (654314917)
-
-`write_provenance_quote` refuses a passage that is not verbatim in the paper or that is its title. It does not ask
-whether the passage carries the row's own claim. just-dna-curation measured 10,036 quotes and found that length is no
-signal: their shortest quotes are rows of a paper's results table (variant, allele, odds ratio, interval, p-value),
-the best witnesses they hold. What separates a witness from a dud is whether the figure the row states (an effect
-size, a frequency, a p-value) is printed in the quote. Build: when the row carries such a figure, the tool reports
-whether the quote holds it, as three values (found, not found, no figure to look for), and never refuses on it.
-
-## RM181 — a reversed spec records where it came from
-
-**State:** unattended · **Owner:** just-module-creator/lead · **Opened** 2026-12-23, just-dna-curation's lead (654313074)
-
-`reverse_module` says which check records the reverse lost, and nothing about the artifact it came from. just-dna-curation
-built `seed/PULL.json` by hand for this, and a night of comparison found 3,705 cells where their own rewrites sat in a
-column holding a guideline's words; a recorded origin would have made that a query. Build: the reversed spec's
-`logs/authoring.log` (a recognized spec file, so it survives a rebuild, and it publishes) gets one entry naming the
-source module, its version and its `content_signature`, never an absolute path. Test: reverse a reference artifact
-and read the entry back; a second reverse into the same directory appends, never overwrites.
-
 ## RM180 — adopt just-dna 0.13
 
-**State:** after RM179: lands on main with just-dna-registry 0.42, the release that carries format 0.13
-([note at 6066aa7](https://github.com/dna-seq/just-dna-registry/blob/6066aa7/docs/INTEGRATION_0_42.md): server and
-clients move together). Built on branch `adopt-0.13` (`9f5f36d`, pushed: RM630 `unplaced`, RM634's code, suite 1666
-passed); the liaison's `liaison/preview-registry-0.42` (`f312c04`) is the branch to merge once RM179 is on main ·
-**Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+**State:** planned in 2026-12-26: built and rehearsed before 03:00 CET that day, released right after both
+instances report registry 0.42 (the liaison watches `/api/v1/version` and says). Lockstep both ways: a format-0.13
+client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Build on
+`adopt-0.13` (`9f5f36d`): merge `liaison/preview-registry-0.42` (`49926ba`, PyPI `just-dna-registry>=0.42.0,<0.43`)
+and `adopt-registry-0.41` (`40ca7f7`), regenerate the lock, then the guard tests, the dry-run items, `stale_reason`
+and four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42) · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, [at v0.13.0](https://github.com/dna-seq/just-dna-compiler/blob/v0.13.0/docs/INTEGRATION_0_13.md), and the
 registry's 0.42 note are the checklists (D4): two ledgers. 0.13.0's `DERIVATION_RECORDS` misses RM601 (fixed for 0.13.1): read

@@ -164,8 +164,9 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   posted (zulip 654334224).
 - **Who decided the 2026-12-23 pass**: Anton (co-author, `rev-marks.toml`), through the lead seat on his machine.
   The priming keeps new text as a proposal for the person until a venue is chosen and sends a co-author's word on a
-  claim to the person when he is not on the team file; whether Anton's word decides here was not checked from the
-  team file (not found on this machine). Nothing reverted; said to the person in the 2026-12-23 report.
+  claim to the person when he is not on the team file; Anton is not on the team file (the desk's `teams/just-module-creator.toml`: the
+  person's two accounts only). Nothing reverted. On the desk as #958 (filed unattended 2026-12-23; default: the
+  2026-12-23 edits stay, his next round's new text comes to the person as a proposal).
 - **Pass 2026-12-23, 15:20 CET** (after /clear): no co-author commit since f68ed3e, companion unmoved since b1723f8, desk
   #553 #484 #485 #524 silent (`watch-answers --once`). Format/compiler 0.13.0 is published (not in our lock; RM180 waits
   on registry 0.42): the master dates its surface sentence (l. 614) to 0.48.52 and 0.12.3, so nothing goes false; when the

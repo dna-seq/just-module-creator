@@ -431,6 +431,36 @@ async def test_registry_caches_carries_a_remote_unreadable_lane(make_client, mon
     assert "unreadable" in description
 
 
+async def test_registry_caches_counts_a_stale_remote_lane_as_held(make_client, monkeypatch):
+    """Registry 0.40 (its note's §1): `state: stale` is a lane on disk and answering, built over
+    a parent that moved since. "Treat it as held": counted in `remote_count`, never listed in
+    `unreachable`, which would send an operator to pull a lane the instance has. The 0.39 client
+    types `state` as a plain string, so an installed release meets it as soon as an instance
+    serves 0.40."""
+    lane = next(lane for lane in routing.CACHE_LANES if not routing.lane_presence(lane)[0]).name
+    report = registry_api.CacheStatusReport(
+        enricher_available=True,
+        declared_use="research",
+        lanes=[
+            registry_api.CacheLaneStatus(name=lane, serves="test", state="stale", route="local")
+        ],
+    )
+
+    class _Status:
+        def cache_status(self):
+            return report
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Status())
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    row = next(r for r in found.lanes if r.lane == lane)
+    assert row.remote == "stale" and row.local is False
+    assert found.remote_count == 1
+    assert lane not in found.unreachable
+    description = models.LaneStatus.model_fields["remote"].description or ""
+    assert "stale" in description
+
+
 async def test_registry_caches_says_which_release_each_side_holds(make_client, monkeypatch):
     """RM158, from october against the polygon on 2026-12-22: strchive v2.29.1 here and
     v2.28.0 there, clinvar 2026-12-08 on both, and acmg present on both naming no release.
