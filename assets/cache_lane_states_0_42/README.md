@@ -69,6 +69,8 @@ answer with one lane absent and one file unanswerable, where `true` would have b
 arm therefore is measured, and so is the lane whose directory the env override moved; `differs` is still not,
 and measuring it honestly means a truncated copy of a lane under `data/interim/`, never the real cache.
 
+**Measured on 2026-12-23, exactly that way** — the section below.
+
 ---
 
 # The `differs` arm, measured (2026-12-23 22:10–22:15Z)
@@ -106,18 +108,27 @@ run **without** `--repair`, with that variable, reports the copy's own damage
 (`dbsnp_history: cannot_say=0 differs=1 equal=1 missing=0`), never the real cache's. So the variable does pin
 the directory that was checked, which is what the comment in `caches.py` claims of it.
 
-## `registry_caches` on an unreadable lane: the state that had never been exercised
+## `registry_caches` on an unreadable lane: the lane-level state, and the one it does not reach
 
 With `data/` still `chmod 000`, `registry_caches(target="test")` reads that lane `local: **null**`, never
 `false`, with `local_reason: "unreadable: could not inspect snapshot at <COPY>/data: [Errno 13] Permission
-denied"`, and `local_release_unreadable` and `release_labels_match` null beside it. `local_count` falls from
-19 to 18 in the same breath, so an unreadable lane is not counted as held either. Unknown is not absent, on
-the wire.
+denied"`. `local_count` falls from 19 to 18 in the same breath (the control, lane readable, reads 19), so an
+unreadable lane is not counted as held either. Unknown is not absent, in that row.
+
+**`local_release_unreadable: true` is still never seen**, and this round says why rather than calling it
+closed. `chmod 000` on the lane's `release.json` does not leave a held lane with an unreadable label: it makes
+the whole lane unreadable, `local: null` with the same `unreadable:` reason naming `release.json`, and
+`local_release_unreadable` stays **null**. The label is read from the file whose failure ends the inspection,
+so an arm where the lane is held and only its label cannot be read may not be reachable from outside at all.
+What has been open since 0.48.51 is half closed: the lane-level `unreadable` word is measured, the
+`*_unreadable` booleans are not.
 
 ## What this round did not reach
 
-`_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`) is still unmeasured: a
-permission error on the lane's files does not produce it, because upstream still reports where it looked. It
-needs a lookup that fails outright, and nothing here provokes one.
+`_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`) was produced by none of the
+four permission states tried — one payload file, the whole `data/` directory, `pull-record.json`, and the lane
+root itself. Each answers `state: "checked"` with one `cannot_say` carrying upstream's own sentence (*"The
+cache could not be read (could not inspect snapshot at …)"*), because upstream still reports where it looked.
+Only a lookup that fails before that would reach the arm, and none of those four is one.
 
 The reading of a `cannot_say` caused by permissions is **F320**.

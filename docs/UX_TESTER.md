@@ -130,15 +130,20 @@ needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna
   directory, which is what `caches.py`'s comment claims.
 - **Kleene across lanes holds**: one `differs` beside an `absent` lane and a recordless one gives `intact:
   false`, not null.
-- **`registry_caches`' `unreadable` state, named untested since 0.48.51, is now measured** — `chmod 000` on the
-  copy's `data/`: `local: null` (never false), `local_reason` carrying `Errno 13`, `local_release_unreadable`
-  and `release_labels_match` null, and `local_count` 19 -> 18, so an unreadable lane is not counted as held.
-- **F320 filed** off the same state: `verify_caches` answers `state: "checked"` where no file was compared, and
-  the `next_step` written for a `cannot_say` lane spends both its readings on records that cannot be compared,
-  closing *"Neither is damage"*, with no word for a permission error or its repair. Low: the answer carries
-  `lane_state: "unreadable"` and the Errno beside it.
-- **Still unmeasured**: `_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`). A
-  permission error does not produce it — upstream still reports where it looked.
+- **`registry_caches`' lane-level `unreadable` state is measured; its `*_unreadable` booleans are not** —
+  `chmod 000` on the copy's `data/` gives `local: null` (never false), the `Errno 13` reason, and `local_count`
+  19 -> 18 against the readable control, so an unreadable lane is not counted as held. But `chmod 000` on
+  `release.json` does **not** leave a held lane with an unreadable label: the lane goes `local: null` the same
+  way and `local_release_unreadable` stays null. So `true` on those booleans has still never been seen, and the
+  0.48.51 item is half closed, not closed. I first wrote it as closed; this is the correction.
+- **F320 filed**, narrowed after a second reading: the `next_step` written for a `cannot_say` lane spends both
+  its readings on records that cannot be compared and closes *"Neither is damage"*, with no word for a
+  permission error or the host's repair; and `registry_caches`' note says *"holds 18 of 20"* with no word that
+  one of the two is unknown rather than absent. Low. **Not** part of it: `state: "checked"` over an
+  all-`cannot_say` lane, which `acmg` reads the same way for having no record — the word means upstream looked.
+- **Still unmeasured**: `_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`), under
+  **four** permission states — a payload file, the `data/` directory, `pull-record.json`, the lane root. Each
+  answers `checked` with one `cannot_say`, because upstream still reports where it looked.
 
 The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
 so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.

@@ -14,41 +14,41 @@ is usable, and what is missing.
 
 ---
 
-## F320 — a lane nobody could read answers `checked`, and the step written for that answer names two causes, neither of them permissions
+## F320 — the step written for a lane nobody could read names two causes, and neither of them is permissions
 
-**Found:** 2026-12-23 22:10-22:15Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
+**Found:** 2026-12-23 22:10-22:30Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
 the `dbsnp_history` lane with its own variable pointed at it ·
 **Severity:** low (the answer carries every fact the step leaves out: `lane_state`, and the per-file reason
-naming `Errno 13`) · **Status:** open; ours (`tools/caches.py`, `_lane_row`'s `checked` and `_report`'s third
-`next_step`). Asset `assets/cache_lane_states_0_42`, the 2026-12-23 section and `verify_caches_arms.json`.
+naming `Errno 13`) · **Status:** open; ours (`tools/caches.py`'s `_report`, the third `next_step`; the second
+half is `tools/proxy.py`'s `registry_caches` note). Asset `assets/cache_lane_states_0_42`, the 2026-12-23
+section and `verify_caches_arms.json`.
 
-With the copy's whole `data/` directory `chmod 000`, `verify_caches(lanes=["dbsnp_history"])` answers:
+With the copy's whole `data/` directory `chmod 000`, `verify_caches(lanes=["dbsnp_history"])` answers
+`intact: null` — right — with `lane_state: "unreadable"`, `cannot_say: 2` and each file's reason naming
+`[Errno 13] Permission denied`. The cause is on the wire. What is written for a reader is not:
 
-```
-state: "checked", lane_state: "unreadable", answers: {cannot_say: 2, differs: 0, equal: 0, missing: 0},
-intact: null,
-cannot_say: {"The file could not be read ([Errno 13] Permission denied: <COPY>/data/merged.parquet).": 1, ...}
-```
-
-`intact: null` is right, and `cannot_say` names the cause exactly. Two smaller things are not:
-
-- **`state` reads `checked` where no file was compared.** The docstring's own dichotomy is `checked` against
-  `absent` *(nothing compared, never a pass)*; here nothing was compared either, and the word that says so is
-  `lane_state`, which is `cache status`'s word rather than this call's verdict.
-- **The `next_step` for this state enumerates two readings and closes "Neither is damage."** Both are about a
+- **The `next_step` for that state enumerates two readings and closes "Neither is damage."** Both are about a
   record that cannot be compared (the Hub publishes another release; a lane built here has no record), and the
-  repair it offers is `provision_caches(dry_run=false, ...)`, a re-pull. A `cannot_say` that is a permission
-  error has a third reading and a different repair, the host's: fix the mode, then verify again. The step does
-  open by routing the reader to `state`, `reason` and `cannot_say`, so nothing is hidden; what it does is spend
-  its sentences on the two readings that do not apply and tell the reader neither is damage, in the one state
-  where the files were never looked at at all.
+  repair it offers is a re-pull, `provision_caches(dry_run=false, ...)`. A `cannot_say` that is a permission
+  error has a third reading and the host's own repair: fix the mode, verify again. The step does open by
+  routing the reader to `state`, `reason` and `cannot_say`, so nothing is hidden; it spends its sentences on
+  the two readings that do not apply and tells the reader neither is damage, in the one state where the files
+  were never looked at.
+- **`registry_caches`' summary sentence has the same gap.** The row is exact — `local: null`, never false,
+  with the `Errno 13` reason, and `local_count` 19 -> 18 against the readable control. The `note` beside it
+  still reads *"This machine holds 18 of 20 lanes"* with no word that one of the two it does not hold is
+  unknown rather than absent, and `unreachable` (held by neither) does not cover it.
+
+Not the finding: `state: "checked"` where no file was compared. It reads that way for a recordless lane too
+(`acmg`, one `cannot_say`, `equal: 0`), so the word means *upstream looked*, not *files were compared*, and
+`intact: null` carries the verdict in both. Worth one sentence in the field's description, not a repair.
 
 The control is in the same asset: with the directory readable and one byte flipped, the same call answers
 `differs: 1` with *"The file digest differs."* and `intact: false`. So the permission state is not the tool
-failing to see damage; it is the tool seeing nothing and saying so in a field the step does not read.
+failing to see damage; it is the tool seeing nothing, saying so in fields the step does not read.
 
 Not filed upstream: `lane_state`, the per-file reasons and the `cannot_say` counting are upstream's
-`caches.verify_lanes` and `cache status`, and all three are right. The `state` word and the step are ours.
+`caches.verify_lanes` and `cache status`, and all three are right. The step and the note are ours.
 
 ---
 
