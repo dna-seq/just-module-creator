@@ -1,0 +1,47 @@
+# `remote_derive(plan_only=true)` against a 0.42 polygon: the refusal holds, the plan does not arrive
+
+Run 2026-12-23 20:55-21:00Z by the tester on the installed 0.48.54, own stdio server, against the polygon
+(registry 0.42.0). Subject: a copy of `assets/fto_bmi` with `module.name` renamed to the test-prefixed name it is
+checked under, uploaded as `test-sheep/test_fto_plan_probe`.
+
+## What holds
+
+**Without the pass, `plan_only` is refused rather than ignored**, and refused here, before anything is uploaded:
+
+> `plan_only` plans the `alphagenome expression` pass and nothing else: add it to `passes` with its interval
+> (`gene`, `chrom`, `start`, `end`), or drop `plan_only`.
+
+**With the pass but no interval**, the registry refuses with its own 422 and names what is missing
+(`expression_needs_interval`: *"`alphagenome expression` scores one gene interval: give gene, chrom, start and
+end"*).
+
+**A plan writes nothing.** The spec directory was hashed before and after the complete call
+(`find . -type f | sort | xargs sha256sum | sha256sum`): byte-identical. `next_step` opens *"Nothing was
+written."*
+
+## What does not arrive, and why it is not our bug
+
+The claim being probed is that a plan comes back with status `planned` and the interval's cost. On the polygon it
+comes back `failed`, from the instance's own enricher:
+
+```json
+{"command": "alphagenome expression", "status": "failed", "tables": ["expression_effects.csv"],
+ "detail": "no Atlas client, so nothing was queried: the `[atlas]` extra is not installed, so there is no Atlas
+            client. Install it with `pip install 'just-dna-enricher[atlas]'` …"}
+```
+
+So **the `planned` arm is unexercised**: no instance reachable from here can plan that pass today. Production was
+not tried, because `remote_derive` uploads the authored spec and that would send a probe module to the production
+instance.
+
+Two things worth reading off this run beside the status:
+
+1. `registry_caches(target="test")` on the same deployment, in the same session, lists the alphagenome live leg
+   as **open** (`proxy_live_legs`: `{"upstream": "alphagenome", "open": true,
+   "setting": "REGISTRY_PROXY_ALPHAGENOME", "passes": ["alphagenome expression"]}`) while the derive route for
+   that same named pass cannot run at all. The field's own description is about the caching proxy's gated legs,
+   not about the derive route, but it names the pass, and an author reading it has no way to tell the two apart.
+   Filed as **F316**.
+2. `next_step` on a `plan_only` run whose only pass failed is the generic dry-run step — *"Re-run with
+   `dry_run=false` when you have decided"* — which on this instance would fail the same way. The plan's own
+   outcome is in `passes_report` and nowhere in the step. Filed as **F317**.

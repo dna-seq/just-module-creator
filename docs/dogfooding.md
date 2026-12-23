@@ -14,6 +14,81 @@ is usable, and what is missing.
 
 ---
 
+## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
+
+**Found:** 2026-12-23 21:00-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
+**Severity:** medium (an author re-reads the report of a run that asked nothing and sees a module with no
+associations; `unanswered: []` is the field added this release to prevent exactly that reading) · **Status:**
+open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three fields' types in `models.py`).
+Asset `assets/gwas_failed_pass_lists`.
+
+Two runs on the same two-rsID module, differing only in whether the Catalog answered:
+
+| | the Catalog answered 429 | the pass completed |
+|---|---|---|
+| `success` | `false` | `true` |
+| `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
+| `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
+
+The integers are deliberate: the failure arm omits them and the comment above it says why — *"`0` would be a real
+answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits the three
+lists too, but they are `list[str]`, so omitting them yields `[]`, and `[]` is an answer. The completing run is
+the control: the lists do fill, so their emptiness in the failed run is not a property of the module.
+
+`unanswered` is the field this release added so that an unchecked rsID is never read as an absent one; on the one
+run where every rsID went unchecked, it says none did.
+
+Not the same thing as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing
+in our surface sets the Catalog's timeout, so provoking one means hammering EBI.
+
+---
+
+## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
+
+**Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
+0.42.0 · **Severity:** medium (an author picks `remote_derive` over installing a 19 MB extra on the strength of a
+field that says the instance can do it) · **Status:** open; upstream's (the registry owns the field and the
+deployment), with a wording mitigation possible here. To the liaison. Asset `assets/remote_derive_plan_only`.
+
+`registry_caches(target="test")` reports the instance's gated live legs:
+
+```json
+{"upstream": "alphagenome", "open": true, "setting": "REGISTRY_PROXY_ALPHAGENOME",
+ "passes": ["alphagenome expression"], "hint_flags": []}
+```
+
+`remote_derive(..., target="test", plan_only=true, passes=["alphagenome expression"], gene="FTO", chrom="16",
+start=53767032, end=53767052)` against that same instance, minutes later, comes back with that pass
+`status: "failed"` and the instance's own reason: *"no Atlas client, so nothing was queried: the `[atlas]` extra
+is not installed… Install it with `pip install 'just-dna-enricher[atlas]'`."*
+
+The field's description is about the caching proxy's operator-gated legs, which is a different mechanism from the
+enricher the derive route runs server-side — but the field names the pass, by the same command name `passes`
+takes, so the two readings are not distinguishable from the surface. Either the polygon's proxy really is open for
+the hint route and the wording owes that qualifier, or the flag is stale against its own deployment; an author
+cannot tell which, and that is the defect. It also blocks the probe the release asked for: with no reachable
+instance able to plan the pass, `plan_only`'s `planned` status stays unmeasured (production was not tried,
+because `remote_derive` uploads the spec).
+
+---
+
+## F317 — a `plan_only` run whose only pass failed is told to re-run it for real
+
+**Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
+0.42.0 · **Severity:** low (the outcome is in the report, one field away) · **Status:** open; ours
+(`tools/proxy.py`'s `remote_derive`). Asset `assets/remote_derive_plan_only`.
+
+`plan_only=true` plans one pass and nothing else, and refuses when that pass is not asked for. When the plan comes
+back `failed`, `next_step` is still the generic dry-run sentence: *"Nothing was written. Read `decisions`… Re-run
+with `dry_run=false` when you have decided"* — a write run that on this instance fails the same way. The plan's
+own outcome, the whole point of the call, is in `passes_report` and in no line of the step; the 14 names in
+`not_produced` get a sentence, the one pass the caller asked about gets none.
+
+The release note says a plan's status is *"named in `next_step`"*, which holds for `planned` and not for the arm
+that was reachable.
+
+---
+
 ## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
 
 **Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),

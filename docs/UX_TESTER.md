@@ -115,6 +115,32 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.54, the live round against the 0.42 instances (2026-12-23 20:30-21:05Z).** The lead's list, probed on the
+installed 0.48.54 through its own stdio server (the host's MCP child was still 0.48.53).
+
+- **F191 fixed**, and measured in the state that failed: lane absent, online. Recorded in `previous_issues.md`,
+  where the lead moved it; `assets/dbsnp_withdrawn_rsid` carries the before/after table.
+- **The three always-run fields all render conditionally**, which is the whole lesson of the probe: the first run
+  on an unmodified `assets/fto_bmi` produced none of the three lines and proved nothing. Each needed its own
+  trigger — an authored `clin_sig` ClinVar holds no record for, an HLA allele name in `haplotypes.csv`, and a
+  second identical dry run for the answer store. `assets/registry_check_always_run` carries both files and the
+  answers.
+- **The 0.48.53 stale-lane change is exercisable at last** and holds (four lanes in `release_differs`, each held);
+  `verify_caches` reads an absent lane `absent` with `intact: null`, naming the directory the env override gave
+  it. `assets/cache_lane_states_0_42`.
+- **F316 and F317 filed** off `remote_derive(plan_only=true)`: `registry_caches` calls the alphagenome live leg
+  open for a pass the same deployment answers "no Atlas client" for, and a plan whose only pass failed is told to
+  re-run it for real. The `planned` status stays unmeasured in consequence — no reachable instance can plan it,
+  and production is not an option because the call uploads the spec.
+- **F318 filed** off `enrich_gwas_effects`: a run the Catalog answered 429 came back `success: false` with
+  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]` — an answer, not a silence.
+  The control settled it: a completing run on the same module fills `covered` and `missing`. `unanswered`'s own
+  timeout branch stays unmeasured; a 429 is a different arm and nothing in our surface sets the Catalog's
+  timeout.
+
+Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
+to be handed for the line to appear, and hand it that.
+
 **F315, and the liaison's question answered.** 2026-12-23 18:20-18:45Z, installed copy 0.48.53, a server of my
 own over stdio (the host's child did not start after the reboot: the watchdog reports 3 plugins not started).
 
