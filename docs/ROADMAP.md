@@ -27,7 +27,9 @@ upstream report names dropped positions) appends each dropped haplotype position
 `logs/authoring.log`, and the tool's result names the affected haplotypes. Checked 2026-12-24 against the installed enricher 0.13:
 `CpicDefiningVariant.unusable` names the reason per position, but the draft's warnings aggregate per gene and show
 three examples (`_unusable_warnings`), so the full list reaches us only if we read the defining variants ourselves
-or upstream's draft report lists every one; prefer the second, filed as a note before building. Ends when S259 ships and the drafter writes the positions
+or upstream's draft report lists every one. Upstream answered S259 as RM669 (a minor proposed: a new optional table
+of open positions, written by the CPIC drafter, every position listed), and called passing the skipped list through
+right meanwhile; so no second note: read the per-position reasons from the source's public defining-variants call. Ends when RM669 ships and the drafter writes the positions
 itself; then this log line is superseded.
 
 ## RM164 — a module's logo: make one, place it, and update published versions
