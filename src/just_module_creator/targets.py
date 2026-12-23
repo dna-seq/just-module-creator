@@ -42,6 +42,7 @@ other direction is nothing, because the publish already happened.
 
 from __future__ import annotations
 
+import re
 from urllib.parse import quote
 
 from just_dna_registry import RegistryError
@@ -221,15 +222,15 @@ def instance_note(exc: BaseException) -> str:
     it unconditionally. It takes any exception because the proxy routes catch
     broadly (upstream's text is their answer) and must still tell this one apart.
     """
-    if isinstance(exc, VersionMismatchError):
+    server_format, client_format = _contract_formats(exc)
+    if isinstance(exc, VersionMismatchError) or server_format is not None:
         return (
-            " This is the instance, not your module. A registry serves one "
-            "`just-dna-format` contract and refuses a client on a different 0.x minor in "
-            "either direction, because compiled artifacts and their digests do not "
-            "interoperate across one. Nothing about the spec will change the answer and "
-            "recompiling will not either. Either the deployment is upgraded to the "
-            "contract this client speaks, or you drive the registry from a checkout "
-            "pinned to the contract it serves — an operator's call, not an author's."
+            " This is the instance, not your module, and it is not an outage: a retry gets "
+            "the same answer. A registry serves one `just-dna-format` contract and refuses a "
+            "client on a different 0.x minor in either direction, because compiled artifacts "
+            "and their digests do not interoperate across one. Nothing about the spec will "
+            "change the answer and recompiling will not either."
+            f"{_which_side_moves(server_format, client_format)}"
         )
     if isinstance(exc, ModeMismatchError):
         return (
@@ -252,6 +253,48 @@ def instance_note(exc: BaseException) -> str:
             f"{when}; nothing in the spec changes the answer."
         )
     return ""
+
+
+#: The contract versions in upstream's own sentence (`version.compatibility_error`):
+#: "just-dna-format contract mismatch: server 0.13.0, client 0.12.3." Read only when the
+#: refusal carries no `VersionInfo` (a 409 relayed as text by a route that caught it broadly).
+_CONTRACT_MISMATCH = re.compile(r"contract mismatch: server (\S+?), client (\S+?)\.?(?:\s|$)")
+
+
+def _contract_formats(exc: BaseException) -> tuple[str | None, str | None]:
+    """`(server, client)` format versions of a contract refusal, `(None, None)` for any other."""
+    if isinstance(exc, VersionMismatchError):
+        return exc.server.format, exc.client.format
+    found = _CONTRACT_MISMATCH.search(str(getattr(exc, "detail", "") or exc))
+    return (found.group(1), found.group(2)) if found else (None, None)
+
+
+def _minor(version: str | None) -> tuple[int, int] | None:
+    """``(major, minor)`` of a version string, or ``None`` when it does not read as one."""
+    parts = (version or "").split(".")
+    if len(parts) < 2 or not (parts[0].isdigit() and parts[1].isdigit()):
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def _which_side_moves(server: str | None, client: str | None) -> str:
+    """Name both contracts and which side is behind, or say it cannot be told (#18)."""
+    s, c = _minor(server), _minor(client)
+    if s is None or c is None:
+        return (
+            " `registry_health` names both contracts (`contract_compatible`, `contract_note`); "
+            "whichever side is on the older minor is the one that moves."
+        )
+    named = f" The instance serves just-dna-format {server}; this plugin runs {client}."
+    if s > c:
+        return (
+            f"{named} The plugin is behind: update it to a release on {s[0]}.{s[1]} "
+            "(reinstall the plugin, then start a new session or reload plugins)."
+        )
+    return (
+        f"{named} The instance is behind: its operator upgrades it, or the registry is driven "
+        f"from a checkout pinned to {server}. An author has nothing to change."
+    )
 
 
 #: Which rate-limit bucket each registry write endpoint sits on, by the tool that calls

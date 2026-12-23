@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A contract refusal says which side moves** (issue #18): a publish, check, validate or download refused for a `just-dna-format` contract mismatch now says it is not an outage (a retry gets the same answer), names the format the instance serves and the one the plugin runs, and says whether the plugin is behind (update it) or the instance is (its operator upgrades it). The same holds when the refusal arrives as a plain 409 carrying upstream's sentence. Asked by antonkulaga on #18.
+
 ## [0.48.54] — 2026-12-23
 
 - **Type-clean against upstream's `py.typed`** (RM183, RM544 of format, compiler and enricher 0.13): every name the type checker called private now comes from the module that defines it (`read_verification` from format's `verification`, `PanelProvenance` from its `manifest`, `RsidStatus` from the enricher's `identifiers`, and so on), and the code reads the newly typed `Vocabulary`, `EuropePmcRecord` and LitVar node as typed; none needed a private name. A LitVar node whose `clingen_ids` is not a list is now read as listing none, where a string would have been split into characters. `uv run pyright` reports 0 errors where 0.13 brought 46.

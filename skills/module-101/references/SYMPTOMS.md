@@ -981,9 +981,10 @@ mints the token.
 A registry serves **one `just-dna-format` contract** and refuses a client on a different `0.x` minor
 in either direction, because compiled artifacts and their digests do not interoperate across one.
 Below 1.0 the check is scoped to major **and** minor, so every `0.6.x` client and server interoperate
-and a `0.7` client against a `0.6` server refuses. **Nothing about the spec will change the answer and
-recompiling will not either** — either the deployment is upgraded, or the registry is driven from a
-checkout pinned to the contract it serves. An operator's call, not an author's.
+and a `0.7` client against a `0.6` server refuses. **Nothing about the spec will change the answer, recompiling will not
+either, and a retry gets the same refusal.** The message names both contracts and which side is behind. The plugin
+behind: update it (reinstall, then reload plugins). The instance behind: its operator upgrades it, or the
+registry is driven from a checkout pinned to the contract it serves; an author has nothing to change.
 
 **Ask `registry_health` before concluding anything, and read `contract_compatible` rather than
 `status`.** The guard runs on the guarded calls only — publish, validate, check, download, import — so

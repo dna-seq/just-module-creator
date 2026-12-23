@@ -22,6 +22,8 @@ from pathlib import Path
 import just_dna_registry
 import pytest
 from conftest import offline_settings
+from just_dna_registry.errors import RegistryError, VersionMismatchError
+from just_dna_registry.version import VersionInfo, compatibility_error
 
 #: Everything that speaks to a registry, and which instance it must default to.
 #: Writes rehearse; catalog reads ask the published world. `authenticate` is a
@@ -43,6 +45,7 @@ from just_module_creator.targets import (
     UI_MODULE_ROUTE,
     UI_PREFIX,
     client_for,
+    instance_note,
     module_page_url,
     polygon_naming_note,
     prod_refusal,
@@ -1264,6 +1267,32 @@ def test_a_memory_busy_instance_says_busy_and_when_not_broken() -> None:
     assert "in a little while" in instance_note(RegistryError(503, "spec_memory_busy"))
     # A 503 for a missing lane keeps the routes' own advice.
     assert instance_note(RegistryError(503, "snapshot_unavailable: gnomad")) == ""
+
+
+def _mismatch(server: str, client: str) -> VersionMismatchError:
+    """The refusal as upstream's client raises it: its own sentence, its own `VersionInfo`s."""
+    served = VersionInfo(registry="0.42.0", format=server)
+    ours = VersionInfo(registry="0.42.0", format=client)
+    message = compatibility_error(served, ours)
+    assert message is not None, "the producer must call these two incompatible"
+    return VersionMismatchError(message, server=served, client=ours)
+
+
+def test_a_contract_refusal_names_both_versions_and_which_side_moves() -> None:
+    """#18: a publish refused for a contract mismatch read like an outage, and was retried for
+    an hour. The note now says a retry gets the same answer, names both formats, and says
+    whether the plugin or the instance is the one behind."""
+    behind = instance_note(_mismatch("0.13.0", "0.12.3"))
+    assert "not an outage" in behind
+    assert "serves just-dna-format 0.13.0; this plugin runs 0.12.3" in behind
+    assert "The plugin is behind: update it to a release on 0.13" in behind
+    ahead = instance_note(_mismatch("0.12.3", "0.13.0"))
+    assert "The instance is behind" in ahead and "plugin is behind" not in ahead
+    # The same sentence relayed as a plain 409 (a route that caught it broadly) reads the same.
+    relayed = RegistryError(409, str(_mismatch("0.13.0", "0.12.3").detail))
+    assert "The plugin is behind" in instance_note(relayed)
+    # Any other 409 is left to upstream's own sentence.
+    assert instance_note(RegistryError(409, "duplicate_content")) == ""
 
 
 def test_a_module_page_is_on_the_instance_its_target_names():
