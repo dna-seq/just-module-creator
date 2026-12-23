@@ -166,6 +166,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   The priming keeps new text as a proposal for the person until a venue is chosen and sends a co-author's word on a
   claim to the person when he is not on the team file; whether Anton's word decides here was not checked from the
   team file (not found on this machine). Nothing reverted; said to the person in the 2026-12-23 report.
+- **Pass 2026-12-23, 15:20 CET** (after /clear): no co-author commit since f68ed3e, companion unmoved since b1723f8, desk
+  #553 #484 #485 #524 silent (`watch-answers --once`). Format/compiler 0.13.0 is published (not in our lock; RM180 waits
+  on registry 0.42): the master dates its surface sentence (l. 614) to 0.48.52 and 0.12.3, so nothing goes false; when the
+  0.13 adoption ships, moving that sentence to the new release is a proposal, not an edit.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 

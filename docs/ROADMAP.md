@@ -16,9 +16,9 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM179 — adopt just-dna-registry 0.40
 
-**State:** unattended: built on a branch from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`); it lands on
-main once both instances serve 0.40 (the liaison says when), and the client lock moves in the same change ·
-**Owner:** lead · **Opened** 2026-12-23, the liaison's handoff (654188517)
+**State:** planned in 2026-12-25: both instances take registry 0.41 (format still 0.12) at 03:00 CET that day, so the client
+lock moves to 0.41, which carries 0.40's surface, with the fixes below in the same change; built before then on a branch
+from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`) · **Owner:** lead · **Opened** 2026-12-23, the liaison's handoff (654188517)
 
 0.40.0 is on PyPI since 2026-12-23 04:52 UTC; both instances served 0.39.3 at 05:03. Its note,
 [INTEGRATION_0_40.md](https://github.com/dna-seq/just-dna-registry/blob/v0.40.0/docs/INTEGRATION_0_40.md), is the
@@ -57,10 +57,11 @@ and read the entry back; a second reverse into the same directory appends, never
 
 ## RM180 — adopt just-dna 0.13
 
-**State:** unattended: built on a branch from the liaison's preview (`liaison/preview-registry-0.42`, main merged into
-the 0.13 preview, registry pinned at `6066aa7`); it lands on main with just-dna-registry 0.42, the release that carries
-format 0.13 (its [note at 6066aa7](https://github.com/dna-seq/just-dna-registry/blob/6066aa7/docs/INTEGRATION_0_42.md):
-server and clients move together); compiler 0.13.0 is on PyPI since 2026-12-23 05:56 UTC · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
+**State:** after RM179: lands on main with just-dna-registry 0.42, the release that carries format 0.13
+([note at 6066aa7](https://github.com/dna-seq/just-dna-registry/blob/6066aa7/docs/INTEGRATION_0_42.md): server and
+clients move together). Built on branch `adopt-0.13` (`9f5f36d`, pushed: RM630 `unplaced`, RM634's code, suite 1666
+passed); the liaison's `liaison/preview-registry-0.42` (`f312c04`) is the branch to merge once RM179 is on main ·
+**Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
 
 The compiler's note, [at v0.13.0](https://github.com/dna-seq/just-dna-compiler/blob/v0.13.0/docs/INTEGRATION_0_13.md), and the
 registry's 0.42 note are the checklists (D4): two ledgers. 0.13.0's `DERIVATION_RECORDS` misses RM601 (fixed for 0.13.1): read
