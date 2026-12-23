@@ -114,3 +114,24 @@ which rows"*. The control is the same file: `clinical_significance` names rs2152
 check's **offline** record carries one (*"the live dbSNP currency check requires a connection"*, `skipped: "offline"`,
 0 findings). Filed as **F315**; the record is the enricher's and the sentence the compiler's
 (`compiler/manifest.py`).
+
+## Recheck on 0.48.54 (2026-12-23 20:35-20:45Z) — F191 is fixed where it was still alive
+
+The 0.48.52 recheck earlier the same day found F191 gone only where this machine holds the `dbsnp_history` lane,
+and alive without it. 0.48.54 was rechecked in that second state, the one that failed: a fresh copy of this
+directory, `JUST_DNA_DBSNP_HISTORY_CACHE` pointed at an empty directory, and `registry_caches(target="test")` run
+in the same server process to confirm `dbsnp_history local: false` before anything else.
+
+| call | 0.48.52, lane absent | 0.48.54, lane absent |
+|---|---|---|
+| `lookup_variant` | `live`, `rsid_warning_code: rsid_served_without_placement` | unchanged |
+| `enrich_module(offline=false)` | no warning at all; `stale_rsids` named only rs332 | warns, naming rs2152382691, upstream's sentence and its `cache pull --only dbsnp_history` repair line |
+| `registry_check` (polygon 0.42) | not run | `non_blocking`: rs2152382691 (withdrawn), dbSNP retracted it, `dbsnp_history_release dbsnp_157` |
+
+The warning's own words: *"1 rsID(s) drew a currency warning that does not refuse (`rsid_warnings`;
+verification.json's rsid_currency record holds the same): rs2152382691 (live): dbSNP serves the rsID without a
+placement. It may be current but placed on no GRCh38 contig or unsupported. There is no readable dbsnp_history
+lane. Install it with `cache pull --only dbsnp_history`."*
+
+F315 is unaffected and still open: the `rsid_currency` record this warning points at still carries `detail: null`
+on what we install (upstream's fix is enricher 0.13.1, S256/RM662, not in our lock).

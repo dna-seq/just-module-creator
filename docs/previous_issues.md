@@ -15,6 +15,27 @@ stdio · **Severity:** medium · **Status:** resolved: fixed here in 27744e29, r
 Upstream's (enricher), filed as format S186
 (2026-12-10), answered the same day as compiler RM515, which 0.12.3 carries.
 
+**Rechecked on the installed 0.48.54, 2026-12-23 20:35-20:45Z, tester, own stdio server on the installed copy —
+fixed, measured in the state that showed the old behaviour.** The lane-absent state is the one that failed on
+0.48.52 this morning, so it is the one this recheck was run in: `JUST_DNA_DBSNP_HISTORY_CACHE` pointed at an empty
+directory, `registry_caches(target="test")` confirming `dbsnp_history local: false` in the same server process (18
+of 20 lanes held). `enrich_module(offline=false)` on a fresh copy of `assets/dbsnp_withdrawn_rsid` now answers with
+the warning, in upstream's words and with upstream's repair line:
+
+> 1 rsID(s) drew a currency warning that does not refuse (`rsid_warnings`; verification.json's rsid_currency record
+> holds the same): rs2152382691 (live): dbSNP serves the rsID without a placement. It may be current but placed on
+> no GRCh38 contig or unsupported. There is no readable dbsnp_history lane. Install it with
+> `cache pull --only dbsnp_history`.
+
+On 0.48.52, in that same state, the whole answer was silent: `stale_rsids` named only rs332 and no warning
+mentioned rs2152382691 at all. `lookup_variant` is unchanged (`rsid_state: live`,
+`rsid_warning_code: rsid_served_without_placement`), so the two surfaces now agree on the same evidence rather than
+one of them saying nothing. The registry's dry run says it too, from the lane the instance holds: `registry_check`
+on the polygon (0.42) put *"1 rsID(s) drew a currency warning that does not refuse: rs2152382691 (withdrawn): dbSNP
+retracted rs2152382691 (fetched_at 2026-12-23, dbsnp_history_release dbsnp_157)"* in `non_blocking`. F315 is
+untouched by this and stays open: the record's `detail` is still null here (its upstream fix is enricher 0.13.1,
+not in our lock).
+
 The description promises *"its loci, alleles, ClinVar calls and rsID currency"*. For rs2152382691 it answers
 `rsid_state: "live"`, `rsid_current: null`, from a live dbSNP eutils call (`answer_usage`: Build250306, `live=1`).
 dbSNP's own record (`variation/v0/refsnp/2152382691`, read the same day) holds it as `unsupported_snapshot_data`,
