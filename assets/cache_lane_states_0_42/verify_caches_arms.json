@@ -1,0 +1,234 @@
+{
+ "appended_byte_and_deleted_file": {
+  "intact": false,
+  "lanes": [
+   {
+    "answers": {
+     "cannot_say": 0,
+     "differs": 1,
+     "equal": 0,
+     "missing": 1
+    },
+    "cannot_say": {},
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "occupied",
+    "problems": [
+     "differs data/merged.parquet: The file size differs.",
+     "missing data/unsupported.parquet: The recorded file is absent."
+    ],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane it finds in place alone, so the damaged files have to be moved aside first, the host's step: `JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`. Then `provision_caches(dry_run=false, lanes=[...])`.",
+  "totals": {
+   "cannot_say": 0,
+   "differs": 1,
+   "equal": 0,
+   "missing": 1
+  }
+ },
+ "copy_control": {
+  "intact": true,
+  "lanes": [
+   {
+    "answers": {
+     "cannot_say": 0,
+     "differs": 0,
+     "equal": 2,
+     "missing": 0
+    },
+    "cannot_say": {},
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "present",
+    "problems": [],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Every file of the 1 lane(s) asked matches its record.",
+  "totals": {
+   "cannot_say": 0,
+   "differs": 0,
+   "equal": 2,
+   "missing": 0
+  }
+ },
+ "damaged_beside_absent_and_recordless": {
+  "intact": false,
+  "lanes": [
+   {
+    "answers": {},
+    "cannot_say": {},
+    "directory": "/just-dna-cache/ensembl_rsid_index",
+    "env_var": "JUST_DNA_ENSEMBL_RSID_INDEX_CACHE",
+    "lane": "ensembl_rsid_index",
+    "lane_state": "absent",
+    "problems": [],
+    "reason": "no snapshot where the lane looks, so nothing was compared",
+    "state": "absent"
+   },
+   {
+    "answers": {
+     "cannot_say": 0,
+     "differs": 1,
+     "equal": 1,
+     "missing": 0
+    },
+    "cannot_say": {},
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "present",
+    "problems": [
+     "differs data/unsupported.parquet: The file digest differs."
+    ],
+    "reason": null,
+    "state": "checked"
+   },
+   {
+    "answers": {
+     "cannot_say": 1,
+     "differs": 0,
+     "equal": 0,
+     "missing": 0
+    },
+    "cannot_say": {
+     "There is no manifest sha256 and no pull record (built here or pulled before records existed).": 1
+    },
+    "directory": "/just-dna-cache/acmg_sf",
+    "env_var": "JUST_DNA_ACMG_CACHE",
+    "lane": "acmg",
+    "lane_state": "present",
+    "problems": [],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane it finds in place alone, so the damaged files have to be moved aside first, the host's step: `JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`. Then `provision_caches(dry_run=false, lanes=[...])`.",
+  "totals": {
+   "cannot_say": 1,
+   "differs": 1,
+   "equal": 1,
+   "missing": 0
+  }
+ },
+ "one_byte_flipped_same_size": {
+  "intact": false,
+  "lanes": [
+   {
+    "answers": {
+     "cannot_say": 0,
+     "differs": 1,
+     "equal": 1,
+     "missing": 0
+    },
+    "cannot_say": {},
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "present",
+    "problems": [
+     "differs data/unsupported.parquet: The file digest differs."
+    ],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane it finds in place alone, so the damaged files have to be moved aside first, the host's step: `JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`. Then `provision_caches(dry_run=false, lanes=[...])`.",
+  "totals": {
+   "cannot_say": 0,
+   "differs": 1,
+   "equal": 1,
+   "missing": 0
+  }
+ },
+ "one_file_chmod_000": {
+  "intact": null,
+  "lanes": [
+   {
+    "answers": {
+     "cannot_say": 1,
+     "differs": 0,
+     "equal": 1,
+     "missing": 0
+    },
+    "cannot_say": {
+     "The file could not be read ([Errno 13] Permission denied: '<COPY>/data/unsupported.parquet').": 1
+    },
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "unreadable",
+    "problems": [],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Nothing differs, but not everything was shown intact: read each lane's `state`, `reason` and `cannot_say`. Where `cannot_say` says the Hub publishes another release than the one on disk, `provision_caches(dry_run=false, lanes=[...])` re-pulls a lane that came from a pull of the Hub (one built here is left alone, and its line says so). A lane built here, or pulled before pull records existed, has no record to compare against. Neither is damage.",
+  "totals": {
+   "cannot_say": 1,
+   "differs": 0,
+   "equal": 1,
+   "missing": 0
+  }
+ },
+ "registry_caches_unreadable_lane": {
+  "local_count_control": 19,
+  "local_count_with_lane_unreadable": 18,
+  "row": {
+   "approx_mb": 157,
+   "build_command": "dbsnp-history build",
+   "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+   "lane": "dbsnp_history",
+   "local": null,
+   "local_reason": "unreadable: could not inspect snapshot at <COPY>/data: [Errno 13] Permission denied: '<COPY>/data'",
+   "local_release": null,
+   "local_release_unreadable": null,
+   "provision_lanes": [],
+   "provision_mb": 0,
+   "release_labels_match": null,
+   "remote": "present",
+   "remote_reason": null,
+   "remote_release": "dbsnp_157",
+   "remote_release_unreadable": false,
+   "remote_route": "pullable",
+   "serves": "offline placements for merged and unsupported rsIDs"
+  }
+ },
+ "whole_data_dir_chmod_000": {
+  "intact": null,
+  "lanes": [
+   {
+    "answers": {
+     "cannot_say": 2,
+     "differs": 0,
+     "equal": 0,
+     "missing": 0
+    },
+    "cannot_say": {
+     "The file could not be read ([Errno 13] Permission denied: '<COPY>/data/merged.parquet').": 1,
+     "The file could not be read ([Errno 13] Permission denied: '<COPY>/data/unsupported.parquet').": 1
+    },
+    "directory": "<COPY>",
+    "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+    "lane": "dbsnp_history",
+    "lane_state": "unreadable",
+    "problems": [],
+    "reason": null,
+    "state": "checked"
+   }
+  ],
+  "next_step": "Nothing differs, but not everything was shown intact: read each lane's `state`, `reason` and `cannot_say`. Where `cannot_say` says the Hub publishes another release than the one on disk, `provision_caches(dry_run=false, lanes=[...])` re-pulls a lane that came from a pull of the Hub (one built here is left alone, and its line says so). A lane built here, or pulled before pull records existed, has no record to compare against. Neither is damage.",
+  "totals": {
+   "cannot_say": 2,
+   "differs": 0,
+   "equal": 0,
+   "missing": 0
+  }
+ }
+}

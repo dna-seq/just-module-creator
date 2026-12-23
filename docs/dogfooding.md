@@ -14,6 +14,44 @@ is usable, and what is missing.
 
 ---
 
+## F320 — a lane nobody could read answers `checked`, and the step written for that answer names two causes, neither of them permissions
+
+**Found:** 2026-12-23 22:10-22:15Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
+the `dbsnp_history` lane with its own variable pointed at it ·
+**Severity:** low (the answer carries every fact the step leaves out: `lane_state`, and the per-file reason
+naming `Errno 13`) · **Status:** open; ours (`tools/caches.py`, `_lane_row`'s `checked` and `_report`'s third
+`next_step`). Asset `assets/cache_lane_states_0_42`, the 2026-12-23 section and `verify_caches_arms.json`.
+
+With the copy's whole `data/` directory `chmod 000`, `verify_caches(lanes=["dbsnp_history"])` answers:
+
+```
+state: "checked", lane_state: "unreadable", answers: {cannot_say: 2, differs: 0, equal: 0, missing: 0},
+intact: null,
+cannot_say: {"The file could not be read ([Errno 13] Permission denied: <COPY>/data/merged.parquet).": 1, ...}
+```
+
+`intact: null` is right, and `cannot_say` names the cause exactly. Two smaller things are not:
+
+- **`state` reads `checked` where no file was compared.** The docstring's own dichotomy is `checked` against
+  `absent` *(nothing compared, never a pass)*; here nothing was compared either, and the word that says so is
+  `lane_state`, which is `cache status`'s word rather than this call's verdict.
+- **The `next_step` for this state enumerates two readings and closes "Neither is damage."** Both are about a
+  record that cannot be compared (the Hub publishes another release; a lane built here has no record), and the
+  repair it offers is `provision_caches(dry_run=false, ...)`, a re-pull. A `cannot_say` that is a permission
+  error has a third reading and a different repair, the host's: fix the mode, then verify again. The step does
+  open by routing the reader to `state`, `reason` and `cannot_say`, so nothing is hidden; what it does is spend
+  its sentences on the two readings that do not apply and tell the reader neither is damage, in the one state
+  where the files were never looked at at all.
+
+The control is in the same asset: with the directory readable and one byte flipped, the same call answers
+`differs: 1` with *"The file digest differs."* and `intact: false`. So the permission state is not the tool
+failing to see damage; it is the tool seeing nothing and saying so in a field the step does not read.
+
+Not filed upstream: `lane_state`, the per-file reasons and the `cannot_say` counting are upstream's
+`caches.verify_lanes` and `cache status`, and all three are right. The `state` word and the step are ours.
+
+---
+
 ## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
 
 **Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·

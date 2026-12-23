@@ -68,3 +68,56 @@ itself.
 answer with one lane absent and one file unanswerable, where `true` would have been the finding. The `checked`
 arm therefore is measured, and so is the lane whose directory the env override moved; `differs` is still not,
 and measuring it honestly means a truncated copy of a lane under `data/interim/`, never the real cache.
+
+---
+
+# The `differs` arm, measured (2026-12-23 22:10–22:15Z)
+
+Run by the tester on the installed **0.48.55**, own stdio server, lanes as `JUST_DNA_DBSNP_HISTORY_CACHE`
+named them. The real cache at `/just-dna-cache` was never written to: every state below was provoked on a
+`cp -a` copy of the 150 MB `dbsnp_history` lane under `data/interim/`, with the lane's own variable pointed at
+the copy. Every answer is in `verify_caches_arms.json`, paths replaced by `<COPY>`.
+
+The control first: the copy, untouched, reads exactly what the real lane reads — `equal: 2`, `intact: true`,
+`directory` the copy. So the instrument was aimed at the copy before anything was broken.
+
+| what was done to the copy | `answers` | `problems` | `intact` | `lane_state` |
+|---|---|---|---|---|
+| nothing (control) | `equal: 2` | — | `true` | `present` |
+| a byte appended to one file, the other deleted | `differs: 1, missing: 1` | *"differs data/merged.parquet: The file size differs."*, *"missing data/unsupported.parquet: The recorded file is absent."* | `false` | `occupied` |
+| **one byte flipped, size unchanged** | `differs: 1, equal: 1` | *"differs data/unsupported.parquet: The file digest differs."* | `false` | `present` |
+| one file `chmod 000` | `cannot_say: 1, equal: 1` | — (the reason is in `cannot_say`) | `null` | `unreadable` |
+| the whole `data/` directory `chmod 000` | `cannot_say: 2` | — | `null` | `unreadable` |
+
+**The check could have failed, and it is a content check, not a size check.** A one-byte flip that leaves the
+size identical is caught, with upstream's own distinction between the two reasons (*the file size differs* /
+*the file digest differs*). That was the open question: the lane carries a pull record with one
+`release_sha256`, not a per-file manifest, so size-only comparison was the plausible way it could have been
+hollow.
+
+**Kleene holds across lanes.** `verify_caches(["dbsnp_history", "ensembl_rsid_index", "acmg"])` with the
+damaged copy in place: `ensembl_rsid_index` `absent`, `acmg` one `cannot_say` (no manifest, no pull record),
+`dbsnp_history` one `differs` — and `intact` is **false**, not null. One damaged file decides.
+
+**The repair line is honest, and was checked rather than read.** The step prints
+`JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`.
+`just-dna-enricher cache verify --help` lists both `--only` and `--repair` with that meaning, and the command
+run **without** `--repair`, with that variable, reports the copy's own damage
+(`dbsnp_history: cannot_say=0 differs=1 equal=1 missing=0`), never the real cache's. So the variable does pin
+the directory that was checked, which is what the comment in `caches.py` claims of it.
+
+## `registry_caches` on an unreadable lane: the state that had never been exercised
+
+With `data/` still `chmod 000`, `registry_caches(target="test")` reads that lane `local: **null**`, never
+`false`, with `local_reason: "unreadable: could not inspect snapshot at <COPY>/data: [Errno 13] Permission
+denied"`, and `local_release_unreadable` and `release_labels_match` null beside it. `local_count` falls from
+19 to 18 in the same breath, so an unreadable lane is not counted as held either. Unknown is not absent, on
+the wire.
+
+## What this round did not reach
+
+`_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`) is still unmeasured: a
+permission error on the lane's files does not produce it, because upstream still reports where it looked. It
+needs a lookup that fails outright, and nothing here provokes one.
+
+The reading of a `cannot_say` caused by permissions is **F320**.
