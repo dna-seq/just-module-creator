@@ -19,6 +19,11 @@ cmd = "sh kit:bin/py.sh kit:classes/desk/watch-answers.py just-module-creator le
 [seat.lead.watch.plan]
 cmd = "sh kit:bin/py.sh kit:classes/lead/plan-watch.py --plan docs/ROADMAP.md"
 
+# The repository's own GitHub issues (the kit's issues duty, D364): no correspondence or liaison seat is present, so
+# the lead holds it acting (L139, 2026-12-23) and its table names the watcher until the kit starts one for it.
+[seat.lead.watch.issues]
+cmd = "sh kit:bin/py.sh kit:drivers/github/watch-issues.py --origin"
+
 [seat.lead.zulip]
 pool = "~/.config/agent-seat-blueprints/zulip/pool"
 

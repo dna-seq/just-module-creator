@@ -9,7 +9,7 @@ are not copied.
 ## F215 — a second `enrich_facts` run declares ClinGen again, at a second licence layer
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (enricher 0.10.0), host MCP, unattended · **Severity:** medium ·
-**Status:** moved 2026-12-23 by the lead, fixed upstream (just-dna 0.12, in our lock as 0.12.3; liaison cbd16a51): **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:13-16:18Z — to move.** Was open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
+**Status:** moved 2026-12-23 by the lead, fixed upstream (just-dna 0.12, in our lock as 0.12.3; liaison cbd16a51): rechecked by the tester on 0.48.52 (just-dna 0.12.3), 2026-12-23 16:13-16:18Z. Was open; upstream's (`just_dna_enricher.gene_metrics`, `record_table_sources(table_datasets(out, …),
 "gene_metrics", …)`, to the liaison). Asset `assets/enrich_facts_rerun_hfe`.
 
 On a copy of the HFE reference, the first `enrich_facts` wrote one ClinGen licence row, layer `annotation` (the dosage
@@ -22,13 +22,16 @@ in"*); the sibling pass does not. The published `licensing.csv` then depends on 
 **Recheck on 0.48.52, 2026-12-23 16:13-16:18Z, installed copy, host MCP: fixed.** A fresh copy of the HFE
 reference (`data/interim/r89_f215`), two `enrich_facts` runs on the defaults with nothing changed between them.
 `sources.csv` ends with **one** ClinGen row, layer `annotation` — the second at layer `gene_metrics` is not
-written, though the second run still reports ClinGen among `sources.gene_metrics`. The control is in the same
-answer: `gnomad,gene_metrics` is written, so the pass's licence-recording path ran. F220 is untouched by this: both
-runs read `clingen_dosage_23 Dec,2026`, so the date line never moved.
+written, though the second run still reports ClinGen among `sources.gene_metrics`. `gnomad,gene_metrics` is written too, but it was
+there after the first run, so it discriminates nothing. **The control that does** (`data/interim/r89_f215b`): a
+fresh copy, `enrich_facts(passes=["dosage"])` first, then `passes=["gene_metrics"]` alone, so the pass rewrites a
+table already carrying ClinGen's rows. It wrote `gnomad,gene_metrics` in that run and no `clingen,gene_metrics`,
+though it still reported `sources.gene_metrics: ["clingen", "gnomad"]`. F220 is untouched by this: both runs read
+`clingen_dosage_23 Dec,2026`, so the date line never moved.
 
 ## F258 — a typo in one `variants.csv` cell makes the validator tell you to delete that variant's `resolution.csv` row
 
-**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** moved 2026-12-23 by the lead, fixed upstream (just-dna 0.12, in our lock as 0.12.3; liaison cbd16a51): **resolved on 0.48.52 (just-dna 0.12.3), rechecked 2026-12-23 16:12-16:16Z — to move.** Was open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
+**Found:** 2026-12-15 18:33-18:36Z, tester, plugin 0.48.38 (compiler 0.11.0), unattended · **Severity:** low (the real error is reported first, by line) · **Status:** moved 2026-12-23 by the lead, fixed upstream (just-dna 0.12, in our lock as 0.12.3; liaison cbd16a51): rechecked by the tester on 0.48.52 (just-dna 0.12.3), 2026-12-23 16:12-16:16Z. Was open; upstream's (`compiler/fact_checks.py`, the `derived_row_orphan` arm over `resolution.csv`), filed as S209 by the liaison, 2026-12-15. Asset `assets/publish_review_pass_refused`, spec `r69_rv_invalid`.
 
 With `state` set to `harmful` on rs776994377's only row, `validate_module` reports the bad cell, drops the row, and then warns *"resolution.csv places 1 identity(ies) no table in this module names: ['rs776994377']. Delete those rows"*. The variant is in `variants.csv`; its row only failed to load. Three more warnings follow from the same dropped row (`clinical_assertions.csv`, `gwas_effects.csv`, `studies.csv`), but this is the one that instructs a deletion, and a `source=manual` placement deleted on its word is not re-derived. The check already withholds itself when a locus table *"loaded no row"*, for this reason; a table that loaded some of its rows is not covered.
 
@@ -79,6 +82,18 @@ was there to answer it."*
 Not filed as a repair because the shape of the fix is a choice: branch the sentence on `waited_s`
 (and pick the boundary), go back to naming both causes, or drop the parenthetical and let the field
 speak. Severity stays low either way, because the number that contradicts the sentence is beside it.
+
+**Recheck on 0.48.53, 2026-12-23 16:49Z, installed copy, `claude -p`: holds fixed.** The same call on the real
+headless host:
+
+```json
+{"approved":null,"waited_s":0.452,
+ "note":"... The question was dismissed after 0.452 s: a person closing it and a host with nobody there both
+         answer so. It is kept as stated, `approved: null` ..."}
+```
+
+Both causes named, the measured wait stated, no boundary drawn between them. `waited_s` is non-null a second time,
+on a second release, so the host echo F310 turned on is not a one-off.
 
 ## F313 — `list_supplementary` called every Elsevier paper `not_determinable`, and Elsevier's files were two requests away
 
