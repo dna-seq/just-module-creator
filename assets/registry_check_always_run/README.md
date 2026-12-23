@@ -29,11 +29,13 @@ three lines. `hla_assignment` is the one whose null arm is the interesting one â
 
 Three things this does **not** measure.
 
-- **`clin_sig_comparison.compared`**, the sub-field the release note names, never rendered. The count appears only
-  inside the conflict line (*"N clin_sig call(s) (of M compared) disagree with ClinVar"*), and no run here
-  produced a conflict: a third run authoring `pathogenic` on rs1421085, which ClinVar does hold a record for,
-  came back with the same two `unchecked` lines and no conflict. So what is measured is the `no_record` arm; the
-  `compared` count waits for a module whose authored call ClinVar contradicts.
+- **`clin_sig_comparison.compared`**, the sub-field the release note names, never rendered, and that is a
+  property of the line rather than of the run. The count appears only inside the conflict line (*"N clin_sig
+  call(s) (of M compared) disagree with ClinVar"*), so a module with no conflict never shows it. A third run
+  authoring `pathogenic` on rs1421085 produced no conflict, and a local `enrich_module` on that same copy says
+  why: `clin_sig_compared: 3`, `clin_sig_conflicts: []`, `clin_sig_no_record: 1`. Three values were compared and
+  ClinVar contradicted none of them. So the comparison does happen and is counted; what waits for a module whose
+  authored call ClinVar contradicts is the line that prints the count.
 - **The populated arm of `hla_assignment`** (a name the lists do know) cannot be reached while no instance
   operator has built the IPD-IMGT/HLA lists.
 - **A mixed `stored`/`live` `answer_usage` line**: every run here read `1 stored, 0 live`.

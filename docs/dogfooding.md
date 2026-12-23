@@ -14,12 +14,13 @@ is usable, and what is missing.
 
 ---
 
-## F318 — a GWAS pass that wrote 225 rows to disk reports `rows: null`, `covered: []` and `missing: []`
+## F318 — a failed GWAS pass reports `covered`, `missing` and `unanswered` as empty lists, beside integers that correctly read null
 
 **Found:** 2026-12-23 20:53-21:25Z, tester, plugin 0.48.54 (installed copy, own stdio server), live GWAS Catalog ·
-**Severity:** medium (the report denies a sidecar the same call wrote, and the sidecar is merge-not-clobber, so a
-re-run will not redo it) · **Status:** open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the
-three list fields' types in `models.py`). Asset `assets/gwas_failed_pass_lists`.
+**Severity:** medium (`unanswered` is the field this release added so an unchecked rsID is never read as an
+absent one, and on the one run where nothing could be checked it says none went unchecked) · **Status:** open;
+ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the three list fields' types in `models.py`).
+Asset `assets/gwas_failed_pass_lists`.
 
 Two runs on the same two-rsID module (rs1421085, and rs2152382691 which the Catalog holds nothing for), differing
 only in whether a study-facts call met the Catalog's rate limit:
@@ -29,19 +30,17 @@ only in whether a study-facts call met the Catalog's rate limit:
 | `success` | `false` | `true` |
 | `rows`, `requests_made`, `unparsed_effects` | `null`, `null`, `null` | `224`, `219`, `0` |
 | `covered` / `missing` / `unanswered` | `[]` / `[]` / `[]` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
-| `gwas_effects.csv` on disk | **written: 224 associations plus the `not_found` row** | the same 225 lines |
-
-The two files differ only in their `fetched_at` column. So the failed run did the work, wrote the table, and then
-reported no rows, no covered rsID and no missing one.
 
 The integers are deliberate, and right: the failure arm omits them, under a comment saying *"`0` would be a real
 answer… A counter that nothing counted is not a counter that counted nothing."* The same arm omits `covered`,
 `missing` and `unanswered` too — but those are `list[str]`, not `list[str] | None`, so omitting them yields `[]`,
-which is an answer rather than a silence. `unanswered` is the field this release added so an unchecked rsID is
-never read as an absent one; here it says none went unchecked on the run that could not say.
+which is an answer rather than a silence. Run 2 is the control: the lists do fill on the same module when the
+pass completes, so their emptiness in run 1 is not a fact about the module.
 
-What it costs the author: `gwas_effects.csv` is merge-not-clobber (the tool's own note says so), so a re-run after
-this report keeps the rows already written and the module quietly carries a table its report never mentioned.
+Two things this finding does **not** rest on. Whether a failed pass leaves a `gwas_effects.csv` behind is **not
+measured**: a file did appear under run 1's directory, and its rows are stamped a minute before run 1 began, so
+an earlier timed-out driver's orphaned server wrote it, not run 1. And run 1's 429 was probably self-inflicted —
+two passes of mine were reading the Catalog at once.
 
 Not the same as the timeout branch, which stays unmeasured: a 429 is not a page-read timeout, and nothing in our
 surface sets the Catalog's timeout, so provoking one means hammering EBI.
@@ -69,8 +68,9 @@ is not installed… Install it with `pip install 'just-dna-enricher[atlas]'`."*
 
 `plan_only` does reach the instance: the client appends it as a query parameter (`just_dna_registry/client.py`,
 *"sent only when asked, so an older server is not handed a word it ignores"*), so this is the instance's answer
-to a plan, not a flag we dropped — and a plan that only prices an interval should not need the Atlas client the
-refusal names.
+to a plan, not a flag we dropped. The leg was asked for, too: `remote_derive` sends `offline = not live` and
+`live` defaults to false, so the first run of this probe asked the plan offline; re-run with `live=true` and the
+same interval, the answer is identical, `status: failed` with the same sentence.
 
 The field's description is about the caching proxy's operator-gated legs, which is a different mechanism from the
 enricher the derive route runs server-side — but the field names the pass, by the same command name `passes`

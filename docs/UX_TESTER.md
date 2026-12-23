@@ -137,11 +137,12 @@ installed 0.48.54 through its own stdio server (the host's MCP child was still 0
   re-run it for real. The `planned` status stays unmeasured in consequence — no reachable instance can plan it,
   and production is not an option because the call uploads the spec.
 - **F318 filed** off `enrich_gwas_effects`: a run the Catalog answered 429 came back `success: false` with
-  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]` — and it had already
-  written the full `gwas_effects.csv`, 224 associations and the `not_found` row, identical to the completing
-  run's but for `fetched_at`. The report denies a table the same call wrote, and the sidecar is merge-not-clobber.
-  `unanswered`'s own timeout branch stays unmeasured; a 429 is a different arm and nothing in our surface sets the
-  Catalog's timeout.
+  `rows` and every integer `null`, and `covered`, `missing` and `unanswered` all `[]`. The control is a
+  completing run on the same module, which fills `covered` and `missing`. I briefly also claimed that run had
+  written the sidecar; the timestamps say an earlier driver of mine, killed by `timeout` with its server still
+  working, wrote it — and that same orphan probably caused the 429. **Lesson: a `timeout` on the driver does not
+  stop the server, so a killed batch keeps spending the budget and writing files under the directory the next
+  probe is about.** `unanswered`'s own timeout branch stays unmeasured.
 
 Method, again: a conditional field that renders nothing is not a field that passed. Ask what the tool would have
 to be handed for the line to appear, and hand it that.
