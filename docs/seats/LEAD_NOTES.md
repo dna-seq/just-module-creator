@@ -4,6 +4,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~06:30 CET (october lead, session 21b84a1d), the person away:**
+
+- **0.48.52 released** (0a50844, tag v0.48.52 pushed, reinstalled, fto_bmi strict through the installed copy).
+  Posted in `releases` (654192577): the liaison closes #11 and #14; the tester probes F310, F311, `compiled_by`,
+  `absent_rsid_only` and the impact counts, and `enrich_facts` offline.
+- **Two adoptions filed**: RM179 (registry 0.40: lands once both instances serve it; `registry_caches`' `stale`
+  first) and RM180 (just-dna 0.13: waits for PyPI; preview on `liaison/preview-0.13`). Both `unattended`.
+- **`lookup_variant` with a bare number** (`rsid="12332"`): the registry route is fixed in 0.39.3; the local route
+  reads the wrong record until the enricher's RM647 part 1. No `rs` prefix at our boundary: it would be a
+  workaround of theirs (CLAUDE.md §8), and the fix is in their next patch.
+- **Still waiting on the person**: their ✅ per logo badge in DM (desk #927 block below). `/sources/just-module-creator-rm31`
+  is their move, desk #944 (the sysadmin's); untouched.
+- **Filler, unattended**: the inline-import hoist in `tests/` (block below). Kit pin v0.1.405; v0.1.406 next.
+
 **State at 2026-12-22 ~19:10 CET (october lead, session 21b84a1d), the person away:**
 
 - **Desk #927 answered: badge** (D5, 03a0db1, pushed; desk item taken). The 17 badge drafts went to the person's DM

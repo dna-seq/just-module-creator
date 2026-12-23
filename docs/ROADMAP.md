@@ -14,6 +14,38 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM179 — adopt just-dna-registry 0.40
+
+**State:** `unattended`, built on a branch from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`); it lands
+on main once both instances serve 0.40 (the liaison says when), and the client lock moves in the same change.
+
+0.40.0 is on PyPI since 2026-12-23 04:52 UTC; both instances served 0.39.3 at 05:03. Its note,
+[INTEGRATION_0_40.md](https://github.com/dna-seq/just-dna-registry/blob/v0.40.0/docs/INTEGRATION_0_40.md), is the
+checklist (D4); the ledger is `docs/adoption/REGISTRY_0_40.md`, ours to write. The liaison's probe of our suite on its
+client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted in `docs/UPSTREAM_REGISTRY.md`):
+
+1. `registry_caches` counts only `present` as held, so a `stale` lane reads as unreachable and `stale_reason` is
+   dropped. This breaks us the moment an instance serves 0.40.
+2. The dry run reads clean where nothing was asked: `clin_sig_conflicts` without `clin_sig_comparison`; missed quotes
+   counted out of `quotes_authored` where the server counts `quotes_found` out of `quotes_checked`;
+   `frequencies.unanswered` unread; `missing_pmids` without the DOI-only counts.
+3. Parity: four `/check` legs on `registry_check`, `hint_litvar`, `/hint/variant`'s rsID-history fields, ClinVar
+   `panel_provenance` / `unjudged_links` on `remote_draft`, `hla_assignment` / `answer_usage`.
+
+## RM180 — adopt just-dna 0.13
+
+**State:** `waits until` 0.13 is on PyPI; a preview build on the liaison's `liaison/preview-0.13` (`568963f`) is
+`unattended` meanwhile.
+
+The compiler's note, complete for preview at `d537508f`, is the checklist (D4). Format first: a 0.12 format refuses
+every 0.13 `VerificationRecord` (RM560's `drafted_copies`), so a module enriched under 0.13 reaches us unreadable until
+we adopt. The liaison's probe: 1661 pass, 1 skip, 4 fail, all ours and all §3 items:
+`test_variant_impact_names_an_rsid_only_row_it_never_looked_up_as_ambiguous` and its neighbour (RM630's `unplaced`
+replaces our `absent_rsid_only`: take the field and `_absent_rsid_only` out), and two `test_write_quote.py` tests
+(RM634 reworded the open-access note: match `citation_not_open_access` on the code). Also owed: the RM616
+`GwasClient` stand-in, RM610 `plan_only`, RM611/615 `group_kinds` / `report`, RM612 `verify_lanes`; checks of RM593,
+RM562 `repeated_in_batch` and RM640; a `SYMPTOMS.md` entry for each of the four new warning codes.
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** unattended: desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
