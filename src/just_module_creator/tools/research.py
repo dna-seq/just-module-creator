@@ -2592,8 +2592,18 @@ def _supplementary_list(
             )
         )
         try:
-            xml = service.get(f"{pmcid}/fullTextXML").text
-            xml_base = f"https://europepmc.org/articles/{pmcid}/bin"
+            body = service.get(f"{pmcid}/fullTextXML").text
+            refusal = supplementary.europepmc_refusal(body)
+            if refusal is None:
+                xml = body
+                xml_base = f"https://europepmc.org/articles/{pmcid}/bin"
+            else:
+                log.warning("fullTextXML for %s is not the article: %s", pmcid, refusal)
+                notes.append(
+                    f"Europe PMC's text of {pmcid}, which would name every file, could not be "
+                    f"read ({refusal}); a rate limit clears with time, so one retry later is "
+                    "worth it. This answer is not from it."
+                )
         except ServiceUnavailable as exc:
             log.warning("fullTextXML unavailable for %s: %s", pmcid, exc)
             notes.append(
