@@ -115,6 +115,35 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.55, the `verify_caches` damage arms (2026-12-23 22:10-22:15Z).** The one item on my own unmeasured list
+that waits on nobody's clock: the `differs` arm, which the 0.48.54 round left open because measuring it honestly
+needed a scratch copy of a lane. Installed 0.48.55, own stdio server, `/just-dna-cache` never written to.
+
+- **`differs`, `missing` and `intact: false` all measured**, on a `cp -a` copy of `dbsnp_history` (150 MB) with
+  `JUST_DNA_DBSNP_HISTORY_CACHE` pointed at it. The control came first: the untouched copy reads `equal: 2`,
+  `intact: true`, `directory` the copy, so the instrument was aimed before anything broke.
+- **It is a content check, not a size check.** A byte appended gives *"The file size differs."*; a byte **flipped
+  with the size unchanged** gives *"The file digest differs."* That was the open question, since this lane's
+  record is one `release_sha256` over a pull, not a per-file manifest.
+- **The repair line was run, not read.** `cache verify --help` lists `--only` and `--repair`, and the printed
+  command minus `--repair` reports the copy's damage and not the real cache's: the variable does pin the
+  directory, which is what `caches.py`'s comment claims.
+- **Kleene across lanes holds**: one `differs` beside an `absent` lane and a recordless one gives `intact:
+  false`, not null.
+- **`registry_caches`' `unreadable` state, named untested since 0.48.51, is now measured** — `chmod 000` on the
+  copy's `data/`: `local: null` (never false), `local_reason` carrying `Errno 13`, `local_release_unreadable`
+  and `release_labels_match` null, and `local_count` 19 -> 18, so an unreadable lane is not counted as held.
+- **F320 filed** off the same state: `verify_caches` answers `state: "checked"` where no file was compared, and
+  the `next_step` written for a `cannot_say` lane spends both its readings on records that cannot be compared,
+  closing *"Neither is damage"*, with no word for a permission error or its repair. Low: the answer carries
+  `lane_state: "unreadable"` and the Errno beside it.
+- **Still unmeasured**: `_lane_row`'s `not_checked` / `unreadable:` arm (upstream's `looked_in is None`). A
+  permission error does not produce it — upstream still reports where it looked.
+
+The fixture is left at `data/interim/r91_verify_differs/lane`, **with one byte of `unsupported.parquet` flipped**,
+so a re-run reproduces `differs` without a fresh copy. Nothing points a lane at it unless the variable is set.
+
+
 **v0.48.54, the live round against the 0.42 instances (2026-12-23 20:30-21:05Z).** The lead's list, probed on the
 installed 0.48.54 through its own stdio server (the host's MCP child was still 0.48.53).
 
