@@ -50,3 +50,25 @@ Two things worth reading off this run beside the status:
 2. `next_step` on a `plan_only` run whose only pass failed is the generic dry-run step — *"Re-run with
    `dry_run=false` when you have decided"* — which on this instance would fail the same way. The plan's own
    outcome is in `passes_report` and nowhere in the step. Filed as **F317**.
+
+---
+
+## Recheck on 0.48.57 (2026-12-23 22:46Z): fixed
+
+Installed copy 0.48.57, own stdio server, the same call against the polygon — `spec_dir` the probe module,
+`namespace="test-sheep"`, `name="test_fto_plan_probe"`, `target="test"`, `plan_only=true`, `live=true`,
+`passes=["alphagenome expression"]`, and the interval this asset failed to write down the first time:
+`gene="FTO"`, `chrom="16"`, `start=53767000`, `end=53767100`, a 100-base window over rs1421085's GRCh38
+placement.
+
+The instance answers `failed` with the same `no Atlas client` detail, and `next_step` now carries it:
+
+> The plan was not made: `alphagenome expression` came back `failed`: no Atlas client, so nothing was queried …
+> A run without `plan_only` asks the same instance the same pass, so expect the same answer there until that
+> changes.
+
+**Seen, not filed.** The generic dry-run sentence (*"Re-run with `dry_run=false` when you have decided"*) still
+comes first, and the new sentence qualifies it two clauses later; a reader of the whole step is not misled, and
+splitting a step into per-arm orders is a bigger change than the reading is worth. The appended detail also ends
+in a doubled full stop (`… anyway..`), because the instance's own detail is a sentence. Both are wording, and
+neither changes what the step says is true.

@@ -14,6 +14,34 @@ is usable, and what is missing.
 
 ---
 
+## F321 — the fields the F318 fix did not take: a failed GWAS pass still reports 0 associations without an effect allele, and no units
+
+**Found:** 2026-12-23 22:44-22:46Z, tester, plugin 0.48.57 (installed copy, own stdio server), the failing arm
+provoked with `HTTPS_PROXY=http://127.0.0.1:9` so the Catalog is never reached ·
+**Severity:** low (two fields, beside seven that now read null, on a report whose `success: false` is in the
+same answer) · **Status:** open; ours (`tools/passes.py`'s `enrich_gwas_effects` failure arm, and the two
+fields' types in `models.py`). Asset `assets/gwas_failed_pass_lists`, the 0.48.57 recheck.
+
+F318 holds fixed: on a run that asked the Catalog nothing — the failure arm and the offline no-op alike —
+`rows`, `covered`, `missing`, `unanswered`, `requests_made`, `requests_saved`, `p_value_underflows`,
+`unparsed_effects` and `unusable` all read `null`. Two fields of the same report do not:
+
+| field | failed run | offline no-op | completing run, same module |
+|---|---|---|---|
+| `associations_without_effect_allele` | `0` | `0` | `38` |
+| `effect_units` | `[]` | `[]` | `['%', 'L', 'mmol/L', 'unit', 'z score', 'z-score']` |
+
+Both are declared without `| None` (`int`, `list[str]`), so the failure arm's omission yields the default
+rather than a silence — the same mechanism as F318's three lists. What they then say is an answer about
+associations that were never fetched: *no association lacked an effect allele* and *no units were seen*, on a
+run where none was read. The completing run (`study_facts=false`, two requests) is the control that makes them
+readable, and it is on the same module.
+
+The arm's own comment already states the rule it misses here: *"`0` would be a real answer… A counter that
+nothing counted is not a counter that counted nothing."*
+
+---
+
 ## F320 — the step written for a lane nobody could read names two causes, and neither of them is permissions
 
 **Found:** 2026-12-23 22:10-22:20Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of

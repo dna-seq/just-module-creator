@@ -39,3 +39,27 @@ every rsID did. Filed as **F318**.
 measured here**. Run 2 met no timeout, and run 1 met a 429, which is a different arm. Nothing in our surface sets
 the Catalog's page-read timeout, so provoking one means hammering EBI; it stays unmeasured, as the Europe PMC
 `errorBean` branch did before a rate limit arrived on its own.
+
+---
+
+## Recheck on 0.48.57 (2026-12-23 22:44-22:46Z): fixed, and two fields were left behind
+
+Installed copy 0.48.57, own stdio server. Both arms the fix names were measured, and **neither needed EBI to be
+hammered**: the failing arm was provoked by pointing `HTTPS_PROXY` at `127.0.0.1:9`, so the Catalog request is
+refused on this machine and the Catalog is never reached.
+
+| field | failed run (proxy refused) | offline no-op | completing run (`study_facts=false`) |
+|---|---|---|---|
+| `success` | `false` | `true`, `skipped_offline: true` | `true` |
+| `rows` | `null` | `null` | `224` |
+| `covered` / `missing` / `unanswered` | `null` / `null` / `null` | `null` / `null` / `null` | `["rs1421085"]` / `["rs2152382691"]` / `[]` |
+| `requests_made` | `null` | `0` | `2` |
+| `associations_without_effect_allele` | **`0`** | **`0`** | `38` |
+| `effect_units` | **`[]`** | **`[]`** | `['%', 'L', 'mmol/L', 'unit', 'z score', 'z-score']` |
+
+F318 itself holds fixed: the three lists are null in both states where nothing was asked.
+
+The last two rows are **F321**. They are the same shape the fix was about — `0` of 223 associations lacking an
+effect allele, and no units seen — stated about associations that were never fetched. The completing run is the
+control that makes them readable: there the two fields carry 38 and six units, so `0` and `[]` are not what this
+module looks like.

@@ -115,6 +115,24 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.57 recheck — F318 and F317 both hold fixed (2026-12-23 22:44-22:46Z), and F321 filed.** Installed copy
+0.48.57, own stdio server.
+
+- **F318 fixed, in both states, and the failing one cost EBI nothing**: `HTTPS_PROXY=http://127.0.0.1:9` makes
+  the Catalog request refuse on this machine, so the failure arm is provokable without hammering anyone. There
+  `covered`, `missing`, `unanswered` and every counter read `null`; the offline no-op reads the same with
+  `skipped_offline: true`. The control is a completing run with `study_facts=false` on the same module: two
+  requests, 224 rows, `covered: ["rs1421085"]`, `missing: ["rs2152382691"]`. **Method worth keeping: a refusing
+  local proxy is the polite way to measure any pass's failure arm.**
+- **F321 filed** off that same pair: `associations_without_effect_allele` still reads `0` and `effect_units`
+  `[]` on a run that fetched no association, where the control reads 38 and six units. Both are declared
+  without `| None`, which is the mechanism F318's lists had.
+- **F317 fixed**: `remote_derive(plan_only=true)` against the polygon now says *"The plan was not made:
+  `alphagenome expression` came back `failed`: no Atlas client…"* and *"A run without `plan_only` asks the same
+  instance the same pass, so expect the same answer there until that changes."* Seen and not filed: the generic
+  dry-run sentence still leads the step and the appended detail doubles a full stop. The asset now carries the
+  interval the first write-up left out (`FTO`, `16`, 53767000-53767100).
+
 **Where this seat works:** the worktree `.worktrees/tester-f272`, at the trunk's tip; its `data/interim/` holds
 the `r*` fixtures, while the probe driver `call.py` lives in the main clone's `data/interim/`. A session that
 starts in the main checkout finds the worktree with `git worktree list`.
