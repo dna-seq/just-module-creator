@@ -1025,17 +1025,13 @@ wheels = [
 
 [[package]]
 name = "just-dna-registry"
-version = "0.39.0"
-source = { registry = "https://pypi.org/simple" }
+version = "0.40.0"
+source = { git = "https://github.com/dna-seq/just-dna-registry?rev=8cae10dd052679a8003c099bff99b4a267e5adbb#8cae10dd052679a8003c099bff99b4a267e5adbb" }
 dependencies = [
     { name = "httpx" },
     { name = "just-dna-format" },
     { name = "python-dotenv" },
     { name = "typer" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/92/b2e96dd2ce50ed87bb66be7809a0154c40b0b51b371ca8ba131ba8e4c530/just_dna_registry-0.39.0.tar.gz", hash = "sha256:ea2a660dab0a6f7db811934d6d331d92c4b6f17b39f8340ad9c804e4e9d72fc3", size = 617158, upload-time = "2026-12-21T04:37:28.453Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/ff/0c4da12c16559cb6108f483d512a24520030680f31b20f86dba29faa6924/just_dna_registry-0.39.0-py3-none-any.whl", hash = "sha256:0d26cc8696f0de6525e33a99ab99d629c1ffa738e75eb435b20ee40635776ca5", size = 595917, upload-time = "2026-12-21T04:37:27.024Z" },
 ]
 
 [[package]]
@@ -1082,7 +1078,7 @@ requires-dist = [
     { name = "just-dna-compiler", specifier = ">=0.12.3,<0.13" },
     { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.12.3,<0.13" },
     { name = "just-dna-format", specifier = ">=0.12.3,<0.13" },
-    { name = "just-dna-registry", specifier = ">=0.39.0" },
+    { name = "just-dna-registry", git = "https://github.com/dna-seq/just-dna-registry?rev=8cae10dd052679a8003c099bff99b4a267e5adbb" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "platformdirs", specifier = ">=4.12.0" },
     { name = "pydantic", specifier = ">=2" },

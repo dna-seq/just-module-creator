@@ -241,3 +241,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
+
+# registry 0.40.0 client probe (throwaway branch, never main): the tag before PyPI.
+[tool.uv.sources]
+just-dna-registry = { git = "https://github.com/dna-seq/just-dna-registry", rev = "8cae10dd052679a8003c099bff99b4a267e5adbb" }
