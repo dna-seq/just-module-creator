@@ -2060,8 +2060,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         file **with its real extension**, which is authoritative — extensions are
         not guessable, and a peer-review PDF and a data workbook sit at adjacent
         indices. Otherwise the publisher's URL pattern is probed (Springer, BMC,
-        Nature, PLOS), which is the common case for a paper published this month,
-        and exactly when somebody is writing a module about it. The pattern is also
+        Nature, PLOS, and Elsevier by the PII Crossref names), which is the common
+        case for a paper published this month, and exactly when somebody is writing
+        a module about it. The pattern is also
         asked when the XML lists files no host serves, as for an NIH author
         manuscript (`NIHMS…` names); the listed names then go in `notes`. Every
         `url` listed was checked before it was listed; a `null` one is a real file
@@ -2601,7 +2602,11 @@ def _supplementary_list(
             )
 
     result = supplementary.inventory(
-        doi=doi, xml=xml, xml_base_url=xml_base, probe=_esm_service(services)
+        doi=doi,
+        xml=xml,
+        xml_base_url=xml_base,
+        probe=_esm_service(services),
+        elsevier_pii=lambda d: _elsevier_pii(services, d),
     )
     return SupplementaryList(
         doi=result.doi,
@@ -2622,6 +2627,31 @@ def _supplementary_list(
             for f in result.files
         ],
     )
+
+
+def _elsevier_pii(services: NetworkServices, doi: str) -> str | None:
+    """The article's PII from Crossref's ``alternative-id``; None when the record names none.
+
+    Upstream's ``CrossrefClient.work`` keeps no ``alternative-id``, so the record is read here,
+    paced like Crossref's polite pool. Raises ``ServiceUnavailable`` when Crossref cannot answer.
+    """
+    service = next(
+        (s for s in services._extra if s.name == "crossref_works"),  # noqa: SLF001 — ours
+        None,
+    ) or services.register(
+        HttpService(
+            name="crossref_works",
+            base_url="https://api.crossref.org/works",
+            gate=ServiceGate(interval=1.0),
+            headers={"User-Agent": f"just-module-creator (mailto:{services.contact_email()})"},
+        )
+    )
+    try:
+        message = service.get(f"/{doi}").json().get("message") or {}
+    except ValueError as exc:
+        # A maintenance page under HTTP 200 is not Crossref's answer.
+        raise ServiceUnavailable("crossref_works", "the answer was not Crossref JSON") from exc
+    return supplementary.pii_from_alternative_ids(message.get("alternative-id") or [])
 
 
 def _host_service(services: NetworkServices, url: str) -> HttpService:

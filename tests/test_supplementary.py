@@ -28,7 +28,7 @@ from openpyxl.cell.text import InlineFont
 
 from just_module_creator import net
 from just_module_creator import supplementary as S
-from just_module_creator.net import HttpService, ServiceGate, build_services
+from just_module_creator.net import HttpService, ServiceGate, ServiceUnavailable, build_services
 from just_module_creator.tools import passes, research
 
 
@@ -100,13 +100,14 @@ def test_an_unknown_publisher_is_not_determinable_and_never_none_published() -> 
     """The distinction the whole module exists for.
 
     Two agents recorded a surface limit as a fact about the world; collapsing these
-    two verdicts is how that happens. An Elsevier DOI must come back as a gap in
-    our coverage, naming the prefix, not as an article without supplements.
+    two verdicts is how that happens. A DOI under a prefix with no pattern (Oxford's
+    Human Molecular Genetics here) must come back as a gap in our coverage, naming the
+    prefix, not as an article without supplements.
     """
-    result = S.inventory(doi="10.1016/j.cell.2019.03.043", xml=None, xml_base_url=None, probe=None)
+    result = S.inventory(doi="10.1093/hmg/ddy271", xml=None, xml_base_url=None, probe=None)
     assert result.verdict == "not_determinable"
     assert result.verdict != "none_published"
-    assert "10.1016" in (result.why_not or "")
+    assert "10.1093" in (result.why_not or "")
     assert result.files == []
 
 
@@ -474,7 +475,7 @@ def test_a_jats_name_is_addressed_on_the_publishers_host_never_europe_pmcs() -> 
         "41588_2019_358_MOESM3_ESM.xlsx"
     )
     assert plos == S.plos_url(_PLOS_DOI, "s002")
-    # Elsevier: no host we can address, so no URL rather than a guessed one.
+    # Elsevier: its host is keyed on the PII, which a JATS name does not carry, so no URL.
     assert S.resolve_url("10.1016/j.ajhg.2018.11.008", "mmc2.xlsx") is None
 
 
@@ -1501,3 +1502,103 @@ async def test_a_workbook_outside_the_workspace_is_refused(make_client, tmp_path
         )
     assert refused.is_error
     assert "outside the configured workspace" in refused.content[0].text
+
+
+#: Nethander 2022 (Cell Reports Medicine) and the PII Crossref lists for it, read 2026-12-23.
+_NETHANDER = "10.1016/j.xcrm.2022.100776"
+_NETHANDER_PII = "S2666379122003317"
+
+
+def test_crossrefs_alternative_ids_give_the_pii_and_nothing_else() -> None:
+    assert S.pii_from_alternative_ids([_NETHANDER_PII]) == _NETHANDER_PII
+    assert S.pii_from_alternative_ids(["100776", "s0092867419303447"]) == "S0092867419303447"
+    assert S.pii_from_alternative_ids(["100776"]) is None
+    assert S.pii_from_alternative_ids([]) is None
+
+
+def test_an_elsevier_paper_is_found_on_its_cdn_by_the_pii_crossref_names(monkeypatch) -> None:
+    routes = {
+        S.elsevier_url(_NETHANDER_PII, 1, "pdf"): httpx.Response(200),
+        S.elsevier_url(_NETHANDER_PII, 2, "xlsx"): httpx.Response(
+            200, headers={"content-length": "52311"}
+        ),
+    }
+    probe = _host(routes, monkeypatch)
+    asked: list[str] = []
+    result = S.inventory(
+        doi=_NETHANDER,
+        xml=None,
+        xml_base_url=None,
+        probe=probe,
+        elsevier_pii=lambda doi: asked.append(doi) or _NETHANDER_PII,
+    )
+    assert asked == [_NETHANDER]
+    assert (result.verdict, result.rung, result.publisher) == (
+        "found",
+        "publisher_pattern",
+        "Elsevier",
+    )
+    assert [(f.name, f.extension) for f in result.files] == [
+        (f"1-s2.0-{_NETHANDER_PII}-mmc1.pdf", "pdf"),
+        (f"1-s2.0-{_NETHANDER_PII}-mmc2.xlsx", "xlsx"),
+    ]
+    assert result.files[1].url == (
+        f"https://ars.els-cdn.com/content/image/1-s2.0-{_NETHANDER_PII}-mmc2.xlsx"
+    )
+    assert result.files[1].size_bytes == 52311
+
+
+def test_an_elsevier_paper_without_a_pii_is_a_gap_never_an_absence(monkeypatch) -> None:
+    probe = _host({}, monkeypatch)
+    result = S.inventory(
+        doi=_NETHANDER, xml=None, xml_base_url=None, probe=probe, elsevier_pii=lambda _doi: None
+    )
+    assert result.verdict == "not_determinable"
+    assert "PII" in (result.why_not or "")
+    # Without a PII there is no key to ask the host for.
+    assert probe.asked == []  # type: ignore[attr-defined]
+
+
+def test_an_unreachable_crossref_is_said_as_unreachable(monkeypatch) -> None:
+    def down(_doi: str) -> str | None:
+        raise ServiceUnavailable("crossref_works", "HTTP 503")
+
+    result = S.inventory(
+        doi=_NETHANDER,
+        xml=None,
+        xml_base_url=None,
+        probe=_host({}, monkeypatch),
+        elsevier_pii=down,
+    )
+    assert result.verdict == "not_determinable"
+    assert "could not be asked" in (result.why_not or "")
+    assert "HTTP 503" in (result.why_not or "")
+
+
+def test_offline_elsevier_is_not_determinable() -> None:
+    result = S.inventory(
+        doi=_NETHANDER, xml=None, xml_base_url=None, probe=None, elsevier_pii=lambda _d: "x"
+    )
+    assert result.verdict == "not_determinable"
+    assert "Offline" in (result.why_not or "")
+
+
+def test_an_elsevier_paper_whose_listed_files_no_host_serves_falls_back_to_the_cdn(
+    monkeypatch,
+) -> None:
+    """The XML lists only deposit names no host serves; Elsevier's own files come from its CDN.
+
+    The deposit list is the suite's real NIH one, borrowed: what is tested is the fallback, which
+    reads the listed names only to say they were not served.
+    """
+    routes = {S.elsevier_url(_NETHANDER_PII, 1, "xlsx"): httpx.Response(200)}
+    result = S.inventory(
+        doi=_NETHANDER,
+        xml=_DEPOSIT_XML,
+        xml_base_url=_DEPOSIT_BASE,
+        probe=_host(routes, monkeypatch),
+        elsevier_pii=lambda _doi: _NETHANDER_PII,
+    )
+    assert (result.verdict, result.rung) == ("found", "publisher_pattern")
+    assert [f.name for f in result.files] == [f"1-s2.0-{_NETHANDER_PII}-mmc1.xlsx"]
+    assert any("NIHMS977254-supplement-1.pdf" in n for n in result.notes)
