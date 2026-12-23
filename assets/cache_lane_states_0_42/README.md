@@ -24,12 +24,12 @@ release_differs: ["pharmvar", "strchive", "mitomap", "mitomap_miss"]
 Each of the four reads `local: true` with `release_labels_match: false`, both labels named
 (`strchive_v2.29.1` here against the instance's `strchive_v2.28.0`, `pharmvar_snapshot_9885ab99972d` against
 `pharmvar_snapshot_1fa9908b2626`, and so on). The row names both releases rather than deciding which is newer,
-which is the honest shape: two of the four labels are opaque hashes with no order, and `mitomap_miss`'s is a
+which is the honest shape: `pharmvar`'s label is an opaque hash with no order at all, and `mitomap_miss`'s is a
 join of three dates that moved in both directions.
 
-`registry_caches` also now requires `target`, like every other catalog read; called without it the tool refuses
-with a missing-argument error rather than guessing an instance. (Measured on 0.48.54 only; the 0.48.53 copy was
-not asked.)
+`registry_caches` requires `target`, like every other catalog read; called without it the tool refuses with a
+missing-argument error rather than guessing an instance. Not new in 0.48.54: the 0.48.53 copy's signature is the
+same.
 
 ## `verify_caches` is upstream's `verify_lanes`, and an absent lane names where it looked
 
@@ -53,3 +53,18 @@ pulled lane without a manifest. Neither was provoked on the real cache at `/just
 touched; measuring `differs` honestly means a truncated scratch copy of the 157 MB `dbsnp_history` lane and the
 env override pointed at it. So what is shown here is the absent arm and the null `intact`, not the comparison
 itself.
+
+### The control: a lane that is held, and one that is not, in the same call
+
+`verify_caches(lanes=["dbsnp_history", "ensembl_rsid_index", "acmg"])` with no override, against the real cache:
+
+| lane | `state` | `directory` | answers |
+|---|---|---|---|
+| `dbsnp_history` | `checked` | `/just-dna-cache/dbsnp_history` | 4, none a problem |
+| `acmg` | `checked` | `/just-dna-cache/acmg_sf` | 4, one `cannot_say` |
+| `ensembl_rsid_index` | `absent` | `/just-dna-cache/ensembl_rsid_index` | none; *"no snapshot where the lane looks, so nothing was compared"* |
+
+`totals` reads `equal: 2, differs: 0, missing: 0, cannot_say: 1`, and **`intact` is `null`** again — the right
+answer with one lane absent and one file unanswerable, where `true` would have been the finding. The `checked`
+arm therefore is measured, and so is the lane whose directory the env override moved; `differs` is still not,
+and measuring it honestly means a truncated copy of a lane under `data/interim/`, never the real cache.
