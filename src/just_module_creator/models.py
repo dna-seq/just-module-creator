@@ -3779,6 +3779,15 @@ class CheckComparison(BaseModel):
     right_findings: int | None = None
     left_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
     right_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
+    left_drafted_copies: int | None = Field(
+        default=None,
+        description="Rows the check left out as copies of the release it compared with "
+        "(format 0.13), outside `subjects`. `0` none were copies; null not reported: a record "
+        "written before 0.13, or a skipped check. Not part of the verdict.",
+    )
+    right_drafted_copies: int | None = Field(
+        default=None, description="The same, on the right side."
+    )
 
 
 class MetadataDelta(BaseModel):

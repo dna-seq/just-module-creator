@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 import just_dna_registry.models.api as registry_api
+import just_dna_registry.services.passes as registry_passes
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
@@ -2195,7 +2196,7 @@ async def test_a_remote_route_says_a_contract_skew_is_the_instance_not_the_spec(
         (
             {},
             {"passes": None, "offline": True, "gene": None, "chrom": None}
-            | {"start": None, "end": None},
+            | {"start": None, "end": None, "plan_only": False},
         ),
         (
             {
@@ -2213,6 +2214,7 @@ async def test_a_remote_route_says_a_contract_skew_is_the_instance_not_the_spec(
                 "chrom": "2",
                 "start": 135850000,
                 "end": 135852000,
+                "plan_only": False,
             },
         ),
     ],
@@ -2265,6 +2267,67 @@ async def test_remote_derive_passes_registry_030s_options_and_reports_each_pass(
 
     assert seen == expected
     assert report.passes_report == passes_block
+
+
+def test_every_pass_status_the_registry_writes_is_one_remote_derive_knows() -> None:
+    """`proxy._PASS_STATUSES` is held to the registry's own `PassOutcome(command, status, …)`
+    calls, read off its installed source: a status it adds fails here instead of reaching
+    an author as a run."""
+    written = set(
+        re.findall(
+            r'PassOutcome\(\s*(?:"[^"]+"|\w+)\s*,\s*"([a-z_]+)"',
+            inspect.getsource(registry_passes),
+        )
+    )
+    assert {"ran", "planned"} <= written, "the instrument"
+    assert written == set(proxy._PASS_STATUSES)
+
+
+async def test_remote_derive_plans_the_expression_pass_and_reads_an_unknown_status_as_not_run(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.42: `plan_only` reaches the client, the pass comes back `planned` with its
+    cost (the producer's sentence, `services/passes.py`), and a status the client does not
+    know is read as did-not-run. `plan_only` without the expression pass is refused, since
+    a stray argument is refused rather than ignored."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    passes_block = [
+        {
+            "command": "alphagenome expression",
+            "status": "planned",
+            "tables": [],
+            "detail": "2,000 bp is 6,000 variants, about 90 s of Atlas time; nothing was asked",
+        },
+        {"command": "gwas", "status": "deferred", "tables": [], "detail": "a later release"},
+    ]
+    report_bytes = json.dumps({"files_absent": [], "passes": passes_block}).encode()
+    archive = _archive({"check.json": report_bytes})
+    seen: dict[str, Any] = {}
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            seen.update(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_lactose"}
+    interval = {"gene": "LCT", "chrom": "2", "start": 135850000, "end": 135852000}
+    async with make_client(settings) as client:
+        report = (
+            await client.call_tool(
+                "remote_derive",
+                {**base, **interval, "passes": ["alphagenome expression", "gwas"],
+                 "live": True, "plan_only": True},
+            )
+        ).data
+        with pytest.raises(ToolError, match="plan_only"):
+            await client.call_tool(
+                "remote_derive", {**base, "passes": ["gwas"], "plan_only": True}
+            )
+    assert seen["plan_only"] is True
+    assert "was planned, not run: 2,000 bp is 6,000 variants" in report.next_step
+    assert "status this client does not know (deferred)" in report.next_step
 
 
 class _LaneStub:
