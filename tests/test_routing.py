@@ -26,11 +26,13 @@ import just_dna_registry.models.api as registry_api
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.enrich.build_declaration import read_draft_spec
 from just_dna_enricher.key_compare import lane_compare
 from just_dna_enricher.lookup import RsidStatus, VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.findings import CodedWarning
 from just_dna_format.layout import sidecar_write_path
+from just_dna_format.spec import PanelProvenance
 from just_dna_registry.client import RegistryClient, VersionMismatchError
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
@@ -1927,6 +1929,74 @@ async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warning
     assert report.warnings == [warning]
     assert report.lanes_read == ["civic"] and report.skipped is False
     assert "read `warnings`" in report.next_step
+
+
+async def test_a_registry_draft_reads_what_0_40_and_0_42_added_and_carries_clinvars_panel(
+    monkeypatch, make_client, spec_dir
+):
+    """Registry 0.42 splits a repeat within the draft (`repeated_in_batch`) from a key the spec
+    already held, counts a status the client does not know under `other`, and names CIViC's
+    folds; 0.40 sent ClinVar's `unjudged_links` and `panel_provenance`, which upstream leaves
+    writing to the caller. The block goes into module_spec.yaml the way `draft_from_clinvar`
+    writes it: read back and logged. Built in the producer's shape (`services/drafting.py`)."""
+    panel = PanelProvenance(
+        genes=["MCM6", "LCT"], genes_unmatched=["LCT"],
+        significance=["likely_pathogenic", "pathogenic"],
+    )
+    report_json = {
+        **_producer_report(
+            [{"csv": "variants.csv", "added": 2, "already_present": 1,
+              "repeated_in_batch": 3, "other": {"superseded": 1}}],
+            needs=[],
+        ),
+        "source": "clinvar",
+        "unjudged_links": 5,
+        "folded_variants": None,
+        "folded_studies": None,
+        "panel_provenance": panel.model_dump(mode="json"),
+    }
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({"draft-report.json": json.dumps(report_json).encode()})
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(spec_dir), "source": "clinvar", "dry_run": False}
+            )
+        ).data
+    (table,) = report.tables
+    assert (table.already_present, table.repeated_in_batch) == (1, 3)
+    assert table.other == {"superseded": 1} and "superseded" in report.next_step
+    assert (report.unjudged_links, report.folded_variants, report.folded_studies) == (5, None, None)
+    assert report.panel_provenance_status == "written"
+    config = read_draft_spec(spec_dir, reading=("panel", "panel_provenance"))
+    assert config is not None and config.panel_provenance == panel
+    assert "remote_draft" in (spec_dir / "logs" / "authoring.log").read_text()
+
+
+async def test_a_draft_from_an_older_registry_reads_its_new_counts_as_not_counted(
+    monkeypatch, make_client, tmp_path
+):
+    """A 0.39 instance sends neither key: null, never zero, and no panel block is carried."""
+    report_json = _producer_report([{"csv": "variants.csv", "added": 1}], needs=[])
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({"draft-report.json": json.dumps(report_json).encode()})
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(tmp_path), "source": "civic", "dry_run": False}
+            )
+        ).data
+    assert report.tables[0].repeated_in_batch is None and report.tables[0].other == {}
+    assert (report.unjudged_links, report.panel_provenance_status) == (None, None)
 
 
 @pytest.mark.parametrize(

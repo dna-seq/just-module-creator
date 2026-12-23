@@ -43,6 +43,7 @@ from just_dna_format.layout import (
     SidecarCollision,
     sidecar_write_path,
 )
+from just_dna_format.spec import PanelProvenance
 from just_dna_registry import RegistryError
 from just_dna_registry.specfiles import (
     DERIVED_FILES,
@@ -51,7 +52,7 @@ from just_dna_registry.specfiles import (
 )
 from mcp.types import ToolAnnotations
 
-from just_module_creator import routing
+from just_module_creator import panelspec, routing
 from just_module_creator.auth import resolve_api_key, unauthenticated_result
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
@@ -900,7 +901,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         directory**: drafting is append-only, so drafting twice into one tree puts
         corrected rows beside the ones they supersede,
         and `already_present` and `differs` are how that shows up. `dry_run` defaults to
-        true, which is the documented first move.
+        true, which is the documented first move. A ClinVar draft's `panel_provenance:`
+        block goes into module_spec.yaml as `draft_from_clinvar` writes it, read back and
+        logged.
 
         Every parameter is per source and a stray one is **refused rather than ignored**
         — `min_evidence_level` with `source="clinvar"` is an error, because a silently
@@ -1005,6 +1008,16 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     k: int(t.get(k) or 0)
                     for k in ("added", "already_present", "differs", "appended_unkeyed", "invalid")
                 },
+                # Registry 0.42 (format 0.13, RM562): a repeat within this draft, apart from
+                # `already_present`; absent from an older instance, so null, never zero.
+                repeated_in_batch=int(t["repeated_in_batch"])
+                if t.get("repeated_in_batch") is not None
+                else None,
+                other={
+                    str(k): int(v)
+                    for k, v in sorted((t.get("other") or {}).items())
+                    if v is not None
+                },
             )
             for t in (report.get("tables") or [])
             if isinstance(t, dict)
@@ -1047,6 +1060,29 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 return None
             return {str(k): (int(v) if v is not None else None) for k, v in sorted(raw.items())}
 
+        def _count(key: str) -> int | None:
+            raw = report.get(key)
+            return int(raw) if isinstance(raw, int) else None
+
+        unknown = sorted({k for t in tables for k in t.other})
+        if unknown:
+            next_step += (
+                f" Rows came back under a status this client does not know "
+                f"({', '.join(unknown)}): counted in each table's `other`, never dropped."
+            )
+        # Registry 0.40: ClinVar's `panel_provenance`, which upstream leaves writing to the
+        # caller. Carried into module_spec.yaml exactly as `draft_from_clinvar` carries it.
+        panel_raw = report.get("panel_provenance")
+        panel_status: str | None = None
+        if isinstance(panel_raw, dict):
+            if dry_run:
+                panel_status = "preview"
+            else:
+                carried = panelspec.carry(
+                    target_dir, PanelProvenance.model_validate(panel_raw), by="remote_draft"
+                )
+                panel_status = f"{carried.status}: {carried.why}" if carried.why else carried.status
+
         withheld = _account("withheld")
         unconsulted = (withheld or {}).get("caid_unresolved")
         if unconsulted:
@@ -1067,6 +1103,11 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             warnings=warnings,
             withheld=withheld,
             withheld_brackets=_account("withheld_brackets"),
+            unjudged_links=_count("unjudged_links"),
+            folded_variants=_count("folded_variants"),
+            folded_studies=_count("folded_studies"),
+            panel_provenance=panel_raw if isinstance(panel_raw, dict) else None,
+            panel_provenance_status=panel_status,
             lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
             skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,

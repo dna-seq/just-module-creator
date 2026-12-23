@@ -4308,9 +4308,20 @@ class DraftTableCounts(BaseModel):
     csv: str
     added: int = 0
     already_present: int = 0
+    repeated_in_batch: int | None = Field(
+        default=None,
+        description="Rows this same draft repeated under a key it had just written (registry "
+        "0.42, format 0.13), dropped without comparing their cells. Null from an older "
+        "instance, which counted them in `already_present`.",
+    )
     differs: int = 0
     appended_unkeyed: int = 0
     invalid: int = 0
+    other: dict[str, int] = Field(
+        default_factory=dict,
+        description="Rows under a status this plugin's registry client does not know yet, by "
+        "upstream's own name: counted, never dropped.",
+    )
 
 
 class DraftArchiveReport(BaseModel):
@@ -4329,9 +4340,10 @@ class DraftArchiveReport(BaseModel):
         "carried no per-table counts: not counted, never zero."
     )
     already_present: int | None = Field(
-        description="Rows whose key was already taken, by a row the spec carried or by an "
-        "earlier row of this same draft; a repeat is dropped without comparing its cells. "
-        "Null as for `added`."
+        description="Rows whose key a row the spec carried already took; a repeat is dropped "
+        "without comparing its cells. From registry 0.42 a repeat within this same draft is "
+        "counted apart, as each table's `repeated_in_batch`; an older instance counted both "
+        "here. Null as for `added`."
     )
     differs: int | None = Field(
         description="Rows where the source disagrees with something you authored, **left "
@@ -4359,6 +4371,32 @@ class DraftArchiveReport(BaseModel):
         default=None,
         description="MITOMAP's second account, beside `withheld`: rated rows in a bracket the "
         "drafter does not map. Null when the report carried none.",
+    )
+    unjudged_links: int | None = Field(
+        default=None,
+        description="ClinVar only: citation links kept although ClinVar does not say what "
+        "they support. Null for another drafter or an instance older than registry 0.40.",
+    )
+    folded_variants: int | None = Field(
+        default=None,
+        description="CIViC only: evidence items that share a `variants.csv` row with another, "
+        "so they are in the table although no row counts them. Null for a drafter that folds "
+        "nothing.",
+    )
+    folded_studies: int | None = Field(
+        default=None,
+        description="CIViC only: the same for `studies.csv` rows. Null as for `folded_variants`.",
+    )
+    panel_provenance: dict[str, Any] | None = Field(
+        default=None,
+        description="ClinVar only: the `panel_provenance:` block the registry's drafter "
+        "returned (registry 0.40), as for `draft_from_clinvar`.",
+    )
+    panel_provenance_status: str | None = Field(
+        default=None,
+        description="ClinVar only: `written` (into module_spec.yaml, read back, logged), "
+        "`unchanged`, `withheld: <why>` (an authored significance that differs is yours to "
+        "settle), or `preview` on a dry run. Null when the report carried no block.",
     )
     lanes_read: list[str] = Field(
         default_factory=list, description="The snapshot lanes the registry drafted from."
