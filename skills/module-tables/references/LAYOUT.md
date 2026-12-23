@@ -182,6 +182,12 @@ spelling** (so `licensing.csv`, never `sources.csv`), plus `resolution.csv`, plu
 once `manifest.derived` attested the file and a downloader therefore received it. The folder is created
 only if something actually lands in it, so a module with no sidecars gets no empty directory.
 
+**`draft_rows.csv` stays behind (0.13, RM560).** A drafter writes it into the spec directory: which rows a draft
+copied from which record, so a later check can leave a source's own copies out of its comparison
+(`drafted_copies`). It is a recognised spec file and an upload carries it, but it is never in the artifact and never
+in a download (`registry_validate` and `registry_check` say so in `info`). Keep your own copy: a module rebuilt from a
+download has none, and its checks then count drafted copies as independent agreement.
+
 ### Five properties of the split, each of which someone has got wrong
 
 1. **`manifest.derived[]` names bare filenames** — `resolution.csv`, never `derived/resolution.csv`.

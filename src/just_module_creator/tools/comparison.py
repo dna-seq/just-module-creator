@@ -681,6 +681,8 @@ def _check_rows(diffs: list[compare.CheckDiff]) -> list[CheckComparison]:
             right_findings=c.right.findings if c.right else None,
             left_skipped=c.left.skipped if c.left else None,
             right_skipped=c.right.skipped if c.right else None,
+            left_drafted_copies=c.left.drafted_copies if c.left else None,
+            right_drafted_copies=c.right.drafted_copies if c.right else None,
         )
         for c in diffs
     ]

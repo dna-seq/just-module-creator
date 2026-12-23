@@ -15,9 +15,9 @@ from typing import Any
 import pytest
 from conftest import offline_settings
 from just_dna_enricher.answer_store import AnswerRun
-from just_dna_enricher.identifiers import GeneStatus
+from just_dna_enricher.identifiers import GeneStatus, TraitStatus
 from just_dna_enricher.literature import LiteratureResult
-from just_dna_enricher.lookup import CitationHint, LookupClients, TraitStatus, VariantHint
+from just_dna_enricher.lookup import CitationHint, LookupClients, VariantHint
 
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes, research

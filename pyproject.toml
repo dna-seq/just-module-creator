@@ -80,8 +80,8 @@ dependencies = [
     # floors format 0.12.3, whose only move is the release record. It carries our S234 (#14,
     # RM621), S231 (RM619), S240 (RM627), the U+2212 half of S239 (RM626) and the enricher items
     # below; its release record measured no move over 24 reference modules.
-    "just-dna-compiler>=0.12.3,<0.13",
-    "just-dna-format>=0.12.3,<0.13",
+    "just-dna-compiler>=0.13.0,<0.14",
+    "just-dna-format>=0.13.0,<0.14",
     # 0.8.7 for RM444: `lookup_old_assembly`'s trimmed `next_step` (F152) leaves the
     # `ref`/`alts` and overlap wording to upstream's own message, which 0.8.6 lacks.
     # 0.8.8 for RM445: a pull put the hub's release label over kept files it never fetched,
@@ -94,7 +94,7 @@ dependencies = [
     # >=0.12.3: S243 (RM631, a multi-allelic rsID in a gnomAD batch no longer loses the whole
     # link), S242 (RM630, the AlphaGenome check places rsID-only rows), S233 (RM622) and S244
     # (the AVI warning names `cache pull`). It floors duckdb >=1.3.0; our `<2` cap below stands.
-    "just-dna-enricher[atlas]>=0.12.3,<0.13",
+    "just-dna-enricher[atlas]>=0.13.0,<0.14",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling
@@ -143,7 +143,7 @@ dependencies = [
     # 0.39.0 (on PyPI 2026-12-21) floors the trio `>=0.12.1,<0.13`, so it moves with the 0.12
     # adoption and the trial override on format comes out; it adds `lane_range` (RM156) and
     # recognises all three 0.12 tables in `specfiles.py` (D2).
-    "just-dna-registry>=0.39.0",
+    "just-dna-registry>=0.42.0,<0.43",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.
@@ -241,3 +241,4 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
+

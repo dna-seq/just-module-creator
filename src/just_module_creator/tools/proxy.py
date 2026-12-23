@@ -43,6 +43,7 @@ from just_dna_format.layout import (
     SidecarCollision,
     sidecar_write_path,
 )
+from just_dna_format.manifest import PanelProvenance
 from just_dna_registry import RegistryError
 from just_dna_registry.specfiles import (
     DERIVED_FILES,
@@ -51,7 +52,7 @@ from just_dna_registry.specfiles import (
 )
 from mcp.types import ToolAnnotations
 
-from just_module_creator import routing
+from just_module_creator import panelspec, routing
 from just_module_creator.auth import resolve_api_key, unauthenticated_result
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
@@ -80,12 +81,12 @@ _WHOLE_REWRITE = frozenset({"clin_sig_concordance.csv", "clin_sig_authority_call
 _ARCHIVE_PREFIX = "derived/"
 
 
-#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39), and those left out with the
-#: reason; `tests/test_routing.py` holds the two to the model, so a field the registry adds
-#: arrives as a failing test rather than as a silently dropped answer.
+#: `CacheLaneStatus` fields `_lane_rows` reads (registry 0.39; `stale_reason` 0.40), and those
+#: left out with the reason; `tests/test_routing.py` holds the two to the model, so a field the
+#: registry adds arrives as a failing test rather than as a silently dropped answer.
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
-     "provision_lanes", "provision_mb", "release", "release_unreadable"}
+     "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason"}
 )
 LANE_LEFT_OUT: dict[str, str] = {
     "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
@@ -121,8 +122,12 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
         # Registry 0.39 (E1): an instance that could not inspect a lane says so as
         # `state: unreadable` with the cause and remedy beside it. That comes first: it is
         # why the lane is not held there, which outranks why it could not be fetched again.
+        # Registry 0.40: beside `state: stale`, why the lane no longer matches its parents,
+        # naming each moved parent. It is why the lane is held but out of date, which says
+        # more to the reader than why it could not be fetched again.
         return (
             getattr(far, "unreadable_reason", None)
+            or getattr(far, "stale_reason", None)
             or getattr(far, "licence_skip", None)
             or getattr(far, "route_reason", None)
         )
@@ -333,6 +338,16 @@ def _absent_from(report: bytes) -> list[str] | None:
     if not isinstance(listed, list):
         return None
     return sorted({str(item) for item in listed})
+
+
+#: The pass whose cost `plan_only` asks about (registry 0.42).
+_EXPRESSION_PASS = "alphagenome expression"
+
+#: Every `passes[].status` the registry writes as of 0.42 (`services/passes.py`'s
+#: `PassOutcome`s). One outside it is read as did-not-run, as the registry's note says.
+_PASS_STATUSES: frozenset[str] = frozenset(
+    {"ran", "skipped", "failed", "unavailable", "retired", "planned"}
+)
 
 
 def _passes_from(archive: bytes) -> list[dict] | None:
@@ -653,6 +668,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         chrom: str | None = None,
         start: int | None = None,
         end: int | None = None,
+        plan_only: bool = False,
         ctx: Context | None = None,
     ) -> DerivedTreeReport:
         """Enrich a spec on a registry that holds the snapshots, and install the result.
@@ -688,8 +704,10 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         bound score, up to three per unplaced term, and refuses past your budget with
         nothing spent.
         `alphagenome expression` scores one interval
-        (`gene`, `chrom`, `start`, `end`) where the operator enabled it. A spec too broken
-        to enrich is a refusal here rather than an empty archive.
+        (`gene`, `chrom`, `start`, `end`) where the operator enabled it; with
+        `plan_only=true` (registry 0.42) it says what the interval would cost, status
+        `planned`, and asks nothing. A spec too broken to enrich is a refusal here rather
+        than an empty archive.
         """
         if offline_for(settings, False):
             raise ToolError(
@@ -706,6 +724,14 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         source = resolve_dir(spec_dir, settings)
         if not source.is_dir():
             raise ToolError(f"{source} is not a directory.")
+        if plan_only and _EXPRESSION_PASS not in (passes or []):
+            # A stray argument is refused rather than ignored: the plan is the expression
+            # pass's alone, and a run without it would answer a question nobody asked.
+            raise ToolError(
+                f"`plan_only` plans the `{_EXPRESSION_PASS}` pass and nothing else: add it to "
+                "`passes` with its interval (`gene`, `chrom`, `start`, `end`), or drop "
+                "`plan_only`."
+            )
 
         # The derived route is bearer-gated: resolve the token the same way the
         # registry write tools do, or the server answers 401 missing_bearer_token.
@@ -729,6 +755,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     chrom=chrom,
                     start=start,
                     end=end,
+                    plan_only=plan_only,
                 )
             )
         except Exception as exc:  # noqa: BLE001 — upstream's error text is the answer
@@ -839,6 +866,28 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             )
         )
 
+        passes_report = _passes_from(archive)
+        # Registry 0.42: `planned` joined the statuses, and its note says to read one this
+        # client does not know as did-not-run, never as a run.
+        unknown = sorted(
+            {
+                str(entry.get("status"))
+                for entry in passes_report or []
+                if entry.get("status") not in _PASS_STATUSES
+            }
+        )
+        if unknown:
+            next_step += (
+                f" A pass came back with a status this client does not know ({', '.join(unknown)}):"
+                " read it as did not run."
+            )
+        planned = [e for e in passes_report or [] if e.get("status") == "planned"]
+        if planned:
+            next_step += (
+                f" `{_EXPRESSION_PASS}` was planned, not run: {planned[0].get('detail')}. Drop "
+                "`plan_only` to score the interval."
+            )
+
         return DerivedTreeReport(
             spec_dir=str(source),
             target=target,
@@ -846,7 +895,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             capture_dir=str(capture) if capture else None,
             decisions=lines,
             not_produced=absent,
-            passes_report=_passes_from(archive),
+            passes_report=passes_report,
             dry_run=dry_run,
             validation_errors=[],
             notes=[f"archive carried {m}" for m in sorted(extras)],
@@ -896,7 +945,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         directory**: drafting is append-only, so drafting twice into one tree puts
         corrected rows beside the ones they supersede,
         and `already_present` and `differs` are how that shows up. `dry_run` defaults to
-        true, which is the documented first move.
+        true, which is the documented first move. A ClinVar draft's `panel_provenance:`
+        block goes into module_spec.yaml as `draft_from_clinvar` writes it, read back and
+        logged.
 
         Every parameter is per source and a stray one is **refused rather than ignored**
         — `min_evidence_level` with `source="clinvar"` is an error, because a silently
@@ -1001,6 +1052,16 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     k: int(t.get(k) or 0)
                     for k in ("added", "already_present", "differs", "appended_unkeyed", "invalid")
                 },
+                # Registry 0.42 (format 0.13, RM562): a repeat within this draft, apart from
+                # `already_present`; absent from an older instance, so null, never zero.
+                repeated_in_batch=int(t["repeated_in_batch"])
+                if t.get("repeated_in_batch") is not None
+                else None,
+                other={
+                    str(k): int(v)
+                    for k, v in sorted((t.get("other") or {}).items())
+                    if v is not None
+                },
             )
             for t in (report.get("tables") or [])
             if isinstance(t, dict)
@@ -1043,6 +1104,29 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 return None
             return {str(k): (int(v) if v is not None else None) for k, v in sorted(raw.items())}
 
+        def _count(key: str) -> int | None:
+            raw = report.get(key)
+            return int(raw) if isinstance(raw, int) else None
+
+        unknown = sorted({k for t in tables for k in t.other})
+        if unknown:
+            next_step += (
+                f" Rows came back under a status this client does not know "
+                f"({', '.join(unknown)}): counted in each table's `other`, never dropped."
+            )
+        # Registry 0.40: ClinVar's `panel_provenance`, which upstream leaves writing to the
+        # caller. Carried into module_spec.yaml exactly as `draft_from_clinvar` carries it.
+        panel_raw = report.get("panel_provenance")
+        panel_status: str | None = None
+        if isinstance(panel_raw, dict):
+            if dry_run:
+                panel_status = "preview"
+            else:
+                carried = panelspec.carry(
+                    target_dir, PanelProvenance.model_validate(panel_raw), by="remote_draft"
+                )
+                panel_status = f"{carried.status}: {carried.why}" if carried.why else carried.status
+
         withheld = _account("withheld")
         unconsulted = (withheld or {}).get("caid_unresolved")
         if unconsulted:
@@ -1063,6 +1147,11 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             warnings=warnings,
             withheld=withheld,
             withheld_brackets=_account("withheld_brackets"),
+            unjudged_links=_count("unjudged_links"),
+            folded_variants=_count("folded_variants"),
+            folded_studies=_count("folded_studies"),
+            panel_provenance=panel_raw if isinstance(panel_raw, dict) else None,
+            panel_provenance_status=panel_status,
             lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
             skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,

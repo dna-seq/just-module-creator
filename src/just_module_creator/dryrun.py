@@ -30,10 +30,15 @@ from just_dna_registry.config import Settings as RegistryServerSettings
 from just_dna_registry.models.api import (
     AcmgCheck,
     AlleleMismatchEntry,
+    AnswerUsageEntry,
+    ClinSigComparisonSummary,
     EnrichmentReport,
     FrequencyCheck,
+    HlaAssignmentSummary,
     IdentifierCheck,
+    LaneAgreementCheck,
     LiteratureCheck,
+    LitvarCheck,
     PgxCheck,
     PlacementSummary,
     SpellingSummary,
@@ -87,15 +92,47 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "witnesses nothing about a claim. Quote the passage that states the finding, or leave "
             "the cell empty."
         )
-    missed = block.quotes_authored - block.quotes_found - block.quotes_unchecked
+    # Registry 0.40 (its note's §3): `quotes_found` is out of `quotes_checked`, the quotes a
+    # retrieved text settled; the rest of those are the misses.
+    missed = block.quotes_checked - block.quotes_found
     if missed > 0:
+        first = (
+            " The full text was read and lacks the quote for PMID "
+            f"{_listed(block.fulltext_misses)}: look at those first."
+            if block.fulltext_misses
+            else ""
+        )
         found.append(
-            f"{missed} of {block.quotes_authored} quote(s) were not found in their article's text."
+            f"{missed} of {block.quotes_checked} quote(s) a retrieved text could settle were not "
+            f"found in it.{first}"
         )
     if block.quotes_unchecked:
+        unexamined = (
+            f" {block.quotes_unexamined} of them were never looked up: `literature.csv` pins their "
+            "citation at another quote count, so re-run `enrich_literature_pass` online to "
+            "re-derive it."
+            if block.quotes_unexamined
+            else ""
+        )
         unchecked.append(
             f"{block.quotes_unchecked} of {block.quotes_authored} quote(s) could not be checked: "
-            "no text that could settle them was retrieved. Not failures, and not passes."
+            "no text that could settle them was retrieved, or only an abstract, where a miss is "
+            f"not a verdict. Not failures, and not passes.{unexamined}"
+        )
+    # Beside `missing_pmids`: a work cited by DOI alone, or a row cited `pmid=NONE`, is outside
+    # every PubMed lookup, so an empty `missing_pmids` says nothing about it.
+    if block.citations_without_pmid:
+        quoted = (
+            f", {block.quotes_without_pmid} of them quoted" if block.quotes_without_pmid else ""
+        )
+        unchecked.append(
+            f"{block.citations_without_pmid} row(s) are cited with `pmid=NONE`{quoted}: no PubMed "
+            "lookup reaches them, so `missing_pmids` says nothing about them."
+        )
+    unasked = sorted(c.doi for c in block.doi_citations if c.exists is None)
+    if unasked:
+        unchecked.append(
+            f"{len(unasked)} work(s) cited by DOI alone were not established: {_listed(unasked)}."
         )
     return found, unchecked
 
@@ -113,6 +150,13 @@ def _frequencies(block: FrequencyCheck) -> tuple[list[str], list[str]]:
     if block.uncovered:
         unchecked.append(
             f"{len(block.uncovered)} allele(s) gnomAD cannot cover: {_listed(block.uncovered)}."
+        )
+    # Registry 0.40: an allele gnomAD answered with an error, never in `missing`.
+    if block.unanswered:
+        unchecked.append(
+            f"{len(block.unanswered)} allele(s) gnomAD answered with an error rather than a "
+            f"record, so nothing is established about them: {_listed(block.unanswered)}. "
+            "Re-run to ask again."
         )
     return found, unchecked
 
@@ -169,6 +213,44 @@ def _consulted(block: PgxCheck) -> int:
     return sum(1 for source in block.sources if block.routes.get(source) != "skipped")
 
 
+def _lane_agreement(block: LaneAgreementCheck) -> tuple[list[str], list[str]]:
+    """Registry 0.40's three lane legs (`repeat_bands`, `drug_labels`, `variant_impact`): claims
+    against a snapshot. `withheld` is never an absence, and `not_checked` says why nothing was."""
+    found = [f"{line}" for line in block.findings]
+    unchecked: list[str] = []
+    if block.not_checked:
+        unchecked.append(f"nothing was compared: {block.not_checked}.")
+    if block.withheld_count:
+        unchecked.append(
+            f"{block.withheld_count} claim(s) had nothing to compare with"
+            + (f": {_listed(block.withheld, '; ')}" if block.withheld else "")
+            + ". Not an absence."
+        )
+    return found, unchecked
+
+
+def _litvar(block: LitvarCheck) -> tuple[list[str], list[str]]:
+    """Registry 0.40: LitVar's papers per locus, by the tier that answered. A count of papers is
+    evidence beside a row, never a verdict on it; a locus with none at all is worth reading."""
+    found: list[str] = []
+    unchecked: list[str] = []
+    absent = [locus.rsid for locus in block.loci if locus.tier == "absent"]
+    if absent:
+        found.append(
+            f"{len(absent)} locus/loci have no paper in LitVar at the position or the allele: "
+            f"{_listed(absent)}. Evidence to read, not a defect in the row."
+        )
+    unasked = [locus.rsid for locus in block.loci if locus.tier == "unchecked"]
+    if unasked:
+        unchecked.append(f"{len(unasked)} locus/loci were not established: {_listed(unasked)}.")
+    if block.without_rsid:
+        unchecked.append(
+            f"{len(block.without_rsid)} locus/loci carry no rsID, which LitVar cannot be asked: "
+            f"{_listed(block.without_rsid)}."
+        )
+    return found, unchecked
+
+
 @dataclass(frozen=True)
 class _Pass:
     read: Callable[[Any], tuple[list[str], list[str]]]
@@ -185,6 +267,11 @@ PASSES: Mapping[str, _Pass] = {
     "identifiers": _Pass(_identifiers, lambda b: b.checked_traits + b.checked_genes),
     "acmg": _Pass(_acmg, lambda b: b.checked),
     "pgx": _Pass(_pgx, _consulted),
+    # Registry 0.40's four `/check` legs, off by default like the five above.
+    "repeat_bands": _Pass(_lane_agreement, lambda b: b.compared),
+    "drug_labels": _Pass(_lane_agreement, lambda b: b.compared),
+    "variant_impact": _Pass(_lane_agreement, lambda b: b.compared),
+    "litvar": _Pass(_litvar, lambda b: sum(1 for x in b.loci if x.tier != "unchecked")),
 }
 
 
@@ -202,8 +289,9 @@ def _status(name: str, block: Any) -> str:
         return "retired"
     if skipped:
         return "skipped"
-    # PGx reports no reason when a module has nothing any of its sources reads.
-    if block.warnings or name == "pgx":
+    # PGx reports no reason when a module has nothing any of its sources reads; a lane leg
+    # that compared nothing says why as `not_checked`.
+    if block.warnings or name == "pgx" or getattr(block, "not_checked", None):
         return "could_not_run"
     return "ran"
 
@@ -262,6 +350,9 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "par_twins_dropped",
         "vrs",
         "notes",
+        "clin_sig_comparison",
+        "hla_assignment",
+        "answer_usage",
     }
 )
 
@@ -483,6 +574,76 @@ def cache_remedy_misapplied(
     )
 
 
+def _history_answered(live_asked: bool | None) -> str:
+    """Registry 0.40: `false` is dbSNP's history answering while dbSNP was out, so the state
+    may be older than dbSNP's; `null` (no live batch asked) and `true` add nothing."""
+    return ", from dbSNP's history while dbSNP was out" if live_asked is False else ""
+
+
+def _clin_sig_comparison(c: ClinSigComparisonSummary | None, out: AlwaysRunReading) -> None:
+    """Registry 0.40: what the clin_sig cross-check compared, beside the conflicts it found.
+
+    Null means it did not run, which `clin_sig_not_checked` says. The values it never asked
+    reach `notes` as the registry's own "partial" sentence, so they are not said twice here; the
+    ones ClinVar holds no record for are said nowhere else, and an empty conflict list over them
+    is a comparison with nothing, never agreement.
+    """
+    if c is None:
+        return
+    if c.no_record:
+        out.unchecked.append(
+            f"{c.no_record} authored clin_sig value(s) were put to ClinVar, which holds no record "
+            "at their coordinates: nothing was compared for them, so no conflict is not agreement."
+        )
+
+
+def _hla_assignment(h: HlaAssignmentSummary | None, out: AlwaysRunReading) -> None:
+    """Registry 0.40: whether the module's HLA allele names are ones IPD-IMGT/HLA assigns.
+
+    Null when the module authors no HLA allele name. `findings: null` means nothing was
+    compared (`skipped` says why), never none found.
+    """
+    if h is None:
+        return
+    if h.findings is None:
+        why = h.skipped or "no reason given"
+        operator = (
+            " Only the instance's operator can build the allele lists."
+            if h.skipped == "no_reference"
+            else ""
+        )
+        out.unchecked.append(
+            f"the HLA allele-name check compared none of {h.subjects} name(s) ({why}).{operator} "
+            f"{h.detail}".rstrip()
+        )
+        return
+    if h.findings:
+        against = f" {h.release}" if h.release else ""
+        out.non_blocking.append(
+            f"{h.findings} of {h.subjects} HLA allele name(s) are deleted or never assigned in "
+            f"IPD-IMGT/HLA{against}: {h.detail}"
+        )
+
+
+def _answer_usage(usage: Sequence[AnswerUsageEntry], out: AlwaysRunReading) -> None:
+    """Registry 0.40: which subjects came from the instance's stored answers, per source.
+
+    Said only where some did: a stored answer is as old as its release, so a check answered
+    from one says what that release said, not what the source says today.
+    """
+    stored = [u for u in usage if u.stored]
+    if not stored:
+        return
+    each = [
+        f"{u.source} {u.release or '(release not stated)'}: {u.stored} stored, {u.live} live"
+        for u in sorted(stored, key=lambda u: (u.source, u.release or ""))
+    ]
+    out.non_blocking.append(
+        "some subjects were answered from the registry's stored answers rather than asked live "
+        f"({_listed(each, '; ')}); a stored answer is as old as its release."
+    )
+
+
 def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     """Project the tier every `registry_check` runs, whatever passes were asked for.
 
@@ -506,7 +667,9 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
         )
         out.settled = True
     moved = [
-        f"{s.rsid} is {s.state}" + (f" (now {s.current})" if s.current else "")
+        f"{s.rsid} is {s.state}"
+        + (f" (now {s.current})" if s.current else "")
+        + _history_answered(s.live_asked)
         for s in e.stale_rsids
         if not s.fatal and s.state != "live"
     ]
@@ -519,7 +682,10 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     # both modes instead of refusing, and lands here rather than in `stale_rsids`. Upstream's
     # own words carry the reason, so they are passed through, never re-worded.
     if e.rsid_warnings:
-        warned = [f"{w.rsid} ({w.state}): {w.warning}" for w in e.rsid_warnings]
+        warned = [
+            f"{w.rsid} ({w.state}{_history_answered(w.live_asked)}): {w.warning}"
+            for w in e.rsid_warnings
+        ]
         out.non_blocking.append(
             f"{len(warned)} rsID(s) drew a currency warning that does not refuse: "
             f"{_listed(warned, '; ')}."
@@ -585,10 +751,18 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
             f"the ClinVar clin_sig cross-check did not run: {e.clin_sig_not_checked}"
         )
     if e.clin_sig_conflicts:
-        out.non_blocking.append(
-            f"{len(e.clin_sig_conflicts)} clin_sig call(s) disagree with ClinVar — never blocking, "
-            "and worth reading: the compiler leaves your row alone."
+        of = (
+            f" (of {e.clin_sig_comparison.compared} compared)"
+            if e.clin_sig_comparison is not None
+            else ""
         )
+        out.non_blocking.append(
+            f"{len(e.clin_sig_conflicts)} clin_sig call(s){of} disagree with ClinVar — never "
+            "blocking, and worth reading: the compiler leaves your row alone."
+        )
+    _clin_sig_comparison(e.clin_sig_comparison, out)
+    _hla_assignment(e.hla_assignment, out)
+    _answer_usage(e.answer_usage, out)
     if e.par_twins_dropped:
         out.non_blocking.append(
             f"{len(e.par_twins_dropped)} pseudoautosomal spelling(s) were recorded once on X and "

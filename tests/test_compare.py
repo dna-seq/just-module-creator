@@ -24,7 +24,7 @@ import pytest
 from conftest import REFERENCE_EXAMPLES
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.hints import DERIVED_TABLE_MODELS
-from just_dna_enricher.verification import read_verification
+from just_dna_format.verification import read_verification
 
 from just_module_creator import compare
 from just_module_creator.compare import _window
@@ -384,6 +384,20 @@ def test_a_check_that_compared_nothing_on_one_side_is_moved(pair, cheap_proof_of
     assert placement.right_skipped == "nothing_to_check"
     assert by_check["reference_allele"].verdict == "same", "a release string is not compared"
     assert [c.check for c in report.checks if c.verdict != "same"] == ["placement_agreement"]
+
+
+def test_a_checks_drafted_copies_are_shown_beside_its_counts_and_never_move_it(
+    pair, cheap_proof_of_work
+):
+    """Format 0.13 (RM560): a record counts the rows it left out as copies of the release it
+    compared with, outside `subjects`. Shown on each side, `null` kept apart from `0`; the
+    verdict reads subjects, findings and skipped only, so it stays `same`."""
+    left, right = pair
+    _reattest(right, placement_agreement={"drafted_copies": 3})
+    report = _compare(left, right, 12, 2)
+    placement = {c.check: c for c in report.checks}["placement_agreement"]
+    assert (placement.left_drafted_copies, placement.right_drafted_copies) == (None, 3)
+    assert placement.verdict == "same"
 
 
 def test_records_over_other_bytes_are_named_and_not_compared(pair):

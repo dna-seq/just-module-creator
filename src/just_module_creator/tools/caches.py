@@ -12,14 +12,14 @@ from __future__ import annotations
 
 import shlex
 from collections import Counter
-from pathlib import Path
 
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.caches import LaneVerification as UpstreamLaneVerification
 from just_dna_enricher.caches import lane_status
-from just_dna_enricher.download import VERIFY_ANSWERS, verify_lane
-from just_dna_enricher.lane_io import LaneInspectionError
+from just_dna_enricher.caches import verify_lanes as upstream_verify_lanes
+from just_dna_enricher.download import VERIFY_ANSWERS
 from mcp.types import ToolAnnotations
 
 from just_module_creator import provisioning, routing
@@ -35,79 +35,71 @@ _PROBLEMS_SHOWN = 20
 
 
 def verify_lanes(names: list[str] | None) -> CacheVerification:
-    """Each named lane's bytes against its manifest or published release, at the directory the
-    passes read.
+    """Each named lane's bytes against its manifest or published release, by upstream's
+    `caches.verify_lanes` (RM612, 0.13).
 
-    Upstream's `cache verify` finds the directory itself and, until its RM612, skips the `.env`
-    that `cache status` reads, so a lane named only there verifies `absent` and exits 0 (S226).
-    Here every lane gets an explicit directory, `lane.resolve()`'s answer, the resolver every
-    pass and `registry_caches` call, so what is checked is what is called held.
+    Upstream picks the directory where `cache status` looks, `.env` included (RM612 closed
+    S226), checks each lane once in registry order, and keeps one lane's failed inspection out
+    of the others' answers. What is ours is the reading: `cache status`'s word beside each lane,
+    `absent` never a pass, and Kleene over the lanes (`_report`).
     """
-    known = [lane.name for lane in routing.CACHE_LANES]
-    if unknown := sorted(set(names or ()) - set(known)):
-        raise ToolError(f"No such lane: {', '.join(unknown)}. The lanes: {', '.join(known)}.")
-    rows: list[LaneVerification] = []
-    for lane in routing.CACHE_LANES:
-        if names and lane.name not in names:
-            continue
-        try:
-            directory = lane.resolve()
-        except LaneInspectionError as exc:
-            rows.append(
-                LaneVerification(lane=lane.name, state="not_checked", reason=f"unreadable: {exc}")
-            )
-            continue
-        held = "present"
-        if directory is None:
-            # No snapshot the passes could read. `cache status` still tells an empty place from
-            # one holding something (`occupied`, `stale`), and upstream's command verifies the
-            # latter where it looked; only plain `absent` has nothing to compare.
-            status = lane_status(lanes=[lane])[0]
-            held = status.state
-            if held == "absent":
-                rows.append(
-                    LaneVerification(
-                        lane=lane.name,
-                        state="absent",
-                        lane_state=held,
-                        reason="no snapshot where the lane looks, so nothing was compared",
-                    )
-                )
-                continue
-            directory = Path(status.looked_in)
-        found = verify_lane(lane, directory)
-        if not found:
-            rows.append(
-                LaneVerification(
-                    lane=lane.name,
-                    state="not_checked",
-                    lane_state=held,
-                    directory=str(directory),
-                    env_var=lane.env_var,
-                    reason="upstream compared no file in it",
-                )
-            )
-            continue
-        counts = Counter(row.answer for row in found)
-        rows.append(
-            LaneVerification(
-                lane=lane.name,
-                state="checked",
-                lane_state=held,
-                directory=str(directory),
-                env_var=lane.env_var,
-                answers={answer: counts[answer] for answer in sorted(VERIFY_ANSWERS)},
-                problems=[
-                    f"{row.answer} {row.path}: {row.reason}"
-                    for row in found
-                    if row.answer in {"differs", "missing"}
-                ][:_PROBLEMS_SHOWN],
-                cannot_say=dict(
-                    sorted(Counter(r.reason for r in found if r.answer == "cannot_say").items())
-                ),
-            )
+    try:
+        found = upstream_verify_lanes(names or ())
+    except ValueError as exc:
+        known = ", ".join(lane.name for lane in routing.CACHE_LANES)
+        raise ToolError(f"No such lane: {exc}. The lanes: {known}.") from exc
+    held = {
+        status.lane.name: status.state
+        for status in lane_status(lanes=[verified.lane for verified in found])
+    }
+    return _report([_lane_row(verified, held.get(verified.lane.name)) for verified in found])
+
+
+def _lane_row(verified: UpstreamLaneVerification, held: str | None) -> LaneVerification:
+    lane = verified.lane
+    if verified.looked_in is None:
+        # Upstream's contract: only a failed lookup leaves the directory unknown, with one
+        # `cannot_say` row giving the failure.
+        why = "; ".join(row.reason for row in verified.files) or "upstream gave no reason"
+        return LaneVerification(
+            lane=lane.name, state="not_checked", lane_state=held, reason=f"unreadable: {why}"
         )
-    return _report(rows)
+    directory = str(verified.looked_in)
+    if held == "absent" and not verified.files:
+        return LaneVerification(
+            lane=lane.name,
+            state="absent",
+            lane_state=held,
+            directory=directory,
+            env_var=lane.env_var,
+            reason="no snapshot where the lane looks, so nothing was compared",
+        )
+    if not verified.files:
+        return LaneVerification(
+            lane=lane.name,
+            state="not_checked",
+            lane_state=held,
+            directory=directory,
+            env_var=lane.env_var,
+            reason="upstream compared no file in it",
+        )
+    counts = Counter(row.answer for row in verified.files)
+    return LaneVerification(
+        lane=lane.name,
+        state="checked",
+        lane_state=held,
+        directory=directory,
+        env_var=lane.env_var,
+        answers={answer: counts[answer] for answer in sorted(VERIFY_ANSWERS)},
+        problems=[
+            f"{row.answer} {row.path}: {row.reason}"
+            for row in verified.files
+            if row.answer in {"differs", "missing"}
+        ][:_PROBLEMS_SHOWN],
+        cannot_say=dict(
+            sorted(Counter(r.reason for r in verified.files if r.answer == "cannot_say").items())
+        ),
+    )
 
 
 def _report(rows: list[LaneVerification]) -> CacheVerification:
@@ -120,8 +112,8 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
     # lane checked and every file shown intact.
     intact = False if damaged else (None if unknown or not rows else True)
     if damaged:
-        # The lane's variable pins the directory: until upstream's RM612 the bare command can
-        # miss a lane named only in `.env` and "repair" nothing, successfully (S226).
+        # The lane's variable pins the directory that was checked, so the repair cannot land
+        # anywhere else whatever `.env` says (S226 was the bare command reading another).
         repairs = "; ".join(
             f"`{r.env_var}={shlex.quote(r.directory or '')} just-dna-enricher cache verify "
             f"--repair --only {r.lane}`"
@@ -164,8 +156,8 @@ def register_caches(mcp: FastMCP, settings: Settings) -> None:
     state — every install has the registry — so the field went and the tool stayed.
     """
 
-    # Parity with 0.12's `cache verify` (RM542's release). Wrapped once S226's answer gave the
-    # safe route: an explicit directory per lane, so `.env` never decides (RM612 fixes the CLI).
+    # Parity with `cache verify` (RM542's release, 0.12). Since 0.13 the call is upstream's
+    # public `caches.verify_lanes`, which reads `.env` as `cache status` does (RM612, S226).
     # `--repair` is not offered: it moves files aside for a pull, the host operator's step,
     # and `next_step` names it. `lanes` has no default to everything: the manifest route
     # hashes every payload byte, and Ensembl's lane is the size of the whole snapshot set.

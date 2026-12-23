@@ -61,6 +61,8 @@ from pathlib import Path
 from typing import Protocol
 
 from just_dna_compiler import draft, hints
+from just_dna_format import base
+from just_dna_format.base import Vocabulary
 from pydantic import BaseModel, Field
 
 from just_module_creator import compare
@@ -119,7 +121,7 @@ class ColumnCensus(BaseModel):
         default_factory=list,
         description="Values outside the column's closed vocabulary, sorted. Not "
         "counted as asserted — a cell nothing recognises claims nothing. The "
-        "vocabulary is upstream's `hints.field_vocabularies`, never a list here.",
+        "vocabulary is upstream's `field_vocabularies`, never a list here.",
     )
 
 
@@ -450,7 +452,9 @@ def _asserted(value) -> bool:
     return value is not None and str(value).strip() not in _WITHHELD
 
 
-def _column_census(column: str, rows: list[dict], vocabulary: dict | None) -> ColumnCensus:
+def _column_census(
+    column: str, rows: list[dict], vocabulary: Vocabulary | None
+) -> ColumnCensus:
     """One column's tally. Read from raw bytes, checked against the live schema.
 
     The values are what the author wrote, including one the model would reject —
@@ -458,7 +462,7 @@ def _column_census(column: str, rows: list[dict], vocabulary: dict | None) -> Co
     being silently counted as an assertion.
     """
     values = Counter((r.get(column) or "").strip() for r in rows)
-    options = set(vocabulary["options"]) if vocabulary and vocabulary.get("closed") else None
+    options = set(vocabulary["options"]) if vocabulary and vocabulary["closed"] else None
     off = sorted(
         v for v in values if v and v not in _WITHHELD and options is not None and v not in options
     )
@@ -502,8 +506,8 @@ def census(run: Path) -> Census:
         model = draft.DRAFTABLE.get(path.name)
         # `None` is not `set()`: a table kind we cannot resolve tells us nothing
         # about which columns it could have carried, so nothing is claimed about it.
-        fields = set(hints.authored_field_names(model)) if model is not None else None
-        vocabularies = hints.field_vocabularies(model) if model is not None else {}
+        fields = set(base.authored_field_names(model)) if model is not None else None
+        vocabularies = base.field_vocabularies(model) if model is not None else {}
 
         present = [c for c in ASSERTION_COLUMNS if c in header]
         not_carried = sorted(

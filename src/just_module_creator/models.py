@@ -663,6 +663,13 @@ class LintFinding(BaseModel):
             "did not locate one; never inferred from `row` here."
         ),
     )
+    code: str | None = Field(
+        default=None,
+        description=(
+            "The warning code upstream named this finding with (`citation_not_open_access`, "
+            "...), stable where the sentence is reworded. null when upstream gave none."
+        ),
+    )
     on_this_surface: str | None = Field(
         default=None,
         description=(
@@ -1325,20 +1332,18 @@ class VariantLookup(BaseModel):
         default=None,
         description="The code of the enricher's rsID warning (a placed-but-withdrawn id, a "
         "history disagreeing with the live answer); its sentence is in `findings`. Null for "
-        "no warning, an rsID not checked, or a registry answer (its route does not carry it "
-        "yet, registry V13): read `rsid_state` and `route` beside it.",
+        "no warning or an rsID not checked: read `rsid_state` beside it.",
     )
     rsid_source_release: str | None = Field(
         default=None,
         description="The dbSNP history release that classified the rsID, when that lane "
-        "did. Null when no history release answered, the rsID was not checked, or the "
-        "registry answered (V13): read `rsid_state` and `route` beside it.",
+        "did. Null when no history release answered or the rsID was not checked: read "
+        "`rsid_state` beside it.",
     )
     rsid_history_targets: list[str] | None = Field(
         default=None,
         description="Where dbSNP history says a merged rsID ended up; more than one is a "
-        "split. `[]` means none reported; null that the rsID was not checked or the "
-        "route does not carry it (the registry's, V13): read `route` beside it.",
+        "split. `[]` means none reported; null that the rsID was not checked.",
     )
     pubmind: list[dict] = Field(
         default_factory=list,
@@ -2691,8 +2696,13 @@ class DraftedTable(BaseModel):
     csv: str = Field(description="The table kind written.")
     added: int = Field(description="Rows newly written.")
     already_present: int = Field(
-        description="Keys already taken, by a spec row or an earlier row of this draft; a "
-        "repeat is dropped unread and may differ (module-draft)."
+        description="Keys a row the spec already held took; a repeat is dropped unread and may "
+        "differ (module-draft)."
+    )
+    repeated_in_batch: int = Field(
+        default=0,
+        description="Rows this same draft repeated under a key it had just written (format "
+        "0.13, RM562), dropped unread like `already_present`, which counted them until 0.13.",
     )
     differs: int = Field(
         description=(
@@ -2988,6 +2998,13 @@ class GwasReport(BaseModel):
     )
     covered: list[str] = Field(
         default_factory=list, description="rsIDs the Catalog served at least one association for."
+    )
+    unanswered: list[str] = Field(
+        default_factory=list,
+        description=(
+            "rsIDs whose Catalog pages timed out (enricher 0.13, RM606): in neither `covered` "
+            "nor `missing`, with no row written. Unchecked, never absent; a re-run asks again."
+        ),
     )
     missing: list[str] = Field(
         default_factory=list,
@@ -3774,6 +3791,15 @@ class CheckComparison(BaseModel):
     right_findings: int | None = None
     left_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
     right_skipped: str | None = Field(default=None, description="Upstream's skip reason, verbatim.")
+    left_drafted_copies: int | None = Field(
+        default=None,
+        description="Rows the check left out as copies of the release it compared with "
+        "(format 0.13), outside `subjects`. `0` none were copies; null not reported: a record "
+        "written before 0.13, or a skipped check. Not part of the verdict.",
+    )
+    right_drafted_copies: int | None = Field(
+        default=None, description="The same, on the right side."
+    )
 
 
 class MetadataDelta(BaseModel):
@@ -4043,9 +4069,12 @@ class LaneStatus(BaseModel):
     remote_reason: str | None = Field(
         default=None,
         description="Beside `remote: unreadable`, why the instance could not inspect the "
-        "lane. Otherwise why the instance would decline to acquire the lane (`licence_skip`, "
-        "futile however often a pull is run), or else why nobody can pull or build it "
-        "(upstream's `route_reason`), in the sentence recorded beside the lane upstream. "
+        "lane; beside `remote: stale`, the instance's `stale_reason`, naming each parent that "
+        "moved since the lane was built (still held: the operator rebuilds it there with "
+        "`registry warm-caches --lane <name> --apply`). Otherwise why the instance would "
+        "decline to acquire the lane (`licence_skip`, futile however often a pull is run), "
+        "or else why nobody can pull or build it (upstream's `route_reason`), in the sentence "
+        "recorded beside the lane upstream. "
         "It is about acquiring the lane, not about whether it is held: beside "
         "`remote: present` it says the instance holds a lane nobody can fetch again.",
     )
@@ -4300,9 +4329,20 @@ class DraftTableCounts(BaseModel):
     csv: str
     added: int = 0
     already_present: int = 0
+    repeated_in_batch: int | None = Field(
+        default=None,
+        description="Rows this same draft repeated under a key it had just written (registry "
+        "0.42, format 0.13), dropped without comparing their cells. Null from an older "
+        "instance, which counted them in `already_present`.",
+    )
     differs: int = 0
     appended_unkeyed: int = 0
     invalid: int = 0
+    other: dict[str, int] = Field(
+        default_factory=dict,
+        description="Rows under a status this plugin's registry client does not know yet, by "
+        "upstream's own name: counted, never dropped.",
+    )
 
 
 class DraftArchiveReport(BaseModel):
@@ -4321,9 +4361,10 @@ class DraftArchiveReport(BaseModel):
         "carried no per-table counts: not counted, never zero."
     )
     already_present: int | None = Field(
-        description="Rows whose key was already taken, by a row the spec carried or by an "
-        "earlier row of this same draft; a repeat is dropped without comparing its cells. "
-        "Null as for `added`."
+        description="Rows whose key a row the spec carried already took; a repeat is dropped "
+        "without comparing its cells. From registry 0.42 a repeat within this same draft is "
+        "counted apart, as each table's `repeated_in_batch`; an older instance counted both "
+        "here. Null as for `added`."
     )
     differs: int | None = Field(
         description="Rows where the source disagrees with something you authored, **left "
@@ -4351,6 +4392,32 @@ class DraftArchiveReport(BaseModel):
         default=None,
         description="MITOMAP's second account, beside `withheld`: rated rows in a bracket the "
         "drafter does not map. Null when the report carried none.",
+    )
+    unjudged_links: int | None = Field(
+        default=None,
+        description="ClinVar only: citation links kept although ClinVar does not say what "
+        "they support. Null for another drafter or an instance older than registry 0.40.",
+    )
+    folded_variants: int | None = Field(
+        default=None,
+        description="CIViC only: evidence items that share a `variants.csv` row with another, "
+        "so they are in the table although no row counts them. Null for a drafter that folds "
+        "nothing.",
+    )
+    folded_studies: int | None = Field(
+        default=None,
+        description="CIViC only: the same for `studies.csv` rows. Null as for `folded_variants`.",
+    )
+    panel_provenance: dict[str, Any] | None = Field(
+        default=None,
+        description="ClinVar only: the `panel_provenance:` block the registry's drafter "
+        "returned (registry 0.40), as for `draft_from_clinvar`.",
+    )
+    panel_provenance_status: str | None = Field(
+        default=None,
+        description="ClinVar only: `written` (into module_spec.yaml, read back, logged), "
+        "`unchanged`, `withheld: <why>` (an authored significance that differs is yours to "
+        "settle), or `preview` on a dry run. Null when the report carried no block.",
     )
     lanes_read: list[str] = Field(
         default_factory=list, description="The snapshot lanes the registry drafted from."
@@ -4400,9 +4467,9 @@ class LaneVerification(BaseModel):
     )
     directory: str | None = Field(
         default=None,
-        description="Where it was read: the directory the passes read (`lane.resolve()`), or, "
-        "for a lane holding no readable snapshot, where `cache status` looked. Null when "
-        "nothing was read.",
+        description="Where upstream looked: the directory `cache status` reads, `.env` "
+        "included, which is the one the passes read for a held lane. Null when the lookup "
+        "itself failed.",
     )
     env_var: str | None = Field(
         default=None, description="The lane's variable, which pins `directory` for a CLI run."
@@ -5346,8 +5413,8 @@ class UnansweredVariant(BaseModel):
     reason: str = Field(
         description="Why there is no answer, as upstream gives it (`absent_from_snapshot`, "
         "`offline`, `no_client`, `not_scored`, a could-not-ask reason, ...). None of them "
-        "is a zero, and `absent_from_snapshot` on a row in `absent_rsid_only` may mean never "
-        "looked up."
+        "is a zero. `unplaced` is a row never looked up (no usable `resolution.csv` locus, or "
+        "a genotype calling none of the locus's ALTs); `absent_from_snapshot` was looked up."
     )
 
 
@@ -5364,14 +5431,6 @@ class VariantImpactReport(BaseModel):
         "denominator** the attestation publishes. An rsID-only row is labelled by its rsID, "
         "and scored at its `resolution.csv` placement (overrides applied) where that names a "
         "usable locus and the row's genotype calls one of the locus's ALTs."
-    )
-    absent_rsid_only: list[str] = Field(
-        default_factory=list,
-        description="rsID-only rows (no authored chrom/start/ref/alts) answered "
-        "`absent_from_snapshot`, one entry per rsID (rows sharing an rsID are one entry). "
-        "Each was either looked up and absent, or never "
-        "looked up (no usable `resolution.csv` locus, or a genotype calling none of the "
-        "locus's ALTs): upstream gives both one reason until compiler 0.13 separates them.",
     )
     decided: list[str] = Field(
         default_factory=list,

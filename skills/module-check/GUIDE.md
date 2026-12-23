@@ -138,9 +138,8 @@ offline. A PHRED `threshold` asks the AlphaGenome Atlas about the rows whose sco
 only those (needs `ALPHAGENOME_API_KEY`). An rsID-only row is scored at its `resolution.csv` placement
 (`overrides.csv` applied) where that names a usable locus and the row's genotype calls one of the locus's ALTs, so run
 it after `enrich_module`; a placement that moved needs the check run again. A row it could not place (a
-reference-homozygous one, for one) comes back `absent_from_snapshot` like a looked-up absence, so the report lists every
-rsID-only row with that reason in `absent_rsid_only` and says it cannot tell the two apart. Each row
-with no answer keeps its reason, and none is a low score. A model's score is evidence beside an authored
+reference-homozygous one, for one) comes back `unplaced`, never looked up; `absent_from_snapshot` means looked up and
+absent. Each row with no answer keeps its reason, and none is a low score. A model's score is evidence beside an authored
 `weight`, never authority over it. A skip never replaces an earlier answer in `verification.json`;
 `record_unchanged` says when the record on disk is an older run's.
 

@@ -19,12 +19,15 @@ from __future__ import annotations
 import csv
 import shutil
 from pathlib import Path
+from typing import cast
 
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher import lookup as upstream_lookup
 from just_dna_enricher.clients import LookupClients
+from just_dna_enricher.eutils import EutilsClient
+from just_dna_enricher.literature import EuropePmcClient
 from just_dna_enricher.lookup import CitationHint
 
 from just_module_creator import quotes
@@ -236,7 +239,8 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     be checked against its abstract. True when the abstract is what came back; false beside a
     quote this call checked in PMC's copy of the whole article. The note is produced here by
     upstream's own `lookup_citation`, only its two clients stubbed, so a reworded note fails this
-    test instead of slipping past `quotes.NOT_OPEN_ACCESS`."""
+    test instead of slipping past `quotes.NOT_OPEN_ACCESS`, the code it carries since
+    enricher 0.13 (RM634)."""
 
     def fulltext(services, *, pmid, pmcid, doi, max_chars):
         return FullTextResult(pmid=pmid, retrieved=True, text=text, text_source=source)
@@ -244,7 +248,11 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     real = upstream_lookup.lookup_citation
 
     def lookup_citation(*, pmid, doi, offline, clients, pmcid=None):
-        stubs = LookupClients(eutils=_PubMed(title), europepmc=_NotOpenAccess())
+        # Stand-ins for the two clients, shaped as the lookup calls them, not subclasses.
+        stubs = LookupClients(
+            eutils=cast(EutilsClient, _PubMed(title)),
+            europepmc=cast(EuropePmcClient, _NotOpenAccess()),
+        )
         return real(pmid=pmid, doi=doi, offline=offline, clients=stubs)
 
     monkeypatch.setattr(provenance, "fulltext", fulltext)
@@ -257,7 +265,8 @@ async def test_the_open_access_note_speaks_of_the_text_this_call_checked(
     assert out.refused is None and out.rows_written >= 1 and out.text_source == source
     messages = [f.message for f in out.findings]
     assert any("existence is not identity" in m for m in messages), "upstream's lookup ran"
-    upstreams = [m for m in messages if m == quotes.NOT_OPEN_ACCESS]
+    upstreams = [f for f in out.findings if f.code == quotes.NOT_OPEN_ACCESS]
+    assert all(f.source == "upstream" for f in upstreams)
     ours = [
         f for f in out.findings if f.source == "just-module-creator" and "open access" in f.message
     ]

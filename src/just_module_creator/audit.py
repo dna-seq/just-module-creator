@@ -49,9 +49,8 @@ from just_dna_enricher.derivation_records import (
     newest_rederive_release,
     rederive_reasons,
 )
-from just_dna_enricher.verification import read_verification
 from just_dna_format.layout import SidecarCollision, resolve_sidecar, sidecar_key
-from just_dna_format.verification import attestation_failure, module_binding
+from just_dna_format.verification import attestation_failure, module_binding, read_verification
 from just_dna_format.vrs import normalize_chrom
 from just_dna_registry.specfiles import FACT_CSVS, RESOLUTION_CSV, SOURCES_CSV
 

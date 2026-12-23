@@ -14,15 +14,6 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
-## RM183 — pyright clean against upstream's `py.typed` (RM544)
-
-**State:** urgent, before RM180's release tonight: on `adopt-0.13`, pyright reports 46 errors (26 in `src/`, 20 in
-`tests/`), almost all `reportPrivateImportUsage` now that format, compiler and enricher 0.13 ship `py.typed` (their
-RM544); a few are type mismatches on the newly typed `Vocabulary`, `AuthoringReference` and `EuropePmcRecord`. Import
-each name from the module that exports it (or from upstream's public re-export), type the rest; never `# type: ignore`
-a name upstream keeps private: ask the liaison to file it. The 0.13 ledger's three RM544 rows are `owed: RM183`; the
-release says "adopted" only once they are carried · **Owner:** lead · **Opened** 2026-12-23, the 0.13 ledger
-
 ## RM180 — adopt just-dna 0.13
 
 **State:** urgent, release tonight: the registries deploy 0.40.1, 0.41.0 and 0.42.0 onto BOTH instances on 2026-12-24 03:00 CET, and 0.42's catalog sweep republishes every module under format 0.13 that night, so every released plugin loses catalog reads until ours ships (liaison 654405079, correcting the 12-26 date). Released right after the liaison reports both instances on 0.42. Lockstep both ways: a format-0.13 client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Built on `adopt-0.13` (`6231322d`, pushed): everything listed before, plus RM612 (`853ffdf0`, `verify_caches` is upstream's `verify_lanes`), F191's `rsid_warnings` (`27744e29`), RM593 tested and RM640 checked live, the four `SYMPTOMS.md` entries (`6231322d`). Left: four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42; drafting), the suite (running, scratch uv cache while `/data` hangs), merge, `scripts/release.sh` · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)

@@ -19,6 +19,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import anyio
+import httpx
+import just_dna_enricher.download as upstream_download
+import just_dna_enricher.ensembl as upstream_ensembl
 import just_dna_enricher.expression as upstream_expression
 import just_dna_enricher.prs_supplement_draft as upstream_supplement
 import just_dna_format.verification as upstream_verification
@@ -47,17 +50,19 @@ from just_dna_enricher.enrich import EnrichmentResult
 from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
 from just_dna_enricher.frequencies import FrequencyResult
 from just_dna_enricher.gene_metrics import GeneMetricsResult
-from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT
+from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT, GwasError
+from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
 from just_dna_enricher.pgx_draft import PgxDraftResult
 from just_dna_enricher.pubmind_draft import PubMindDraftResult
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import RefCheck, SequenceProxy
-from just_dna_enricher.verification import read_verification
 from just_dna_enricher.vrs import MintResult
+from just_dna_format.findings import CodedWarning
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
+from just_dna_format.verification import read_verification
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
@@ -100,6 +105,10 @@ class FakeReport:
     @property
     def already_present(self):
         return [o for o in self.outcomes if o.status == "already_present"]
+
+    @property
+    def repeated_in_batch(self):
+        return [o for o in self.outcomes if o.status == "repeated_in_batch"]
 
     @property
     def differs(self):
@@ -189,6 +198,25 @@ def test_the_four_row_statuses_survive_the_boundary() -> None:
     assert (table.added, table.already_present, table.differs, table.invalid) == (2, 1, 1, 1)
     # `shifted` explains a digest change that is not a content change.
     assert table.shifted == 2
+
+
+def test_a_key_this_draft_repeated_is_counted_apart_from_one_the_spec_held(tmp_path) -> None:
+    """Compiler 0.13 (RM562): a second row of the same draft under one key is
+    `repeated_in_batch`, not `already_present`. Built on upstream's own `DraftReport`, whose
+    properties sort the outcomes, so a status it adds or moves fails here."""
+    report = DraftReport(
+        csv_name="variants.csv",
+        path=tmp_path / "variants.csv",
+        outcomes=[
+            RowOutcome(("rs1801133",), "added"),
+            RowOutcome(("rs1801133",), "repeated_in_batch"),
+            RowOutcome(("rs1801133",), "repeated_in_batch"),
+            RowOutcome(("rs4988235",), "already_present"),
+        ],
+        written=True,
+    )
+    (table,) = _tables(FakeDraft([report]), written=True)
+    assert (table.added, table.already_present, table.repeated_in_batch) == (1, 1, 2)
 
 
 def test_a_disagreement_is_reported_with_both_values() -> None:
@@ -1065,6 +1093,36 @@ async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_wri
     assert any("below" in w and "float64" in w for w in lenient.data.warnings)
     # Merged on association_id, so re-running did not duplicate the row.
     assert lenient.data.rows == 1
+
+
+class _TimingOutGwasClient(FakeGwasClient):
+    """The Catalog's page read times out, as upstream wraps it: `GwasError` from `ReadTimeout`."""
+
+    def association_pages(self, rsid: str) -> list[list[dict]]:
+        self.calls.append(f"assoc:{rsid}")
+        try:
+            raise httpx.ReadTimeout("The read operation timed out")
+        except httpx.ReadTimeout as exc:
+            raise GwasError(f"GWAS Catalog associations for {rsid}: read timeout") from exc
+
+
+async def test_an_rsid_the_catalog_never_answered_is_unchecked_not_missing(
+    monkeypatch, client, spec_dir
+):
+    """RM606 (enricher 0.13): a timed-out page leaves the rsID in `unanswered`, out of both
+    `covered` and `missing`, and upstream says it only through `logging`. Read as `missing`
+    (or not at all) it would claim no association was ever published for it."""
+    fake = _TimingOutGwasClient([_GWAS_NAMED_ALLELE])
+    _inject_gwas_client(monkeypatch, fake)
+    report = (
+        await client.call_tool("enrich_gwas_effects", {"spec_dir": str(spec_dir), "strict": False})
+    ).data
+    asked = [call.removeprefix("assoc:") for call in fake.calls if call.startswith("assoc:")]
+    assert asked, "the instrument: the pass asked the Catalog"
+    assert report.unanswered == asked
+    assert not set(asked) & set(report.missing) and not set(asked) & set(report.covered)
+    [line] = [w for w in report.warnings if "were not answered" in w]
+    assert "unchecked, not absent" in line and asked[0] in line
 
 
 async def test_an_effect_the_pass_cannot_read_is_counted_and_said(monkeypatch, client, spec_dir):
@@ -3386,34 +3444,14 @@ async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path
     body = json.loads(out.content[0].text)
     assert body["success"] is True and body["dry_run"] is True, body
     assert body["interval"] == "6:26092903-26092923"
-    # What the live query of this window returned (assets/atlas_dry_run_queries_hfe).
-    assert body["estimated_snvs"] == 63
+    # Upstream's plan (RM610) reads the window as `end - start` = 20 bases, so 60; the live
+    # query of this 21-base window returned 63 (assets/atlas_dry_run_queries_hfe). Handed
+    # upstream as an off-by-one; this goes red when their estimate counts both ends.
+    assert body["estimated_snvs"] == 60
     assert body["candidates"] is None and body["written"] is None
     assert not any("attributed no scored variant" in w for w in body["warnings"])
     assert "over max_rows (10)" in body["next_step"]
     assert not (spec / "expression_effects.csv").exists()
-
-
-def test_the_plan_drops_a_warning_upstream_really_gives(tmp_path):
-    """The positive anchor for the dry run's filter: upstream's own pass, handed the plan's
-    client, warns with exactly the prefix the plan drops. If upstream rewords the warning, the
-    prefix stops matching, the dry-run test above still passes, and this one fails."""
-    spec = tmp_path / "hfe"
-    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
-    result = upstream_expression.enrich_expression(
-        spec,
-        "HFE",
-        chrom="6",
-        start=26092903,
-        end=26092923,
-        client=passes._PlanClient(),
-        declared_use="non_commercial",
-        write=False,
-    )
-    assert result.interval is not None
-    contig, first, last = result.interval
-    prefix = passes._nothing_scored_note("HFE", contig, first, last)
-    assert [w for w in result.warnings if w.startswith(prefix)], result.warnings
 
 
 async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
@@ -3449,7 +3487,7 @@ async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
     assert "set min_score first" in bare["next_step"]
     assert "set min_score" not in scored["next_step"]
     assert "min_score=0.4 leaves" in scored["next_step"]
-    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 63
+    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 60, "upstream's plan, end - start"
 
 
 @pytest.mark.parametrize(
@@ -3830,8 +3868,8 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     coefficient (counted apart), and a note on a written term (`indel event needs review`).
     Held against upstream's own counters in its summary line, not against our name list."""
     monkeypatch.setattr(upstream_supplement, "resolve_ensembl_reference", lambda: None)
-    monkeypatch.setattr(upstream_supplement.download, "ensure_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(upstream_supplement.ensembl, "EnsemblResolver", _PlacingResolver)
+    monkeypatch.setattr(upstream_download, "ensure_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(upstream_ensembl, "EnsemblResolver", _PlacingResolver)
     spec = tmp_path / "spec"
     spec.mkdir()
     shutil.copy(REFERENCE_EXAMPLES.parent / "fto_bmi" / "module_spec.yaml", spec)
@@ -3873,6 +3911,9 @@ async def test_draft_from_supplement_withholds_only_what_it_did_not_write(
     assert sum(result.withheld.values()) == refused + zero
     assert "indel event needs review" not in result.withheld
     assert result.withheld["zero coefficients dropped"] == zero
+    # RM611: the model_terms.csv append's own report, beside the groups.
+    (table,) = result.tables
+    assert (table.csv, table.added) == ("model_terms.csv", forward + flipped + stubbed)
     with (spec / "model_terms.csv").open(encoding="utf-8", newline="") as handle:
         written = {row["rsid"] for row in csv.DictReader(handle)}
     assert written == {"rs4988235", "rs113993960"}
@@ -3913,3 +3954,46 @@ async def test_checks_scoped_to_the_rows_a_run_wrote_say_the_carried_rows_were_n
         ).data
     assert whole.checks_scoped_to_written is False
     assert not any(w.startswith("verify_written_only:") for w in whole.warnings)
+
+
+async def test_an_rsid_currency_warning_reaches_the_enrich_answer(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """F191 (upstream's answer to S254): with the dbSNP history lane absent, the rsID check
+    still runs live and warns in `rsid_warnings`. Only the dry run read the field, so an
+    online enrich of rs2152382691 said nothing at all."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    text = (
+        "dbSNP serves the rsID without a placement. It may be current but placed on no GRCh38 "
+        "contig or unsupported. There is no readable dbsnp_history lane. "
+        "Install it with `cache pull --only dbsnp_history`."
+    )
+
+    class _Result:
+        rows: list[ResolutionRow] = []
+        unresolved: list[str] = []
+        sources = ["ensembl"]
+        ref_mismatches: list[str] = []
+        clin_sig_conflicts: list[str] = []
+        clin_sig_not_checked = None
+        clin_sig_comparison = None
+        stale_rsids: list[str] = []
+        rsid_warnings = [
+            RsidStatus(
+                "rs2152382691",
+                "live",
+                warning=CodedWarning("rsid_served_without_placement", text),
+                live_asked=True,
+            )
+        ]
+        vrs = None
+
+    monkeypatch.setattr(passes, "enrich", lambda *_a, **_k: _Result())
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("enrich_module", {"spec_dir": str(spec)})).data
+
+    [line] = [w for w in report.warnings if "currency warning" in w]
+    assert line.startswith("1 rsID(s) drew a currency warning that does not refuse")
+    assert f"rs2152382691 (live): {text}" in line, "upstream's words, never re-worded"

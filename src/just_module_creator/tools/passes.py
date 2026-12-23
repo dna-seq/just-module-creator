@@ -61,20 +61,19 @@ from just_dna_enricher.answer_store import answer_run
 from just_dna_enricher.civic_draft import (
     CivicDraftError,
     draft_panel_from_civic,
-    resolve_civic_reference,
 )
 from just_dna_enricher.clingen import (
     ClinGenError,
     ClinGenUnavailable,
     enrich_dosage_sensitivity,
 )
-from just_dna_enricher.clinpgx_draft import ClinPgxEnrichmentError, draft_pharm_variants
-from just_dna_enricher.clinvar_draft import ClinVarDraftError, draft_gene_panel
+from just_dna_enricher.clinpgx import ClinPgxEnrichmentError
+from just_dna_enricher.clinpgx_draft import draft_pharm_variants
+from just_dna_enricher.clinvar_draft import DEFAULT_CLIN_SIG, ClinVarDraftError, draft_gene_panel
 from just_dna_enricher.cpic import CpicError
 from just_dna_enricher.enrich import EnrichmentError, enrich
 from just_dna_enricher.expression import (
     MEASURED_SNVS_PER_SECOND,
-    SNVS_PER_BASE,
     ExpressionError,
     ExpressionUnavailable,
     enrich_expression,
@@ -105,23 +104,23 @@ from just_dna_enricher.licensing import (
     check_declared_use,
 )
 from just_dna_enricher.literature import LiteratureEnrichmentError, enrich_literature
+from just_dna_enricher.locations import resolve_civic_reference
 from just_dna_enricher.mitomap_draft import (
     MitomapDraftError,
     draft_panel_from_mitomap_miss,
 )
 from just_dna_enricher.pgx_draft import draft_gene
-from just_dna_enricher.prs_supplement_draft import PRS_SUPPLEMENT_STUB_REASONS, draft_model_terms
+from just_dna_enricher.prs_supplement_draft import draft_model_terms
 from just_dna_enricher.pubmind_draft import (
-    DEFAULT_CLIN_SIG,
     PubMindDraftError,
     draft_gene_panel_from_pubmind,
 )
 from just_dna_enricher.resolver import AlleleMismatch
 from just_dna_enricher.sequences import SequenceProxy
 from just_dna_enricher.strchive_draft import StrchiveDraftError, draft_repeat_loci
-from just_dna_enricher.verification import read_verification
 from just_dna_format import layout
 from just_dna_format.snapshot import read_release
+from just_dna_format.verification import read_verification
 from just_dna_format.vocab import (
     TEMPLATE_PLACEHOLDER,
     VALID_DECLARED_USE,
@@ -335,9 +334,6 @@ def _refuse_a_workbook(table: Path) -> None:
             f"{table.name} is a zip archive, not a table. Unpack it and pass the table inside."
         )
 
-
-# Upstream's prs_supplement_draft group for a zero coefficient: not written, not in `refused`.
-_ZERO_DROPPED = "zero coefficients dropped"
 
 #: The sidecar each fact pass merges into; `dosage` writes onto `gene_metrics.csv`.
 _FACT_SIDECAR = {
@@ -798,6 +794,7 @@ def _tables(result: Any, *, written: bool) -> list[DraftedTable]:
                 csv=report.csv_name,
                 added=len(report.added),
                 already_present=len(report.already_present),
+                repeated_in_batch=len(report.repeated_in_batch),
                 differs=len(report.differs),
                 invalid=len(report.invalid),
                 differences=differences,
@@ -1391,6 +1388,23 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 f"{len(not_asked)} authored clin_sig value(s) were not asked of ClinVar "
                 f"(`clin_sig_not_asked`: {', '.join(not_asked)}): unchecked, not agreed. "
                 f"Upstream's count: {comparison}."
+            )
+        # F191 (S254, the compiler's answer): with the dbSNP history lane absent an rsID check
+        # still runs live and warns in `rsid_warnings`, a currency warning that refuses nothing.
+        # Only the dry run read it; here it was dropped, so the run said nothing. Upstream's own
+        # words, never re-worded, as `dryrun` does.
+        currency = [
+            f"{w.rsid} ({w.state}"
+            + (", from dbSNP's history while dbSNP was out" if w.live_asked is False else "")
+            + f"): {w.warning}"
+            for w in getattr(result, "rsid_warnings", []) or []
+        ]
+        if currency:
+            warnings.append(
+                f"{len(currency)} rsID(s) drew a currency warning that does not refuse "
+                "(`rsid_warnings`; verification.json's rsid_currency record holds the same): "
+                + "; ".join(currency)
+                + "."
             )
         placed, unplaced = _withdrawn_lines(getattr(result, "rows", []) or [])
         if placed:
@@ -2440,6 +2454,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 f"{', '.join(units)}. These betas are on different and possibly uninterpretable "
                 "scales and do not combine."
             )
+        # RM606 (enricher 0.13): a read timeout leaves the rsID out of `covered` and `missing`
+        # alike, and upstream says so only through `logging`. Unchecked, never "no association".
+        unanswered = [str(u) for u in (getattr(result, "unanswered", []) or [])]
+        if unanswered:
+            warnings.append(
+                f"{len(unanswered)} rsID(s) were not answered (the Catalog's pages timed out), so "
+                f"nothing was written for them and they are unchecked, not absent: "
+                f"{', '.join(unanswered)}. Re-run the pass; rows already written are kept."
+            )
         if not study_facts:
             warnings.append(
                 "study_facts was off, so ancestry is null on every row this run wrote. The merge "
@@ -2457,6 +2480,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows=None if skipped else len(rows),
             covered=[str(c) for c in (getattr(result, "covered", []) or [])],
             missing=[str(m) for m in (getattr(result, "missing", []) or [])],
+            unanswered=unanswered,
             requests_made=int(getattr(result, "requests_made", 0) or 0),
             requests_saved=int(getattr(result, "requests_saved", 0) or 0),
             p_value_underflows=underflows,
@@ -2909,21 +2933,15 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        # Upstream's groups mix four kinds with no public classification. `forward`, `flipped`
-        # and `no_witness` are written as read or reoriented, a stub reason is written as a stub
-        # to decide; `indel event needs review` is a note on a term ALSO in one of those, so it
-        # is written too. `zero coefficients dropped` is not written and not in `refused`; every
-        # other group is a refusal. Labels cannot tell them apart (a repeated locus carries the
-        # written term's rsID), so the names are held by a test against upstream's counters,
-        # and a disagreement at run time is said rather than reported as a count.
-        written = {"forward", "flipped", "no_witness", *PRS_SUPPLEMENT_STUB_REASONS}
-        notes = {"indel event needs review"}
+        # Compiler 0.13 (RM615, our S228): upstream names every group's kind in `group_kinds`
+        # (`drafted`, `stub`, `refused`, `dropped`, `note`), so this reads it where it held the
+        # names by hand. `withheld` is what was not written: the refused and the dropped.
+        kinds = result.group_kinds
         withheld = {
             reason: len(rows)
             for reason, rows in sorted(result.groups.items())
-            if reason not in written and reason not in notes and rows
+            if kinds.get(reason) in ("refused", "dropped") and rows
         }
-        dropped = len(result.groups.get(_ZERO_DROPPED, []))
         findings = result.lines(dry_run)
         if ignored:
             findings.append(
@@ -2932,13 +2950,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         build_hint = _build_mismatch_hint(result.groups, result.rows_read)
         if build_hint:
             findings.append(f"just-module-creator: {build_hint}")
-        if sum(withheld.values()) != result.refused + dropped:
-            findings.append(
-                f"just-module-creator: `withheld` sums to {sum(withheld.values())}, upstream "
-                f"counted {result.refused} refused and {dropped} dropped; a group this tool does "
-                "not classify was reported, so read the groups above rather than `withheld`."
-            )
-        stubbed = sum(len(result.groups.get(r, [])) for r in PRS_SUPPLEMENT_STUB_REASONS)
+        stubbed = sum(
+            len(rows) for reason, rows in result.groups.items() if kinds.get(reason) == "stub"
+        )
         if build_hint:
             next_step = _build_mismatch_next_step(
                 build_hint, dry_run, result.added, len(result.groups.get(_LOCUS_MISMATCH, []))
@@ -2987,6 +3001,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             dry_run=dry_run,
             candidates=result.rows_read,
             withheld=withheld,
+            # Compiler 0.13 (RM611, our S225): the model_terms.csv append's own report.
+            tables=_tables(result, written=not dry_run),
             source_findings=findings,
             next_step=next_step,
         )
@@ -3414,24 +3430,6 @@ def _sign_disagreement(effects: list[RankedExpressionEffect]) -> str:
     )
 
 
-class _PlanClient:
-    """Stands in for the Atlas client on a dry run: no connection, no key, no query."""
-
-    def score_interval(self, *_args: object, **_kwargs: object) -> tuple[()]:
-        return ()
-
-
-def _nothing_scored_note(gene: str, contig: str, first: int, last: int) -> str:
-    """The opening of upstream's "the Atlas attributed no scored variant" warning for one window.
-
-    Since 0.12 (RM566) `enrich_expression` counts candidates page by page and warns on none, so a
-    plan, which asks nothing, always meets it: it would say the window lies past the attribution
-    horizon, which nobody measured. The dry run drops it by this exact prefix;
-    `test_an_interval_dry_run_prices_and_asks_nothing` fails if upstream rewords it.
-    """
-    return f"{gene}: the Atlas attributed no scored variant in {contig}:{first}-{last}."
-
-
 async def _expression_interval_plan(
     target: Path,
     gene: str,
@@ -3445,9 +3443,9 @@ async def _expression_interval_plan(
 ) -> ExpressionReport:
     """What an interval query would cost, with nothing asked (F259).
 
-    Upstream's own pass runs up to the query, through its public `client` argument, so the
-    licence refusal, the build warning and the gene's widened span are the ones a real run
-    meets. Its `write=False` alone skips only the write, after the whole query.
+    Upstream's own pass plans it (compiler 0.13, RM610, our S224: `plan_only=True` checks a
+    writing run's inputs and stops before connecting), so the licence refusal, the build
+    warning, the gene's widened span and the cost are the ones a real run meets.
     """
     try:
         result = await run_sync(
@@ -3457,9 +3455,8 @@ async def _expression_interval_plan(
                 chrom=chrom,
                 start=start,
                 end=end,
-                client=_PlanClient(),
                 declared_use=declared,
-                write=False,
+                plan_only=True,
             )
         )
     except ExpressionError as exc:
@@ -3481,10 +3478,10 @@ async def _expression_interval_plan(
             next_step="Nothing was asked: `warnings` says why a run would not query either.",
         )
     contig, first, last = result.interval
-    unasked = _nothing_scored_note(gene, contig, first, last)
-    warnings = [w for w in result.warnings if not w.startswith(unasked)]
-    snvs = (last - first + 1) * SNVS_PER_BASE
-    minutes = snvs / MEASURED_SNVS_PER_SECOND / 60
+    warnings = list(result.warnings)
+    # Upstream's estimate, as its plan states it; it reads the window as `end - start` bases.
+    snvs = result.estimated_snvs or 0
+    minutes = (result.estimated_seconds or 0.0) / 60
     # Upstream filters by `min_score` before it tests `max_rows`, so with one set the SNV count
     # is not the number the cap will see, and only the query can say what is (F264). Since 0.12
     # (RM566, F259) the cap is tested page by page, so a run over it stops early, after paying

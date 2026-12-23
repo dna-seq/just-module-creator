@@ -21,8 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from just_dna_compiler.compiler.subjects import MODULE_LOCUS_TABLES, position_key
-from just_dna_format.base import IDENTITY_FIELDS, coordinate_key
-from just_dna_format.spec import derive_variant_key
+from just_dna_format.base import IDENTITY_FIELDS, coordinate_key, derive_variant_key
 
 #: What `PruneResult.key_column` and the published log say was matched, in identity mode.
 IDENTITY_LABEL = "variant identity"

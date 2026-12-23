@@ -135,16 +135,13 @@ def title_refusal(quote: str, title: str | None) -> str | None:
     return None
 
 
-#: Upstream's note when Europe PMC lists the paper as not open access and has its abstract
-#: (`just_dna_enricher.lookup`, the availability check). It says the caller's options before the
-#: caller chose one, so it is true of an abstract-only check and false once this call checked a
-#: fuller text (F290). Matched whole, because upstream's finding carries no code and another note
-#: under the same opening words must not vanish with it; `tests/test_write_quote.py` produces it
-#: with upstream's own `lookup_citation`, so a reworded note fails there rather than slipping by.
-NOT_OPEN_ACCESS = (
-    "not open access: a quote can only be checked against the abstract, where a miss is not a "
-    "verdict"
-)
+#: Upstream's code for its note when Europe PMC lists the paper as not open access and has its
+#: abstract (`just_dna_enricher.lookup`, the availability check). The note says the caller's
+#: options before the caller chose one, so it is true of an abstract-only check and false once
+#: this call checked a fuller text (F290). Matched on the code (enricher 0.13, RM634), never the
+#: sentence, which 0.13 reworded; `tests/test_write_quote.py` produces it with upstream's own
+#: `lookup_citation`, so a renamed code fails there rather than slipping by.
+NOT_OPEN_ACCESS = "citation_not_open_access"
 
 #: How the answer names each fuller text `fetch_fulltext` can return.
 _TEXT_NAMES = {"fulltext": "Europe PMC's full text", "pmc_bioc": "PMC's BioC copy of the article"}
@@ -161,7 +158,7 @@ def availability_findings(
     """
     if text_source in (None, "abstract"):
         return findings
-    kept = [f for f in findings if f.message != NOT_OPEN_ACCESS]
+    kept = [f for f in findings if f.code != NOT_OPEN_ACCESS]
     if len(kept) == len(findings):
         return findings
     kept.append(

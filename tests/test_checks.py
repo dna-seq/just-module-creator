@@ -1442,11 +1442,10 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     assert report.subjects == _impact_record(spec)["subjects"] == 12
     assert report.unanswered_by_reason == {"absent_from_snapshot": 9}
     assert "rs1800562" not in {u.variant for u in report.unanswered}
-    # The nine rsID-only rows resolution.csv places off the three snapshot positions: looked up
-    # and absent, which the report cannot tell from never looked up, so it names them.
-    assert len(report.absent_rsid_only) == 9 and "rs1800562" not in report.absent_rsid_only
-    assert set(report.absent_rsid_only) <= set(rsid_only)
-    assert "9 rsID(s) whose rsID-only rows came back absent_from_snapshot" in report.next_step
+    # The nine rsID-only rows resolution.csv places off the three snapshot positions were looked
+    # up and are absent: compiler 0.13 (RM630) keeps `unplaced` for a row it never looked up.
+    assert {u.variant for u in report.unanswered} <= set(rsid_only)
+    assert "never looked up" not in report.next_step
     assert report.dataset == "2026-08-27"
     assert report.attested is True and report.skipped is None
     assert report.record_unchanged is False
@@ -1457,24 +1456,23 @@ async def test_variant_impact_decides_authored_rows_and_rows_resolution_places(
     assert "No `threshold` was given" in report.next_step
 
 
-async def test_variant_impact_names_an_rsid_only_row_it_never_looked_up_as_ambiguous(
+async def test_variant_impact_says_an_rsid_only_row_it_never_looked_up_is_unplaced(
     make_client, tmp_path: Path, avi_snapshot: Path
 ) -> None:
-    """With no resolution.csv, rs1800562's rows have no placement and are never looked up, yet
-    upstream answers them `absent_from_snapshot`, a looked-up absence's reason. This is the guard
-    for `absent_rsid_only`: it goes red when upstream gives such a row a reason of its own (compiler
-    S242 part 2, sized into their 0.13), and then the field and `_absent_rsid_only` come out."""
+    """With no resolution.csv, rs1800562's rows have no placement and are never looked up.
+    Compiler 0.13 (RM630, our F305 part 2) answers them `unplaced`, a reason of their own, where
+    0.12.3 said `absent_from_snapshot`; the report says what `unplaced` means."""
     spec = _hfe_copy(tmp_path)
     (spec / "resolution.csv").unlink()
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
     assert sorted(report.decided) == ["6:26091590 G>A", "6:26091590 G>T"]
-    assert ("rs1800562", "absent_from_snapshot") in {
-        (u.variant, u.reason) for u in report.unanswered
-    }
-    assert "rs1800562" in report.absent_rsid_only
-    assert set(report.absent_rsid_only) <= set(_rows_without_coordinates(spec))
-    assert "or never looked up" in report.next_step
+    reasons = {(u.variant, u.reason) for u in report.unanswered}
+    assert ("rs1800562", "unplaced") in reasons
+    assert {v for v, why in reasons if why == "unplaced"} <= set(_rows_without_coordinates(spec))
+    assert f"{report.unanswered_by_reason['unplaced']} unplaced entries were never looked up" in (
+        report.next_step
+    )
 
 
 async def test_variant_impact_says_a_label_decided_for_one_row_and_silent_for_another(
@@ -1488,10 +1486,7 @@ async def test_variant_impact_says_a_label_decided_for_one_row_and_silent_for_an
         report = await _impact(client, spec, snapshot=str(avi_snapshot))
     assert report.subjects == 12
     assert report.decided.count("rs1800562") == 2
-    assert ("rs1800562", "absent_from_snapshot") in {
-        (u.variant, u.reason) for u in report.unanswered
-    }
-    assert "rs1800562" in report.absent_rsid_only
+    assert ("rs1800562", "unplaced") in {(u.variant, u.reason) for u in report.unanswered}
     assert report.next_step.startswith("3 of 12 variant label(s)")
     assert "No answer for 10 label(s)" in report.next_step
     assert "1 label(s) are in both `decided` and `unanswered` (rs1800562)" in report.next_step

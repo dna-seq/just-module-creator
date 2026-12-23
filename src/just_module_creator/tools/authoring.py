@@ -17,6 +17,7 @@ import csv
 import json
 import os
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -33,7 +34,7 @@ from fastmcp.server.elicitation import (
 )
 from just_dna_compiler import compiler, draft, hints, scaffold
 from just_dna_enricher.derivation_records import rederive_reasons
-from just_dna_format import layout, reference
+from just_dna_format import base, layout, reference
 from just_dna_format.integrity import IntegrityError, verify_manifest
 from just_dna_format.manifest import ModuleManifest, read_manifest
 from just_dna_format.spec import ModuleSpecConfig, StudyRow, extract_pmids
@@ -323,7 +324,7 @@ def _spec_block_models(model: type[BaseModel]) -> dict[str, tuple[type[BaseModel
     the wrong shape rather than a missing field.
     """
     found: dict[str, tuple[type[BaseModel], bool]] = {}
-    for name in reference.authored_field_names(model):
+    for name in base.authored_field_names(model):
         annotation = model.model_fields[name].annotation
         repeated = get_origin(annotation) is list
         for candidate in (annotation, *get_args(annotation)):
@@ -334,7 +335,7 @@ def _spec_block_models(model: type[BaseModel]) -> dict[str, tuple[type[BaseModel
 
 def _spec_blocks(
     model: type[BaseModel],
-    described: dict[str, object],
+    described: Mapping[str, object],
     prefix: str = "",
     seen: frozenset[type[BaseModel]] = frozenset(),
 ) -> list[SpecBlock]:
@@ -363,7 +364,7 @@ def _spec_blocks(
                 key=f"{prefix}{key}",
                 model=nested.__name__,
                 repeated=repeated,
-                category=reference.field_category(model, key),
+                category=base.field_category(model, key),
                 description=model.model_fields[key].description,
                 fields=jsonable(fields),
             )

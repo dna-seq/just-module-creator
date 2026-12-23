@@ -13,7 +13,7 @@ import pytest
 from conftest import offline_settings
 from just_dna_enricher.clinvar_draft import ClinVarDraftResult
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
-from just_dna_format.spec import PanelProvenance
+from just_dna_format.manifest import PanelProvenance
 
 from just_module_creator import panelspec
 from just_module_creator.tools import passes as passes_module

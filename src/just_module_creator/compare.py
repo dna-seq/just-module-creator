@@ -38,7 +38,6 @@ import yaml
 from just_dna_compiler import compiler, draft
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.hints import DERIVED_TABLE_MODELS
-from just_dna_enricher.verification import read_verification
 from just_dna_format import integrity, layout
 from just_dna_format.literature import LiteratureRow
 from just_dna_format.manifest import VerificationRecord
@@ -50,7 +49,7 @@ from just_dna_format.overrides import (
     apply_overrides,
 )
 from just_dna_format.spec import StudyRow
-from just_dna_format.verification import attestation_failure, module_binding
+from just_dna_format.verification import attestation_failure, module_binding, read_verification
 from pydantic import BaseModel
 
 #: Authored tables whose edits move `sources.signature` rather than

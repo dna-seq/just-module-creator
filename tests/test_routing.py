@@ -23,14 +23,18 @@ from pathlib import Path
 from typing import Any
 
 import just_dna_registry.models.api as registry_api
+import just_dna_registry.services.passes as registry_passes
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.enrich.build_declaration import read_draft_spec
+from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.key_compare import lane_compare
-from just_dna_enricher.lookup import RsidStatus, VariantHint
+from just_dna_enricher.lookup import VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.findings import CodedWarning
 from just_dna_format.layout import sidecar_write_path
+from just_dna_format.manifest import PanelProvenance
 from just_dna_registry.client import RegistryClient, VersionMismatchError
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
@@ -436,13 +440,25 @@ async def test_registry_caches_counts_a_stale_remote_lane_as_held(make_client, m
     a parent that moved since. "Treat it as held": counted in `remote_count`, never listed in
     `unreachable`, which would send an operator to pull a lane the instance has. The 0.39 client
     types `state` as a plain string, so an installed release meets it as soon as an instance
-    serves 0.40."""
+    serves 0.40. Its `stale_reason` (0.40, read from the 0.41 client on) is the row's
+    `remote_reason`: the sentence below is the shape of the enricher's MITOMAP increment's."""
     lane = next(lane for lane in routing.CACHE_LANES if not routing.lane_presence(lane)[0]).name
+    why = (
+        "the clinvar parent has moved since this increment was built (pinned 2026-12-01, "
+        "now 2026-12-08); rebuild it with `just-dna-enricher mitomap miss`"
+    )
     report = registry_api.CacheStatusReport(
         enricher_available=True,
         declared_use="research",
         lanes=[
-            registry_api.CacheLaneStatus(name=lane, serves="test", state="stale", route="local")
+            registry_api.CacheLaneStatus(
+                name=lane,
+                serves="test",
+                state="stale",
+                route="local",
+                stale_reason=why,
+                route_reason="nothing publishes it",
+            )
         ],
     )
 
@@ -455,10 +471,12 @@ async def test_registry_caches_counts_a_stale_remote_lane_as_held(make_client, m
         found = (await client.call_tool("registry_caches", {"target": "test"})).data
     row = next(r for r in found.lanes if r.lane == lane)
     assert row.remote == "stale" and row.local is False
+    assert row.remote_reason == why
     assert found.remote_count == 1
     assert lane not in found.unreachable
     description = models.LaneStatus.model_fields["remote"].description or ""
     assert "stale" in description
+    assert "stale_reason" in (models.LaneStatus.model_fields["remote_reason"].description or "")
 
 
 async def test_registry_caches_says_which_release_each_side_holds(make_client, monkeypatch):
@@ -1018,7 +1036,7 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
     """
     import dataclasses
 
-    from just_dna_enricher.lookup import CitationHint, RsidStatus, VariantHint
+    from just_dna_enricher.lookup import CitationHint, VariantHint
 
     reads: list[tuple[Any, set[str]]] = [
         # routing.variant_fields, local branch — plus `snapshots`, which is READ to reverse
@@ -1218,8 +1236,6 @@ def test_the_local_translation_flattens_the_enrichers_own_status_object():
     `RsidStatus` is a nested object there and two flat fields on the far side; a reader
     that only knew one shape would return `rsid_state=None` for a merged rsID.
     """
-    from just_dna_enricher.lookup import RsidStatus, VariantHint
-
     from just_module_creator import routing as r
 
     hint = VariantHint(
@@ -1319,16 +1335,39 @@ def test_the_rsid_warning_code_release_and_merge_targets_cross_the_local_seam():
     unchecked = routing.variant_fields(VariantHint(rsid="rs4988235"), proxied=False)
     assert unchecked["rsid_history_targets"] is None, "no status: not reported, not none"
 
-    # The registry's route does not carry them (V13): null, never an empty answer.
+    # Registry 0.40 closed V13: its route carries the three, flattened. An rsID it never
+    # checked arrives with `[]` targets and no state, which is no answer: null, as here.
     there = routing.variant_fields(
-        registry_api.VariantHintReport(rsid="rs1801133", rsid_state="merged"), proxied=True
+        registry_api.VariantHintReport(
+            rsid="rs7412",
+            rsid_state="merged",
+            rsid_source_release="dbsnp_157",
+            rsid_history_targets=["rs3978522", "rs3978589"],
+        ),
+        proxied=True,
     )
     assert there["rsid_state"] == "merged", "the instrument"
-    assert (
-        there["rsid_warning_code"],
-        there["rsid_source_release"],
-        there["rsid_history_targets"],
-    ) == (None, None, None)
+    assert (there["rsid_source_release"], there["rsid_history_targets"]) == (
+        "dbsnp_157",
+        ["rs3978522", "rs3978589"],
+    )
+    coded = routing.variant_fields(
+        registry_api.VariantHintReport(
+            rsid="rs1801133",
+            rsid_state="live",
+            rsid_warning=str(disagrees),
+            rsid_warning_code=disagrees.code,
+        ),
+        proxied=True,
+    )
+    assert (coded["rsid_warning_code"], coded["rsid_history_targets"]) == (
+        "rsid_currency_disagrees",
+        [],
+    )
+    never = routing.variant_fields(
+        registry_api.VariantHintReport(rsid="rs4988235", rsid_history_targets=[]), proxied=True
+    )
+    assert never["rsid_history_targets"] is None, "no state: not reported, not none"
     for name in ("rsid_warning_code", "rsid_source_release", "rsid_history_targets"):
         assert name in models.VariantLookup.model_fields
 
@@ -1526,7 +1565,7 @@ async def test_a_registry_report_with_no_locus_falls_back_live_and_says_so(
 
     live = VariantHint(
         rsid="rs2152382691",
-        loci=[{"chrom": "6", "start": 56464724, "ref": "C", "alts": ["A"]}],
+        loci=[{"chrom": "6", "start": 56464724, "ref": "C", "alts": "A"}],
     )
     asked_live: list[bool] = []
 
@@ -1892,6 +1931,74 @@ async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warning
     assert "read `warnings`" in report.next_step
 
 
+async def test_a_registry_draft_reads_what_0_40_and_0_42_added_and_carries_clinvars_panel(
+    monkeypatch, make_client, spec_dir
+):
+    """Registry 0.42 splits a repeat within the draft (`repeated_in_batch`) from a key the spec
+    already held, counts a status the client does not know under `other`, and names CIViC's
+    folds; 0.40 sent ClinVar's `unjudged_links` and `panel_provenance`, which upstream leaves
+    writing to the caller. The block goes into module_spec.yaml the way `draft_from_clinvar`
+    writes it: read back and logged. Built in the producer's shape (`services/drafting.py`)."""
+    panel = PanelProvenance(
+        genes=["MCM6", "LCT"], genes_unmatched=["LCT"],
+        significance=["likely_pathogenic", "pathogenic"],
+    )
+    report_json = {
+        **_producer_report(
+            [{"csv": "variants.csv", "added": 2, "already_present": 1,
+              "repeated_in_batch": 3, "other": {"superseded": 1}}],
+            needs=[],
+        ),
+        "source": "clinvar",
+        "unjudged_links": 5,
+        "folded_variants": None,
+        "folded_studies": None,
+        "panel_provenance": panel.model_dump(mode="json"),
+    }
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({"draft-report.json": json.dumps(report_json).encode()})
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(spec_dir), "source": "clinvar", "dry_run": False}
+            )
+        ).data
+    (table,) = report.tables
+    assert (table.already_present, table.repeated_in_batch) == (1, 3)
+    assert table.other == {"superseded": 1} and "superseded" in report.next_step
+    assert (report.unjudged_links, report.folded_variants, report.folded_studies) == (5, None, None)
+    assert report.panel_provenance_status == "written"
+    config = read_draft_spec(spec_dir, reading=("panel", "panel_provenance"))
+    assert config is not None and config.panel_provenance == panel
+    assert "remote_draft" in (spec_dir / "logs" / "authoring.log").read_text()
+
+
+async def test_a_draft_from_an_older_registry_reads_its_new_counts_as_not_counted(
+    monkeypatch, make_client, tmp_path
+):
+    """A 0.39 instance sends neither key: null, never zero, and no panel block is carried."""
+    report_json = _producer_report([{"csv": "variants.csv", "added": 1}], needs=[])
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            return _archive({"draft-report.json": json.dumps(report_json).encode()})
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        report = (
+            await client.call_tool(
+                "remote_draft", {"spec_dir": str(tmp_path), "source": "civic", "dry_run": False}
+            )
+        ).data
+    assert report.tables[0].repeated_in_batch is None and report.tables[0].other == {}
+    assert (report.unjudged_links, report.panel_provenance_status) == (None, None)
+
+
 @pytest.mark.parametrize(
     ("sent", "expected"),
     [
@@ -2088,7 +2195,7 @@ async def test_a_remote_route_says_a_contract_skew_is_the_instance_not_the_spec(
         (
             {},
             {"passes": None, "offline": True, "gene": None, "chrom": None}
-            | {"start": None, "end": None},
+            | {"start": None, "end": None, "plan_only": False},
         ),
         (
             {
@@ -2106,6 +2213,7 @@ async def test_a_remote_route_says_a_contract_skew_is_the_instance_not_the_spec(
                 "chrom": "2",
                 "start": 135850000,
                 "end": 135852000,
+                "plan_only": False,
             },
         ),
     ],
@@ -2158,6 +2266,67 @@ async def test_remote_derive_passes_registry_030s_options_and_reports_each_pass(
 
     assert seen == expected
     assert report.passes_report == passes_block
+
+
+def test_every_pass_status_the_registry_writes_is_one_remote_derive_knows() -> None:
+    """`proxy._PASS_STATUSES` is held to the registry's own `PassOutcome(command, status, …)`
+    calls, read off its installed source: a status it adds fails here instead of reaching
+    an author as a run."""
+    written = set(
+        re.findall(
+            r'PassOutcome\(\s*(?:"[^"]+"|\w+)\s*,\s*"([a-z_]+)"',
+            inspect.getsource(registry_passes),
+        )
+    )
+    assert {"ran", "planned"} <= written, "the instrument"
+    assert written == set(proxy._PASS_STATUSES)
+
+
+async def test_remote_derive_plans_the_expression_pass_and_reads_an_unknown_status_as_not_run(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.42: `plan_only` reaches the client, the pass comes back `planned` with its
+    cost (the producer's sentence, `services/passes.py`), and a status the client does not
+    know is read as did-not-run. `plan_only` without the expression pass is refused, since
+    a stray argument is refused rather than ignored."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    passes_block = [
+        {
+            "command": "alphagenome expression",
+            "status": "planned",
+            "tables": [],
+            "detail": "2,000 bp is 6,000 variants, about 90 s of Atlas time; nothing was asked",
+        },
+        {"command": "gwas", "status": "deferred", "tables": [], "detail": "a later release"},
+    ]
+    report_bytes = json.dumps({"files_absent": [], "passes": passes_block}).encode()
+    archive = _archive({"check.json": report_bytes})
+    seen: dict[str, Any] = {}
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            seen.update(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_lactose"}
+    interval = {"gene": "LCT", "chrom": "2", "start": 135850000, "end": 135852000}
+    async with make_client(settings) as client:
+        report = (
+            await client.call_tool(
+                "remote_derive",
+                {**base, **interval, "passes": ["alphagenome expression", "gwas"],
+                 "live": True, "plan_only": True},
+            )
+        ).data
+        with pytest.raises(ToolError, match="plan_only"):
+            await client.call_tool(
+                "remote_derive", {**base, "passes": ["gwas"], "plan_only": True}
+            )
+    assert seen["plan_only"] is True
+    assert "was planned, not run: 2,000 bp is 6,000 variants" in report.next_step
+    assert "status this client does not know (deferred)" in report.next_step
 
 
 class _LaneStub:
@@ -2414,5 +2583,6 @@ def test_every_field_of_the_registrys_lane_and_variant_answers_is_read_or_left_o
     assert set(proxy.LANE_READ) | set(proxy.LANE_LEFT_OUT) == lane
     assert not set(proxy.LANE_READ) & set(proxy.LANE_LEFT_OUT)
     variant = set(registry_api.VariantHintReport.model_fields)
-    assert {"rsid", "source", "rsid_live_asked"} <= variant, "the instrument"
-    assert set(routing.VARIANT_HINT_READ) == variant
+    assert {"rsid", "source", "rsid_live_asked", "rsid_warning_code"} <= variant, "the instrument"
+    assert set(routing.VARIANT_HINT_READ) | set(routing.VARIANT_HINT_LEFT_OUT) == variant
+    assert not set(routing.VARIANT_HINT_READ) & set(routing.VARIANT_HINT_LEFT_OUT)

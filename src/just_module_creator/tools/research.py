@@ -1553,6 +1553,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         default: `prod` for the catalog everyone installs from, `test` for the
         polygon, where you read back a rehearsal of your own. Reading the wrong
         instance is what makes a module you just published look missing.
+        Each `verification.checks[]` entry's `written_here` (registry 0.42): true when the
+        registry's own run wrote the record, false when it is the publisher's word, null
+        when nobody can say (published before 0.42), never false.
         """
         if settings.offline:
             raise ToolError("The server is configured offline (JMC_OFFLINE).")

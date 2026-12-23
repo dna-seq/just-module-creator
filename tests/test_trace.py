@@ -650,7 +650,8 @@ async def test_no_question_put_has_no_wait(module, make_client) -> None:
 def test_a_time_the_host_did_not_echo_whole_is_unknown(echoed) -> None:
     """A missing, unreadable, zone-less or future stamp is not a zero-second wait."""
     assert authoring._seconds_since(echoed) is None
-    assert authoring._seconds_since("2026-12-22T05:02:09+00:00") > 0
+    waited = authoring._seconds_since("2026-12-22T05:02:09+00:00")
+    assert waited is not None and waited > 0
 
 
 async def test_wording_the_person_did_not_approve_is_never_recorded(

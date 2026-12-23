@@ -430,14 +430,19 @@ def cost_from(hint: Any) -> dict[str, Any] | None:
     }
 
 
-#: Every `VariantHintReport` field the proxied half of `lookup_variant` reads (registry 0.39):
-#: `variant_fields` reads the most, `cost_from` the charge, and the tool the findings and
-#: alterations. None is left out; `tests/test_routing.py` holds this to the model.
+#: Every `VariantHintReport` field the proxied half of `lookup_variant` reads (registry 0.39;
+#: the rsID warning code, history release and merge targets from 0.40), and the one left out
+#: with its reason: `variant_fields` reads the most, `cost_from` the charge, and the tool the
+#: findings and alterations. `tests/test_routing.py` holds the two to a partition of the model.
 VARIANT_HINT_READ: frozenset[str] = frozenset(
     {"rsid", "rsid_state", "rsid_current", "rsid_live_asked", "source", "loci", "rsid_candidates",
      "clin_sig", "populations", "pubmind", "vrs_id", "ambiguous", "cost", "routes", "findings",
-     "alterations"}
+     "alterations", "rsid_warning_code", "rsid_source_release", "rsid_history_targets"}
 )
+VARIANT_HINT_LEFT_OUT: dict[str, str] = {
+    "rsid_warning": "the same sentence reaches `findings`: the enricher appends the rsID warning "
+    "there, and the registry passes its findings through, code included",
+}
 
 #: Every `RsidStatus` field the local half of `lookup_variant` reads (RM174), and the one it
 #: leaves out: the status's own `rsid` repeats the hint's, which is read instead.
@@ -485,11 +490,14 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
             # `rsid_live_asked` is three-valued; null is "no live batch", never false.
             "source": getattr(hint, "source", None),
             "rsid_live_asked": getattr(hint, "rsid_live_asked", None),
-            # Registry V13: `VariantHintReport` flattens `RsidStatus` to three fields and
-            # drops these three, so null here is "the route did not carry it", never "none".
-            "rsid_warning_code": None,
-            "rsid_source_release": None,
-            "rsid_history_targets": None,
+            # Registry 0.40 (its V13 closed): the rest of `RsidStatus`, flattened. The
+            # registry sends `[]` targets for an rsID it never checked; with no state there
+            # is no answer, so that reads null here, as on the local route.
+            "rsid_warning_code": getattr(hint, "rsid_warning_code", None),
+            "rsid_source_release": getattr(hint, "rsid_source_release", None),
+            "rsid_history_targets": list(getattr(hint, "rsid_history_targets", None) or [])
+            if getattr(hint, "rsid_state", None) is not None
+            else None,
         }
 
     status = getattr(hint, "rsid_status", None)
