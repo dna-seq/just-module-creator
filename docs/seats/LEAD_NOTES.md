@@ -4,6 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-23 ~16:45 CET (october lead, session 21b84a1d, after october's power-off), the person away:**
+
+- **Urgent before 2026-12-25 03:00 CET** (both instances take registry 0.41 then): release 0.48.53 from main. It carries
+  `registry_caches` counting a `stale` lane as held (on main, uncommitted while its suite runs: a 0.39 client meets
+  `stale` as a plain string and listed it `unreachable`), F314 and the Europe PMC 200-errorBean fix.
+- **RM179** (registry 0.41): worktree `.worktrees/adopt-registry-0.41`, branch `adopt-registry-0.41`, lock at 0.41.0
+  uncommitted. Three guard tests fail as the liaison said: read `stale_reason` and `clin_sig_comparison`; each other
+  new `EnrichmentReport` field projected or left out with a reason; dry-run items (§3); ledgers `REGISTRY_0_40.md`
+  and `REGISTRY_0_41.md`; the floor raised with the lock. Merge after both `/api/v1/version` read 0.41.
+- **RM180** (just-dna 0.13): branch `adopt-0.13` at `9f5f36d` (pushed; worktree `.worktrees/adopt-0.13`): `unplaced`
+  and `LintFinding.code` done, suite 1666 passed. Next: merge `liaison/preview-registry-0.42` after RM179 lands; §3
+  items; ledgers for compiler 0.13 and registry 0.42. Its commit body lost a backticked word (the shell ran it):
+  write messages with backticks through `git commit -F FILE`.
+- **Desk**: #255, #366, #623 taken (old answers, all acted on). #255's rename (`test-sheep` -> `test-winternewt`)
+  still needs the `winternewt` polygon token, which is not saved here (only `sheep`); default: leave the rehearsals
+  in `test-sheep`. #935 still true as written.
+- Kit pin v0.1.407. Day line posted 2026-12-23. The suite takes ~30 min on this box today: run it in the background.
+
 **State at 2026-12-23 ~06:30 CET (october lead, session 21b84a1d), the person away:**
 
 - **0.48.52 released** (0a50844, tag v0.48.52 pushed, reinstalled, fto_bmi strict through the installed copy).
