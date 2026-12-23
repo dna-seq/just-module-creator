@@ -67,7 +67,11 @@ three grouping columns default to `""`, not null, in `annotations`.
   **`genotype`** as `<<REPLACE>>` (zygosity is a judgement, not a datum), and leaves **`state`** as
   `<<REPLACE>>` wherever `clin_sig` gives no honest direction — `VALID_STATES` has no "uncertain"
   member, so a VUS row cannot state one. On a haploid contig it can decide `genotype` itself
-  (`sole_expressible_genotype`). Re-runs are additive and never mutate an existing cell.
+  (`sole_expressible_genotype`). Re-runs are additive and never mutate an existing cell. Since 0.13
+  (RM624) ClinVar, MITOMAP and PubMind also write `direction` (`risk` or `neutral`) and
+  `stat_significance=unknown` beside a definite call's `state`, and CIViC writes `stat_significance=unknown` beside
+  its own `direction` and `state`; a stubbed `state` carries neither. Fresh drafts of the same records therefore
+  sign differently from 0.12 drafts; existing rows are untouched.
 - **enricher pass** — **none writes into this file.** Every pass reads it and writes a *sidecar*:
   `enrich` → `resolution.csv`; `gene_metrics` / `gene_validity` / `clingen` → `gene_metrics.csv`,
   `gene_validity.csv` (gene set taken from the `gene` column); `gwas` → `gwas_effects.csv`;
