@@ -6,6 +6,14 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F313 — `list_supplementary` called every Elsevier paper `not_determinable`, and Elsevier's files were two requests away
+
+**Found:** 2026-12-23, just-dna-curation's curator (a direct message to the lead), on real authoring · **Severity:** medium (Elsevier, Cell Press and The Lancet carry much of the GWAS literature; the tables read as unreachable) · **Status:** fixed here, unreleased: `supplementary._elsevier_inventory` and `_probe_elsevier`, the PII from `research._elsevier_pii`.
+
+The tool answered a `10.1016` DOI with *"No ESM URL pattern is known for DOI prefix 10.1016"*. The curator's route: Crossref's `message.alternative-id` names the PII (`S2666379122003317`), and the files sit at `https://ars.els-cdn.com/content/image/1-s2.0-<PII>-mmc<N>.<ext>`, 404 with a short XML body for an absent key. It served Nethander 2022's hip fracture supplement, which the article page, the literature tools, a headless browser and Europe PMC had all failed on, and Wendt 2023's sex-stratified neuroticism tables, which a corpus note had recorded as unreachable. Re-checked by the lead on 2026-12-23 through the fixed tool: it lists `mmc1.pdf` (976 kB), `mmc2.xlsx` and `mmc3.pdf`.
+
+Two more notes in the same message, not ours to act on: Europe PMC's `supplementaryFiles` route serves archives slowly, and a 90-second client timeout truncated one into a file that still looked valid (that was the curator's own fetch; no tool of ours uses the route). Springer's `static-content.springer.com` host was already our Springer rung.
+
 ## F298 — `compile_module` now names the whole toolchain to its caller, and still writes an artifact that says nobody compiled it
 
 **Found:** 2026-12-21 16:00-16:01Z, tester, plugin 0.48.46, installed copy, host MCP · **Severity:** low (the author is told; the consumer who downloads the artifact is not) · **Status:** fixed here, unreleased until 0.48.52: `compile_pinned` passes `compiled_by="just-module-creator <release>"`, which can never equal `marketplace-server`, is outside `artifact.digest` and outside the release records' comparison. · Asset `assets/compile_built_with`.

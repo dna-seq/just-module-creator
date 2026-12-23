@@ -24,7 +24,7 @@ import gzip
 import re
 import zipfile
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from html import unescape
@@ -52,7 +52,18 @@ PATTERNED_PREFIXES: dict[str, str] = {
     "10.1186": "BMC",
     "10.1038": "Nature Portfolio",
     "10.1371": "PLOS",
+    "10.1016": "Elsevier",
 }
+
+#: Elsevier (Cell Press and The Lancet included) serves supplements by the article's PII, not
+#: its DOI: ``1-s2.0-<PII>-mmc<N>.<ext>`` on its open CDN, which answers an absent key with
+#: 404. The PII is Crossref's ``alternative-id``. Measured 2026-12-23 on 10.1016/j.xcrm.2022.100776
+#: (PII S2666379122003317: mmc1.pdf, mmc2.xlsx and mmc3.pdf answer, mmc4 under no extension), after a curator
+#: reached two papers' tables this way that every other route had failed on.
+ELSEVIER_HOST = "https://ars.els-cdn.com/content/image"
+
+#: A PII as Crossref lists it: ``S`` and sixteen characters, the last a check digit or X.
+_PII = re.compile(r"^S[0-9X]{16}$", re.IGNORECASE)
 
 #: The prefixes whose files sit on Springer's ESM host. PLOS has its own.
 _SPRINGER_FAMILY = frozenset({"10.1007", "10.1186", "10.1038"})
@@ -142,6 +153,19 @@ def esm_url(doi: str, stem: str, index: int, extension: str) -> str:
 def plos_url(doi: str, index: str) -> str:
     """``index`` is ``s002``. The DOI goes into the query as it is, slash included."""
     return f"{PLOS_FILE_ENDPOINT}?type=supplementary&id={doi}.{index}"
+
+
+def elsevier_url(pii: str, index: int, extension: str) -> str:
+    """``S2666379122003317``, 2, ``xlsx`` → the CDN object for supplement ``mmc2``."""
+    return f"{ELSEVIER_HOST}/1-s2.0-{pii}-mmc{index}.{extension}"
+
+
+def pii_from_alternative_ids(alternative_ids: Sequence[str]) -> str | None:
+    """The PII among Crossref's ``alternative-id`` values, upper-cased; None when none is one."""
+    for value in alternative_ids:
+        if _PII.match(value.strip()):
+            return value.strip().upper()
+    return None
 
 
 def resolve_url(doi: str | None, name: str) -> str | None:
@@ -767,6 +791,7 @@ def inventory(
     xml_base_url: str | None,
     probe: HttpService | None,
     max_index: int = 60,
+    elsevier_pii: Callable[[str], str | None] | None = None,
 ) -> Inventory:
     """Run the ladder: the article's own XML first, the publisher pattern second.
 
@@ -775,6 +800,10 @@ def inventory(
     rather than a guess. The pattern rung exists because the common case for a
     paper published this month is that it is not in PMC at all, which is exactly
     when somebody is writing a module about it.
+
+    ``elsevier_pii`` maps a DOI to its Elsevier PII (Crossref's ``alternative-id``), None when
+    the record names none; it raises ``ServiceUnavailable`` when Crossref cannot be asked.
+    Without it an Elsevier DOI is ``not_determinable``.
     """
     notes: list[str] = []
     xml_lists_none = False
@@ -797,7 +826,7 @@ def inventory(
                 notes.append("Offline: no URL was checked.")
             unserved = sum(f.url is None for f in files)
             if probe is not None and files and unserved == len(files):
-                fallback = _pattern_fallback(doi, probe, max_index, files, notes)
+                fallback = _pattern_fallback(doi, probe, max_index, files, notes, elsevier_pii)
                 if fallback is not None:
                     return fallback
             if unserved:
@@ -886,6 +915,9 @@ def inventory(
             notes=notes,
         )
 
+    if publisher == "Elsevier":
+        return _elsevier_inventory(doi, probe, max_index, elsevier_pii, xml_lists_none, notes)
+
     stem = esm_stem(doi)
     if stem is None:
         return Inventory(
@@ -962,6 +994,7 @@ def _pattern_fallback(
     max_index: int,
     listed: list[SupplementaryFile],
     notes: list[str],
+    elsevier_pii: Callable[[str], str | None] | None = None,
 ) -> Inventory | None:
     """The article's XML lists files and no host serves one: ask the publisher's pattern.
 
@@ -979,6 +1012,11 @@ def _pattern_fallback(
         return None
     if publisher == "PLOS":
         files, cut_short = _probe_plos(probe, doi, max_index)
+    elif publisher == "Elsevier":
+        pii, _ = _ask_pii(doi, elsevier_pii)
+        if pii is None:
+            return None
+        files, cut_short = _probe_elsevier(probe, pii, max_index)
     elif (stem := esm_stem(doi)) is not None:
         files, cut_short = _probe_springer(probe, doi, stem, max_index)
     else:
@@ -1014,6 +1052,140 @@ def _pattern_fallback(
         # The listed names are in a note now; the files below are the pattern's guesses.
         notes=[n for n in notes if n != _OWN_NAMES] + pattern_notes,
     )
+
+
+def _ask_pii(doi: str, elsevier_pii: Callable[[str], str | None] | None) -> tuple[str | None, str]:
+    """The article's PII, or None and the reason there is none."""
+    if elsevier_pii is None:
+        return None, "Offline: Crossref, which names the article's PII, was not asked."
+    try:
+        pii = elsevier_pii(doi)
+    except ServiceUnavailable as exc:
+        return None, f"Crossref, which names the article's PII, could not be asked ({exc.reason})."
+    if pii is None:
+        return None, (
+            "Crossref's record names no PII for this DOI, and Elsevier's file host is keyed on it."
+        )
+    return pii, ""
+
+
+def _elsevier_inventory(
+    doi: str,
+    probe: HttpService | None,
+    max_index: int,
+    elsevier_pii: Callable[[str], str | None] | None,
+    xml_lists_none: bool,
+    notes: list[str],
+) -> Inventory:
+    """Elsevier's rung: the PII from Crossref, then ``mmc1``, ``mmc2``… on its CDN."""
+    publisher = "Elsevier"
+    if probe is None:
+        return Inventory(
+            verdict="not_determinable",
+            rung="none",
+            doi=doi,
+            publisher=publisher,
+            notes=notes,
+            why_not="Offline: the publisher pattern can only be answered by asking the host.",
+        )
+    pii, why = _ask_pii(doi, elsevier_pii)
+    if pii is None:
+        return Inventory(
+            verdict="not_determinable",
+            rung="none",
+            doi=doi,
+            publisher=publisher,
+            notes=notes,
+            why_not=why,
+        )
+    files, cut_short = _probe_elsevier(probe, pii, max_index)
+    if cut_short:
+        notes.append(f"{publisher} stopped answering, so the list may be incomplete.")
+    if files:
+        notes.append(_PATTERN_BOUND + " Prefer the Europe PMC inventory where it exists.")
+        return Inventory(
+            verdict="found",
+            rung="publisher_pattern",
+            files=files,
+            doi=doi,
+            publisher=publisher,
+            notes=notes,
+        )
+    if xml_lists_none and not cut_short:
+        return Inventory(
+            verdict="none_published",
+            rung="europepmc_xml",
+            doi=doi,
+            publisher=publisher,
+            notes=notes,
+        )
+    return Inventory(
+        verdict="not_determinable",
+        rung="none",
+        doi=doi,
+        publisher=publisher,
+        notes=notes,
+        why_not=(
+            f"{publisher}'s file host could not be reached."
+            if cut_short
+            else f"No file answered under the names we guess for {publisher} "
+            f"(1-s2.0-{pii}-mmc1 and the next). That is not evidence the paper has none: look at "
+            "the article page."
+        ),
+    )
+
+
+def _probe_elsevier(
+    probe: HttpService, pii: str, max_index: int
+) -> tuple[list[SupplementaryFile], bool]:
+    """``mmc1``, ``mmc2``… until two consecutive indices answer under no extension.
+
+    The flag is True when the host stopped answering, which is unknown, not absent.
+    """
+    return _probe_indexed(
+        probe,
+        lambda index, extension: (
+            f"1-s2.0-{pii}-mmc{index}.{extension}",
+            elsevier_url(pii, index, extension),
+        ),
+        max_index,
+    )
+
+
+def _probe_indexed(
+    probe: HttpService,
+    address: Callable[[int, str], tuple[str, str]],
+    max_index: int,
+) -> tuple[list[SupplementaryFile], bool]:
+    """Indices 1, 2… each across the candidate extensions, until two consecutive miss.
+
+    ``address`` gives a file's name and URL for an index and an extension. Two consecutive
+    absent indices end it: a guess, named as one, since no host can be asked how many there
+    are. The flag is True when the host stopped answering, which is unknown, not absent.
+    """
+    files: list[SupplementaryFile] = []
+    misses = 0
+    for index in range(1, max_index + 1):
+        hit: SupplementaryFile | None = None
+        try:
+            for extension in CANDIDATE_EXTENSIONS:
+                name, url = address(index, extension)
+                response = probe.head(url)
+                if response.status_code < 400:
+                    hit = SupplementaryFile(
+                        name=name, url=url, extension=extension, size_bytes=_size(response)
+                    )
+                    break
+        except ServiceUnavailable:
+            return files, True
+        if hit is None:
+            misses += 1
+            if misses >= 2:
+                break
+            continue
+        misses = 0
+        files.append(hit)
+    return files, False
 
 
 def _probe_springer(

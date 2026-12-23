@@ -1,9 +1,9 @@
 # Supplementary tables: finding them, fetching them, quoting them
 
 > **Scope — measured 2026-08-30 against four real articles.** The retrieval ladder below is
-> publisher-general at rungs 0–2 and **Springer Nature family and PLOS only** at rung 3 (DOI
-> prefixes `10.1007` Springer, `10.1186` BMC, `10.1038` Nature, `10.1371` PLOS, the last added
-> 2026-09-25). That covers most of the genetics literature a module cites, and it is not all of it. Meeting another publisher is not a failure of
+> publisher-general at rungs 0–2 and **Springer Nature family, PLOS and Elsevier only** at rung 3
+> (DOI prefixes `10.1007` Springer, `10.1186` BMC, `10.1038` Nature, `10.1371` PLOS, added
+> 2026-09-25, and `10.1016` Elsevier, added 2026-12-23). That covers most of the genetics literature a module cites, and it is not all of it. Meeting another publisher is not a failure of
 > this file — it is the moment to add a row to the pattern table, with the probe that established it.
 
 | Section | Answers |
@@ -84,7 +84,7 @@ file's real extension.
 **Every `url` was checked before it was listed, and a `null` one is a real file with no reachable
 host.** The Europe PMC rung takes its *names* from Europe PMC and addresses them on the publisher's
 host. Europe PMC's own `/articles/<PMCID>/bin/` links answer 404 or 403, and PMC's serve a
-bot-challenge page, so neither is handed out. For a publisher with no pattern (Elsevier, `10.1016`),
+bot-challenge page, so neither is handed out. For a publisher with no pattern,
 the files are listed with `url: null` and the verdict is still `found`: fetch those from the article
 page by hand. When **no** listed file is served and the publisher has a pattern, the pattern is asked
 too. The usual case is an NIH author manuscript in PMC, whose files carry the deposit's `NIHMS…` names
@@ -188,6 +188,20 @@ https://journals.plos.org/plosone/article/file?type=supplementary&id=<DOI>.s<NNN
 
 It redirects to a storage URL whose last segment is the real filename. A missing index is a **404**
 here, not a 403. The journal slug in the path is not checked: a `pgen` DOI answers under `plosone`.
+
+**Elsevier** (`10.1016`, Cell Press and The Lancet included) keys its files on the article's PII,
+not its DOI. Crossref names the PII in `message.alternative-id`
+(`https://api.crossref.org/works/<DOI>`), and the files sit on an open CDN:
+
+```
+https://ars.els-cdn.com/content/image/1-s2.0-<PII>-mmc<N>.<ext>
+```
+
+A missing key is a **404** with a short XML body, so enumerating is cheap. Measured 2026-12-23 on
+Nethander 2022 (`10.1016/j.xcrm.2022.100776`, PII `S2666379122003317`): `mmc1.pdf`, `mmc2.xlsx` and
+`mmc3.pdf` answer. A curator reached two papers' tables this way after the article page, the literature tools, a
+headless browser and Europe PMC had all failed on them. When Crossref names no PII, the verdict is
+`not_determinable` and `why_not` says so.
 
 ---
 
