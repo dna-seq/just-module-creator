@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.55] — 2026-12-23
+
 - **A contract refusal says which side moves** (issue #18): a publish, check, validate or download refused for a `just-dna-format` contract mismatch now says it is not an outage (a retry gets the same answer), names the format the instance serves and the one the plugin runs, and says whether the plugin is behind (update it) or the instance is (its operator upgrades it). The same holds when the refusal arrives as a plain 409 carrying upstream's sentence. Asked by antonkulaga on #18.
 
 ## [0.48.54] — 2026-12-23
