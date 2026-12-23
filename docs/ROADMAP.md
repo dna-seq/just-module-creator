@@ -16,8 +16,9 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM179 — adopt just-dna-registry 0.40
 
-**State:** `unattended`, built on a branch from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`); it lands
-on main once both instances serve 0.40 (the liaison says when), and the client lock moves in the same change.
+**State:** unattended, built on a branch from the liaison's `liaison/preview-registry-0.40` (`0d4a8a0`); it lands
+on main once both instances serve 0.40 (the liaison says when), and the client lock moves in the same change ·
+**Owner:** just-module-creator/lead
 
 0.40.0 is on PyPI since 2026-12-23 04:52 UTC; both instances served 0.39.3 at 05:03. Its note,
 [INTEGRATION_0_40.md](https://github.com/dna-seq/just-dna-registry/blob/v0.40.0/docs/INTEGRATION_0_40.md), is the
@@ -34,8 +35,8 @@ client: 1662 pass, 3 fail, all our own field guards. Owed, hardest first (sorted
 
 ## RM180 — adopt just-dna 0.13
 
-**State:** `waits until` 0.13 is on PyPI; a preview build on the liaison's `liaison/preview-0.13` (`568963f`) is
-`unattended` meanwhile.
+**State:** unattended: a preview build on the liaison's `liaison/preview-0.13` (`568963f`); it lands on main once 0.13
+is on PyPI · **Owner:** just-module-creator/lead
 
 The compiler's note, complete for preview at `d537508f`, is the checklist (D4). Format first: a 0.12 format refuses
 every 0.13 `VerificationRecord` (RM560's `drafted_copies`), so a module enriched under 0.13 reaches us unreadable until
