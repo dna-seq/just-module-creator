@@ -5,6 +5,8 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
+**Commit guard (2026-12-24, after 297138bd carried the lead's 16 unpushed commits to origin):** fetch, then commit and push only if `git rev-list --count origin/main..HEAD` is 0 *before* my commit; else commit nothing and wait until origin holds them. A printed `ahead N` in a chained command does not stop it.
+
 First seating 2026-11-07 (the seat-builder's handout and first work). Commits: `c361614` (polars, duckdb `<2` in
 the lock), `09404dc` (watchers), `44a2880` (three ledgers, F85, the pending-fixes table against 0.8.0). Pushed
 2026-11-07 on the person's word ("push granted", this session only), with the tester's and the lead's commits
