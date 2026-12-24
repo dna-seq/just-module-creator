@@ -16,10 +16,12 @@ from typing import Any
 import httpx
 import pytest
 from conftest import offline_settings
+from fastmcp.exceptions import ToolError
 
 from just_module_creator import alleles
 from just_module_creator.net import HttpService, ServiceGate, ServiceUnavailable
 from just_module_creator.settings import Settings
+from just_module_creator.tools import research
 
 
 class _Canned:
@@ -200,7 +202,6 @@ async def test_the_tool_reports_every_outcome_and_never_ranks_two_alleles(
     make_client, monkeypatch
 ) -> None:
     """End to end, and the property is that the report carries what it cannot decide."""
-    from just_module_creator.tools import research
 
     canned = _Canned(
         {
@@ -234,8 +235,6 @@ async def test_the_tool_reports_every_outcome_and_never_ranks_two_alleles(
 
 
 async def test_the_tool_refuses_offline_rather_than_answering_from_nothing(make_client) -> None:
-    from fastmcp.exceptions import ToolError
-
     async with make_client(offline_settings()) as client:
         with pytest.raises(ToolError):
             await client.call_tool(
@@ -249,7 +248,6 @@ def test_the_service_is_built_once_and_shares_no_budget_with_ncbi() -> None:
     Built once so a second call reuses the connection pool and the pacing state
     rather than starting a fresh 1/s budget beside the first.
     """
-    from just_module_creator.tools import research
 
     class _Services:
         def __init__(self) -> None:
@@ -310,7 +308,6 @@ def test_no_dbsnp_record_gives_no_rsid_and_a_malformed_one_is_not_guessed() -> N
 
 async def test_the_tool_hands_over_the_rsid_for_lookup_variant(make_client, monkeypatch) -> None:
     """End to end: the rsID reaches the wire, so the next call is `lookup_variant(rsid=...)`."""
-    from just_module_creator.tools import research
 
     canned = _Canned(
         {"NM_007294.4:c.68_69del": (200, _registered("CA003783", external=_BRCA1_185DEL_EXTERNAL))}
