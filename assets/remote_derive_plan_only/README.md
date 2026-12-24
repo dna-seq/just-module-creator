@@ -94,3 +94,26 @@ is stripped of its trailing stop before our sentence closes.
 **What has no control here:** a `planned` plan has never been seen from this deployment, so what leads the step
 when the plan *is* made is unmeasured. The arm is still exercisable — this run's pass came back `failed` for the
 same reason as before (F316's missing `[atlas]` extra), not because the instance moved.
+
+---
+
+## Recheck on 0.48.59 (2026-12-24 03:30Z): the instance now answers `skipped`, and 0.48.58 already led with it
+
+Same call, same interval (`namespace="test-sheep"`, `name="test_fto_plan_probe"`, `target="test"`,
+`plan_only=true`, `live=true`, `passes=["alphagenome expression"]`, `gene="FTO"`, `chrom="16"`,
+`start=53767000`, `end=53767100`), polygon health read first: registry **0.43.1**, `contract_compatible: true`,
+`server_format`/`client_format` 0.13.0, `mode_matches_target: true`.
+
+The instance's answer changed with its own upgrade: the pass now comes back `status: "skipped"` (registry 0.43's
+S46) instead of `failed`, with a fuller sentence — *"AlphaGenome's Atlas is closed here: the operator opened it
+(REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client"* — which matches, word for word, the
+`closed_because` the same deployment gives `registry_caches` for that leg. `next_step` opens with it:
+
+> The plan was not made: `alphagenome expression` came back `skipped`: AlphaGenome's Atlas is closed here …
+
+**The control that says which release did it.** The same call on the installed **0.48.58** against the same
+0.43.1 instance opens its step the same way, word for word. So F317's fix in 0.48.58 already leads with any
+status that is not `planned`; 0.48.59 shipped no change here, and the changelog line naming `skipped` records
+the instance's new word rather than a behaviour of ours. Worth knowing before the arm is called newly covered.
+
+Still no control for a plan that *was* made: `planned` has never been seen from this deployment.

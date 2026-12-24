@@ -14,6 +14,64 @@ is usable, and what is missing.
 
 ---
 
+## F323 — a CPIC dropped position says it is "wrong for an ambiguity code" on genes whose every drop is a notation
+
+**Found:** 2026-12-24 03:15-03:45Z, tester, plugin 0.48.59 (installed copy, own stdio server), CPIC snapshot lane
+on this machine · **Severity:** low (the structured field carries the right `reason`; the prose beside it does
+not) · **Status:** open; ours (`tools/passes.py`'s `_trace_dropped`). Asset `assets/cpic_dropped_positions`.
+
+`draft_from_cpic` reports the defining positions it left out, and ends the warning with one fixed sentence:
+
+> Without the row a matcher can read the position as the reference base, which is wrong for an ambiguity code
+> (CPIC's `R` is A or G): say so in the module's README until upstream's table of open positions ships
+> (compiler RM669).
+
+That sentence is said whatever the drop's `reason` is. On **TPMT** the one dropped position is
+`{"haplotype": "*1", "rsid": "rs759836180", "cpic_allele": "DEL", "reason": "notation"}` — no ambiguity code
+anywhere in the answer — and on **NUDT15** all five are `notation`, with values like `GAGTCG(3)` and
+`GAGTCG(3) OR GAGTCG(4)`. The reader is told why an ambiguity code matters, in a run that reported none, and is
+sent to write that into the module's README.
+
+The second half of the same sentence misfires on the same two genes for a different reason: both drops are on
+**`*1`**, the reference allele, where *"a matcher can read the position as the reference base"* is not obviously
+the wrong reading at all. CYP2C19 is the control where the whole sentence fits: five drops, every one
+`reason: ambiguity`, on `*2`, `*4` and `*35`, with `R`, `M` and `Y`.
+
+The field distinguishes the two reasons already. The consequence sentence is what generalised from the one gene
+the feature was measured on.
+
+---
+
+## F324 — a log the author cannot write nulls the dropped positions that were already traced, and calls them untraceable
+
+**Found:** 2026-12-24 03:40Z, tester, plugin 0.48.59 (installed copy, own stdio server) · **Severity:** low (an
+unwritable `logs/` is rare, and the draft itself stands) · **Status:** open; ours
+(`tools/passes.py`'s `_trace_dropped`, around `cpic_trace.log_dropped`). Asset `assets/cpic_dropped_positions`.
+
+With `logs/` at `chmod 555` in the spec directory, `draft_from_cpic(gene="CYP2C19")` writes all three tables
+(132 / 49 / 666 rows) and answers:
+
+```json
+{"dropped_positions": null,
+ "warnings": ["CYP2C19: the draft stands, but the positions it left out could not be traced
+               ([Errno 13] Permission denied: '<DIR>/logs/authoring.log');
+               `dropped_positions` is null, not empty."]}
+```
+
+The positions **were** traced: the trace reads `haplotypes.csv` against CPIC's defining variants and needs no
+log at all. Only the append failed, after the list existed. The list is then discarded, and the author loses the
+five positions a readable-log run would have handed them — on a run where every table was written and the
+information is the whole point of the field.
+
+The field's own description names three ways to get `null`: *"a refused or skipped draft, or upstream picked its
+own CPIC client"*. A log the author cannot write is a fourth, and it reads the same from outside, so a reader
+cannot tell "nobody counted" from "counted, then dropped on the way to the log".
+
+Kleene is not the issue — `null` over `[]` is right if nothing can be said. The question is whether anything
+stops the positions being said: the warning could name the log failure beside the list rather than instead of it.
+
+---
+
 ## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
@@ -46,6 +104,18 @@ the hint route and the wording owes that qualifier, or the flag is stale against
 cannot tell which, and that is the defect. It also blocks the probe the release asked for: with no reachable
 instance able to plan the pass, `plan_only`'s `planned` status stays unmeasured (production was not tried,
 because `remote_derive` uploads the spec).
+
+**Recheck 2026-12-24 03:25-03:35Z on the installed 0.48.59, polygon registry 0.43.1: the symptom is gone, and
+the two surfaces now agree.** `registry_caches(target="test")` reads the alphagenome leg `open: false` with
+`closed_because`: *"the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client:
+the enricher's `atlas` extra is not installed here"*. `remote_derive(..., plan_only=true, live=true,
+passes=["alphagenome expression"], gene="FTO", chrom="16", start=53767000, end=53767100)` minutes later answers
+that pass `status: "skipped"` with the same sentence. One reason, both surfaces, no contradiction left for an
+author to resolve. **Which side moved**: the same `registry_caches` call on the installed **0.48.58** against
+the same instance already reads `open: false` but carries no `closed_because` (the 0.42 client drops the field),
+so the leg's honest state came from the instance's 0.43 upgrade and the reason text from 0.48.59. The finding is
+the lead's to move. The arm it blocked is still blocked: with the leg honestly closed on every instance
+reachable from here, `plan_only`'s `planned` status stays unmeasured.
 
 ---
 
