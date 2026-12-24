@@ -1,12 +1,14 @@
 {
-  "what": "trace_module on one spec directory whose logs/trace ledger is clean, holds a line that is not JSON, or holds a line whose last character's write was interrupted.",
-  "measured": "2026-12-24T23:10-23:13Z, tester, plugin 0.48.60 installed copy, own stdio server, offline",
-  "module": "assets/fto_bmi, copied to a scratch directory, with 2026-11-16-lead.jsonl dropped into logs/trace/",
-  "clean": {
+  "what": "trace_module on one module whose logs/trace ledger ends in an append our own hook cut mid-write.",
+  "measured": "2026-12-24T23:10-23:25Z, tester, plugin 0.48.60 installed copy, own stdio server, offline",
+  "module": "assets/fto_bmi, copied to a scratch directory, with 2026-11-16-lead.jsonl in logs/trace/",
+  "the_appended_event": {
+    "written_by": "tracehook's own call: json.dumps(event, ensure_ascii=False) + '\\n'",
+    "why_field": "Per-allele effect reported as β = 0.39 kg/m²; kept as the module's weight.",
+    "note": "ensure_ascii=False, so the beta and the squared sign go in as raw multi-byte characters"
+  },
+  "ledger_as_written": {
     "unreadable_lines": 0,
-    "ledgers": [
-      "2026-11-16-lead.jsonl"
-    ],
     "events": {
       "search": 2,
       "fetch": 2,
@@ -14,19 +16,60 @@
       "lookup": 1,
       "edit": 2
     },
-    "rows": 4,
-    "decisions": 2
+    "decisions": 2,
+    "answered": true
   },
-  "line_that_is_not_json": {
-    "appended": "{\"kind\":\"note\", not json",
+  "append_completed": {
+    "unreadable_lines": 0,
+    "events": {
+      "search": 2,
+      "fetch": 2,
+      "decision": 3,
+      "lookup": 1,
+      "edit": 2
+    },
+    "decisions": 3,
+    "answered": true
+  },
+  "append_cut_in_the_ascii_head": {
     "unreadable_lines": 1,
-    "rows": 4,
-    "reading": "the counter does its job: the line is skipped and said aloud, the answer stands"
+    "events": {
+      "search": 2,
+      "fetch": 2,
+      "decision": 2,
+      "lookup": 1,
+      "edit": 2
+    },
+    "decisions": 2,
+    "answered": true
   },
-  "interrupted_append": {
-    "appended_bytes": "{\"kind\":\"note\",\"text\":\"caf\\xc3 then a newline",
-    "answer": "Error calling tool 'trace_module': 'utf-8' codec can't decode byte 0xc3 in position 2698: invalid continuation byte",
-    "unreadable_lines": null,
-    "reading": "no answer at all: the whole join is lost for one byte"
+  "append_cut_inside_the_beta": {
+    "answered": false,
+    "raised": "Error calling tool 'trace_module': 'utf-8' codec can't decode byte 0xce in position 2870: unexpected end of data"
+  },
+  "the_compile_on_the_same_directory": {
+    "success": true,
+    "warnings": [
+      "logs/trace/2026-11-16-lead.jsonl does not ship with the module: it is not UTF-8 text (the first byte that does not decode is at offset 2870)."
+    ],
+    "warnings_summary": {
+      "log_file_not_shipped": 1
+    },
+    "reading": "upstream's compiler names the file, the reason and the offset, and ships the module without it"
+  },
+  "a_clean_ledger_travels": {
+    "artifact_holds": "logs/trace/2026-11-16-lead.jsonl",
+    "manifest_logs": [
+      {
+        "name": "logs/trace/2026-11-16-lead.jsonl",
+        "sha256": "sha256:6ad891470c66c7e18d86e178e0aebf18e24e242f19eb21349cabbc0396b599ed",
+        "size": 2672
+      }
+    ],
+    "trace_module_on_the_artifact": "answers: ledgers named, decisions returned, rows empty (no authored CSVs there)"
+  },
+  "a_damaged_ledger_does_not_travel": {
+    "manifest_logs": [],
+    "artifact_holds": "no logs/trace/ at all"
   }
 }

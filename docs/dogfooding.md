@@ -14,44 +14,54 @@ is usable, and what is missing.
 
 ---
 
-## F328 — `trace_module` raises on a ledger byte it cannot decode, in a report whose own field promises that an unusable line is "never skipped silently"
+## F328 — a trace-ledger write our own hook cut mid-character takes `trace_module`'s whole answer, where upstream's compiler names the file and carries on
 
-**Found:** 2026-12-24 23:10-23:13Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
-**Severity:** medium (the ledger is published with the module and hashed into `manifest.logs[]`, so the file
-a reader traces is not the file their machine wrote) ·
-**Status:** open, ours — the read is `trace.py::read_ledger`, the field is `models.py::TraceReport`. Asset
-`assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
+**Found:** 2026-12-24 23:10-23:25Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
+**Severity:** low (the compile keeps a damaged ledger from travelling, so it stays on the machine that wrote
+it) · **Status:** open, ours — the read is `trace.py::read_ledger`, the field is `models.py::TraceReport`.
+Asset `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
 
-`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."*
-One line of `logs/trace/*.jsonl` that is not valid UTF-8 is neither counted nor skipped: `trace_module` raises
-`'utf-8' codec can't decode byte 0xc3 in position 2698: invalid continuation byte`, and the join over every
-authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`, strict.
+`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."* A
+line of `logs/trace/*.jsonl` whose bytes do not decode is neither counted nor skipped: `trace_module` raises
+`'utf-8' codec can't decode byte 0xce in position 2870: unexpected end of data`, naming no file, no module and
+no remedy, and the join over every authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`,
+strict.
 
-**The control is in the same tool, so this is a gap in it rather than a missing feature.** Same module, same
-ledger, one line appended, measured on `assets/fto_bmi` with the RM31 trial's ledger:
+**The input is our own writer's.** `tracehook` appends each event as
+`json.dumps(event, ensure_ascii=False) + "\n"` — raw UTF-8, not escaped — so any `record_decision` whose
+`why` carries a β, a m², an en dash or an accented name puts multi-byte characters in the line. One such
+decision, written whole, is read fine (the ledger's `decision` count goes 2 → 3). The same write interrupted
+inside its β is what raises.
 
-| the ledger | `unreadable_lines` | the call |
+**One interrupted write, two outcomes, decided by where the cut fell.** Same module, same event, same byte
+count of ledger before it:
+
+| the last append | `unreadable_lines` | the call |
 |---|---|---|
-| clean | 0 | answers: 1 ledger, 9 events, 4 rows, 2 decisions |
-| a line that is not JSON | **1** | answers, the rest intact |
-| a line whose write was interrupted mid-character | — | **raises**, no answer |
+| completed | 0 | answers, 3 decisions |
+| cut in the line's ASCII head | **1** | answers, the rest intact |
+| cut inside the β | — | **raises**, no answer |
 
-**The input is real.** The ledger is append-only, written by the host hook while a module is authored; an
-append that a crash, a kill or a full disk cuts mid-character leaves exactly this file, and the damaged line
-is the newest one. **This repository already holds the other reading**: `logscan` reads a log with
-`errors="replace"` and a comment saying why, so our two readers of one module's `logs/` disagree about what a
-bad byte means.
+The middle row is the control, and it is the same crash: a cut append is the failure the counter was built
+for, and it only loses the whole report when the cut lands mid-character.
 
-Same class as F325, which the 0.48.61 fix closes for `logs/authoring.log` in `draft_from_cpic`; this is a
-different file and a different tool, and the narrow guard there does not reach it. Blast radius measured, not
-assumed: `read_ledger`'s two callers are both behind `trace_module`, so that one tool is all of it.
+**Upstream reads the same file and keeps its answer.** A compile of that directory succeeds with
+`log_file_not_shipped`: *"logs/trace/2026-11-16-lead.jsonl does not ship with the module: it is not UTF-8 text
+(the first byte that does not decode is at offset 2870)."* — the file, the reason and the offset. This
+repository's own `logscan` reads with `errors="replace"` and a comment saying why. So two readers beside ours
+have a state for this byte and ours has an exception.
 
-**The ledger travels, which is what makes this medium rather than low.** A compile of the same directory
-(offline, 0.48.60) writes `logs/trace/2026-11-16-lead.jsonl` into the artifact beside the parquets, and
-`manifest.logs[]` carries it with its sha256 and size — so a consumer who downloads a module and runs
-`trace_module` on it is reading a file written on a machine they do not control. That is F325's own argument
-(*"the file a re-draft reads is not always the file this machine wrote"*), and it holds here with the
-manifest entry as evidence.
+**What the compile settles, and what it leaves.** A clean ledger **does** travel: it is written into the
+artifact beside the parquets and `manifest.logs[]` carries its sha256, and `trace_module` reads an artifact
+directory (measured, `decisions` come back; `rows` is empty, there being no authored CSVs there). A **damaged**
+one does not: the compile drops it and `manifest.logs[]` is empty. So this stays on the machine that wrote it,
+which is why it is low — the author who crashed mid-append is the one who loses the trace, and the first
+thing they are likely to run afterwards is the tool that raises.
+
+Same class as F325, which v0.48.61 targets for `logs/authoring.log` in `draft_from_cpic` (unreleased and
+unrechecked as this is written); this is a different file and a different tool, and the narrow guard there
+does not reach it. Blast radius measured, not assumed: `read_ledger`'s two callers are both behind
+`trace_module`, so that one tool is all of it.
 
 ---
 

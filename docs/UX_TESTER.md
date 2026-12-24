@@ -128,15 +128,27 @@ v0.48.61 carries F326, F325, F315 and issue #20. Not tagged yet at 23:13Z. What 
 - **F325's recheck recipe** is `docs/previous_issues.md`'s table: same gene, same injected non-UTF-8
   `logs/authoring.log`, a fresh directory; 0.48.61 should answer with all five positions rather than raise.
 
-**F328 filed (low, open, ours).** Found while reading F325's own write-up: it closed with an unfiled
-observation that `unreadable_lines` read 0 on a log line that could not be decoded. That observation was
-mis-scoped — the field is about `logs/trace/*.jsonl`, not `authoring.log` — but the scope it belongs to is
-worse. `trace.read_ledger` reads the ledger with strict UTF-8, so one interrupted append makes `trace_module`
-raise, in a report whose field says an unusable line is *"never skipped silently"*. The control is in the
-same tool: a line that is not JSON counts 1 and the answer stands. Asset `assets/trace_ledger_bad_byte`
-(the ledger and the recipe, not a second copy of a module — it runs on `assets/fto_bmi`), fixtures
-`data/interim`-free, in `scratchpad/r103_trace` and `r104`. **Raised to medium the same hour**: a compile of that directory writes the ledger into the artifact and `manifest.logs[]` hashes it, so the damaged file need not be one this machine wrote — F325's own argument, measured here rather than assumed. **Lesson kept: an observation parked in a finding's
-closing paragraph is a finding nobody owns; read the old write-ups for them.**
+**F328 filed (low, open, ours) — and the raise to medium withdrawn the same hour.** Found while re-reading
+F325's write-up, which closed with an unfiled observation that `unreadable_lines` read 0 on a log line that
+could not be decoded. Mis-scoped — the field is about `logs/trace/*.jsonl`, not `authoring.log` — but the
+scope it belongs to has the defect: `trace.read_ledger` reads with strict UTF-8, so a ledger write cut
+mid-character makes `trace_module` raise, in a report whose field says an unusable line is *"never skipped
+silently"*. Asset `assets/trace_ledger_bad_byte`, fixtures `scratchpad/r103_trace`, `r104`, `r105`.
+
+- **The first fixture was invented and the second is the writer's own.** I damaged a line with `printf` and
+  wrote "the input is real" on the strength of a crash argument. `tracehook` appends
+  `json.dumps(event, ensure_ascii=False) + "\n"`, so the honest input is a `record_decision` whose `why`
+  carries a β — rebuilt that way, and the complete line reads fine (decisions 2 → 3) while the interrupted
+  one raises. **Lesson: build the input the writer builds, not one that merely has the shape.**
+- **I raised it to medium on half a measurement, and withdrew that.** The ledger does travel — artifact,
+  `manifest.logs[]` with its sha256 — and `trace_module` reads an artifact directory, both measured. But a
+  **damaged** ledger does not travel: the compile drops it with `log_file_not_shipped` and an empty
+  `manifest.logs[]`. So it stays on the machine that wrote it, and low was right. **Lesson, the second time
+  today after S256: measure the far end before changing a severity, and send one message, not two.**
+- **The best sentence in it came from the control**: upstream's compiler reads the same byte and says
+  *"does not ship with the module: it is not UTF-8 text (the first byte that does not decode is at offset
+  2870)"*, naming file, reason and offset, while ours raises naming none of them.
+
 
 **v0.48.60, third pass — the straddle built, S256's impact half measured at last, F327 filed (2026-12-24
 22:39-22:50Z).** Installed copy 0.48.60, enricher 0.13.1, AVI snapshot 2026-08-27 read-only, no Atlas key.
