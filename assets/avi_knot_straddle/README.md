@@ -48,10 +48,17 @@ Both runs straddle (`straddling: ["rs2151621660"]`), so this is the first measur
 | record `detail` | "… were not refined: --offline. That is nobody-asked, not a decision …" | "… could not be refined: no Atlas client was supplied. Pass an `ALPHAGENOME_API_KEY` …" |
 | our `next_step` ends | "Recorded as skipped (`offline`)." | "Recorded as skipped (`offline`)." |
 
-**S256's `variant_impact` half holds.** `detail` is written on both arms and names the count, the threshold and
-the reason, which is what RM662 shipped in enricher 0.13.1 — and it could have failed: before 0.13.1 this
-record's `detail` was null. The earlier note that the half was unreachable was true of the inputs we had, not
-of the fix.
+**S256's `variant_impact` half is still unmeasured, and this probe does not measure it.** Both arms write a
+`detail`, but the control says that is not RM662: the same four runs on the **0.48.59** copy (enricher
+**0.13.0**, before the fix) produce byte-identical `detail` strings, differing only in `producer`. RM662 is a
+guard on the `ran()` records; both arms here are skips, and a skip has carried its detail all along. The
+`ran()` arm needs an `ALPHAGENOME_API_KEY` and so stays out of reach. Read this directory for what the skip
+records say, not as evidence about 0.13.1.
+
+**The `no_client` arm is "no key" here, and is wider than that.** `net.new_atlas_client` returns `None` when
+`ALPHAGENOME_API_KEY` is unset *or* the Atlas bindings are missing, and raises `ExpressionUnavailable` only
+when a handshake fails — that one adds a sentence to `warnings`, and none appeared in these runs. The bindings
+are present in the 0.48.60 copy (`ATLAS_CLIENT_AVAILABLE` is true), so what was measured is a missing key.
 
 **The typed key does not distinguish the two.** `VALID_VERIFICATION_SKIPS` spells `offline` as *"the check
 needs egress and the run had none"*, and the second run had egress and no credential. Upstream chose this

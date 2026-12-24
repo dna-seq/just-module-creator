@@ -41,10 +41,11 @@ choice (`just_dna_enricher/alphagenome_check.py`, the comment citing RM242); the
 without the discriminator our own field carries is ours. The upstream half is a question for the liaison, not
 an F#.
 
-**Not a finding, and measured here:** S256's `variant_impact` half. With a straddling row both arms write a
-`detail` naming the count, the threshold and the reason, which is RM662 in enricher 0.13.1 working — and it
-could have failed, since before 0.13.1 that `detail` was null. The morning's note that the half was
-unreachable was true of the inputs we had, not of the fix.
+**What this does not settle:** S256's `variant_impact` half. Both arms write a `detail`, but the control
+refuses the reading — the same four runs on the 0.48.59 copy (enricher 0.13.0, before RM662) produce
+byte-identical `detail` strings, differing only in `producer`. RM662 guards the `ran()` records; these are
+skips, and a skip carried its detail before 0.13.1 too. The `ran()` arm needs an `ALPHAGENOME_API_KEY` and
+stays unmeasured. (First written here as "the half holds"; the control was run afterwards and withdrew it.)
 
 ---
 
