@@ -11,11 +11,14 @@ are separated from the clients in the first place.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
+from just_dna_enricher.identifiers import GeneLocusConflict, IdentifierReport
+from just_dna_enricher.lookup import CitationHint
 
 from just_module_creator.discovery import (
     _ATOM,
@@ -44,6 +47,8 @@ from just_module_creator.discovery import (
     reconstruct_abstract,
     resolve_sources,
 )
+from just_module_creator.models import IdentifierReport as OurReport
+from just_module_creator.models import LiteratureCandidate
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets" / "literature"
 
@@ -253,7 +258,6 @@ def test_one_paper_found_twice_merges_and_remembers_both_sources(
     """The two-of-something probe: the same paper from two real sources."""
     enattah = next(c for c in pubmed_records if c.pmid == "11788828")
     # Same paper as Europe PMC would return it: same PMID, different fields filled.
-    from just_module_creator.models import LiteratureCandidate
 
     epmc_view = LiteratureCandidate(
         pmid="11788828",
@@ -417,9 +421,6 @@ def test_upstream_supplies_the_bibliographic_fields_identity_needs() -> None:
     the field, and it arrived in 0.5.4 — so assert against the installed package
     rather than trusting the floor in `pyproject.toml`.
     """
-    import dataclasses
-
-    from just_dna_enricher.lookup import CitationHint
 
     fields = {f.name for f in dataclasses.fields(CitationHint)}
     assert {"title", "journal", "year", "first_author"} <= fields
@@ -457,9 +458,6 @@ def test_the_gene_locus_conflict_check_reaches_our_model_three_valued() -> None:
     whole finding is that `gene_loci` is empty in two opposite situations and only
     `gene_loci_not_checked` tells them apart.
     """
-    from just_dna_enricher.identifiers import GeneLocusConflict, IdentifierReport
-
-    from just_module_creator.models import IdentifierReport as OurReport
 
     ran_and_found_nothing = IdentifierReport()
     assert ran_and_found_nothing.gene_loci == []
