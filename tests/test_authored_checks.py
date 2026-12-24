@@ -12,6 +12,8 @@ located passage actually is.
 
 from __future__ import annotations
 
+import csv
+import io
 from pathlib import Path
 
 from just_module_creator.authored_checks import (
@@ -206,9 +208,6 @@ SWAPPED = (
 
 
 def _variant_rows(text: str):
-    import csv
-    import io
-
     return list(csv.DictReader(io.StringIO(text)))
 
 
