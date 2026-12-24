@@ -91,7 +91,7 @@ async def test_layered_lists_the_core_and_nothing_else(make_client):
 
 
 async def test_the_roster_names_every_hidden_tool_before_anything_is_revealed(make_client):
-    """ "Knows what is on the second layer" is the whole condition for layering at all."""
+    """"Knows what is on the second layer" is the whole condition for layering at all."""
     async with make_client(_layered()) as client:
         answer = await client.call_tool("toolbox", {})
         named = {tool for group in answer.data.groups for tool in group.tools}

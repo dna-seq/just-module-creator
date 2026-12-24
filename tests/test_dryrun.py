@@ -215,7 +215,6 @@ def _spec(tmp_path: Path, quotes: list[str]) -> Path:
 
 
 async def _call(make_client, monkeypatch, tmp_path, tool: str, spec: Path, **extra):
-
     stub = _Registry(_recorded())
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
     settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
@@ -333,23 +332,14 @@ _ONE_EACH = {
     "spelling": SpellingSummary(checked=3, findings=["variants.csv rs1800562 6:26092913"]),
     "ref_mismatches": [
         RefMismatchEntry(
-            variant_key="6:26092913:G:A",
-            chrom="6",
-            start=26092913,
-            claimed="A",
-            actual="G",
+            variant_key="6:26092913:G:A", chrom="6", start=26092913, claimed="A", actual="G",
             genome_build="GRCh38",
         )
     ],
     "clin_sig_conflicts": [
         ClinSigConflictEntry(
-            variant_key="6:26092913:G:A",
-            chrom="6",
-            start=26092913,
-            authored="benign",
-            clinvar="pathogenic",
-            opposed=True,
-            confidence="reviewed by expert panel",
+            variant_key="6:26092913:G:A", chrom="6", start=26092913, authored="benign",
+            clinvar="pathogenic", opposed=True, confidence="reviewed by expert panel",
         )
     ],
     "clin_sig_not_checked": "no_snapshot",
@@ -358,9 +348,7 @@ _ONE_EACH = {
     ],
     "rsid_warnings": [
         RsidWarningEntry(
-            rsid="rs1800562",
-            state="withdrawn",
-            code="rsid_retracted_but_placed",
+            rsid="rs1800562", state="withdrawn", code="rsid_retracted_but_placed",
             warning="dbSNP withdrew rs1800562, but a resolution row still places it",
         )
     ],
@@ -401,7 +389,6 @@ def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they
     the registry's own sentence, so they get no second line; an HLA check with `findings:
     null` compared nothing, while `0` is an answer; stored answers are said only where some
     subject came from one."""
-
     def lines(**fields) -> list[str]:
         return _lines(dryrun.read_always_run(EnrichmentReport(**fields), strict=True))
 
@@ -418,14 +405,11 @@ def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they
         lines(clin_sig_comparison=ClinSigComparisonSummary(compared=0, no_record=3, not_asked=0))
     )
     assert "3 authored clin_sig value(s)" in no_record and "no record" in no_record
-    assert (
-        lines(
-            clin_sig_comparison=ClinSigComparisonSummary(
-                compared=5, no_record=0, not_asked=2, not_asked_reasons={"no_locus": 2}
-            )
+    assert lines(
+        clin_sig_comparison=ClinSigComparisonSummary(
+            compared=5, no_record=0, not_asked=2, not_asked_reasons={"no_locus": 2}
         )
-        == []
-    ), "the registry's own partial sentence arrives in notes"
+    ) == [], "the registry's own partial sentence arrives in notes"
 
     skipped = lines(hla_assignment=_ONE_EACH["hla_assignment"])
     assert len(skipped) == 1 and "compared none of 2" in skipped[0]
@@ -491,10 +475,7 @@ def test_an_rsid_state_from_dbsnps_history_says_so() -> None:
     report = EnrichmentReport(
         stale_rsids=[
             StaleRsidEntry(
-                rsid="rs1800562",
-                state="merged",
-                current="rs1800563",
-                fatal=False,
+                rsid="rs1800562", state="merged", current="rs1800563", fatal=False,
                 live_asked=False,
             ),
             StaleRsidEntry(rsid="rs1799945", state="merged", current="rs1799946", fatal=False),
@@ -517,7 +498,9 @@ def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:
     reading = dryrun.read_always_run(report, strict=True)
 
     assert reading.causes == {
-        "allele_mismatch_other_strand": ["rs1801133 (genotype C/T; the source offers G/A)"],
+        "allele_mismatch_other_strand": [
+            "rs1801133 (genotype C/T; the source offers G/A)"
+        ],
         "placement_withheld": ["rs1800562"],
         "unanchored": ["rs1799945"],
     }

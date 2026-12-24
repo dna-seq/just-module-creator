@@ -105,7 +105,6 @@ def test_the_column_is_written_where_a_reader_who_is_not_us_can_find_it():
     assert back[0].field == "clin_sig"
     assert back[0].value_sha256 == value_digest("risk_factor")
 
-
 def test_a_judged_cell_claims_no_dispute_it_did_not_have():
     """No `source_value` means no disagreement, so `outranks` stays empty.
 
@@ -423,7 +422,9 @@ def test_a_field_that_is_not_a_column_name_is_refused_rather_than_written():
         _record(field="clin sig")
 
 
-async def test_the_queue_holds_a_record_whose_source_has_a_space_in_its_name(client, module: Path):
+async def test_the_queue_holds_a_record_whose_source_has_a_space_in_its_name(
+    client, module: Path
+):
     """`F61` end to end, through the two tools rather than through the codec."""
     await client.call_tool(
         "record_override",
@@ -445,7 +446,9 @@ async def test_the_queue_holds_a_record_whose_source_has_a_space_in_its_name(cli
     assert out.data.entries[0].mismatch_state == "unknown"
 
 
-async def test_the_returned_note_describes_the_mode_the_call_actually_used(client, module: Path):
+async def test_the_returned_note_describes_the_mode_the_call_actually_used(
+    client, module: Path
+):
     """`F71` split the log line on `source_value` and left the returned note alone.
 
     The note is the one field a caller reads back to learn what just happened, and it
@@ -585,7 +588,6 @@ async def test_two_table_moves_are_two_records_and_each_keeps_its_counts(client,
 
 
 async def test_a_table_in_the_row_slot_with_a_cell_field_is_refused(client, module: Path):
-
     with pytest.raises(ToolError) as excinfo:
         await client.call_tool(
             "record_override",
@@ -622,3 +624,4 @@ async def test_a_table_scope_record_does_not_cost_a_strict_validate(client, tmp_
         await client.call_tool("validate_module", {"spec_dir": str(spec), "strict": True})
     ).data
     assert report.valid is True
+
