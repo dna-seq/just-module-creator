@@ -448,7 +448,8 @@ VARIANT_HINT_LEFT_OUT: dict[str, str] = {
 #: leaves out: the status's own `rsid` repeats the hint's, which is read instead.
 #: `tests/test_routing.py` holds the two to a partition of the enricher's dataclass.
 RSID_STATUS_READ: frozenset[str] = frozenset(
-    {"state", "current", "live_asked", "warning", "source_release", "history_targets"}
+    {"state", "current", "live_asked", "warning", "source_release", "history_targets",
+     "replayed"}
 )
 RSID_STATUS_LEFT_OUT: frozenset[str] = frozenset({"rsid"})
 
@@ -490,6 +491,9 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
             # `rsid_live_asked` is three-valued; null is "no live batch", never false.
             "source": getattr(hint, "source", None),
             "rsid_live_asked": getattr(hint, "rsid_live_asked", None),
+            # Enricher 0.14 (RM633): the registry's model carries no `replayed` yet, so the
+            # proxied half reads it if it ever appears and says null (not asked) until then.
+            "rsid_replayed": getattr(hint, "rsid_replayed", None),
             # Registry 0.40 (its V13 closed): the rest of `RsidStatus`, flattened. The
             # registry sends `[]` targets for an rsID it never checked; with no state there
             # is no answer, so that reads null here, as on the local route.
@@ -519,6 +523,9 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
         # Enricher 0.12 (RM528, RM529): the same two answers, nested on `rsid_status` here.
         "source": getattr(hint, "source", None),
         "rsid_live_asked": getattr(status, "live_asked", None) if status else None,
+        # RM633: whether the answer store supplied this id rather than esummary; null when no
+        # live batch completed or the client cannot say, never false.
+        "rsid_replayed": getattr(status, "replayed", None) if status else None,
         # RM174: the rest of `RsidStatus`. The warning's sentence already reaches `findings`
         # (the enricher appends it there); its code, the history release and the merge
         # targets did not. `CodedWarning` is a `str` carrying `.code`.

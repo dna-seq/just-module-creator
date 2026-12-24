@@ -681,6 +681,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsid_state=fields["rsid_state"],
             rsid_current=fields["rsid_current"],
             rsid_live_asked=fields["rsid_live_asked"],
+            rsid_replayed=fields["rsid_replayed"],
             rsid_warning_code=fields["rsid_warning_code"],
             rsid_source_release=fields["rsid_source_release"],
             rsid_history_targets=fields["rsid_history_targets"],

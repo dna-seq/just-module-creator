@@ -1291,6 +1291,12 @@ class VariantLookup(BaseModel):
         "True does not mean a request went out: the answer store may have replayed a stored "
         "batch under a pinned release, and `answer_usage` says which (`live=0`).",
     )
+    rsid_replayed: bool | None = Field(
+        default=None,
+        description="Whether the answer store replayed this rsID's dbSNP answer (true) or "
+        "esummary answered it live (false); null when no live batch completed or the source "
+        "cannot say. Read with `rsid_live_asked`.",
+    )
     source: str | None = Field(
         default=None,
         description="The resolution link that supplied `loci` (e.g. `cache`, `dbsnp`, "
