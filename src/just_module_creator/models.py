@@ -604,6 +604,8 @@ class ScaffoldResult(BaseModel):
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     written: bool = Field(description="False when this was a dry run.")
+    species_taxon: int = Field(description="The NCBI taxon id the new spec states.")
+    genome_build: str = Field(description="The genome build the new spec states.")
     next_step: str = Field(description="What the author must do next.")
 
 

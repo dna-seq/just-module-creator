@@ -1,0 +1,103 @@
+"""A new module states its species and its genome build (RM185, compiler 0.14)."""
+
+from __future__ import annotations
+
+import pytest
+import yaml
+from fastmcp.exceptions import ToolError
+from just_dna_format.spec import ModuleSpecConfig
+from just_dna_format.spelling import ASSEMBLIES
+
+from just_module_creator import species
+
+# The preview page's own example (PREVIEW_0_14.md, 99eb40de): FGF5 C95F, long hair in dogs.
+DOG = 9615
+DOG_BUILD = "ROS_Cfam_1.0"
+
+
+def test_the_format_knows_the_builds_this_file_names() -> None:
+    # Anchor: if the format's table moved, the cases below test nothing.
+    assert ASSEMBLIES[DOG_BUILD].taxon == DOG
+    assert ASSEMBLIES["GRCh38"].taxon == species.HUMAN
+    assert DOG_BUILD in species.builds_for(DOG)
+
+
+def test_nothing_stated_is_human_on_grch38() -> None:
+    assert species.resolve(None, None) == species.SpeciesChoice(9606, "GRCh38", defaulted=True)
+
+
+def test_a_build_alone_gives_its_species() -> None:
+    assert species.resolve(None, DOG_BUILD).species == DOG
+
+
+def test_a_non_human_species_without_a_build_is_refused_naming_its_builds() -> None:
+    with pytest.raises(species.SpeciesError, match=DOG_BUILD):
+        species.resolve(DOG, None)
+
+
+def test_a_build_of_another_species_is_refused() -> None:
+    with pytest.raises(species.SpeciesError, match="taxon 9606, not 9615"):
+        species.resolve(DOG, "GRCh38")
+
+
+def test_a_build_spelled_another_way_is_refused() -> None:
+    # PREVIEW_0_14 § 2.7: builds are accepted only in the format's exact spelling.
+    with pytest.raises(species.SpeciesError, match="spell it exactly"):
+        species.resolve(None, "canfam3.1")
+
+
+def test_stamp_replaces_the_template_keys_and_appends_missing_ones() -> None:
+    choice = species.SpeciesChoice(DOG, DOG_BUILD, defaulted=False)
+    replaced = yaml.safe_load(species.stamp("a: 1\ngenome_build: GRCh38\nspecies: 9606\n", choice))
+    appended = yaml.safe_load(species.stamp("a: 1\n", choice))
+    assert replaced == appended == {"a": 1, "genome_build": DOG_BUILD, "species": DOG}
+
+
+async def test_scaffold_writes_a_dog_spec_the_format_reads_as_a_dog(client, tmp_path) -> None:
+    target = tmp_path / "spec"
+    result = await client.call_tool(
+        "scaffold_module",
+        {"spec_dir": str(target), "name": "fgf5_hair", "genome_build": DOG_BUILD},
+    )
+    assert (result.data.species_taxon, result.data.genome_build) == (DOG, DOG_BUILD)
+    doc = yaml.safe_load((target / "module_spec.yaml").read_text(encoding="utf-8"))
+    assert (doc["species"], doc["genome_build"]) == (DOG, DOG_BUILD)
+    # The format's own model reads the stamped keys back, not only our YAML reader; the
+    # three placeholders are the author's to fill, so the test fills them first.
+    doc["module"].update(
+        title="FGF5 long hair", description="Long hair in dogs", report_title="Coat length"
+    )
+    config = ModuleSpecConfig.model_validate(doc)
+    assert (config.species, config.genome_build) == (DOG, DOG_BUILD)
+
+
+async def test_scaffold_states_human_when_nothing_is_said(client, tmp_path) -> None:
+    target = tmp_path / "spec"
+    await client.call_tool("scaffold_module", {"spec_dir": str(target), "name": "m"})
+    doc = yaml.safe_load((target / "module_spec.yaml").read_text(encoding="utf-8"))
+    assert (doc["species"], doc["genome_build"]) == (9606, "GRCh38")
+
+
+async def test_scaffold_refuses_a_dog_without_a_build_and_writes_nothing(client, tmp_path) -> None:
+    target = tmp_path / "spec"
+    with pytest.raises(ToolError, match=DOG_BUILD):
+        await client.call_tool(
+            "scaffold_module", {"spec_dir": str(target), "name": "m", "species_taxon": DOG}
+        )
+    assert not (target / "module_spec.yaml").exists()
+
+
+async def test_scaffold_leaves_an_existing_spec_as_the_author_wrote_it(client, tmp_path) -> None:
+    target = tmp_path / "spec"
+    await client.call_tool("scaffold_module", {"spec_dir": str(target), "name": "m"})
+    before = (target / "module_spec.yaml").read_bytes()
+    await client.call_tool(
+        "scaffold_module",
+        {
+            "spec_dir": str(target),
+            "name": "m",
+            "kinds": ["variants.csv"],
+            "genome_build": DOG_BUILD,
+        },
+    )
+    assert (target / "module_spec.yaml").read_bytes() == before

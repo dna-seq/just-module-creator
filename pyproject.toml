@@ -250,3 +250,9 @@ include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
 
+
+# 0.14 early preview (RM185's branch, never main): the three tiers at build/014-rm652, PREVIEW_0_14.md at 99eb40de.
+[tool.uv.sources]
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "242dc2469e790cc89f9aa8cc45569d50ea106fc4", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "242dc2469e790cc89f9aa8cc45569d50ea106fc4", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "242dc2469e790cc89f9aa8cc45569d50ea106fc4", subdirectory = "enricher" }
