@@ -369,6 +369,18 @@ title_quote_refusal:
     again and refuses a passage that is not verbatim in it, or that repeats its title." Appendix tables stay at
     0.27.0 (desk issue 369's default).
   applied_2026_12_23: The proposed sentence is in Results since the update pass of 2026-12-23, on Anton's request to update the manuscript.
+surface_at_current_release:
+  checked: '2026-12-24'
+  fact: Plugin 0.48.60 (24 December 2026) locks just-dna-format, -compiler and -enricher 0.13.1 and
+    just-dna-registry 0.43.0; it lists 109 tools (an in-memory client over build_server, counted at a head whose
+    src differs from the tag in supplementary.py only, no tool added or removed) and 22 skills, 7 commands and 15
+    guides.
+  applied: Nothing. The Results sentence and the skills paragraph name 0.48.52 and its date, so both stay true.
+  proposed: New text, for the authors, best done once just before a submission rather than at each release. Move
+    "Version 0.48.52 (23 December 2026), built on just-dna-format, -compiler and -enricher 0.12.3 and
+    just-dna-registry 0.39" to the release current then, counts recounted; 0.48.60 would read "Version 0.48.60
+    (24 December 2026), built on just-dna-format, -compiler and -enricher 0.13.1 and just-dna-registry 0.43", 109
+    tools and 22 skills unchanged.
 companion_timing_split:
   checked: '2026-12-23'
   fact: The companion's v0.8 masters (just-dna-lite docs/manuscript/v0.8, f3ba433 and 2d43467) time the release

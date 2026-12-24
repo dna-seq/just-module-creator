@@ -171,6 +171,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   #553 #484 #485 #524 silent (`watch-answers --once`). Format/compiler 0.13.0 is published (not in our lock; RM180 waits
   on registry 0.42): the master dates its surface sentence (l. 614) to 0.48.52 and 0.12.3, so nothing goes false; when the
   0.13 adoption ships, moving that sentence to the new release is a proposal, not an edit.
+- **Pass 2026-12-24 morning**: 0.13 adopted and released (0.48.60, format 0.13.1, registry 0.43.0). The master's
+  0.48.52 sentences stay true (dated); moving them is the record's `surface_at_current_release`, best done just before
+  a submission. Companion: 742d88a republished its 19 default modules, its dated snapshot stands, our 216 s too.
+  Desk #958 #553 #484 #485 #524 open, no comments (as of 2026-12-24 06:00 UTC).
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
