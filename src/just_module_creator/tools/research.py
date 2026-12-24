@@ -125,6 +125,40 @@ from just_module_creator.tools._shared import (
 log = get_logger()
 
 
+#: Every field of the registry's `ModuleCard` the projection below reads (`stats` for the gene
+#: sample, its count and the variant count), and each it leaves out with its reason.
+#: `tests/test_registry_targets.py` holds the two to a partition of the model, so a field the
+#: catalog adds (0.44's `species`, RM185) goes red here instead of being dropped unseen.
+CARD_FIELDS_READ: frozenset[str] = frozenset(
+    {"namespace", "name", "title", "description", "short_description", "latest_version",
+     "genome_build", "license", "stats"}
+)
+_PRESENTATION = "how the catalog draws the card; an agent choosing a module does not read it"
+_POPULARITY = "popularity and review counters; `registry_reviews` and `registry_stats` answer them"
+CARD_FIELDS_LEFT_OUT: dict[str, str] = {
+    "icon": _PRESENTATION,
+    "icon_set": _PRESENTATION,
+    "color": _PRESENTATION,
+    "logo_url": _PRESENTATION,
+    "featured": _PRESENTATION,
+    "downloads": _POPULARITY,
+    "stars": _POPULARITY,
+    "views": _POPULARITY,
+    "review_count": _POPULARITY,
+    "avg_rating": _POPULARITY,
+    "curated": _POPULARITY,
+    "starred_by_me": "the caller's own star, which a listing read without a token cannot set",
+    "owner": "`namespace` already names who publishes it; `registry_profile` answers the rest",
+    "created_at": "`registry_get_module` gives the version history with its dates",
+    "updated_at": "`registry_get_module` gives the version history with its dates",
+    "author_funding_url": "a donation link, for a person reading the catalog page",
+    "org_funding_url": "a donation link, for a person reading the catalog page",
+    "resolution": "the detail's facets; `registry_get_module` reads the version's manifest",
+    "licensing": "the detail's facets; `license` carries the declared licence here",
+    "facts": "the detail's facets; `registry_get_module` reads the version's manifest",
+}
+
+
 def _module_card(card: dict) -> RegistryModule:
     """Project a registry card onto our trimmed model, tolerating an older server.
 
@@ -169,6 +203,7 @@ def _module_card(card: dict) -> RegistryModule:
         gene_count=pick("gene_count"),
         variant_count=pick("variant_count"),
         license=pick("license"),
+        genome_build=pick("genome_build"),
     )
 
 
