@@ -14,6 +14,41 @@ is usable, and what is missing.
 
 ---
 
+## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
+
+**Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
+key · **Severity:** medium (the Atlas leg is the documented half of the tool, and on round thresholds it never
+fires; the author is told `decided` either way) · **Status:** open, ours. Asset `assets/avi_knot_straddle`,
+answers in `answers_0_48_60.json`.
+
+**One — the threshold cannot be aimed from our surface.** The docstring says *"With a PHRED `threshold`, only
+the variants whose score interval spans it are asked of the AlphaGenome Atlas"*. On this snapshot
+`avi_knots.parquet` holds 41,474 knots, of which **2,001** have `phred_lo < phred_hi`; the widest of those
+intervals is about **0.0007** PHRED. Every other knot is a point, and a point spans nothing. Measured beside
+it: thresholds 1, 5, 10, 20 and 30 on `assets/longevity_2026` (19 rows, 16 scored alleles) each answered
+`straddling: []`, so no request was ever put and the report said `decided` without saying the threshold could
+not have straddled anything. The threshold that does straddle (2.8016, inside the knot at `raw_score_e5 -230`,
+PHRED 2.80137-2.80194) was found by reading the snapshot's parquet **outside the tool**: `VariantImpactReport`
+returns no score, no knot and no interval, so nothing on the surface leads an author to a number that works.
+What would close it: say in the report (or in `next_step`) that the threshold given lies in no knot's
+interval, and give the author a way to see a row's interval.
+
+**Two — the skip key says `offline` on a run that was not.** With the straddling row, `offline: true` and
+`offline` unset-with-no-key differ in our answer (`unanswered_by_reason` `{"offline": 1}` against
+`{"no_client": 1}`) and in the record's `detail`, but both write `skipped: "offline"` into `verification.json`,
+and our `next_step` ends *"Recorded as skipped (`offline`)"* on both. The typed key is upstream's deliberate
+choice (`just_dna_enricher/alphagenome_check.py`, the comment citing RM242); the sentence that repeats it
+without the discriminator our own field carries is ours. The upstream half is a question for the liaison, not
+an F#.
+
+**What this does not settle:** S256's `variant_impact` half. Both arms write a `detail`, but the control
+refuses the reading — the same four runs on the 0.48.59 copy (enricher 0.13.0, before RM662) produce
+byte-identical `detail` strings, differing only in `producer`. RM662 guards the `ran()` records; these are
+skips, and a skip carried its detail before 0.13.1 too. The `ran()` arm needs an `ALPHAGENOME_API_KEY` and
+stays unmeasured. (First written here as "the half holds"; the control was run afterwards and withdrew it.)
+
+---
+
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
 **Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.

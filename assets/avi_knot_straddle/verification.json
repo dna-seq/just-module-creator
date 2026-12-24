@@ -1,0 +1,27 @@
+{
+  "module_hash": "sha256:cef008b4eb6728dfdd421b42ecd44ac5601af09d25ef1be118d8808f95efaa7b",
+  "signature": "sha256:8c446b0df4517d4ae7f2ab6d6a4649797393999eea79442c8a639bf837d7b0ae",
+  "difficulty": 20,
+  "nonce": 140417,
+  "producer": "just-dna-enricher 0.13.1",
+  "produced_at": "2026-12-24T22:57:34Z",
+  "closure": null,
+  "records": [
+    {
+      "check": "variant_impact_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "offline",
+      "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no Atlas client was supplied. Pass an ALPHAGENOME_API_KEY, or accept the interval the knot table publishes — which is the honest answer for those rows either way.",
+      "source": "alphagenome_avi",
+      "release": null,
+      "checked_at": "2026-12-24T22:57:34Z",
+      "producer": "just-dna-enricher 0.13.1",
+      "checked_source": "authored",
+      "witness_source": "alphagenome_avi",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null
+    }
+  ]
+}

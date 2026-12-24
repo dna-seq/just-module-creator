@@ -1,0 +1,2 @@
+variant_key,rsid,chrom,start,ref,alts,genome_build,locus_index,vrs_id,vrs_spec,caid,source,authority,status,rsid_alternates,rsid_current,rsid_status,placement_witness,placement_verdict,left_aligned,authored_event,judged_coordinate,fetched_at,source_release,source_loci
+rs2151621660,rs2151621660,16,53767092,A,G,GRCh38,0,ga4gh:VA.HOcA1X7gq2Spn2B6GyJH77o-M8W7fIGD,2.0,,cache,ensembl,resolved,,,live,clinvar,unplaced,true,,,,ensembl-variation-2026_07_13-vep116.0,

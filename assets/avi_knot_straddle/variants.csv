@@ -1,0 +1,2 @@
+rsid,gene,genotype,state,direction,effect_allele,weight,phenotype,conclusion
+rs2151621660,FTO,G/G,neutral,neutral,G,0.0,Body mass index / adiposity,"Two copies of the G allele at this FTO intronic site. No study associates this position with any trait, and no noticeable difference from carriers of the common A allele is known. The row exists to exercise the AlphaGenome impact check, not to report a phenotype."
