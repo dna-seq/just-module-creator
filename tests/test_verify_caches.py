@@ -166,6 +166,28 @@ def test_a_lane_the_hub_has_moved_past_is_sent_to_the_re_pull_not_called_unrecor
     assert "another release than the one on disk" in report.next_step
 
 
+def test_a_lane_nobody_could_read_is_named_with_the_hosts_repair_not_the_two_readings() -> None:
+    """F320: the tester's `chmod 000` copy of `dbsnp_history` answered `lane_state: unreadable`,
+    two `cannot_say` naming `Errno 13`; the step spent itself on the Hub-release and no-record
+    readings, closed "Neither is damage", and offered a re-pull that cannot fix a permission."""
+    reason = "[Errno 13] Permission denied: 'data/dbsnp_history.parquet'"
+    row = LaneVerification(
+        lane="dbsnp_history",
+        state="checked",
+        lane_state="unreadable",
+        answers={a: (2 if a == "cannot_say" else 0) for a in VERIFY_ANSWERS},
+        cannot_say={reason: 2},
+    )
+    report = caches_tool._report([row])
+    assert report.intact is None
+    assert report.next_step.startswith("dbsnp_history could not be read")
+    assert "Fix the access on the host" in report.next_step
+    # A readable lane with no record keeps the old step, without the permission sentence.
+    plain = caches_tool._report([row.model_copy(update={"lane_state": "present"})])
+    assert "not everything was shown intact" in plain.next_step
+    assert "could not be read" not in plain.next_step
+
+
 def test_an_unknown_lane_is_refused_naming_the_lanes() -> None:
     with pytest.raises(ToolError) as refused:
         caches_tool.verify_lanes(["civic", "ensemble"])

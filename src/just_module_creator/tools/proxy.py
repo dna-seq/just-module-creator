@@ -606,6 +606,14 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         )
 
         here = f"This machine holds {local_count} of {len(rows)} lanes"
+        # F320: `local: null` is a lane this machine could not read (its reason says why), not
+        # one it lacks; counted apart so "holds 18 of 20" does not read as two absent.
+        unknown_here = [r.lane for r in rows if r.local is None]
+        if unknown_here:
+            here += (
+                f" ({len(unknown_here)} more cannot be told here, not absent: "
+                f"{', '.join(unknown_here)}; each row's reason says why)"
+            )
         if offline:
             note = (
                 f"{here}. The offline ceiling is set, and asking an instance what it "
@@ -890,20 +898,23 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         # F317: a plan that came back anything but `planned` planned nothing, and the dry-run
         # sentence above ("re-run with dry_run=false") sends the caller to a run the same
         # instance answers the same way. Say the plan's own outcome, in the instance's words.
+        # It leads the step (the tester, on 0.48.57): it is the answer the call was made for.
         if plan_only and not planned:
             asked = [e for e in passes_report or [] if e.get("command") == _EXPRESSION_PASS]
             if asked:
-                next_step += (
-                    f" The plan was not made: `{_EXPRESSION_PASS}` came back "
-                    f"`{asked[0].get('status')}`: {asked[0].get('detail')}. A run without "
-                    "`plan_only` asks the same instance the same pass, so expect the same answer "
-                    "there until that changes."
+                detail = str(asked[0].get("detail") or "").strip().rstrip(".")
+                lead = (
+                    f"The plan was not made: `{_EXPRESSION_PASS}` came back "
+                    f"`{asked[0].get('status')}`: {detail}. A run without `plan_only` asks the "
+                    "same instance the same pass, so expect the same answer there until that "
+                    "changes."
                 )
             else:
-                next_step += (
-                    " The plan was not made: the instance's report carries no "
+                lead = (
+                    "The plan was not made: the instance's report carries no "
                     f"`{_EXPRESSION_PASS}` entry, so nothing says what the interval would cost."
                 )
+            next_step = f"{lead} {next_step}"
 
         return DerivedTreeReport(
             spec_dir=str(source),

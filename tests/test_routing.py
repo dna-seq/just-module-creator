@@ -281,6 +281,25 @@ async def test_registry_caches_reports_every_lane_and_requires_a_target(make_cli
     )
 
 
+async def test_a_lane_this_machine_cannot_read_is_not_counted_as_absent(monkeypatch, make_client):
+    """F320's second half: `local: null` (a lane whose files could not be read) left the count
+    reading "holds 18 of 20", as if both missing lanes were absent."""
+    unreadable = routing.CACHE_LANES[0].name
+
+    def _presence(lane):
+        if lane.name == unreadable:
+            return None, "[Errno 13] Permission denied"
+        return True, None
+
+    monkeypatch.setattr(routing, "lane_presence", _presence)
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("registry_caches", {"target": "test"})).data
+    total = len(routing.CACHE_LANES)
+    assert report.local_count == total - 1
+    assert f"holds {total - 1} of {total} lanes (1 more cannot be told here" in report.note
+    assert unreadable in report.note
+
+
 async def test_the_offline_ceiling_outranks_the_proxy_on_every_route_that_leaves(
     make_client, tmp_path
 ):
@@ -2335,7 +2354,7 @@ async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
     """F317: the polygon answered a plan `failed`, "no Atlas client" (tester, 2026-12-23), and
     `next_step` said only "re-run with dry_run=false", a run the same instance refuses alike."""
     (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
-    detail = "no Atlas client, so nothing was queried: the `[atlas]` extra is not installed"
+    detail = "no Atlas client, so nothing was queried: the `[atlas]` extra is not installed."
     passes_block = [
         {"command": "alphagenome expression", "status": "failed", "tables": [], "detail": detail}
     ]
@@ -2358,7 +2377,10 @@ async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
                  "passes": ["alphagenome expression"], "live": True, "plan_only": True},
             )
         ).data
-    assert "The plan was not made: `alphagenome expression` came back `failed`" in report.next_step
+    assert report.next_step.startswith(
+        "The plan was not made: `alphagenome expression` came back `failed`"
+    ), "the plan's outcome leads the step"
+    assert ".." not in report.next_step
     assert "no Atlas client" in report.next_step
     assert "was planned, not run" not in report.next_step
 

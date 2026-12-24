@@ -139,6 +139,17 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
             "and its line says so). A lane built here, or pulled before pull records existed, "
             "has no record to compare against. Neither is damage."
         )
+        # F320: an `unreadable` lane (upstream's `cache status`) is a third reading, and the
+        # host's own repair: its files were never opened, so the two readings above do not
+        # apply and a re-pull would not fix it.
+        unreadable = [r.lane for r in rows if r.lane_state == "unreadable"]
+        if unreadable:
+            next_step = (
+                f"{', '.join(unreadable)} could not be read (`lane_state: unreadable`; each "
+                "`cannot_say` reason names the error, a permission one for instance), so no file "
+                "in it was compared: not damage, not absent, unknown. Fix the access on the host "
+                "and run `verify_caches` again; a re-pull does not change it. " + next_step
+            )
     return CacheVerification(
         lanes=rows,
         totals={answer: totals[answer] for answer in sorted(VERIFY_ANSWERS)},

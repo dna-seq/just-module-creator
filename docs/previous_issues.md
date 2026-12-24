@@ -6,6 +6,68 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F321 — the fields the F318 fix did not take: a failed GWAS pass still reports 0 associations without an effect allele, and no units
+
+**Found:** 2026-12-23 22:44-22:46Z, tester, plugin 0.48.57 (installed copy, own stdio server), the failing arm
+provoked with `HTTPS_PROXY=http://127.0.0.1:9` so the Catalog is never reached ·
+**Severity:** low (two fields, beside seven that now read null, on a report whose `success: false` is in the
+same answer) · **Status:** resolved: fixed here, released in 0.48.58: associations_without_effect_allele and effect_units are null on a failed pass and on the offline no-op.
+fields' types in `models.py`). Asset `assets/gwas_failed_pass_lists`, the 0.48.57 recheck.
+
+F318 holds fixed: on a run that asked the Catalog nothing — the failure arm and the offline no-op alike —
+`rows`, `covered`, `missing`, `unanswered`, `requests_made`, `requests_saved`, `p_value_underflows`,
+`unparsed_effects` and `unusable` all read `null`. Two fields of the same report do not:
+
+| field | failed run | offline no-op | completing run, same module |
+|---|---|---|---|
+| `associations_without_effect_allele` | `0` | `0` | `38` |
+| `effect_units` | `[]` | `[]` | `['%', 'L', 'mmol/L', 'unit', 'z score', 'z-score']` |
+
+Both are declared without `| None` (`int`, `list[str]`), so the failure arm's omission yields the default
+rather than a silence — the same mechanism as F318's three lists. What they then say is an answer about
+associations that were never fetched: *no association lacked an effect allele* and *no units were seen*, on a
+run where none was read. The completing run (`study_facts=false`, two requests) is the control that makes them
+readable, and it is on the same module.
+
+The arm's own comment already states the rule it misses here: *"`0` would be a real answer… A counter that
+nothing counted is not a counter that counted nothing."*
+
+## F320 — the step written for a lane nobody could read names two causes, and neither of them is permissions
+
+**Found:** 2026-12-23 22:10-22:20Z, tester, plugin 0.48.55 (installed copy, own stdio server), a `cp -a` copy of
+the `dbsnp_history` lane with its own variable pointed at it ·
+**Severity:** low (the answer carries every fact the step leaves out: `lane_state`, and the per-file reason
+naming `Errno 13`) · **Status:** resolved: fixed here, released in 0.48.58: verify_caches opens its step with an unreadable lane and the host's repair; registry_caches counts a lane it could not read apart from those it holds.
+half is `tools/proxy.py`'s `registry_caches` note). Asset `assets/cache_lane_states_0_42`, the 2026-12-23
+section and `verify_caches_arms.json`.
+
+With the copy's whole `data/` directory `chmod 000`, `verify_caches(lanes=["dbsnp_history"])` answers
+`intact: null` — right — with `lane_state: "unreadable"`, `cannot_say: 2` and each file's reason naming
+`[Errno 13] Permission denied`. The cause is on the wire. What is written for a reader is not:
+
+- **The `next_step` for that state enumerates two readings and closes "Neither is damage."** Both are about a
+  record that cannot be compared (the Hub publishes another release; a lane built here has no record), and the
+  repair it offers is a re-pull, `provision_caches(dry_run=false, ...)`. A `cannot_say` that is a permission
+  error has a third reading and the host's own repair: fix the mode, verify again. The step does open by
+  routing the reader to `state`, `reason` and `cannot_say`, so nothing is hidden; it spends its sentences on
+  the two readings that do not apply and tells the reader neither is damage, in the one state where the files
+  were never looked at.
+- **`registry_caches`' summary sentence has the same gap.** The row is exact — `local: null`, never false,
+  with the `Errno 13` reason, and `local_count` 19 -> 18 against the readable control. The `note` beside it
+  still reads *"This machine holds 18 of 20 lanes"* with no word that one of the two it does not hold is
+  unknown rather than absent, and `unreachable` (held by neither) does not cover it.
+
+Not the finding: `state: "checked"` where no file was compared. It reads that way for a recordless lane too
+(`acmg`, one `cannot_say`, `equal: 0`), so the word means *upstream looked*, not *files were compared*, and
+`intact: null` carries the verdict in both. Worth one sentence in the field's description, not a repair.
+
+The control is in the same asset: with the directory readable and one byte flipped, the same call answers
+`differs: 1` with *"The file digest differs."* and `intact: false`. So the permission state is not the tool
+failing to see damage; it is the tool seeing nothing, saying so in fields the step does not read.
+
+Not filed upstream: `lane_state`, the per-file reasons and the `cannot_say` counting are upstream's
+`caches.verify_lanes` and `cache status`, and all three are right. The step and the note are ours.
+
 ## F317 — a `plan_only` run whose only pass failed is told to re-run it for real
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry

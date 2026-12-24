@@ -3067,9 +3067,10 @@ class GwasReport(BaseModel):
             "means nothing counted them, not that there were none."
         ),
     )
-    associations_without_effect_allele: int = Field(
-        default=0,
+    associations_without_effect_allele: int | None = Field(
+        default=None,
         description=(
+            "`null` when the pass failed before reporting or was a no-op offline (F321). "
             "Of the associations recorded (`not_found` rows excluded), how many name no effect "
             "allele: the Catalog wrote `rs…-?`, meaning the study never established which allele "
             "carries the effect. Real evidence that has NO direction applicable to a genotype. "
@@ -3077,9 +3078,10 @@ class GwasReport(BaseModel):
             "effects as a weight."
         ),
     )
-    effect_units: list[str] = Field(
-        default_factory=list,
+    effect_units: list[str] | None = Field(
+        default=None,
         description=(
+            "`null` when the pass failed before reporting or was a no-op offline (F321). "
             "Every distinct `effect_unit` in the table, sorted. Free text, kept verbatim "
             "including the Catalog's uninformative 'unit'. More than one means these betas are "
             "on different and possibly uninterpretable scales, so they do not combine — 12 "

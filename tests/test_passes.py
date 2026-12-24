@@ -1080,6 +1080,9 @@ async def test_the_gwas_strict_ladder_escalates_on_the_catalogs_shape_before_wri
     assert strict.data.covered is None
     assert strict.data.missing is None
     assert strict.data.unanswered is None
+    # F321: and the two tallies of what was recorded.
+    assert strict.data.associations_without_effect_allele is None
+    assert strict.data.effect_units is None
     # Upstream's message, verbatim — including its own sentence saying whose fault this is not.
     assert "strict GWAS enrichment" in strict.data.warnings[0]
     assert "authoring mistake" in strict.data.warnings[0]
@@ -1164,6 +1167,7 @@ async def test_the_gwas_pass_is_a_no_op_offline_rather_than_a_failure(client, sp
     assert data.rows is None
     # F318: nor were the lists asked; `[]` would say every rsID was answered and none covered.
     assert data.covered is None and data.missing is None and data.unanswered is None
+    assert data.associations_without_effect_allele is None and data.effect_units is None
     assert any("did NOTHING" in w for w in data.warnings)
     assert not (spec_dir / "gwas_effects.csv").exists()
 
