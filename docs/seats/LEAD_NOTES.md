@@ -4,6 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-24 ~07:10 CET (october lead, session 3d70f7ef), the person present:**
+
+- **Unreleased on main**: F323 and F324 (2034c15a; the CPIC trace's sentence per reason, the list kept when the log
+  cannot be written). Low; batch them with the next fixes rather than cut for them alone.
+- **Filler done**: `move_finding.py` takes a bolded status (6f4b108a); every inline import hoisted (233, tests and
+  src) and ruff's `PLC0415` now refuses a new one (7f689ef3). Suite 1708 passed on 7f689ef3.
+- **D7** (desk #972 answered 2): pins stay one format minor wide; S47 withdrawn by the registry, S258 taken by the
+  compiler as their D33. Nothing to build.
+- **Next**: the tester's next findings; RM164's badges wait on the person's ✅ per module in DM.
+
 **State at 2026-12-24 ~04:25 CET (october lead, session 0510c34b, reset after this), the person away:**
 
 - **0.48.59 released** (tag on `d5add7d9`, posted 654546435): registry 0.43 adopted (ledger
