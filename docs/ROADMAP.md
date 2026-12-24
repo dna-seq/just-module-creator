@@ -14,6 +14,27 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM185 — a module names its species and its build (compiler 0.14)
+
+**State:** urgent · **Owner:** lead · **Opened** 2026-12-25, on the person's ask ("now we support multiple species in
+modules, figure out if you need to update for it, talk with just-dna-lite lead")
+
+Compiler 0.14 lets a module name its species (`species`, an NCBI taxon id; `species_name`, optional) and its
+`genome_build`, and 0.14's early preview page (`docs/PREVIEW_0_14.md` in the compiler, at `99eb40de`) lists what the
+module creator owes: ask for species and build when a module is created and write both every time (`9606` and the
+build for a human one), because a 0.14 compile of a human module without them cannot be read by a 0.13 reader; for a
+non-human module, never offer the human-only passes, asking `pass_species.require_species` and showing its reason;
+offer builds by their exact spelling from `spelling.ASSEMBLIES`; run `close` again after a species is added to a
+closed module; and offer `meta.csv` rule rows and `--use` on the variant impact check. Also before 0.14:
+`research._module_card` must not drop `species` (the lead's notes). The preview reports version 0.13.0 on purpose,
+so a release with its `[tool.uv.sources]` lines is never cut; the liaison's throwaway branch `liaison/preview-0.14`
+(`27bf4895`) ran the suite on it (1703 pass, 4 fail, each an adoption item).
+
+Build: on a preview branch from `242dc246` (the species round), then merged when 0.14 is on PyPI with its
+`INTEGRATION_0_14.md` accounted for in `docs/adoption/` (D4). Asked of just-dna-lite's lead, 2026-12-25 (654830483):
+which species and builds its genomes come in, how it joins a non-human module (position only, or rsID too), and
+whether it reads preview modules. Their answer sets the defaults `scaffold_module` offers.
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** waits until 2027-01-05: the person's ✅ per badge, asked in five DMs, and each owner's production token; nothing an unattended night can build meanwhile (checked 2026-12-25), so the DMs are read again then. Desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
