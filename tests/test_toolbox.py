@@ -22,6 +22,7 @@ import re
 
 from conftest import offline_settings
 from fastmcp.client import Client
+from fastmcp.exceptions import ToolError
 
 from just_module_creator.server import INSTRUCTIONS, LAYERED_NOTE, build_server, instructions_for
 from just_module_creator.toolbox import BY_NAME, CORE, GROUPS, HIDDEN
@@ -264,7 +265,6 @@ async def test_a_hidden_tool_is_not_callable_until_revealed(make_client):
     end — `toolbox` is listed and names it — but it is the difference between the
     two levers, and a caller who assumes search's behaviour would misread it.
     """
-    from fastmcp.exceptions import ToolError
 
     async with make_client(_layered()) as client:
         try:

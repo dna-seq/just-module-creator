@@ -15,6 +15,7 @@ import httpx
 import pytest
 from conftest import offline_settings
 from just_dna_registry import RegistryError
+from just_dna_registry.models.api import NamespaceMembership, WhoAmI
 
 from just_module_creator import accountcheck, auth, localstore, userconfig
 from just_module_creator.settings import Settings
@@ -423,7 +424,6 @@ async def test_an_org_namespace_is_recorded_and_kept_at_refresh(make_client, mon
 def test_the_account_check_keeps_a_namespace_reached_through_an_org() -> None:
     """S31, registry 0.32: `member_of` names what a token reaches without owning it, and every
     registry role carries `publish`, so all of it is selectable alongside what it owns."""
-    from just_dna_registry.models.api import NamespaceMembership, WhoAmI
 
     reply = WhoAmI(
         account="sheep",

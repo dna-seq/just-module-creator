@@ -44,6 +44,7 @@ from pydantic import BaseModel
 from just_module_creator import dryrun
 from just_module_creator.dryrun import PASSES, read_passes
 from just_module_creator.settings import Settings
+from just_module_creator.tools import registry
 from just_module_creator.tools.registry import _preflight
 
 REPO = Path(__file__).resolve().parent.parent
@@ -214,8 +215,6 @@ def _spec(tmp_path: Path, quotes: list[str]) -> Path:
 
 
 async def _call(make_client, monkeypatch, tmp_path, tool: str, spec: Path, **extra):
-    from just_module_creator.tools import registry
-
     stub = _Registry(_recorded())
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
     settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]

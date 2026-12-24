@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from conftest import REFERENCE_EXAMPLES
+from fastmcp.exceptions import ToolError
 from just_dna_format.manifest import ProvenanceDoc, ProvenanceItem
 
 from just_module_creator import overrides
@@ -587,8 +588,6 @@ async def test_two_table_moves_are_two_records_and_each_keeps_its_counts(client,
 
 
 async def test_a_table_in_the_row_slot_with_a_cell_field_is_refused(client, module: Path):
-    from fastmcp.exceptions import ToolError
-
     with pytest.raises(ToolError) as excinfo:
         await client.call_tool(
             "record_override",

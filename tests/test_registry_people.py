@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
-from just_dna_registry.models.api import ReviewRequest
+from just_dna_registry.models.api import ModuleCard, ReviewRequest
 from just_dna_registry.permissions import VALID_NS_ROLES, VALID_ORG_ROLES
 
 from just_module_creator import localstore
@@ -398,7 +398,6 @@ async def test_curated_is_said_to_need_an_outside_verified_review(make_client, t
     `curated: true`, so the descriptions said so. Registry 0.32 counts only a highlighted
     `verified` review from outside the namespace (upstream's own field description), and the
     descriptions say that rather than the rule that no longer holds."""
-    from just_dna_registry.models.api import ModuleCard
 
     rule = ModuleCard.model_fields["curated"]
     assert rule.default is False  # the anchor: the field this pins is upstream's card flag
