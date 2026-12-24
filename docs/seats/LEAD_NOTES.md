@@ -4,6 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-24 ~12:30 CET (october lead, session 3d70f7ef), the person away:**
+
+- **0.48.60 released** (tag on `a9d4e803`, posted 654659636): format, compiler and enricher 0.13.1 adopted (the 0.13
+  ledger read at `v0.13.1`, exit 0), RM659 pins at 63, RM603's reference-allele rule in four texts, F323/F324. The
+  first run stopped at its suite: the main checkout's venv was on 0.13.0 after the merge; `suite.sh` now refuses an
+  environment that differs from `uv.lock` (60342008). Kit pin v0.1.412.
+- **Issue #20** (antonkulaga, Elsevier `mmc` numbering starting at 4): fixed on branch `issue-20` (6947a06a, merged
+  with main as 37ecb09f), full suite running; then main, a comment on the issue, and the next release.
+- **Next**: the tester's v0.48.60 probes and F315's online re-run; RM164's badges wait on the person's ✅ per module.
+
 **State at 2026-12-24 ~07:10 CET (october lead, session 3d70f7ef), the person present:**
 
 - **Unreleased on main**: F323 and F324 (2034c15a; the CPIC trace's sentence per reason, the list kept when the log
