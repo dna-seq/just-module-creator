@@ -971,22 +971,18 @@ wheels = [
 [[package]]
 name = "just-dna-compiler"
 version = "0.13.0"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4#242dc2469e790cc89f9aa8cc45569d50ea106fc4" }
 dependencies = [
     { name = "just-dna-format" },
     { name = "polars" },
     { name = "pyyaml" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/e4/d1196bfaefbc5403dcb928711350aabc9d492c54970a4ec6f37a432d0b4d/just_dna_compiler-0.13.0.tar.gz", hash = "sha256:20ed1185cdb7f46b2843bd9f6157e3083044ed85d82835b0c0c73ec59caadf1d", size = 359569, upload-time = "2026-12-23T05:56:46.991Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/cd/141ed47c59a33561c96cf13fbc22c25af6cbedc46451f501fe2aeda7ad66/just_dna_compiler-0.13.0-py3-none-any.whl", hash = "sha256:88f015d20d8d9c3b5a6db5b3373dee830ea0c449176e328489f3b689592b120f", size = 387314, upload-time = "2026-12-23T05:56:45.767Z" },
-]
 
 [[package]]
 name = "just-dna-enricher"
 version = "0.13.0"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4#242dc2469e790cc89f9aa8cc45569d50ea106fc4" }
 dependencies = [
     { name = "duckdb" },
     { name = "ga4gh-vrs" },
@@ -999,10 +995,6 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/ed/acca530d626665a7d88f7eb624b8e241ce1afb17fda56c94baaf2978e06c/just_dna_enricher-0.13.0.tar.gz", hash = "sha256:ae2f85b04667368e542437a6c41ebb482e80a4db6e7c0828963910cae2be08a6", size = 1282080, upload-time = "2026-12-23T05:56:51.108Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d4/00/be3516cc1a34bc7cde269ed7c0c011ff83edc8e7fc10079a5b4d0139cd72/just_dna_enricher-0.13.0-py3-none-any.whl", hash = "sha256:095309046618bf77f7c034f735e8b3ea505dde5eb4780d23ac7c0842884d0d24", size = 1393224, upload-time = "2026-12-23T05:56:49.32Z" },
-]
 
 [package.optional-dependencies]
 atlas = [
@@ -1013,14 +1005,10 @@ atlas = [
 [[package]]
 name = "just-dna-format"
 version = "0.13.0"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4#242dc2469e790cc89f9aa8cc45569d50ea106fc4" }
 dependencies = [
     { name = "cryptography" },
     { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/2d/cd/49fe6089708627687962a58aa1527df7444e4979119c30e7aaf5ed806ff2/just_dna_format-0.13.0.tar.gz", hash = "sha256:bb4c316fa549fb9aa90fee7dea2db69911b570744e16a72e98521ad643f5f946", size = 387998, upload-time = "2026-12-23T05:56:43.726Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c2/ea/9b86cdf099e5dbc1e997a5cba165f4c898886108e6422e707b79005e5cb2/just_dna_format-0.13.0-py3-none-any.whl", hash = "sha256:a167ba6b42016a8caca2bbd52c6de33348c8f713ee8e639f58672047ede421e0", size = 424097, upload-time = "2026-12-23T05:56:42.384Z" },
 ]
 
 [[package]]
@@ -1079,9 +1067,9 @@ requires-dist = [
     { name = "fastmcp", extras = ["tasks"], specifier = ">=4.2.5,<5" },
     { name = "filelock", specifier = ">=4.0.4" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "just-dna-compiler", specifier = ">=0.13.0,<0.14" },
-    { name = "just-dna-enricher", extras = ["atlas"], specifier = ">=0.13.0,<0.14" },
-    { name = "just-dna-format", specifier = ">=0.13.0,<0.14" },
+    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4" },
+    { name = "just-dna-enricher", extras = ["atlas"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4" },
+    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=242dc2469e790cc89f9aa8cc45569d50ea106fc4" },
     { name = "just-dna-registry", specifier = ">=0.43.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "platformdirs", specifier = ">=4.12.0" },
