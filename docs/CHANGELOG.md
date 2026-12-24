@@ -13,8 +13,10 @@ on our side, so agents in sibling repos are not surprised.
   no longer says the registry asks the Atlas about a row near `impact_threshold` (it never did), and
   `check_variant_impact`'s `refined` no longer says "resolved": upstream drops the score the Atlas returns (compiler
   RM658, open), so a refined variant's side of the threshold is unknown. A plan the instance
-  answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Not yet seen live: both fields
-  arrive once the instances serve 0.43; the tests are guards built from upstream's installed models.
+  answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Seen live on the polygon (registry
+  0.43.0, 2026-12-24 ~02:25 UTC): `alphagenome` reads `open: false` with "the operator opened it ..., but this server
+  has no Atlas client" (F316's case) and the note names both closed legs. Production answered HTTP 502 then (its
+  deploy), so `drafted_from` was not read live; the tests are guards built from upstream's installed models.
 - **A CPIC draft names the defining positions it did not draft, and logs each once** (RM184, issue #19):
   `draft_from_cpic` returns `dropped_positions`, each position of a kept allele that no `haplotypes.csv` row carries,
   with the value CPIC gave and upstream's reason (CYP2C19 `*2`'s three `R` positions, measured on the CPIC snapshot),
