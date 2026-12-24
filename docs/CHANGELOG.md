@@ -5,6 +5,12 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`list_supplementary` finds a publisher's files when their numbering starts above one** ([#20](https://github.com/dna-seq/just-module-creator/issues/20)): the pattern rung stopped after the first two
+  absent indices, so an Elsevier article serving only `mmc4` to `mmc7` came back `not_determinable`. Every
+  numbered walk (Elsevier, Springer, PLOS) now asks the first ten indices until one answers, and only then ends at
+  two consecutive misses. An article with no files costs ten indices instead of two; `find-evidence`'s
+  `SUPPLEMENTARY.md` says the same for a hand probe.
+
 ## [0.48.60] — 2026-12-24
 
 - **format, compiler and enricher 0.13.1 adopted** (the lock moves exactly the three; ledger

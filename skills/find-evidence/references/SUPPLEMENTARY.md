@@ -176,8 +176,10 @@ curl -sS -L -r 0-0 -o /dev/null -w '%{http_code}\n' "<url>"
 ```
 
 `206`/`200` = the key exists. `403` = **no such key** (the host answers absent objects with an S3
-access-denied, not a 404). Iterate `n` from 1 upward; two consecutive absences across every extension
-you try is a reasonable stop, and it is a *guess*, not a count.
+access-denied, not a 404). Iterate `n` from 1 upward. A publisher's numbering can start above one
+(an Elsevier article's files ran `mmc4` to `mmc7`), so ask the first ten before calling an article
+empty; once a file answered, two consecutive absences across every extension you try is a
+reasonable stop, and it is a *guess*, not a count.
 
 **PLOS** (`10.1371`) numbers its supplements `.s001`, `.s002`… on one endpoint, with no extension to
 guess:
