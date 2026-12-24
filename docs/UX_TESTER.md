@@ -115,6 +115,31 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.60, second pass — F326 filed, the plan's minutes and the server's cap measured, S256's impact half
+still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdio server, polygon on registry
+0.43.6. No new release since the morning round; this is the unmeasured list, worked down.
+
+- **F326 filed (medium)**: our step appends *"Drop `plan_only` to score the interval"* to every `planned`
+  entry, so at 20,001 bp it follows the instance's *"so split it"*; following it gives `HTTP 422:
+  expression_interval_too_large`, and our gloss on that 422 says *"the spec did not validate there …
+  `registry_validate` is the tool that reports instead"* while `registry_validate` on the same directory in the
+  same minute answers `valid: true, errors: []`. The local plan is the control: it says *"Narrow the interval"*
+  **before** *"Drop dry_run"*.
+- **A plan priced in minutes**, which the morning round left unmeasured: 500,001 bp is 1,375 s at the polygon
+  and 22.9 minutes locally — the same number, the proxied route passing the instance's seconds through. The
+  server's 20,000 bp cap is inclusive too, measured at the boundary (20,000 clean, 20,001 named).
+- **S256's `variant_impact` half: recorded as unreachable, not as a pass.** `check_variant_impact` offline and
+  with `threshold=3.0` on `fto_bmi` both write `findings: 0, detail: null` — but all three finding kinds are
+  raised inside the Atlas refinement and the threshold run had `straddling: []`, so nothing was asked and the
+  run could not have failed. It needs a straddling row and a key. The committed sentence saying the record
+  "wants a module with impact rows" was wrong about which tool writes it and is corrected in the asset.
+- **The liaison settled the `release` null question** (654685032): null by design at the rsID-currency arm,
+  the lane's build number belongs in the warning. Not re-raised; their note carries the docs half.
+- **One correction of my own**: I told the lead the 0.48.60 changelog called the allele-filter change a
+  documentation correction. Read since — the entry sits under the 0.13.1 adoption bullet and names the four
+  documents that said `*1` was always kept, so it does attribute the change to the enricher. What the
+  measurement adds is the size, not the attribution.
+
 **v0.48.60 recheck — F323, F324 and F315 fixed, F325 filed, the `planned` plan measured at last
 (2026-12-24 11:07-12:00Z).** Installed copy 0.48.60 (format/compiler/enricher 0.13.1), own stdio server, polygon
 on registry **0.43.4** with the alphagenome leg open. Assets: `assets/remote_derive_plan_only`

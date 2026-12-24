@@ -14,6 +14,43 @@ is usable, and what is missing.
 
 ---
 
+## F326 — `remote_derive`'s plan tells an author to run an interval the same instance has just said it will refuse, and the refusal then sends them to a tool that answers green
+
+**Found:** 2026-12-24 20:29-20:40Z, tester, plugin 0.48.60, installed copy, polygon (registry 0.43.6, alphagenome
+leg open) · **Severity:** medium (the plan is the call an author makes *in order to decide*, and following its
+step costs a refused round trip and then a wrong diagnosis) · **Status:** open, ours — both sentences are
+`tools/proxy.py::remote_derive`'s. Asset `assets/remote_derive_plan_only` (its 0.48.60 section), answers in
+`answers_0_48_60.json`.
+
+The polygon scores at most 20,000 bp per request, and says so in the plan. Measured at the boundary, both ends
+counted: 53767000-53786999 (20,000 bp) plans clean, 53767000-53787000 (20,001 bp) plans with the cap named.
+
+**One.** For any `planned` entry our step appends the same closing sentence, so at 20,001 bp the author reads:
+
+> `alphagenome expression` was planned, not run: 20,001 bp is 60,003 variants, about 55 s of Atlas time; nothing
+> was asked. **This server scores at most 20,000 bp per request, so split it. Drop `plan_only` to score the
+> interval.**
+
+The instance says split; our next sentence says run it. Run it is what the author does, and the run is refused:
+`HTTP 422: expression_interval_too_large` — *"20,001 bp, both ends counted; this server scores at most 20,000 bp
+per request … Split the interval, or run just-dna-enricher's `alphagenome expression` on your own key."*
+**The local tool is the control**: `enrich_expression_effects(dry_run=true)` over an interval past `max_rows`
+says *"Narrow the interval or set min_score first"* **before** *"Drop dry_run to run it"*, so the shape exists
+on our side already.
+
+**Two.** The refusal our tool wraps that 422 in reads:
+
+> A 422 means the spec did not validate there; this route's contract is to produce, so it refuses rather than
+> returning an empty archive, and `registry_validate` is the tool that reports instead.
+
+`registry_validate` on that same directory, same target, same minute: **`valid: true`, `errors: []`**. Nothing
+is wrong with the spec — the 422 is about an argument of the call. So the author is told their module failed
+validation, sent to a tool, and told it is fine. F144 fixed the sibling case (a 409 is the instance's, and its
+note replaces this advice); a 422 that is not about the spec has no such note.
+
+Both sentences are unconditional appends. The plan's own detail carries the discriminator in the instance's
+words, and the 422's `error` key (`expression_interval_too_large`) carries it in a machine-readable one.
+
 ## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
 
 **Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·

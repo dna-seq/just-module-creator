@@ -174,8 +174,17 @@ fills it (`clinvar_2026-12-08`), so the field is not generally filled, and this 
 with a lane verdict — what upstream means by one release string there is not something this probe can state. It
 is written down here so the next reader does not have to re-measure it.
 
-**S256's other half is read, not run.** The release also claims the `variant_impact` record names its rows.
-This module writes no such record (`records` holds `clinical_significance`, `dataset_currency`,
-`evidence_status_currency`, `genome_build_agreement`, `placement_agreement`, `published_refutation`,
-`reference_allele`, `rsid_coordinate_agreement`, `rsid_currency`), so that half of the claim is unmeasured here
-and wants a module with impact rows.
+**S256's other half is still not tested, and the first attempt at it could not have failed.** The release also
+claims the `variant_impact` record names its rows. That record is `variant_impact_agreement`, written by
+`check_variant_impact` on any module — not by `enrich_module`, which is why this file holds none. Run on
+2026-12-24 20:26Z against the real `alphagenome_avi` lane (2026-08-27) over a copy of `assets/fto_bmi`, offline
+and then with `threshold=3.0`: both write the record with `findings: 0, detail: null`.
+
+That is **not** evidence either way. Every finding kind the detail would group (`ref_mismatch`, `not_scored`,
+`refused`) is raised inside the Atlas refinement, and the threshold run reported `straddling: []`, so no request
+was made. Reaching the claim needs a row whose score interval spans the threshold *and* an Atlas key. Recorded
+as unreachable from here rather than as a pass.
+
+What the two runs do show is the tri-state holding: rs1421085 lands in `decided` **and** in `unanswered`
+(`unplaced`, *"Genotype names no placed ALT"*), the step says so outright and adds *"None of these is a low
+score"*, and `decided` carries two entries for one subject with the step explaining that it counts once.

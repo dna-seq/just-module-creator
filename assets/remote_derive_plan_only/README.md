@@ -173,7 +173,40 @@ The same interval through both installed copies' local `enrich_expression_effect
 estimator — upstream's, at 0.13.1, once in our installed copy and once in the instance's — so the one that
 tests it from outside is the run's own row count, and it agrees. 0.48.59's 300 is the before.
 
+## Second pass, 2026-12-24 20:27-20:40Z: the plan's cost wording, the server's cap, and F326
+
+Same installed copy, same probe module, the polygon now on registry 0.43.6. Every answer in
+`answers_0_48_60.json`.
+
+**A plan priced in minutes, which the first pass left unmeasured.** 16:53700000-54200000, 500,001 bp:
+
+| | the figure |
+|---|---|
+| the polygon's plan | *"500,001 bp is 1,500,003 variants, about 1,375 s of Atlas time; nothing was asked. This server scores at most 20,000 bp per request, so split it"* |
+| our local `enrich_expression_effects(dry_run=true)`, same window | *"about 1,500,003 SNVs, 22.9 minute(s) at upstream's measured 1,091 SNVs/s"* |
+
+1,375 s is 22.9 minutes, and 500,001 bases times three alternates is 1,500,003, so the two routes agree on the
+count and on the price. Only the unit differs, and the proxied one passes the instance's seconds through
+verbatim, which is what it should do.
+
+**The server's cap is counted inclusively too**, measured at the boundary and not inferred: 53767000-53786999
+(20,000 bp) plans with no cap sentence, 53767000-53787000 (20,001 bp) plans with it. That matches S255's
+`end - start + 1` and the 422's own *"both ends counted"*.
+
+**F326, two sentences on one path.** Our step appends *"Drop `plan_only` to score the interval"* to every
+`planned` entry, so at 20,001 bp it follows the instance's *"so split it"*. Following it: `HTTP 422:
+expression_interval_too_large`, nothing written, the spec directory byte-identical. Our wrapper then glosses
+that 422 as *"the spec did not validate there … `registry_validate` is the tool that reports instead"* —
+and `registry_validate` on the same directory in the same minute answers **`valid: true`, `errors: []`**. The
+local plan is the control: past `max_rows` it says *"Narrow the interval or set min_score first"* **before**
+*"Drop dry_run to run it"*. Filed as **F326**.
+
+**Not ours, one line to the liaison**: the instance answers `status: "planned"` for a window it will refuse,
+with the cap only in the detail's prose, so a client reading the status alone cannot tell a runnable plan from
+an unrunnable one.
+
 ### Still not measured
 
-A `planned` plan over a window big enough to price in minutes rather than *"about 0 s"*, and the gnomAD leg's
-`open: true` — that one is still closed on this instance.
+The gnomAD leg's `open: true` — still closed on this instance. The 20,000 bp window was deliberately **not**
+run live: the 20,001 bp pair already discriminates, and 60,000 variants is the operator's Atlas time. Whether
+the refused 422 cost any of their allowance is not visible in the answer, so it is not claimed either way.

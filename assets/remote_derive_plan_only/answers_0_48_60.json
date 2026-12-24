@@ -1,4 +1,66 @@
 {
+ "check_variant_impact_offline_2026Z": {
+  "attested": true,
+  "dataset": "2026-08-27",
+  "decided": [
+   "rs1421085",
+   "rs1421085"
+  ],
+  "findings": [],
+  "mode": "best_effort",
+  "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). `decided` holds 2 entries, one per scored allele, so a variant scored at two alleles or by two genotype rows repeats its label; it counts once in `subjects` and the attestation. No answer for 1 label(s) (1 entries: 1 unplaced). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs1421085): a decided row left unrefined, or another row of the same variant with no answer. 1 unplaced entries were never looked up: `resolution.csv` places their rsID at no usable locus, or the row's genotype calls none of the locus's ALTs (a reference-homozygous row, for one). No `threshold` was given, so nothing was refined; pass one to ask the Atlas about the rows whose interval spans it.",
+  "record_unchanged": false,
+  "recorded_at": "2026-12-24T20:26:04Z",
+  "refined": [],
+  "skipped": null,
+  "spec_dir": "<SPEC>/r103_avi",
+  "straddling": [],
+  "subjects": 1,
+  "threshold": null,
+  "unanswered": [
+   {
+    "reason": "unplaced",
+    "variant": "rs1421085"
+   }
+  ],
+  "unanswered_by_reason": {
+   "unplaced": 1
+  },
+  "warnings": [
+   "Unplaced rows (1). Genotype names no placed ALT (1): rs1421085"
+  ]
+ },
+ "check_variant_impact_threshold_3_0_2028Z": {
+  "attested": true,
+  "dataset": "2026-08-27",
+  "decided": [
+   "rs1421085",
+   "rs1421085"
+  ],
+  "findings": [],
+  "mode": "best_effort",
+  "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). `decided` holds 2 entries, one per scored allele, so a variant scored at two alleles or by two genotype rows repeats its label; it counts once in `subjects` and the attestation. No answer for 1 label(s) (1 entries: 1 unplaced). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs1421085): a decided row left unrefined, or another row of the same variant with no answer. 1 unplaced entries were never looked up: `resolution.csv` places their rsID at no usable locus, or the row's genotype calls none of the locus's ALTs (a reference-homozygous row, for one).",
+  "record_unchanged": false,
+  "recorded_at": "2026-12-24T20:28:29Z",
+  "refined": [],
+  "skipped": null,
+  "spec_dir": "<SPEC>/r103_avi",
+  "straddling": [],
+  "subjects": 1,
+  "threshold": 3.0,
+  "unanswered": [
+   {
+    "reason": "unplaced",
+    "variant": "rs1421085"
+   }
+  ],
+  "unanswered_by_reason": {
+   "unplaced": 1
+  },
+  "warnings": [
+   "Unplaced rows (1). Genotype names no placed ALT (1): rs1421085"
+  ]
+ },
  "local_expression_plan_0_48_59": {
   "accounts_for_every_candidate": null,
   "candidates": null,
@@ -52,6 +114,159 @@
   "windows_run": null,
   "withheld": {},
   "written": null
+ },
+ "plan_20000bp_polygon_2033Z": {
+  "capture_dir": null,
+  "decisions": [
+   "verification.json: replaced whole by the server's \u2014 it is not a table, so there are no rows to compare. Installing captures your copy first; a check recorded only in it is recorded again by running that check here."
+  ],
+  "dry_run": true,
+  "installed": [],
+  "next_step": "Nothing was written. Read `decisions`: each line is a row your files carry and the new tree does not, and a `source=\"manual\"` one is hand curation nothing will re-derive. Re-run with `dry_run=false` when you have decided, then `validate_module` and `compile_module`. 14 derived table(s) the run did not produce are in `not_produced` \u2014 that may be a gated pass or a snapshot this deployment lacks rather than anything about your module, and `registry_caches` answers the snapshot half. `alphagenome expression` was planned, not run: 20,000 bp is 60,000 variants, about 55 s of Atlas time; nothing was asked. Drop `plan_only` to score the interval.",
+  "not_produced": [
+   "catalog_score_terms.csv",
+   "clin_sig_authority_calls.csv",
+   "clin_sig_concordance.csv",
+   "clinical_assertions.csv",
+   "colocalisations.csv",
+   "consequences.csv",
+   "expression_effects.csv",
+   "frequencies.csv",
+   "gene_metrics.csv",
+   "gene_validity.csv",
+   "gwas_effects.csv",
+   "ld_pairs.csv",
+   "literature.csv",
+   "locus_to_gene.csv"
+  ],
+  "notes": [
+   "archive carried WHERE-THIS-CAME-FROM.md",
+   "archive carried check.json"
+  ],
+  "passes_report": [
+   {
+    "command": "alphagenome expression",
+    "detail": "20,000 bp is 60,000 variants, about 55 s of Atlas time; nothing was asked",
+    "status": "planned",
+    "tables": [
+     "expression_effects.csv"
+    ]
+   }
+  ],
+  "spec_dir": "<SPEC>/r96_plan",
+  "target": "test",
+  "validation_errors": []
+ },
+ "plan_20001bp_polygon_2034Z": {
+  "capture_dir": null,
+  "decisions": [
+   "verification.json: replaced whole by the server's \u2014 it is not a table, so there are no rows to compare. Installing captures your copy first; a check recorded only in it is recorded again by running that check here."
+  ],
+  "dry_run": true,
+  "installed": [],
+  "next_step": "Nothing was written. Read `decisions`: each line is a row your files carry and the new tree does not, and a `source=\"manual\"` one is hand curation nothing will re-derive. Re-run with `dry_run=false` when you have decided, then `validate_module` and `compile_module`. 14 derived table(s) the run did not produce are in `not_produced` \u2014 that may be a gated pass or a snapshot this deployment lacks rather than anything about your module, and `registry_caches` answers the snapshot half. `alphagenome expression` was planned, not run: 20,001 bp is 60,003 variants, about 55 s of Atlas time; nothing was asked. This server scores at most 20,000 bp per request, so split it. Drop `plan_only` to score the interval.",
+  "not_produced": [
+   "catalog_score_terms.csv",
+   "clin_sig_authority_calls.csv",
+   "clin_sig_concordance.csv",
+   "clinical_assertions.csv",
+   "colocalisations.csv",
+   "consequences.csv",
+   "expression_effects.csv",
+   "frequencies.csv",
+   "gene_metrics.csv",
+   "gene_validity.csv",
+   "gwas_effects.csv",
+   "ld_pairs.csv",
+   "literature.csv",
+   "locus_to_gene.csv"
+  ],
+  "notes": [
+   "archive carried WHERE-THIS-CAME-FROM.md",
+   "archive carried check.json"
+  ],
+  "passes_report": [
+   {
+    "command": "alphagenome expression",
+    "detail": "20,001 bp is 60,003 variants, about 55 s of Atlas time; nothing was asked. This server scores at most 20,000 bp per request, so split it",
+    "status": "planned",
+    "tables": [
+     "expression_effects.csv"
+    ]
+   }
+  ],
+  "spec_dir": "<SPEC>/r96_plan",
+  "target": "test",
+  "validation_errors": []
+ },
+ "plan_500001bp_local_2027Z": {
+  "accounts_for_every_candidate": null,
+  "candidates": null,
+  "dataset": null,
+  "dry_run": true,
+  "estimated_minutes": 22.9,
+  "estimated_snvs": 1500003,
+  "gene": "FTO",
+  "interval": "16:53700000-54200000",
+  "licence_note": null,
+  "next_step": "Plan only, nothing asked: about 1,500,003 SNVs, 22.9 minute(s) at upstream's measured 1,091 SNVs/s; a small window has also taken minutes. That is over max_rows (50,000): the run stops at the page that passes it, after paying for the pages before, and writes nothing. Narrow the interval or set min_score first. Drop dry_run to run it.",
+  "no_gene_candidates": [],
+  "row_examples": {},
+  "row_status": null,
+  "rows": null,
+  "seconds_elapsed": null,
+  "slowest_window_seconds": null,
+  "spec_dir": "<SPEC>/r103_avi",
+  "success": true,
+  "warnings": [
+   "FTO: no gene span is available: the `mane` cache lane is not provisioned, so nothing was asked rather than asked and not found. Build it with `just-dna-enricher mane build`, or pass --chrom/--start/--end to supply the interval directly \u2014 distance_to_gene will be null for every row"
+  ],
+  "windows": null,
+  "windows_run": null,
+  "withheld": {},
+  "written": null
+ },
+ "plan_500001bp_polygon_2029Z": {
+  "capture_dir": null,
+  "decisions": [
+   "verification.json: replaced whole by the server's \u2014 it is not a table, so there are no rows to compare. Installing captures your copy first; a check recorded only in it is recorded again by running that check here."
+  ],
+  "dry_run": true,
+  "installed": [],
+  "next_step": "Nothing was written. Read `decisions`: each line is a row your files carry and the new tree does not, and a `source=\"manual\"` one is hand curation nothing will re-derive. Re-run with `dry_run=false` when you have decided, then `validate_module` and `compile_module`. 14 derived table(s) the run did not produce are in `not_produced` \u2014 that may be a gated pass or a snapshot this deployment lacks rather than anything about your module, and `registry_caches` answers the snapshot half. `alphagenome expression` was planned, not run: 500,001 bp is 1,500,003 variants, about 1,375 s of Atlas time; nothing was asked. This server scores at most 20,000 bp per request, so split it. Drop `plan_only` to score the interval.",
+  "not_produced": [
+   "catalog_score_terms.csv",
+   "clin_sig_authority_calls.csv",
+   "clin_sig_concordance.csv",
+   "clinical_assertions.csv",
+   "colocalisations.csv",
+   "consequences.csv",
+   "expression_effects.csv",
+   "frequencies.csv",
+   "gene_metrics.csv",
+   "gene_validity.csv",
+   "gwas_effects.csv",
+   "ld_pairs.csv",
+   "literature.csv",
+   "locus_to_gene.csv"
+  ],
+  "notes": [
+   "archive carried WHERE-THIS-CAME-FROM.md",
+   "archive carried check.json"
+  ],
+  "passes_report": [
+   {
+    "command": "alphagenome expression",
+    "detail": "500,001 bp is 1,500,003 variants, about 1,375 s of Atlas time; nothing was asked. This server scores at most 20,000 bp per request, so split it",
+    "status": "planned",
+    "tables": [
+     "expression_effects.csv"
+    ]
+   }
+  ],
+  "spec_dir": "<SPEC>/r96_plan",
+  "target": "test",
+  "validation_errors": []
  },
  "registry_caches_test_1107Z": {
   "lanes": [
@@ -473,6 +688,66 @@
    "ipd_imgt_hla"
   ]
  },
+ "registry_validate_same_dir_2040Z": {
+  "blocking": [],
+  "content_signature": "sha256:d519efda8186219f609aac4d06310246c0b6c57d65b3c6f02a604651b409fbfe",
+  "elapsed_seconds": null,
+  "errors": [],
+  "info": [],
+  "module_level_clear": true,
+  "name": "test_fto_plan_probe",
+  "name_matches_path": true,
+  "namespace": "test-sheep",
+  "next_step": "Nothing module-level blocks this. That is NOT 'it will publish' \u2014 the network tier was not run. Use `registry_check` for the full dry run.",
+  "non_blocking": [],
+  "passes": {},
+  "published_as": [],
+  "published_elsewhere": [],
+  "registry_url": "https://module-polygon.just-dna.life",
+  "rerun_rather_than_fix": [],
+  "spec_dir": "<SPEC>/r96_plan",
+  "stats": {
+   "benign_count": 0,
+   "categories": [],
+   "clin_sig_variant_counts": {
+    "affects": 0,
+    "association": 0,
+    "benign": 0,
+    "conflicting": 0,
+    "drug_response": 0,
+    "likely_benign": 0,
+    "likely_pathogenic": 0,
+    "not_provided": 0,
+    "other": 0,
+    "pathogenic": 0,
+    "protective": 0,
+    "risk_factor": 0,
+    "uncertain_significance": 0
+   },
+   "clinvar_count": 0,
+   "gene_count": 1,
+   "genes": [
+    "FTO"
+   ],
+   "module_name": "test_fto_plan_probe",
+   "pathogenic_count": 0,
+   "study_count": 1,
+   "table_rows": {},
+   "unique_rsids": 1,
+   "variant_count": 1
+  },
+  "strict": true,
+  "target": "test",
+  "unchecked": [],
+  "unresolved_causes": {},
+  "valid": true,
+  "verdict": null,
+  "verdict_unavailable": null,
+  "warnings": [
+   "verification.json is stale: the attestation was computed over different module bytes (sha256:8fdc2ef0ab314653e820cda24787924eadeded4d672f42ad4e075384b255c996 vs sha256:a325fb66f2fa7148a78dd3a348478d85dedda82726525dcbfd275c2d44e089a2) \u2014 the spec has been edited since this was written, so nothing here describes the rows being compiled. The manifest records no verification for this compile, which says nothing rather than claiming a pass. Re-run the checks to attest these bytes, and close the module again.",
+   "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete \u2014 closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73)."
+  ]
+ },
  "remote_derive_live_run_0_48_60": {
   "capture_dir": null,
   "decisions": [
@@ -555,5 +830,8 @@
   "spec_dir": "<SPEC>/r96_plan",
   "target": "test",
   "validation_errors": []
+ },
+ "run_20001bp_polygon_refused_2036Z": {
+  "raw_error_text": "the registry could not derive this spec: HTTP 422: {'error': 'expression_interval_too_large', 'errors': [\"20,001 bp, both ends counted; this server scores at most 20,000 bp per request (a gene with its flanks is ~50 minutes of Atlas time). Split the interval, or run just-dna-enricher's `alphagenome expression` on your own key.\"]}. A 503 naming a lane means the deployment lacks that snapshot \u2014 `registry_caches` says which it holds. A 422 means the spec did not validate there; this route's contract is to produce, so it refuses rather than returning an empty archive, and `registry_validate` is the tool that reports instead."
  }
 }
