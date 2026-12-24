@@ -18,7 +18,8 @@ on our side, so agents in sibling repos are not surprised.
   answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Seen live on the polygon (registry
   0.43.0, 2026-12-24 ~02:25 UTC): `alphagenome` reads `open: false` with "the operator opened it ..., but this server
   has no Atlas client" (F316's case) and the note names both closed legs. Production answered HTTP 502 then (its
-  deploy), so `drafted_from` was not read live; the tests are guards built from upstream's installed models.
+  deploy); at ~03:20 UTC it served 0.43.1, and `registry_get_module(target="prod")` over 20 modules read 8
+  `drafted_from` lists (some entries `dataset: null`) and 12 `[]`, each passed through as sent.
 - **A CPIC draft names the defining positions it did not draft, and logs each once** (RM184, issue #19):
   `draft_from_cpic` returns `dropped_positions`, each position of a kept allele that no `haplotypes.csv` row carries,
   with the value CPIC gave and upstream's reason (CYP2C19 `*2`'s three `R` positions, measured on the CPIC snapshot),
