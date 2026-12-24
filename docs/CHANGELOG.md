@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.61] — 2026-12-25
+
 - **`remote_derive` no longer sends an author from a plan to a refusal, and from the refusal to a green tool (F326)**:
   a plan past the instance's per-request cap (20,000 bp on the polygon) said *drop `plan_only`* right after the
   instance said it would refuse; it now says to split the interval. A `422` that refuses the call's arguments
