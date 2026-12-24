@@ -132,6 +132,11 @@ Asset `assets/avi_knot_straddle` (`answers_0_48_60.json`), fixtures `data/interi
   `next_step` says *"Recorded as skipped (`offline`)"* for both. The typed key is upstream's deliberate choice
   (`alphagenome_check.py`, the comment citing RM242); the repeated sentence is ours. Upstream's half went to
   the liaison as a question, not an F#.
+- **Deliberately not run: whether the Ensembl pull is announced on stderr.** It stays on the unmeasured list.
+  Measuring it means pointing the lane at an empty directory and letting a ~15 GB pull start so one stderr
+  line can be read; that is what filled 5.8 GB of scratch on 2026-12-24 at 11:30Z, and the box has disk
+  trouble. If it is wanted, the cheap version is a lane directory the process cannot write, which makes the
+  pull fail at once — that measures the refusal, not the announcement.
 
 **v0.48.60, second pass — F326 filed, the plan's minutes and the server's cap measured, S256's impact half
 still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdio server, polygon on registry
