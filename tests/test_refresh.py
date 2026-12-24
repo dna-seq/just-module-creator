@@ -18,6 +18,7 @@ import io
 import json
 import shutil
 from dataclasses import fields, replace
+from importlib import metadata
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,9 +30,14 @@ from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.assertions import ClinicalAssertionResult
 from just_dna_enricher.catalog_terms import ScoreReport, prepare_catalog_terms
 from just_dna_enricher.enrich import EnrichmentError, SubjectDrift
-from just_dna_enricher.frequencies import FrequencyResult
+from just_dna_enricher.frequencies import (
+    FrequencyEnrichmentError,
+    FrequencyResult,
+    FrequencyUnavailable,
+)
 from just_dna_enricher.gene_metrics import GeneMetricsResult
 from just_dna_enricher.gene_validity import GeneValidityUnavailable
+from just_dna_enricher.identifiers import IdentifierUnavailable
 from just_dna_format.frequency import FrequencyRow
 from just_dna_format.gene_metrics import GeneMetricsRow
 from just_dna_format.gene_validity import GeneValidityRow
@@ -946,7 +952,6 @@ async def test_an_unreachable_source_restores_and_is_told_apart_from_a_failure(
     make_client, online, spec_dir, tmp_path, monkeypatch
 ) -> None:
     """`unavailable` and `error` are different answers; both leave the file intact."""
-    from just_dna_enricher.identifiers import IdentifierUnavailable
 
     original = spec_dir / "resolution.csv"
     write_csv(original, [ENSEMBL_ROW, MANUAL_ROW])
@@ -1280,7 +1285,6 @@ async def test_every_sidecar_in_the_roster_resolves(make_client) -> None:
     action, spelled as a delete because the tool that does it with a verified
     capture was invisible to them. The gate moved to the argument, then went.
     """
-    from just_module_creator.tools.refresh import ROSTER
 
     async with make_client(offline_settings()) as client:
         assert "refresh_sidecar" in {t.name for t in await client.list_tools()}
@@ -1297,7 +1301,6 @@ async def test_the_corpus_sized_sidecars_are_the_ones_the_tool_warns_about(make_
     came to exist — and a name in the docstring that is not marked is friction with
     nothing behind it.
     """
-    from just_module_creator.tools.refresh import ROSTER
 
     marked = {csv for csv, sidecar in ROSTER.items() if sidecar.corpus_sized}
     # F203: `literature.csv`'s pass checks the PMIDs the module cites; it is bounded by
@@ -1322,7 +1325,6 @@ async def test_the_answer_names_the_toolchain_that_derived_the_row_identity(
     the same confidence as a current one; nothing else in the payload says which
     release produced the identity.
     """
-    from importlib import metadata
 
     async with make_client(offline_settings(workspace=str(spec_dir.parent))) as client:
         result = await client.call_tool(
@@ -1398,7 +1400,6 @@ def _catches(earlier: str, caught: str) -> bool:
 
 def test_the_shadow_guard_can_actually_report_one() -> None:
     """A guard reporting zero proves nothing until it is shown able to report one."""
-    from just_dna_enricher.frequencies import FrequencyEnrichmentError, FrequencyUnavailable
 
     assert _catches("FrequencyEnrichmentError", "FrequencyUnavailable")
     assert not _catches("FrequencyUnavailable", "FrequencyEnrichmentError")
