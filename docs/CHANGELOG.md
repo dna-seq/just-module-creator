@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.58] — 2026-12-24
+
 - **A lane nobody could read is said as unknown, with the host's repair (F320)**: `verify_caches` now opens its step with a lane whose `lane_state` is `unreadable` (a permission error, say): nothing in it was compared, not damage and not absent, and the repair is the host's access, not a re-pull. `registry_caches`' note counts a lane this machine could not read apart from the lanes it holds, instead of letting "holds 18 of 20" read as two absent.
 - **A failed or offline GWAS pass leaves its two tallies null too (F321)**: `associations_without_effect_allele` and `effect_units` read null where the pass raised before reporting or skipped offline, as F318 made its lists.
 - **A `remote_derive` plan that was not made leads its step** (F317, the tester's recheck): the plan's outcome now opens `next_step` instead of following the dry-run advice, and the instance's sentence no longer ends in two full stops.
