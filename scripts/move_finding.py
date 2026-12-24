@@ -10,7 +10,9 @@ commit (9a5ce09, put back in 36c75bb). This one refuses that (desk #809).
 The block runs from the finding's `## F<n> —` heading to the next `## ` heading of any kind
 (or the end), a trailing `---` dropped. Its first `**Status:** open...` is replaced by the
 status given, up to a ` Asset \\`` or the line's end, so end the status with ` ·` when the line
-goes on. Written only when every guard holds:
+goes on. A bolded claim, `**Status:** **open...**`, is replaced up to its closing `**`, across line
+breaks within the paragraph, and what follows it is kept (F191's line, which the plain form missed).
+Written only when every guard holds:
 
 - the block carries no finding heading but its own, at any level;
 - the open file loses exactly that id, and the resolved file gains exactly it, every other id
@@ -31,7 +33,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HEADING = re.compile(r"^#{1,6} (F\d+)\b", re.MULTILINE)
-STATUS = re.compile(r"\*\*Status:\*\* open[^\n]*?(?= Asset `|\n|$)")
+STATUS = re.compile(
+    r"\*\*Status:\*\* (?:\*\*open(?:(?!\n\n)[^*])*\*\*|open[^\n]*?(?= Asset `|\n|$))"
+)
 
 
 class Refused(Exception):

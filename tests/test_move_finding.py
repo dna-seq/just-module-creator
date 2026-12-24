@@ -98,3 +98,19 @@ def test_refusals_without_an_open_status_or_already_resolved(tmp_path: Path) -> 
 
     code, err, _, _ = _run(tmp_path, OPEN, "F999", "fixed")
     assert code == 1 and "no `## F999 —` heading" in err
+
+
+def test_a_bold_open_status_is_replaced_to_its_closing_marks(tmp_path: Path) -> None:
+    # F191's line (119c7531^): the open claim bolded across a line break, the paragraph going on.
+    bold = OPEN.replace(
+        "**Status:** open, upstream's.",
+        "**Status:** **open, narrowed on 0.48.52: gone where this\nmachine holds the lane."
+        " Not to move.** Upstream's (enricher),\nfiled as format S186.",
+    )
+    status = "resolved: fixed here in 0.48.54."
+    code, err, new_open, new_resolved = _run(tmp_path, bold, "F224", status)
+    assert code == 0, err
+    assert "## F224" not in new_open
+    kept = f"**Status:** {status} Upstream's (enricher),\nfiled as format S186."
+    assert kept in new_resolved
+    assert "Not to move" not in new_resolved and "**open" not in new_resolved
