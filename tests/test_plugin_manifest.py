@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 
 from just_module_creator import launch
+from just_module_creator.discovery import SEARCHABLE
 
 REPO = Path(__file__).resolve().parent.parent
 MANIFEST = REPO / ".claude-plugin" / "plugin.json"
@@ -261,7 +262,6 @@ def test_the_description_names_every_literature_source_that_ships(manifest):
     Derived from `discovery.SEARCHABLE` so the failure arrives with the source, not
     with the next person who reads the plugin listing.
     """
-    from just_module_creator.discovery import SEARCHABLE
 
     assert len(SEARCHABLE) >= 4, (
         f"the searchable-source roster enumerated {len(SEARCHABLE)} — both checks below "
