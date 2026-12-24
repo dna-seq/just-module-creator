@@ -29,8 +29,13 @@ from pathlib import Path
 
 import pytest
 import yaml
+from just_dna_compiler import cli as compiler_cli
+from just_dna_compiler import draft, hints
+from just_dna_enricher import cli as enricher_cli
+from just_dna_format import vocab
 from just_dna_format.vocab import RETIRED_WARNING_CODES, VALID_WARNING_CODES
 
+from just_module_creator import toolbox
 from just_module_creator.tools.refresh import REWRITTEN_WHOLE
 
 SKILLS = Path(__file__).resolve().parent.parent / "skills"
@@ -486,7 +491,6 @@ def test_no_shipped_prose_enumerates_a_closed_vocabulary_upstream_owns():
     the variants dossier does that legitimately several times. Only listing all
     of them is a claim about the set, and only that claim can go stale.
     """
-    from just_dna_format import vocab
 
     sets = {
         name: frozenset(getattr(vocab, name))
@@ -538,9 +542,6 @@ def test_a_counted_claim_about_a_vocabulary_still_counts_it_right():
     — but only if the date is on the same line, which is what makes it a measurement
     rather than a claim.
     """
-    import re
-
-    from just_dna_format import vocab
 
     sets = {
         name: frozenset(getattr(vocab, name))
@@ -606,8 +607,6 @@ def test_the_cli_reference_names_every_command_both_toolchain_clis_ship():
     which is a number about this assumption rather than about the document: several of
     the rest are named in forms a pair-match cannot read (`hint gene/trait`).
     """
-    from just_dna_compiler import cli as compiler_cli
-    from just_dna_enricher import cli as enricher_cli
 
     def commands(app) -> set[str]:
         named = {
@@ -643,7 +642,6 @@ def test_the_wrapped_table_never_says_a_wrapped_tool_is_cli_only() -> None:
     So: every row of that table whose tool column is `—` must not name a CLI command we
     in fact wrap. Enumerated from the live toolbox rather than a list here.
     """
-    from just_module_creator import toolbox
 
     ours = {name for group in toolbox.GROUPS for name in group.tools} | set(toolbox.CORE)
     assert len(ours) > 40, "the tool enumeration found almost nothing"
@@ -706,7 +704,6 @@ def test_every_table_upstream_names_has_a_dossier():
 
     Both sets are upstream's, read live, so a table added in a release fails here naming it.
     """
-    from just_dna_compiler import draft, hints
 
     tables = {Path(n).stem for n in (*hints.DERIVED_TABLE_MODELS, *draft.DRAFTABLE)}
     assert {"resolution", "variants"} <= tables, "the upstream sets moved; read them again"
