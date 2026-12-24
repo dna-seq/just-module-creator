@@ -84,6 +84,21 @@ _PLOS_INDEX = re.compile(r"\.(s\d{3})(?:\.|$)")
 #: another, and a peer-review file sits at `MOESM3` on a third.
 CANDIDATE_EXTENSIONS = ("xlsx", "pdf", "docx", "csv", "txt", "zip", "xls", "doc")
 
+#: How far a pattern walk looks for the first file before it calls the article empty. A
+#: publisher's numbering can start above one (issue #20: an Elsevier article whose files are
+#: ``mmc4`` to ``mmc7``, with ``mmc1``–``mmc3`` answering nothing), so a miss before the first
+#: hit is a gap, not the end. Once a file is found, two consecutive misses end the walk, still
+#: a guess and named as one.
+LEADING_WINDOW = 10
+
+
+def _walk_ends(index: int, misses: int, found_any: bool) -> bool:
+    """Whether a numbered walk stops after a miss at ``index`` (``misses`` in a row)."""
+    if found_any:
+        return misses >= 2
+    return index >= LEADING_WINDOW
+
+
 #: Springer's suffix: ``s00439-020-02213-x`` → journal 439, year 2020, article 2213, and a
 #: check character that may be a letter. Leading zeros go from the journal and the article
 #: (F274: Human Genetics is ``439_…`` on the host). The ``s`` is required: the older BMC form
@@ -920,7 +935,8 @@ def inventory(
         if files:
             notes.append(
                 "Found by probing PLOS's numbered supplement endpoint; enumeration stops "
-                "after two consecutive absent indices."
+                f"after two consecutive absent indices once a file answered (the first "
+                f"{LEADING_WINDOW} are all asked)."
             )
             return Inventory(
                 verdict="found",
@@ -1006,8 +1022,9 @@ _OWN_NAMES = "Names and extensions are the publisher's own, not guessed."
 #: What a file list found by the pattern rung is bounded by.
 _PATTERN_BOUND = (
     "Found by probing the publisher pattern, so the set is bounded by a guess: "
-    "enumeration stops after two consecutive absent indices, and an extension we "
-    "did not try reads as absent."
+    f"the first {LEADING_WINDOW} indices are all asked, enumeration stops after two "
+    "consecutive absent indices once a file answered, and an extension we did not try "
+    "reads as absent."
 )
 
 
@@ -1161,7 +1178,7 @@ def _elsevier_inventory(
 def _probe_elsevier(
     probe: HttpService, pii: str, max_index: int
 ) -> tuple[list[SupplementaryFile], bool]:
-    """``mmc1``, ``mmc2``… until two consecutive indices answer under no extension.
+    """``mmc1``, ``mmc2``… until the walk ends (``_walk_ends``).
 
     The flag is True when the host stopped answering, which is unknown, not absent.
     """
@@ -1180,9 +1197,10 @@ def _probe_indexed(
     address: Callable[[int, str], tuple[str, str]],
     max_index: int,
 ) -> tuple[list[SupplementaryFile], bool]:
-    """Indices 1, 2… each across the candidate extensions, until two consecutive miss.
+    """Indices 1, 2… each across the candidate extensions, until the walk ends.
 
-    ``address`` gives a file's name and URL for an index and an extension. Two consecutive
+    ``address`` gives a file's name and URL for an index and an extension. The first
+    ``LEADING_WINDOW`` indices are all asked until one answers; after a hit, two consecutive
     absent indices end it: a guess, named as one, since no host can be asked how many there
     are. The flag is True when the host stopped answering, which is unknown, not absent.
     """
@@ -1203,7 +1221,7 @@ def _probe_indexed(
             return files, True
         if hit is None:
             misses += 1
-            if misses >= 2:
+            if _walk_ends(index, misses, bool(files)):
                 break
             continue
         misses = 0
@@ -1214,7 +1232,7 @@ def _probe_indexed(
 def _probe_springer(
     probe: HttpService, doi: str, stem: str, max_index: int
 ) -> tuple[list[SupplementaryFile], bool]:
-    """``MOESM1``, ``MOESM2``… until two consecutive indices answer under no extension.
+    """``MOESM1``, ``MOESM2``… until the walk ends (``_walk_ends``).
 
     The flag is True when the host stopped answering, which is unknown, not absent.
     """
@@ -1227,9 +1245,8 @@ def _probe_springer(
             return files, True
         if hit is None:
             misses += 1
-            # Two consecutive absent indices ends it. A guess, and named as one:
-            # the host cannot be asked "how many are there".
-            if misses >= 2:
+            # A guess, and named as one: the host cannot be asked "how many are there".
+            if _walk_ends(index, misses, bool(files)):
                 break
             continue
         misses = 0
@@ -1259,7 +1276,7 @@ def _probe_one(probe: HttpService, doi: str, stem: str, index: int) -> Supplemen
 def _probe_plos(
     probe: HttpService, doi: str, max_index: int
 ) -> tuple[list[SupplementaryFile], bool]:
-    """``.s001``, ``.s002``… until two consecutive 404s. The name comes from the
+    """``.s001``, ``.s002``… until the walk ends (``_walk_ends``). The name comes from the
     storage URL PLOS redirects to, so the extension is the publisher's own.
 
     The flag is True when the host stopped answering, which is unknown, not absent.
@@ -1274,7 +1291,7 @@ def _probe_plos(
             return files, True
         if response.status_code >= 400:
             misses += 1
-            if misses >= 2:
+            if _walk_ends(index, misses, bool(files)):
                 break
             continue
         misses = 0

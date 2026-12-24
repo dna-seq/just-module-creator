@@ -1579,6 +1579,51 @@ def test_an_elsevier_paper_is_found_on_its_cdn_by_the_pii_crossref_names(monkeyp
     assert result.files[1].size_bytes == 52311
 
 
+def test_an_elsevier_numbering_that_starts_above_one_is_still_found(monkeypatch) -> None:
+    # Issue #20, measured on the host 2026-12-24: 10.1016/j.fsigen.2013.12.006 serves
+    # mmc4 to mmc7 as .xls, and mmc1 to mmc3 answer nothing. A walk that read the first
+    # misses as the end returned "not_determinable" with four files on the host.
+    pii = "S1872497313002536"
+    sizes = {4: 27648, 5: 44032, 6: 67584, 7: 60928}
+    routes = {
+        S.elsevier_url(pii, index, "xls"): httpx.Response(
+            200, headers={"content-length": str(size)}
+        )
+        for index, size in sizes.items()
+    }
+    probe = _host(routes, monkeypatch)
+    result = S.inventory(
+        doi="10.1016/j.fsigen.2013.12.006",
+        xml=None,
+        xml_base_url=None,
+        probe=probe,
+        elsevier_pii=lambda _doi: pii,
+    )
+    assert (result.verdict, result.rung) == ("found", "publisher_pattern")
+    assert [(f.name, f.size_bytes) for f in result.files] == [
+        (f"1-s2.0-{pii}-mmc{index}.xls", size) for index, size in sizes.items()
+    ]
+    # Once files answered, two consecutive misses (mmc8, mmc9) end the walk.
+    asked = [url for _method, url in probe.asked]  # type: ignore[attr-defined]
+    assert any("-mmc9." in url for url in asked)
+    assert not any("-mmc10." in url for url in asked)
+
+
+def test_an_elsevier_paper_with_no_files_asks_only_the_leading_window(monkeypatch) -> None:
+    probe = _host({}, monkeypatch)
+    result = S.inventory(
+        doi=_NETHANDER,
+        xml=None,
+        xml_base_url=None,
+        probe=probe,
+        elsevier_pii=lambda _doi: _NETHANDER_PII,
+    )
+    assert result.verdict == "not_determinable"
+    asked = [url for _method, url in probe.asked]  # type: ignore[attr-defined]
+    assert any(f"-mmc{S.LEADING_WINDOW}." in url for url in asked)
+    assert not any(f"-mmc{S.LEADING_WINDOW + 1}." in url for url in asked)
+
+
 def test_an_elsevier_paper_without_a_pii_is_a_gap_never_an_absence(monkeypatch) -> None:
     probe = _host({}, monkeypatch)
     result = S.inventory(
