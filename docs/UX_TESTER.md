@@ -125,6 +125,8 @@ still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdi
   `registry_validate` is the tool that reports instead"* while `registry_validate` on the same directory in the
   same minute answers `valid: true, errors: []`. The local plan is the control: it says *"Narrow the interval"*
   **before** *"Drop dry_run"*.
+  The registry half went to the liaison and is now **S48** in the registry's inbox, committed their side
+  (654797498); F326 stays ours.
 - **A plan priced in minutes**, which the morning round left unmeasured: 500,001 bp is 1,375 s at the polygon
   and 22.9 minutes locally — the same number, the proxied route passing the instance's seconds through. The
   server's 20,000 bp cap is inclusive too, measured at the boundary (20,000 clean, 20,001 named).
@@ -139,6 +141,11 @@ still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdi
   documentation correction. Read since — the entry sits under the 0.13.1 adoption bullet and names the four
   documents that said `*1` was always kept, so it does attribute the change to the enricher. What the
   measurement adds is the size, not the attribution.
+- **Re-read at 22:34Z, nothing had moved**: `registry_caches(target="test")` still answers `gnomad` `open:
+  false` with the same `closed_because` (the operator has not opened it, `REGISTRY_HINT_ALLOW_GNOMAD`) and
+  `alphagenome` `open: true`, `closed_because: null`. So the gnomAD live leg stays on the unmeasured list. The
+  two legs are what I compared; the rest of `lanes[]` was not diffed against the morning's answer. The newest
+  tag is still v0.48.60 (`git fetch --tags` at 22:38Z).
 
 **v0.48.60 recheck — F323, F324 and F315 fixed, F325 filed, the `planned` plan measured at last
 (2026-12-24 11:07-12:00Z).** Installed copy 0.48.60 (format/compiler/enricher 0.13.1), own stdio server, polygon
