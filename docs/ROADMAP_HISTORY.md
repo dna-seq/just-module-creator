@@ -9,6 +9,26 @@ here: it is filed upstream as an `S<n>` and tracked in
 
 ---
 
+## RM184 — a drafted panel keeps a trace of the positions the drafter dropped
+
+**State:** done in 0.48.59 (`draft_from_cpic`'s `dropped_positions` and its `logs/authoring.log` lines; `src/just_module_creator/tools/cpic_trace.py`, `tests/test_cpic_trace.py`), residuals: compiler RM669 (upstream's table of open positions supersedes the log line) · **Owner:** lead · **Opened** 2026-12-24, from [#19](https://github.com/dna-seq/just-module-creator/issues/19)
+
+CPIC marks some haplotype positions with an IUPAC ambiguity code ("either base"). Upstream's CPIC drafter skips them,
+because `HaplotypeRow.allele` takes plain bases only, and the matcher then reads the absent position as the reference
+base: the opposite of what CPIC says. The representation is upstream's (compiler S259) and the matcher's is -lite's;
+both are filed. Ours: once a draft is written, the module keeps no record of what it left out, so a later reader
+cannot tell an "either base" gap from a position CPIC never listed. Build: `draft_from_cpic` (and any drafter whose
+upstream report names dropped positions) appends each dropped haplotype position, with the code CPIC gave, to
+`logs/authoring.log`, and the tool's result names the affected haplotypes. Checked 2026-12-24 against the installed enricher 0.13:
+`CpicDefiningVariant.unusable` names the reason per position, but the draft's warnings aggregate per gene and show
+three examples (`_unusable_warnings`), so the full list reaches us only if we read the defining variants ourselves
+or upstream's draft report lists every one. Upstream answered S259 as RM669 (a minor proposed: a new optional table
+of open positions, written by the CPIC drafter, every position listed), and called passing the skipped list through
+right meanwhile; so no second note: read the per-position reasons from the source's public defining-variants call. Ends when RM669 ships and the drafter writes the positions
+itself; then this log line is superseded.
+
+---
+
 ## RM180 — adopt just-dna 0.13
 
 **State:** done in 0.48.54 (2026-12-23, merge `d1248572`, bump `ed439304`), residuals: none; the compiler 0.13 and registry 0.40, 0.41, 0.42 ledgers exit 0 (RM183 carried the last three rows). Released at 20:30 CET after both instances reported registry 0.42 at 20:01 UTC. Before: urgent, release tonight: the registries deploy 0.40.1, 0.41.0 and 0.42.0 onto BOTH instances on 2026-12-24 03:00 CET, and 0.42's catalog sweep republishes every module under format 0.13 that night, so every released plugin loses catalog reads until ours ships (liaison 654405079, correcting the 12-26 date). Released right after the liaison reports both instances on 0.42. Lockstep both ways: a format-0.13 client gets HTTP 409 on guarded calls against a 0.12 server, and a 0.12 client the same against 0.42. Built on `adopt-0.13` (`6231322d`, pushed): everything listed before, plus RM612 (`853ffdf0`, `verify_caches` is upstream's `verify_lanes`), F191's `rsid_warnings` (`27744e29`), RM593 tested and RM640 checked live, the four `SYMPTOMS.md` entries (`6231322d`). Left: four ledgers (compiler 0.13; registry 0.40, 0.41, 0.42; drafting), the suite (running, scratch uv cache while `/data` hangs), merge, `scripts/release.sh` · **Owner:** lead · **Opened** 2026-12-23, the liaison's preview (654169501)
