@@ -65,3 +65,18 @@ floors its own format, so a registry on another format minor cannot resolve besi
 on it only refused registry patches and minors on the same format until we cut a release. `<0.43` came in with the
 0.42 preview (`49926bab`) and shipped in 0.48.54 and 0.48.55. **Rejected:** keeping the registry capped at its minor,
 which buys nothing the format pin does not already hold. `tests/test_dependency_pins.py` holds both halves.
+
+## D7 — Pins stay one format minor wide; no even-to-odd range (2026-12-24)
+
+D6 stands as written: `just-dna-format`, `just-dna-compiler` and `just-dna-enricher` stay pinned to one 0.x minor
+(`>=0.13.0,<0.14`), the registry floored and uncapped. The person had asked for a clamp "between even minors as a
+general rule. Odd minors are mostly fixes builds", which we filed upstream as compiler S258 and registry S47. Answered
+on [desk #972](https://github.com/fogbank-isles/desk/issues/972) as option 2 ("A: 2"), and to this seat the same
+day: "Ok, analysis shows clamping should be as it were. Between two minors." Why: an odd minor may move the contract
+(0.13 added a `VerificationRecord` field a 0.12 reader refuses), and the registry refuses a client on another minor,
+so an even-to-odd range would install a pair the registry turns away. **Rejected:** contract-stable odd minors with
+a CI check (option 1), which defers upstream's minor-sized fixes a release; and readers tolerating the next odd
+minor (option 3), which loses the strict guard against a misspelled field and could cover 0.14 with 0.15 at the
+earliest. Cost accepted: at each minor, odd ones included, a window where registry and clients refuse each other
+until both move, and a release of ours each time. Registry S47 (widen `contract_compatible` to the pair) loses its
+reason.

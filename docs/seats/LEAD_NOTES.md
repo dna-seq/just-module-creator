@@ -23,7 +23,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Next**: registry 0.43.0 (PyPI, format stays 0.13; deploy expected 03:00 CET): ledger
   `docs/adoption/REGISTRY_0_43.md`, `drafted_from` parity, `closed_because` in `CachesReport.proxy_live_legs`'
   description; the liaison's `liaison/registry-0.43.0` is the lock bump. Then RM184 (`unattended`).
-- **The person's even-minor pins** wait on compiler S258 (desk #972) and registry S47; one-minor pins until then.
+- **Even-minor pins: dropped** (D7, desk #972 answered 2: one-minor pins stay; registry S47 loses its reason).
 - **Release race**: the tester pushes docs during the 30-min suite; a docs/assets-only push is merged and pushed
   without a third suite (no test walks `assets/` or reads the real `dogfooding.md`). Run every suite with
   `UV_CACHE_DIR=$HOME/.cache/uv`: on `/data` the two Codex cold-install tests time out.
