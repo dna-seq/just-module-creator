@@ -4,6 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~01:00 CET (october lead, session 3d70f7ef), the person present:**
+
+- **0.48.61 released** (tag on `f56323f8`, posted 654829910): #20 (closed), F325, F326; F315 moved. The script stopped
+  at the push (main moved by one ROADMAP line, read by no test); push, tag, reinstall and installed compile run by
+  hand without a second suite.
+- **Next, unattended**: F327 (medium, `check_variant_impact`'s threshold cannot be aimed; both no-Atlas arms read
+  `offline`), F328 (low, `trace.read_ledger` strict UTF-8). Before 0.44: a `ModuleCard` field guard so `species`
+  is not dropped by `research._module_card` (the liaison, 654809174). RM164 waits until 2027-01-05.
+
 **State at 2026-12-24 ~12:30 CET (october lead, session 3d70f7ef), the person away:**
 
 - **0.48.60 released** (tag on `a9d4e803`, posted 654659636): format, compiler and enricher 0.13.1 adopted (the 0.13
