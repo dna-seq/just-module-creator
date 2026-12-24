@@ -213,3 +213,66 @@ With the copy's `data/` `chmod 000`, the same call reads:
 The row itself is unchanged and was already right: `local: null`, never `false`, `local_reason` naming
 `[Errno 13]`. `local_release_unreadable` is still `null` — that boolean's `true` arm stays unreached, for the
 reason the 0.42 section above gives.
+
+---
+
+# Recheck on 0.48.59 (2026-12-24 03:30-03:40Z): F322 fixed on every state, and two that had never been run
+
+Run by the tester on the **installed 0.48.59** (`~/.claude/plugins/cache/just-dna/just-module-creator/0.48.59`),
+own stdio server, the same fixtures: the `cp -a` copy of `dbsnp_history` with one byte of
+`data/unsupported.parquet` flipped, and the 20 KB copy of `acmg_sf`. The real cache at `/just-dna-cache` was read
+for the over-fire control and never written. Every answer below is in `verify_caches_0_48_59.json`, machine paths
+replaced by `<COPY>` and `<ACMG_COPY>`; modes were restored after each state and checked at the end.
+
+| what was done | `answers` | `lane_state` | `intact` | how the step opens |
+|---|---|---|---|---|
+| nothing (control) | `differs: 1, equal: 1` | `present` | `false` | the damaged branch, no unreadable sentence |
+| the damaged file `chmod 000` | `cannot_say: 1, equal: 1` | `unreadable` | `null` | *"read in part (1 file(s) compared, 1 could not be read)"* |
+| the **other** file `chmod 000`, damaged one readable | `cannot_say: 1, differs: 1` | `unreadable` | `false` | the same sentence, then the damaged branch, then the floors clause |
+| one file moved aside, the other `chmod 000` | `cannot_say: 1, missing: 1` | `unreadable` | `false` | the same, with the floors clause |
+| the whole `data/` `chmod 000` | `cannot_say: 2` | `unreadable` | `null` | *"could not be read, so no file in it was compared"* |
+| `pull-record.json` `chmod 000` | `cannot_say: 1` | `unreadable` | `null` | the same |
+| the lane root `chmod 000` | `cannot_say: 1` | `unreadable` | `null` | the same |
+| `release.json` `chmod 000` | `cannot_say: 1` | `unreadable` | `null` | the same |
+| `acmg` copy `chmod 000`, `dbsnp_history` merely damaged | `acmg cannot_say: 1`; `dbsnp_history differs: 1, equal: 1` | `unreadable` / `present` | `false` | `acmg`'s sentence first, then `dbsnp_history`'s repair |
+
+**Both of F322's symptoms are gone.** The state I had wrongly called a pass in the 0.48.58 round now counts what
+was compared instead of denying it, and a `differs` row no longer deletes the sentence — in the same lane or
+across lanes. The floors clause (*"its `differs` and `missing` are floors: fix the access first, or the repair
+runs over files it cannot open"*) appears exactly where a damaged lane also has a file nobody could read, and
+nowhere else: the cross-lane state, whose damaged lane is readable, does not carry it.
+
+**The over-fire control still holds.** The recordless `acmg` lane on the real cache reads `lane_state: present`
+with `cannot_say: 1` (*"There is no manifest sha256 and no pull record"*) and gets the old two-readings step with
+no permissions wording. So the new text is keyed on `lane_state`, not on the word `cannot_say`, and the control
+could have failed.
+
+**Two states nobody had run before.** `release.json` at `chmod 000` was the one top-level file never touched: it
+reads one `cannot_say` at the snapshot level (*"could not inspect snapshot at `<COPY>/release.json`"*) and
+compares nothing, so *"no file in it was compared"* is literally true there. And a lane with one file **moved
+aside** and one unreadable reads `missing: 1, cannot_say: 1` and is described as *"1 file(s) compared"* — the one
+file counted as compared is the one that was absent. Seen, not filed: `compared` sums the three answers that are
+not `cannot_say`, `missing` is one of upstream's four answers to the comparison, and the row's own counter is
+beside the sentence.
+
+## `registry_caches`: F320's half holds, and `local_release_unreadable` is not reachable this way
+
+Against the polygon on **registry 0.43.1** (not 0.43.0; `registry_health(target="test")` was read first:
+`contract_compatible: true`, `server_format`/`client_format` 0.13.0, `mode_matches_target: true`).
+
+Control, with `JUST_DNA_PIPELINES_CACHE_DIR=/just-dna-cache` and the lane variable on the readable copy: *"This
+machine holds 19 of 20 lanes"*. With `release.json` at `chmod 000`: *"This machine holds 18 of 20 lanes (1 more
+cannot be told here, not absent: dbsnp_history; each row's reason says why)"*, the row reading `local: null` with
+`local_reason` naming the `[Errno 13]`.
+
+**`local_release_unreadable` stays `null` in the one state its name describes, and that is right.** The lane's
+release label is read through the enricher's `lane_status`, and a lane it calls `unreadable` is left out of the
+mapping altogether rather than given `(None, False)` — not held is not "names no release". So the `true` arm
+needs a lane that is `present` while its label alone is unreadable, which a permission on `release.json` does not
+produce: it makes the whole lane unreadable. Recorded as not reachable by permissions, not as unmeasured.
+
+**Registry 0.43's `closed_because` is ours, the closed leg is the instance's.** The same call on the installed
+**0.48.58** against the same 0.43.1 instance already reads `open: false` for both live legs but carries no
+`closed_because` — the 0.42 client drops the field. So the reason text is what 0.48.59 added; the leg being
+honestly closed came from the instance's upgrade. Both legs are closed here, so an **open** leg's
+`closed_because` is unmeasured.
