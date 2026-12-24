@@ -17,12 +17,21 @@ happen before any request, which is exactly why they are worth having.
 
 from __future__ import annotations
 
+import inspect
+import json
+import shutil
 from pathlib import Path
 
 import just_dna_registry
 import pytest
 from conftest import offline_settings
+from fastmcp.exceptions import ToolError
+from just_dna_format.manifest import Identity, ModuleManifest
+from just_dna_registry.client import RegistryClient
+from just_dna_registry.config import Settings as RegistrySettings
 from just_dna_registry.errors import RegistryError, VersionMismatchError
+from just_dna_registry.models.api import EnrichmentReport, IdentifierCheck, ModuleCard, VersionRef
+from just_dna_registry.services.purge import module_name_prefix
 from just_dna_registry.version import VersionInfo, compatibility_error
 
 #: Everything that speaks to a registry, and which instance it must default to.
@@ -33,6 +42,8 @@ from just_module_creator.auth import (
     GATED_TOOLS,
     unauthenticated_result,
 )
+from just_module_creator.models import NamespaceAvailability
+from just_module_creator.server import INSTRUCTIONS
 from just_module_creator.settings import (
     DEFAULT_POLYGON_URL,
     DEFAULT_REGISTRY_URL,
@@ -49,7 +60,11 @@ from just_module_creator.targets import (
     module_page_url,
     polygon_naming_note,
     prod_refusal,
+    throttle_note,
 )
+from just_module_creator.tools import registry, research
+from just_module_creator.tools.registry import _preflight, _unauthenticated_preflight
+from just_module_creator.tools.research import _module_card, _search_next_step
 
 REGISTRY_TOOL_DEFAULTS = {
     "registry_register": "test",
@@ -147,8 +162,6 @@ def test_the_test_data_prefixes_match_the_ones_the_registry_enforces():
     They are duplicated rather than imported because both live outside the
     client's exported surface — see ``targets`` — so the guard has to be a test.
     """
-    from just_dna_registry.config import Settings as RegistrySettings
-    from just_dna_registry.services.purge import module_name_prefix
 
     upstream_prefix = RegistrySettings.model_fields["test_data_prefix"].default
     assert upstream_prefix == TEST_NAMESPACE_PREFIX
@@ -405,7 +418,6 @@ async def test_publishing_test_data_to_production_is_refused_locally(make_client
 
 async def test_the_instructions_teach_the_split(make_client):
     """The tiers doc is the agent's map; a split it does not mention is not adopted."""
-    from just_module_creator.server import INSTRUCTIONS
 
     assert 'target="test"' in INSTRUCTIONS and 'target="prod"' in INSTRUCTIONS
     assert "polygon" in INSTRUCTIONS
@@ -448,7 +460,6 @@ def test_every_client_in_the_server_is_built_through_client_for():
     `RegistryClient(...)` somewhere would publish to an unverified instance, and
     that is exactly the failure that cannot be undone.
     """
-    from pathlib import Path
 
     root = Path(__file__).resolve().parent.parent / "src" / "just_module_creator"
     offenders = {
@@ -504,14 +515,11 @@ class _Check:
 
 def _Enrichment(**kw):
     """Upstream's own model: a hand-shaped stand-in carried only what we read (`F44`)."""
-    from just_dna_registry.models.api import EnrichmentReport
 
     return EnrichmentReport(**kw)
 
 
 def _project(report):
-    from just_module_creator.tools.registry import _preflight
-
     return _preflight(
         report,
         spec_dir="/tmp/spec",
@@ -644,8 +652,6 @@ def test_a_check_that_could_not_run_is_listed_not_dropped() -> None:
 def test_identifier_findings_are_reported_as_never_moving_the_verdict() -> None:
     """A publish does not run that pass, so a finding predicts nothing about one."""
 
-    from just_dna_registry.models.api import IdentifierCheck
-
     identifiers = IdentifierCheck(
         checked_traits=1,
         checked_genes=1,
@@ -685,7 +691,6 @@ def test_a_duplicate_is_blocking_and_says_a_yank_does_not_free_it() -> None:
 
 def test_no_token_is_not_a_negative_verdict() -> None:
     """The failure shape this whole model exists to avoid."""
-    from just_module_creator.tools.registry import _unauthenticated_preflight
 
     out = _unauthenticated_preflight(spec_dir="/tmp/spec", namespace="ns", name="m", target="test")
 
@@ -709,7 +714,6 @@ def test_no_token_leaves_the_plain_booleans_null_rather_than_false() -> None:
     that failed either. `registry_url` goes the same way: no instance answered,
     so naming one would claim a request that never left.
     """
-    from just_module_creator.tools.registry import _unauthenticated_preflight
 
     out = _unauthenticated_preflight(spec_dir="/tmp/spec", namespace="ns", name="m", target="test")
 
@@ -733,7 +737,6 @@ def test_no_token_leaves_the_composed_gate_null_too() -> None:
     under, which is a statement about the request rather than about a result, so it
     stays two-valued.
     """
-    from just_module_creator.tools.registry import _unauthenticated_preflight
 
     out = _unauthenticated_preflight(spec_dir="/tmp/spec", namespace="ns", name="m", target="test")
 
@@ -752,7 +755,6 @@ def test_a_card_carries_the_gene_count_that_says_its_gene_list_is_a_sample() -> 
     Asserted against a payload shaped like the catalog's, so this fails if the field is
     dropped again rather than only when a live catalog is reachable.
     """
-    from just_module_creator.tools.research import _module_card
 
     card = _module_card(
         {
@@ -773,9 +775,6 @@ def test_a_card_carries_the_subtitle_registry_set_subtitle_sets() -> None:
 
     The catalog's listing carried it in the same answer; `registry_get_module` showed it.
     """
-    from just_dna_registry.models.api import ModuleCard
-
-    from just_module_creator.tools.research import _module_card
 
     assert "short_description" in ModuleCard.model_fields, "the catalog's card names the field"
     subtitle = "Iron overload risk from two common HFE variants"
@@ -810,9 +809,6 @@ def test_the_search_tool_can_ask_for_the_namespaces_a_listing_hides() -> None:
     signature: `group` and `namespace` are upstream's names for upstream's facets,
     and a rename there must fail here rather than 422 in the field.
     """
-    import inspect
-
-    from just_dna_registry.client import RegistryClient
 
     upstream = inspect.signature(RegistryClient.list_modules).parameters
     assert {"group", "namespace"} <= set(upstream)
@@ -851,7 +847,6 @@ async def test_group_and_namespace_reach_the_registry_query(make_client, monkeyp
     reference, so patching `targets` would miss it — and the stub keeps this
     socket-free, which is what lets the ceiling be down for one call.
     """
-    from just_module_creator.tools import research
 
     stub = _StubClient({"items": [], "total": 0, "page": 1})
     monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
@@ -874,7 +869,6 @@ async def test_an_unfiltered_zero_says_which_namespaces_it_left_out(make_client,
     instance, so the result has to carry the retry rather than leaving the author
     to conclude the publish failed.
     """
-    from just_module_creator.tools import research
 
     stub = _StubClient({"items": [], "total": 0, "page": 1})
     monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
@@ -897,7 +891,6 @@ def test_a_scoped_zero_is_not_blamed_on_the_default_exclusion() -> None:
     Offering the retry there would be a false explanation for a true zero, which
     is the same defect facing the other way.
     """
-    from just_module_creator.tools.research import _search_next_step
 
     unfiltered = _search_next_step(total=0, group=None, namespace=None)
     scoped = _search_next_step(total=0, group=None, namespace="test-sheep")
@@ -910,7 +903,6 @@ def test_a_scoped_zero_is_not_blamed_on_the_default_exclusion() -> None:
 
 def test_a_non_empty_page_still_says_it_is_not_the_whole_instance() -> None:
     """`total: 7` from a plain listing is as partial as `total: 0` is."""
-    from just_module_creator.tools.research import _search_next_step
 
     note = _search_next_step(total=7, group=None, namespace=None)
     assert "test/sandbox" in note
@@ -930,7 +922,6 @@ def test_available_plus_requires_override_is_not_reported_as_a_green_light():
     Confirmed against the live instance while adopting 0.14: production answers
     `available: true, requires_allow_test_data: true` for `test-modules`.
     """
-    from just_module_creator.models import NamespaceAvailability
 
     answer = NamespaceAvailability(
         namespace="test-modules",
@@ -954,7 +945,6 @@ def test_available_plus_requires_override_is_not_reported_as_a_green_light():
 
 def test_an_instance_that_does_not_report_the_override_is_null_not_false():
     """Pre-0.14 said nothing; "did not say" is not "does not require it"."""
-    from just_module_creator.models import NamespaceAvailability
 
     answer = NamespaceAvailability(namespace="my-ns", valid=True, available=True, message="free")
 
@@ -988,7 +978,6 @@ async def test_amend_readme_refuses_a_path_masquerading_as_prose(make_client):
     `readme="spec/README.md"` would publish the path *as* the card's prose — quietly,
     and on a module whose whole problem was a card nobody could read.
     """
-    from fastmcp.exceptions import ToolError
 
     async with make_client(offline_settings()) as client:
         args = {"namespace": "ns", "name": "m", "version": "1.0.0"}
@@ -1008,7 +997,6 @@ async def test_amend_readme_refuses_to_blank_a_card(make_client, tmp_path):
     accepted and destroys what was there. The tool is for fixing a blank card, so
     making one is the failure mode to close.
     """
-    from fastmcp.exceptions import ToolError
 
     async with make_client(offline_settings()) as client:
         with pytest.raises(ToolError, match="blank the card"):
@@ -1024,7 +1012,6 @@ async def test_amend_readme_names_the_exact_filename_it_reads(make_client, tmp_p
     `MODULE.md` is renamed on upload and anything else is carried-but-never-read, so
     "no readme found" without the exact name is the dead end this message removes.
     """
-    from fastmcp.exceptions import ToolError
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1090,7 +1077,6 @@ async def test_a_yank_does_not_promise_a_previous_version(make_client, monkeypat
     There was none: `latest` answered "no published version". The message cannot know which
     case it is without another request, so it names both.
     """
-    from just_module_creator.tools import registry
 
     stub = _YankStub()
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
@@ -1165,8 +1151,6 @@ class _StubHealthClient:
 
 
 async def _health_against(make_client, monkeypatch, *, server: str, client: str):
-    from just_module_creator.tools import research
-
     stub = _StubHealthClient(server, client)
     monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
     settings = Settings(offline=False, _env_file=None, api_key=None)  # type: ignore[call-arg]
@@ -1214,9 +1198,6 @@ async def test_a_matching_contract_says_so_rather_than_staying_silent(make_clien
 # --------------------------------------------------------------------------- #
 def test_a_rate_limited_dry_run_names_its_bucket_and_the_cheap_preflight() -> None:
     """The server says `rate_limited` for every bucket; the suffix says which one and what to do."""
-    from just_dna_registry import RegistryError
-
-    from just_module_creator.targets import throttle_note
 
     note = throttle_note(RegistryError(429, "rate_limited"), "check")
     assert "`enrich`" in note
@@ -1228,10 +1209,6 @@ def test_a_rate_limited_dry_run_names_its_bucket_and_the_cheap_preflight() -> No
 
 
 def test_a_busy_dry_run_gate_says_sequential_not_broken() -> None:
-    from just_dna_registry import RegistryError
-
-    from just_module_creator.targets import throttle_note
-
     note = throttle_note(RegistryError(503, "enrichment_busy"), "check")
     assert "one dry run at a time" in note
     assert "spends no `enrich` token" in note
@@ -1252,9 +1229,6 @@ def test_a_busy_dry_run_gate_says_sequential_not_broken() -> None:
 
 def test_a_memory_busy_instance_says_busy_and_when_not_broken() -> None:
     """Registry 0.38.5's `503 spec_memory_busy`: the instance's load, said with its wait."""
-    from just_dna_registry import RegistryError
-
-    from just_module_creator.targets import instance_note
 
     busy = RegistryError(
         503,
@@ -1342,9 +1316,6 @@ async def test_pack_reaches_the_registry_client(make_client, monkeypatch, tmp_pa
     The default matters as much as the pass-through: an instance older than 0.27
     refuses the archive part, so `pack` must never be sent unless the caller chose it.
     """
-    import shutil
-
-    from just_module_creator.tools import registry
 
     spec = tmp_path / "fto_bmi"
     shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
@@ -1378,8 +1349,6 @@ class _OwnerStub(_PublishStub):
         self.card_reads = 0
 
     def publish(self, namespace, name, version, spec_dir, **kwargs):
-        from just_dna_format.manifest import Identity, ModuleManifest
-
         super().publish(namespace, name, version, spec_dir, **kwargs)
         # The real model, built without its display and artifact blocks; `owner` sits at
         # this level, as on the live polygon's manifest for test-sheep/test_longevitymap
@@ -1418,10 +1387,6 @@ async def test_the_receipt_names_the_owner_the_registry_stamped(
     namespace, so not the publishing account). An answer naming none costs one card read; a
     failed read must not fail a publish that already happened: null, and the message says why.
     """
-    import json
-    import shutil
-
-    from just_module_creator.tools import registry
 
     spec = tmp_path / "fto_bmi"
     shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
@@ -1467,9 +1432,6 @@ async def test_a_spec_naming_another_module_is_not_published(
     the next downloader a spec naming another module or version, and the registry refuses a name
     that differs, the `test_` rehearsal prefix included (F160: `422 name_mismatch` on the polygon).
     """
-    import shutil
-
-    from just_module_creator.tools import registry
 
     spec = tmp_path / "fto_bmi"
     shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
@@ -1511,7 +1473,6 @@ async def test_a_namespace_rename_is_a_dry_run_unless_asked(
     make_client, monkeypatch, tmp_path, dry_run
 ):
     """Registry 0.29's rename, wrapped with upstream's own default: nothing moves unasked."""
-    from just_module_creator.tools import registry
 
     stub = _RenameStub()
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
@@ -1530,8 +1491,6 @@ async def test_a_namespace_rename_is_a_dry_run_unless_asked(
 
 
 async def test_a_refused_rename_keeps_the_registrys_reason(make_client, monkeypatch, tmp_path):
-    from just_module_creator.tools import registry
-
     stub = _RenameStub(refuse=just_dna_registry.RegistryError(403, "not the namespace owner"))
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
     settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
@@ -1547,8 +1506,6 @@ async def test_a_refused_rename_keeps_the_registrys_reason(make_client, monkeypa
 
 
 def _held_as(canonical: str):
-    from just_dna_registry.models.api import VersionRef
-
     module, version = canonical.split("@")
     namespace, name = module.split("/")
     return VersionRef(namespace=namespace, name=name, version=version, yanked=False)
@@ -1612,9 +1569,6 @@ async def test_a_review_pass_reaches_the_registry(
     make_client, monkeypatch, tmp_path, target, namespace, held, published
 ):
     """F257: any hit stopped the publish, the module's own earlier version included."""
-    import shutil
-
-    from just_module_creator.tools import registry
 
     spec = tmp_path / "fto_bmi"
     shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
@@ -1651,8 +1605,6 @@ async def test_a_review_pass_reaches_the_registry(
 async def test_free_to_publish_is_null_where_the_lookup_cannot_say(
     make_client, monkeypatch, target, held, named, free
 ):
-    from just_module_creator.tools import research
-
     stub = _HeldStub([_held_as(h) for h in held])
     monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
     args = {"target": target, "signature": "sig"}
@@ -1670,9 +1622,7 @@ class _UnknownGroupClient:
     """Refuses the listing as the registry does an unknown group, and lists its groups."""
 
     def list_modules(self, **kwargs):
-        from just_dna_registry import RegistryError
-
-        raise RegistryError(422, "unknown group")
+            raise RegistryError(422, "unknown group")
 
     def groups(self):
         return [
@@ -1685,7 +1635,6 @@ async def test_an_unknown_group_is_refused_with_the_groups_the_instance_defines(
     make_client, monkeypatch
 ):
     """RM172: the vocabulary is the instance's (`GET /modules/groups`), read when it matters."""
-    from just_module_creator.tools import research
 
     monkeypatch.setattr(research, "client_for", lambda *a, **kw: _UnknownGroupClient())
 
