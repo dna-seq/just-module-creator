@@ -39,6 +39,7 @@ Worth knowing before turning it on:
 from __future__ import annotations
 
 from fastmcp import FastMCP
+from fastmcp.server.transforms.search import BM25SearchTransform, RegexSearchTransform
 
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.settings import Settings
@@ -63,11 +64,6 @@ def apply_tool_search(mcp: FastMCP, settings: Settings) -> None:
     """
     if settings.tool_search == "off":
         return
-
-    from fastmcp.server.transforms.search import (
-        BM25SearchTransform,
-        RegexSearchTransform,
-    )
 
     cls = BM25SearchTransform if settings.tool_search == "bm25" else RegexSearchTransform
     mcp.add_transform(

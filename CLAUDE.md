@@ -124,7 +124,7 @@ gets rationalised away.
 ### Code
 
 - **Never write an inline import.** Top-level, absolute imports. The only exception would be a
-  guarded optional dependency, and this repo has none (§5).
+  guarded optional dependency, and this repo has none (§5). `ruff check` refuses one (`PLC0415`).
 - **Never nest a `try`/`except` inside another.** Let typed exceptions propagate; wrap only where a
   real recovery path exists.
 - **Never `print` for diagnostics.** `logging` to **stderr** — under stdio the JSON-RPC stream owns

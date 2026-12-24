@@ -50,6 +50,7 @@ from __future__ import annotations
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
+from fastmcp.server.dependencies import get_http_request
 from just_dna_format.identity import NAMESPACE_PATTERN, is_valid_namespace
 from just_dna_registry import RegistryError, generate_install_id
 from mcp.types import ToolAnnotations
@@ -177,8 +178,6 @@ def hide_gated_tools(mcp: FastMCP) -> None:
 def _header_key(settings: Settings, target: RegistryTarget) -> str | None:
     """Read the token for ``target`` from the current HTTP request header, if any."""
     try:
-        from fastmcp.server.dependencies import get_http_request
-
         request = get_http_request()
     except Exception:
         return None  # not an HTTP request (stdio / in-memory)
