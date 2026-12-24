@@ -120,3 +120,58 @@ leads with any status that is not `planned`; 0.48.59 changed nothing on this cal
 `../registry_0_43_live/answers_0_48_59.json`.
 
 Still no control for a plan that *was* made: `planned` has never been seen from this deployment.
+
+---
+
+## Recheck on 0.48.60 (2026-12-24 11:07-11:12Z): the plan arrives, and the pass it plans runs
+
+The polygon's operator opened the alphagenome leg (registry 0.43.4; the liaison saw it at 08:49Z). Same call as
+the 0.48.57 recheck, same interval, installed copy 0.48.60, own stdio server. Answers in
+`answers_0_48_60.json`.
+
+**`registry_caches(target="test")`, read 11:07-11:08Z.** The alphagenome leg now reads `open: true` with
+`closed_because: null`, and `note` names only the closed one (*"Live leg(s) closed on this instance … `gnomad`
+(the operator has not opened it to the proxy (REGISTRY_HINT_ALLOW_GNOMAD))"*). An **open** leg's
+`closed_because` had never been read before — 0.48.59 was measured with both legs closed — and it is null, which
+is the honest answer, and the leg drops out of the note rather than appearing there with an empty reason.
+
+**`plan_only=true, live=true`, 11:09-11:10Z.** The first `planned` status this seat has seen:
+
+```json
+{"command": "alphagenome expression", "status": "planned", "tables": ["expression_effects.csv"],
+ "detail": "101 bp is 303 variants, about 0 s of Atlas time; nothing was asked"}
+```
+
+`next_step` carries it — *"`alphagenome expression` was planned, not run: 101 bp is 303 variants … Drop
+`plan_only` to score the interval"* — so F317's fix holds on the `planned` arm as well as the `failed` one it
+was measured on. The spec directory was hashed before and after: byte-identical, and `next_step` opens
+*"Nothing was written."*
+
+**The same call without `plan_only`, 11:11-11:12Z**, still `dry_run=true`, so nothing was installed:
+
+```json
+{"command": "alphagenome expression", "status": "ran", "tables": ["expression_effects.csv"],
+ "detail": "303 row(s) for FTO 16:53767000-53767100"}
+```
+
+**303 planned, 303 produced** — the plan's figure is the run's row count, and `expression_effects.csv` drops out
+of `not_produced` (14 entries to 13). That is the check that could have failed, and it is also the end of F316's
+blocked half: the leg `registry_caches` calls open is the leg the derive route uses.
+
+### S255: the window is priced inclusively now, and three producers agree
+
+The same interval through both installed copies' local `enrich_expression_effects(dry_run=true)`:
+
+| | estimated SNVs |
+|---|---|
+| 0.48.59 (enricher 0.13.0) | 300 |
+| 0.48.60 (enricher 0.13.1) | **303** |
+| the polygon's plan (registry 0.43.4) | **303** |
+| the live run's rows | **303** |
+
+53767000 to 53767100 is 101 bases inclusive, three alternates each. The off-by-one is gone on every side.
+
+### Still not measured
+
+A `planned` plan over a window big enough to price in minutes rather than *"about 0 s"*, and the gnomAD leg's
+`open: true` — that one is still closed on this instance.

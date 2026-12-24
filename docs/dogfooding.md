@@ -14,6 +14,36 @@ is usable, and what is missing.
 
 ---
 
+## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
+
+**Found:** 2026-12-24 11:26-11:29Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
+**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** open, ours — the
+guard is `tools/passes.py::_trace_dropped`, the read is `tools/cpic_trace.py::log_dropped`. Asset
+`assets/cpic_dropped_positions` (its 0.48.60 section), answers in `draft_from_cpic_0_48_60.json`.
+
+0.48.59 wrapped the whole trace in `except (OSError, ValueError)`. The F324 fix moved the log write into a `try`
+of its own that catches **`OSError` alone**. `log_dropped` dedups by reading the existing log with
+`read_text(encoding="utf-8")`, so a log holding one non-UTF-8 byte raises `UnicodeDecodeError` — a `ValueError`
+— which nothing catches any more. Same gene, same injected log, a fresh directory each:
+
+| | 0.48.59 | 0.48.60 |
+|---|---|---|
+| the call | answers | raises `Error calling tool 'draft_from_cpic': 'utf-8' codec can't decode byte 0xff in position 33: invalid start byte` |
+| `dropped_positions` | `null`, with *"the draft stands, but the positions it left out could not be traced"* | no answer at all |
+| on disk | `haplotypes.csv`, `allele_function.csv`, `diplotypes.csv`, `draft_rows.csv`, `licensing.csv` | the same five files, written and unreported |
+
+So the tool errors **after** it has written five files, and the message names neither the file that could not be
+decoded, nor the gene, nor the fact that the draft stands. 0.48.59's answer was itself wrong about why
+(that is what F324 was), but it was an answer.
+
+The docstring the fix carries says *"A log that cannot be written loses the log line only: the trace needs no
+log, so the list stands"*. A log that cannot be **read** is outside that sentence and outside the guard, and the
+dedup has to read. `logs/authoring.log` publishes with every compile and travels with the module, so the file a
+re-draft reads is not always the file this machine wrote.
+
+That read is the only strict decode of the log in the plugin: `provenance.append_move` opens for append and
+never reads, so nothing else is exposed.
+
 ## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
 
 **Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),
@@ -45,6 +75,14 @@ rs121909001, rs2152382691 retracted or served without a placement). Reproduced o
 `dbsnp_history` lane, online without it, and on 0.48.53. It matters most in the lane-absent run, where this count
 is the **only** trace in the compile that anything is wrong with an rsID — the explicit *"dbSNP retracted
 rs2152382691"* warning needs the lane (F191).
+
+**Recheck on 0.48.60 (2026-12-24 11:41-11:47Z, installed copy, online, both lanes read-only): the symptom is
+gone.** With enricher 0.13.1 the record reads `detail: "1 merged: rs332 → rs121909001; 1 withdrawn:
+rs2152382691"` against 0.48.59's `null`, same two rows, same hour, both runs saved in
+`assets/dbsnp_withdrawn_rsid/f315_0_48_60.json`. Upstream's S256/RM662 is in our lock. **The lead moves this
+finding.** Not carried over: the record's own `release` stays null while the run's warning names
+`dbsnp_history_release dbsnp_157` — written up in the asset as seen-not-filed, because eight of the nine records
+in that file leave `release` null and this check mixes a live answer with a lane verdict.
 
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
