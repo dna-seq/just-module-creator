@@ -141,6 +141,7 @@ from just_module_creator.expression import (
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     CatalogScoreAnswer,
+    CpicDraftResult,
     DraftedTable,
     DraftResult,
     DroppedPosition,
@@ -1847,7 +1848,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         offline: bool = False,
         sequence_uri: str | None = None,
         ctx: Context | None = None,
-    ) -> DraftResult:
+    ) -> CpicDraftResult:
         """Draft `haplotypes.csv`, `allele_function.csv` and `diplotypes.csv` from CPIC.
 
         **`use` is required** — see `draft_from_clinvar` for why, and note every PGx
@@ -1909,8 +1910,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if ctx:
             await ctx.report_progress(progress=2, total=2)
-        report = _draft_result(
-            result, spec_dir=target, source="cpic", use=declared, dry_run=dry_run
+        report = CpicDraftResult.model_validate(
+            _draft_result(
+                result, spec_dir=target, source="cpic", use=declared, dry_run=dry_run
+            ).model_dump()
         )
         if defining is not None and not report.skipped:
             report.dropped_positions, trace_line = await run_sync(

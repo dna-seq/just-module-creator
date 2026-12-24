@@ -2807,6 +2807,15 @@ class DraftResult(_NamesUpstreamCommands):
             "this run's is yours to settle), or `preview` on a dry run."
         ),
     )
+    next_step: str = Field(description="What to do now.")
+
+
+class CpicDraftResult(DraftResult):
+    """`draft_from_cpic`'s outcome: a draft's, plus the defining positions it did not draft.
+
+    A subclass so the field rides on one tool's listing, not on every drafter's (RM184).
+    """
+
     dropped_positions: list[DroppedPosition] | None = Field(
         default=None,
         description=(
@@ -2815,11 +2824,10 @@ class DraftResult(_NamesUpstreamCommands):
             "keeps no trace of them, and a matcher that reads an absent position as the "
             "reference base reads the opposite of an ambiguity code. A real run logs each to "
             "`logs/authoring.log` once; a dry run logs nothing. `[]`: every position is "
-            "drafted. **Null: not traced** (another source, a refused or skipped draft, or "
-            "upstream picked its own CPIC client)."
+            "drafted. **Null: not traced** (a refused or skipped draft, or upstream picked its "
+            "own CPIC client)."
         ),
     )
-    next_step: str = Field(description="What to do now.")
 
 
 class LiteratureReport(BaseModel):
