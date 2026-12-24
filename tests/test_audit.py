@@ -897,6 +897,44 @@ def test_issue_9s_cyp2c9_sites_are_each_named(tmp_path: Path):
     assert "no resolution.csv row at all" not in gene
 
 
+SHIFTED_INDEL = REFERENCE_EXAMPLES.parent / "clinvar_shifted_indel_miss"
+
+
+def _indel_probe(tmp_path: Path, which: str) -> Path:
+    """The CFTR F508del probe (F198): the spec and the resolution.csv its enrich wrote."""
+    spec = tmp_path / which
+    shutil.copytree(SHIFTED_INDEL / which, spec, ignore=shutil.ignore_patterns("observed"))
+    shutil.copy(SHIFTED_INDEL / which / "observed" / "resolution.csv", spec / "resolution.csv")
+    return spec
+
+
+def test_an_indel_spelled_right_of_its_leftmost_position_is_a_decision(tmp_path: Path):
+    signal = audit.indels_not_left_aligned(_indel_probe(tmp_path, "shifted"))
+    assert signal.state == "decide", signal
+    assert signal.headline.startswith("1 of 1 indel(s)"), signal.headline
+    assert "7:117559591:TCTT:T" in signal.detail[0]
+
+
+def test_the_same_allele_written_left_aligned_is_clear(tmp_path: Path):
+    signal = audit.indels_not_left_aligned(_indel_probe(tmp_path, "left_aligned"))
+    assert signal.state == "clear", signal
+    assert "1 indel(s)" in signal.headline
+
+
+def test_an_indel_with_no_verdict_is_unknown_never_aligned(tmp_path: Path):
+    spec = _indel_probe(tmp_path, "left_aligned")
+    _rewrite(spec / "resolution.csv", lambda row: {**row, "left_aligned": ""})
+    signal = audit.indels_not_left_aligned(spec)
+    assert signal.state == "not_computed", signal
+    assert "unknown" in (signal.why_not or "")
+
+
+def test_no_resolution_yet_is_not_computed_for_the_indel_signal(tmp_path: Path):
+    spec = _indel_probe(tmp_path, "shifted")
+    (spec / "resolution.csv").unlink()
+    assert audit.indels_not_left_aligned(spec).state == "not_computed"
+
+
 async def test_the_description_names_every_signal_the_audit_runs(client):
     """F286: the description counted five questions while the audit ran nine. Two producers:
     the tool listing a host reads, and the signals `run` computes."""

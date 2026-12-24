@@ -1073,6 +1073,70 @@ def derivations_changed_since(spec_dir: Path, enriched_with: str | None) -> Audi
     )
 
 
+def _is_indel(row: Mapping[str, str | None]) -> bool:
+    ref = (row.get("ref") or "").strip()
+    alts = [a.strip() for a in (row.get("alts") or "").split(",") if a.strip()]
+    return bool(ref) and any(len(alt) != len(ref) for alt in alts)
+
+
+def indels_not_left_aligned(spec_dir: Path) -> AuditSignal:
+    """Indels the enricher checked against the reference and found not left-aligned (RM185).
+
+    `resolution.csv`'s `left_aligned` is the enricher's verdict (format RM270): `false` means
+    the row's spelling is not the leftmost one in its repeat. A caller writes the leftmost, so
+    a position-and-reference join (just-dna-lite's) misses the row on every sample carrying
+    the event, and ClinVar's readers miss it too (F198); only `vrs_id` still joins. A row
+    with an empty verdict was not checked, which is reported as such, never as aligned.
+    """
+    name = "indels_not_left_aligned"
+    try:
+        resolution = resolve_sidecar(spec_dir, RESOLUTION_CSV)
+    except SidecarCollision as exc:
+        return _blocked(name, str(exc))
+    if resolution is None or not resolution.is_file():
+        return _blocked(
+            name,
+            f"there is no {RESOLUTION_CSV} yet, so no indel's spelling was checked against the "
+            "reference: run enrich_module first",
+        )
+    indels = [row for row in read_rows(resolution) if _is_indel(row)]
+    if not indels:
+        return _clear(name, f"{RESOLUTION_CSV} carries no insertion or deletion")
+
+    def label(row: Mapping[str, str | None]) -> str:
+        key = (row.get("variant_key") or "").strip()
+        spelled = f"{row.get('chrom')}:{row.get('start')} {row.get('ref')}>{row.get('alts')}"
+        return key if key and key != spelled else spelled
+
+    verdicts = [(row, (row.get("left_aligned") or "").strip().lower()) for row in indels]
+    shifted = sorted({label(row) for row, v in verdicts if v == "false"})
+    unchecked = sorted({label(row) for row, v in verdicts if v not in ("true", "false")})
+    if shifted:
+        detail = [
+            f"not left-aligned: {_listed(shifted)}",
+            "Rewrite each at its leftmost position in the repeat, the spelling a variant caller "
+            "writes, then run enrich_module again; the vrs_id stays the same. A sample's VCF "
+            "joins the row as it stands only through vrs_id, so a position join misses it.",
+        ]
+        if unchecked:
+            detail.append(f"{len(unchecked)} more indel(s) carry no verdict: {_listed(unchecked)}")
+        return _decide(
+            name,
+            f"{len(shifted)} of {len(indels)} indel(s) are spelled to the right of their "
+            "leftmost position",
+            detail,
+        )
+    if unchecked:
+        return _blocked(
+            name,
+            f"{len(unchecked)} of {len(indels)} indel(s) carry no left_aligned verdict "
+            f"({_listed(unchecked)}): the enricher read no reference for them, so whether they "
+            "are left-aligned is unknown. enrich_module with the reference reachable (or "
+            "sequence_uri) writes the verdict",
+        )
+    return _clear(name, f"all {len(indels)} indel(s) were checked left-aligned by the enricher")
+
+
 SIGNALS = (
     weight_scale,
     checks_that_never_ran,
@@ -1082,6 +1146,7 @@ SIGNALS = (
     directional_claims_without_studies,
     sidecar_rows_nothing_authors,
     haplotype_sites_without_ref,
+    indels_not_left_aligned,
 )
 
 
