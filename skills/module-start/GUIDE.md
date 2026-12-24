@@ -21,14 +21,24 @@ of these questions: a module that declared no `weighting:` never gets asked agai
 never checked is authored into 400 rows, and a licence position taken here is the only one the
 compile gate will ever read.
 
-## The three questions, before anything is created
+## The questions, before anything is created
 
 Each one closes off a class of wrong turn.
 
+0. **Which species, on which build?** A module states both, `species` (an NCBI taxon id) and
+   `genome_build`, and `scaffold_module` writes them: nothing given is human on GRCh38, a build alone
+   gives its species, and an animal species without a build is refused with the builds the format
+   knows for it. Pass the build in the format's own spelling (`scaffold_module` lists them). For an
+   animal, pick the newest build of its species: just-dna-lite runs only that one (ROS_Cfam_1.0 for a
+   dog, F.catus_Fca126_mat1.0 a cat, ARS-UCD2.0 cattle, EquCab3.0 a horse, GRCm39 a mouse, as of
+   2026-12-25) and refuses a module stated on another. A position from a paper on an older build is
+   lifted to that build and its reference base checked before it is written. The human-only sources
+   (ClinVar, gnomAD, CPIC, PharmVar, the GWAS Catalog) say nothing about an animal; do not offer their
+   drafters or passes for one.
 1. **What is each row's subject?** A variant? A diplotype pair? A measured quantity? That picks the
    lead table, and **a module carries only the kinds it uses** — never an empty `variants.csv` to keep
    another table company. → [`module-tables`](../module-tables/GUIDE.md), or `list_tables`.
-2. **Are the coordinates GRCh38, and are they VCF positions?** Two separate questions, and the second
+2. **Are the coordinates on the module's build (GRCh38 for a human), and are they VCF positions?** Two separate questions, and the second
    has bitten harder. `start` is the **1-based VCF position** — the number Ensembl, dbSNP, ClinVar and
    gnomAD all show you. Paste it; never convert it. Off GRCh38 the module falls back to a
    **build-relative** key that will not join against gnomAD, ClinVar or ClinGen. [`module-curate`](../module-curate/GUIDE.md) has
@@ -304,6 +314,15 @@ Then scaffold. It never overwrites, so re-run it with different `kinds` to add a
 ```
 scaffold_module(spec_dir="spec", name="my_module", kinds=["variants.csv", "studies.csv"])
 ```
+
+For another species, name it and its build: `scaffold_module(spec_dir="spec", name="dog_mdr1",
+kinds=["variants.csv", "studies.csv"], species_taxon=9615, genome_build="ROS_Cfam_1.0")`. Its answer
+echoes both; read them back rather than assuming human.
+
+**Write every indel left-aligned**, the way a variant caller writes it (the leftmost position within
+its repeat). just-dna-lite joins by position and reference base first, so a deletion keyed a few bases
+to the right matches no sample even where the event is the same. After `enrich_module`, `audit_module`
+names every row the enricher checked as not left-aligned.
 
 `name` is lowercase alphanumeric with underscores; `my-module` is rejected.
 
