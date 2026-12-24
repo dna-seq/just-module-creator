@@ -1,0 +1,121 @@
+{
+ "drafted_from_longevity_2026": {
+  "success": true,
+  "message": "test-sheep/longevity_2026",
+  "latest_version": "1.0.7",
+  "drafted_from": [
+   {
+    "source": "clinvar",
+    "dataset": null
+   }
+  ]
+ },
+ "drafted_from_test_clawbio_pgx_cyp2c19": {
+  "success": true,
+  "message": "test-sheep/test_clawbio_pgx_cyp2c19",
+  "latest_version": "0.1.5",
+  "drafted_from": [
+   {
+    "source": "cpic",
+    "dataset": "cpic_snapshot_b0ffd4c6f010"
+   },
+   {
+    "source": "pharmvar",
+    "dataset": "pharmvar_snapshot_56d4125c2ce4"
+   }
+  ]
+ },
+ "drafted_from_test_hfe_hemochromatosis": {
+  "success": true,
+  "message": "test-sheep/test_hfe_hemochromatosis",
+  "latest_version": "0.1.4",
+  "drafted_from": [
+   {
+    "source": "clinvar",
+    "dataset": null
+   }
+  ]
+ },
+ "drafted_from_test_fto_bmi_trace": {
+  "success": true,
+  "message": "test-sheep/test_fto_bmi_trace",
+  "latest_version": "0.1.5",
+  "drafted_from": []
+ },
+ "remote_derive_plan_only_0_48_58": {
+  "passes_report": [
+   {
+    "command": "alphagenome expression",
+    "detail": "AlphaGenome's Atlas is closed here: the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client: the enricher's `atlas` extra is not installed here",
+    "status": "skipped",
+    "tables": [
+     "expression_effects.csv"
+    ]
+   }
+  ],
+  "dry_run": true,
+  "next_step": "The plan was not made: `alphagenome expression` came back `skipped`: AlphaGenome's Atlas is closed here: the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client: the enricher's `atlas` extra is not installed here. A run without `plan_only` asks the same instance the same pass, so expect the same answer there until that changes. Nothing was written. Read `decisions`: each line is a row your files carry and the new tree does not, and a `source=\"manual\"` one is hand curation nothing will re-derive. Re-run with `dry_run=false` when you have decided, then `validate_module` and `compile_module`. 14 derived table(s) the run did not produce are in `not_produced` \u2014 that may be a gated pass or a snapshot this deployment lacks rather than anything about your module, and `registry_caches` answers the snapshot half."
+ },
+ "remote_derive_plan_only_0_48_59": {
+  "passes_report": [
+   {
+    "command": "alphagenome expression",
+    "detail": "AlphaGenome's Atlas is closed here: the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client: the enricher's `atlas` extra is not installed here",
+    "status": "skipped",
+    "tables": [
+     "expression_effects.csv"
+    ]
+   }
+  ],
+  "dry_run": true,
+  "next_step": "The plan was not made: `alphagenome expression` came back `skipped`: AlphaGenome's Atlas is closed here: the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client: the enricher's `atlas` extra is not installed here. A run without `plan_only` asks the same instance the same pass, so expect the same answer there until that changes. Nothing was written. Read `decisions`: each line is a row your files carry and the new tree does not, and a `source=\"manual\"` one is hand curation nothing will re-derive. Re-run with `dry_run=false` when you have decided, then `validate_module` and `compile_module`. 14 derived table(s) the run did not produce are in `not_produced` \u2014 that may be a gated pass or a snapshot this deployment lacks rather than anything about your module, and `registry_caches` answers the snapshot half."
+ },
+ "registry_caches_proxy_live_legs_0_48_59": [
+  {
+   "upstream": "gnomad",
+   "open": false,
+   "closed_because": "the operator has not opened it to the proxy (REGISTRY_HINT_ALLOW_GNOMAD)",
+   "setting": "REGISTRY_HINT_ALLOW_GNOMAD",
+   "passes": [
+    "frequencies",
+    "gene-metrics"
+   ],
+   "hint_flags": [
+    "frequencies"
+   ]
+  },
+  {
+   "upstream": "alphagenome",
+   "open": false,
+   "closed_because": "the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client: the enricher's `atlas` extra is not installed here",
+   "setting": "REGISTRY_PROXY_ALPHAGENOME",
+   "passes": [
+    "alphagenome expression"
+   ],
+   "hint_flags": []
+  }
+ ],
+ "registry_caches_proxy_live_legs_0_48_58": [
+  {
+   "upstream": "gnomad",
+   "open": false,
+   "setting": "REGISTRY_HINT_ALLOW_GNOMAD",
+   "passes": [
+    "frequencies",
+    "gene-metrics"
+   ],
+   "hint_flags": [
+    "frequencies"
+   ]
+  },
+  {
+   "upstream": "alphagenome",
+   "open": false,
+   "setting": "REGISTRY_PROXY_ALPHAGENOME",
+   "passes": [
+    "alphagenome expression"
+   ],
+   "hint_flags": []
+  }
+ ]
+}

@@ -216,7 +216,7 @@ reason the 0.42 section above gives.
 
 ---
 
-# Recheck on 0.48.59 (2026-12-24 03:30-03:40Z): F322 fixed on every state, and two that had never been run
+# Recheck on 0.48.59 (2026-12-24 03:28-03:30Z): F322 fixed on every state, and two that had never been run
 
 Run by the tester on the **installed 0.48.59** (`~/.claude/plugins/cache/just-dna/just-module-creator/0.48.59`),
 own stdio server, the same fixtures: the `cp -a` copy of `dbsnp_history` with one byte of
@@ -257,7 +257,7 @@ beside the sentence.
 
 ## `registry_caches`: F320's half holds, and `local_release_unreadable` is not reachable this way
 
-Against the polygon on **registry 0.43.1** (not 0.43.0; `registry_health(target="test")` was read first:
+Read 03:12-03:13Z against the polygon on **registry 0.43.1** (not 0.43.0; `registry_health(target="test")` was read first:
 `contract_compatible: true`, `server_format`/`client_format` 0.13.0, `mode_matches_target: true`).
 
 Control, with `JUST_DNA_PIPELINES_CACHE_DIR=/just-dna-cache` and the lane variable on the readable copy: *"This

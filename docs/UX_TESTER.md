@@ -116,7 +116,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **v0.48.59 recheck — F322 fixed on every state, RM184 holds on five controls, F323 and F324 filed
-(2026-12-24 03:15-03:45Z).** Installed copy 0.48.59, own stdio server, polygon on registry **0.43.1** (not the
+(2026-12-24 03:05-03:40Z).** Installed copy 0.48.59, own stdio server, polygon on registry **0.43.1** (not the
 changelog's 0.43.0). Fixtures: `data/interim/r91_verify_differs/lane` and `r93_acmg_copy` in this worktree for
 the lane states, fresh `data/interim/r95_*` spec directories for CPIC. Assets:
 `assets/cache_lane_states_0_42` (ten saved answers in `verify_caches_0_48_59.json`) and the new
@@ -145,11 +145,13 @@ the lane states, fresh `data/interim/r95_*` spec directories for CPIC. Assets:
   (`open: false` with `closed_because`; the pass `skipped`). The 0.48.58 baseline says which side moved — the
   leg was already `open: false` there, without the reason text. The lead moves the finding.
 - **A changelog line to read carefully**: `remote_derive` leading with a `skipped` plan is 0.48.58's F317 fix,
-  not a 0.48.59 change — the same call on 0.48.58 against the same instance opens its step identically.
+  not a 0.48.59 change — the same call on 0.48.58 against the same instance answers identically in every field,
+  and `tools/proxy.py` differs only by the `registry_caches` note. Measured, not read off a prefix.
 - **`drafted_from` read live on the polygon**, three states of the four: a populated `dataset`
   (`test_clawbio_pgx_cyp2c19`: cpic and pharmvar snapshot labels), `dataset: null`
   (`longevity_2026`, `test_hfe_hemochromatosis`), and `[]` (`test_fto_bmi_trace`). `null` — nobody can say — has
-  no live example yet.
+  no live example yet. Saved in `assets/registry_0_43_live`, with both `remote_derive` answers and the two
+  `proxy_live_legs` readings.
 - **Honest limit of this round**: the first CPIC runs went online with `JUST_DNA_PIPELINES_CACHE_DIR` on the
   real cache, and upstream's shared answer store `/just-dna-cache/live-answers.sqlite3` was appended to. No
   snapshot lane was touched; later runs pointed the cache dir at the scratchpad and read the CPIC lane through
