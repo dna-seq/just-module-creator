@@ -4,17 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-24 ~03:10 CET (october lead, session 0510c34b, reset after this), the person away:**
+**State at 2026-12-24 ~04:25 CET (october lead, session 0510c34b, reset after this), the person away:**
 
-- **0.48.59 cutting** (`scripts/release.sh`, log `data/interim/release_0.48.59.log`): registry 0.43 adopted (ledger
-  `docs/adoption/REGISTRY_0_43.md` exit 0, floor `>=0.43.0`), RM184 (#19, `draft_from_cpic`'s `dropped_positions`,
-  moved to history), F322 (moved to resolved). Liaison told (654528756): answer #19 at the tag, add an RM658 row.
-- **Owed after the tag**: post in `releases` for the tester (probe `dropped_positions` on a real CYP2C19 draft,
-  `verify_caches` on the F322 asset states, `registry_caches(target="test")` for `closed_because` once both
-  instances serve 0.43); read both `/api/v1/version` and say in the changelog what was seen live.
-- **Worktrees** `adopt-registry-0.43`, `build-rm184`, `build-f322` are merged: remove after the tag
-  (`git worktree remove` + `git branch -d`).
-- **The catalog group's size** (`toolbox.py`) was re-measured to 7564; it sat near its 20 % edge before.
+- **0.48.59 released** (tag on `d5add7d9`, posted 654546435): registry 0.43 adopted (ledger
+  `docs/adoption/REGISTRY_0_43.md` exit 0), RM184 (#19; `dropped_positions` on `CpicDraftResult`, draft_from_cpic only,
+  since on `DraftResult` it cost every drafter's listing ~2,400 approx-tokens), F322. Both registry fields seen live:
+  `closed_because` on the polygon, `drafted_from` on production 0.43.1. The tester probes; the liaison answers #19 and
+  adds an RM658 row (`refined` no longer says "resolved").
+- **Next**: the tester's v0.48.59 findings when they come; RM164 waits on the person's ✅ per badge. Filler,
+  unattended: `scripts/move_finding.py` misses `**Status:** **open...` (bold inside); the ~230 inline imports in
+  `tests/` (block below).
 
 **State at 2026-12-24 ~01:30 CET (october lead, session b1b2500b, reset after this), the person present:**
 
