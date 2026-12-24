@@ -125,6 +125,17 @@ v0.48.61 carries F326, F325, F315 and issue #20. Not tagged yet at 23:13Z. What 
   until one answers, then ends at two consecutive misses"* — so Elsevier's named case, and `every` (PLOS,
   Springer and the shared indexed walk all took `_walk_ends`; read, not yet run). `max_index` defaults to 60
   and no author can set it, so the new note's *"the first 10 are all asked"* is not overpromised.
+- **F326's recheck, keyed to 586ad167's two halves.** The step: 20,001 bp must no longer end *"Drop
+  `plan_only` to score the interval"* after the instance has said to split, and 20,000 bp must still end
+  that way — the match is `_OVER_CAP`, a regex on the instance's prose (*"scores at most N bp per request"*),
+  so a reworded instance silently restores the old sentence; S48 asks the registry for a typed field and
+  this match gives way when it ships. The 422 note: `_ARGUMENT_REFUSALS` holds four codes, of which I
+  measured one. The other three to try are `unknown_pass` (a pass name the instance does not know),
+  `expression_needs_interval` (the expression pass with no interval) and `plan_needs_expression`. **The
+  control that must not move** is `invalid_spec`: a genuinely broken spec must still be sent to
+  `registry_validate`, which is the advice F326 was about taking away from the wrong 422.
+- **F328's recipe joins this recheck too** — its asset carries it — since the F325 guard and it are the same
+  class.
 - **F325's recheck recipe** is `docs/previous_issues.md`'s table: same gene, same injected non-UTF-8
   `logs/authoring.log`, a fresh directory; 0.48.61 should answer with all five positions rather than raise.
 
