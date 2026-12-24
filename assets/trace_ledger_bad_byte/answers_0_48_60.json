@@ -1,0 +1,32 @@
+{
+  "what": "trace_module on one spec directory whose logs/trace ledger is clean, holds a line that is not JSON, or holds a line whose last character's write was interrupted.",
+  "measured": "2026-12-24T23:10-23:13Z, tester, plugin 0.48.60 installed copy, own stdio server, offline",
+  "module": "assets/fto_bmi, copied to a scratch directory, with 2026-11-16-lead.jsonl dropped into logs/trace/",
+  "clean": {
+    "unreadable_lines": 0,
+    "ledgers": [
+      "2026-11-16-lead.jsonl"
+    ],
+    "events": {
+      "search": 2,
+      "fetch": 2,
+      "decision": 2,
+      "lookup": 1,
+      "edit": 2
+    },
+    "rows": 4,
+    "decisions": 2
+  },
+  "line_that_is_not_json": {
+    "appended": "{\"kind\":\"note\", not json",
+    "unreadable_lines": 1,
+    "rows": 4,
+    "reading": "the counter does its job: the line is skipped and said aloud, the answer stands"
+  },
+  "interrupted_append": {
+    "appended_bytes": "{\"kind\":\"note\",\"text\":\"caf\\xc3 then a newline",
+    "answer": "Error calling tool 'trace_module': 'utf-8' codec can't decode byte 0xc3 in position 2698: invalid continuation byte",
+    "unreadable_lines": null,
+    "reading": "no answer at all: the whole join is lost for one byte"
+  }
+}

@@ -115,6 +115,29 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.61 is cutting; the wait spent on F328 (2026-12-24 23:05-23:15Z).** The lead's `done:` (654825550) says
+v0.48.61 carries F326, F325, F315 and issue #20. Not tagged yet at 23:13Z. What is ready for the moment it lands:
+
+- **#20's control is measured on my own machine**, so the recheck is a real before/after and not the issue's
+  word: `list_supplementary(doi="10.1016/j.fsigen.2013.12.006")` on the installed 0.48.60 answers
+  `verdict: not_determinable, rung: none, files: []`, 21 s. After the release it should name `mmc4`-`mmc7`.
+  The fix's claim to key the recheck on is 0f899439's: *"Every numbered walk now asks the first ten indices
+  until one answers, then ends at two consecutive misses"* — so Elsevier's named case, and `every` (PLOS,
+  Springer and the shared indexed walk all took `_walk_ends`; read, not yet run). `max_index` defaults to 60
+  and no author can set it, so the new note's *"the first 10 are all asked"* is not overpromised.
+- **F325's recheck recipe** is `docs/previous_issues.md`'s table: same gene, same injected non-UTF-8
+  `logs/authoring.log`, a fresh directory; 0.48.61 should answer with all five positions rather than raise.
+
+**F328 filed (low, open, ours).** Found while reading F325's own write-up: it closed with an unfiled
+observation that `unreadable_lines` read 0 on a log line that could not be decoded. That observation was
+mis-scoped — the field is about `logs/trace/*.jsonl`, not `authoring.log` — but the scope it belongs to is
+worse. `trace.read_ledger` reads the ledger with strict UTF-8, so one interrupted append makes `trace_module`
+raise, in a report whose field says an unusable line is *"never skipped silently"*. The control is in the
+same tool: a line that is not JSON counts 1 and the answer stands. Asset `assets/trace_ledger_bad_byte`
+(the ledger and the recipe, not a second copy of a module — it runs on `assets/fto_bmi`), fixtures
+`data/interim`-free, in `scratchpad/r103_trace` and `r104`. **Lesson kept: an observation parked in a finding's
+closing paragraph is a finding nobody owns; read the old write-ups for them.**
+
 **v0.48.60, third pass — the straddle built, S256's impact half measured at last, F327 filed (2026-12-24
 22:39-22:50Z).** Installed copy 0.48.60, enricher 0.13.1, AVI snapshot 2026-08-27 read-only, no Atlas key.
 Asset `assets/avi_knot_straddle` (`answers_0_48_60.json`), fixtures `data/interim/r101_avi`, `r102_straddle`.

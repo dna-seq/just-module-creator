@@ -14,6 +14,41 @@ is usable, and what is missing.
 
 ---
 
+## F328 — `trace_module` raises on a ledger byte it cannot decode, in a report whose own field promises that an unusable line is "never skipped silently"
+
+**Found:** 2026-12-24 23:10-23:13Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
+**Severity:** low (the input needs an append cut mid-character, and the module on disk is unharmed) ·
+**Status:** open, ours — the read is `trace.py::read_ledger`, the field is `models.py::TraceReport`. Asset
+`assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
+
+`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."*
+One line of `logs/trace/*.jsonl` that is not valid UTF-8 is neither counted nor skipped: `trace_module` raises
+`'utf-8' codec can't decode byte 0xc3 in position 2698: invalid continuation byte`, and the join over every
+authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`, strict.
+
+**The control is in the same tool, so this is a gap in it rather than a missing feature.** Same module, same
+ledger, one line appended, measured on `assets/fto_bmi` with the RM31 trial's ledger:
+
+| the ledger | `unreadable_lines` | the call |
+|---|---|---|
+| clean | 0 | answers: 1 ledger, 9 events, 4 rows, 2 decisions |
+| a line that is not JSON | **1** | answers, the rest intact |
+| a line whose write was interrupted mid-character | — | **raises**, no answer |
+
+**The input is real.** The ledger is append-only, written by the host hook while a module is authored; an
+append that a crash, a kill or a full disk cuts mid-character leaves exactly this file, and the damaged line
+is the newest one. **This repository already holds the other reading**: `logscan` reads a log with
+`errors="replace"` and a comment saying why, so our two readers of one module's `logs/` disagree about what a
+bad byte means.
+
+Same class as F325, which the 0.48.61 fix closes for `logs/authoring.log` in `draft_from_cpic`; this is a
+different file and a different tool, and the narrow guard there does not reach it. Blast radius measured, not
+assumed: `read_ledger`'s two callers are both behind `trace_module`, so that one tool is all of it. Whether
+`logs/trace/` travels with a published module was not measured — if it does, a damaged ledger can arrive from
+elsewhere and this is worth more than low.
+
+---
+
 ## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
 
 **Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
