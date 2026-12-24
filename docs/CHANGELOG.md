@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`draft_from_cpic` no longer raises on a `logs/authoring.log` holding a byte that is not UTF-8 (F325)**: the
+  F324 fix left the dedup read strict, so such a log (one that travelled from another machine) raised out of the tool
+  after five files were written. The read now replaces bad bytes, as `review_logs` and `trace_module` do, and the
+  dropped positions are logged; a log that still cannot be read or written costs the log line only.
 - **`list_supplementary` finds a publisher's files when their numbering starts above one** ([#20](https://github.com/dna-seq/just-module-creator/issues/20)): the pattern rung stopped after the first two
   absent indices, so an Elsevier article serving only `mmc4` to `mmc7` came back `not_determinable`. Every
   numbered walk (Elsevier, Springer, PLOS) now asks the first ten indices until one answers, and only then ends at
