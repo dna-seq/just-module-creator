@@ -15,10 +15,17 @@ from pathlib import Path
 
 import pytest
 from conftest import KNOWN_REGISTRY_LAG, REFERENCE_EXAMPLES, registry_lag
+from fastmcp.exceptions import ToolError
+from just_dna_compiler import draft, hints
 from just_dna_enricher import concordance
+from just_dna_format.base import authored_field_names, content_identity_exclusions
+from just_dna_format.overrides import OverrideRow
+from just_dna_format.spec import ModuleSpecConfig, StudyRow
+from just_dna_registry import specfiles
 
 from just_module_creator.tools import authoring as authoring_tools
 from just_module_creator.tools import refresh as refresh_tools
+from just_module_creator.tools.authoring import _PRODUCED_CSVS, _PRODUCED_MODELS
 
 # The versions the stamp must report, computed here rather than pasted. A literal
 # would be the very defect these tests guard: a version written down once agrees
@@ -28,8 +35,6 @@ COMPILER_VERSION = metadata.version("just-dna-compiler")
 
 
 async def test_list_tables_covers_every_draftable_kind(client):
-    from just_dna_compiler import draft
-
     result = await client.call_tool("list_tables", {})
     listed = {t.csv for t in result.data.tables}
     assert listed == set(draft.DRAFTABLE)
@@ -94,8 +99,6 @@ async def test_kind_argument_accepts_a_bare_name(client):
 
 
 async def test_unknown_kind_lists_the_valid_ones(client):
-    from fastmcp.exceptions import ToolError
-
     with pytest.raises(ToolError, match="variants.csv"):
         await client.call_tool("describe_table", {"csv_name": "nonsense.csv"})
 
@@ -335,7 +338,6 @@ async def test_describe_table_answers_what_an_append_collides_on(client):
     re-running anything — and the three rules are not interchangeable: two `overlap` rows
     with identical keys are legal, two `equality` ones are a duplicate.
     """
-    from just_dna_compiler import hints
 
     for csv_name in ("variants.csv", "repeat_alleles.csv"):
         described = await client.call_tool("describe_table", {"csv_name": csv_name})
@@ -452,8 +454,6 @@ async def test_the_sidecar_roster_is_derived_from_the_installed_toolchain(client
     the same public roster the tool derives from, so a fact table added upstream
     changes both sides at once instead of dating this assertion.
     """
-    from just_dna_compiler import draft
-    from just_dna_registry import specfiles
 
     expected = (
         {specfiles.RESOLUTION_CSV, *specfiles.FACT_CSVS} | registry_lag()
@@ -478,7 +478,6 @@ async def test_every_documented_key_column_is_a_live_undeprecated_field(client):
     stays and its subject moves: every column we surface must resolve on the live model
     and must not be retired.
     """
-    from just_dna_compiler import draft
 
     result = await client.call_tool("list_tables", {})
     missing: list[str] = []
@@ -519,7 +518,6 @@ async def test_the_studies_subject_no_longer_says_a_row_must_name_a_variant(clie
     state is asserted first, so if it is ever tightened again this test says which half
     moved.
     """
-    from just_dna_format.spec import StudyRow
 
     assert StudyRow.REQUIRED_ANY_OF == ()
     # Ground truth, not prose: the model itself accepts a row with only a pmid.
@@ -579,10 +577,6 @@ def test_the_produced_roster_agrees_with_the_registry_that_recognises_the_same_f
     comparison worth making: a fact table that reaches one and not the other is a file an
     author can be handed and cannot be told about.
     """
-    from just_dna_compiler import draft, hints
-    from just_dna_registry import specfiles
-
-    from just_module_creator.tools.authoring import _PRODUCED_CSVS, _PRODUCED_MODELS
 
     assert set(_PRODUCED_MODELS) == set(_PRODUCED_CSVS)
     assert set(_PRODUCED_CSVS) == (
@@ -619,9 +613,6 @@ def test_the_overlay_survives_a_republish_and_hashes_by_its_value_cells():
     `content_signature`. The three prose columns do **not**, which is format `S87`/RM180
     and is asserted from the producer's own side rather than restated here.
     """
-    from just_dna_format.base import content_identity_exclusions
-    from just_dna_format.overrides import OverrideRow
-    from just_dna_registry import specfiles
 
     assert specfiles.is_spec_file("overrides.csv"), (
         "the registry stopped recognising overrides.csv: a re-publish now drops the "
@@ -642,10 +633,6 @@ async def test_every_machine_produced_sidecar_answers_its_columns(client):
     Expected columns come from `reference.authored_field_names`, not from the assembly
     the tool passes through, so this is a comparison rather than an echo.
     """
-    from just_dna_compiler import hints
-    from just_dna_format.base import authored_field_names
-
-    from just_module_creator.tools.authoring import _PRODUCED_MODELS
 
     listed = (await client.call_tool("list_tables", {})).data.sidecars
     assert set(listed) == set(_PRODUCED_MODELS)
@@ -763,7 +750,6 @@ async def test_an_authoring_route_redirects_a_sidecar_instead_of_calling_it_unkn
     The file is real, it is in every enriched module, and it is simply not authored.
     Each authoring route now says that and names the route that answers.
     """
-    from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError) as raised:
         await client.call_tool(tool, args)
@@ -780,7 +766,6 @@ async def test_the_licence_table_is_refused_by_the_machine_route(client, spellin
     licence gate reads. The carve-out is derived from `draft.DRAFTABLE`, so it needs no
     entry of its own here and cannot fall out of step with the roster.
     """
-    from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError, match="describe_table"):
         await client.call_tool("describe_machine_table", {"csv_name": spelling})
@@ -791,7 +776,6 @@ async def test_the_licence_table_is_refused_by_the_machine_route(client, spellin
 
 async def test_an_unknown_name_is_still_reported_as_unknown(client):
     """The redirect must not swallow a genuine typo into a reassuring answer."""
-    from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError, match="Unknown table"):
         await client.call_tool("describe_machine_table", {"csv_name": "nonsense.csv"})
@@ -815,7 +799,6 @@ async def test_the_spec_file_is_redirected_rather_than_called_an_unknown_table(
     The machine-sidecar refusal already had the right shape: name the route that
     answers instead of implying a typo. This asserts the spec file gets it too.
     """
-    from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError) as raised:
         await client.call_tool("describe_table", {"csv_name": "module_spec.yaml"})
@@ -853,7 +836,6 @@ async def test_the_spec_file_description_is_generated_from_the_live_model(
     Compared against `ModuleSpecConfig.model_fields` rather than against a list written
     here, so an upstream addition fails this test instead of silently going unmentioned.
     """
-    from just_dna_format.spec import ModuleSpecConfig
 
     result = await client.call_tool("describe_spec_file", {})
     described = {key["name"] for key in result.structured_content["keys"]}
@@ -886,8 +868,6 @@ async def test_scaffold_rows_zero_writes_the_header_only(client, tmp_path):
     assert "<<REPLACE>>" not in lines[0]
     # The tool says why zero exists, at the point an author reads it.
     assert "rows=0" in result.data.next_step
-
-    from fastmcp.exceptions import ToolError
 
     with pytest.raises(ToolError):
         await client.call_tool(
