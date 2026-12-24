@@ -22,6 +22,7 @@ import re
 
 from conftest import offline_settings
 from fastmcp.client import Client
+from fastmcp.exceptions import ToolError
 
 from just_module_creator.server import INSTRUCTIONS, LAYERED_NOTE, build_server, instructions_for
 from just_module_creator.toolbox import BY_NAME, CORE, GROUPS, HIDDEN
@@ -90,7 +91,7 @@ async def test_layered_lists_the_core_and_nothing_else(make_client):
 
 
 async def test_the_roster_names_every_hidden_tool_before_anything_is_revealed(make_client):
-    """"Knows what is on the second layer" is the whole condition for layering at all."""
+    """ "Knows what is on the second layer" is the whole condition for layering at all."""
     async with make_client(_layered()) as client:
         answer = await client.call_tool("toolbox", {})
         named = {tool for group in answer.data.groups for tool in group.tools}
@@ -264,7 +265,6 @@ async def test_a_hidden_tool_is_not_callable_until_revealed(make_client):
     end — `toolbox` is listed and names it — but it is the difference between the
     two levers, and a caller who assumes search's behaviour would misread it.
     """
-    from fastmcp.exceptions import ToolError
 
     async with make_client(_layered()) as client:
         try:
