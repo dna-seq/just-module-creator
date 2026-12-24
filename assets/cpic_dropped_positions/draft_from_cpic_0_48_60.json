@@ -1,4 +1,89 @@
 {
+ "cyp2c19_alleles_1_2_0_48_60": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs12769205",
+    "start": 94775367
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs58973490",
+    "start": 94775507
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs3758581",
+    "start": 94842866
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r102_c19_star1",
+  "tables": [
+   {
+    "added": 45,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 3,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 6,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C19: 5 defining allele(s) skipped \u2014 CPIC records an IUPAC ambiguity code rather than a definite nucleotide (`R` is A-or-G) \u2014 an uncertainty it recorded, and expanding it would invent defining variants it never stated. e.g. *2=R, *2=R, *2=R (+2 more).",
+   "CYP2C19: --allele kept 3 allele(s) *1, *2, *38 (including CPIC reference *38) \u2014 6 of 666 diplotype(s) drafted; the rest name an allele outside the set.",
+   "CYP2C19: 6 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*2=n/a, *1/*38=n/a (+3 more).",
+   "CYP2C19: 3 defining position(s) of *2 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 3 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: wrong for the 3 given as an ambiguity code (CPIC's `R` is A or G). Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for CYP2C19 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
  "cyp2c19_alleles_2_17_0_48_59": {
   "candidates": null,
   "declared_use": "non_commercial",
@@ -612,6 +697,15 @@
   ],
   "withheld": {}
  },
+ "review_logs_on_the_undecodable_log": {
+  "findings": [],
+  "logs": [
+   "logs/authoring.log"
+  ],
+  "note": "1 log(s), 46 bytes, all of which travel to the catalog on publish. 0 finding(s). Nothing was changed and nothing is refused: a flagged log may still be the right thing to publish, and an unflagged one is not thereby approved \u2014 only a person can decide that.",
+  "spec_dir": "<SPEC>/r98_badlog_0.48.60",
+  "total_bytes": 46
+ },
  "tpmt_alleles_3A_0_48_59": {
   "candidates": null,
   "declared_use": "non_commercial",
@@ -811,5 +905,2734 @@
    "No drug was named, so no recommendation for TPMT was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
   ],
   "withheld": {}
+ },
+ "trace_module_on_the_undecodable_log": {
+  "author_decisions": 0,
+  "counts": {
+   "written:not_recorded": 339
+  },
+  "decisions": [],
+  "events": {},
+  "ledgers": [],
+  "next_step": "This module has no ledger, so every row reads not_traceable. Its rows came before the ledger, with JMC_TRACE=0, on a host whose hooks were not approved, or by a route the hook did not see in a module no tool of ours was asked about. Which one is not recorded. It is an unknown, not a defect.",
+  "questions_answered": 0,
+  "questions_unread": 0,
+  "rows": [
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 2,
+    "row_sha256": "24730b6d7e96ac1357327a5ab09eab973451692c8ec3eabccb1e4bc405fb84bd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 3,
+    "row_sha256": "ef1d65720ebd3456dbafc306f811cb374afbb2c66d9617e465e15866322a2060",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 4,
+    "row_sha256": "4f004681ecdd7b15a00f70678be5d478970e448d12a358f7948be8e98c73abd7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 5,
+    "row_sha256": "82fe28336d950a64f4262a3ea174551bdbea53638c807cbb2e526055387d3157",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 6,
+    "row_sha256": "fac7a115ef8dd7b22af5f2ac8ff273a3be6ab5aee99e729b826af2d1772b8231",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 7,
+    "row_sha256": "a6c56090446b32568044c312475d7d9acf8ccda2a320a339881a8e434f99cdc5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 8,
+    "row_sha256": "8b38b7073f81c0ddfd34f39cecdfa57918039413fab28a769f72c167f5e338de",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 9,
+    "row_sha256": "8a304a436d538c660e868094240ee8c861fcb95b942ce9ebdcb1fbab47eeb6c2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 10,
+    "row_sha256": "af562cb0b58125bdbf81db9881bfa82e2d31fc72cf88509b9ad6db5d198e5e2f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 11,
+    "row_sha256": "fb18e8d363c2f9807fcff93c6ef829b58a5f9379390cb90354d7474576fe721c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 12,
+    "row_sha256": "d64997dea03cc4e9760872a13cc4104dc570208fd21c8c56879e14290c6606e3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 13,
+    "row_sha256": "addfacc9d97932b730834757297acac016a462568e2df5e31d40d2750790c589",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 14,
+    "row_sha256": "158a99d1904e48eaf8de02b43fd32c93eaca9756885c6d7424047f26c61ab855",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 15,
+    "row_sha256": "db9ea619d8971e2caf2a29feab32710b64b7cebb32bfcaf997b51a7117e1d647",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 16,
+    "row_sha256": "5476d9bc1cd97e11cf30df7338f9a1ce818ad81c03e45c5e1bb7d61133954f0d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 17,
+    "row_sha256": "3764bc3f9973094579090b81afb5b2b274566fe1f2695067982ee9d3ecd3c7e3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 18,
+    "row_sha256": "a8856fcdbbdc1c0f708c8ed9caf44798d7dab64b2ef0e8ff93b282cee2820c41",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 19,
+    "row_sha256": "ef4751f81bf913976bc5792bca4392fac40014a9fa5d67091992de9e136c48bd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 20,
+    "row_sha256": "994c729db7512d7b9ca79fde869493f83df475642fbc2dde08454977cc610ec5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 21,
+    "row_sha256": "f98d1436e2d954630d0b96556d26ed50ba1b8205879847627054e13bf952bc96",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 22,
+    "row_sha256": "4a688e1a6eebd1215112940fd9bbef1bf575ea4b76ecca3b70916481fed93ef6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 23,
+    "row_sha256": "776e6e8b12e2d22d0e7e7f325cecd9a4b65f85f45202aaab4627c3af1d0d0ca6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "allele_function.csv",
+    "line": 24,
+    "row_sha256": "ddefe8166254f9c9c7f660316b1437afafaab32147084f066576fb66c3161c01",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 2,
+    "row_sha256": "ae7a24e9186170b690984014ff5f2a74ea31a34d942c32bf9a1273e11d9c1729",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 3,
+    "row_sha256": "64cb3e4492c91718d916ba3ed1720d2f140257e17e2213e078f748ea21e1afd2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 4,
+    "row_sha256": "9737e81c05be409d0a5bf17139661e12bd1c24c47154d26e466bb580587e3430",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 5,
+    "row_sha256": "6f923e1753a78f895e7b6df1a245b406308fdce590a3f8ce2851d4877a021463",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 6,
+    "row_sha256": "9b18694f64fc0e1e739415a826352e581573b7ccd29a5244eb0ffecab91c8e5e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 7,
+    "row_sha256": "87f60d01582d6ad44c0918ffec4065a522c4be7f448afb2f7aa678c66e67749f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 8,
+    "row_sha256": "ab53c3e7c94a56887994555f304eb6c5bc96e2df08c5c8bb2c0bd895c71a8181",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 9,
+    "row_sha256": "6509d3bb419a2687da70442348e24667780a167471cd77e3c3a20f31305df5e2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 10,
+    "row_sha256": "d3529be03aa93d493c6cd21d5c4c1b8ace4004df595f7ba850f61866e7d75ac7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 11,
+    "row_sha256": "ed2cbbc9f3124a1d5446387598306754750a5fe96c96e2b3e2cd75fac3c5f066",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 12,
+    "row_sha256": "d7e8af6c5c867d898caa12344f1c27fbf78ccf6284328dc964ca44975ef98ce1",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 13,
+    "row_sha256": "8df99c79c4ed079712c0f3d41ddb4f3ead19eee56d374562e582d70ed8f3e677",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 14,
+    "row_sha256": "c16d9c26a6b48d627ad7770fa9a6ce442c18e91a3a51bf75234a7e81b6675af1",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 15,
+    "row_sha256": "4d743dae756af600f3b1b4a77eb9c812c93f87c0060067672071dbc8c319879b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 16,
+    "row_sha256": "8dda02acfea5ebbab778d760b145fc7ef61818bf044aeca5550c601475092959",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 17,
+    "row_sha256": "8f1c9957d71adef909060533717b589c79463733c203d058867e44ca3a6969bb",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 18,
+    "row_sha256": "66a8d7eeb153fc82730fd398bf497c3d6343a5114445734e88d7dccd25d9f7c2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 19,
+    "row_sha256": "84275a238cf0414e367239e39f8717f0336b81d59ecbddccd6bb211f8c2c9211",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 20,
+    "row_sha256": "722e52d8f4e92af6661e6e8d237b23db37671aa561ffb82ac65f2b4d43c268b2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 21,
+    "row_sha256": "e922cf4a0e1306365756f675bac7ff42d3cdb06b9ac073a5586876c29f176dab",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 22,
+    "row_sha256": "7a8611d352f5fbf8344240e3cc372329e160f89dd1bd5d9fd3ee127055178fa6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 23,
+    "row_sha256": "cd064996cbd2ab9820d711e2b77cda0c8aae774351eef03294899fe51d43ae3a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 24,
+    "row_sha256": "8315432b1040c87e62d5832a0813b4eacb7495d3b92f001a6a93259e7ac418ad",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 25,
+    "row_sha256": "070d6f83aa16c5bde8a53ce9df1f45440230ac029391a322f015bd4cd31007b6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 26,
+    "row_sha256": "839b9354685d3d401227de4a200941cdef06edffbd0cd1551277f3000fa01b68",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 27,
+    "row_sha256": "627c9a63e430373cf0e27653128e142cf764166389b336b1554581c83cd6ce33",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 28,
+    "row_sha256": "67aac9521d182ec81d50188c6890f1c91b31e13d9f0f6696ed43d3c99aa0ba65",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 29,
+    "row_sha256": "3badde5a858fa2c17a5ac357d767ee63f67b95ced612e1cd450ba860d8ea3c43",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 30,
+    "row_sha256": "d12507502e4e0a4d5055228051a1d99f2c84de6e99170af66fda005f33a20c90",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 31,
+    "row_sha256": "b8d11dd19e975c58f92beeb5e4cad9cf4bda8239bfeb951ead5fee98bf14fded",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 32,
+    "row_sha256": "94d8c219d91fed27a8ae2ea4dfa0911eb3b298720b2993a2d114033793c9e588",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 33,
+    "row_sha256": "f0237e798163af079af4357886153c93320e6b1df032759e8d3bf0f769c4b8f6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 34,
+    "row_sha256": "13fb24152ee2fbda3550913aaca0f2b0a283fca84f896d6dc34b284a57f96671",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 35,
+    "row_sha256": "3655f81bf69f857ff58188e8336e8b69a5f3b25a7ec59cdb8abc88718a388e0b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 36,
+    "row_sha256": "c028255b07e6434dbb4963e35645a1a96ca464db1a6fca50018ab6fc6e811305",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 37,
+    "row_sha256": "f271aff1b7b668f49a5222ef76c33684f077a04a165274a1b34f6ff176415e12",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 38,
+    "row_sha256": "50a9bc6c6fa218a513b3bcfc245b4cbd55f9fd53085dd617e32c4d862c6bcb9a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 39,
+    "row_sha256": "a8326c98f0be7de8c160470246f19562d145b154d23b0c48bb0d857254e58bc4",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 40,
+    "row_sha256": "7ec830330a29885101dab6153d558480ffd0eaca9e2bf1f47be26cb9e59e6f5f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 41,
+    "row_sha256": "fe1752a2a757dd68d66bbed7a5ecb1c3a4bf80d447cb20415266fbb9f6e1845a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 42,
+    "row_sha256": "ef316280624299705ec68d2d92099b1873668c0181b24570e8ecbcc8c96018ff",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 43,
+    "row_sha256": "fb954216de832e7d2102e3f447aab3a3a65649f7f492ac062d182b94a24bc1c8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 44,
+    "row_sha256": "ef2b84ea1127c024bca3c8c956bc6275619bf6eae2afc94a138e07790ed128d1",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 45,
+    "row_sha256": "073b1321432337c799573ab1db1040c1796ab013fe3e91bac0f85e96a83cfee8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 46,
+    "row_sha256": "7874e0ff3a851fa801c4df190edd9a8ae2d126004e350ce230e1a7e33fe49b2b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 47,
+    "row_sha256": "f7252e85e9446d17b90a943c8fab6cba980c411493fd1183bd5b438eceba0706",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 48,
+    "row_sha256": "94b63e1828f59065f0b7212163ca559d2b3e9f9eec4d073035b39b30b1eebbb7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 49,
+    "row_sha256": "96a5b156f4addf4438f25815a9a7860aa68a855329ac3cf19c3ea3e2cbc3c2e8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 50,
+    "row_sha256": "babc59dd54fcd20333f6276254ad6ca35241e80376309f4a4879127dcedc558a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 51,
+    "row_sha256": "d0e0468b03d4339fad561d32e73711895bac164d16c7259e18b9f9bf471e4080",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 52,
+    "row_sha256": "9aa4415c50fde059f8daa92b5cf40f23fc35f4d03da913a418b2bc3dbd7a89a3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 53,
+    "row_sha256": "91057da3896c4415e0a1f8cb05a9b6355c1b28a14719cfd0bb4ee18235f15dd6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 54,
+    "row_sha256": "20b75ab73c6a3ff3ca52e918665452f068f62b85d2cefae5b9708770dab9e139",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 55,
+    "row_sha256": "c5afbaf7c0784bfbba6f0d84648f500cafec075a136668d8e84b2eb1edcabc2a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 56,
+    "row_sha256": "08839e278c978fc124ba7c42c691c57229f74ef574b34207446a9869cf1dcfc2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 57,
+    "row_sha256": "fb1d0ef3ad62f9fdfa9476af6bbb7d8fbb68211432bb09c7b41670b188ce887b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 58,
+    "row_sha256": "00d7680bb86903789f366077b4299ede7ee5f6433b2f85d7ba26452640352942",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 59,
+    "row_sha256": "8e6d1de4097be3cfd2e7ad5ce7af7f0dfebeb7ee6a2abeebbfadb7ec3a3010a5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 60,
+    "row_sha256": "53885366149ba449c56315ad6642312e25bb70c4d032092cf31b1cc2fbe11ba6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 61,
+    "row_sha256": "7e5d8ee8b64fa86dd50716215f42fc67763759447ad2e7523aaf3d86c17cd1de",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 62,
+    "row_sha256": "6b30527c41b9e2b0fbea00e50587005cb0822ed5f57c7a3add5afabe4360f788",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 63,
+    "row_sha256": "23871cde657f724cfa95d8b74229302b4e6e4afc1625bd0f9283a83f62e0c246",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 64,
+    "row_sha256": "3c38773d6bb32630bcb036abe45a53d9eee9eb45c79e7c1f28fe92bcd7e808f9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 65,
+    "row_sha256": "fe74c1dcb5bc6b65e0c7e26ab6cb7d8c6949441300c27fd880392d6104939604",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 66,
+    "row_sha256": "40496a958c061dbee81fe1a5be6c154db874e9074542f436ef3f4fc5c64e11c8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 67,
+    "row_sha256": "7188e44c245278131ff5a84055116206f8aaca1cd37adacb514d9071162c9c70",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 68,
+    "row_sha256": "eacc8635dbaa0744f42d64d5a943898b5b7a18c1fee5c10a4056ca455c4c2645",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 69,
+    "row_sha256": "21c2ec03f7f864ffc9334ac5903b6cd332eb20fa040f0b8bb83b602933fa3938",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 70,
+    "row_sha256": "9877a3fe264e3ee920ea27edfef634d373e769d67f66f4bbc50f04a93f7b4b06",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 71,
+    "row_sha256": "716387b918bc39d61827786145fe851ab4a5301cecdcc53878b7c9dd4ae4f54e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 72,
+    "row_sha256": "d9161491018ef9f756f3f279c83b58c935b6b778740f9cd6093bc01d93473607",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 73,
+    "row_sha256": "608d425a1b9d6aa544fedcc93c99180462b7d87f83be9e61614a8d2254a3b14a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 74,
+    "row_sha256": "5e560a3c61fff35368934ce10f2aa1f285b1d6cc21b46d606d7ee06d9351465e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 75,
+    "row_sha256": "eea0f01915e8d1dfc327f610212e949ee84784ee0b75aeab4e61dbcba210906d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 76,
+    "row_sha256": "4b30c5d845de0aec7c4d4c11b6f1a43ff8f0b9061a4b8697fc79fca581bdd329",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 77,
+    "row_sha256": "1637f5b92b6fe6af04e8e802895e33bc45aca14fae4fd6be8462e2960e25277a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 78,
+    "row_sha256": "89772d9070904ae2e0a0fd408c36eba16acaac95de8bb2313cf455e6ece73965",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 79,
+    "row_sha256": "3f58f7dc57e17a09d5a18e76a428ecd9661df38922d9f4c053d58243408d1adc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 80,
+    "row_sha256": "667eb5aed3c7d7b9ed385493dc88ce1c9d2d1614c6c5d6e185076c811d681d2f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 81,
+    "row_sha256": "a6faf39ce3da300e522a43452a44f990b4de9509498e104795a8770ec8655af9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 82,
+    "row_sha256": "5017d5edf7e87606a75331d6cbfb68bdbbc5115224a4af1536eec07b519e7611",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 83,
+    "row_sha256": "dcfaead5a12979b9b79f4fae66ee227739ad9dde98c3ccb4345b3ab0dd2a5fae",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 84,
+    "row_sha256": "968274f6c2a1c0b5cbf5578528d6c3c49ead193219de935c8e5004369153e77f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 85,
+    "row_sha256": "098d5f9d70c90f1c67608903fac1e99c6605fe1887cbf88d69967d3375c5a9b0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 86,
+    "row_sha256": "9942a05f6c6fb1d3b61b3bc3c5048de0aa8f8050035fbce868eb2c3a66808f12",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 87,
+    "row_sha256": "fa7daa55bdf2536929627686afbef4368cdbf638820cd6faeeedb6685aeb42fc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 88,
+    "row_sha256": "31accdda16e30d812ceb8359ef496a6605abf16f5ea993dbb4358df5124594a3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 89,
+    "row_sha256": "5f3d25e521db75fb0f8c7afcf19abafb1a22e2747c1afb91375de8b0b004f49c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 90,
+    "row_sha256": "f9166c858c14ddf38fe830782dabffc560a672695957fddd6edf9984d185b34a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 91,
+    "row_sha256": "15a1bd39fc8537058520b8fbcae8f2def5cb68a05a16eca6e9191c1f80b04159",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 92,
+    "row_sha256": "6083e548663819555e623a1c6b45596f4d977c36a50fab90287b887036b9a30a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 93,
+    "row_sha256": "5049d2c71fa1d556de883b928860d7a265117bdcf6d93b4ef23a7341251cf7e5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 94,
+    "row_sha256": "fb353d8b0bb509c111be88d658832e1f36ba5e2e7db500f5374f1fddedb8ccc7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 95,
+    "row_sha256": "9982b3a754072aaf537c302a8378187fddfd00e24dccfbf4931d65f54e39c7a3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 96,
+    "row_sha256": "3bdbc5797c17f7477fb9c22257fae8b592af48633eecfa9f4abef18d511607dd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 97,
+    "row_sha256": "6b9694c58be9dd4735456f8106ca1fe243eaacc265dd28c39d9c35373556e519",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 98,
+    "row_sha256": "ba26ffa83484d1cd02947543e3bc6a4f7524456ff26a3a368965a5779a5049d9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 99,
+    "row_sha256": "24773fff5f50e9375155399e58723694b28a6a3f117e8d67727238608e1faaa0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 100,
+    "row_sha256": "bc03aa87c7284d3f3e66e639fdb07eeae138e90119962daa8953befe351bd095",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 101,
+    "row_sha256": "77158b1c6a709f4855e620b1b5c69183e1dd1eead7b3279f75b9bdd16e17c3af",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 102,
+    "row_sha256": "7b76b3721abfa2fe93eebd3cb7b85cbc31d3ff0a557084e8aee09cb4ddb0e00e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 103,
+    "row_sha256": "7cc047d44346716f820ec5afcfe1f76bf2b3b54d5b05d2d8b7c71a496b030f56",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 104,
+    "row_sha256": "cd6c027ee804cb332c41e75ab57a5399134d18cda42825b8ab81095078ceee4b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 105,
+    "row_sha256": "9ad4e4562df14fdd25bd45522505a14b325306d9a8533fed21b5e0165818a16c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 106,
+    "row_sha256": "4661121953a3c14130cc5ceba045f1f6d05a18e69e9bdbfecf3c4d9e0e15ad44",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 107,
+    "row_sha256": "2c1248c2d1dffeb913962372e52555b154ac787e50b910f69b08c4f9d99ea3fe",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 108,
+    "row_sha256": "a0c7530a2a0e30c8d284e37f2168e92473dc8684a2bc15adf27f0d391552df26",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 109,
+    "row_sha256": "6efecda82bcad9fb7b4ffbc81845e1c9046168740b9ca4ef9b9499bf937b4bab",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 110,
+    "row_sha256": "da45a6557084b790fa2a6b301997e274b8418de15b173d05e09814f12dcb0884",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 111,
+    "row_sha256": "c75d21c4b79e1deb46781e709473552d043a5cf6190dcf25c8236738ac5e9349",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 112,
+    "row_sha256": "3a2955a45d7731aac85bb7f2ce1fb8fbbafe3b5b431bc6305dbd67c05c039f2c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 113,
+    "row_sha256": "bd43a4c92df3fb83db8731e6bd5b35cc75179b832ad9e1bf3510af639aa76bc3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 114,
+    "row_sha256": "d3ed46d0154094ed6742c9b808e2cd6ba474cd9511102ff273645bd91f0a9d79",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 115,
+    "row_sha256": "f671e01f6b3a8b75168ea82d48e53b8d5a3d030bda03621100dd24c38f2b148a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 116,
+    "row_sha256": "55bdd039cf117c5092f2b3eb14551a190e6a6ca0d4105eb5056563db726ea5de",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 117,
+    "row_sha256": "0da35c38e4167ea15ddaa12a31bd4f59321317bf471540029deee3a6b5fc8722",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 118,
+    "row_sha256": "361aee18b2a884497946fae3c5b755c9326656118a034594dec1d06db7ef3c95",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 119,
+    "row_sha256": "237fcb10518fb0956b3849277f684b2b124f71a8b4a902ab03cc02f9b465f774",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 120,
+    "row_sha256": "ce3435fea6640daf6f2501e540131e2b4f2cecce89dd00f47ba52a21e123795c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 121,
+    "row_sha256": "8ccded14f82769f460c65a283869a9f0f1f66e5fb27268b9874ec549320c4665",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 122,
+    "row_sha256": "45f778016b864b07eff7e372956949a941ade2c0c64a3d26797e32684422da8a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 123,
+    "row_sha256": "d88413f6755865025a0e2f0f6026f74c4f8fb4563b18e3d887e29bca51f1da29",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 124,
+    "row_sha256": "b00613f57319fde99feb0ff3f9cc6b200632188b20c81dffe9c01a360312b89f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 125,
+    "row_sha256": "0a472b9ea5b7ce5b550d88f65da68a7d47c4bfab39a82b228f949f02dd3bf0d3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 126,
+    "row_sha256": "c541d31e1b08ee74e6834e1a90f46194dd1510d9c3737571dbf3a2f22e85e3f7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 127,
+    "row_sha256": "1f4ed410c4a19fd93ef3c593b166623492f746c42cbf43604e85b0ac099037c3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 128,
+    "row_sha256": "f55a68f1bf561dd2a355bcccb4f64101a0750494daeee7dbfcc46f4769e91b36",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 129,
+    "row_sha256": "02fdbff0255a52243db15847ca1ffa4a107a4b04e814c0949adbc48cb370d833",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 130,
+    "row_sha256": "bc30dd1b93b04ac4dc991dbd6d34fbc322aa4a28495922a8b041c36a14178b08",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 131,
+    "row_sha256": "05095984ccd0be5c74eb949b51c9c734780723dff9bcb340239976e83d79d034",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 132,
+    "row_sha256": "aa59b9df5edc9c13820c8822f4ad4b009b198374a60b0993e0d8a0bf79d91c6e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 133,
+    "row_sha256": "1f79f00bce5f68224d4ffd22417ae0382702a56f6bc7059f97235d2de85909fb",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 134,
+    "row_sha256": "b034c47d93ca9a0de1a58781d4cfe6339a176d7934f50f56a75a13127bd4dab8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 135,
+    "row_sha256": "e77fc5196cac2f9ed71c0a657a7e251cab92c300b123c7870e4fac71838538e6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 136,
+    "row_sha256": "70944ce1f1e0387f78212fdf0307b5462e898f8b555b87ddb502abc079a955fb",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 137,
+    "row_sha256": "1de3de7233b3e7791fd3bcb6b26d9c501d43c56d8421980c0095285d0e8fd948",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 138,
+    "row_sha256": "57966651b3b34b685d05d2854c2f25f36284f5d5997fb81f32103677dbed44dd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 139,
+    "row_sha256": "0d1fbcfc1be05092259ffdc44d81aad1f4c8994de8696300f0390a0be5aa1c29",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 140,
+    "row_sha256": "2602de5e61ab70da9067a1163fa8804e4f30dced52ccaf4d5cda9bbb343d81d8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 141,
+    "row_sha256": "5e8b499636c0a31646983b5a051164f43d86cca9b5c756d086a6f3371cd969d2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 142,
+    "row_sha256": "0204a4c82011f14e1c134061751111a3f55bd13987d84421e9648ac37f12791b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 143,
+    "row_sha256": "6a73eca617c507b5878315796266ec6879c939e66957dd7fabd638ccbc8ca06c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 144,
+    "row_sha256": "e1d8db21b28bb5e2840d7cb986ad0dbba2a61a54aad1046fc0b30f5619506520",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 145,
+    "row_sha256": "f88712738a4104516710c00c744f66594928004c62f77dd47aff340a99772a35",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 146,
+    "row_sha256": "3c87ff704b4acc969711a99900d6965ae9582aa6a5636bb1638d791078d6af86",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 147,
+    "row_sha256": "d83849c62e0acbbb72f46a9cd27d3f1a8a32eda850a8be182bf0f02cf87d5027",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 148,
+    "row_sha256": "64d087fd79a242c8c7dc5260f50df5fce99a5a46657605bc36d1b204dc5c4653",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 149,
+    "row_sha256": "445eafd57322f25557132a9d445f6771bf3fe277217afaa492d49fa403118043",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 150,
+    "row_sha256": "ac45d49ed6b58cbcb89c96d61a04c6d17ebcd175d19c5f651107f5e876a1c708",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 151,
+    "row_sha256": "6a29c65e427392cee9068cc1a6994b983919fafc6db9dba0d2132897693be4c0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 152,
+    "row_sha256": "92462aeeb3a533168fc08087acc501180a02055bc1b36e8edaca5d088fab1a89",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 153,
+    "row_sha256": "cd2893ae2debd608ff0a5df49e93b2ad502116c8e413f555e9e1081ddb61f2b6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 154,
+    "row_sha256": "06cedd218b6cadfbb5bee561910d798756a44806cc12c413c21fa98e08013dd4",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 155,
+    "row_sha256": "3aaf31fa988eca8ed5d17774b7e416c08ed2c14f2f48e16c9d04186cf954d430",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 156,
+    "row_sha256": "c62033b63ccecc6bdf755c847cf41a579e7c1758288c15ac9a65eb995d77d384",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 157,
+    "row_sha256": "2b9ad90a80c4a4205d02f765427bc8d75782030b6ad4b4de7bb848964f514bef",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 158,
+    "row_sha256": "16d0fac3fe3e0dd9468a5004cfe87568ee957cdcb4151db14094c78b946963e9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 159,
+    "row_sha256": "e77aa7dad0252617f63ed8938d91b3090701d31baf318de51fe73dbb22ec953d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 160,
+    "row_sha256": "828a93dd02b5fa32b45535387886e08e82b7237b633f9d278e75a9296ea9f9be",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 161,
+    "row_sha256": "12e1e5139b644fe3001eab5f78a6201c5a61334e54bfaee821e87e8322e469f6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 162,
+    "row_sha256": "a9bf6bff02ef328b9d42564796ad76aff9c01520c7072803b1d2445e81c47a3d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 163,
+    "row_sha256": "2c327674a572daea0f8c2c2884815ea8dde3f4b6ffab08d63587feee17f77933",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 164,
+    "row_sha256": "ff05c1a1860b46561089b036cceb7f329acbf63b683d0c6ebf424faa53c9ba35",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 165,
+    "row_sha256": "44cedc94b9640e852ddda05ac87e8f00e083d049a1a0c877fa328e91ea425151",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 166,
+    "row_sha256": "32db3f362a4d22773a836beea63083bf3a58994e768d27c1f5df8983fb1a1ec2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 167,
+    "row_sha256": "97c93948d0d7ec8b6f5ff549ad50ed9e66421aab0e035007fdc36686e727be72",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 168,
+    "row_sha256": "3e1c28223fefcd1e08accba7a8c3f3ea9db1d38eb66f803196d145130bcd7adc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 169,
+    "row_sha256": "35755908f7cf4a72a12f18576829b55bac3694f7d9c64e3023e4c1b67dfff2e7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 170,
+    "row_sha256": "fa893f5ccb05fb0e7fdcf529f11ad708d2f60c11043f447f643a6ff44e81a7b5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 171,
+    "row_sha256": "3af3142f1447240daeb4d59eb7f3fc30fb3305ce8a827fbc03faea7581f9d2ee",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 172,
+    "row_sha256": "b18a083bc50fc146147bede4edef898b6ecc42376d7bed07a01846d40e1b1184",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 173,
+    "row_sha256": "409e86ab471d8008878197fe97229b8445668c4b3e790146c978b28c03eec4c8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 174,
+    "row_sha256": "e184c4805449a26eccbb5565ce359552c6bd663146f13d0adbe4a3af3f6fc5cc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 175,
+    "row_sha256": "605a3d0efc25208d92a115fb1dcd34dd55349941663fb6f89410895b93832bb0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 176,
+    "row_sha256": "c02a9ecb4eece44c71723428a5a5b9a688b522877ed5e9fb0a90774adbcd780d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 177,
+    "row_sha256": "2da1fcbb666dc1702f780783fcd584106749e92966df1d1a7e1cd16cefc43be6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 178,
+    "row_sha256": "cfa4c35e451e3f479eba8c6f5abca89ff061486f0268c12953fa245ff0926aa9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 179,
+    "row_sha256": "5d873d0202e2a941fb82a218a25fe928373fb78f4c35a18eeff9965696de0325",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 180,
+    "row_sha256": "b06cc2508e99ea705fb7bb0f185b733842482f92445285f28649f5128d0cc5ee",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 181,
+    "row_sha256": "25bc6c23c46e0b535773b963a7c426ac8a9e42feaaa146f7b8d0aaf6c165a7c9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 182,
+    "row_sha256": "7ac56e5d7da9e4f95c1d7c22a5575e938bd2143a6e7e2912b7185ca8cc563698",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 183,
+    "row_sha256": "19ba99faa5be791e7023ea833da22691f7202f5e105d61c6bfe2b3737955a903",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 184,
+    "row_sha256": "c27b519c137580bf37f2a9bef01e27cfcd4c05a0787f10c966e615d6dccc87c2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 185,
+    "row_sha256": "3fff3cc817e8addeeb34ae10ef5607949119a0dc448e4ebe46f19090e504b43b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 186,
+    "row_sha256": "eb653a7af0a0655212b7279e482955a0b17536e09ae828b58ff84604fc5d51f9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 187,
+    "row_sha256": "c12df23153fdc6c55dd8fecd6559ad001a0688f270351d4597b7a7ed06c11e3e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 188,
+    "row_sha256": "19b3890ef16fbc52e1aae93bcbba4b1a3c9ee00ee790bbd6002f903b2736521b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 189,
+    "row_sha256": "7343ffdd491dbc3c4554bfe82dd3e770bafa7363eec2ca0803b8eca454bb64d7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 190,
+    "row_sha256": "9fb889de62748939318372ad7d28f5dcb45d4fabf6d0615842f8f189d5cbec27",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 191,
+    "row_sha256": "7e8bd3346a24e2cf665dcd6de9d97f98cc4c3a861bf0eef26bc638671fdad4e4",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 192,
+    "row_sha256": "3f7f5dfb4e3f6679ffa139e5aa3bf958a2e112bd53940d11a58e8bfec8a3b803",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 193,
+    "row_sha256": "a8d123af129629a0716914dbc9e1082be055a6c0819d3a3905bf3bedf632701d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 194,
+    "row_sha256": "d91c4fcad6494e1089d84bc4515e3ebeec41fcbfcfceca72d3baff361d944ff7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 195,
+    "row_sha256": "f6e11884bdd48815da23147202bc5c0f40fe0cc1b5504edfe6a9c2ecbdcb4cf6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 196,
+    "row_sha256": "a98d7fb8832e29fbed1186a769a3f013b2b16f51a22cefc91e8f77d22b01f931",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 197,
+    "row_sha256": "365df0d6e9cb3da785f3ea82a83a03d9be41f0d4ebf74c953694d74305da9eaa",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 198,
+    "row_sha256": "c6dd823afce21cf3cb2c1f6de9ccfcbc2c89e442bcffa5c0bde802bf439b40f1",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 199,
+    "row_sha256": "81da50cab2f4425dff3128232d4a890bf72ae0e2b98b8ff310a5e9241b833990",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 200,
+    "row_sha256": "d7e78839bddb5786041669d68aa67c83311531a575c1feb7a6ae506046f96866",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 201,
+    "row_sha256": "9952b35b051352c186bce283a362de302be4ba7d7dcddfa18ed635e88bdeb9a6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 202,
+    "row_sha256": "0db10f74cf0b9ec3bfb5353b3ee18a0fe94da708d4a5f3b00bb979bd659ff8ff",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 203,
+    "row_sha256": "ad8081da5c72a36f1c78f9d8e0582c79a14adf55c1f59f8e68aaa9e9536e1677",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 204,
+    "row_sha256": "82383770bd4a509b310bfafe5d42975da06a8be7076601eae3a5c681704e79cd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 205,
+    "row_sha256": "e4f12422c45ade0d5e9cd2c2e99a26529ed7f64958b279236e0b2bc892f9b454",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 206,
+    "row_sha256": "d162f276ab54ec5e052044bf125475d4bd904e148832b1ff21cb7ff823e4a0e8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 207,
+    "row_sha256": "004233610642da1ded69da223d9befd608b7a599e2a2bd385adf04f33c8538b3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 208,
+    "row_sha256": "93e8588405f6354206538a2b39f6263dd88b0e66c1c9521cdf783bb8760459b2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 209,
+    "row_sha256": "75f2d52002b453f3f7817985c4c0dc3aeca823f93fb770a4a16df246c5a8376a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 210,
+    "row_sha256": "0ca13548026ff488fa654c3d765c1580714443205d1b9b20aa68262a521cf00b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 211,
+    "row_sha256": "b86780aa8e9be49358fba0e724ec53d2d5b06e84457ed74783d3f36b1c3fc78f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 212,
+    "row_sha256": "cce92330eb27456dfae7ab6047ce4398becd8d78a3c581d0033f0d146e94e26e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 213,
+    "row_sha256": "b1c9ae57b1328ef602d4852605d289e4b547bfba980b56560641e7e8b1bca640",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 214,
+    "row_sha256": "6e07ea2ec7b52b1addfb1fd51d735ed82226ed3182274d05a0d8c330d61a20d6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 215,
+    "row_sha256": "4e25654af207869f32df36deb4854190f090a210c3c3e8b6d8e2a7b3fcd61734",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 216,
+    "row_sha256": "32805f36f7d36906527cea127ad775eb5d6da5a56389d1f2144d432fc4958ce8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 217,
+    "row_sha256": "7da0377ee5d0a0fe98905958a96c6618688ce3bad94c27798b54296c090a59b2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 218,
+    "row_sha256": "ed309d703668848493a3e37b38855da9b8b5d874d9238714a1f4e9e8a708b2b5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 219,
+    "row_sha256": "706639fd2c054c593e7f5fb2d09c13fd4b5660d2eb097ddb8b022563546f7f19",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 220,
+    "row_sha256": "d8df0f1e668962109a528952df6738073058c317ae63d779ecdd427b96a0e75b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 221,
+    "row_sha256": "06d5db8602f1c0fffa3f5a9ed80dbf1172c69f2f1ff700712ae9d36e9ff33c78",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 222,
+    "row_sha256": "819565715e68e7a5650127364621c8c6b8e0af02d089373f91df7b1ea4913b18",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 223,
+    "row_sha256": "56f6dffa38055bee2e23eff36bd333d1aa638c63d2c3dba7a8b93a749049c1a6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 224,
+    "row_sha256": "b11b50d7c7ae6f773b1a3ad7941b44a3707ff95646a33fdcaf52b61fe60af39c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 225,
+    "row_sha256": "505536b093564c6ebfa0f963134fc70a11b7bb0a8edcedd1b1920f3c574c8c8e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 226,
+    "row_sha256": "f72df6300cf6153813da352fc63a209d0a1b4c4d59e117098d602319a375d324",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 227,
+    "row_sha256": "016b54d7655a1e98a21dc0887c7d9a191c95942d488d5517d83cb6519905bd35",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 228,
+    "row_sha256": "1c68a68fccd58b38ad5825dbebaf038c1ef65a0f862e43ae335f63c3be9e8472",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 229,
+    "row_sha256": "8a8e9e6ad4cac19317ca091991c8d67da9bc50b3e3a95f2cc6ad68d2395e412a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 230,
+    "row_sha256": "44c174d4ad90752b072e8060fe864d3529c25e5a14c3fa2aff2211bdcf7b93d0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 231,
+    "row_sha256": "a42502500ec54e99e61266fcfb51e5644fd3198fbade796bdac87647108698e4",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 232,
+    "row_sha256": "2a577c1ca9c1ef4c3af3283a86f6761eb426c8ac5f738aeea5208170658412df",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 233,
+    "row_sha256": "e0804dd64e79ee116cd9235a613d66a358233ced6b7080de70af338e5457ae06",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 234,
+    "row_sha256": "0b806b9a6e37e58ad285abc06f711a51586377174fb03588e4b55eca5658b493",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 235,
+    "row_sha256": "5199ae789a630f1b7fe824e32c9e5a52d3cbe77609d190078e37bbf09da26a10",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 236,
+    "row_sha256": "bb32bc30af2e650a8fddae8c0782b7c4db95da4802057dc05338ace7c5a2bd80",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 237,
+    "row_sha256": "95059636d73cdfd4749b72ebaf410ea8858e0c3b4b29622a954015ce8baac019",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 238,
+    "row_sha256": "08e0ff3841cc07d9628c2cd62a670e72fc57f13bc676e63f751948718ce9459e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 239,
+    "row_sha256": "619617dc6c4301ae47c9a7219b6200002b72cdc3bfcfd8a0a471cfff761d1b71",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 240,
+    "row_sha256": "f21d8f6b86ee28facfee39dea500889e1a06f993b1bc250f8d5733df3a17e6dd",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 241,
+    "row_sha256": "7a66d6a397064cf50b6a15093a0c46469edf5cb2f04376fc556df450433d1618",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 242,
+    "row_sha256": "bba0d0056c65d00d85e4beae0366d327c3d1a0044e1719424b6b10675965a0be",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 243,
+    "row_sha256": "157c694325c9c9d5f5fb5c80ed1144bf0bad21f3dad4825d2928ba01093fda1b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 244,
+    "row_sha256": "ca7dca9b91124dcc4cc0e1c49dc32825cf85e6c1d4b764f815f96a7cdaae8d20",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 245,
+    "row_sha256": "894c78c8aedbe22df5ad444104227c4fcb8ed823d9244919052ba4772745bb56",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 246,
+    "row_sha256": "eeaf0196e604935f85fcb42ba6ce58e65ecc639edd7b4245358b1bfbf0cde593",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 247,
+    "row_sha256": "960b66bde35c1d111eceac645e80dce6934c815525122ff01d2b0e7a0b67c308",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 248,
+    "row_sha256": "3bd334e4f471cc388d68eb08c63d733466a8d228ece9b4e5f3d77463e45dc8a9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 249,
+    "row_sha256": "d8c996589db19398791799c232da8a546ce0251a2fd4437f130e276c49e05d28",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 250,
+    "row_sha256": "ce61d7d958f92d6cfb240c0c180e1f0f1431e4a2c5e0f5c2471c0d68427e656e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 251,
+    "row_sha256": "2ba381bc4dc2dc2495c1d9e3bc748e3013209dea74063b7bfcd463dfc01a2265",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 252,
+    "row_sha256": "39f8aa6d34fedce1831d1c9c7f2caa888529b24d7eddcd7c4ef6c914888849ce",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 253,
+    "row_sha256": "66f86797110fa46e0eed5473696e424010075eed9eb97b38430a6284156e7113",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 254,
+    "row_sha256": "86dae7a9593e696a849c603fc559700fb4f1d729198b345af3a0c6a7e1ea1aab",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 255,
+    "row_sha256": "9d045ac869e78c7e2f3ad303a2a2b85ff5579141c9443841677c129a3b561eb6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 256,
+    "row_sha256": "db5b89d36a01700d25cfe224e11d0171c8c3544c92c4fd17148b28433b01afcb",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 257,
+    "row_sha256": "9c85f76923c30f61caef902ac6903d44536dacd9814018d7c37c11d150df7d70",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 258,
+    "row_sha256": "2a111a0e7b9c2b8a4d838e1124050370b3fa695f7e5e58d90ea8f5f3ca651060",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 259,
+    "row_sha256": "d0915971a11ae8ed1c901603a0a91d3b1f315df59927852956c5d4ad97458679",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 260,
+    "row_sha256": "200d43c05ed6d4e099c0e507856608a0ba946755e341198f393195e660fe1081",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 261,
+    "row_sha256": "771ddcf1155b900949a604ddacde213e4e1155c671641e1bc2cb0b290aaa0c1c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 262,
+    "row_sha256": "f9dca03e3bd276b3658653e256bfe88005cd2b847e0935e9a3e6d9c14466b714",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 263,
+    "row_sha256": "22fea81f42b8d345857ca825608eea2da9790c82930c0987532774c17e0e62f8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 264,
+    "row_sha256": "8a24f87bbea4a2d326c73958c948db1c19bb1bdd6982be1fd5c7e4112fc953a9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 265,
+    "row_sha256": "ed60e38e11e800001348eb38d1c23c832eb3a9ff0f9911d0baeccdafdb74541e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 266,
+    "row_sha256": "4abfa5e27eb427e32ae898a977a76802d477372b093439bf9289e89a7a8de0bc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 267,
+    "row_sha256": "c7735e3617a12b727051e5db32b9980ae0fa2e19808119063e2b36c8edec9868",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 268,
+    "row_sha256": "6d9ff08976fd98e4b8d4129dae490623223134ce7c6dfb8134c27507aca123b7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 269,
+    "row_sha256": "b2fb6b52428f562744c4a0f99f1b3987221e07a6915411a664b3b8060d89939c",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 270,
+    "row_sha256": "56fcde69ab3d52b184a11bc88b8802381bafe0552582854e5f9b2ba058127003",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 271,
+    "row_sha256": "b6251cd8493b4163f6040fd9890a8230445fd7ce2347c51419413d35b3afc327",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 272,
+    "row_sha256": "f65a09277980205fab7bc12ae68717c19ad12a777e90fa75bd29e21dbd896328",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 273,
+    "row_sha256": "b7be4aac8cc53ecfd1f55e6d70e9544ab5271b27f61a13780b69b8581c5352ab",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 274,
+    "row_sha256": "2c80bd89ed637d969a76e0970e86f8b47fc427f0b5bf128ab0a6bede59b6e4d7",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 275,
+    "row_sha256": "cda23b2a8af065b90446f2b0b1ba2c9a81c4cc1664f0cc6b0a16ccfa524ee30a",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 276,
+    "row_sha256": "2043c3b9f6190820440defbc028b89454a84163cf7b172bc451e662f825e74c3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "diplotypes.csv",
+    "line": 277,
+    "row_sha256": "fb71849f585e21ee65c17e733615abc896d60d17ad8f1ca6c291c0ad4c728ed0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 2,
+    "row_sha256": "6179ecbe5798fd6688dd99a5fc307b30e6e0c9ec413e05809f23257d4c893813",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 3,
+    "row_sha256": "39f83ed32765f22102697773269d24c57cbd71458fc60b3cb7ece6708798671d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 4,
+    "row_sha256": "0ff52b20046f5edcb3c428d43dadb0da944d68948410d355f1a5a91cad26733f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 5,
+    "row_sha256": "082421c2ef4c49348740d7065a0b26602e577a9c513da3eed6d7090eded59bc0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 6,
+    "row_sha256": "ffb480fb01d68d34af44e5cbf51bd464dbb3e99ce3d60c2fca0ede8934b0d08e",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 7,
+    "row_sha256": "3dfcc6edb8d7425a0a9a6387ad68c9a2831ce5e97607543cfb1bb1912e176b14",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 8,
+    "row_sha256": "fd027edae3524748d9f3cc873a9b396d170879321576399e863e8aa1db914fdf",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 9,
+    "row_sha256": "9a2138e4500124ab343a8d4b9e6e8032d1721e7eed6bcc834d8c13c571087aac",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 10,
+    "row_sha256": "51419246b222c1a16c69fd311b5cf868fbe0a445bc75d0f4a87755330e2c1cc0",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 11,
+    "row_sha256": "7bbe6d158ad71312110f09d4c3fd5e4e640c9e73334d273813d08e1e79e26b5f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 12,
+    "row_sha256": "b7cac470a67dc5a624d0813564b47a0e674f2f20113fca31ed3308c70a2c6ec8",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 13,
+    "row_sha256": "c85c202c7a69384ebdde91bb25d8a58df80b61619ee205fbb665c47986340139",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 14,
+    "row_sha256": "6f7a5e8362f66a4af6233dc662ff857314edfdc8a502471c2f6c694c7f4e9de6",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 15,
+    "row_sha256": "8caf2fc9ab6ae05d2f667805af679fbedebde7305e001db1e15bdb69915d4cb1",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 16,
+    "row_sha256": "9869daf013666181afdc9ecab190d512420e09c1710c330f907681ba3bdd1414",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 17,
+    "row_sha256": "6f71bb81e93f9c6d87edd5e80f5fe9d1f48a53e1e557146bc779936312e59fcc",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 18,
+    "row_sha256": "b64fb60e636da0caf7a871acf206bfbe035380f32b3410e9aa3e53c88ec35400",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 19,
+    "row_sha256": "840554f0d86fa13d6adeffcabe957ea806ea9b8ab96c59fc905508a8cfc29668",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 20,
+    "row_sha256": "0dc085d69b10712be49e89cb42482e8c2e7325d9e102b53d5d1089def9144827",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 21,
+    "row_sha256": "8eb81d587647e1852da96e916e568222e04a85edf664b38a12adba5967ba566d",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 22,
+    "row_sha256": "7b791cde2c4307f91e8e10c6d8104bfcde50b6baf91964bce4d358e422a7b28b",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 23,
+    "row_sha256": "9dd9714a50e1d968b4df12aa57f0a19a64c354baa3f39c22fd198839c31889b5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 24,
+    "row_sha256": "caeeec842585a3ba633165e61aa9b9c0bda2bab175da2b2df5020717b9dcacf5",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 25,
+    "row_sha256": "bd6364b6edfb7c15984ef82d003993804aa327c57f729053fb50d0c9c32784a2",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 26,
+    "row_sha256": "3e20cb0cb774186435704ddb995a6eaec2b1eb25df3c24facc5b1dbdcef7e744",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 27,
+    "row_sha256": "6615d4be1ac087b99bbe932e38d1576ecc687b7653b181deb0cb5b0cee8e6316",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 28,
+    "row_sha256": "52226af834b4a03740cad6edde3c45baa14c36ff5759391240e86d6c6fb9a707",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 29,
+    "row_sha256": "ef20831306c0c78de375c01b62d1738299ca37b47d7db8e0f6c9dace11adf91f",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 30,
+    "row_sha256": "941dc3219ff4824aafb58127eb6254455c3f1df3190c2f869290cdd90f1dbbbf",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 31,
+    "row_sha256": "5e8c90565522f6e4df9b0ffe8427549ede8212e405b9ea07e683e016f44e2ad3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 32,
+    "row_sha256": "630fd91997061a7431cf3a1d6ca9af373ebb8feca00bfd995ff12c6807f4afe3",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 33,
+    "row_sha256": "09a082868b671f18b72d993d10f2684e7742beddcd72bc1c9623d3db8d8f1956",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 34,
+    "row_sha256": "240485591bd6b712b21287d63dd0160cad2ee8e27861bad9efa7452edbabd765",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 35,
+    "row_sha256": "af790efb038822014e5a262f0b29bb6a38acb15091b9e1b0dc33d4e5ea491b51",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 36,
+    "row_sha256": "80af0c4a29d4235832048a0bc016aa5342985c3c2578da85c38fe7e16dd1c968",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 37,
+    "row_sha256": "1bb1002d53a600423bf5a810a2a071a58c350f0b607688092eb02e0e05c73859",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 38,
+    "row_sha256": "6ff5ad88b95cf4875f8fece9c2a52c28ad6c0ede19ad2dee4f8bf1c5b29d0476",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 39,
+    "row_sha256": "cb4e8d2d0a1d1dd114a9dff6cddffd5412e6d62794a276c2f6657b0af3f5d9e9",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 40,
+    "row_sha256": "b7b1f09a69e3617f8c49de54c22a1d44038d31bec6a85fa6f07ee1c894dff905",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   },
+   {
+    "citation": null,
+    "file": "haplotypes.csv",
+    "line": 41,
+    "row_sha256": "ebb0be35929bc8570b1f67fb46e1a5ff5a2e0a1812c2e78c5e6f0ef7a81a7520",
+    "why": "no recorded edit wrote this row",
+    "written": "not_recorded"
+   }
+  ],
+  "scope": "Whether a recorded edit wrote each row, and whether each citation in the quote-bearing table holds together against the recorded searches and fetches. Not whether any row is right, nor the basis of weight, direction or conclusion.",
+  "spec_dir": "<SPEC>/r98_badlog_0.48.60",
+  "unreadable_lines": 0
  }
 }

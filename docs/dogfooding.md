@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
 
-**Found:** 2026-12-24 11:26-11:29Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
+**Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
 **Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** open, ours — the
 guard is `tools/passes.py::_trace_dropped`, the read is `tools/cpic_trace.py::log_dropped`. Asset
 `assets/cpic_dropped_positions` (its 0.48.60 section), answers in `draft_from_cpic_0_48_60.json`.
@@ -41,8 +41,12 @@ log, so the list stands"*. A log that cannot be **read** is outside that sentenc
 dedup has to read. `logs/authoring.log` publishes with every compile and travels with the module, so the file a
 re-draft reads is not always the file this machine wrote.
 
-That read is the only strict decode of the log in the plugin: `provenance.append_move` opens for append and
-never reads, so nothing else is exposed.
+**The blast radius is measured, not inferred.** On the same directory with the same bad log, `review_logs`
+answers (*"1 log(s), 46 bytes … 0 finding(s)"*) and `trace_module` answers (its row list, `unreadable_lines: 0`),
+neither raising: both read through `logscan`, which passes `errors="replace"`, and `provenance.append_move`
+opens for append and never reads. `draft_from_cpic` is the one tool that raises. Seen, not filed beside it: a
+field named `unreadable_lines` reads 0 on a log line that cannot be decoded, because `errors="replace"` leaves
+it garbled rather than unread.
 
 ## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
 
@@ -76,10 +80,12 @@ rs121909001, rs2152382691 retracted or served without a placement). Reproduced o
 is the **only** trace in the compile that anything is wrong with an rsID — the explicit *"dbSNP retracted
 rs2152382691"* warning needs the lane (F191).
 
-**Recheck on 0.48.60 (2026-12-24 11:41-11:47Z, installed copy, online, both lanes read-only): the symptom is
-gone.** With enricher 0.13.1 the record reads `detail: "1 merged: rs332 → rs121909001; 1 withdrawn:
-rs2152382691"` against 0.48.59's `null`, same two rows, same hour, both runs saved in
-`assets/dbsnp_withdrawn_rsid/f315_0_48_60.json`. Upstream's S256/RM662 is in our lock. **The lead moves this
+**Recheck on 0.48.60 (2026-12-24 11:42-12:00Z, installed copy, online): the symptom is gone in both lane
+states.** With the `dbsnp_history` lane present, enricher 0.13.1 reads `detail: "1 merged: rs332 →
+rs121909001; 1 withdrawn: rs2152382691"` against 0.48.59's `null`, same two rows, same hour. With the lane
+absent — the state this finding said mattered most — it reads `"1 merged: rs332 → rs121909001; 1
+rsid_served_without_placement: rs2152382691"`, so the record names the verdict that lane state produced rather
+than a generic one. Runs saved in `assets/dbsnp_withdrawn_rsid/f315_0_48_60.json`. Upstream's S256/RM662 is in our lock. **The lead moves this
 finding.** Not carried over: the record's own `release` stays null while the run's warning names
 `dbsnp_history_release dbsnp_157` — written up in the asset as seen-not-filed, because eight of the nine records
 in that file leave `release` null and this check mixes a live answer with a lane verdict.

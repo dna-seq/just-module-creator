@@ -116,7 +116,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **v0.48.60 recheck — F323, F324 and F315 fixed, F325 filed, the `planned` plan measured at last
-(2026-12-24 11:07-11:47Z).** Installed copy 0.48.60 (format/compiler/enricher 0.13.1), own stdio server, polygon
+(2026-12-24 11:07-12:00Z).** Installed copy 0.48.60 (format/compiler/enricher 0.13.1), own stdio server, polygon
 on registry **0.43.4** with the alphagenome leg open. Assets: `assets/remote_derive_plan_only`
 (`answers_0_48_60.json`), `assets/cpic_dropped_positions` (`draft_from_cpic_0_48_60.json`),
 `assets/dbsnp_withdrawn_rsid` (`f315_0_48_60.json`). Fixtures `data/interim/r96_plan`, `r97_*`, `r98_*`,
@@ -128,8 +128,9 @@ on registry **0.43.4** with the alphagenome leg open. Assets: `assets/remote_der
   That ends F316's blocked half: the leg `registry_caches` calls open is the leg the derive route uses.
 - **An open leg's `closed_because` is null** and the leg drops out of `note`, which leaves only the closed
   `gnomad` named. The arm was unmeasured because 0.48.59 had both legs closed.
-- **S255 holds on three independent producers**: our local plan 303 (0.48.59 said 300), the polygon's plan 303,
-  the run's rows 303. 53767000-53767100 is 101 bases inclusive.
+- **S255 holds**: our local plan 303 (0.48.59 said 300), the polygon's plan 303, the run's rows 303.
+  53767000-53767100 is 101 bases inclusive. Two of the three are the same 0.13.1 estimator in two places; the
+  reading that tests it from outside is the run's row count.
 - **F323 fixed, including the arm nobody had run.** CYP2C19 gets the ambiguity clause alone, TPMT and NUDT15 the
   notation clause alone, and **CYP2C9** — found by tallying `variant_allele` shapes per gene — gets both,
   joined, one count each, summing to the total. The warning still stands on NUDT15's `*3`/`*6`/`*9`.
@@ -138,16 +139,25 @@ on registry **0.43.4** with the alphagenome leg open. Assets: `assets/remote_der
 - **F325 filed**: the narrower guard the F324 fix introduced catches `OSError` alone, and `log_dropped`'s dedup
   read is strict UTF-8, so a non-decodable `logs/authoring.log` now **raises** out of `draft_from_cpic` after
   five files are on disk. 0.48.59 answered (wrongly, which is what F324 was); 0.48.60 does not answer at all.
-- **F315 fixed**: `rsid_currency`'s `detail` names both rows on 0.13.1 and is `null` on 0.13.0, same hour, same
-  machine. The lead moves it. S256's `variant_impact` half is read, not run.
+  `review_logs` and `trace_module` on the same directory both answer, so the one tool that raises is measured
+  rather than inferred.
+- **F315 fixed in both lane states**: `rsid_currency`'s `detail` names both rows on 0.13.1 and is `null` on
+  0.13.0, same hour, same machine; with the `dbsnp_history` lane absent it says
+  `rsid_served_without_placement` rather than `withdrawn`, so the record tells the two states apart. The lead
+  moves it. S256's `variant_impact` half is read, not run — this module writes no such record.
 - **The allele filter changed behaviour, not only its docs.** CYP2C19 filtered to `*2`/`*17` now keeps `*38`
   (46 haplotype rows) where 0.48.59 kept `*1` (4 rows) while its own sentence promised CPIC's reference. TPMT,
-  whose reference allele *is* `*1`, is identical on both. A filtered PGx draft made before 0.48.60 on a gene
-  whose reference is not `*1` wants re-drafting.
+  whose reference allele *is* `*1`, is identical on both, and `alleles=["*1","*2"]` does get `*1` back, as the
+  docstring's "another `*1` only on request" says. A filtered PGx draft made before 0.48.60 on a gene whose
+  reference is not `*1` wants re-drafting.
 - **Honest limits.** The first F315 attempt pointed `JUST_DNA_PIPELINES_CACHE_DIR` at an empty scratch directory
   and the online `enrich_module` began pulling the Ensembl lane into `/tmp`; I stopped it at 5.8 GB (my own
-  process), removed the directory and re-ran with the real lanes read-only. Nothing under `/just-dna-cache` is
-  newer than the round's stamp.
+  process), removed the directory and re-ran with the real lanes read-only. That attempt discarded the server's
+  stderr, so **whether the pull was announced is unexamined** — worth a bounded probe next round, not a claim
+  now. On the real cache: the four lanes this round read (`cpic`, `ensembl_variations`, `dbsnp_history`,
+  `clinvar`) hold no file newer than the round's first call at 11:07Z, and `live-answers.sqlite3` is unchanged
+  since 05:01Z, which is last round's breach not repeated. Three entries under `/just-dna-cache` did change in
+  the window (`preview-0.14`, `uv`, `pytest-sg`); none is a path this round named.
 
 **v0.48.59 recheck — F322 fixed on every state, RM184 holds on five controls, F323 and F324 filed
 (2026-12-24 03:05-03:40Z).** Installed copy 0.48.59, own stdio server, polygon on registry **0.43.1** (not the

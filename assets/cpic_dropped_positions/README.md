@@ -76,7 +76,7 @@ description names.
 
 ---
 
-## Recheck on 0.48.60 (2026-12-24 11:15-11:30Z): F323 and F324 fixed, one arm newly broken
+## Recheck on 0.48.60 (2026-12-24 11:16-11:34Z): F323 and F324 fixed, one arm newly broken
 
 Installed copy 0.48.60 (format/compiler/enricher 0.13.1), own stdio server, the CPIC snapshot read through
 `JUST_DNA_CPIC_CACHE` with `JUST_DNA_PIPELINES_CACHE_DIR` on a scratch path, so nothing was written to the real
@@ -124,9 +124,13 @@ its own that catches `OSError` alone. `cpic_trace.log_dropped` dedups by reading
 | `dropped_positions` | `null`, with *"the draft stands, but the positions it left out could not be traced"* | no answer at all |
 | on disk | three tables plus `draft_rows.csv` and `licensing.csv` | the same five files, written and unreported |
 
-Filed as **F325**. That read is the only strict decode of the log in the plugin
-(`cpic_trace.log_dropped`); `provenance.append_move` opens for append and never reads, so the blast radius is
-`draft_from_cpic` alone.
+Filed as **F325**. The blast radius was measured rather than reasoned: on the same directory, with the same
+bad log, `review_logs` answers (*"1 log(s), 46 bytes … 0 finding(s)"*) and `trace_module` answers (its row list,
+`unreadable_lines: 0`), neither raising. Both go through `logscan`, which reads with `errors="replace"`;
+`provenance.append_move` opens for append and never reads. So `draft_from_cpic` is the one tool that raises.
+**Seen, not filed** beside it: a field named `unreadable_lines` reads 0 on a log holding a line that cannot be
+decoded — with `errors="replace"` the line is garbled rather than unread, and whether that counts is upstream of
+the name, not of the code.
 
 ### The allele filter now keeps the gene's reference allele, and did not before
 
@@ -144,6 +148,15 @@ sentence promised CPIC's reference and the draft did not contain it. CPIC publis
 this gene and the filtered draft carried the wrong reference allele. **TPMT is the control**: its reference
 allele *is* `*1` (45 sites against `*38`'s 1), and `alleles=["*3A"]` gives `*1`, `*3A`, 46 rows on both copies.
 A filtered PGx module drafted before 0.48.60 on a gene whose reference is not `*1` wants a re-draft.
+
+**`*1` is kept on request**, as the docstring says: `alleles=["*1","*2"]` on CYP2C19 gives `*1`, `*2`, `*38`
+and 45 rows, the line reading *"kept 3 allele(s) *1, *2, *38 (including CPIC reference *38)"*. Measured
+11:56-11:58Z.
+
+**Seen, not filed**: the sentence's gloss is always *"(CPIC's `R` is A or G)"*, and the ambiguity codes it is
+said of are not always `R` — CYP2C19 drops on `R`, `M` and `Y`, CYP2C9's one on `S`. It reads as an example of
+what an ambiguity code is rather than a claim about the rows, and the rows themselves carry `cpic_allele`
+verbatim.
 
 Upstream's gene-wide ambiguity warning still counts 5 for CYP2C19 while ours counts the 3 of `*2` that the kept
 set left out, as the lead's probe list predicted. **Seen, not filed**: the two counts sit adjacent in `warnings`

@@ -140,7 +140,7 @@ lane. Install it with `cache pull --only dbsnp_history`."*
 F315 is unaffected and still open: the `rsid_currency` record this warning points at still carries `detail: null`
 on what we install (upstream's fix is enricher 0.13.1, S256/RM662, not in our lock).
 
-## Recheck on 0.48.60 (2026-12-24 11:41-11:47Z): F315 is fixed, measured against 0.48.59
+## Recheck on 0.48.60 (2026-12-24 11:42-12:00Z): F315 is fixed, measured against 0.48.59 and in both lane states
 
 The online re-run F315 was waiting for. Fresh copies of this directory, `enrich_module(offline=false)` through
 each installed copy's own stdio server, the `ensembl_variations`, `dbsnp_history` and `clinvar` lanes pointed at
@@ -152,6 +152,16 @@ the real cache read-only (`JUST_DNA_*_CACHE`) with `JUST_DNA_PIPELINES_CACHE_DIR
 |---|---|---|
 | `subjects` / `findings` | 2 / 2 | 2 / 2 |
 | `detail` | `null` | **`"1 merged: rs332 → rs121909001; 1 withdrawn: rs2152382691"`** |
+
+**And with the `dbsnp_history` lane absent**, which is the state F315 said mattered most, because there the
+count was the only trace in the compile that anything was wrong with an rsID. Re-run 12:00Z on 0.48.60 with
+`JUST_DNA_DBSNP_HISTORY_CACHE` on an empty directory, Ensembl and ClinVar still on the real lanes:
+
+> `detail: "1 merged: rs332 → rs121909001; 1 rsid_served_without_placement: rs2152382691"`
+
+The detail names the verdict that lane state actually produced — `withdrawn` where the lane answers,
+`rsid_served_without_placement` where it does not — so the two runs are told apart from the record alone, which
+is more than the finding asked for.
 
 Both rows are named, and each is named with what happened to it. The compile's *"Read the record's `detail` for
 which rows"* now has something to read, so **F315's symptom is gone on what we install** (upstream's S256 /

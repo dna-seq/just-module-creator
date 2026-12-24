@@ -123,7 +123,7 @@ Still no control for a plan that *was* made: `planned` has never been seen from 
 
 ---
 
-## Recheck on 0.48.60 (2026-12-24 11:07-11:12Z): the plan arrives, and the pass it plans runs
+## Recheck on 0.48.60 (2026-12-24 11:07-11:14Z): the plan arrives, and the pass it plans runs
 
 The polygon's operator opened the alphagenome leg (registry 0.43.4; the liaison saw it at 08:49Z). Same call as
 the 0.48.57 recheck, same interval, installed copy 0.48.60, own stdio server. Answers in
@@ -158,7 +158,7 @@ was measured on. The spec directory was hashed before and after: byte-identical,
 of `not_produced` (14 entries to 13). That is the check that could have failed, and it is also the end of F316's
 blocked half: the leg `registry_caches` calls open is the leg the derive route uses.
 
-### S255: the window is priced inclusively now, and three producers agree
+### S255: the window is priced inclusively now, on every side that answers
 
 The same interval through both installed copies' local `enrich_expression_effects(dry_run=true)`:
 
@@ -169,7 +169,9 @@ The same interval through both installed copies' local `enrich_expression_effect
 | the polygon's plan (registry 0.43.4) | **303** |
 | the live run's rows | **303** |
 
-53767000 to 53767100 is 101 bases inclusive, three alternates each. The off-by-one is gone on every side.
+53767000 to 53767100 is 101 bases inclusive, three alternates each. Two of those readings are the same
+estimator — upstream's, at 0.13.1, once in our installed copy and once in the instance's — so the one that
+tests it from outside is the run's own row count, and it agrees. 0.48.59's 300 is the before.
 
 ### Still not measured
 
