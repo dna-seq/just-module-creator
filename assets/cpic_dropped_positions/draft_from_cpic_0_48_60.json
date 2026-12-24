@@ -1,0 +1,815 @@
+{
+ "cyp2c19_alleles_2_17_0_48_59": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs12769205",
+    "start": 94775367
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs58973490",
+    "start": 94775507
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs3758581",
+    "start": 94842866
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r99_c19filter_0.48.59",
+  "tables": [
+   {
+    "added": 4,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 3,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 6,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C19: 5 defining allele(s) skipped \u2014 CPIC records an IUPAC ambiguity code rather than a definite nucleotide (`R` is A-or-G) \u2014 an uncertainty it recorded, and expanding it would invent defining variants it never stated. e.g. *2=R, *2=R, *2=R (+2 more).",
+   "CYP2C19: --allele kept 3 allele(s) ['*1', '*17', '*2'] (`*1` is always kept, and so is CPIC's `Reference` where it publishes one) \u2014 6 of 666 diplotype(s) drafted; the rest name an allele outside the set.",
+   "CYP2C19: 6 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*17=n/a, *1/*2=n/a (+3 more).",
+   "CYP2C19: 3 defining position(s) of *2 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 3 newly logged to logs/authoring.log, 0 already there). Without the row a matcher can read the position as the reference base, which is wrong for an ambiguity code (CPIC's `R` is A or G): say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for CYP2C19 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "cyp2c19_alleles_2_17_0_48_60": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs12769205",
+    "start": 94775367
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs58973490",
+    "start": 94775507
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs3758581",
+    "start": 94842866
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r99_c19filter_0.48.60",
+  "tables": [
+   {
+    "added": 46,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 3,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 6,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C19: 5 defining allele(s) skipped \u2014 CPIC records an IUPAC ambiguity code rather than a definite nucleotide (`R` is A-or-G) \u2014 an uncertainty it recorded, and expanding it would invent defining variants it never stated. e.g. *2=R, *2=R, *2=R (+2 more).",
+   "CYP2C19: --allele kept 3 allele(s) *17, *2, *38 (including CPIC reference *38) \u2014 6 of 666 diplotype(s) drafted; the rest name an allele outside the set.",
+   "CYP2C19: 6 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *17/*17=n/a, *17/*38=n/a, *2/*17=n/a (+3 more).",
+   "CYP2C19: 3 defining position(s) of *2 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 3 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: wrong for the 3 given as an ambiguity code (CPIC's `R` is A or G). Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for CYP2C19 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "cyp2c19_full": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs12769205",
+    "start": 94775367
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs58973490",
+    "start": 94775507
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "R",
+    "gene": "CYP2C19",
+    "haplotype": "*2",
+    "reason": "ambiguity",
+    "rsid": "rs3758581",
+    "start": 94842866
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "M",
+    "gene": "CYP2C19",
+    "haplotype": "*35",
+    "reason": "ambiguity",
+    "rsid": "rs17882687",
+    "start": 94762760
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "Y",
+    "gene": "CYP2C19",
+    "haplotype": "*4",
+    "reason": "ambiguity",
+    "rsid": "rs12248560",
+    "start": 94761900
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r97_c19",
+  "tables": [
+   {
+    "added": 132,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 49,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 666,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C19: 5 defining allele(s) skipped \u2014 CPIC records an IUPAC ambiguity code rather than a definite nucleotide (`R` is A-or-G) \u2014 an uncertainty it recorded, and expanding it would invent defining variants it never stated. e.g. *2=R, *2=R, *2=R (+2 more).",
+   "CYP2C19: 666 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*10=n/a, *1/*11=n/a (+663 more).",
+   "CYP2C19: 5 defining position(s) of *2, *4, *35 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 5 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: wrong for the 5 given as an ambiguity code (CPIC's `R` is A or G). Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for CYP2C19 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "cyp2c9_mixed_reasons": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "10",
+    "cpic_allele": "S",
+    "gene": "CYP2C9",
+    "haplotype": "*36",
+    "reason": "ambiguity",
+    "rsid": "rs28371686",
+    "start": 94981301
+   },
+   {
+    "chrom": "10",
+    "cpic_allele": "DELT",
+    "gene": "CYP2C9",
+    "haplotype": "*85",
+    "reason": "notation",
+    "rsid": null,
+    "start": 94949163
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r97_c9",
+  "tables": [
+   {
+    "added": 187,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 94,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 2850,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C9: 1 defining allele(s) skipped \u2014 CPIC records an IUPAC ambiguity code rather than a definite nucleotide (`R` is A-or-G) \u2014 an uncertainty it recorded, and expanding it would invent defining variants it never stated. e.g. *36=S.",
+   "CYP2C9: 2184 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*10=n/a, *1/*17=n/a, *1/*18=n/a (+2181 more).",
+   "CYP2C9: 2 defining position(s) of *36, *85 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 2 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: wrong for the 1 given as an ambiguity code (CPIC's `R` is A or G), and right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for CYP2C9 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "nudt15_full": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(3)",
+    "gene": "NUDT15",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "DEL",
+    "gene": "NUDT15",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs777311140",
+    "start": 48037826
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(3) OR GAGTCG(4)",
+    "gene": "NUDT15",
+    "haplotype": "*3",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(4)",
+    "gene": "NUDT15",
+    "haplotype": "*6",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(2)",
+    "gene": "NUDT15",
+    "haplotype": "*9",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r97_nudt15",
+  "tables": [
+   {
+    "added": 40,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 23,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 276,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 alternatives (`X OR Y`, or a `;`-separated list) \u2014 an uncertainty CPIC recorded, like an IUPAC code, and spelling one of them would state a definition CPIC did not. e.g. *3=GAGTCG(3) OR GAGTCG(4).",
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "NUDT15: 276 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*10=n/a, *1/*11=n/a (+273 more).",
+   "NUDT15: 5 defining position(s) of *1, *3, *6, *9 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 5 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: right for the 5 given as a notation only where CPIC's value there is the reference. Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for NUDT15 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "nudt15_log_not_utf8_0_48_59": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": null,
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r98_badlog_0.48.59",
+  "tables": [
+   {
+    "added": 40,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 23,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 276,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 alternatives (`X OR Y`, or a `;`-separated list) \u2014 an uncertainty CPIC recorded, like an IUPAC code, and spelling one of them would state a definition CPIC did not. e.g. *3=GAGTCG(3) OR GAGTCG(4).",
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "NUDT15: 276 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*10=n/a, *1/*11=n/a (+273 more).",
+   "NUDT15: the draft stands, but the positions it left out could not be traced ('utf-8' codec can't decode byte 0xff in position 33: invalid start byte); `dropped_positions` is null, not empty.",
+   "No drug was named, so no recommendation for NUDT15 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "nudt15_log_not_utf8_0_48_60": {
+  "raw_error_text": "Error calling tool 'draft_from_cpic': 'utf-8' codec can't decode byte 0xff in position 33: invalid start byte"
+ },
+ "nudt15_logs_unwritable_555": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(3)",
+    "gene": "NUDT15",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "DEL",
+    "gene": "NUDT15",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs777311140",
+    "start": 48037826
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(3) OR GAGTCG(4)",
+    "gene": "NUDT15",
+    "haplotype": "*3",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(4)",
+    "gene": "NUDT15",
+    "haplotype": "*6",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   },
+   {
+    "chrom": "13",
+    "cpic_allele": "GAGTCG(2)",
+    "gene": "NUDT15",
+    "haplotype": "*9",
+    "reason": "notation",
+    "rsid": "rs746071566",
+    "start": 48037784
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r97_f324",
+  "tables": [
+   {
+    "added": 40,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 23,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 276,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 alternatives (`X OR Y`, or a `;`-separated list) \u2014 an uncertainty CPIC recorded, like an IUPAC code, and spelling one of them would state a definition CPIC did not. e.g. *3=GAGTCG(3) OR GAGTCG(4).",
+   "NUDT15: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "NUDT15: 276 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*10=n/a, *1/*11=n/a (+273 more).",
+   "NUDT15: 5 defining position(s) of *1, *3, *6, *9 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; not logged: logs/authoring.log could not be written ([Errno 13] Permission denied: '<SPEC>/r97_f324/logs/authoring.log')). Without the row a matcher reads the position as the reference base: right for the 5 given as a notation only where CPIC's value there is the reference. Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for NUDT15 was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "tpmt_alleles_3A_0_48_59": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "6",
+    "cpic_allele": "DEL",
+    "gene": "TPMT",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs759836180",
+    "start": 18149032
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r99_tpmtfilter_0.48.59",
+  "tables": [
+   {
+    "added": 46,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 2,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 3,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "TPMT: --allele kept 2 allele(s) ['*1', '*3A'] (`*1` is always kept, and so is CPIC's `Reference` where it publishes one) \u2014 3 of 1225 diplotype(s) drafted; the rest name an allele outside the set.",
+   "TPMT: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "TPMT: 3 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*3A=n/a, *3A/*3A=n/a.",
+   "TPMT: 1 defining position(s) of *1 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 1 newly logged to logs/authoring.log, 0 already there). Without the row a matcher can read the position as the reference base, which is wrong for an ambiguity code (CPIC's `R` is A or G): say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for TPMT was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "tpmt_alleles_3A_0_48_60": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "6",
+    "cpic_allele": "DEL",
+    "gene": "TPMT",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs759836180",
+    "start": 18149032
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r99_tpmtfilter_0.48.60",
+  "tables": [
+   {
+    "added": 46,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 2,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 3,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "TPMT: --allele kept 2 allele(s) *1, *3A (including CPIC reference *1) \u2014 3 of 1225 diplotype(s) drafted; the rest name an allele outside the set.",
+   "TPMT: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "TPMT: 3 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*3A=n/a, *3A/*3A=n/a.",
+   "TPMT: 1 defining position(s) of *1 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 1 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for TPMT was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ },
+ "tpmt_full": {
+  "candidates": null,
+  "declared_use": "non_commercial",
+  "dropped_positions": [
+   {
+    "chrom": "6",
+    "cpic_allele": "DEL",
+    "gene": "TPMT",
+    "haplotype": "*1",
+    "reason": "notation",
+    "rsid": "rs759836180",
+    "start": 18149032
+   }
+  ],
+  "dry_run": false,
+  "next_step": "Curate the stubbed cells \u2014 genotype, state, weight, conclusion are yours \u2014 then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "on_this_surface": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "skipped": false,
+  "source": "cpic",
+  "source_findings": [],
+  "spec_dir": "<SPEC>/r97_tpmt",
+  "tables": [
+   {
+    "added": 95,
+    "already_present": 0,
+    "csv": "haplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 49,
+    "already_present": 0,
+    "csv": "allele_function.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "added": 1225,
+    "already_present": 0,
+    "csv": "diplotypes.csv",
+    "differences": [],
+    "differs": 0,
+    "invalid": 0,
+    "repeated_in_batch": 0,
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "TPMT: 1 defining allele(s) in CPIC's notation not spelled \u2014 a bare `DEL`, which names no bases and so has nothing to spell; it stays skipped by the RM253 decision. e.g. *1=DEL.",
+   "TPMT: 1225 diplotype(s) carry no numeric activity score \u2014 CPIC records them as not scored, so the cell is simply empty. e.g. *1/*1=n/a, *1/*10=n/a, *1/*11=n/a (+1222 more).",
+   "TPMT: 1 defining position(s) of *1 have no haplotypes.csv row (`dropped_positions` lists each with the value CPIC gave; 1 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README until upstream's table of open positions ships (compiler RM669).",
+   "No drug was named, so no recommendation for TPMT was drafted: the rows give each diplotype's phenotype and nothing about any drug. Run again with `drugs` to add them, one set of rows per clinical context."
+  ],
+  "withheld": {}
+ }
+}

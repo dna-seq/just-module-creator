@@ -139,3 +139,33 @@ lane. Install it with `cache pull --only dbsnp_history`."*
 
 F315 is unaffected and still open: the `rsid_currency` record this warning points at still carries `detail: null`
 on what we install (upstream's fix is enricher 0.13.1, S256/RM662, not in our lock).
+
+## Recheck on 0.48.60 (2026-12-24 11:41-11:47Z): F315 is fixed, measured against 0.48.59
+
+The online re-run F315 was waiting for. Fresh copies of this directory, `enrich_module(offline=false)` through
+each installed copy's own stdio server, the `ensembl_variations`, `dbsnp_history` and `clinvar` lanes pointed at
+the real cache read-only (`JUST_DNA_*_CACHE`) with `JUST_DNA_PIPELINES_CACHE_DIR` on a scratch path. Nothing in
+`/just-dna-cache` was newer afterwards. Both answers and both `verification.json` record sets are in
+`f315_0_48_60.json`.
+
+| `rsid_currency` record | 0.48.59 (enricher 0.13.0) | 0.48.60 (enricher 0.13.1) |
+|---|---|---|
+| `subjects` / `findings` | 2 / 2 | 2 / 2 |
+| `detail` | `null` | **`"1 merged: rs332 → rs121909001; 1 withdrawn: rs2152382691"`** |
+
+Both rows are named, and each is named with what happened to it. The compile's *"Read the record's `detail` for
+which rows"* now has something to read, so **F315's symptom is gone on what we install** (upstream's S256 /
+RM662, released as 0.13.1). Same machine, same two rows, same hour: the only thing that moved is the enricher.
+
+**Seen, not filed.** The record's own `release` is `null` on both copies, while the same run's warning names the
+snapshot that answered (*"dbSNP retracted rs2152382691 (fetched_at 2026-12-24, dbsnp_history_release
+dbsnp_157)"*). Eight of the nine records in this file leave `release` null and only `clinical_significance`
+fills it (`clinvar_2026-12-08`), so the field is not generally filled, and this check mixes a live dbSNP answer
+with a lane verdict — what upstream means by one release string there is not something this probe can state. It
+is written down here so the next reader does not have to re-measure it.
+
+**S256's other half is read, not run.** The release also claims the `variant_impact` record names its rows.
+This module writes no such record (`records` holds `clinical_significance`, `dataset_currency`,
+`evidence_status_currency`, `genome_build_agreement`, `placement_agreement`, `published_refutation`,
+`reference_allele`, `rsid_coordinate_agreement`, `rsid_currency`), so that half of the claim is unmeasured here
+and wants a module with impact rows.
