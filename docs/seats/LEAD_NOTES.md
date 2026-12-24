@@ -4,6 +4,18 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-24 ~03:10 CET (october lead, session 0510c34b, reset after this), the person away:**
+
+- **0.48.59 cutting** (`scripts/release.sh`, log `data/interim/release_0.48.59.log`): registry 0.43 adopted (ledger
+  `docs/adoption/REGISTRY_0_43.md` exit 0, floor `>=0.43.0`), RM184 (#19, `draft_from_cpic`'s `dropped_positions`,
+  moved to history), F322 (moved to resolved). Liaison told (654528756): answer #19 at the tag, add an RM658 row.
+- **Owed after the tag**: post in `releases` for the tester (probe `dropped_positions` on a real CYP2C19 draft,
+  `verify_caches` on the F322 asset states, `registry_caches(target="test")` for `closed_because` once both
+  instances serve 0.43); read both `/api/v1/version` and say in the changelog what was seen live.
+- **Worktrees** `adopt-registry-0.43`, `build-rm184`, `build-f322` are merged: remove after the tag
+  (`git worktree remove` + `git branch -d`).
+- **The catalog group's size** (`toolbox.py`) was re-measured to 7564; it sat near its 20 % edge before.
+
 **State at 2026-12-24 ~01:30 CET (october lead, session b1b2500b, reset after this), the person present:**
 
 - **Released tonight**: 0.48.54 (just-dna 0.13 + registry 0.42, RM180, RM183), 0.48.55 (#18: a contract refusal
