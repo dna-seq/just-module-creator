@@ -674,8 +674,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         than queried, and `"commercial"` is refused outright. Four more legs, also off:
         `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
         terms, so `declared_use` again), `variant_impact` (AlphaGenome's snapshot scores;
-        with `impact_threshold`, a row too close to it is named and left undecided, since
-        the registry asks the Atlas nothing: `check_variant_impact` here does) and `litvar`
+        with `impact_threshold`, a row too close to it is named and left undecided: a
+        threshold slightly off that value decides it) and `litvar`
         (papers per locus).
         """
         token = await resolve_api_key(ctx, settings, target, namespace)

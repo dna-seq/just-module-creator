@@ -10,7 +10,9 @@ on our side, so agents in sibling repos are not surprised.
   tables were drafted from, the publisher's word, three states never coalesced, no newer-release inference);
   `registry_caches` names each closed live leg with the instance's `closed_because` (S46; a 0.42 client dropped the
   field); the licensing dossier asks a hand-added `annotation` row for its `dataset`; `registry_check`'s description
-  no longer says the registry asks the Atlas about a row near `impact_threshold` (it never did). A plan the instance
+  no longer says the registry asks the Atlas about a row near `impact_threshold` (it never did), and
+  `check_variant_impact`'s `refined` no longer says "resolved": upstream drops the score the Atlas returns (compiler
+  RM658, open), so a refined variant's side of the threshold is unknown. A plan the instance
   answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Not yet seen live: both fields
   arrive once the instances serve 0.43; the tests are guards built from upstream's installed models.
 

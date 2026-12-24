@@ -5458,8 +5458,10 @@ class VariantImpactReport(BaseModel):
     )
     refined: list[str] = Field(
         default_factory=list,
-        description="Straddling variants the Atlas resolved. The rest of `straddling` are in "
-        "`unanswered` with their reason.",
+        description="Straddling variants the Atlas answered with a score. Upstream keeps the "
+        "label and drops the score (compiler RM658, open), so which side of `threshold` a "
+        "refined variant falls on is not known here; a threshold no knot straddles decides it. "
+        "The rest of `straddling` are in `unanswered` with their reason.",
     )
     unanswered: list[UnansweredVariant] = Field(default_factory=list)
     unanswered_by_reason: dict[str, int] = Field(default_factory=dict)

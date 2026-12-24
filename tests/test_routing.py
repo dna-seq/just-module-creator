@@ -2388,10 +2388,11 @@ async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
 
 
 async def test_a_plan_the_instance_skipped_says_its_own_outcome(monkeypatch, make_client, tmp_path):
-    """Registry 0.43 (S46): a box with the Atlas switched on and no client now answers the
-    expression pass `skipped` with `closed_because`'s sentence, where 0.42 answered `failed`.
-    The plan's outcome still leads the step, in the instance's words. The sentence is
-    upstream's own producer's (`leg_closed_because`), so a rewording there reaches here."""
+    """Registry 0.43 (S46): a closed Atlas leg answers the expression pass `skipped` with
+    `closed_because`'s sentence (on the polygon, switched on with no client, 0.42 answered
+    `failed`). The plan's outcome still leads the step, in the instance's words. The sentence
+    here is upstream's producer's for a switched-off leg (`leg_closed_because`): the other arm
+    needs an enricher without its Atlas client, which this environment's may not be."""
     (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
     reason = registry_passes.leg_closed_because(
         registry_config.Settings(proxy_alphagenome=False), "alphagenome"
