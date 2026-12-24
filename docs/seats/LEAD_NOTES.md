@@ -4,16 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-23 ~21:45 CET (october lead, session b1b2500b), the person present:**
+**State at 2026-12-24 ~01:30 CET (october lead, session b1b2500b, reset after this), the person present:**
 
-- **0.48.54 released** (merge `d1248572`, bump `ed439304`, tag pushed, reinstalled, fto_bmi strict through the
-  install): just-dna 0.13 and registry 0.42 adopted, every ledger exit 0, pyright clean (RM183). RM180 and RM183 in
-  history, F191 resolved (`119c7531`). Posted in `releases` (654447531): the tester probes the 0.42 fields live; the
-  liaison closes its rows and issue #9.
-- `scripts/move_finding.py` misses a status written `**Status:** **open...` (bold inside); F191 was normalised by
-  hand first. Filler, unattended: accept the inner bold.
-- Re-run the S256 asset (F315) once enricher 0.13.1 is in our lock (RM662, RM659, RM601's derivation record).
-- Watchdog restarted for the issues watch (seat table b0d59f9e).
+- **Released tonight**: 0.48.54 (just-dna 0.13 + registry 0.42, RM180, RM183), 0.48.55 (#18: a contract refusal
+  names both formats and which side moves), 0.48.56 (D6: registry client uncapped), 0.48.57 (F317, F318), 0.48.58
+  (F320, F321, F317's recheck). Each posted in `releases`.
+- **Next**: registry 0.43.0 (PyPI, format stays 0.13; deploy expected 03:00 CET): ledger
+  `docs/adoption/REGISTRY_0_43.md`, `drafted_from` parity, `closed_because` in `CachesReport.proxy_live_legs`'
+  description; the liaison's `liaison/registry-0.43.0` is the lock bump. Then RM184 (`unattended`).
+- **The person's even-minor pins** wait on compiler S258 (desk #972) and registry S47; one-minor pins until then.
+- **Release race**: the tester pushes docs during the 30-min suite; a docs/assets-only push is merged and pushed
+  without a third suite (no test walks `assets/` or reads the real `dogfooding.md`). Run every suite with
+  `UV_CACHE_DIR=$HOME/.cache/uv`: on `/data` the two Codex cold-install tests time out.
+- `scripts/move_finding.py` misses `**Status:** **open...` (bold inside); filler, unattended.
 
 **State at 2026-12-23 ~21:20 CET (october lead, session 0629aa75, reset after this), the person present:**
 
