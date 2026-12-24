@@ -1494,7 +1494,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         `directional_claims_without_studies` (a claim with no paper behind it),
         `sidecar_rows_nothing_authors` (a derived row for a variant no table names),
         `haplotype_sites_without_ref` (a haplotype site with no reference base, and
-        the haplotypes and pairs it leaves unplaceable) and `derivations_changed_since`
+        the haplotypes and pairs it leaves unplaceable), `indels_not_left_aligned` (an
+        indel the enricher found spelled right of its leftmost position, which a
+        position join misses) and `derivations_changed_since`
         (derived tables a later enricher derives differently; needs `enriched_with`,
         the release last enriched with, e.g. `0.9.0`). `fill` adds a per-column fill
         count for every authored table: data rather than a decision.
