@@ -15,13 +15,25 @@ punch through. Containment is ``JMC_WORKSPACE``.
 from __future__ import annotations
 
 import inspect
+import os
 import re
 from importlib import metadata
 from pathlib import Path
 
+import httpx
+import just_dna_enricher
+import just_dna_enricher.locations as locations
 import pytest
-from conftest import offline_settings  # tests/ is on sys.path via pytest rootdir
+from conftest import (
+    _ECOSYSTEM_VARS,
+    _ENV_PREFIX,
+    CACHE_BASE_VAR,
+    CACHE_LANES,
+    _refuse_dotenv,
+    offline_settings,  # tests/ is on sys.path via pytest rootdir
+)
 from fastmcp.exceptions import ToolError
+from just_dna_registry import generate_install_id, validate_install_id
 from pydantic import BaseModel
 
 from just_module_creator import models
@@ -29,6 +41,7 @@ from just_module_creator.auth import GATED_TOOLS, resolve_install_id
 from just_module_creator.server import INSTRUCTIONS, build_server
 from just_module_creator.settings import Settings
 from just_module_creator.toolbox import CORE
+from just_module_creator.tools._shared import offline_for
 
 # The authoring loop an agent cannot work without.
 AUTHORING_LOOP = {
@@ -329,7 +342,6 @@ async def test_an_illegal_account_name_is_refused_before_any_socket(make_client,
     wasted, and the message has to name the pattern — "lowercase,
     hyphen-separated" reads as a style preference rather than a hard reject.
     """
-    import httpx
 
     def explode(*args, **kwargs):
         raise AssertionError("a socket was opened for a name that could be rejected locally")
@@ -366,7 +378,6 @@ async def test_a_ground_install_id_satisfies_upstreams_own_validator():
 
     Hermetic: proof-of-work is CPU only and opens no socket.
     """
-    from just_dna_registry import generate_install_id, validate_install_id
 
     assert validate_install_id(generate_install_id())
 
@@ -426,7 +437,6 @@ async def test_the_offline_check_runs_before_any_client_is_constructed(make_clie
     not free any more, so this proves the refusal happens before httpx is touched
     rather than trusting that it does.
     """
-    import httpx
 
     def explode(*args, **kwargs):
         raise AssertionError("a socket was opened under JMC_OFFLINE")
@@ -438,8 +448,6 @@ async def test_the_offline_check_runs_before_any_client_is_constructed(make_clie
 
 
 async def test_a_call_argument_cannot_override_the_offline_ceiling():
-    from just_module_creator.tools._shared import offline_for
-
     strict = offline_settings()
     assert offline_for(strict, requested=False) is True  # ceiling wins
     lenient = Settings(offline=False, _env_file=None)  # type: ignore[call-arg]
@@ -498,7 +506,6 @@ async def test_server_boots_with_no_environment(monkeypatch):
     """Authoring needs no registry account, so a bare env must never fail."""
     for var in ("JMC_API_KEY", "REGISTRY_TOKEN", "JMC_OFFLINE"):
         monkeypatch.delenv(var, raising=False)
-    from just_module_creator.server import build_server
 
     assert build_server() is not None
 
@@ -522,7 +529,6 @@ def test_a_bare_settings_reads_no_developer_configuration() -> None:
     credential. Asserted on the bare constructor on purpose: `offline_settings()`
     was never the problem, the constructions that bypass it were.
     """
-    from just_module_creator.settings import Settings
 
     bare = Settings()
 
@@ -539,7 +545,6 @@ def test_the_repo_really_does_hold_a_dotenv_for_that_test_to_be_meaningful() -> 
     clone. It records which case ran, so a green suite cannot be mistaken for proof
     that the leak is closed when there was nothing to leak.
     """
-    from pathlib import Path
 
     dotenv = Path(__file__).resolve().parent.parent / ".env"
     if not dotenv.exists():
@@ -562,9 +567,6 @@ def test_the_clear_list_covers_every_variable_settings_reads() -> None:
     explicitly: they are read by code we do not control, which is the side where a
     missing entry is invisible.
     """
-    from conftest import _ECOSYSTEM_VARS, _ENV_PREFIX
-
-    from just_module_creator.settings import Settings
 
     # An empty prefix would make the derivation produce bare names that clear nothing,
     # silently. Fail here instead.
@@ -583,7 +585,6 @@ def test_the_clear_list_covers_every_variable_settings_reads() -> None:
     # by naming the fourteen, which would rebuild the hand-kept list upstream retired,
     # but by asserting the derivation still covers what the registry declares. A lane
     # added upstream must arrive here on its own.
-    from conftest import CACHE_BASE_VAR, CACHE_LANES
 
     declared = {lane.env_var for lane in CACHE_LANES} | {CACHE_BASE_VAR} - {""}
     assert declared <= set(_ECOSYSTEM_VARS), (
@@ -613,11 +614,6 @@ async def test_building_a_server_cannot_repopulate_the_environment_from_dotenv()
     Asserted over `build_server` rather than over the loader, because the loader is an
     implementation detail of a package we do not own and the property is about ours.
     """
-    import os
-
-    from conftest import _ECOSYSTEM_VARS, offline_settings
-
-    from just_module_creator.server import build_server
 
     before = {var: os.environ.get(var) for var in _ECOSYSTEM_VARS}
     assert before.get("JMC_TEST_API_KEY") is None  # the fixture ran
@@ -640,8 +636,6 @@ def test_the_dotenv_sweep_actually_finds_the_loader_that_broke_this():
     the ones the sweep reaches, and what it holds is the refusal rather than the real
     loader. Named explicitly because this is the concrete case that failed.
     """
-    import just_dna_enricher.locations as locations
-    from conftest import _refuse_dotenv
 
     assert vars(locations)["load_dotenv"] is _refuse_dotenv
 
@@ -812,7 +806,6 @@ def _installed_drafters() -> set[str]:
     enumeration breaks, which is the failure that would otherwise read as "upstream
     ships no drafters" and pass everything.
     """
-    import just_dna_enricher
 
     root = Path(just_dna_enricher.__file__).parent
     return {path.stem for path in root.glob("*_draft.py")}
