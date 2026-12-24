@@ -14,6 +14,40 @@ is usable, and what is missing.
 
 ---
 
+## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
+
+**Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
+key · **Severity:** medium (the Atlas leg is the documented half of the tool, and on round thresholds it never
+fires; the author is told `decided` either way) · **Status:** open, ours. Asset `assets/avi_knot_straddle`,
+answers in `answers_0_48_60.json`.
+
+**One — the threshold cannot be aimed from our surface.** The docstring says *"With a PHRED `threshold`, only
+the variants whose score interval spans it are asked of the AlphaGenome Atlas"*. On this snapshot
+`avi_knots.parquet` holds 41,474 knots, of which **2,001** have `phred_lo < phred_hi`; the widest of those
+intervals is about **0.0007** PHRED. Every other knot is a point, and a point spans nothing. Measured beside
+it: thresholds 1, 5, 10, 20 and 30 on `assets/longevity_2026` (19 rows, 16 scored alleles) each answered
+`straddling: []`, so no request was ever put and the report said `decided` without saying the threshold could
+not have straddled anything. The threshold that does straddle (2.8016, inside the knot at `raw_score_e5 -230`,
+PHRED 2.80137-2.80194) was found by reading the snapshot's parquet **outside the tool**: `VariantImpactReport`
+returns no score, no knot and no interval, so nothing on the surface leads an author to a number that works.
+What would close it: say in the report (or in `next_step`) that the threshold given lies in no knot's
+interval, and give the author a way to see a row's interval.
+
+**Two — the skip key says `offline` on a run that was not.** With the straddling row, `offline: true` and
+`offline` unset-with-no-key differ in our answer (`unanswered_by_reason` `{"offline": 1}` against
+`{"no_client": 1}`) and in the record's `detail`, but both write `skipped: "offline"` into `verification.json`,
+and our `next_step` ends *"Recorded as skipped (`offline`)"* on both. The typed key is upstream's deliberate
+choice (`just_dna_enricher/alphagenome_check.py`, the comment citing RM242); the sentence that repeats it
+without the discriminator our own field carries is ours. The upstream half is a question for the liaison, not
+an F#.
+
+**Not a finding, and measured here:** S256's `variant_impact` half. With a straddling row both arms write a
+`detail` naming the count, the threshold and the reason, which is RM662 in enricher 0.13.1 working — and it
+could have failed, since before 0.13.1 that `detail` was null. The morning's note that the half was
+unreachable was true of the inputs we had, not of the fix.
+
+---
+
 ## F326 — `remote_derive`'s plan tells an author to run an interval the same instance has just said it will refuse, and the refusal then sends them to a tool that answers green
 
 **Found:** 2026-12-24 20:29-20:40Z, tester, plugin 0.48.60, installed copy, polygon (registry 0.43.6, alphagenome

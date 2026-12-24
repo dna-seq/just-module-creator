@@ -115,6 +115,24 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.60, third pass — the straddle built, S256's impact half measured at last, F327 filed (2026-12-24
+22:39-22:50Z).** Installed copy 0.48.60, enricher 0.13.1, AVI snapshot 2026-08-27 read-only, no Atlas key.
+Asset `assets/avi_knot_straddle` (`answers_0_48_60.json`), fixtures `data/interim/r101_avi`, `r102_straddle`.
+
+- **The input the second pass lacked.** A straddle needs a threshold inside a knot the table cannot pin: 2,001
+  of 41,474 knots have an interval at all, each about 0.0007 PHRED wide. Thresholds 1, 5, 10, 20 and 30 on
+  `assets/longevity_2026` (16 scored alleles) all answered `straddling: []`. The one that works, 2.8016 for
+  `rs2151621660` (chr16:53767092 A>G, knot `raw_score_e5 -230`, PHRED 2.80137-2.80194), was found by reading
+  `avi_knots.parquet` outside the tool — the report returns no score, knot or interval. **F327, half one.**
+- **S256's `variant_impact` half holds, and could have failed.** Both arms write a `detail` naming the count,
+  the threshold and the reason (RM662, enricher 0.13.1); before 0.13.1 it was null. The morning's
+  "unreachable" was true of the inputs, not of the fix — corrected in the bullet below and in the asset.
+- **F327, half two:** `offline: true` and online-without-a-key differ in our `unanswered_by_reason`
+  (`offline` against `no_client`) and in the record's `detail`, but both write `skipped: "offline"` and our
+  `next_step` says *"Recorded as skipped (`offline`)"* for both. The typed key is upstream's deliberate choice
+  (`alphagenome_check.py`, the comment citing RM242); the repeated sentence is ours. Upstream's half went to
+  the liaison as a question, not an F#.
+
 **v0.48.60, second pass — F326 filed, the plan's minutes and the server's cap measured, S256's impact half
 still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdio server, polygon on registry
 0.43.6. No new release since the morning round; this is the unmeasured list, worked down.
@@ -133,7 +151,9 @@ still out of reach (2026-12-24 20:26-20:40Z).** Installed copy 0.48.60, own stdi
 - **S256's `variant_impact` half: recorded as unreachable, not as a pass.** `check_variant_impact` offline and
   with `threshold=3.0` on `fto_bmi` both write `findings: 0, detail: null` — but all three finding kinds are
   raised inside the Atlas refinement and the threshold run had `straddling: []`, so nothing was asked and the
-  run could not have failed. It needs a straddling row and a key. The committed sentence saying the record
+  run could not have failed. It needs a straddling row and a key. **Corrected the same evening (the third
+  pass above): a straddling row needs no key, and with one the half is measured — `detail` is written on
+  both arms.** The committed sentence saying the record
   "wants a module with impact rows" was wrong about which tool writes it and is corrected in the asset.
 - **The liaison settled the `release` null question** (654685032): null by design at the rsID-currency arm,
   the lane's build number belongs in the warning. Not re-raised; their note carries the docs half.

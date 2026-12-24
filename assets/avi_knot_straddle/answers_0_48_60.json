@@ -1,0 +1,88 @@
+{
+  "probe": "a knot that straddles the threshold, and what the two arms record",
+  "when_utc": "2026-12-24T22:47Z and 22:49Z (both arms re-run for this file)",
+  "plugin": "0.48.60 (installed copy), just-dna-enricher 0.13.1",
+  "avi_snapshot": {
+    "dataset": "2026-08-27",
+    "lane": "/just-dna-cache/alphagenome_avi (read-only)"
+  },
+  "how_the_straddle_was_built": {
+    "knots_total": 41474,
+    "knots_with_an_interval": 2001,
+    "widest_interval_phred": 0.0007,
+    "chosen_knot": {
+      "raw_score_e5": -230,
+      "n": 675384,
+      "phred_lo": 2.80137,
+      "phred_hi": 2.80194
+    },
+    "threshold_used": 2.8016,
+    "variant": "rs2151621660, chr16:53767092 A>G (GRCh38), placed by enrich_module from the local ensembl lane"
+  },
+  "arms": {
+    "offline_true": {
+      "spec_dir": "/sources/just-module-creator/.worktrees/tester-f272/data/interim/r102_straddle/a_off",
+      "subjects": 1,
+      "decided": [
+        "rs2151621660"
+      ],
+      "straddling": [
+        "rs2151621660"
+      ],
+      "refined": [],
+      "unanswered": [
+        {
+          "variant": "rs2151621660",
+          "reason": "offline"
+        }
+      ],
+      "unanswered_by_reason": {
+        "offline": 1
+      },
+      "findings": [],
+      "threshold": 2.8016,
+      "dataset": "2026-08-27",
+      "mode": "best_effort",
+      "skipped": "offline",
+      "recorded_at": "2026-12-24T22:49:53Z",
+      "record_unchanged": false,
+      "warnings": [
+        "1 variant(s) sit inside a knot spanning PHRED 2.8016 and were not refined: --offline. That is nobody-asked, not a decision \u2014 the local artifact cannot resolve them and nothing was recorded either way."
+      ],
+      "attested": true,
+      "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 offline). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`)."
+    },
+    "offline_false_no_atlas_key": {
+      "spec_dir": "/sources/just-module-creator/.worktrees/tester-f272/data/interim/r102_straddle/a_live",
+      "subjects": 1,
+      "decided": [
+        "rs2151621660"
+      ],
+      "straddling": [
+        "rs2151621660"
+      ],
+      "refined": [],
+      "unanswered": [
+        {
+          "variant": "rs2151621660",
+          "reason": "no_client"
+        }
+      ],
+      "unanswered_by_reason": {
+        "no_client": 1
+      },
+      "findings": [],
+      "threshold": 2.8016,
+      "dataset": "2026-08-27",
+      "mode": "best_effort",
+      "skipped": "offline",
+      "recorded_at": "2026-12-24T22:50:09Z",
+      "record_unchanged": false,
+      "warnings": [
+        "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no Atlas client was supplied. Pass an ALPHAGENOME_API_KEY, or accept the interval the knot table publishes \u2014 which is the honest answer for those rows either way."
+      ],
+      "attested": true,
+      "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_client). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`)."
+    }
+  }
+}
