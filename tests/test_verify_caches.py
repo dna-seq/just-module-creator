@@ -9,6 +9,7 @@ Hub, which is the network) are upstream's own dataclasses, stubbed.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -201,3 +202,47 @@ async def test_the_tool_asks_for_lanes_and_refuses_offline(make_client) -> None:
     async with make_client(offline_settings()) as client:
         with pytest.raises(ToolError, match="JMC_OFFLINE"):
             await client.call_tool("verify_caches", {"lanes": ["civic"]})
+
+
+_F322_STATES = json.loads(
+    (Path(__file__).parent.parent / "assets/cache_lane_states_0_42/verify_caches_0_48_58.json")
+    .read_text(encoding="utf-8")
+)["verify_caches"]
+
+
+@pytest.mark.parametrize("state", sorted(_F322_STATES))
+def test_an_unreadable_lane_is_said_in_every_branch_and_at_its_real_width(state) -> None:
+    """F322: the tester's eight answers from 0.48.58 (`assets/cache_lane_states_0_42`), each a real
+    `verify_caches` call on a `cp -a` copy with one file, a directory or a record made unreadable.
+    The sentence used to live in the no-damage arm (damage anywhere hid an unread lane) and said
+    "no file in it was compared" where its own answer carried `equal: 1`."""
+    recorded = _F322_STATES[state]
+    rows = [LaneVerification.model_validate(lane) for lane in recorded["lanes"]]
+    report = caches_tool._report(rows)
+    assert report.intact == recorded["intact"], "the verdict is not what moved"
+    unreadable = [r for r in rows if r.lane_state == "unreadable"]
+    if not unreadable:
+        assert "unreadable" not in report.next_step
+        return
+    assert report.next_step.startswith(unreadable[0].lane), "the host's own repair leads"
+    for row in unreadable:
+        compared = sum(n for answer, n in row.answers.items() if answer != "cannot_say")
+        if compared:
+            assert f"{row.lane} was read in part ({compared} file(s) compared" in report.next_step
+            assert f"{row.lane} could not be read, so no file" not in report.next_step
+        else:
+            whole = f"{row.lane} could not be read, so no file in it was compared"
+            assert whole in report.next_step
+    for row in rows:
+        if row.answers.get("differs") or row.answers.get("missing"):
+            assert f"--repair --only {row.lane}" in report.next_step, "the damage is still said"
+            if row.lane_state == "unreadable":
+                assert "are floors" in report.next_step
+
+
+def test_the_f322_answers_cover_both_symptoms() -> None:
+    """The instrument: the asset holds a partly-read lane and an unread lane beside damage."""
+    assert {"damaged_file_unreadable", "second_lane_unreadable_this_one_damaged",
+            "mixed_one_file_unreadable_one_damaged", "readable_control_one_byte_flipped"} <= set(
+        _F322_STATES
+    )

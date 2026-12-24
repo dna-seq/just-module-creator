@@ -5,6 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **An unread cache lane is said whatever else the check found (F322)**: `verify_caches` now leads its step with the
+  lane it could not read in every branch, so damage in another lane, or in the same one, no longer hides it; a lane
+  read in part says how many files were compared instead of "no file was compared"; and a damaged lane with files
+  nobody could read calls its `differs` and `missing` floors. Tested on the tester's eight recorded answers.
+
 ## [0.48.58] — 2026-12-24
 
 - **A lane nobody could read is said as unknown, with the host's repair (F320)**: `verify_caches` now opens its step with a lane whose `lane_state` is `unreadable` (a permission error, say): nothing in it was compared, not damage and not absent, and the repair is the host's access, not a re-pull. `registry_caches`' note counts a lane this machine could not read apart from the lanes it holds, instead of letting "holds 18 of 20" read as two absent.
