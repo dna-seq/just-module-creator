@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.60] — 2026-12-24
+
 - **format, compiler and enricher 0.13.1 adopted** (the lock moves exactly the three; ledger
   `docs/adoption/INTEGRATION_0_13.md` read at `v0.13.1`, nothing owed). Two of ours land: an expression dry run
   prices a window inclusively (S255, HFE's 21 bases plan 63, as the Atlas answers), and the online `rsid_currency`
