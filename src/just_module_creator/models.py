@@ -2729,6 +2729,26 @@ class DraftedTable(BaseModel):
     written: bool = Field(description="False on a dry run.")
 
 
+class DroppedPosition(BaseModel):
+    """One star-allele defining position CPIC lists that the draft wrote no haplotype row for."""
+
+    gene: str
+    haplotype: str = Field(description="The haplotype, as the drafter names it (`*2`).")
+    rsid: str | None = None
+    chrom: str | None = None
+    start: int | None = Field(default=None, description="GRCh38, 1-based, as CPIC gives it.")
+    cpic_allele: str | None = Field(
+        default=None,
+        description="The value CPIC gives at the position, verbatim (`R` is A or G).",
+    )
+    reason: str | None = Field(
+        default=None,
+        description="Upstream's `unusable_allele_reason` for the value: `ambiguity`, `notation` "
+        "(a deletion, insertion or repeat the drafter could not spell this run), `symbolic`, "
+        "`unobservable`, `missing`; null when it names none.",
+    )
+
+
 class DraftResult(_NamesUpstreamCommands):
     """Outcome of drafting from a published source."""
 
@@ -2785,6 +2805,18 @@ class DraftResult(_NamesUpstreamCommands):
             "ClinVar only: `written` (into module_spec.yaml, read back, logged), `unchanged`, "
             "`withheld: <why>` (nothing written; an authored significance that differs from "
             "this run's is yours to settle), or `preview` on a dry run."
+        ),
+    )
+    dropped_positions: list[DroppedPosition] | None = Field(
+        default=None,
+        description=(
+            "CPIC only (RM184): the defining positions of the alleles this module holds that "
+            "no `haplotypes.csv` row carries, each with the value CPIC gave. `haplotypes.csv` "
+            "keeps no trace of them, and a matcher that reads an absent position as the "
+            "reference base reads the opposite of an ambiguity code. A real run logs each to "
+            "`logs/authoring.log` once; a dry run logs nothing. `[]`: every position is "
+            "drafted. **Null: not traced** (another source, a refused or skipped draft, or "
+            "upstream picked its own CPIC client)."
         ),
     )
     next_step: str = Field(description="What to do now.")

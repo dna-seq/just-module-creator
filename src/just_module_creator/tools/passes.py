@@ -70,7 +70,7 @@ from just_dna_enricher.clingen import (
 from just_dna_enricher.clinpgx import ClinPgxEnrichmentError
 from just_dna_enricher.clinpgx_draft import draft_pharm_variants
 from just_dna_enricher.clinvar_draft import DEFAULT_CLIN_SIG, ClinVarDraftError, draft_gene_panel
-from just_dna_enricher.cpic import CpicError
+from just_dna_enricher.cpic import CpicDefiningVariant, CpicError
 from just_dna_enricher.enrich import EnrichmentError, enrich
 from just_dna_enricher.expression import (
     MEASURED_SNVS_PER_SECOND,
@@ -143,6 +143,7 @@ from just_module_creator.models import (
     CatalogScoreAnswer,
     DraftedTable,
     DraftResult,
+    DroppedPosition,
     EnrichReport,
     ExpressionRanking,
     ExpressionReport,
@@ -161,6 +162,7 @@ from just_module_creator.net import (
     until_stopped,
 )
 from just_module_creator.settings import Settings
+from just_module_creator.tools import cpic_trace
 from just_module_creator.tools._shared import (
     answered,
     binds_catalog_scores,
@@ -539,6 +541,61 @@ _SOURCE_TERMS = {
     "pubmind": PUBMIND_TERMS,
     "strchive": STRCHIVE_TERMS,
 }
+
+
+def _draft_cpic_traced(
+    spec_dir: Path, gene: str, *, offline: bool, **kwargs: Any
+) -> tuple[Any, list[CpicDefiningVariant] | None]:
+    """Upstream's `draft_gene` with the CPIC client it would pick, kept to read what it was handed.
+
+    RM184: the defining variants upstream drafts from are the trace's input, read from the same
+    client at no extra request. Where `open_client` answers None, upstream picks (and says why)
+    itself and the trace is null.
+    """
+    client = cpic_trace.open_client(offline=offline)
+    try:
+        result = draft_gene(spec_dir, gene, offline=offline, client=cast(Any, client), **kwargs)
+    finally:
+        if client is not None:
+            client.close()
+    return result, (client.defining if client is not None else None)
+
+
+def _trace_dropped(
+    spec_dir: Path,
+    gene: str,
+    defining: list[CpicDefiningVariant],
+    result: Any,
+    *,
+    dry_run: bool,
+) -> tuple[list[DroppedPosition] | None, str | None]:
+    """The positions the draft left out, logged once each on a real run, and the line saying so.
+
+    A trace that fails leaves the finished draft standing: null, with the reason.
+    """
+    try:
+        dropped = cpic_trace.dropped_positions(spec_dir, gene, defining, result)
+        appended, already = (0, 0) if dry_run else cpic_trace.log_dropped(spec_dir, dropped)
+    except (OSError, ValueError) as exc:
+        return None, (
+            f"{gene}: the draft stands, but the positions it left out could not be traced "
+            f"({exc}); `dropped_positions` is null, not empty."
+        )
+    if not dropped:
+        return dropped, None
+    by_haplotype = sorted({d.haplotype for d in dropped}, key=lambda name: (len(name), name))
+    shown = ", ".join(by_haplotype[:8]) + (" and more" if len(by_haplotype) > 8 else "")
+    if dry_run:
+        logged = "a real run logs each to logs/authoring.log"
+    else:
+        logged = f"{appended} newly logged to logs/authoring.log, {already} already there"
+    return dropped, (
+        f"{gene}: {len(dropped)} defining position(s) of {shown} have no haplotypes.csv row "
+        f"(`dropped_positions` lists each with the value CPIC gave; {logged}). Without the row a "
+        "matcher can read the position as the reference base, which is wrong for an ambiguity "
+        "code (CPIC's `R` is A or G): say so in the module's README until upstream's table of "
+        "open positions ships (compiler RM669)."
+    )
 
 
 async def _guard(call):
@@ -1837,8 +1894,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             await narrate(ctx, f"Drafting {gene} from CPIC into {target.name}")
             await ctx.report_progress(progress=1, total=2)
 
-        result = await _guard(
-            lambda: draft_gene(
+        result, defining = await _guard(
+            lambda: _draft_cpic_traced(
                 target,
                 gene,
                 drugs=tuple(drugs or ()),
@@ -1855,6 +1912,12 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         report = _draft_result(
             result, spec_dir=target, source="cpic", use=declared, dry_run=dry_run
         )
+        if defining is not None and not report.skipped:
+            report.dropped_positions, trace_line = await run_sync(
+                lambda: _trace_dropped(target, gene, defining, result, dry_run=dry_run)
+            )
+            if trace_line:
+                report.warnings.append(trace_line)
         # Upstream's withheld reason names offline and a missing accession, never the FASTA the
         # caller passed; the contigs it would not read are ours to name beside it (F186).
         report.warnings[:0] = await run_sync(

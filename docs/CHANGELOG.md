@@ -15,6 +15,12 @@ on our side, so agents in sibling repos are not surprised.
   RM658, open), so a refined variant's side of the threshold is unknown. A plan the instance
   answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Not yet seen live: both fields
   arrive once the instances serve 0.43; the tests are guards built from upstream's installed models.
+- **A CPIC draft names the defining positions it did not draft, and logs each once** (RM184, issue #19):
+  `draft_from_cpic` returns `dropped_positions`, each position of a kept allele that no `haplotypes.csv` row carries,
+  with the value CPIC gave and upstream's reason (CYP2C19 `*2`'s three `R` positions, measured on the CPIC snapshot),
+  and a real run appends each to `logs/authoring.log` once, so a later reader can tell "either base" from "never
+  listed". Read from the client the draft used, at no extra request; null where upstream picked its own client
+  (offline with no snapshot). Until upstream's table of open positions (compiler RM669) ships.
 
 ## [0.48.58] — 2026-12-24
 

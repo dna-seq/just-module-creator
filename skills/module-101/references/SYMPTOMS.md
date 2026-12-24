@@ -97,6 +97,13 @@ Expected without a filter, and the fix is `--allele`: name the star alleles your
 emit and every table is drafted to that set (`*1` is kept automatically). Six alleles turn CYP2D6's
 16,290 diplotypes into 21. One `--gene` at a time, because `*2` means a different allele in each gene.
 
+**`CYP2C19: 5 defining allele(s) skipped — CPIC records an IUPAC ambiguity code`**
+CPIC gives those positions as a set of bases (`R` is A or G), and the drafter does not expand one, so
+the haplotype is drafted without them. The count is the whole gene's; `draft_from_cpic`'s
+`dropped_positions` lists the ones of the alleles you kept, each with CPIC's value, and a real run logs
+each once to `logs/authoring.log`. Nothing to repair in the rows: gotcha 5 of [the haplotypes dossier](../../module-tables/references/haplotypes.md) says
+what an absent position costs a matcher and what to tell the reader.
+
 **`cannot read the module's genome_build: module_spec.yaml []: … unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.description, module.report_title, module.title … or pass genome_build= explicitly`**
 Raised by a drafter (`draft_from_cpic`, `draft_from_clinvar`, `draft_from_clinpgx`) before it touches
 a source: the build is read through the full spec loader, so a placeholder in a field the draft never

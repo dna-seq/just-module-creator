@@ -229,7 +229,11 @@ Ordered by how likely a first-timer is to hit them.
    variant CPIC records as `R`/`Y`/`M` — a *set* of nucleotides. `cpic.unusable_allele_reason`
    classifies it `"ambiguity"` and the drafter reports and drops the row, because expanding `R` to two
    rows *"would invent two defining variants where CPIC recorded one uncertainty"*
-   (`cpic.py, 105-108`). The alleles survive with fewer defining positions. This is separate
+   (`cpic.py, 105-108`). The alleles survive with fewer defining positions, and the file keeps no
+   trace of the ones left out: a matcher that reads an absent position as the reference base reads
+   CYP2C19 `*2`'s three `R` positions as G where CPIC says A or G. `draft_from_cpic` names each in
+   `dropped_positions` and logs it once to `logs/authoring.log` (RM184); say it in the README until
+   upstream's table of open positions ships (compiler RM669). This is separate
    from `"symbolic"` (`DELTCT`, `AAAGGGGCG(2)`), which is a grammar gap RM5 partly closed — the two
    were once reported as one thing and that was wrong.
 
