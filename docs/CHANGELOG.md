@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.59] — 2026-12-24
+
 - **Registry 0.43 adopted** (ledger `docs/adoption/REGISTRY_0_43.md`, nothing owed; floor `just-dna-registry>=0.43.0`,
   format stays 0.13): `registry_get_module` says what `drafted_from` means (the sources and releases a module's own
   tables were drafted from, the publisher's word, three states never coalesced, no newer-release inference);
