@@ -8,13 +8,16 @@ and that upstream's per-row distinctions survive the MCP boundary.
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import csv
+import inspect
 import json
 import re
 import shutil
 import time
 from dataclasses import fields
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +25,7 @@ import anyio
 import httpx
 import just_dna_enricher.download as upstream_download
 import just_dna_enricher.ensembl as upstream_ensembl
+import just_dna_enricher.expression as upstream
 import just_dna_enricher.expression as upstream_expression
 import just_dna_enricher.prs_supplement_draft as upstream_supplement
 import just_dna_format.verification as upstream_verification
@@ -30,6 +34,7 @@ import yaml
 from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import FunctionTool
+from just_dna_compiler import scaffold
 from just_dna_compiler.compiler import authored_input_entries
 from just_dna_compiler.draft import (
     DraftError,
@@ -38,7 +43,8 @@ from just_dna_compiler.draft import (
     append_rows,
     stub_template,
 )
-from just_dna_enricher.answer_store import AnswerUsage
+from just_dna_compiler.hints import Finding
+from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
 from just_dna_enricher.catalog_terms import ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
@@ -46,11 +52,13 @@ from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clients import LookupClients
 from just_dna_enricher.clingen import ClinGenResult
 from just_dna_enricher.clinical import ClinSigComparison
-from just_dna_enricher.enrich import EnrichmentResult
+from just_dna_enricher.enrich import EnrichmentError, EnrichmentResult, enrich
 from just_dna_enricher.fasta import VALID_FASTA_CONTIG_STATUS
-from just_dna_enricher.frequencies import FrequencyResult
-from just_dna_enricher.gene_metrics import GeneMetricsResult
+from just_dna_enricher.frequencies import FrequencyResult, FrequencyUnavailable
+from just_dna_enricher.gene_metrics import GeneMetricsEnrichmentError, GeneMetricsResult
+from just_dna_enricher.grch37 import BuildDiagnosis, summarize_build_diagnoses
 from just_dna_enricher.gwas import DEFAULT_GWAS_ENDPOINT, GwasError
+from just_dna_enricher.gwas import enrich_gwas as real_enrich_gwas
 from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.literature import LiteratureResult
 from just_dna_enricher.mitomap_draft import MitomapDraftResult
@@ -63,6 +71,7 @@ from just_dna_format.findings import CodedWarning
 from just_dna_format.manifest import VerificationRecord
 from just_dna_format.resolution import ResolutionRow
 from just_dna_format.verification import read_verification
+from just_dna_format.vocab import VALID_DECLARED_USE
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
@@ -70,6 +79,8 @@ from just_module_creator.models import DraftResult, FactPassReport
 from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes
+from just_module_creator.tools import passes as module
+from just_module_creator.tools._shared import normalize_declared_use, to_findings
 from just_module_creator.tools.passes import (
     VALID_USE,
     _check_use,
@@ -77,6 +88,7 @@ from just_module_creator.tools.passes import (
     _tables,
     _translate,
 )
+from just_module_creator.tools.refresh import ROSTER, check_use
 from just_module_creator.tools.registry import RECEIPTS_FILE, _record_receipt
 
 
@@ -282,9 +294,6 @@ def test_the_editor_line_survives_the_boundary_and_is_never_derived() -> None:
     from the other — an offset baked in here would silently go wrong the day
     upstream changed either convention.
     """
-    from just_dna_compiler.hints import Finding
-
-    from just_module_creator.tools._shared import to_findings
 
     # A real upstream Finding, not a stub: the field has to exist to be carried.
     upstream = Finding(0, "unresolved", "error", "Input should be a valid boolean", 3)
@@ -298,9 +307,6 @@ def test_the_editor_line_survives_the_boundary_and_is_never_derived() -> None:
 
 def test_an_absent_line_stays_null_rather_than_becoming_row_plus_one() -> None:
     """A table-wide finding has no line; inventing one would point at real text."""
-    from just_dna_compiler.hints import Finding
-
-    from just_module_creator.tools._shared import to_findings
 
     (carried,) = to_findings([Finding(None, None, "warning", "table-wide note")])
 
@@ -337,7 +343,6 @@ async def test_the_literature_pass_reports_the_quotes_a_text_settled(
     """F111: `quotes_found` is read against `quotes_checked` (upstream RM256), never against the
     authored count. Seven authored, two settled by a retrieved text, one of them found: without the
     denominator the report read "1 of 7" and the five nothing settled looked like misses."""
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -503,7 +508,6 @@ def _shadowed_except_arms(path):
     runs — so reporting that would be crying wolf on working code, which is how a guard
     gets deleted instead of fixed.
     """
-    import ast
 
     tree = ast.parse(path.read_text())
     findings = []
@@ -532,7 +536,6 @@ def _shadowed_except_arms(path):
 
 def _is_subclass_by_name(child: str, parent: str) -> bool:
     """Resolve two source-level names against the real classes the module imports."""
-    from just_module_creator.tools import passes as module
 
     def resolve(expr: str):
         # `_PASS_UNAVAILABLE[name]` and friends are subscripts, not names — resolve the
@@ -565,7 +568,6 @@ def test_no_except_arm_is_shadowed_by_an_earlier_one():
     as empty on precisely the run where a source was down. Nothing raises and nothing
     fails loudly, which is why this is a structural check rather than a behavioural one.
     """
-    from pathlib import Path
 
     path = Path(__file__).resolve().parents[1] / "src/just_module_creator/tools/passes.py"
     assert path.is_file()
@@ -606,9 +608,6 @@ async def test_one_sources_outage_does_not_discard_the_other_passes(monkeypatch,
     whatever they had already written. Asserted as a partition: every requested pass ends
     up in exactly one of ran / unreachable / failed.
     """
-    from just_dna_enricher.frequencies import FrequencyUnavailable
-
-    from just_module_creator.tools import passes as module
 
     class Result:
         rows, covered, missing, skipped_offline = [], ["PCSK9"], [], False
@@ -644,7 +643,6 @@ async def test_what_gnomad_left_unanswered_is_carried_per_pass(monkeypatch, clie
     was in no list at all, and a gene no constraint route answered read as one gnomAD has
     no constraint for. Built from upstream's own result types, so a renamed field fails here
     instead of reading as an empty list; dosage reports none of the three and stays absent."""
-    from just_module_creator.tools import passes as module
 
     assert {"unanswered", "uncovered"} <= {f.name for f in fields(FrequencyResult)}
     assert "unconsulted" in {f.name for f in fields(GeneMetricsResult)}
@@ -738,7 +736,6 @@ async def test_what_the_fact_passes_report_besides_rows_is_carried(monkeypatch, 
     """RM176: `enrich_facts` dropped `model_frequency_differences`, `sources` and ClinGen's
     `dataset`. A stated training frequency gnomAD contradicts reaches the report in upstream's
     words and a warning that names both sides; a pass whose result lacks a field stays absent."""
-    from just_module_creator.tools import passes as module
 
     stated = "LCT_lactase 2:135851076:G stated 0.25, gnomAD global 0.512"
     results = {
@@ -815,9 +812,6 @@ async def test_an_outage_is_reported_apart_from_a_data_failure(monkeypatch, clie
     `covered: []` reads identically whether the source had nothing or was never asked,
     which is the whole reason the outage gets its own field rather than a warning line.
     """
-    from just_dna_enricher.gene_metrics import GeneMetricsEnrichmentError
-
-    from just_module_creator.tools import passes as module
 
     def fake_run_pass(name, target, mode, offline, use):
         if name == "gene_metrics":
@@ -842,7 +836,6 @@ async def test_a_rerun_that_adds_nothing_says_so_rather_than_counting_the_table(
 ):
     """F216: `rows_written` was the merged table's length, so a re-run that changed nothing
     reported 156 rows written. `rows_before` is counted from the file the pass merges into."""
-    from just_module_creator.tools import passes as module
 
     (spec_dir / "frequencies.csv").write_text(
         "variant_key,source\nrs4988235,gnomad\nrs182549,gnomad\n", encoding="utf-8"
@@ -992,9 +985,6 @@ def _inject_gwas_client(monkeypatch, client):
     write are all upstream's own code. Patching our module's binding rather than the
     enricher's keeps the patch to the one call site under test.
     """
-    from just_dna_enricher.gwas import enrich_gwas as real_enrich_gwas
-
-    from just_module_creator.tools import passes as module
 
     def wrapper(spec_dir, **kwargs):
         assert kwargs["client"] is client, "the pass must run on the client it built"
@@ -1233,7 +1223,6 @@ async def test_a_second_enrichment_refuses_while_the_first_is_still_in_flight(
     a race that reproduced the bug would have to run the pass twice over the network,
     and what is under test is the ordering, not the enricher.
     """
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1265,7 +1254,6 @@ async def test_the_claim_is_released_so_a_later_enrichment_is_not_blocked_foreve
     the thread returns — the claim therefore covers exactly the window in which the
     abandoned write can still land, and no longer.
     """
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1294,8 +1282,6 @@ async def test_a_long_enrich_reports_it_is_alive_without_inventing_a_fraction(
     per subject, which is exactly why they have not settled what a callback counts, so a
     percentage of ours would be a fabricated measurement of somebody else's work.
     """
-    import just_module_creator.tools.passes as passes
-
     reported: list[tuple[float, float | None, str | None]] = []
 
     class _Ctx:
@@ -1312,9 +1298,6 @@ async def test_a_long_enrich_reports_it_is_alive_without_inventing_a_fraction(
 
         async def _beat(ctx, seconds_running: float) -> None:
             # Exercise the heartbeat body directly: the real one wraps a network call.
-            from datetime import UTC, datetime
-
-            import anyio
 
             started = datetime.now(UTC)
             with anyio.move_on_after(seconds_running):
@@ -1351,8 +1334,6 @@ def test_every_caller_folds_the_hyphen_the_same_way():
     Asserted through the three entry points rather than through the helper alone, since
     the defect was never in the helper: it was a call site that did not use one.
     """
-    from just_module_creator.tools._shared import normalize_declared_use
-    from just_module_creator.tools.refresh import ROSTER, check_use
 
     # A sidecar whose pass actually reads a licence-bearing source, or `check_use`
     # returns "unstated" before it ever reaches the fold.
@@ -1377,7 +1358,6 @@ def test_the_use_vocabulary_is_the_formats_own_and_not_a_literal_here():
     `VALID_DECLARED_USE`, so a value added upstream reaches our refusal message without
     an edit here.
     """
-    from just_dna_format.vocab import VALID_DECLARED_USE
 
     assert set(VALID_USE) == set(VALID_DECLARED_USE)
 
@@ -1400,9 +1380,6 @@ async def test_a_strict_refusal_survives_the_heartbeats_task_group(
     every strict run that had anything to refuse, and only for those: a clean strict run
     raises nothing and looks fine, which is why it shipped.
     """
-    from just_dna_enricher.enrich import EnrichmentError
-
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1441,7 +1418,6 @@ async def test_a_not_found_row_is_not_counted_as_resolved(
     The name is the contract here: a field called `resolved` sitting beside `unresolved`
     is read as an outcome, whatever the description says it counts.
     """
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1539,9 +1515,6 @@ def test_upstream_still_takes_a_progress_callback():
     comes from, so a rename upstream must fail here rather than silently put the
     duration back.
     """
-    import inspect
-
-    from just_dna_enricher.enrich import enrich
 
     assert "progress" in inspect.signature(enrich).parameters
 
@@ -1558,7 +1531,6 @@ async def test_enrich_hands_upstream_a_callback_and_survives_being_called(
     exception from it, so a callback of ours that raised would abort a real
     enrichment.
     """
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1749,7 +1721,6 @@ async def test_a_drafter_on_a_placeholder_spec_points_at_the_spec_not_at_an_argu
     client. What an agent must not be told is to look for an argument that does not
     exist; what it must be told is which file, and which fields.
     """
-    from just_dna_compiler import scaffold
 
     scaffold.scaffold_module(tmp_path, kinds=[], name="probe", rows=1)
     spec = tmp_path / "module_spec.yaml"
@@ -1816,9 +1787,6 @@ async def test_a_restated_authored_coordinate_is_named_rather_than_counted_as_re
     but nothing Ensembl answered reached the sidecar, and a reader deserves the sentence
     beside the count. A row the cache answered, carrying a VRS id, draws no warning.
     """
-    from types import SimpleNamespace
-
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -1866,9 +1834,6 @@ async def test_a_haplotype_site_left_without_ref_is_named_by_the_run_that_left_i
 ):
     """RM155 (issue #9): `unresolved: []` sat beside a null `ref` that left 1 of 2,850 pairs
     reachable. The run that writes the empty `ref` says so, with the audit's arithmetic."""
-    from types import SimpleNamespace
-
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "cyp2c19"
     shutil.copytree(REFERENCE_EXAMPLES / "cyp2c19_star_alleles", spec)
@@ -2333,9 +2298,6 @@ async def test_the_wrong_build_diagnosis_reaches_the_report(
     The rows are the real HFE pair authored from GRCh37 literature into a GRCh38 module, as
     upstream's `BuildDiagnosis` docstring names them; rs1799945 is H63D's rs-number.
     """
-    from just_dna_enricher.grch37 import BuildDiagnosis, summarize_build_diagnoses
-
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -2397,9 +2359,6 @@ async def test_a_row_judged_a_different_event_is_named_in_the_answer(
     wrote said `authored_event: different_event` (rs1800562 placed at 6:26092913 on a row
     authored at MT:3243). The rows are upstream's own model, built as the enricher builds
     them, so a renamed field fails here rather than going quiet."""
-    from just_dna_format.resolution import ResolutionRow
-
-    from just_module_creator.tools import passes
 
     spec = tmp_path / "spec"
     spec.mkdir()
@@ -3261,7 +3220,6 @@ def test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line() -
     Aggregated by reason with a count, so a rarer instruction late in the list (upstream's
     chrY wording) is kept, and the count line above it stays whole.
     """
-    from just_module_creator.tools import passes as module
 
     pair_ag = [
         f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
@@ -3292,7 +3250,6 @@ def test_a_drafts_long_worklist_is_aggregated_by_reason_under_its_count_line() -
 
 def test_a_short_worklist_passes_whole() -> None:
     """Thirty hints for thirty rows are not a size problem; nothing is cut."""
-    from just_module_creator.tools import passes as module
 
     worklist = [
         f"  genotype for rs{80357000 + n}: ClinVar publishes A>G — an allele pair from {{A, G}}"
@@ -3313,9 +3270,6 @@ async def test_enrich_module_answer_store_false_runs_upstream_with_the_store_off
     upstream's own current run, not from our argument, so a switch that never reached the run
     fails.
     """
-    from just_dna_enricher.answer_store import AnswerRun
-
-    from just_module_creator.tools import passes
 
     monkeypatch.setenv("JUST_DNA_ANSWER_STORE", str(tmp_path / "answers.sqlite3"))
     spec = tmp_path / "spec"
@@ -3430,7 +3384,6 @@ async def test_a_deletion_is_not_told_its_gene_was_never_asked(make_client, rows
 
 async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path, monkeypatch):
     """F259: upstream's `write=False` skipped only the write, after the whole query."""
-    import just_dna_enricher.expression as upstream
 
     def _no_egress(*_a, **_k):
         raise AssertionError("a dry run reached the Atlas")
@@ -3469,7 +3422,6 @@ async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
     make_client, tmp_path, monkeypatch
 ):
     """F264: it told a caller who had set min_score to set min_score."""
-    import just_dna_enricher.expression as upstream
 
     def _no_egress(*_a, **_k):
         raise AssertionError("a dry run reached the Atlas")
@@ -3749,7 +3701,6 @@ async def test_enrich_asks_use_only_for_a_bound_catalog_score_online(
 ) -> None:
     """0.12 (RM542 C2): `declared_use` lands only in a bound score's licence row, so the tool
     asks for it there, before any work, and passes the author's own value through."""
-    from just_module_creator.tools import passes
 
     calls: list[dict] = []
 
@@ -3781,8 +3732,6 @@ async def test_enrich_asks_use_only_for_a_bound_catalog_score_online(
 async def test_enrich_without_a_bound_score_asks_nothing_and_reports_none(
     make_client, tmp_path, monkeypatch
 ) -> None:
-    from just_module_creator.tools import passes
-
     calls: list[dict] = []
 
     def _enrich(*_a, **kwargs):
@@ -3800,8 +3749,6 @@ async def test_enrich_without_a_bound_score_asks_nothing_and_reports_none(
 async def test_an_offline_catalog_reason_names_this_tools_argument(
     make_client, tmp_path, monkeypatch
 ) -> None:
-    from just_module_creator.tools import passes
-
     monkeypatch.setattr(
         passes,
         "enrich",
