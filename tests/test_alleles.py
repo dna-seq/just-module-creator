@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import unquote
 
 import httpx
 import pytest
@@ -35,7 +36,6 @@ class _Canned:
 
     def probe(self, path: str) -> httpx.Response:
         expression = path.split("hgvs=", 1)[1]
-        from urllib.parse import unquote
 
         expression = unquote(expression)
         self.asked.append(expression)
