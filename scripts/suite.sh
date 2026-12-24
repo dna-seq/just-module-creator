@@ -9,6 +9,8 @@
 # data/interim/suite_<UTC stamp>.log and .exit (git-ignored). Refuses to start while
 # pyproject.toml's version differs from the installed package's: the manifest tests read the
 # installed metadata, so a bump not yet synced fails them. A bump during the run is said at the end.
+# Refuses too while the environment differs from uv.lock (`uv sync --check`): on 2026-12-24 a lock
+# moved to enricher 0.13.1 by a merge ran the release's suite against 0.13.0 and failed two pins.
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root" || exit 2
@@ -26,6 +28,10 @@ want=$(declared) || exit 2
 have=$(installed) || exit 2
 if [ "$want" != "$have" ]; then
     echo "refused: pyproject.toml says $want, the installed package is $have. Run uv sync first." >&2
+    exit 2
+fi
+if ! uv sync --check -q >/dev/null 2>&1; then
+    echo "refused: the environment differs from uv.lock (uv sync --check). Run uv sync first." >&2
     exit 2
 fi
 
