@@ -20,7 +20,9 @@ from types import SimpleNamespace
 import polars as pl
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
+from fastmcp.client import Client
 from fastmcp.exceptions import ToolError
+from just_dna_enricher import cli as enricher_cli
 from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
@@ -37,12 +39,22 @@ from just_dna_enricher.drug_labels import (
 )
 from just_dna_enricher.drug_labels_build import COLUMN_MAP, build_drug_label_snapshot
 from just_dna_enricher.expression import ExpressionUnavailable
+from just_dna_enricher.identifiers import (
+    GeneStatus,
+    IdentifierReport,
+    PgsComparison,
+    PgsDrift,
+    PgsStatus,
+    TraitStatus,
+)
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
-from just_module_creator import net
+from just_module_creator import net, toolbox
+from just_module_creator import server as server_module
 from just_module_creator.models import DrugLabelReport, VariantImpactReport
 from just_module_creator.tools import checks
+from just_module_creator.tools import checks as checks_module
 from just_module_creator.tools.checks import NOT_APPLICABLE
 
 REFERENCE = REFERENCE_EXAMPLES / "hfe_hemochromatosis"
@@ -144,14 +156,6 @@ def _upstream_report():
     Not a stand-in for the transformation under test — it is the *input* to it. The
     two clean records are what a real module has hundreds of.
     """
-    from just_dna_enricher.identifiers import (
-        GeneStatus,
-        IdentifierReport,
-        PgsComparison,
-        PgsDrift,
-        PgsStatus,
-        TraitStatus,
-    )
 
     return IdentifierReport(
         genes=[
@@ -207,10 +211,6 @@ def checked(monkeypatch: pytest.MonkeyPatch):
     environment. `calls` is asserted on: an unpatched boundary would be a socket, and
     a silent bypass must fail the test rather than pass it quietly.
     """
-    from fastmcp.client import Client
-
-    from just_module_creator import server as server_module
-    from just_module_creator.tools import checks as checks_module
 
     calls: list[dict] = []
 
@@ -592,7 +592,6 @@ def test_every_enricher_check_command_has_a_tool_or_a_written_reason() -> None:
     the one abstention the rule allows — so this asks about the commands that put a
     question to a catalogue about an authored cell, which is squarely an author's job.
     """
-    from just_dna_enricher import cli as enricher_cli
 
     commands = {
         c.name or (c.callback.__name__.replace("_", "-") if c.callback else "")
@@ -605,7 +604,6 @@ def test_every_enricher_check_command_has_a_tool_or_a_written_reason() -> None:
 
     # Our side, enumerated from the live server rather than from a list here: a tool
     # renamed without this being updated must fail, not quietly pass.
-    from just_module_creator import toolbox
 
     ours = {name for group in toolbox.GROUPS for name in group.tools} | set(toolbox.CORE)
     assert len(ours) > 40, "the tool enumeration found almost nothing"
