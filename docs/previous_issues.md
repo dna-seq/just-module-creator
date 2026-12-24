@@ -6,6 +6,66 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F324 — a log the author cannot write nulls the dropped positions that were already traced, and calls them untraceable
+
+**Found:** 2026-12-24 03:25Z, tester, plugin 0.48.59 (installed copy, own stdio server) · **Severity:** low (an
+unwritable `logs/` is rare, and the draft itself stands) · **Status:** resolved: fixed here in 2034c15a (unreleased): a log that cannot be written loses the log line, never the list. ·
+(`tools/passes.py`'s `_trace_dropped`, around `cpic_trace.log_dropped`). Asset `assets/cpic_dropped_positions`.
+
+With `logs/` at `chmod 555` in the spec directory, `draft_from_cpic(gene="CYP2C19")` writes all three tables
+(132 / 49 / 666 rows) and answers:
+
+```json
+{"dropped_positions": null,
+ "warnings": ["CYP2C19: the draft stands, but the positions it left out could not be traced
+               ([Errno 13] Permission denied: '<DIR>/logs/authoring.log');
+               `dropped_positions` is null, not empty."]}
+```
+
+The positions **were** traced: the trace reads `haplotypes.csv` against CPIC's defining variants and needs no
+log at all. Only the append failed, after the list existed. The list is then discarded, and the author loses the
+five positions a readable-log run would have handed them — on a run where every table was written and the
+information is the whole point of the field.
+
+The field's own description names three ways to get `null`: *"a refused or skipped draft, or upstream picked its
+own CPIC client"*. A log the author cannot write is a fourth, and it reads the same from outside, so a reader
+cannot tell "nobody counted" from "counted, then dropped on the way to the log".
+
+Kleene is not the issue — `null` over `[]` is right if nothing can be said. The question is whether anything
+stops the positions being said: the warning could name the log failure beside the list rather than instead of it.
+
+## F323 — a CPIC dropped position says it is "wrong for an ambiguity code" on genes whose every drop is a notation
+
+**Found:** 2026-12-24 03:16-03:33Z, tester, plugin 0.48.59 (installed copy, own stdio server), CPIC snapshot lane
+on this machine · **Severity:** low (the structured field carries the right `reason`; the prose beside it does
+not) · **Status:** resolved: fixed here in 2034c15a (unreleased): the ambiguity clause is said only of the ambiguity codes counted, and of a notation that the reference reading is right only where CPIC's value is the reference, which keeps the true warning on NUDT15's `*3`, `*6`, `*9`. · Asset `assets/cpic_dropped_positions`.
+
+`draft_from_cpic` reports the defining positions it left out, and ends the warning with one fixed sentence:
+
+> Without the row a matcher can read the position as the reference base, which is wrong for an ambiguity code
+> (CPIC's `R` is A or G): say so in the module's README until upstream's table of open positions ships
+> (compiler RM669).
+
+That sentence is said whatever the drop's `reason` is, and the two clauses in it fail on different rows.
+
+**The "ambiguity code" clause is wrong on every `notation` drop.** TPMT's one dropped position is
+`{"haplotype": "*1", "rsid": "rs759836180", "cpic_allele": "DEL", "reason": "notation"}` — no ambiguity code
+anywhere in that answer — and NUDT15's five are all `notation` too, with values like `GAGTCG(3)`, `GAGTCG(4)`
+and `GAGTCG(3) OR GAGTCG(4)`. The reader is told why `R` means A-or-G in a run that reported no `R`, and is
+sent to write that into the module's README.
+
+**The "reference base" clause is wrong only on a `*1` drop**, and that is the narrower half: TPMT's one and two
+of NUDT15's five are on `*1`, the reference allele, where *"a matcher can read the position as the reference
+base"* is not the wrong reading. NUDT15's `*3`, `*6` and `*9` drops are on real star alleles, so there the
+clause holds and only the ambiguity wording is wrong — a fix written from the first half alone would delete a
+true warning.
+
+CYP2C19 is the control where the whole sentence fits: five drops, every one `reason: ambiguity`, on `*2`, `*4`
+and `*35`, with `R`, `M` and `Y`.
+
+The field distinguishes the two reasons already. The consequence sentence is what generalised from the one gene
+the feature was measured on.
+
 ## F322 — `unreadable` is read as all-or-nothing: damage anywhere hides the lane nobody could read, and "no file was compared" is said where one was
 
 **Found:** 2026-12-24 00:50-01:04Z, tester, plugin 0.48.58 (installed copy, own stdio server), the F320 recheck ·
