@@ -6,6 +6,48 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
+
+**Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),
+installed copy · **Severity:** medium (the one check with findings is the one that says nothing; an author is sent
+to an empty field) · **Status:** fixed upstream in 0.13.1 (S256, RM662), in our lock since 0.48.60 (d07c0ca1); the tester's re-run on the installed copy (7623f644) reads detail naming both rows with the lane, and rsid_served_without_placement without it.
+(`verification.json`), the sentence is the compiler's (`compiler/manifest.py`, two places). To the liaison.
+Asset `assets/dbsnp_withdrawn_rsid` (its F315 section).
+
+`compile_module` warns: *"verification.json records 2 finding(s) across 1 check(s): rsid_currency (2 of 2). A
+finding is a disagreement between this module and a source, not a defect — the archive is the stale side often
+enough that this never fails a build. **Read the record's `detail` for which rows**, and record why the module is
+right in `provenance.json`'s `outranks` where it is."*
+
+The record it points at, written by the same toolchain in the same run:
+
+```json
+{"check": "rsid_currency", "subjects": 2, "findings": 2, "skipped": null, "detail": null,
+ "source": "dbsnp", "producer": "just-dna-enricher 0.12.3", "independence": "independent"}
+```
+
+So the only check with findings is the only one an author cannot act on. **The control is in the same file**: every
+other record carries a detail, `clinical_significance`'s naming the rsID outright (*"1 authored clin_sig value(s)
+had no ClinVar record at their resolved coordinate, so they were not compared: rs2152382691"*), and
+`rsid_currency`'s **offline** record carries one too (*"the live dbSNP currency check requires a connection"*,
+`skipped: "offline"`, 0 findings). The field is filled where there is nothing to report and null where there is.
+
+Measured on `assets/dbsnp_withdrawn_rsid`, whose two rows are exactly the two findings (rs332 merged into
+rs121909001, rs2152382691 retracted or served without a placement). Reproduced on three runs: online with the
+`dbsnp_history` lane, online without it, and on 0.48.53. It matters most in the lane-absent run, where this count
+is the **only** trace in the compile that anything is wrong with an rsID — the explicit *"dbSNP retracted
+rs2152382691"* warning needs the lane (F191).
+
+**Recheck on 0.48.60 (2026-12-24 11:42-12:00Z, installed copy, online): the symptom is gone in both lane
+states.** With the `dbsnp_history` lane present, enricher 0.13.1 reads `detail: "1 merged: rs332 →
+rs121909001; 1 withdrawn: rs2152382691"` against 0.48.59's `null`, same two rows, same hour. With the lane
+absent — the state this finding said mattered most — it reads `"1 merged: rs332 → rs121909001; 1
+rsid_served_without_placement: rs2152382691"`, so the record names the verdict that lane state produced rather
+than a generic one. Runs saved in `assets/dbsnp_withdrawn_rsid/f315_0_48_60.json`. Upstream's S256/RM662 is in our lock. **The lead moves this
+finding.** Not carried over: the record's own `release` stays null while the run's warning names
+`dbsnp_history_release dbsnp_157` — written up in the asset as seen-not-filed, because eight of the nine records
+in that file leave `release` null and this check mixes a live answer with a lane verdict.
+
 ## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
 
 **Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·

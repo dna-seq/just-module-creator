@@ -51,48 +51,6 @@ note replaces this advice); a 422 that is not about the spec has no such note.
 Both sentences are unconditional appends. The plan's own detail carries the discriminator in the instance's
 words, and the 422's `error` key (`expression_interval_too_large`) carries it in a machine-readable one.
 
-## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
-
-**Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),
-installed copy · **Severity:** medium (the one check with findings is the one that says nothing; an author is sent
-to an empty field) · **Status:** open; upstream's — the record is the enricher's
-(`verification.json`), the sentence is the compiler's (`compiler/manifest.py`, two places). To the liaison.
-Asset `assets/dbsnp_withdrawn_rsid` (its F315 section).
-
-`compile_module` warns: *"verification.json records 2 finding(s) across 1 check(s): rsid_currency (2 of 2). A
-finding is a disagreement between this module and a source, not a defect — the archive is the stale side often
-enough that this never fails a build. **Read the record's `detail` for which rows**, and record why the module is
-right in `provenance.json`'s `outranks` where it is."*
-
-The record it points at, written by the same toolchain in the same run:
-
-```json
-{"check": "rsid_currency", "subjects": 2, "findings": 2, "skipped": null, "detail": null,
- "source": "dbsnp", "producer": "just-dna-enricher 0.12.3", "independence": "independent"}
-```
-
-So the only check with findings is the only one an author cannot act on. **The control is in the same file**: every
-other record carries a detail, `clinical_significance`'s naming the rsID outright (*"1 authored clin_sig value(s)
-had no ClinVar record at their resolved coordinate, so they were not compared: rs2152382691"*), and
-`rsid_currency`'s **offline** record carries one too (*"the live dbSNP currency check requires a connection"*,
-`skipped: "offline"`, 0 findings). The field is filled where there is nothing to report and null where there is.
-
-Measured on `assets/dbsnp_withdrawn_rsid`, whose two rows are exactly the two findings (rs332 merged into
-rs121909001, rs2152382691 retracted or served without a placement). Reproduced on three runs: online with the
-`dbsnp_history` lane, online without it, and on 0.48.53. It matters most in the lane-absent run, where this count
-is the **only** trace in the compile that anything is wrong with an rsID — the explicit *"dbSNP retracted
-rs2152382691"* warning needs the lane (F191).
-
-**Recheck on 0.48.60 (2026-12-24 11:42-12:00Z, installed copy, online): the symptom is gone in both lane
-states.** With the `dbsnp_history` lane present, enricher 0.13.1 reads `detail: "1 merged: rs332 →
-rs121909001; 1 withdrawn: rs2152382691"` against 0.48.59's `null`, same two rows, same hour. With the lane
-absent — the state this finding said mattered most — it reads `"1 merged: rs332 → rs121909001; 1
-rsid_served_without_placement: rs2152382691"`, so the record names the verdict that lane state produced rather
-than a generic one. Runs saved in `assets/dbsnp_withdrawn_rsid/f315_0_48_60.json`. Upstream's S256/RM662 is in our lock. **The lead moves this
-finding.** Not carried over: the record's own `release` stays null while the run's warning names
-`dbsnp_history_release dbsnp_157` — written up in the asset as seen-not-filed, because eight of the nine records
-in that file leave `release` null and this check mixes a live answer with a lane verdict.
-
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
 **Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
