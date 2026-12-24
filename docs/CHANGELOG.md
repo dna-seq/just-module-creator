@@ -5,6 +5,13 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`remote_derive` no longer sends an author from a plan to a refusal, and from the refusal to a green tool (F326)**:
+  a plan past the instance's per-request cap (20,000 bp on the polygon) said *drop `plan_only`* right after the
+  instance said it would refuse; it now says to split the interval. A `422` that refuses the call's arguments
+  (`expression_interval_too_large`, `unknown_pass`, `plan_needs_expression`, `expression_needs_interval`, keyed on
+  the code) was glossed as a spec that did not validate and sent to `registry_validate`, which answered valid; it
+  now says it is about the call, not the spec. The cap is read from the plan's prose until the registry's typed
+  field (our S48) ships.
 - **`draft_from_cpic` no longer raises on a `logs/authoring.log` holding a byte that is not UTF-8 (F325)**: the
   F324 fix left the dedup read strict, so such a log (one that travelled from another machine) raised out of the tool
   after five files were written. The read now replaces bad bytes, as `review_logs` and `trace_module` do, and the

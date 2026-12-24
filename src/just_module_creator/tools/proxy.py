@@ -30,6 +30,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import tarfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -342,6 +343,31 @@ def _absent_from(report: bytes) -> list[str] | None:
 
 #: The pass whose cost `plan_only` asks about (registry 0.42).
 _EXPRESSION_PASS = "alphagenome expression"
+
+#: The `/derived` route's 422 codes that refuse an argument of the call rather than the spec
+#: (registry 0.43, `api/routers/publish.py`, before any upload is read). A spec too broken to
+#: derive is `invalid_spec`, and only that one is the spec's. Keyed on the code, as upstream keys
+#: its own advisory, never on the sentence (F326: an interval past the cap was glossed as a spec
+#: that did not validate, and `registry_validate` then answered green).
+_ARGUMENT_REFUSALS: frozenset[str] = frozenset(
+    {"unknown_pass", "plan_needs_expression", "expression_needs_interval",
+     "expression_interval_too_large"}
+)
+
+#: The instance's own sentence in a `planned` detail when the interval is past its cap
+#: (registry 0.43.6). Prose, because the plan carries no typed field for it yet: our S48 to the
+#: registry asks for one, and when it ships this match gives way to that field (F326).
+_OVER_CAP = re.compile(r"scores at most [\d,]+ bp per request")
+
+
+def _argument_refusal(exc: BaseException) -> str | None:
+    """The code of a 422 that refused the call's arguments, or None for any other failure."""
+    detail = getattr(exc, "detail", None)
+    if isinstance(exc, RegistryError) and exc.status_code == 422 and isinstance(detail, dict):
+        code = detail.get("error")
+        if code in _ARGUMENT_REFUSALS:
+            return str(code)
+    return None
 
 #: Every `passes[].status` the registry writes as of 0.42 (`services/passes.py`'s
 #: `PassOutcome`s). One outside it is read as did-not-run, as the registry's note says.
@@ -783,10 +809,18 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         except Exception as exc:  # noqa: BLE001 — upstream's error text is the answer
             # A contract skew is the instance's (F144): its note replaces the 503/422
             # advice, which would send the author to look at their spec.
+            refused_argument = _argument_refusal(exc)
             raise ToolError(
                 f"the registry could not derive this spec: {str(exc).rstrip('.')}."
                 + (
                     instance_note(exc)
+                    or (
+                        f" `{refused_argument}` refuses this call's arguments and is not "
+                        "about your spec: nothing was sent to be validated, and the "
+                        "instance's words above say what to change in the call."
+                        if refused_argument
+                        else ""
+                    )
                     or " A 503 naming a lane means the deployment lacks that snapshot — "
                     "`registry_caches` says which it holds. A 422 means the spec did not "
                     "validate there; this route's contract is to produce, so it refuses "
@@ -905,9 +939,15 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             )
         planned = [e for e in passes_report or [] if e.get("status") == "planned"]
         if planned:
+            detail = str(planned[0].get("detail") or "")
             next_step += (
-                f" `{_EXPRESSION_PASS}` was planned, not run: {planned[0].get('detail')}. Drop "
-                "`plan_only` to score the interval."
+                f" `{_EXPRESSION_PASS}` was planned, not run: {detail.rstrip('.')}."
+                + (
+                    " A run of this interval is refused there (`expression_interval_too_large`):"
+                    " split the interval into pieces under that cap and plan or run each."
+                    if _OVER_CAP.search(detail)
+                    else " Drop `plan_only` to score the interval."
+                )
             )
         # F317: a plan that came back anything but `planned` planned nothing, and the dry-run
         # sentence above ("re-run with dry_run=false") sends the caller to a run the same

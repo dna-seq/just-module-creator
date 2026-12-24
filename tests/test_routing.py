@@ -2296,6 +2296,69 @@ async def test_remote_derive_plans_the_expression_pass_and_reads_an_unknown_stat
     assert "status this client does not know (deferred)" in report.next_step
 
 
+#: The polygon's words at 20,001 bp (registry 0.43.6, assets/remote_derive_plan_only, 0.48.60).
+_OVER_CAP_PLAN = (
+    "20,001 bp is 60,003 variants, about 55 s of Atlas time; nothing was asked. This server "
+    "scores at most 20,000 bp per request, so split it"
+)
+_OVER_CAP_REFUSAL = {
+    "error": "expression_interval_too_large",
+    "errors": [
+        "20,001 bp, both ends counted; this server scores at most 20,000 bp per request (a gene "
+        "with its flanks is ~50 minutes of Atlas time). Split the interval, or run "
+        "just-dna-enricher's `alphagenome expression` on your own key."
+    ],
+}
+
+
+async def test_a_plan_over_the_instances_cap_says_split_not_run(monkeypatch, make_client, tmp_path):
+    """F326: the step said to drop `plan_only` right after the instance said it would refuse."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    planned = {"command": "alphagenome expression", "status": "planned", "tables": [],
+               "detail": _OVER_CAP_PLAN}
+    body = json.dumps({"files_absent": [], "passes": [planned]}).encode()
+    archive = _archive({"check.json": body})
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
+            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
+            "passes": ["alphagenome expression"], "live": True, "plan_only": True}
+    async with make_client(settings) as client:
+        report = (await client.call_tool("remote_derive", call)).data
+    assert "was planned, not run: 20,001 bp is 60,003 variants" in report.next_step
+    assert "Drop `plan_only`" not in report.next_step
+    assert "split the interval" in report.next_step.lower()
+
+
+async def test_a_refused_argument_is_not_called_a_spec_that_did_not_validate(
+    monkeypatch, make_client, tmp_path
+):
+    """F326: a 422 about the interval sent the author to `registry_validate`, which was green."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            raise RegistryError(422, _OVER_CAP_REFUSAL)
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
+            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
+            "passes": ["alphagenome expression"], "live": True}
+    async with make_client(settings) as client:
+        with pytest.raises(ToolError) as refused:
+            await client.call_tool("remote_derive", call)
+    text = str(refused.value)
+    assert "expression_interval_too_large" in text, "the instrument: the instance's words"
+    assert "did not validate" not in text and "registry_validate" not in text
+    assert "not about your spec" in text
+
+
 async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
     monkeypatch, make_client, tmp_path
 ):
