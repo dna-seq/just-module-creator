@@ -187,6 +187,25 @@ async def test_a_log_that_cannot_be_written_keeps_the_positions_and_says_so(
     assert "could not be traced" not in " ".join(report.warnings)
 
 
+async def test_a_log_that_is_not_utf8_is_still_deduped_and_appended(
+    make_client, tmp_path, monkeypatch
+):
+    """F325: one bad byte in a travelled log raised out of the tool after the draft was written."""
+    spec = _spec(tmp_path / "spec")
+    log = spec / AUTHORING_LOG
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_bytes(b"2026-12-24T11:27:00Z note \xff from elsewhere\n")
+    monkeypatch.setattr(
+        cpic_trace, "open_client", lambda offline: cpic_trace.RecordingClient(_Cyp2c19())
+    )
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_cpic", _call(spec))).data
+    assert {(d.haplotype, d.rsid) for d in report.dropped_positions} == _AMBIGUOUS
+    line = next(w for w in report.warnings if "*2" in w and "haplotypes.csv row" in w)
+    assert f"{len(_AMBIGUOUS)} newly logged" in line, line
+    assert log.read_bytes().startswith(b"2026-12-24T11:27:00Z note \xff from elsewhere\n")
+
+
 def _dropped(*rows: tuple[str, str, str]) -> list[DroppedPosition]:
     return [
         DroppedPosition(gene="TPMT", haplotype=h, rsid="rs759836180", cpic_allele=v, reason=r)

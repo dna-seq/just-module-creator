@@ -573,7 +573,8 @@ def _trace_dropped(
     """The positions the draft left out, logged once each on a real run, and the line saying so.
 
     A trace that fails leaves the finished draft standing: null, with the reason. A log that
-    cannot be written loses the log line only: the trace needs no log, so the list stands (F324).
+    cannot be read or written loses the log line only: the trace needs no log, so the list stands
+    (F324, F325).
     """
     try:
         dropped = cpic_trace.dropped_positions(spec_dir, gene, defining, result)
@@ -590,8 +591,8 @@ def _trace_dropped(
         try:
             appended, already = cpic_trace.log_dropped(spec_dir, dropped)
             logged = f"{appended} newly logged to logs/authoring.log, {already} already there"
-        except OSError as exc:
-            logged = f"not logged: logs/authoring.log could not be written ({exc})"
+        except (OSError, ValueError) as exc:
+            logged = f"not logged: logs/authoring.log could not be read or written ({exc})"
     return dropped, _dropped_line(gene, dropped, logged=logged)
 
 

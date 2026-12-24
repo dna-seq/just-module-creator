@@ -183,12 +183,14 @@ def log_dropped(spec_dir: Path, positions: Iterable[DroppedPosition]) -> tuple[i
     """Append one line per position not already on file; (appended, already there).
 
     The draft is additive and re-run often, and the log publishes, so a position already logged
-    (the same text after the stamp) is not written again.
+    (the same text after the stamp) is not written again. The log travels with the module, so
+    the one read here may hold bytes another machine wrote: they are replaced, as `logscan` reads
+    them, and only our own lines need to match (F325).
     """
     log_path = spec_dir / AUTHORING_LOG
     on_file: set[str] = set()
     if log_path.is_file():
-        for line in log_path.read_text(encoding="utf-8").splitlines():
+        for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
             stamp, _, body = line.partition(" ")
             if body.startswith(LOG_VERB):
                 on_file.add(body)

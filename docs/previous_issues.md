@@ -6,6 +6,40 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
+
+**Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
+**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** fixed in main, unreleased (the dedup read replaces bad bytes; the guard catches a read failure); test_a_log_that_is_not_utf8_is_still_deduped_and_appended, red before.
+guard is `tools/passes.py::_trace_dropped`, the read is `tools/cpic_trace.py::log_dropped`. Asset
+`assets/cpic_dropped_positions` (its 0.48.60 section), answers in `draft_from_cpic_0_48_60.json`.
+
+0.48.59 wrapped the whole trace in `except (OSError, ValueError)`. The F324 fix moved the log write into a `try`
+of its own that catches **`OSError` alone**. `log_dropped` dedups by reading the existing log with
+`read_text(encoding="utf-8")`, so a log holding one non-UTF-8 byte raises `UnicodeDecodeError` — a `ValueError`
+— which nothing catches any more. Same gene, same injected log, a fresh directory each:
+
+| | 0.48.59 | 0.48.60 |
+|---|---|---|
+| the call | answers | raises `Error calling tool 'draft_from_cpic': 'utf-8' codec can't decode byte 0xff in position 33: invalid start byte` |
+| `dropped_positions` | `null`, with *"the draft stands, but the positions it left out could not be traced"* | no answer at all |
+| on disk | `haplotypes.csv`, `allele_function.csv`, `diplotypes.csv`, `draft_rows.csv`, `licensing.csv` | the same five files, written and unreported |
+
+So the tool errors **after** it has written five files, and the message names neither the file that could not be
+decoded, nor the gene, nor the fact that the draft stands. 0.48.59's answer was itself wrong about why
+(that is what F324 was), but it was an answer.
+
+The docstring the fix carries says *"A log that cannot be written loses the log line only: the trace needs no
+log, so the list stands"*. A log that cannot be **read** is outside that sentence and outside the guard, and the
+dedup has to read. `logs/authoring.log` publishes with every compile and travels with the module, so the file a
+re-draft reads is not always the file this machine wrote.
+
+**The blast radius is measured, not inferred.** On the same directory with the same bad log, `review_logs`
+answers (*"1 log(s), 46 bytes … 0 finding(s)"*) and `trace_module` answers (its row list, `unreadable_lines: 0`),
+neither raising: both read through `logscan`, which passes `errors="replace"`, and `provenance.append_move`
+opens for append and never reads. `draft_from_cpic` is the one tool that raises. Seen, not filed beside it: a
+field named `unreadable_lines` reads 0 on a log line that cannot be decoded, because `errors="replace"` leaves
+it garbled rather than unread.
+
 ## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
