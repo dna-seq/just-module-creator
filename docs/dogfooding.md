@@ -14,6 +14,39 @@ is usable, and what is missing.
 
 ---
 
+## F322 — a lane that is damaged **and** unreadable loses the unreadable half: the step names a repair over files it could not open
+
+**Found:** 2026-12-24 00:50-00:51Z, tester, plugin 0.48.58 (installed copy, own stdio server), the F320 recheck ·
+**Severity:** low (every fact is on the wire: `lane_state: "unreadable"`, the `Errno 13` reason and
+`cannot_say: 1` sit in the same answer) · **Status:** open; ours (`tools/caches.py`'s `_report`, the `damaged`
+branch). Asset `assets/cache_lane_states_0_42`, the 0.48.58 section and `verify_caches_0_48_58.json`.
+
+F320's fix holds in every state where nothing is damaged: the step leads with *"dbsnp_history could not be read
+(`lane_state: unreadable`…), so no file in it was compared: not damage, not absent, unknown. Fix the access on
+the host and run `verify_caches` again; a re-pull does not change it."* It was measured on four permission
+states — the whole `data/` directory, either payload file, `pull-record.json`, the lane root — and it does not
+over-fire on the recordless `acmg` lane.
+
+The fifth state is this finding. With **one file unreadable and another damaged** in the same lane
+(`chmod 000` on `data/merged.parquet`, the flipped byte still in `data/unsupported.parquet`), the answer reads
+`cannot_say: 1, differs: 1`, `lane_state: "unreadable"`, `intact: false` — and the step is the damaged branch's
+alone:
+
+> Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane
+> it finds in place alone, so the damaged files have to be moved aside first, the host's step:
+> `JUST_DNA_DBSNP_HISTORY_CACHE=… just-dna-enricher cache verify --repair --only dbsnp_history`. Then
+> `provision_caches(dry_run=false, lanes=[...])`.
+
+Two readings are lost there. The lane is **not** fully assessed — one file was never opened, so `differs: 1` is
+a floor, not a count — and the repair the step hands the host runs over that same lane and will meet the same
+permission error on the file it cannot read. The `unreadable` sentence exists in `_report`; it sits in the
+`else` arm, so a single damaged file hides it.
+
+`intact: false` is right and is not the finding: Kleene says one damaged file decides `false` whatever else is
+unknown. It is the prose that reads the answer at half width.
+
+---
+
 ## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
 
 **Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry

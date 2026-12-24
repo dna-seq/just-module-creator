@@ -72,3 +72,25 @@ comes first, and the new sentence qualifies it two clauses later; a reader of th
 splitting a step into per-arm orders is a bigger change than the reading is worth. The appended detail also ends
 in a doubled full stop (`… anyway..`), because the instance's own detail is a sentence. Both are wording, and
 neither changes what the step says is true.
+
+---
+
+## Recheck on 0.48.58 (2026-12-24 00:57Z): the failed plan leads the step, and the doubled stop is gone
+
+Same call as the 0.48.57 recheck (`namespace="test-sheep"`, `name="test_fto_plan_probe"`, `target="test"`,
+`plan_only=true`, `live=true`, `passes=["alphagenome expression"]`, `gene="FTO"`, `chrom="16"`,
+`start=53767000`, `end=53767100`), polygon health read first: `contract_compatible: true`,
+`server_format`/`client_format` 0.13.0, `mode_matches_target: true`.
+
+`next_step` now **opens** with the plan's own outcome:
+
+> The plan was not made: `alphagenome expression` came back `failed`: no Atlas client, so nothing was queried:
+> the `[atlas]` extra is not installed … A run without `plan_only` asks the same instance the same pass, so
+> expect the same answer there until that changes. Nothing was written. Read `decisions`: …
+
+The generic dry-run sentences follow it, and the doubled full stop (`anyway..`) is gone — the instance's detail
+is stripped of its trailing stop before our sentence closes.
+
+**What has no control here:** a `planned` plan has never been seen from this deployment, so what leads the step
+when the plan *is* made is unmeasured. The arm is still exercisable — this run's pass came back `failed` for the
+same reason as before (F316's missing `[atlas]` extra), not because the instance moved.

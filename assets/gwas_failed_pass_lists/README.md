@@ -63,3 +63,28 @@ The last two rows are **F321**. They are the same shape the fix was about — `0
 effect allele, and no units seen — stated about associations that were never fetched. The completing run is the
 control that makes them readable: there the two fields carry 38 and six units, so `0` and `[]` are not what this
 module looks like.
+
+---
+
+## Recheck on 0.48.58 (2026-12-24 00:54-00:56Z): F321 fixed, and the completing run still answers
+
+Installed copy 0.48.58, own stdio server, the same module, three fresh copies of the spec directory so no
+`gwas_effects.csv` from an earlier run was in place. The failing arm was provoked the same polite way
+(`HTTPS_PROXY`/`HTTP_PROXY` at `127.0.0.1:9`): its warning names `[Errno 111] Connection refused` on the
+Catalog's own URL, so EBI was never reached.
+
+| field | failed run | offline no-op | completing run (`study_facts=false`) |
+|---|---|---|---|
+| `success` | `false` | `true`, `skipped_offline: true` | `true` |
+| `rows` / `covered` / `missing` / `unanswered` | `null` | `null` | `224` / `["rs1421085"]` / `["rs2152382691"]` / `[]` |
+| `requests_made` | `null` | `0` | `2` |
+| `associations_without_effect_allele` | **`null`** | **`null`** | **`38`** |
+| `effect_units` | **`null`** | **`null`** | **six units** |
+
+The control is the half that could have failed: a fix that typed the two fields `| None` and nulled them
+everywhere would read the same on the two no-ask runs. It does not — the completing run still reports 38
+associations without an effect allele and `['%', 'L', 'mmol/L', 'unit', 'z score', 'z-score']`, and it spent 2
+requests to do it, so nothing answered it from a cache.
+
+`requests_made: 0` on the offline no-op is not the same shape and is right as it stands: no request was made,
+and the pass says so beside `skipped_offline: true`.

@@ -156,3 +156,51 @@ differs."* above; what the manifest route supplies differently is the reference 
 not a pass.
 
 The reading of a `cannot_say` caused by permissions is **F320**.
+
+---
+
+## Recheck on 0.48.58 (2026-12-24 00:49-00:54Z): F320 fixed on both halves, and one state it does not reach
+
+Installed copy 0.48.58, own stdio server, the same `cp -a` copy of `dbsnp_history` with one byte of
+`data/unsupported.parquet` flipped. `/just-dna-cache` was read, never written. Every answer is in
+`verify_caches_0_48_58.json`.
+
+The control came first again: the copy readable reads `differs: 1, equal: 1`, *"The file digest differs."*,
+`lane_state: "present"` — so the Hub still serves that release and the flipped byte is still the damage the
+instrument sees. Then four permission states, each restored after:
+
+| state | `lane_state` | answers | step leads with |
+|---|---|---|---|
+| whole `data/` unreadable | `unreadable` | `cannot_say: 2` | **the unreadable lane and the host's repair** |
+| the damaged file alone unreadable | `unreadable` | `cannot_say: 1, equal: 1` | **the same** |
+| `pull-record.json` unreadable | `unreadable` | `cannot_say: 1` | **the same** |
+| the lane root unreadable | `unreadable` | `cannot_say: 1` | **the same** |
+| the **undamaged** file unreadable, the damaged one readable | `unreadable` | `cannot_say: 1, **differs: 1**` | the repair command, and nothing about the unreadable file |
+
+The new sentence reads: *"dbsnp_history could not be read (`lane_state: unreadable`; each `cannot_say` reason
+names the error, a permission one for instance), so no file in it was compared: not damage, not absent,
+unknown. Fix the access on the host and run `verify_caches` again; a re-pull does not change it."* It then keeps
+the two older readings, which is right: they are what a `cannot_say` means when it is not a permission error.
+
+**It does not over-fire.** The recordless `acmg` lane on the real cache still reads `lane_state: "present"`,
+`cannot_say: 1` (*"There is no manifest sha256 and no pull record"*) and gets the old two-readings step with no
+permissions wording. So the new text is keyed on the lane state, not on the word `cannot_say`.
+
+**The last row is what the fix does not reach**, and it is now **F322**: with one file unreadable and another
+damaged, `_report`'s `damaged` branch wins and the `unreadable` sentence lives only in the `else`. The step then
+says *"Files differ from their record or are missing in dbsnp_history"* and names
+`just-dna-enricher cache verify --repair --only dbsnp_history` — a repair over a lane one of whose files it
+cannot open. The facts are still on the wire (`lane_state: "unreadable"`, the `Errno 13` reason, `cannot_say:
+1`), as they were before the fix; it is the step that reads only half of them.
+
+## `registry_caches`' note on an unreadable lane (0.48.58)
+
+Control first, the lane readable: *"This machine holds 19 of 20 lanes and the polygon … holds 19."*
+With the copy's `data/` `chmod 000`, the same call reads:
+
+> This machine holds 18 of 20 lanes **(1 more cannot be told here, not absent: dbsnp_history; each row's reason
+> says why)** and the polygon (https://module-polygon.just-dna.life) holds 19.
+
+The row itself is unchanged and was already right: `local: null`, never `false`, `local_reason` naming
+`[Errno 13]`. `local_release_unreadable` is still `null` — that boolean's `true` arm stays unreached, for the
+reason the 0.42 section above gives.
