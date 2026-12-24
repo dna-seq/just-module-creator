@@ -15,6 +15,8 @@ from typing import Any
 import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
+from just_dna_registry import client as registry_client
+from just_dna_registry.models.api import UpgradeStatusItem, UpgradeStatusReport
 from just_dna_registry.version import VersionInfo
 
 from just_module_creator.settings import Settings
@@ -295,7 +297,6 @@ async def test_a_symbol_reaches_the_registry_quoted(make_client, monkeypatch):
 
 def test_the_installed_client_quotes_a_gene_symbol(monkeypatch) -> None:
     """The guard above came out because the client quotes; this is the client's own path."""
-    from just_dna_registry import client as registry_client
 
     seen: list[str] = []
 
@@ -348,7 +349,6 @@ def test_serves_claims_is_three_valued(info: VersionInfo | None, expected: bool 
 async def test_upgrade_status_filters_one_namespace_over_every_page(make_client, monkeypatch):
     """Registry 0.32's `upgrade_status` lists the whole catalog with a `state` filter only, so a
     namespace is filtered here, over every page; `counts` stays the catalog's."""
-    from just_dna_registry.models.api import UpgradeStatusItem, UpgradeStatusReport
 
     def item(ns: str, name: str, state: str) -> UpgradeStatusItem:
         return UpgradeStatusItem(
@@ -418,7 +418,6 @@ async def test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author(
 
     The registry's own dry run would re-publish them; the message must say nothing is owed yet.
     """
-    from just_dna_registry.models.api import UpgradeStatusItem, UpgradeStatusReport
 
     items = [
         UpgradeStatusItem(
