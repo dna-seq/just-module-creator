@@ -115,19 +115,23 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
-**v0.48.58 recheck — F320 and F321 both hold fixed (2026-12-24 00:49-00:57Z), and F322 filed.** Installed copy
-0.48.58, own stdio server; the lane copy and `/just-dna-cache` read only.
+**v0.48.58 recheck — F320 and F321 both hold fixed (2026-12-24 00:49-01:04Z), and F322 filed.** Installed copy
+0.48.58, own stdio server; the lane copies and `/just-dna-cache` read only. Fixtures:
+`data/interim/r91_verify_differs/lane` (the flipped byte), `r93_acmg_copy` (20 KB, for the cross-lane state) in
+this worktree, and `r93_f321_{fail,offline,ctl}` in the main clone.
 
-- **F320 fixed, both halves.** `verify_caches` leads with the unreadable lane and the host's own repair, in
-  four permission states (whole `data/`, either payload file, `pull-record.json`, the lane root), and
+- **F320 fixed, both halves.** `verify_caches` leads with the unreadable lane and the host's own repair where
+  nothing in the lane could be opened — the whole `data/`, `pull-record.json`, the lane root — and
   `registry_caches`' note now reads *"holds 18 of 20 lanes (1 more cannot be told here, not absent:
   dbsnp_history…)"* against a readable control of 19. **The over-fire control is the half that could have
   failed**: the recordless `acmg` lane still gets the old two-readings step, so the new text is keyed on
   `lane_state`, not on the word `cannot_say`.
-- **F322 filed** off the fifth state, which the fix does not reach: one file unreadable **and** another damaged
-  in the same lane puts `_report` in its `damaged` branch, where the `unreadable` sentence does not live. The
-  step then hands the host `cache verify --repair` over a lane one of whose files it cannot open, and `differs:
-  1` is a floor nothing says is a floor.
+- **F322 filed**, one root with two symptoms, both measured: the sentence says *no file in it was compared* on
+  a lane where one file read `equal`, and any `differs` row sends the report down `_report`'s `damaged` branch,
+  where the sentence is never built — in the same lane, and across lanes (an unreadable `acmg` copy beside a
+  merely damaged `dbsnp_history`: the step names one repair and never says the second lane went unread).
+  **The advisor caught the first symptom in my own table**: `equal: 1` sat four lines from *"no file was
+  compared"* and I had called that state a pass.
 - **F321 fixed**, and the control still answers: both fields read `null` on the failed run and the offline
   no-op, and `38` / six units on a completing run that spent 2 requests. Three fresh copies of the spec
   directory, so no earlier `gwas_effects.csv` was in place and no cache could have answered for the Catalog.

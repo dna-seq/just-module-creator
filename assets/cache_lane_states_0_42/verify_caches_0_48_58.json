@@ -1,5 +1,5 @@
 {
-  "how": "a cp -a copy of the dbsnp_history lane with one byte of data/unsupported.parquet flipped, JUST_DNA_DBSNP_HISTORY_CACHE pointed at it; <COPY> stands for that directory. /just-dna-cache was never written to.",
+  "how": "a cp -a copy of the dbsnp_history lane with one byte of data/unsupported.parquet flipped, JUST_DNA_DBSNP_HISTORY_CACHE pointed at it (<COPY>), and a cp -a copy of acmg_sf with JUST_DNA_ACMG_CACHE pointed at it (<ACMG_COPY>) for the cross-lane state. /just-dna-cache was never written to.",
   "registry_caches": {
     "registry_caches_control_lane_readable": {
       "lanes": [
@@ -998,6 +998,36 @@
         "missing": 0
       }
     },
+    "readable_control_one_byte_flipped": {
+      "intact": false,
+      "lanes": [
+        {
+          "answers": {
+            "cannot_say": 0,
+            "differs": 1,
+            "equal": 1,
+            "missing": 0
+          },
+          "cannot_say": {},
+          "directory": "<COPY>",
+          "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+          "lane": "dbsnp_history",
+          "lane_state": "present",
+          "problems": [
+            "differs data/unsupported.parquet: The file digest differs."
+          ],
+          "reason": null,
+          "state": "checked"
+        }
+      ],
+      "next_step": "Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane it finds in place alone, so the damaged files have to be moved aside first, the host's step: `JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`. Then `provision_caches(dry_run=false, lanes=[...])`.",
+      "totals": {
+        "cannot_say": 0,
+        "differs": 1,
+        "equal": 1,
+        "missing": 0
+      }
+    },
     "recordless_lane_acmg_real_cache": {
       "intact": null,
       "lanes": [
@@ -1027,8 +1057,56 @@
         "equal": 0,
         "missing": 0
       }
+    },
+    "second_lane_unreadable_this_one_damaged": {
+      "intact": false,
+      "lanes": [
+        {
+          "answers": {
+            "cannot_say": 0,
+            "differs": 1,
+            "equal": 1,
+            "missing": 0
+          },
+          "cannot_say": {},
+          "directory": "<COPY>",
+          "env_var": "JUST_DNA_DBSNP_HISTORY_CACHE",
+          "lane": "dbsnp_history",
+          "lane_state": "present",
+          "problems": [
+            "differs data/unsupported.parquet: The file digest differs."
+          ],
+          "reason": null,
+          "state": "checked"
+        },
+        {
+          "answers": {
+            "cannot_say": 1,
+            "differs": 0,
+            "equal": 0,
+            "missing": 0
+          },
+          "cannot_say": {
+            "The cache could not be read (could not inspect snapshot at <ACMG_COPY>/manifest.json: [Errno 13] Permission denied: '<ACMG_COPY>/manifest.json').": 1
+          },
+          "directory": "<ACMG_COPY>",
+          "env_var": "JUST_DNA_ACMG_CACHE",
+          "lane": "acmg",
+          "lane_state": "unreadable",
+          "problems": [],
+          "reason": null,
+          "state": "checked"
+        }
+      ],
+      "next_step": "Files differ from their record or are missing in dbsnp_history (`problems`). `provision_caches` leaves a lane it finds in place alone, so the damaged files have to be moved aside first, the host's step: `JUST_DNA_DBSNP_HISTORY_CACHE=<COPY> just-dna-enricher cache verify --repair --only dbsnp_history`. Then `provision_caches(dry_run=false, lanes=[...])`.",
+      "totals": {
+        "cannot_say": 1,
+        "differs": 1,
+        "equal": 1,
+        "missing": 0
+      }
     }
   },
   "what": "verify_caches and registry_caches damage/permission arms on plugin 0.48.58, the F320 recheck",
-  "when": "2026-12-24 00:49-00:54Z"
+  "when": "2026-12-24 00:49-01:04Z"
 }

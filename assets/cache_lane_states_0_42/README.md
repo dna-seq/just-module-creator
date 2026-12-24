@@ -159,39 +159,48 @@ The reading of a `cannot_say` caused by permissions is **F320**.
 
 ---
 
-## Recheck on 0.48.58 (2026-12-24 00:49-00:54Z): F320 fixed on both halves, and one state it does not reach
+## Recheck on 0.48.58 (2026-12-24 00:49-01:04Z): F320's two halves hold, and the unreadable lane is read all-or-nothing
 
 Installed copy 0.48.58, own stdio server, the same `cp -a` copy of `dbsnp_history` with one byte of
-`data/unsupported.parquet` flipped. `/just-dna-cache` was read, never written. Every answer is in
-`verify_caches_0_48_58.json`.
+`data/unsupported.parquet` flipped, plus a 20 KB `cp -a` copy of `acmg_sf` for the cross-lane state.
+`/just-dna-cache` was read, never written. Every answer below is in `verify_caches_0_48_58.json`.
 
 The control came first again: the copy readable reads `differs: 1, equal: 1`, *"The file digest differs."*,
 `lane_state: "present"` — so the Hub still serves that release and the flipped byte is still the damage the
-instrument sees. Then four permission states, each restored after:
+instrument sees. Then the permission states, each restored after:
 
 | state | `lane_state` | answers | step leads with |
 |---|---|---|---|
 | whole `data/` unreadable | `unreadable` | `cannot_say: 2` | **the unreadable lane and the host's repair** |
-| the damaged file alone unreadable | `unreadable` | `cannot_say: 1, equal: 1` | **the same** |
 | `pull-record.json` unreadable | `unreadable` | `cannot_say: 1` | **the same** |
 | the lane root unreadable | `unreadable` | `cannot_say: 1` | **the same** |
-| the **undamaged** file unreadable, the damaged one readable | `unreadable` | `cannot_say: 1, **differs: 1**` | the repair command, and nothing about the unreadable file |
+| the damaged file unreadable, the other compared | `unreadable` | `cannot_say: 1, **equal: 1**` | the same, saying *"no file in it was compared"* — one was |
+| the undamaged file unreadable, the damaged one readable | `unreadable` | `cannot_say: 1, **differs: 1**` | the repair command, nothing about the unreadable file |
+| a second lane unreadable, this one damaged | `unreadable` (acmg) | `cannot_say: 1` + `differs: 1` | the repair command; the word `unreadable` is not in the step |
 
 The new sentence reads: *"dbsnp_history could not be read (`lane_state: unreadable`; each `cannot_say` reason
 names the error, a permission one for instance), so no file in it was compared: not damage, not absent,
 unknown. Fix the access on the host and run `verify_caches` again; a re-pull does not change it."* It then keeps
 the two older readings, which is right: they are what a `cannot_say` means when it is not a permission error.
 
-**It does not over-fire.** The recordless `acmg` lane on the real cache still reads `lane_state: "present"`,
-`cannot_say: 1` (*"There is no manifest sha256 and no pull record"*) and gets the old two-readings step with no
-permissions wording. So the new text is keyed on the lane state, not on the word `cannot_say`.
+In the three states where nothing in the lane could be opened, that sentence is exactly true and is what the
+reader needs. **It does not over-fire**: the recordless `acmg` lane on the real cache still reads
+`lane_state: "present"`, `cannot_say: 1` (*"There is no manifest sha256 and no pull record"*) and gets the old
+two-readings step with no permissions wording, so the text is keyed on the lane state and not on the word
+`cannot_say`.
 
-**The last row is what the fix does not reach**, and it is now **F322**: with one file unreadable and another
-damaged, `_report`'s `damaged` branch wins and the `unreadable` sentence lives only in the `else`. The step then
-says *"Files differ from their record or are missing in dbsnp_history"* and names
-`just-dna-enricher cache verify --repair --only dbsnp_history` — a repair over a lane one of whose files it
-cannot open. The facts are still on the wire (`lane_state: "unreadable"`, the `Errno 13` reason, `cannot_say:
-1`), as they were before the fix; it is the step that reads only half of them.
+**The last three rows are one root, filed as F322**: `lane_state: "unreadable"` is read as a statement about
+the whole lane, and the sentence carrying it lives only in `_report`'s `else` arm.
+
+- Where some files *were* compared (`equal: 1` beside the one `cannot_say`), *"no file in it was compared"* is
+  wrong by that file, and `equal: 1` sits in the same answer.
+- Where anything in the call is damaged, the `damaged` branch wins and the sentence is never built. Measured
+  twice: in one lane (`cannot_say: 1, differs: 1`), and **across lanes** — the `acmg` copy unreadable while
+  `dbsnp_history` is merely damaged, where the step names only `dbsnp_history`'s repair and never says a second
+  lane was not read at all.
+
+In every one of those the facts are on the wire (`lane_state`, the `Errno 13` reason, the `cannot_say` count),
+as they were before the fix; it is the step that reads them at half width.
 
 ## `registry_caches`' note on an unreadable lane (0.48.58)
 
