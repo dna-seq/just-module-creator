@@ -240,8 +240,10 @@ Ordered by how likely a first-timer is to hit it.
 6. **`--allele` is not optional on a big gene.** `draft --gene CYP2D6` unfiltered is 16,290 diplotype
    rows, 73% of them `Indeterminate` — every row a faithful transcription and a module no human can
    read (`pgx_draft.py`, RM34). *n* alleles is *n(n+1)/2* pairs; six alleles collapse CYP2D6 to
-   21. `*1` is always kept, because it is *defined* by carrying no variants and excluding it would make
-   `*1/*2` undraftable. An unknown allele name is an **error** listing what CPIC publishes, never a
+   21. The gene's CPIC reference allele is always kept: the one allele stating a value at every
+   defining site, whose bases fill `ref` (CYP2C9's `*1`, CYP2C19's `*38`, where `*1` itself states a
+   variant). Dropping it would make pairs like CYP2C9 `*1/*2` undraftable. Any other `*1` is kept only
+   when you name it; with no unique reference, only the named alleles are kept, and the warning says so. An unknown allele name is an **error** listing what CPIC publishes, never a
    quietly smaller module.
 7. **A diplotype is already a statement about two homologs, so compound heterozygosity needs no
    predicate language — but no column can say the two rows are indistinguishable.**

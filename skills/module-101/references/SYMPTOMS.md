@@ -396,6 +396,9 @@ that site (the reason says why: several hosting loci, an indel spelled two ways,
 haplotypes cannot be matched at it. The line names each site and how many haplotypes omit it. **What to
 do:** `audit_module`'s `haplotype_sites_without_ref` lists the choices and what each costs; usually the
 site's `resolution.csv` row needs one placement with a `ref`, written through a logged edit.
+Since 0.13.1 (RM636) rows the compile refused are left out, and when no fill ran at all the line comes once
+per module, without the gene, its reason `no fill ran`, or `resolution.csv was read and holds no rows` for a
+header-only table: run `enrich_module` so a fill can run, rather than editing sites one by one.
 
 **`study_effect_units_disagree`: `N site(s) have conflicting study effect units after whitespace normalization`** (0.13)
 From `validate_module` and `compile_module`; it never refuses. The studies a site's weights join cite give

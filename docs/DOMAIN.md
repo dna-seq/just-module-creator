@@ -370,8 +370,9 @@ never `False`.
 - `recommendation_strength` is CPIC's; `evidence_level` is PharmGKB/ClinPGx's.
   Fill only the one your source states.
 - A large star-allele gene needs `--allele`: *n* alleles is *n(n+1)/2*
-  diplotypes; unfiltered CYP2D6 is 16,290 rows, 73% `Indeterminate`. `*1` is
-  always kept. One `--gene` at a time — a star name is gene-scoped.
+  diplotypes; unfiltered CYP2D6 is 16,290 rows, 73% `Indeterminate`. The gene's
+  CPIC reference allele (the one stating every site: CYP2C9's `*1`, CYP2C19's `*38`)
+  is always kept; any other `*1` only on request. One `--gene` at a time — a star name is gene-scoped.
 - A star allele can be **used without being defined**; warned, not blocked.
 - CPIC activity scores are inequality strings (`"≥3.0"`), not numbers; CPIC's
   `n/a` means *not scored* — leave the cell blank.

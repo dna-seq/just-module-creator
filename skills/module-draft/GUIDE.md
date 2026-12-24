@@ -233,8 +233,9 @@ found five CPIC positions off Ensembl's on CYP2D6).
 
 - **A large star-allele gene needs `draft --allele`.** *n* alleles is *n(n+1)/2* diplotypes; unfiltered
   CYP2D6 is **16,290 rows, 73% `Indeterminate`**. Your real bound is the allele set your caller emits —
-  **six alleles turn those 16,290 into 21.** The filter covers all three PGx tables, `*1` is always kept,
-  and it takes a single `--gene` because a star name is gene-scoped.
+  **six alleles turn those 16,290 into 21.** The filter covers all three PGx tables, the gene's CPIC reference
+  allele (the one stating every site: `*1` for CYP2C9, `*38` for CYP2C19) is always kept, another `*1`
+  only on request, and it takes a single `--gene` because a star name is gene-scoped.
 - **A star allele can be *used* without being *defined*.** If `haplotypes.csv` never defines an allele
   that `diplotypes.csv` or `allele_function.csv` names, a caller can never emit it and every row about it
   is dead. Warned, not blocked — leaning on an external caller's definitions is legitimate.

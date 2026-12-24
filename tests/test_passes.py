@@ -3408,10 +3408,10 @@ async def test_an_interval_dry_run_prices_and_asks_nothing(make_client, tmp_path
     body = json.loads(out.content[0].text)
     assert body["success"] is True and body["dry_run"] is True, body
     assert body["interval"] == "6:26092903-26092923"
-    # Upstream's plan (RM610) reads the window as `end - start` = 20 bases, so 60; the live
-    # query of this 21-base window returned 63 (assets/atlas_dry_run_queries_hfe). Handed
-    # upstream as an off-by-one; this goes red when their estimate counts both ends.
-    assert body["estimated_snvs"] == 60
+    # A 21-base window, three changes a base: 63, what the live query returned
+    # (assets/atlas_dry_run_queries_hfe). Before 0.13.1 upstream's plan read `end - start` and
+    # said 60; our S255, their RM659.
+    assert body["estimated_snvs"] == 63
     assert body["candidates"] is None and body["written"] is None
     assert not any("attributed no scored variant" in w for w in body["warnings"])
     assert "over max_rows (10)" in body["next_step"]
@@ -3450,7 +3450,7 @@ async def test_an_interval_dry_run_hears_the_min_score_it_was_given(
     assert "set min_score first" in bare["next_step"]
     assert "set min_score" not in scored["next_step"]
     assert "min_score=0.4 leaves" in scored["next_step"]
-    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 60, "upstream's plan, end - start"
+    assert scored["estimated_snvs"] == bare["estimated_snvs"] == 63, "counted inclusively"
 
 
 @pytest.mark.parametrize(

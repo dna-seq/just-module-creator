@@ -1895,7 +1895,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `alleles` is how you keep a large star-allele gene tractable: *n* alleles
         is *n(n+1)/2* diplotypes, and unfiltered CYP2D6 is 16,290 rows. Your real
         bound is the allele set your caller emits. The filter covers all three
-        tables and `*1` is always kept.
+        tables and always keeps the gene's CPIC reference allele, the one stating
+        every site (`*1` for CYP2C9, `*38` for CYP2C19); another `*1` only on request.
 
         `sequence_uri` (as `enrich_module` takes it: an indexed GRCh38 FASTA on this
         host) supplies the bases a DEL, INS or repeat-count allele is spelled with.
@@ -3572,7 +3573,8 @@ async def _expression_interval_plan(
         )
     contig, first, last = result.interval
     warnings = list(result.warnings)
-    # Upstream's estimate, as its plan states it; it reads the window as `end - start` bases.
+    # Upstream's estimate, as its plan states it; since 0.13.1 (RM659, our S255) it counts the
+    # window inclusively, `end - start + 1` bases.
     snvs = result.estimated_snvs or 0
     minutes = (result.estimated_seconds or 0.0) / 60
     # Upstream filters by `min_score` before it tests `max_rows`, so with one set the SNV count

@@ -1,6 +1,6 @@
 # Integration ledger: just-dna 0.13
 
-Read at: `v0.13.0`
+Read at: `v0.13.1`
 
 Source: `git -C /sources/just-dna-format show v0.13.0:docs/INTEGRATION_0_13.md` (409 lines), titled "Integrating 0.13 —
 what changed against the 0.12 surfaces". Lock on branch `adopt-0.13`: format, compiler and enricher 0.13.0
@@ -99,3 +99,18 @@ States: carried (where it lives), not ours (whose, why), or owed with an RM to b
 | No `assert` in shipped code (review round 1, C5) | no | n/a | not ours: upstream internal |
 | From `main`: RM647 part 1 and S249's reworded `conclusion_lay`/`conclusion_concise` descriptions | no | skills/module-voice/GUIDE.md:90 (registers named, descriptions not copied) | not ours: we pass `describe_table` text through, no value or check moved |
 | Review round 2: no blocker, three classes to the first patch (RM651) | no | n/a | not ours |
+| § 1 heading: "0.13.1, the first patch (2026-12-24)" | yes | uv.lock (format, compiler, enricher 0.13.1, the liaison's probe 99ae4982); docs/CHANGELOG.md `[Unreleased]` | carried: this block of rows is its account; `Read at:` moved to `v0.13.1` |
+| RM664, compile hashes stamped modules under their validated build | yes | src/just_module_creator/tools/_shared.py `compile_pinned` (passes no authority keys) | carried by the lock: our compiles strip nothing, so no signature of ours moves; a registry-stamped module recompiled with 0.13.1 gets its unstamped `content_signature` back, which `compare_to_published` reads as is |
+| RM602, `resolution.csv` keeps a study lead's placement on a repeated `enrich --offline` | yes | src/just_module_creator/audit.py `needs_rederive` call; tools/refresh.py `refresh_sidecar` | carried by the lock: `audit_module` asks upstream's `needs_rederive`, which now answers `True` for `resolution.csv` from 0.13.0 to 0.13.1, so the re-derive decision surfaces with no code of ours |
+| RM651, one malformed gnomAD or E-utilities subject withheld alone | yes | src/just_module_creator/tools/passes.py, tools/refresh.py (`GeneMetricsUnavailable` arms) | carried by the lock: warnings pass through verbatim; the `*Unavailable` arms stay narrow-first (tests/test_passes.py AST walk) |
+| RM632, RM635, RM636, RM649, RM655, compiler warning text, codes unchanged | yes | skills/module-101/references/SYMPTOMS.md (`haplotype_site_without_ref`, `positional_rows_unjoinable`) | carried: our quoted shapes still match the installed text (`positional.py` keeps `UNJOINABLE_PHRASE`); RM636's `no fill ran` and header-only reasons added to the `haplotype_site_without_ref` entry. `diplotype_phase_ambiguous`, `source_row_unused`, `source_terms_unrecorded` are quoted nowhere here |
+| RM657 and RM662 (S256), verification `detail` names rows and layers | yes | src/just_module_creator/tools/_shared.py `to_findings` (compile warnings, `verification_findings_recorded` included, pass verbatim); docs/just-dna-format-pending-fixes.md F315 row (the liaison's) | carried by the lock: our S256, F315's upstream half. `detail` is outside every signature; the online re-run of the asset is the tester's |
+| RM603, `draft --allele` keeps the gene's unique CPIC reference (CYP2C19 `*38`) | yes | src/just_module_creator/tools/passes.py `draft_from_cpic` docstring; skills/module-draft/GUIDE.md "Star alleles"; skills/module-tables/references/diplotypes.md item 6; docs/DOMAIN.md | carried: the old "`*1` is always kept" rule rewritten in all four (verified against the installed `pgx_draft._reference_allele` and `_selected_alleles`) |
+| RM661, `draft-model-terms` leaves the `identity` conclusion empty | yes | src/just_module_creator/tools/passes.py `draft_model_terms` | carried by the lock: we pass the draft through; no text here named the old `<<REPLACE>>` |
+| RM659 (S255), `enrich_expression` plan counts `end - start + 1` | yes | tests/test_passes.py `test_an_interval_dry_run_prices_and_asks_nothing`, `..._hears_the_min_score_it_was_given` (60 to 63); tools/passes.py comment | carried: our S255; the two pins re-pinned to 63, what the live Atlas query answered |
+| RM419, RM654, RM645: shared pacing gate per host, `hint gene`/`hint trait` exit 1, tests | no | src/just_module_creator/cli_map.py (`hint gene` maps to `lookup_identifier`) | not ours: RM654 changes the CLI's stderr line and exit code, and we reach HGNC through the library in `lookup_identifier`, not the CLI; RM419's gate is shared between upstream's own resolver and LD client; RM645 changes upstream tests only |
+| The 0.13.0 derivation record names RM601's `resolution.csv` correction | yes | src/just_module_creator/audit.py `needs_rederive` | carried by the lock: answered by the installed record, no code of ours |
+| `RELEASE_RECORDS["0.13.1"]` (warnings axis, two reference modules) and `DERIVATION_RECORDS["0.13.1"]` | yes | skills/module-revise/SKILL.md (`needs_recompile`) | carried by the lock: `warnings` moved with `output_differs` false needs no recompile; the derivation record is read through `needs_rederive` |
+| § 2 item 4 addendum: RM601's re-derive recorded from 0.13.1 | yes | src/just_module_creator/audit.py | carried by the lock: we install 0.13.1, so `needs_rederive` names it |
+| S255 | yes | see RM659 row | carried |
+| S256 | yes | see RM657 and RM662 row | carried |

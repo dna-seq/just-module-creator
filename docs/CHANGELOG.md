@@ -5,6 +5,13 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **format, compiler and enricher 0.13.1 adopted** (the lock moves exactly the three; ledger
+  `docs/adoption/INTEGRATION_0_13.md` read at `v0.13.1`, nothing owed). Two of ours land: an expression dry run
+  prices a window inclusively (S255, HFE's 21 bases plan 63, as the Atlas answers), and the online `rsid_currency`
+  and `variant_impact` records name their rows in `detail` (S256, F315's upstream half). `draft_from_cpic`'s
+  `alleles` filter now keeps the gene's CPIC reference allele, the one stating every site (`*38` for CYP2C19, `*1`
+  for CYP2C9), and another `*1` only on request: the docstring, `module-draft`, the diplotypes dossier and
+  `DOMAIN.md` said `*1` was always kept. `SYMPTOMS.md` names `haplotype_site_without_ref`'s new `no fill ran` reason.
 - **A CPIC draft's dropped positions are explained by the reasons the run reported (F323), and survive a log that
   cannot be written (F324)**: the warning said a position read as the reference base "is wrong for an ambiguity
   code" on TPMT and NUDT15, whose every drop is a notation (`DEL`, `GAGTCG(3)`); it now says that only of the
