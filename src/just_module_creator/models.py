@@ -4203,8 +4203,12 @@ class CacheReport(BaseModel):
     proxy_live_legs: list[dict] | None = Field(
         default=None,
         description="The caching proxy's operator-gated live legs and whether each is open on "
-        "the instance (registry 0.32): `upstream`, `open`, `setting`, `passes`, `hint_flags`. "
-        "Null when not asked or the instance predates the field, never 'every leg open'.",
+        "the instance (registry 0.32): `upstream`, `open`, `setting`, `passes`, `hint_flags`, "
+        "and `closed_because` (registry 0.43), the instance's sentence for a closed leg: the "
+        "operator's switch is off, or it is on and the server lacks the client the leg needs. "
+        "Decide on `open`. An instance before 0.43 sends no `closed_because` and could report a "
+        "leg open whose passes then failed (S46). Null when not asked or the instance predates "
+        "the field, never 'every leg open'.",
     )
     note: str = Field(description="What to do with this, in one or two sentences.")
 
@@ -5454,8 +5458,10 @@ class VariantImpactReport(BaseModel):
     )
     refined: list[str] = Field(
         default_factory=list,
-        description="Straddling variants the Atlas resolved. The rest of `straddling` are in "
-        "`unanswered` with their reason.",
+        description="Straddling variants the Atlas answered with a score. Upstream keeps the "
+        "label and drops the score (compiler RM658, open), so which side of `threshold` a "
+        "refined variant falls on is not known here; a threshold no knot straddles decides it. "
+        "The rest of `straddling` are in `unanswered` with their reason.",
     )
     unanswered: list[UnansweredVariant] = Field(default_factory=list)
     unanswered_by_reason: dict[str, int] = Field(default_factory=dict)

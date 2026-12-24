@@ -1556,6 +1556,11 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         Each `verification.checks[]` entry's `written_here` (registry 0.42): true when the
         registry's own run wrote the record, false when it is the publisher's word, null
         when nobody can say (published before 0.42), never false.
+        `drafted_from` (registry 0.43) lists the sources and releases the latest version's
+        own tables were drafted from, as its `licensing.csv` records them: the publisher's
+        word, and an entry may name a paper or a person. `dataset: null` means the release
+        went unrecorded, `[]` that the ledger names no source, `null` that nobody can say.
+        It never says a newer release exists: do not compare labels to infer one.
         """
         if settings.offline:
             raise ToolError("The server is configured offline (JMC_OFFLINE).")

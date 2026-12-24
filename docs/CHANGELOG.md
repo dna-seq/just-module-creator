@@ -5,6 +5,17 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Registry 0.43 adopted** (ledger `docs/adoption/REGISTRY_0_43.md`, nothing owed; floor `just-dna-registry>=0.43.0`,
+  format stays 0.13): `registry_get_module` says what `drafted_from` means (the sources and releases a module's own
+  tables were drafted from, the publisher's word, three states never coalesced, no newer-release inference);
+  `registry_caches` names each closed live leg with the instance's `closed_because` (S46; a 0.42 client dropped the
+  field); the licensing dossier asks a hand-added `annotation` row for its `dataset`; `registry_check`'s description
+  no longer says the registry asks the Atlas about a row near `impact_threshold` (it never did), and
+  `check_variant_impact`'s `refined` no longer says "resolved": upstream drops the score the Atlas returns (compiler
+  RM658, open), so a refined variant's side of the threshold is unknown. A plan the instance
+  answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Not yet seen live: both fields
+  arrive once the instances serve 0.43; the tests are guards built from upstream's installed models.
+
 ## [0.48.58] — 2026-12-24
 
 - **A lane nobody could read is said as unknown, with the host's repair (F320)**: `verify_caches` now opens its step with a lane whose `lane_state` is `unreadable` (a permission error, say): nothing in it was compared, not damage and not absent, and the repair is the host's access, not a re-pull. `registry_caches`' note counts a lane this machine could not read apart from the lanes it holds, instead of letting "holds 18 of 20" read as two absent.

@@ -262,7 +262,7 @@ GROUPS: tuple[Group, ...] = (
             "registry_namespace_available",
             "registry_download",
         ),
-        6013,
+        7564,
     ),
     Group(
         "publish",

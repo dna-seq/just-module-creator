@@ -148,7 +148,9 @@ dependencies = [
     # cannot resolve beside them. A ceiling here only refused registry patches and minors on the
     # same format until we cut a release (0.48.54 to 0.48.55 carried `<0.43`, from the 0.42
     # preview). `tests/test_dependency_pins.py` holds both halves.
-    "just-dna-registry>=0.42.0",
+    # 0.43.0 (on PyPI 2026-12-23, format stays 0.13) adds `drafted_from` on a module detail and
+    # `closed_because` on a caches report's live legs; a 0.42 client drops the second.
+    "just-dna-registry>=0.43.0",
     "python-dotenv>=1.2.2",
     # Declared, not leaned on transitively: net.py calls httpx directly for the
     # literature sources, and a transitive pin is not a contract.
