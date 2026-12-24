@@ -5,6 +5,13 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A CPIC draft's dropped positions are explained by the reasons the run reported (F323), and survive a log that
+  cannot be written (F324)**: the warning said a position read as the reference base "is wrong for an ambiguity
+  code" on TPMT and NUDT15, whose every drop is a notation (`DEL`, `GAGTCG(3)`); it now says that only of the
+  ambiguity codes it counted, and of a notation that the reference reading is right only where CPIC's value is the
+  reference. With `logs/` unwritable, `dropped_positions` came back null and "could not be traced" although the
+  trace needs no log; the list now stands and the warning says the log line was not written, and why.
+
 ## [0.48.59] — 2026-12-24
 
 - **Registry 0.43 adopted** (ledger `docs/adoption/REGISTRY_0_43.md`, nothing owed; floor `just-dna-registry>=0.43.0`,
@@ -15,14 +22,16 @@ on our side, so agents in sibling repos are not surprised.
   no longer says the registry asks the Atlas about a row near `impact_threshold` (it never did), and
   `check_variant_impact`'s `refined` no longer says "resolved": upstream drops the score the Atlas returns (compiler
   RM658, open), so a refined variant's side of the threshold is unknown. A plan the instance
-  answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one did. Seen live on the polygon (registry
+  answers `skipped` (0.43's S46) leads `remote_derive`'s step as a `failed` one does; that is 0.48.58's F317 fix,
+  not a change here (the tester's recheck: 0.48.58 opens the same step word for word). Seen live on the polygon (registry
   0.43.0, 2026-12-24 ~02:25 UTC): `alphagenome` reads `open: false` with "the operator opened it ..., but this server
   has no Atlas client" (F316's case) and the note names both closed legs. Production answered HTTP 502 then (its
   deploy); at ~03:20 UTC it served 0.43.1, and `registry_get_module(target="prod")` over 20 modules read 8
   `drafted_from` lists (some entries `dataset: null`) and 12 `[]`, each passed through as sent.
 - **A CPIC draft names the defining positions it did not draft, and logs each once** (RM184, issue #19):
   `draft_from_cpic` returns `dropped_positions`, each position of a kept allele that no `haplotypes.csv` row carries,
-  with the value CPIC gave and upstream's reason (CYP2C19 `*2`'s three `R` positions, measured on the CPIC snapshot),
+  with the value CPIC gave and upstream's reason (the tester's recheck on the CPIC snapshot: five for CYP2C19
+  across `*2`, `*4` and `*35`, given as `R`, `M` and `Y`; TPMT's and NUDT15's are notations, `DEL` and `GAGTCG(3)`),
   and a real run appends each to `logs/authoring.log` once, so a later reader can tell "either base" from "never
   listed". Read from the client the draft used, at no extra request; null where upstream picked its own client
   (offline with no snapshot). Until upstream's table of open positions (compiler RM669) ships.

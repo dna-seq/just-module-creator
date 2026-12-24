@@ -572,11 +572,11 @@ def _trace_dropped(
 ) -> tuple[list[DroppedPosition] | None, str | None]:
     """The positions the draft left out, logged once each on a real run, and the line saying so.
 
-    A trace that fails leaves the finished draft standing: null, with the reason.
+    A trace that fails leaves the finished draft standing: null, with the reason. A log that
+    cannot be written loses the log line only: the trace needs no log, so the list stands (F324).
     """
     try:
         dropped = cpic_trace.dropped_positions(spec_dir, gene, defining, result)
-        appended, already = (0, 0) if dry_run else cpic_trace.log_dropped(spec_dir, dropped)
     except (OSError, ValueError) as exc:
         return None, (
             f"{gene}: the draft stands, but the positions it left out could not be traced "
@@ -584,18 +584,44 @@ def _trace_dropped(
         )
     if not dropped:
         return dropped, None
-    by_haplotype = sorted({d.haplotype for d in dropped}, key=lambda name: (len(name), name))
-    shown = ", ".join(by_haplotype[:8]) + (" and more" if len(by_haplotype) > 8 else "")
     if dry_run:
         logged = "a real run logs each to logs/authoring.log"
     else:
-        logged = f"{appended} newly logged to logs/authoring.log, {already} already there"
-    return dropped, (
+        try:
+            appended, already = cpic_trace.log_dropped(spec_dir, dropped)
+            logged = f"{appended} newly logged to logs/authoring.log, {already} already there"
+        except OSError as exc:
+            logged = f"not logged: logs/authoring.log could not be written ({exc})"
+    return dropped, _dropped_line(gene, dropped, logged=logged)
+
+
+def _dropped_line(gene: str, dropped: list[DroppedPosition], *, logged: str) -> str:
+    """The warning for a non-empty trace, its consequence said per reason the run reported (F323).
+
+    A matcher reads an absent position as the reference base. That is wrong for an ambiguity
+    code; for a notation (`DEL`, a repeat count) it is right only where CPIC's value is the
+    reference, which nothing here can tell, so neither is said of a reason the run did not report.
+    """
+    by_haplotype = sorted({d.haplotype for d in dropped}, key=lambda name: (len(name), name))
+    shown = ", ".join(by_haplotype[:8]) + (" and more" if len(by_haplotype) > 8 else "")
+    ambiguous = sum(d.reason == "ambiguity" for d in dropped)
+    others = Counter(d.reason or "unclassified" for d in dropped if d.reason != "ambiguity")
+    readings = []
+    if ambiguous:
+        readings.append(
+            f"wrong for the {ambiguous} given as an ambiguity code (CPIC's `R` is A or G)"
+        )
+    if others:
+        kinds = " or ".join(f"an {k}" if k[0] in "aeiou" else f"a {k}" for k in sorted(others))
+        readings.append(
+            f"right for the {sum(others.values())} given as {kinds} only where CPIC's value "
+            "there is the reference"
+        )
+    return (
         f"{gene}: {len(dropped)} defining position(s) of {shown} have no haplotypes.csv row "
         f"(`dropped_positions` lists each with the value CPIC gave; {logged}). Without the row a "
-        "matcher can read the position as the reference base, which is wrong for an ambiguity "
-        "code (CPIC's `R` is A or G): say so in the module's README until upstream's table of "
-        "open positions ships (compiler RM669)."
+        f"matcher reads the position as the reference base: {', and '.join(readings)}. Say so "
+        "in the module's README until upstream's table of open positions ships (compiler RM669)."
     )
 
 

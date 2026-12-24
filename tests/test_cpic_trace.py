@@ -21,6 +21,7 @@ from just_dna_enricher.cpic import (
 )
 from just_dna_enricher.pgx_draft import PgxDraftResult
 
+from just_module_creator.models import DroppedPosition
 from just_module_creator.tools import cpic_trace, passes
 from just_module_creator.tools.provenance import AUTHORING_LOG
 
@@ -163,3 +164,50 @@ async def test_no_client_of_ours_means_no_trace_not_an_empty_one(
         report = (await client.call_tool("draft_from_cpic", _call(spec))).data
     assert seen == [None], "upstream was left to pick, and to say why"
     assert report.dropped_positions is None
+
+
+async def test_a_log_that_cannot_be_written_keeps_the_positions_and_says_so(
+    make_client, tmp_path, monkeypatch
+):
+    """F324: the trace needs no log, so a failed append loses the log line, never the list."""
+    spec = _spec(tmp_path / "spec")
+    monkeypatch.setattr(
+        cpic_trace, "open_client", lambda offline: cpic_trace.RecordingClient(_Cyp2c19())
+    )
+
+    def _refuse(spec_dir, positions):
+        raise PermissionError(13, "Permission denied", str(spec_dir / AUTHORING_LOG))
+
+    monkeypatch.setattr(cpic_trace, "log_dropped", _refuse)
+    async with make_client(offline_settings()) as client:
+        report = (await client.call_tool("draft_from_cpic", _call(spec))).data
+    assert {(d.haplotype, d.rsid) for d in report.dropped_positions} == _AMBIGUOUS
+    line = next(w for w in report.warnings if "*2" in w and "haplotypes.csv row" in w)
+    assert "not logged" in line and "Permission denied" in line, line
+    assert "could not be traced" not in " ".join(report.warnings)
+
+
+def _dropped(*rows: tuple[str, str, str]) -> list[DroppedPosition]:
+    return [
+        DroppedPosition(gene="TPMT", haplotype=h, rsid="rs759836180", cpic_allele=v, reason=r)
+        for h, v, r in rows
+    ]
+
+
+def test_the_consequence_sentence_follows_the_reasons_the_run_reported() -> None:
+    """F323: TPMT's and NUDT15's drops are notations, so an ambiguity code is not their story."""
+    notation = passes._dropped_line("TPMT", _dropped(("*1", "DEL", "notation")), logged="x")
+    assert "ambiguity" not in notation, notation
+    assert "1 given as a notation" in notation and "only where CPIC's value" in notation
+
+    ambiguity = passes._dropped_line("CYP2C19", _dropped(("*2", "R", "ambiguity")), logged="x")
+    assert "wrong for the 1 given as an ambiguity code" in ambiguity, ambiguity
+    assert "notation" not in ambiguity
+
+    both = passes._dropped_line(
+        "X",
+        _dropped(("*2", "R", "ambiguity"), ("*3", "M", "ambiguity"), ("*4", "DEL", "notation")),
+        logged="x",
+    )
+    assert "2 given as an ambiguity code" in both and "1 given as a notation" in both, both
+    assert "compiler RM669" in both
