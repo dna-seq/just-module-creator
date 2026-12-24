@@ -6,6 +6,39 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F322 — `unreadable` is read as all-or-nothing: damage anywhere hides the lane nobody could read, and "no file was compared" is said where one was
+
+**Found:** 2026-12-24 00:50-01:04Z, tester, plugin 0.48.58 (installed copy, own stdio server), the F320 recheck ·
+**Severity:** low (every fact is on the wire: `lane_state: "unreadable"`, the `Errno 13` reason, the
+`cannot_say` count and `equal`) · **Status:** fixed here, unreleased (build/f322): the unreadable sentence leads in every branch, damage beside it included, and a lane read in part says how many files were compared; a damaged lane that is also unreadable calls its counts floors. Red on HEAD for 6 of the asset's 8 states (`tests/test_verify_caches.py`) ·
+`assets/cache_lane_states_0_42`, the 0.48.58 section and `verify_caches_0_48_58.json`.
+
+F320's fix is right where it fires on a lane nothing could open: with the whole `data/` directory, the
+`pull-record.json` or the lane root unreadable, the step leads with *"dbsnp_history could not be read
+(`lane_state: unreadable`…), so no file in it was compared: not damage, not absent, unknown. Fix the access on
+the host and run `verify_caches` again; a re-pull does not change it."* It does not over-fire on the recordless
+`acmg` lane. One root is left, with two symptoms:
+
+**1. The sentence overstates when part of the lane was read.** `chmod 000` on the damaged file alone leaves the
+other file compared: `cannot_say: 1, **equal: 1**`, `lane_state: "unreadable"` — and the step still says *no
+file in it was compared*. One was, and `equal: 1` is in the same answer. `lane_state` is upstream's word for
+the lane; our sentence reads it as a statement about every file in it.
+
+**2. Damage anywhere in the call deletes the sentence.** It is built in `_report`'s `else` arm, so any
+`differs`/`missing` row sends the whole report down the `damaged` branch. Measured twice:
+
+- **In one lane:** the undamaged file unreadable, the flipped one readable → `cannot_say: 1, differs: 1`,
+  `lane_state: "unreadable"`, and a step that says only *"Files differ … the host's step:
+  `… just-dna-enricher cache verify --repair --only dbsnp_history`"*. That repair runs over a lane one of whose
+  files it cannot open, and `differs: 1` is a floor nothing calls a floor.
+- **Across lanes:** a `cp -a` copy of `acmg_sf` made unreadable while `dbsnp_history` is merely damaged →
+  `acmg` reads `lane_state: "unreadable"`, `cannot_say: 1`, and the step names `dbsnp_history`'s repair and
+  nothing else. The word `unreadable` does not appear in it. A reader who acts on that step fixes the damaged
+  lane and never learns the second one was not read.
+
+`intact: false` is right in both and is not the finding: Kleene says one damaged file decides `false` whatever
+else is unknown. It is the prose that reads the answer at half width.
+
 ## F321 — the fields the F318 fix did not take: a failed GWAS pass still reports 0 associations without an effect allele, and no units
 
 **Found:** 2026-12-23 22:44-22:46Z, tester, plugin 0.48.57 (installed copy, own stdio server), the failing arm

@@ -102,6 +102,31 @@ def _lane_row(verified: UpstreamLaneVerification, held: str | None) -> LaneVerif
     )
 
 
+def _unreadable_sentence(rows: list[LaneVerification]) -> str | None:
+    """What could not be read, lane by lane, with how much of each lane was compared anyway."""
+    parts: list[str] = []
+    for row in rows:
+        if row.lane_state != "unreadable":
+            continue
+        unread = row.answers.get("cannot_say", 0)
+        compared = sum(n for answer, n in row.answers.items() if answer != "cannot_say")
+        if compared:
+            parts.append(
+                f"{row.lane} was read in part ({compared} file(s) compared, {unread} could not "
+                "be read)"
+            )
+        else:
+            parts.append(f"{row.lane} could not be read, so no file in it was compared")
+    if not parts:
+        return None
+    return (
+        f"{'; '.join(parts)} (`lane_state: unreadable`; each `cannot_say` reason names the "
+        "error, a permission one for instance): what was not read is not damage, not absent, "
+        "unknown. Fix the access on the host and run `verify_caches` again; a re-pull does not "
+        "change it."
+    )
+
+
 def _report(rows: list[LaneVerification]) -> CacheVerification:
     totals = Counter[str]()
     for row in rows:
@@ -125,6 +150,12 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
             f"lane it finds in place alone, so the damaged files have to be moved aside first, "
             f"the host's step: {repairs}. Then `provision_caches(dry_run=false, lanes=[...])`."
         )
+        if partly := [r.lane for r in damaged if r.lane_state == "unreadable"]:
+            next_step += (
+                f" In {', '.join(partly)} some files could not be read, so its `differs` and "
+                "`missing` are floors: fix the access first, or the repair runs over files it "
+                "cannot open."
+            )
     elif intact:
         next_step = f"Every file of the {len(rows)} lane(s) asked matches its record."
     else:
@@ -139,17 +170,12 @@ def _report(rows: list[LaneVerification]) -> CacheVerification:
             "and its line says so). A lane built here, or pulled before pull records existed, "
             "has no record to compare against. Neither is damage."
         )
-        # F320: an `unreadable` lane (upstream's `cache status`) is a third reading, and the
-        # host's own repair: its files were never opened, so the two readings above do not
-        # apply and a re-pull would not fix it.
-        unreadable = [r.lane for r in rows if r.lane_state == "unreadable"]
-        if unreadable:
-            next_step = (
-                f"{', '.join(unreadable)} could not be read (`lane_state: unreadable`; each "
-                "`cannot_say` reason names the error, a permission one for instance), so no file "
-                "in it was compared: not damage, not absent, unknown. Fix the access on the host "
-                "and run `verify_caches` again; a re-pull does not change it. " + next_step
-            )
+    # F320, F322: an `unreadable` lane (upstream's `cache status`) is a third reading, with the
+    # host's own repair, and it leads in every branch: damage elsewhere must not hide it. The
+    # state is upstream's word for the lane, not for each file, so the sentence counts what was
+    # compared rather than saying nothing was.
+    if unreadable := _unreadable_sentence(rows):
+        next_step = f"{unreadable} {next_step}"
     return CacheVerification(
         lanes=rows,
         totals={answer: totals[answer] for answer in sorted(VERIFY_ANSWERS)},

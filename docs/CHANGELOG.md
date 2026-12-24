@@ -21,6 +21,10 @@ on our side, so agents in sibling repos are not surprised.
   and a real run appends each to `logs/authoring.log` once, so a later reader can tell "either base" from "never
   listed". Read from the client the draft used, at no extra request; null where upstream picked its own client
   (offline with no snapshot). Until upstream's table of open positions (compiler RM669) ships.
+- **An unread cache lane is said whatever else the check found (F322)**: `verify_caches` now leads its step with the
+  lane it could not read in every branch, so damage in another lane, or in the same one, no longer hides it; a lane
+  read in part says how many files were compared instead of "no file was compared"; and a damaged lane with files
+  nobody could read calls its `differs` and `missing` floors. Tested on the tester's eight recorded answers.
 
 ## [0.48.58] — 2026-12-24
 
