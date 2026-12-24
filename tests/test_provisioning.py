@@ -13,7 +13,7 @@ directory**: it holds 14 GB of Ensembl and a `du` over it is not a unit test.
 from __future__ import annotations
 
 import dataclasses
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 
 import pytest
@@ -563,9 +563,6 @@ def test_the_second_offer_survives_a_lane_that_can_never_be_built(monkeypatch, t
 
 def test_the_status_shape_this_suite_fakes_is_still_upstreams_shape():
     """A stub that has drifted from the dataclass passes the suite and fails live."""
-    from dataclasses import fields
-
-    from just_dna_enricher.caches import LaneStatus
 
     upstream = {field.name for field in fields(LaneStatus)}
     assert "state" in upstream, "LaneStatus no longer exposes its fields by name"
