@@ -223,7 +223,10 @@ routinely misreads.
   the payload can set it honestly.
 - **`dataset`** — inside the fact set, and load-bearing for the ClinVar tautology skip. Do not
   hand-edit it to "tidy up" a blank; a blank is `withdraw_stale_dataset` saying the module spans two
-  releases, and it makes a real check run.
+  releases, and it makes a real check run. A row **you add by hand** at the `annotation` layer is
+  different: fill `dataset` with the release you used. Registry 0.43 shows these rows on the module's
+  page as `drafted_from` (`registry_get_module`), and an empty `dataset` there reads "release not
+  recorded".
 - **`draft_digest`** — machine-owned; leave it alone. Recomputed and compared, never trusted as a
   claim.
 

@@ -576,6 +576,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         here that still answers oddly may be damaged: `verify_caches` checks its files.
         `release_differs` names the lanes whose two copies name different releases, so the
         same lookup can answer differently depending on the side that serves it.
+        `proxy_live_legs` says which live legs the instance runs, and `note` names each
+        closed one with the instance's reason.
 
         Costs one anonymous request and no credential.
         """
@@ -639,6 +641,22 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     "differently depending on which side serves it."
                 )
 
+        legs = getattr(remote, "proxy_live_legs", None)
+        live_legs = [dict(leg) for leg in legs] if legs is not None else None
+        # Registry 0.43 (S46): a closed leg carries the instance's reason; through 0.42 a leg
+        # switched on without its client read open, and the pass then failed. Say the
+        # sentence, decide on `open`.
+        closed = [
+            f"`{leg.get('upstream')}` ({leg['closed_because']})"
+            for leg in live_legs or []
+            if leg.get("open") is False and leg.get("closed_because")
+        ]
+        if closed:
+            note += (
+                f" Live leg(s) closed on this instance, so the passes that need them skip it: "
+                f"{'; '.join(closed)}."
+            )
+
         return CacheReport(
             snapshot_route=settings.snapshot_route,
             target=target,
@@ -647,11 +665,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             remote_count=remote_count,
             unreachable=unreachable,
             release_differs=release_differs,
-            proxy_live_legs=(
-                [dict(leg) for leg in legs]
-                if (legs := getattr(remote, "proxy_live_legs", None)) is not None
-                else None
-            ),
+            proxy_live_legs=live_legs,
             note=note,
         )
 

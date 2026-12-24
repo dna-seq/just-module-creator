@@ -22,6 +22,7 @@ import tarfile
 from pathlib import Path
 from typing import Any
 
+import just_dna_registry.config as registry_config
 import just_dna_registry.models.api as registry_api
 import just_dna_registry.services.passes as registry_passes
 import pytest
@@ -2383,6 +2384,107 @@ async def test_a_failed_plan_says_its_own_outcome_not_the_dry_run_advice(
     assert ".." not in report.next_step
     assert "no Atlas client" in report.next_step
     assert "was planned, not run" not in report.next_step
+
+
+
+async def test_a_plan_the_instance_skipped_says_its_own_outcome(monkeypatch, make_client, tmp_path):
+    """Registry 0.43 (S46): a box with the Atlas switched on and no client now answers the
+    expression pass `skipped` with `closed_because`'s sentence, where 0.42 answered `failed`.
+    The plan's outcome still leads the step, in the instance's words. The sentence is
+    upstream's own producer's (`leg_closed_because`), so a rewording there reaches here."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    reason = registry_passes.leg_closed_because(
+        registry_config.Settings(proxy_alphagenome=False), "alphagenome"
+    )
+    assert reason and "REGISTRY_PROXY_ALPHAGENOME" in reason
+    detail = f"AlphaGenome's Atlas is closed here: {reason}"
+    passes_block = [
+        {"command": "alphagenome expression", "status": "skipped", "tables": [], "detail": detail}
+    ]
+    archive = _archive(
+        {"check.json": json.dumps({"files_absent": [], "passes": passes_block}).encode()}
+    )
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    async with make_client(settings) as client:
+        report = (
+            await client.call_tool(
+                "remote_derive",
+                {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_fto",
+                 "gene": "FTO", "chrom": "16", "start": 53767032, "end": 53767052,
+                 "passes": ["alphagenome expression"], "live": True, "plan_only": True},
+            )
+        ).data
+    assert report.next_step.startswith(
+        "The plan was not made: `alphagenome expression` came back `skipped`"
+    ), "the plan's outcome leads the step"
+    assert reason.rstrip(".") in report.next_step
+    assert "was planned, not run" not in report.next_step
+
+
+async def test_registry_caches_names_each_closed_live_leg_with_the_instances_reason(
+    make_client, monkeypatch
+):
+    """Registry 0.43 (S46): each live leg carries `closed_because`. The legs are built by
+    upstream's own `live_legs`, so the field arrives the way the server sends it; the note names
+    each closed leg with its sentence, and an open leg is not named."""
+    legs = registry_passes.live_legs(
+        registry_config.Settings(hint_allow_gnomad=True, proxy_alphagenome=False)
+    )
+    by_upstream = {leg.upstream: leg for leg in legs}
+    assert by_upstream["gnomad"].open is True and by_upstream["gnomad"].closed_because is None
+    closed = by_upstream["alphagenome"]
+    assert closed.open is False and closed.closed_because
+    report = registry_api.CacheStatusReport(
+        enricher_available=True, declared_use="research", lanes=[], proxy_live_legs=legs
+    )
+
+    class _Status:
+        def cache_status(self):
+            return report
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Status())
+    async with make_client(routed_settings()) as client:
+        found = (await client.call_tool("registry_caches", {"target": "test"})).data
+    carried = {leg["upstream"]: leg for leg in found.proxy_live_legs}
+    assert carried["alphagenome"]["closed_because"] == closed.closed_because
+    assert f"`alphagenome` ({closed.closed_because})" in found.note
+    assert "`gnomad` (" not in found.note
+
+
+async def test_registry_get_module_carries_drafted_from_in_all_three_states(
+    make_client, monkeypatch
+):
+    """Registry 0.43: `drafted_from` on a module detail. Upstream's note asks the three states
+    rendered apart (`dataset: null`, `[]`, `null`); the tool passes the payload through, so
+    each must arrive as sent, never coalesced. The payload is upstream's `DraftedSource`."""
+    sources = [
+        registry_api.DraftedSource(source="clinvar", dataset="clinvar_2026-06-27").model_dump(),
+        registry_api.DraftedSource(source="pmid:11325323").model_dump(),
+    ]
+    for sent in (sources, [], None):
+        payload = {"namespace": "dna-seq", "name": "hfe", "drafted_from": sent}
+
+        class _Detail:
+            def get_module(self, namespace, name, _payload=payload):
+                return _payload
+
+        monkeypatch.setattr(research, "client_for", lambda *_a, **_k: _Detail())
+        async with make_client(routed_settings()) as client:
+            result = (
+                await client.call_tool(
+                    "registry_get_module", {"target": "prod", "namespace": "dna-seq", "name": "hfe"}
+                )
+            ).data
+        assert result.success
+        assert "drafted_from" in result.data
+        assert result.data["drafted_from"] == sent
+    assert sources[1]["dataset"] is None
 
 
 class _LaneStub:
