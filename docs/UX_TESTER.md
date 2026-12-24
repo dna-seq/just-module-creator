@@ -135,7 +135,7 @@ worse. `trace.read_ledger` reads the ledger with strict UTF-8, so one interrupte
 raise, in a report whose field says an unusable line is *"never skipped silently"*. The control is in the
 same tool: a line that is not JSON counts 1 and the answer stands. Asset `assets/trace_ledger_bad_byte`
 (the ledger and the recipe, not a second copy of a module — it runs on `assets/fto_bmi`), fixtures
-`data/interim`-free, in `scratchpad/r103_trace` and `r104`. **Lesson kept: an observation parked in a finding's
+`data/interim`-free, in `scratchpad/r103_trace` and `r104`. **Raised to medium the same hour**: a compile of that directory writes the ledger into the artifact and `manifest.logs[]` hashes it, so the damaged file need not be one this machine wrote — F325's own argument, measured here rather than assumed. **Lesson kept: an observation parked in a finding's
 closing paragraph is a finding nobody owns; read the old write-ups for them.**
 
 **v0.48.60, third pass — the straddle built, S256's impact half measured at last, F327 filed (2026-12-24

@@ -17,7 +17,8 @@ is usable, and what is missing.
 ## F328 — `trace_module` raises on a ledger byte it cannot decode, in a report whose own field promises that an unusable line is "never skipped silently"
 
 **Found:** 2026-12-24 23:10-23:13Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
-**Severity:** low (the input needs an append cut mid-character, and the module on disk is unharmed) ·
+**Severity:** medium (the ledger is published with the module and hashed into `manifest.logs[]`, so the file
+a reader traces is not the file their machine wrote) ·
 **Status:** open, ours — the read is `trace.py::read_ledger`, the field is `models.py::TraceReport`. Asset
 `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
 
@@ -43,9 +44,14 @@ bad byte means.
 
 Same class as F325, which the 0.48.61 fix closes for `logs/authoring.log` in `draft_from_cpic`; this is a
 different file and a different tool, and the narrow guard there does not reach it. Blast radius measured, not
-assumed: `read_ledger`'s two callers are both behind `trace_module`, so that one tool is all of it. Whether
-`logs/trace/` travels with a published module was not measured — if it does, a damaged ledger can arrive from
-elsewhere and this is worth more than low.
+assumed: `read_ledger`'s two callers are both behind `trace_module`, so that one tool is all of it.
+
+**The ledger travels, which is what makes this medium rather than low.** A compile of the same directory
+(offline, 0.48.60) writes `logs/trace/2026-11-16-lead.jsonl` into the artifact beside the parquets, and
+`manifest.logs[]` carries it with its sha256 and size — so a consumer who downloads a module and runs
+`trace_module` on it is reading a file written on a machine they do not control. That is F325's own argument
+(*"the file a re-draft reads is not always the file this machine wrote"*), and it holds here with the
+manifest entry as evidence.
 
 ---
 

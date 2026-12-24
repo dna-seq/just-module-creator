@@ -48,9 +48,14 @@ The ledger is append-only and written by the host hook while a module is authore
 a crash, a kill or a full disk cuts mid-character leaves exactly this file. The damaged line is the
 newest one, so the loss lands on the session that was writing it.
 
+## The ledger travels
+
+Measured in the same round: a compile of this directory (offline, 0.48.60) writes
+`logs/trace/2026-11-16-lead.jsonl` into the artifact beside the parquets, and `manifest.logs[]`
+carries it with its sha256 and size. So the damaged file need not be one this machine wrote — a
+consumer who downloads a module and traces it reads whatever the author's machine appended last.
+
 ## What it does not settle
 
 Only `trace_module` reads this ledger (`trace.read_ledger`'s two callers are both behind that one
-tool), so the blast radius here is one tool, measured rather than assumed. Whether `logs/trace/`
-travels with a published module — which would make a damaged ledger arrive from elsewhere — was not
-measured in this round.
+tool), so the blast radius here is one tool, measured rather than assumed.
