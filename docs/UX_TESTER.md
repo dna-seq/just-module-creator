@@ -115,6 +115,26 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.61 rechecked, all three claims hold, each against its control (2026-12-24 23:29-23:40Z).** Installed
+copy 0.48.61, own stdio server, polygon on registry 0.43.6. Nothing under `/just-dna-cache` moved in the
+window but the lead's own release-suite directories; `live-answers.sqlite3` unchanged since 06:01Z.
+
+- **Issue #20 fixed.** `list_supplementary` on `10.1016/j.fsigen.2013.12.006` goes from
+  `not_determinable`/no files (0.48.60, measured here before the release, so this is a real before/after)
+  to `found`/`mmc4`-`mmc7` by the publisher pattern. New asset `assets/elsevier_supplement_gap`. Cost moved
+  21 s → 45 s on the found case; **the empty case's cost is not measured** — ten indices across the candidate
+  extensions where the old walk stopped at two, and no article without a supplement was probed.
+- **F325 fixed, and the half nobody asked about holds.** Same gene, same injected non-UTF-8
+  `logs/authoring.log`, fresh directories: 0.48.61 answers with all five positions, 0.48.60 raises on the
+  same input. Then the second run into the folder the first left: the log stays 6 lines and 512 bytes, so the
+  `errors="replace"` dedup still matches, and the undecodable line is untouched on disk.
+- **F326 fixed, both halves, and the control did not move.** 20,000 bp still says *"Drop `plan_only`"*;
+  20,001 bp says *"so split it"* and names `expression_interval_too_large`. The 422 note says the code
+  *"refuses this call's arguments and is not about your spec"* — measured on three of the four codes;
+  `plan_needs_expression` is unreachable because our own guard refuses first. On `invalid_spec` the old advice
+  survives, and `registry_validate` on that directory answers `valid: false` with the same error, so the
+  advice is now given only where it is true.
+
 **v0.48.61 is cutting; the wait spent on F328 (2026-12-24 23:05-23:15Z).** The lead's `done:` (654825550) says
 v0.48.61 carries F326, F325, F315 and issue #20. Not tagged yet at 23:13Z. What is ready for the moment it lands:
 

@@ -1,0 +1,32 @@
+{
+  "what": "list_supplementary on an Elsevier article whose supplementary files are numbered from mmc4, measured on the release that could not see them and the one that can.",
+  "doi": "10.1016/j.fsigen.2013.12.006",
+  "pii": "S1872497313002536",
+  "issue": "https://github.com/dna-seq/just-module-creator/issues/20",
+  "before": {
+    "version": "0.48.60 (installed copy)",
+    "at": "2026-12-24T23:07:57-23:08:18Z",
+    "seconds": 21,
+    "verdict": "not_determinable",
+    "rung": "none",
+    "files": [],
+    "why_not": "No file answered under the names we guess for Elsevier (1-s2.0-S1872497313002536-mmc1 and the next). That is not evidence the paper has none: look at the article page."
+  },
+  "after": {
+    "version": "0.48.61 (installed copy)",
+    "at": "2026-12-24T23:29:07-23:29:52Z",
+    "seconds": 45,
+    "verdict": "found",
+    "rung": "publisher_pattern",
+    "files": [
+      "1-s2.0-S1872497313002536-mmc4.xls",
+      "1-s2.0-S1872497313002536-mmc5.xls",
+      "1-s2.0-S1872497313002536-mmc6.xls",
+      "1-s2.0-S1872497313002536-mmc7.xls"
+    ],
+    "notes": [
+      "Found by probing the publisher pattern, so the set is bounded by a guess: the first 10 indices are all asked, enumeration stops after two consecutive absent indices once a file answered, and an extension we did not try reads as absent. Prefer the Europe PMC inventory where it exists."
+    ]
+  },
+  "not_measured": "the cost of the new walk on an article that truly has no supplement: the window is ten indices across the candidate extensions, and no such article was probed this round."
+}

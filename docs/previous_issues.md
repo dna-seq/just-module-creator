@@ -10,7 +10,7 @@ are not copied.
 
 **Found:** 2026-12-24 20:29-20:40Z, tester, plugin 0.48.60, installed copy, polygon (registry 0.43.6, alphagenome
 leg open) · **Severity:** medium (the plan is the call an author makes *in order to decide*, and following its
-step costs a refused round trip and then a wrong diagnosis) · **Status:** fixed in main, unreleased (tools/proxy.py: the plan's step keyed on the instance's cap sentence, the 422 note on the argument codes); two tests in tests/test_routing.py, red before. The typed field is the registry's S48.
+step costs a refused round trip and then a wrong diagnosis) · **Status:** fixed, released in **v0.48.61**, rechecked 2026-12-24 23:32-23:40Z on the polygon (registry 0.43.6, `contract_compatible: true`), both halves and the control. The plan at 20,000 bp still ends *"Drop `plan_only` to score the interval"*; at 20,001 bp it ends *"This server scores at most 20,000 bp per request, so split it. A run of this interval is refused there (`expression_interval_too_large`): split the interval into pieces under that cap and plan or run each."* — the instance's advice and ours now agree. The 422 note reads *"refuses this call's arguments and is not about your spec: nothing was sent to be validated"*, measured on three of the four codes (`expression_interval_too_large`, `expression_needs_interval`, `unknown_pass`); the fourth, `plan_needs_expression`, is unreachable through this tool because our own guard refuses `plan_only` without the expression pass first. **The control did not move**: an `invalid_spec` 422 still ends *"`registry_validate` is the tool that reports instead"*, and `registry_validate` on that same directory answers `valid: false` with the identical error — the advice is now given only where it is true, which is what F326 was about. Two tests in tests/test_routing.py, red before. The typed field is the registry's S48.
 `tools/proxy.py::remote_derive`'s. Asset `assets/remote_derive_plan_only` (its 0.48.60 section), answers in
 `answers_0_48_60.json`.
 
@@ -88,7 +88,7 @@ in that file leave `release` null and this check mixes a live answer with a lane
 ## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
 
 **Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
-**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** fixed in main, unreleased (the dedup read replaces bad bytes; the guard catches a read failure); test_a_log_that_is_not_utf8_is_still_deduped_and_appended, red before.
+**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** fixed, released in **v0.48.61**, rechecked 2026-12-24 23:30Z against 0.48.60 as the control (same gene, same injected log, fresh directories): 0.48.61 answers with all five `dropped_positions` and five files on disk where 0.48.60 raises on the same input. The dedup half holds too — a second `draft_from_cpic` into the folder the first left appends nothing (6 lines, 512 bytes, unchanged), so the replaced bytes do not defeat the comparison, and the undecodable line survives on disk untouched. test_a_log_that_is_not_utf8_is_still_deduped_and_appended, red before.
 guard is `tools/passes.py::_trace_dropped`, the read is `tools/cpic_trace.py::log_dropped`. Asset
 `assets/cpic_dropped_positions` (its 0.48.60 section), answers in `draft_from_cpic_0_48_60.json`.
 
