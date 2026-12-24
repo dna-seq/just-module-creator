@@ -14,53 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F316 — `registry_caches` says the alphagenome live leg is open for a pass the same deployment cannot run
-
-**Found:** 2026-12-23 20:55-21:00Z, tester, plugin 0.48.54 (installed copy, own stdio server), polygon registry
-0.42.0 · **Severity:** medium (an author picks `remote_derive` over installing a 19 MB extra on the strength of a
-field that says the instance can do it) · **Status:** open; upstream's (the registry owns the field and the
-deployment), with a wording mitigation possible here. To the liaison. Asset `assets/remote_derive_plan_only`.
-
-`registry_caches(target="test")` reports the instance's gated live legs:
-
-```json
-{"upstream": "alphagenome", "open": true, "setting": "REGISTRY_PROXY_ALPHAGENOME",
- "passes": ["alphagenome expression"], "hint_flags": []}
-```
-
-`remote_derive(..., target="test", plan_only=true, passes=["alphagenome expression"], gene="FTO", chrom="16",
-start=53767032, end=53767052)` against that same instance, minutes later, comes back with that pass
-`status: "failed"` and the instance's own reason: *"no Atlas client, so nothing was queried: the `[atlas]` extra
-is not installed… Install it with `pip install 'just-dna-enricher[atlas]'`."*
-
-`plan_only` does reach the instance: the client appends it as a query parameter (`just_dna_registry/client.py`,
-*"sent only when asked, so an older server is not handed a word it ignores"*), so this is the instance's answer
-to a plan, not a flag we dropped. The leg was asked for, too: `remote_derive` sends `offline = not live` and
-`live` defaults to false, so the first run of this probe asked the plan offline; re-run with `live=true` and the
-same interval, the answer is identical, `status: failed` with the same sentence.
-
-The field's description is about the caching proxy's operator-gated legs, which is a different mechanism from the
-enricher the derive route runs server-side — but the field names the pass, by the same command name `passes`
-takes, so the two readings are not distinguishable from the surface. Either the polygon's proxy really is open for
-the hint route and the wording owes that qualifier, or the flag is stale against its own deployment; an author
-cannot tell which, and that is the defect. It also blocks the probe the release asked for: with no reachable
-instance able to plan the pass, `plan_only`'s `planned` status stays unmeasured (production was not tried,
-because `remote_derive` uploads the spec).
-
-**Recheck 2026-12-24 03:12-03:40Z on the installed 0.48.59, polygon registry 0.43.1: the symptom is gone, and
-the two surfaces now agree.** `registry_caches(target="test")` reads the alphagenome leg `open: false` with
-`closed_because`: *"the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client:
-the enricher's `atlas` extra is not installed here"*. `remote_derive(..., plan_only=true, live=true,
-passes=["alphagenome expression"], gene="FTO", chrom="16", start=53767000, end=53767100)` minutes later answers
-that pass `status: "skipped"` with the same sentence. One reason, both surfaces, no contradiction left for an
-author to resolve. **Which side moved**: the same `registry_caches` call on the installed **0.48.58** against
-the same instance already reads `open: false` but carries no `closed_because` (the 0.42 client drops the field),
-so the leg's honest state came from the instance's 0.43 upgrade and the reason text from 0.48.59. The finding is
-the lead's to move. The arm it blocked is still blocked: with the leg honestly closed on every instance
-reachable from here, `plan_only`'s `planned` status stays unmeasured.
-
----
-
 ## F315 — the compile says to read a record's `detail` for which rows, and `rsid_currency` writes its findings with `detail: null`
 
 **Found:** 2026-12-23 16:10-16:30Z, tester, plugin 0.48.52 and 0.48.53 (enricher 0.12.3, compiler 0.12.3),
