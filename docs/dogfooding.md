@@ -16,7 +16,7 @@ is usable, and what is missing.
 
 ## F323 — a CPIC dropped position says it is "wrong for an ambiguity code" on genes whose every drop is a notation
 
-**Found:** 2026-12-24 03:15-03:45Z, tester, plugin 0.48.59 (installed copy, own stdio server), CPIC snapshot lane
+**Found:** 2026-12-24 03:16-03:33Z, tester, plugin 0.48.59 (installed copy, own stdio server), CPIC snapshot lane
 on this machine · **Severity:** low (the structured field carries the right `reason`; the prose beside it does
 not) · **Status:** open; ours (`tools/passes.py`'s `_trace_dropped`). Asset `assets/cpic_dropped_positions`.
 
@@ -26,16 +26,22 @@ not) · **Status:** open; ours (`tools/passes.py`'s `_trace_dropped`). Asset `as
 > (CPIC's `R` is A or G): say so in the module's README until upstream's table of open positions ships
 > (compiler RM669).
 
-That sentence is said whatever the drop's `reason` is. On **TPMT** the one dropped position is
+That sentence is said whatever the drop's `reason` is, and the two clauses in it fail on different rows.
+
+**The "ambiguity code" clause is wrong on every `notation` drop.** TPMT's one dropped position is
 `{"haplotype": "*1", "rsid": "rs759836180", "cpic_allele": "DEL", "reason": "notation"}` — no ambiguity code
-anywhere in the answer — and on **NUDT15** all five are `notation`, with values like `GAGTCG(3)` and
-`GAGTCG(3) OR GAGTCG(4)`. The reader is told why an ambiguity code matters, in a run that reported none, and is
+anywhere in that answer — and NUDT15's five are all `notation` too, with values like `GAGTCG(3)`, `GAGTCG(4)`
+and `GAGTCG(3) OR GAGTCG(4)`. The reader is told why `R` means A-or-G in a run that reported no `R`, and is
 sent to write that into the module's README.
 
-The second half of the same sentence misfires on the same two genes for a different reason: both drops are on
-**`*1`**, the reference allele, where *"a matcher can read the position as the reference base"* is not obviously
-the wrong reading at all. CYP2C19 is the control where the whole sentence fits: five drops, every one
-`reason: ambiguity`, on `*2`, `*4` and `*35`, with `R`, `M` and `Y`.
+**The "reference base" clause is wrong only on a `*1` drop**, and that is the narrower half: TPMT's one and two
+of NUDT15's five are on `*1`, the reference allele, where *"a matcher can read the position as the reference
+base"* is not the wrong reading. NUDT15's `*3`, `*6` and `*9` drops are on real star alleles, so there the
+clause holds and only the ambiguity wording is wrong — a fix written from the first half alone would delete a
+true warning.
+
+CYP2C19 is the control where the whole sentence fits: five drops, every one `reason: ambiguity`, on `*2`, `*4`
+and `*35`, with `R`, `M` and `Y`.
 
 The field distinguishes the two reasons already. The consequence sentence is what generalised from the one gene
 the feature was measured on.
@@ -44,7 +50,7 @@ the feature was measured on.
 
 ## F324 — a log the author cannot write nulls the dropped positions that were already traced, and calls them untraceable
 
-**Found:** 2026-12-24 03:40Z, tester, plugin 0.48.59 (installed copy, own stdio server) · **Severity:** low (an
+**Found:** 2026-12-24 03:25Z, tester, plugin 0.48.59 (installed copy, own stdio server) · **Severity:** low (an
 unwritable `logs/` is rare, and the draft itself stands) · **Status:** open; ours
 (`tools/passes.py`'s `_trace_dropped`, around `cpic_trace.log_dropped`). Asset `assets/cpic_dropped_positions`.
 
@@ -105,7 +111,7 @@ cannot tell which, and that is the defect. It also blocks the probe the release 
 instance able to plan the pass, `plan_only`'s `planned` status stays unmeasured (production was not tried,
 because `remote_derive` uploads the spec).
 
-**Recheck 2026-12-24 03:25-03:35Z on the installed 0.48.59, polygon registry 0.43.1: the symptom is gone, and
+**Recheck 2026-12-24 03:12-03:40Z on the installed 0.48.59, polygon registry 0.43.1: the symptom is gone, and
 the two surfaces now agree.** `registry_caches(target="test")` reads the alphagenome leg `open: false` with
 `closed_because`: *"the operator opened it (REGISTRY_PROXY_ALPHAGENOME), but this server has no Atlas client:
 the enricher's `atlas` extra is not installed here"*. `remote_derive(..., plan_only=true, live=true,

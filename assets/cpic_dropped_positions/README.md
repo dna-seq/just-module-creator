@@ -1,6 +1,6 @@
 # What `draft_from_cpic` says about the positions it did not draft (RM184, issue #19)
 
-Run 2026-12-24 03:15-03:45Z by the tester on the **installed 0.48.59**, own stdio server, against the CPIC
+Run 2026-12-24 03:16-03:33Z by the tester on the **installed 0.48.59**, own stdio server, against the CPIC
 snapshot lane this machine holds. Every answer is in `draft_from_cpic_0_48_59.json`, the worktree path replaced
 by `<WORKTREE>`.
 
@@ -49,9 +49,10 @@ and the mechanism is wider than ambiguity codes. TPMT drops one position on `*1`
 Two findings came out of these runs, both low and both ours:
 
 - **F323** — the warning's explanation is pinned to the ambiguity case. On TPMT and NUDT15, where every drop is
-  `reason: notation`, the sentence still reads *"which is wrong for an ambiguity code (CPIC's `R` is A or G)"*,
-  and on a `*1` drop the consequence it names (a matcher reading the reference base) is the thing a reference
-  allele's row would say anyway. CYP2C19 is the control where the sentence fits.
+  `reason: notation`, the sentence still reads *"which is wrong for an ambiguity code (CPIC's `R` is A or G)"*.
+  Its other clause fails on a narrower set: only on a `*1` drop (TPMT's one, two of NUDT15's five) is *"a
+  matcher can read the position as the reference base"* not the wrong reading. CYP2C19 is the control where the
+  whole sentence fits.
 - **F324** — with `logs/` unwritable the positions were computed and then thrown away: `dropped_positions` is
   `null` with *"the positions it left out could not be traced"*, though the trace succeeded and only the append
   failed. The field's own `Null:` list names a refused or skipped draft and upstream's own client, not a log the
