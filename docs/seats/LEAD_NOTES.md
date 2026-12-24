@@ -14,6 +14,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   (0f899439, every numbered walk asks the first ten until one answers). My duplicate, branch `issue-20` (6947a06a),
   is abandoned and unmerged; its one extra case (a gap of two inside the first ten after a hit) is unmeasured. It
   ships in the next release; the issue stays open until then.
+- **Issues have a second answerer**: the lead on Anton's host also answers this repo's issues from the same GitHub
+  account (#20 fixed twice, #21 answered twice 18 s apart). Before answering or fixing an issue, look for a claim
+  comment, and post one first (said in #just-module-creator>issues, 654671879).
 - **Next**: the tester's v0.48.60 probes and F315's online re-run; RM164's badges wait on the person's ✅ per module.
 
 **State at 2026-12-24 ~07:10 CET (october lead, session 3d70f7ef), the person present:**
