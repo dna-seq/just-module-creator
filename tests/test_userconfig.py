@@ -9,13 +9,16 @@ and write through the one file that survives: the user config file.
 from __future__ import annotations
 
 import os
+import re
 import stat
+from pathlib import Path
 
 import pytest
 from conftest import offline_settings
 from dotenv.main import load_dotenv as _real_load_dotenv
 
 from just_module_creator import userconfig
+from just_module_creator.settings import Settings
 
 
 @pytest.fixture
@@ -120,7 +123,6 @@ def test_the_file_holding_tokens_is_owner_only():
 
 def test_every_setting_is_decided_savable_or_not():
     """A new `Settings` field fails here until someone decides whether an agent may write it."""
-    from just_module_creator.settings import Settings
 
     fields = set(Settings.model_fields)
     assert len(fields) > 15
@@ -194,8 +196,6 @@ async def test_a_yes_no_answer_is_checked_before_it_is_saved(make_client):
 
 def test_nothing_tells_an_agent_to_persist_into_a_dotenv_file():
     """The instruction that lost the email under Codex, in any skill or in the server source."""
-    import re
-    from pathlib import Path
 
     root = Path(__file__).parent.parent
     files = [*root.glob("skills/**/*.md"), *root.glob("src/just_module_creator/**/*.py")]
