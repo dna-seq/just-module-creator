@@ -17,8 +17,10 @@ import dataclasses
 import inspect
 import io
 import json
+import json as _json
 import re
 import tarfile
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -28,21 +30,41 @@ import just_dna_registry.services.passes as registry_passes
 import pytest
 from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.caches import LaneStatus as EnricherLaneStatus
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
 from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.key_compare import lane_compare
-from just_dna_enricher.lookup import VariantHint
+from just_dna_enricher.lookup import CitationHint, VariantHint
 from just_dna_enricher.remote import RemoteRoute
 from just_dna_format.findings import CodedWarning
-from just_dna_format.layout import sidecar_write_path
+from just_dna_format.layout import SidecarCollision, sidecar_write_path
 from just_dna_format.manifest import PanelProvenance
+from just_dna_format.resolution import ResolutionRow
+from just_dna_registry import RegistryError
 from just_dna_registry.client import RegistryClient, VersionMismatchError
+from just_dna_registry.models.api import (
+    CacheLaneStatus,
+    CacheStatusReport,
+    HintCost,
+    ProxyLiveLeg,
+    VariantHintBatchResponse,
+    VariantHintReport,
+)
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
 
 from just_module_creator import models, routing
+from just_module_creator import routing as r
+from just_module_creator.models import VariantLookup
 from just_module_creator.settings import Settings
 from just_module_creator.tools import proxy, research
+from just_module_creator.tools.proxy import (
+    _WHOLE_REWRITE,
+    _absent_from,
+    _displacement_lines,
+    _key_columns,
+    _unpack,
+)
 
 
 def test_the_floor_buys_every_proxy_method_named_here():
@@ -350,7 +372,6 @@ async def test_registry_caches_reports_0_32s_sizes_and_live_legs(make_client, mo
     """Registry 0.32's cache answer: each lane's size and what provisioning it costs, and the
     proxy's operator-gated live legs. Built from upstream's own models, so a field rename there
     fails here rather than reading as null."""
-    from just_dna_registry.models.api import CacheLaneStatus, CacheStatusReport, ProxyLiveLeg
 
     lane = routing.CACHE_LANES[0].name
     report = CacheStatusReport(
@@ -582,7 +603,6 @@ async def test_registry_caches_compares_no_release_when_the_instance_was_not_ask
 def test_local_lane_releases_reads_held_snapshots_only(monkeypatch):
     """`local_lane_releases` keeps a present or stale lane's label (null for an empty one)
     and leaves out a lane with no snapshot here, so not held never reads as "names none"."""
-    from just_dna_enricher.caches import LaneStatus as EnricherLaneStatus
 
     lanes = {lane.name: lane for lane in routing.CACHE_LANES}
     where = Path("/nonexistent")
@@ -639,9 +659,6 @@ def test_a_displaced_row_is_a_decision_line_and_names_a_hand_curated_one():
     tells those apart. A `source="manual"` row is called out because nothing will
     re-derive one.
     """
-    import tempfile
-
-    from just_module_creator.tools.proxy import _displacement_lines
 
     with tempfile.TemporaryDirectory() as raw:
         spec_dir = Path(raw)
@@ -669,9 +686,6 @@ def test_a_row_the_new_tree_still_carries_produces_no_line():
     hand-curated row normally travels up and comes back. A decision list that fired on
     every run would be noise that hides the real lines — the tautology-zero rule.
     """
-    import tempfile
-
-    from just_module_creator.tools.proxy import _displacement_lines
 
     rows = [("2-135851076-G-A", "rs4988235", "ensembl"), ("1-11796321-G-A", "rs1801133", "manual")]
     with tempfile.TemporaryDirectory() as raw:
@@ -689,9 +703,6 @@ def test_the_concordance_pair_is_not_diffed_and_says_why():
     Skipping the diff is the same reasoning `refresh_sidecar` refuses them on, and
     stating it is what stops the skip looking like an oversight.
     """
-    import tempfile
-
-    from just_module_creator.tools.proxy import _WHOLE_REWRITE, _displacement_lines
 
     header = "variant_key,genotype,authority_concordance,authored_position\n"
     with tempfile.TemporaryDirectory() as raw:
@@ -715,7 +726,6 @@ def test_the_archive_reader_takes_only_recognised_sidecars_by_basename():
     Members are taken by basename and only where the name is a recognised derived file,
     so `derived/../../../etc/passwd` contributes nothing rather than escaping.
     """
-    from just_module_creator.tools.proxy import _unpack
 
     archive = _archive(
         {
@@ -745,7 +755,6 @@ def test_what_the_run_did_not_produce_is_read_and_kept_three_valued():
     states: a report that lists nothing is a clean run, and **no report at all is a
     question that could not be put**.
     """
-    from just_module_creator.tools.proxy import _absent_from, _unpack
 
     archive = _archive(
         {
@@ -774,7 +783,6 @@ async def test_a_table_the_run_could_not_produce_reaches_the_caller_as_a_questio
     missing — `registry_caches` answers the second and nothing answers the first, so the
     honest output is the enumerable fact plus what it does not settle.
     """
-    from just_module_creator.tools import proxy
 
     (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
     archive = _archive(
@@ -844,9 +852,6 @@ def test_a_displaced_deprecated_spelling_still_produces_its_decision_lines():
     no displacement and captures nothing — so the author's rows would be replaced with no
     line naming what left. Same translation, and this is the half that fails silently.
     """
-    import tempfile
-
-    from just_module_creator.tools.proxy import _displacement_lines
 
     with tempfile.TemporaryDirectory() as raw:
         spec_dir = Path(raw)
@@ -868,11 +873,6 @@ def test_a_spec_carrying_both_spellings_is_refused_rather_than_chosen_between():
     Upstream raises `SidecarCollision` for exactly that reason; the refusal is passed
     through because there is no correct silent behaviour available to us either.
     """
-    import tempfile
-
-    from just_dna_format.layout import SidecarCollision
-
-    from just_module_creator.tools.proxy import _displacement_lines
 
     with tempfile.TemporaryDirectory() as raw:
         spec_dir = Path(raw)
@@ -892,7 +892,6 @@ async def test_remote_derive_writes_over_the_deprecated_spelling_not_beside_it(
     installed name is the author's spelling — a module that arrived carrying
     `sources.csv` goes on carrying exactly one table.
     """
-    from just_module_creator.tools import proxy
 
     spec_dir = tmp_path / "module"
     spec_dir.mkdir()
@@ -931,9 +930,6 @@ async def test_a_busy_registry_reads_as_busy_through_remote_derive(
     monkeypatch, make_client, tmp_path
 ):
     """A memory-busy 503 is not the missing snapshot the route's own 503 advice names."""
-    from just_dna_registry import RegistryError
-
-    from just_module_creator.tools import proxy
 
     spec_dir = tmp_path / "module"
     spec_dir.mkdir()
@@ -978,9 +974,6 @@ def test_the_key_columns_come_from_the_producers_generated_map():
     Asserted against the live model rather than against a tuple of ours: a guard that
     compared our copy with our copy would measure nothing.
     """
-    from just_dna_format.resolution import ResolutionRow
-
-    from just_module_creator.tools.proxy import _key_columns
 
     columns = _key_columns("resolution.csv")
     assert columns, "resolution.csv declares a key and this found none"
@@ -1021,7 +1014,6 @@ def test_the_registry_hint_models_are_theirs_so_a_translation_is_owed():
     promotes `ambiguous` — a `@property` upstream, which does not survive serialization
     — to a real field. Reading their model as the enricher's would drop three answers.
     """
-    from just_dna_registry.models.api import VariantHintReport
 
     fields = set(VariantHintReport.model_fields)
     assert "rsid_status" not in fields, "if this reappears, the flattening was reverted"
@@ -1030,7 +1022,6 @@ def test_the_registry_hint_models_are_theirs_so_a_translation_is_owed():
 
 def _live_fields(shape: Any) -> set[str]:
     """Declared field names off a pydantic model or a dataclass, whichever this is."""
-    import dataclasses
 
     model_fields = getattr(shape, "model_fields", None)
     if model_fields is not None:
@@ -1054,9 +1045,6 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
     surfacing as a null in somebody's module. Prompted by the registry finding the same
     gap on their side, 2026-09-11 — their parity guard covered one hint shape of four.
     """
-    import dataclasses
-
-    from just_dna_enricher.lookup import CitationHint, VariantHint
 
     reads: list[tuple[Any, set[str]]] = [
         # routing.variant_fields, local branch — plus `snapshots`, which is READ to reverse
@@ -1105,14 +1093,6 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
             },
         ),
     ]
-
-    from just_dna_registry.models.api import (
-        CacheLaneStatus,
-        CacheStatusReport,
-        HintCost,
-        VariantHintBatchResponse,
-        VariantHintReport,
-    )
 
     # Unconditional since the `>=0.25.2` floor: these models are what the translation
     # layer reads, and the floor now buys them. It used to be guarded on `proxy_gap()`,
@@ -1189,9 +1169,6 @@ def test_the_translation_recovers_three_answers_a_naive_read_would_drop():
     the producer's own: a stub would agree with whatever this function happens to do.
     `rs1801133` is MTHFR c.665C>T and `rs4988235` is the lactase one — real ids, per §6.
     """
-    from just_dna_registry.models.api import HintCost, VariantHintReport
-
-    from just_module_creator import routing as r
 
     report = VariantHintReport(
         rsid="rs1801133",
@@ -1225,9 +1202,6 @@ def test_the_cost_translation_keeps_an_empty_charge_as_a_real_answer():
     Dropping the block when nothing was charged would leave "you are being throttled"
     with two opposite histories and opposite remedies.
     """
-    from just_dna_registry.models.api import HintCost, VariantHintReport
-
-    from just_module_creator import routing as r
 
     free = VariantHintReport(
         rsid="rs4988235",
@@ -1256,7 +1230,6 @@ def test_the_local_translation_flattens_the_enrichers_own_status_object():
     `RsidStatus` is a nested object there and two flat fields on the far side; a reader
     that only knew one shape would return `rsid_state=None` for a merged rsID.
     """
-    from just_module_creator import routing as r
 
     hint = VariantHint(
         rsid="rs1801133",
@@ -1421,10 +1394,6 @@ def test_a_lane_read_from_the_hub_says_so_on_both_sides_of_the_seam():
 
     The release and commit are CIViC's as the 0.33 lane test records them (2026-11-07).
     """
-    from just_dna_enricher.lookup import VariantHint
-    from just_dna_registry.models.api import VariantHintReport
-
-    from just_module_creator import routing as r
 
     commit = "55b72e2bef9d3a4e0f39552a524c73631662236b"
     local = VariantHint(rsid="rs4988235")
@@ -1457,7 +1426,6 @@ def test_what_was_consulted_is_labels_on_both_sides_and_never_a_path():
     Both shapes are asserted as data rather than probed for, because the point is the
     output vocabulary: labels, whichever side and whichever release answered.
     """
-    from just_module_creator import routing as r
 
     # Post-split: the producer's own map is reversed rather than a lane name guessed.
     assert r._labels_only(
@@ -1480,10 +1448,6 @@ def test_the_local_side_serializes_no_snapshot_path_and_no_snapshot_map():
     would. And `snapshots` is never carried across the boundary at all: a host that does
     not want to publish its layout drops that field, and this layer is a host.
     """
-    from just_dna_enricher.lookup import VariantHint
-
-    from just_module_creator import routing as r
-    from just_module_creator.models import VariantLookup
 
     hint = VariantHint(rsid="rs4988235")
     hint.checked.add("ensembl")
@@ -1506,11 +1470,6 @@ async def test_a_routed_lookup_reports_the_registry_and_its_cost(monkeypatch, ma
 
     The decision, the batch choice, the translation and the reporting are all real code.
     """
-    from just_dna_registry.models.api import HintCost, VariantHintBatchResponse, VariantHintReport
-
-    from just_module_creator import routing as r
-    from just_module_creator.settings import Settings
-    from just_module_creator.tools import research
 
     report = VariantHintReport(
         rsid="rs4988235",
@@ -1729,9 +1688,6 @@ async def test_a_proxy_failure_falls_back_live_and_says_so(monkeypatch, make_cli
 
     Answering `local` here would claim a snapshot served it. It did not: nothing did.
     """
-    from just_module_creator import routing as r
-    from just_module_creator.settings import Settings
-    from just_module_creator.tools import research
 
     class _Broken:
         def hint_variants(self, **_: Any):
@@ -1783,7 +1739,6 @@ async def test_remote_draft_refuses_a_stray_parameter_rather_than_dropping_it(
     The refusal is the server's; what is asserted here is that its text reaches the
     caller naming the parameter, rather than being flattened into "the draft failed".
     """
-    from just_module_creator.tools import proxy
 
     class _Fussy:
         def draft(self, spec_dir, **kwargs):
@@ -1818,7 +1773,6 @@ async def test_remote_draft_names_the_lane_a_deployment_lacks(monkeypatch, make_
     So the error text has to carry the lane through and point at `registry_caches`,
     rather than collapsing both into "the registry could not draft".
     """
-    from just_module_creator.tools import proxy
 
     class _Unprovisioned:
         def draft(self, spec_dir, **kwargs):
@@ -1875,9 +1829,6 @@ async def test_a_draft_archive_writes_only_recognised_spec_files(
     Asserted through the tool rather than on the helper, because it is the write that
     matters — the containment is pointless if the write path does not honour it.
     """
-    import json as _json
-
-    from just_module_creator.tools import proxy
 
     payload = {
         "variants.csv": b"variant_key,genotype\n2-135851076-G-A,A/A\n",
@@ -1915,9 +1866,6 @@ async def test_a_registry_draft_reads_its_counts_per_table_and_keeps_its_warning
     """F239, the tester's VHL draft on the polygon: 120 variants and 309 studies rows
     installed, every counter 0, and the drafter's sentence on the 138 rows it could not
     place dropped."""
-    import json as _json
-
-    from just_module_creator.tools import proxy
 
     warning = (
         "138 CIViC row(s) could only be placed through the ClinGen Allele Registry and it was "
@@ -2074,7 +2022,6 @@ async def test_an_archive_with_no_report_counts_nothing_and_says_it_did_not_desc
     `already_present` and `differs` are about the merge the server performed; reading
     them off the rows that came back would invent them.
     """
-    from just_module_creator.tools import proxy
 
     class _Terse:
         def draft(self, spec_dir, **kwargs):
