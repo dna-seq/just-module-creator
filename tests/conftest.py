@@ -14,6 +14,7 @@ stays deterministic even though half the tool surface is network-capable.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -33,6 +34,48 @@ from just_dna_registry import specfiles as _specfiles
 from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.userconfig import CONFIG_FILE_VAR
+
+#: Thread pools a worker's libraries size to every logical core unless told (polars, rayon
+#: under it, OpenMP and BLAS, tokio). The person, 2026-12-25: "Scale threads to real cores
+#: number. 48 threads is not speedup, it is slowdown": `-n 4` on 16 logical cores ran ~50.
+THREAD_POOL_VARS = (
+    "POLARS_MAX_THREADS",
+    "RAYON_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "TOKIO_WORKER_THREADS",
+)
+
+
+def physical_cores() -> int:
+    """Distinct (socket, core) pairs in `/proc/cpuinfo`; the logical count where it says none."""
+    try:
+        text = Path("/proc/cpuinfo").read_text()
+    except OSError:
+        return os.cpu_count() or 1
+    socket, pairs = "", set()
+    for line in text.splitlines():
+        key, _, value = line.partition(":")
+        if key.strip() == "physical id":
+            socket = value.strip()
+        elif key.strip() == "core id":
+            pairs.add((socket, value.strip()))
+    return len(pairs) or os.cpu_count() or 1
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Under xdist, cap each worker's pools at physical cores / workers, before they spawn.
+
+    Workers inherit the controller's environment, and the controller configures first. A
+    value already set wins, so a run can still choose its own.
+    """
+    workers = getattr(config.option, "numprocesses", None)
+    if isinstance(workers, int) and workers > 1:
+        per_worker = str(max(1, physical_cores() // workers))
+        for var in THREAD_POOL_VARS:
+            os.environ.setdefault(var, per_worker)
+
 
 #: Reference examples the suite measures on, copied from just-dna-format at the tag of the
 #: release we install (``assets/reference_examples/README.md``). Never the sibling checkout:
