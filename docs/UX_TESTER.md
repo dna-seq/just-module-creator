@@ -116,7 +116,7 @@ claims that were plausibly wrong, and it found more than solo probing.
 ## In flight
 
 **Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
-(2026-12-25 04:57-05:15Z).** No new release since v0.48.62; network probing stays down (load 213, was 228).
+(2026-12-25 04:57-05:15Z).** No new release since v0.48.62. **The hold I put on network probing here was wrong and is lifted** — see the standing constraint below: load is no measure on this box (D255), and I gated a decision on it.
 An offline probe adds no requests and its claim is not a timing, so that much went on.
 
 - **F330 filed (low, open, ours)**, and it closes the `_lane_row` `not_checked` / `unreadable:` item that has
@@ -135,7 +135,7 @@ An offline probe adds no requests and its claim is not a timing, so that much we
 - **Written as "not reached", not "dead code"**, and the repair left as a decision (delete the arm, or keep
   it and correct the comment), because which one is right is the lead's call, not a measurement.
 
-**Probing stopped at 03:05Z: the box is at load 228 and my timings stopped meaning anything.** Another seat
+**Probing stopped at 03:05Z on a load reading — and that was the wrong instrument (D255, caught by the forge gate on 2026-12-25 18:50Z).** Another seat
 warned `october-mx/sysadmin` that `/data` is I/O-starved (654864578). My own paths are not on it
 (`/just-dna-cache` is on `sda2`, root, 95% full) and `/data` still answers, so nothing of mine is blocked —
 but a wall-clock number taken at load 228 is not a measurement, and adding 30-90 s network probes to a
@@ -2087,6 +2087,15 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **Never gate this seat's work on machine load; `uptime` is not a measurement here (D255).** The load on october
+  never falls below about 40 — the remote desktop alone holds 34 — so "load 228" says nothing about whether a
+  probe should run, and the forge gate refuses the call. I stopped network probing for ~15 h on 2026-12-25 on
+  exactly that reading, and told the sysadmin twice. **What the load number was standing in for, and what to use
+  instead**: if a probe's wall clock is the claim, the box's state matters — so do not make wall clock the claim
+  (F329's seconds are qualified in place for this reason); if the worry is that a probe harms the machine, the
+  real limits are memory (the person, 2026-12-25: pace memory-heavy runs so their sum fits in RAM, never into
+  swap) and thread pools (physical cores / workers / 2), not load. A tester's probes are one process at a time
+  and neither.
 - **A probe that reads parquet caps its own thread pool: 8 physical cores on this box, 16 logical.** The
   person, 2026-12-25: *"Scale threads to real cores number. 48 threads is not speadup, it is slowdown."* Their
   line is about parallel **test** runs, which are not this seat's, but the mechanism reaches any probe that
