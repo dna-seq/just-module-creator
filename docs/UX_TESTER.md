@@ -115,6 +115,23 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**The unmeasured list is a ledgering signal, and here is the measurement (2026-12-25 19:00Z).** The person,
+2026-12-25: *"look what else is dug by hand in iterative manner, mark it as ledgering signal."* This seat's
+clearest instance is the **still-unmeasured list**: 17 commits have rewritten it (`git log -S'unmeasured' --
+docs/UX_TESTER.md`), it is mentioned in 22 places in this file, and every handoff rebuilds it by hand from
+scattered rounds. It has **no ids**, so an item cannot be pointed at, closed, or counted — when F330 answered
+one of them yesterday, nothing but prose recorded that.
+
+**The contrast is in this same repo and makes the case**: findings *are* already a ledger — one entry each, a
+stable `F#`, three files by state, and `scripts/move_finding.py` to move one. That is why "F330 is fixed,
+unreleased" is a fact anyone can read, while "the Ensembl pull announcement is unmeasured, deliberately, and
+here is the cheap version" survives only because I keep retyping it. **The unmeasured items want the same
+shape**: one entry, an id, what it waits on, and why it is not merely undone.
+
+Not built unilaterally: this repo has no beads store (`.beads` absent, `bd` on PATH), and standing up one is
+not a tester's call. Raised to the pm and the lead with the numbers above; until they decide, the list stays
+in this file and every handoff keeps paying for it.
+
 **Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
 (2026-12-25 04:57-05:15Z).** No new release since v0.48.62. **The hold I put on network probing here was wrong and is lifted** — see the standing constraint below: load is no measure on this box (D255), and I gated a decision on it.
 An offline probe adds no requests and its claim is not a timing, so that much went on.
