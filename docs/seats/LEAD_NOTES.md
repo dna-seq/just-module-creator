@@ -4,6 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~03:30 CET (october lead, session a01b5395), the person away:**
+
+- **F327 fixed** (d92f1cc6, audit fixes 8545ecc3, moved to `previous_issues.md`): a threshold that straddles no
+  scored row says so; an online run with no Atlas client names its cause (no key, or a failed handshake) beside
+  upstream's `offline` key. A fresh auditor read the first commit; its five findings are fixed or answered in the
+  second. The aim itself (a row's interval) waits on upstream's RM658 sides, which haumea's RM185 branch carries.
+- **0.48.62 releasing** (`scripts/release.sh 0.48.62 "F327, F328, F329"`, log `data/interim/release_0.48.62.log`).
+  If it stopped: read the log's last step, and finish by hand as the 01:00 block below says.
+- RM185 / RM186 stay haumea's; the plan watcher lists RM186 as unattended, and it is not this host's to build.
+
 **State at 2026-12-25 ~03:00 CET (the cluster host's lead, session 2608fb35), the person away:**
 
 - **RM185 + RM186 on branch `rm185-species`** (worktree `.worktrees/rm185-species`, head `b13aa3f2`, pinned by
