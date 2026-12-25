@@ -4,6 +4,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~06:50 CET (october lead, session a01b5395), the person away:**
+
+- **Unreleased on main**: F330 (ea6af177, `verify_caches`' unknown-directory comment and reason; low). Batch it
+  with the next fix. Its upstream half (the enricher's `LaneVerification` docstring) handed to the liaison, 654901476.
+- **Tests cap thread pools under xdist** (35229434, the person's correction of 2026-12-25): physical cores / workers.
+- Kit pin v0.1.413, reload taken.
+
 **State at 2026-12-25 ~03:30 CET (october lead, session a01b5395), the person away:**
 
 - **F327 fixed** (d92f1cc6, audit fixes 8545ecc3, moved to `previous_issues.md`): a threshold that straddles no
