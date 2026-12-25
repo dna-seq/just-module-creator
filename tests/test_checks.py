@@ -47,6 +47,7 @@ from just_dna_enricher.identifiers import (
     PgsStatus,
     TraitStatus,
 )
+from just_dna_enricher.licensing import ALPHAGENOME_ATLAS_TERMS
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
@@ -1605,6 +1606,26 @@ async def test_variant_impact_asks_the_atlas_nothing_under_an_unstated_use(
     assert connects.asked == [] and report.refined == []
     assert report.unanswered_by_reason.get("not_permitted") == 1, report.unanswered_by_reason
     assert [s["side"] for s in report.sides if s["variant"] == "6:26001343 G>A"] == ["straddles"]
+
+
+async def test_variant_impact_refuses_a_commercial_use_as_a_refusal_not_a_crash(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    """Enricher RM668 (0.14): a commercial declaration raises `LicenseRefusal` before any Atlas
+    request. It escaped `check_variant_impact` as a bare error; it answers as `check_drug_labels`
+    does, `refused:` and upstream's reason, and nothing was asked."""
+    connects = _Connects()
+    monkeypatch.setattr(checks, "new_atlas_client", connects)
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        with pytest.raises(ToolError) as excinfo:
+            await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="commercial")
+    message = str(excinfo.value)
+    assert message.startswith("refused:"), message
+    assert ALPHAGENOME_ATLAS_TERMS.source in message, message
+    # No request; the handshake still happens first, because the offline probe that decides a
+    # variant straddles does not read the licence (the unstated-use path has the same order).
+    assert connects.asked == [] and connects.handshakes == 1
 
 
 async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddles(

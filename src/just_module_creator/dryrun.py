@@ -644,10 +644,17 @@ def cache_remedy_misapplied(
     )
 
 
-def _history_answered(live_asked: bool | None) -> str:
+def _history_answered(live_asked: bool | None, replayed: bool | None = None) -> str:
     """Registry 0.40: `false` is dbSNP's history answering while dbSNP was out, so the state
-    may be older than dbSNP's; `null` (no live batch asked) and `true` add nothing."""
-    return ", from dbSNP's history while dbSNP was out" if live_asked is False else ""
+    may be older than dbSNP's; `null` (no live batch asked) and `true` add nothing.
+
+    Registry 0.44: `replayed: true` is the server's stored answer from an earlier run, kept under
+    the dbSNP build NCBI reported this time; `false` (asked now) and `null` (cannot be said) add
+    nothing, since an unknown is not a claim either way."""
+    said = ", from dbSNP's history while dbSNP was out" if live_asked is False else ""
+    if replayed is True:
+        said += ", a stored answer replayed for the dbSNP build in force"
+    return said
 
 
 def _clin_sig_comparison(c: ClinSigComparisonSummary | None, out: AlwaysRunReading) -> None:
@@ -739,7 +746,7 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     moved = [
         f"{s.rsid} is {s.state}"
         + (f" (now {s.current})" if s.current else "")
-        + _history_answered(s.live_asked)
+        + _history_answered(s.live_asked, s.replayed)
         for s in e.stale_rsids
         if not s.fatal and s.state != "live"
     ]
@@ -753,7 +760,7 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     # own words carry the reason, so they are passed through, never re-worded.
     if e.rsid_warnings:
         warned = [
-            f"{w.rsid} ({w.state}{_history_answered(w.live_asked)}): {w.warning}"
+            f"{w.rsid} ({w.state}{_history_answered(w.live_asked, w.replayed)}): {w.warning}"
             for w in e.rsid_warnings
         ]
         out.non_blocking.append(

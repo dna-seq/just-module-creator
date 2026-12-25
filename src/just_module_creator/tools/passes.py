@@ -158,6 +158,9 @@ from just_module_creator.models import (
     LiteratureReport,
     NearbyGeneOut,
     RankedExpressionEffect,
+    SpeciesDeclined,
+    SpeciesLinkAnswer,
+    SpellableDeletionRow,
 )
 from just_module_creator.net import (
     ATLAS_INTERVAL,
@@ -645,10 +648,16 @@ def _dropped_line(gene: str, dropped: list[DroppedPosition], *, logged: str) -> 
             "there is the reference"
         )
     return (
-        f"{gene}: {len(dropped)} defining position(s) of {shown} have no haplotypes.csv row "
-        f"(`dropped_positions` lists each with the value CPIC gave; {logged}). Without the row a "
-        f"matcher reads the position as the reference base: {', and '.join(readings)}. Say so "
-        "in the module's README until upstream's table of open positions ships (compiler RM669)."
+        f"{gene}: {len(dropped)} defining position(s) of {shown} have no haplotypes.csv or "
+        f"haplotype_open_positions.csv row (`dropped_positions` lists each with the value CPIC "
+        f"gave; {logged}). Without the row a matcher reads the position as the reference base: "
+        f"{', and '.join(readings)}. Say so in the module's README"
+        + (
+            ", or write each ambiguity code CPIC gives a locus for as a "
+            "haplotype_open_positions.csv row (compiler RM669)."
+            if ambiguous
+            else "."
+        )
     )
 
 
@@ -1575,6 +1584,45 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                     else ""
                 )
             )
+        # Enricher 0.14 (RM667, RM683, RM673, RM656): what the run declined for the module's
+        # species, what it did with Ensembl's species instead, and two findings upstream puts on
+        # the result. The decline is read before any empty list: beside it, `[]` is not asked.
+        declined, species_link = _species_answers(result)
+        spellable = [
+            SpellableDeletionRow(chrom=d.chrom, start=d.start, token=d.token, ref=d.ref, alt=d.alt)
+            for d in getattr(result, "spellable_deletions", []) or []
+        ]
+        spellable_not_checked = getattr(result, "spellable_deletions_not_checked", None)
+        unplaced_mirrored = getattr(result, "unplaced_mirrored", None)
+        if declined is not None:
+            link = (
+                f" Ensembl's species link: {species_link.outcome}"
+                + (f" (it serves {species_link.served})" if species_link.served else "")
+                + "."
+                if species_link is not None
+                else ""
+            )
+            placed = species_link is not None and species_link.outcome == "asked"
+            warnings.append(
+                f"This module states species {declined.species}, so `{declined.pass_name}` "
+                f"declined {declined.source} by name: every empty list in this report is not "
+                "asked, never clean"
+                + (", positions excepted (Ensembl's species was asked)" if placed else "")
+                + f".{link}"
+            )
+        if spellable:
+            # Upstream says this through `logging` only, which reaches no MCP caller.
+            warnings.append(
+                f"{len(spellable)} symbolic deletion(s) the reference spells at the stated "
+                "anchor (`spellable_deletions`): check POS and use the spelled alleles"
+                + (
+                    f"; the list is partial ({spellable_not_checked})."
+                    if spellable_not_checked
+                    else "."
+                )
+            )
+        if unplaced_mirrored:
+            warnings.append(str(unplaced_mirrored))
         return EnrichReport(
             success=True,
             spec_dir=str(target),
@@ -1627,9 +1675,40 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             build_not_diagnosed=getattr(result, "build_not_diagnosed", None),
             catalog_scores=_catalog_scores(getattr(result, "catalog_scores", None)),
             resolution_rows_dropped=dropped,
+            declined=declined,
+            species_link=species_link,
+            unplaced_mirrored=str(unplaced_mirrored) if unplaced_mirrored else None,
+            spellable_deletions=spellable,
+            spellable_deletions_not_checked=spellable_not_checked,
             warnings=warnings,
             note=_REGENERATE_NOTE,
         )
+
+
+def _species_answers(result: Any) -> tuple[SpeciesDeclined | None, SpeciesLinkAnswer | None]:
+    """Upstream's `declined` (RM667) and `species_link` (RM683), as our report models."""
+    raw_declined = getattr(result, "declined", None)
+    raw_link = getattr(result, "species_link", None)
+    declined = (
+        SpeciesDeclined(
+            pass_name=raw_declined.pass_name,
+            source=raw_declined.source,
+            species=raw_declined.species,
+        )
+        if raw_declined is not None
+        else None
+    )
+    link = (
+        SpeciesLinkAnswer(
+            species=raw_link.species,
+            genome_build=raw_link.genome_build,
+            served=raw_link.served,
+            outcome=raw_link.outcome,
+        )
+        if raw_link is not None
+        else None
+    )
+    return declined, link
 
 
 #: A resolution.csv as read: its header, and each row under its merge key. None when nothing
@@ -1904,6 +1983,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
     ) -> CpicDraftResult:
         """Draft `haplotypes.csv`, `allele_function.csv` and `diplotypes.csv` from CPIC.
 
+        A position CPIC gives as an ambiguity code (`R`, A or G) is written to
+        `haplotype_open_positions.csv`, the haplotype leaving it open (RM669).
         **`use` is required** — see `draft_from_clinvar` for why, and note every PGx
         upstream (ClinPGx, CPIC, PharmVar) is CC BY-SA **plus a no-sale clause**, so
         none of them is sellable. Do not read a bare "CC BY-SA" as permission.
@@ -2406,6 +2487,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         use: str = "unstated",
         study_facts: bool = True,
         offline: bool = False,
+        lane: str | None = None,
         ctx: Context | None = None,
     ) -> GwasReport:
         """Record the GWAS Catalog's published effect sizes for this module's rsIDs.
@@ -2441,20 +2523,31 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         drops the ancestry requests, and the cut is **sticky**: the merge is keyed on
         `association_id`, so a later run with study facts on skips those rows rather
         than backfilling their ancestry, and only deleting the file re-derives them.
-        `offline=true` is a no-op, not a failure. `use` is recorded on the licence row
+        `offline=true` reads the local `gwas_catalog` lane instead (one dated release, weeks
+        behind the live Catalog; `lane` points at another, offline only) and asks no service;
+        with no lane it skips, says why, and writes nothing. `use` is recorded on the licence row
         and gates nothing — EMBL-EBI names no licence, so `commercial_use` is written
         **unknown**, which is not permission: the terms of the thousands of publications
         the Catalog summarizes are not settled by its terms page.
 
-        **No thin path: `remote_derive` does not run this.** It is one of the opt-in
-        check passes that route deliberately skips — egress spent on a verdict rather
-        than on the bytes a compile needs. There is also no lane to be missing: the
-        Catalog publishes no snapshot, so this is a live call from wherever it runs.
+        `remote_derive(passes=["gwas"])` runs it on the registry instead; offline there it
+        answers from the server's dated release, named in each row's `dataset`. Online it is
+        a live call from wherever it runs; `provision_caches(lanes=["gwas_catalog"])` builds
+        the lane an offline run here reads.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
         mode = "strict" if strict else "best_effort"
         declared = _check_use(use)
+        # RM607 (enricher 0.14): offline reads the lane, online never does (the lane lags the live
+        # Catalog and a run never mixes the two), so a lane named online would be a flag the run
+        # never reads. Refused here, before any request, rather than as upstream's GwasError.
+        if lane and not eff_offline:
+            raise ToolError(
+                "`lane` names the GWAS Catalog lane an offline run reads; online this pass asks "
+                "the live Catalog and never reads a lane. Pass offline=true with it, or drop it."
+            )
+        reference = resolve_source(lane, settings) if lane else None
 
         if ctx:
             await narrate(
@@ -2484,6 +2577,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     study_facts=study_facts,
                     write=True,
                     client=catalog,
+                    gwas_catalog_cache=reference,
                 )
             )
         except GwasError as exc:
@@ -2523,6 +2617,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         no_allele = sum(1 for r in published if not getattr(r, "effect_allele", None))
         units = sorted({str(r.effect_unit) for r in published if getattr(r, "effect_unit", None)})
         skipped = bool(getattr(result, "skipped_offline", False))
+        skipped_reason = getattr(result, "skipped_reason", None) if skipped else None
         underflows = int(getattr(result, "p_value_underflows", 0) or 0)
         unusable = int(getattr(result, "unusable", 0) or 0)
         unparsed = int(getattr(result, "unparsed_effects", 0) or 0)
@@ -2540,9 +2635,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 "enricher's to follow (report it upstream); the rows are complete."
             )
         if skipped:
+            # RM607: offline reads the `gwas_catalog` lane, so a skip now means no lane here could
+            # answer, and upstream says which (`skipped_reason`).
             warnings.append(
-                "Offline: this pass did NOTHING. There is no snapshot of the Catalog's REST API, "
-                "so any existing gwas_effects.csv is unchanged and a missing one is still missing."
+                f"Offline: this pass did NOTHING ({skipped_reason or 'no reason given'}). Nobody "
+                "was asked, so no rsID is not_found, any existing gwas_effects.csv is unchanged "
+                'and a missing one is still missing. provision_caches(lanes=["gwas_catalog"]) '
+                "builds the lane an offline run reads, or pass `lane`."
             )
         if underflows:
             warnings.append(
@@ -2612,6 +2711,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             study_facts=study_facts,
             declared_use=declared,
             skipped_offline=skipped,
+            skipped_reason=skipped_reason,
             warnings=warnings,
             note=_GWAS_NOTE,
         )

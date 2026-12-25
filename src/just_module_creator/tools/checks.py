@@ -1608,6 +1608,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         **`use` is the module's licence position for the Atlas** (`non_commercial` lets it be
         asked; `unstated`, the default, does not, unless `licensing.csv` declares one).
         Without it a straddling variant stays straddling, with the reason `not_permitted`.
+        `commercial` is refused before any Atlas query.
         """
         declared = normalize_declared_use(use)
         target = resolve_dir(spec_dir, settings)
@@ -1663,6 +1664,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             await narrate(ctx, f"Checking {target.name} against AlphaGenome (PHRED {threshold})")
         try:
             result = await until_stopped(gate, _run)
+        except LicenseRefusal as exc:
+            # Enricher RM668: a commercial use (declared, or read from licensing.csv) is refused
+            # before any Atlas request. A statement about the fetch, not a failed check.
+            raise ToolError(f"refused: {exc}") from exc
         except VariantImpactError as exc:
             raise ToolError(f"the variant-impact check could not run: {exc}") from exc
 

@@ -1205,6 +1205,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             valid=result.valid,
             strict=strict,
             errors=list(result.errors),
+            # RM378: each error's code is lost once it crosses as a plain string; the summary
+            # is upstream's own count of them, keyed on the code.
+            errors_summary=dict(result.errors_summary),
             warnings=list(result.warnings),
             warnings_summary=summary,
             carried=list(getattr(result, "carried", None) or []) if classified else None,
@@ -1648,6 +1651,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             success=result.success,
             output_dir=str(result.output_dir) if result.output_dir else None,
             errors=list(result.errors),
+            errors_summary=dict(result.errors_summary),
             # Ours first: it is about this call's arguments and is actionable now,
             # where the compiler's are about the module. Never merged into the
             # compiler's list — a warning of ours must be legible as ours.
@@ -1726,6 +1730,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             signed=result.signed,
             dropped_checks=list(result.dropped_checks),
             errors=list(result.errors),
+            errors_summary=dict(result.errors_summary),
             warnings=list(result.warnings),
         )
 

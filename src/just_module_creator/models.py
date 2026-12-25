@@ -742,6 +742,15 @@ class ValidationReport(_NamesUpstreamCommands):
     valid: bool = Field(description="Whether the spec would compile in this mode.")
     strict: bool = Field(description="The mode this answer is for.")
     errors: list[str] = Field(description="Refusals.")
+    errors_summary: dict[str, int] | None = Field(
+        default=None,
+        description=(
+            "`errors` counted by upstream's refusal code (RM378: `VALID_ERROR_CODES`, or the "
+            "warning code a strict run raised), so switch on a code, never a phrase. Empty is "
+            "two answers (nothing refused, or not classified), so read it beside `errors`; "
+            "null means not reported."
+        ),
+    )
     warnings: list[str] = Field(
         description="Not refusals — but most known traps arrive here on a green run. Read them."
     )
@@ -951,6 +960,15 @@ class CompileReport(_NamesUpstreamCommands):
     success: bool = Field(description="Whether the artifact was written.")
     output_dir: str | None = Field(default=None, description="Where the artifact landed.")
     errors: list[str] = Field(description="Refusals.")
+    errors_summary: dict[str, int] | None = Field(
+        default=None,
+        description=(
+            "`errors` counted by upstream's refusal code (RM378: `VALID_ERROR_CODES`, or the "
+            "warning code a strict run raised), so switch on a code, never a phrase. Empty is "
+            "two answers (nothing refused, or not classified), so read it beside `errors`; "
+            "null means not reported."
+        ),
+    )
     warnings: list[str] = Field(description="Read these — a green compile is not a correct module.")
     warnings_summary: dict[str, int] = Field(
         default_factory=dict,
@@ -1086,6 +1104,15 @@ class ClosureResult(BaseModel):
         "Re-run those checks against the closed module.",
     )
     errors: list[str] = Field(default_factory=list, description="Why the close was refused.")
+    errors_summary: dict[str, int] | None = Field(
+        default=None,
+        description=(
+            "`errors` counted by upstream's refusal code (RM378: `VALID_ERROR_CODES`, or the "
+            "warning code a strict run raised), so switch on a code, never a phrase. Empty is "
+            "two answers (nothing refused, or not classified), so read it beside `errors`; "
+            "null means not reported."
+        ),
+    )
     warnings: list[str] = Field(
         default_factory=list,
         description="Advisory. Closing deliberately does NOT refuse on warnings — an unresolved "
@@ -2207,6 +2234,40 @@ class CatalogScoreAnswer(BaseModel):
     )
 
 
+class SpeciesDeclined(BaseModel):
+    """The sources a run declined for the module's stated species (enricher RM667), by name."""
+
+    pass_name: str = Field(description="The upstream pass that declined (`enrich`).")
+    source: str = Field(description="The sources it did not ask, upstream's own wording.")
+    species: int = Field(description="The NCBI taxon the module states.")
+
+
+class SpeciesLinkAnswer(BaseModel):
+    """What a run did with an animal module's Ensembl species (enricher RM683)."""
+
+    species: str = Field(description="Ensembl's name for the species.")
+    genome_build: str = Field(description="The assembly the module states.")
+    served: str | None = Field(
+        default=None,
+        description="The assembly Ensembl answered it serves; null when it was not asked.",
+    )
+    outcome: str = Field(
+        description="Upstream's `SPECIES_LINK_OUTCOMES` member: `asked` (rsIDs placed on the "
+        "assembly Ensembl serves), `other_build` (Ensembl serves another assembly, declined by "
+        "name), `not_asked` or `unreachable` (nothing placed, nothing checked)."
+    )
+
+
+class SpellableDeletionRow(BaseModel):
+    """One symbolic deletion and the alleles the reference spells it as at its stated anchor."""
+
+    chrom: str
+    start: int = Field(description="1-based VCF anchor, as authored.")
+    token: str = Field(description="The symbolic allele as authored, e.g. `<DEL:3>`.")
+    ref: str = Field(description="The spelled reference allele.")
+    alt: str = Field(description="The spelled alternate allele.")
+
+
 class EnrichReport(BaseModel):
     """Outcome of a resolution pass. Writes ``resolution.csv`` unless dry."""
 
@@ -2323,6 +2384,37 @@ class EnrichReport(BaseModel):
         description="Each PGS Catalog score pgs.csv binds to a local model, by pgs_id, with "
         "what checking its scoring file found. Empty means none is bound; null means not "
         "reported (the run failed).",
+    )
+    declined: SpeciesDeclined | None = Field(
+        default=None,
+        description="Enricher RM667: the sources this run declined for the module's stated "
+        "species. Read it before any empty list here: beside a decline, `[]` means not asked, "
+        "never clean, positions excepted where `species_link` says `asked`. Null: nothing "
+        "declined (a human module), or the run failed.",
+    )
+    species_link: SpeciesLinkAnswer | None = Field(
+        default=None,
+        description="Enricher RM683: what the run did with the module's Ensembl species in "
+        "place of the declined human links. Null when none applies (a human module, a taxon "
+        "Ensembl does not serve, no rsID to place) or the run failed.",
+    )
+    unplaced_mirrored: str | None = Field(
+        default=None,
+        description="Enricher RM673 (`unplaced_mirrored_genotype`): the compiler's finding "
+        "that the proposed resolution.csv leaves a mirrored carrier genotype unplaced. Null "
+        "when there is none, or the run failed.",
+    )
+    spellable_deletions: list[SpellableDeletionRow] | None = Field(
+        default=None,
+        description="Enricher RM656: every symbolic deletion the reference spells at its stated "
+        "anchor, so check POS and use the spelled alleles. Partial when "
+        "`spellable_deletions_not_checked` is set. Null: not reported (the run failed).",
+    )
+    spellable_deletions_not_checked: str | None = Field(
+        default=None,
+        description="Upstream's reason some candidate deletion could not be read (no reference "
+        "to read, or a read failed); set, the list beside it is partial. Null beside a list: "
+        "every candidate was read.",
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(description="What to do next, including how to regenerate.")
@@ -2759,7 +2851,7 @@ class DraftedTable(BaseModel):
 
 
 class DroppedPosition(BaseModel):
-    """One star-allele defining position CPIC lists that the draft wrote no haplotype row for."""
+    """One star-allele defining position CPIC lists that the draft wrote no row of any kind for."""
 
     gene: str
     haplotype: str = Field(description="The haplotype, as the drafter names it (`*2`).")
@@ -2849,9 +2941,10 @@ class CpicDraftResult(DraftResult):
         default=None,
         description=(
             "CPIC only (RM184): the defining positions of the alleles this module holds that "
-            "no `haplotypes.csv` row carries, each with the value CPIC gave. `haplotypes.csv` "
-            "keeps no trace of them, and a matcher that reads an absent position as the "
-            "reference base reads the opposite of an ambiguity code. A real run logs each to "
+            "no `haplotypes.csv` or `haplotype_open_positions.csv` row carries, each with the "
+            "value CPIC gave (an open position the drafter wrote is drafted, RM669). The module "
+            "keeps no other trace of them, and a matcher that reads an absent position as the "
+            "reference base may read the opposite of CPIC's value. A real run logs each to "
             "`logs/authoring.log` once; a dry run logs nothing. `[]`: every position is "
             "drafted. **Null: not traced** (a refused or skipped draft, or upstream picked its "
             "own CPIC client)."
@@ -3148,7 +3241,7 @@ class GwasReport(BaseModel):
         default=None,
         description=(
             "Rows in gwas_effects.csv after the merge, existing ones included. **`null` means "
-            "nothing counted them**, never zero rows: the pass failed, or it was a no-op offline "
+            "nothing counted them**, never zero rows: the pass failed, or it skipped offline "
             "and any existing file kept whatever it already held."
         ),
     )
@@ -3158,7 +3251,7 @@ class GwasReport(BaseModel):
         default=None,
         description=(
             "rsIDs the Catalog served at least one association for. `null` when the pass failed "
-            "before reporting or was a no-op offline, never an empty answer."
+            "before reporting or skipped offline, never an empty answer."
         ),
     )
     unanswered: list[str] | None = Field(
@@ -3166,14 +3259,14 @@ class GwasReport(BaseModel):
         description=(
             "rsIDs whose Catalog pages timed out (enricher 0.13, RM606): in neither `covered` "
             "nor `missing`, with no row written. Unchecked, never absent; a re-run asks again. "
-            "`null` when the pass failed before reporting or was a no-op offline: then every rsID "
+            "`null` when the pass failed before reporting or skipped offline: then every rsID "
             "is unchecked."
         ),
     )
     missing: list[str] | None = Field(
         default=None,
         description=(
-            "`null` when the pass failed before reporting or was a no-op offline. "
+            "`null` when the pass failed before reporting or skipped offline. "
             "rsIDs the Catalog holds nothing for. **Not a shortfall** — no genome-wide "
             "association has been published for them, which is itself a fact about the variant, "
             "and each one is written as a `not_found` row rather than left silent. True of most "
@@ -3226,7 +3319,7 @@ class GwasReport(BaseModel):
     associations_without_effect_allele: int | None = Field(
         default=None,
         description=(
-            "`null` when the pass failed before reporting or was a no-op offline (F321). "
+            "`null` when the pass failed before reporting or skipped offline (F321). "
             "Of the associations recorded (`not_found` rows excluded), how many name no effect "
             "allele: the Catalog wrote `rs…-?`, meaning the study never established which allele "
             "carries the effect. Real evidence that has NO direction applicable to a genotype. "
@@ -3237,7 +3330,7 @@ class GwasReport(BaseModel):
     effect_units: list[str] | None = Field(
         default=None,
         description=(
-            "`null` when the pass failed before reporting or was a no-op offline (F321). "
+            "`null` when the pass failed before reporting or skipped offline (F321). "
             "Every distinct `effect_unit` in the table, sorted. Free text, kept verbatim "
             "including the Catalog's uninformative 'unit'. More than one means these betas are "
             "on different and possibly uninterpretable scales, so they do not combine — 12 "
@@ -3264,9 +3357,17 @@ class GwasReport(BaseModel):
     skipped_offline: bool = Field(
         default=False,
         description=(
-            "True means the pass did NOTHING. This reads the REST API and has no snapshot to "
-            "fall back on, so offline is a no-op rather than a failure; any existing "
-            "gwas_effects.csv is unchanged."
+            "True means the pass did NOTHING: offline, and no local `gwas_catalog` lane could "
+            "answer (`skipped_reason` says which), so nobody was asked and any existing "
+            "gwas_effects.csv is unchanged. Offline with a lane, this is false and the rows "
+            "come from the lane's release."
+        ),
+    )
+    skipped_reason: str | None = Field(
+        default=None,
+        description=(
+            "Upstream's reason for an offline skip (RM607): no lane on this machine, or one "
+            "that cannot answer. Null whenever `skipped_offline` is false."
         ),
     )
     warnings: list[str] = Field(

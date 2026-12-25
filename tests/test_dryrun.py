@@ -12,7 +12,7 @@ import csv
 import shutil
 from pathlib import Path
 from types import UnionType
-from typing import get_args
+from typing import Any, get_args
 
 import pytest
 from just_dna_compiler.compiler.resolution_step import unplaced_refusal
@@ -51,6 +51,12 @@ from just_module_creator.tools import registry
 from just_module_creator.tools.registry import _preflight
 
 REPO = Path(__file__).resolve().parent.parent
+
+
+def _report(**fields: Any) -> EnrichmentReport:
+    """The registry's report from keyword fields. Its 0.44 fields default by a positional
+    `Field(None, ...)`, which pyright reads as required, so tests validate instead of calling."""
+    return EnrichmentReport.model_validate(fields)
 RECORD = REPO / "assets" / "registry_check_title_quotes" / "check_report.json"
 TITLED = ["20585324", "24489884", "29500382"]
 
@@ -140,7 +146,7 @@ def test_a_pass_that_did_not_run_never_reads_as_one_that_found_nothing(
     block: dict, status: str
 ) -> None:
     (name,) = block
-    reading = read_passes(EnrichmentReport(**block), [name])
+    reading = read_passes(_report(**block), [name])
 
     assert reading.statuses[name] == status
     # Whatever fell short says so, except the arm whose list is the pass's own silence.
@@ -149,7 +155,7 @@ def test_a_pass_that_did_not_run_never_reads_as_one_that_found_nothing(
 
 
 def test_what_each_pass_found_is_named() -> None:
-    report = EnrichmentReport(
+    report = _report(
         frequencies=FrequencyCheck(covered=1, missing=["16:53786615:T:A"]),
         literature=LiteratureCheck(
             missing_pmids=["99999999"],
@@ -390,8 +396,8 @@ def _lines(reading: dryrun.AlwaysRunReading) -> list[str]:
 def test_each_field_read_yields_a_line_of_its_own(name: str) -> None:
     """Declared read is not read: an empty report against the same with one field filled."""
     value = _ONE_EACH[name]
-    empty = _lines(dryrun.read_always_run(EnrichmentReport(), strict=True))
-    filled = _lines(dryrun.read_always_run(EnrichmentReport(**{name: value}), strict=True))
+    empty = _lines(dryrun.read_always_run(_report(), strict=True))
+    filled = _lines(dryrun.read_always_run(_report(**{name: value}), strict=True))
     assert empty == [], "an empty report says nothing"
     assert filled, f"{name} filled alone yields no line"
 
@@ -401,7 +407,7 @@ def test_a_declined_species_says_its_empty_findings_are_not_checked() -> None:
     unchecked ones; Ensembl's species link reads by outcome, an unknown one as not asked."""
 
     def reading(**fields) -> dryrun.AlwaysRunReading:
-        return dryrun.read_always_run(EnrichmentReport(**fields), strict=True)
+        return dryrun.read_always_run(_report(**fields), strict=True)
 
     declined = _ONE_EACH["declined"]
     first = reading(declined=declined, notes=["a later note"])
@@ -427,7 +433,7 @@ def test_a_declined_species_says_its_empty_findings_are_not_checked() -> None:
 
 def test_a_partial_deletion_check_says_its_list_is_partial() -> None:
     both = dryrun.read_always_run(
-        EnrichmentReport(
+        _report(
             spellable_deletions=_ONE_EACH["spellable_deletions"],
             spellable_deletions_not_checked="no_reference",
         ),
@@ -444,7 +450,7 @@ def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they
     null` compared nothing, while `0` is an answer; stored answers are said only where some
     subject came from one."""
     def lines(**fields) -> list[str]:
-        return _lines(dryrun.read_always_run(EnrichmentReport(**fields), strict=True))
+        return _lines(dryrun.read_always_run(_report(**fields), strict=True))
 
     conflict = _ONE_EACH["clin_sig_conflicts"]
     counted = lines(
@@ -503,7 +509,7 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
             DoiCitationEntry(doi="10.1007/s00125-019-4880-7", exists=None, asked=False),
         ],
     )
-    reading = read_passes(EnrichmentReport(literature=block), PASSES)
+    reading = read_passes(_report(literature=block), PASSES)
     found = "\n".join(reading.non_blocking)
     unchecked = "\n".join(reading.unchecked)
     assert "1 of 4 quote(s) a retrieved text could settle were not found" in found
@@ -517,7 +523,7 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
 def test_an_allele_gnomad_answered_with_an_error_is_unchecked_never_missing() -> None:
     """Registry 0.40: `frequencies.unanswered` holds what gnomAD answered with an error."""
     block = FrequencyCheck(covered=3, missing=["16:53786615:T:A"], unanswered=["11:5227002:T:A"])
-    reading = read_passes(EnrichmentReport(frequencies=block), PASSES)
+    reading = read_passes(_report(frequencies=block), PASSES)
     assert any("16:53786615:T:A" in line for line in reading.non_blocking), "the instrument"
     unchecked = [line for line in reading.unchecked if "11:5227002:T:A" in line]
     assert len(unchecked) == 1 and "error" in unchecked[0] and "Re-run" in unchecked[0]
@@ -526,7 +532,7 @@ def test_an_allele_gnomad_answered_with_an_error_is_unchecked_never_missing() ->
 
 def test_an_rsid_state_from_dbsnps_history_says_so() -> None:
     """Registry 0.40: `live_asked: false` is dbSNP's history answering while dbSNP was out."""
-    report = EnrichmentReport(
+    report = _report(
         stale_rsids=[
             StaleRsidEntry(
                 rsid="rs1800562", state="merged", current="rs1800563", fatal=False,
@@ -541,9 +547,40 @@ def test_an_rsid_state_from_dbsnps_history_says_so() -> None:
     assert said.count("from dbSNP's history") == 1, "null `live_asked` adds nothing"
 
 
+def test_a_replayed_rsid_state_says_it_was_stored() -> None:
+    """Registry 0.44: `replayed: true` is the server's stored answer for the dbSNP build in force,
+    on `stale_rsids` and on `rsid_warnings`; `false` and `null` add nothing."""
+    for model in (StaleRsidEntry, RsidWarningEntry):
+        assert "replayed" in model.model_fields, f"upstream's field name on {model.__name__}"
+    report = _report(
+        declined=None,
+        species_link=None,
+        stale_rsids=[
+            StaleRsidEntry(
+                rsid="rs1800562", state="merged", current="rs1800563", fatal=False, replayed=True
+            ),
+            StaleRsidEntry(
+                rsid="rs1799945", state="merged", current="rs1799946", fatal=False, replayed=False
+            ),
+        ],
+        rsid_warnings=[
+            RsidWarningEntry(
+                rsid="rs1800562", state="withdrawn", warning="withdrawn, still placed",
+                replayed=True,
+            )
+        ],
+    )
+    said = " ".join(dryrun.read_always_run(report, strict=True).non_blocking)
+    stored = ", a stored answer replayed for the dbSNP build in force"
+    assert f"rs1800562 is merged (now rs1800563){stored}" in said, said
+    assert f"rs1800562 (withdrawn{stored}): withdrawn, still placed" in said, said
+    assert "rs1799945 is merged (now rs1799946)" in said, "the instrument: the row is read"
+    assert said.count("a stored answer replayed") == 2, "`replayed: false` adds nothing"
+
+
 def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:
     """Under strict the author read only "N position(s) did not resolve"; the registry said more."""
-    report = EnrichmentReport(
+    report = _report(
         unresolved=["rs1801133", "rs1800562", "rs1799945"],
         allele_mismatches=[_MISMATCH],
         placement=PlacementSummary(withheld=["rs1800562"], contested=["rs1800562"]),
@@ -571,7 +608,7 @@ def test_an_unresolved_position_names_its_cause_and_upstreams_remedy() -> None:
 
 
 def test_causes_ride_with_the_unresolved_line_outside_strict() -> None:
-    report = EnrichmentReport(unresolved=["rs1801133"], allele_mismatches=[_MISMATCH])
+    report = _report(unresolved=["rs1801133"], allele_mismatches=[_MISMATCH])
     reading = dryrun.read_always_run(report, strict=False)
     assert reading.blocking == []
     assert any(line.startswith("unresolved: 1 (rs1801133") for line in reading.non_blocking)
@@ -685,7 +722,7 @@ def test_the_strict_refusals_cache_remedy_is_said_not_to_apply_to_an_answered_ca
 
 def test_a_withdrawn_rsid_still_placed_warns_and_never_blocks() -> None:
     """0.39 (format 0.12, RM546): the enricher moves a placed withdrawal out of `stale_rsids`."""
-    report = EnrichmentReport(rsid_warnings=_ONE_EACH["rsid_warnings"])
+    report = _report(rsid_warnings=_ONE_EACH["rsid_warnings"])
     reading = dryrun.read_always_run(report, strict=True)
     assert reading.blocking == []
     assert not reading.settled

@@ -178,9 +178,10 @@ What it needs and what it drags in:
 
 - **At least one `variants.csv` row with an `rsid`.** With none, the pass logs *"GWAS pass has no
   subjects"*, fetches nothing and writes nothing. A coordinate-only module gets no table at all.
-- **The network.** `--offline` is a **no-op with a warning, not a failure** — the Catalog publishes a
-  bulk download but this pass reads the REST API and has no snapshot to fall back on. An injected
-  `client` still wins.
+- **The network, or the `gwas_catalog` lane.** Online the pass reads the Catalog's REST API. Since 0.14
+  (RM607) an offline run reads the local `gwas_catalog` lane instead (`enrich_gwas_effects(offline=true,
+  lane=...)`, or the provisioned lane); with no lane it skips with a warning naming why (`skipped_reason`),
+  never a failure, and `provision_caches` fetches the lane. An injected `client` still wins.
 - **`licensing.csv` gains a row.** `merge_sources_file` writes `gwas_catalog` at layer `gwas_effect`
   (`vocab.py`). If you then delete `gwas_effects.csv` and leave the licence row, the compile
   warns *"declares 1 source(s) no table in this module uses"* — measured.

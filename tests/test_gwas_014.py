@@ -8,12 +8,14 @@ patched: upstream's reader, drafter and `gwas` pass run as an author's call runs
 Expected values are read off the slice's own rows, never typed as counts.
 """
 
+import csv
 import json
+import shutil
 from pathlib import Path
 
 import polars as pl
 import pytest
-from conftest import offline_settings
+from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher import gwas_catalog_build
 
@@ -185,3 +187,65 @@ async def test_a_wrong_accession_fails_with_null_counters(make_client, tmp_path:
     assert result.success is False
     assert any("not a GWAS Catalog study accession" in w for w in result.warnings)
     assert result.rows is None and result.bytes_read is None
+
+
+def _hfe(tmp_path: Path) -> Path:
+    """The HFE reference module without its gwas_effects.csv, so every row is this run's."""
+    spec_dir = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec_dir)
+    (spec_dir / "gwas_effects.csv").unlink()
+    return spec_dir
+
+
+async def _effects(make_client, spec_dir: Path, settings=None, **extra: object):
+    async with make_client(settings or offline_settings()) as client:
+        return (
+            await client.call_tool(
+                "enrich_gwas_effects",
+                {"spec_dir": str(spec_dir), "use": "non_commercial", **extra},
+            )
+        ).data
+
+
+async def test_the_effects_pass_offline_reads_the_lane(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    """RM607 (enricher 0.14): offline reads the `gwas_catalog` lane, so it is no longer a no-op."""
+    spec_dir = _hfe(tmp_path)
+    slice_rsids = {rsid for a in _associations() for rsid in _linked(a)}
+    result = await _effects(make_client, spec_dir, lane=str(lane))
+    assert result.success and not result.skipped_offline, result.warnings
+    assert result.skipped_reason is None
+    assert _RS1800562 in result.covered
+    # The slice is the second producer: nothing it links is called not_found.
+    assert result.missing and not set(result.missing) & slice_rsids, result.missing
+    with (spec_dir / "gwas_effects.csv").open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert result.rows == len(rows)
+    assert {r["dataset"] for r in rows} == {f"gwas_catalog_{'-'.join(_RELEASE)}"}
+    assert not any("did NOTHING" in w for w in result.warnings)
+
+
+async def test_the_effects_pass_offline_with_no_lane_says_why(
+    make_client, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("JUST_DNA_PIPELINES_CACHE_DIR", str(tmp_path / "empty-cache"))
+    monkeypatch.setenv("JUST_DNA_GWAS_CATALOG_CACHE", "")
+    spec_dir = _hfe(tmp_path)
+    result = await _effects(make_client, spec_dir)
+    assert result.success and result.skipped_offline
+    assert result.skipped_reason == "no local GWAS Catalog lane"
+    assert result.rows is None and result.covered is None and result.missing is None
+    line = next(w for w in result.warnings if "did NOTHING" in w)
+    assert "no local GWAS Catalog lane" in line
+    assert 'provision_caches(lanes=["gwas_catalog"])' in line
+    assert "no snapshot" not in line
+    assert not (spec_dir / "gwas_effects.csv").exists()
+
+
+async def test_the_effects_pass_refuses_a_lane_online(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    """Online the pass never reads a lane, so naming one would be a flag nothing reads."""
+    with pytest.raises(ToolError, match="offline=true"):
+        await _effects(make_client, _hfe(tmp_path), routed_settings(), lane=str(lane))

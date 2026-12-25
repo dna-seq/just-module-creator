@@ -1,12 +1,13 @@
 """The trace a CPIC draft leaves of the defining positions it did not draft (RM184, issue #19).
 
 CPIC gives some star-allele positions as a value `haplotypes.csv` cannot hold: an IUPAC ambiguity
-code (`R`, "A or G"), or a notation the drafter could not spell this run. Upstream's drafter skips
-each and says so in one aggregated warning per reason, three examples deep. Once the draft is
-written, the module keeps no record of what it left out, so a later reader cannot tell a position
-CPIC gave as "either base" from one CPIC never listed, and a matcher that reads an absent position
-as the reference base reads the opposite of what CPIC says there (compiler S259, answered as RM669:
-an optional table of open positions, written by the drafter itself; until it ships, this trace).
+code (`R`, "A or G"), or a notation the drafter could not spell this run. Since 0.14 (compiler
+RM669) the drafter writes an ambiguity code as a row of `haplotype_open_positions.csv`, a position
+the haplotype leaves open, so most of those are drafted. What is left is the residue upstream
+names in its own warnings: a notation it could not spell this run, an ambiguity with no usable
+locus, or an allele whose name it refused. Once the draft is written, the module keeps no record of
+those, so a later reader cannot tell a position CPIC gave from one CPIC never listed, and a matcher
+that reads an absent position as the reference base may read the opposite of what CPIC says there.
 
 **Read from the source the draft used, at no extra request.** `draft_gene` takes `client=`; the
 tool opens the client the way upstream picks one (a built snapshot first, else the live API when
@@ -15,11 +16,13 @@ upstream would warn or refuse instead (an unreadable snapshot, offline with none
 passed, upstream says why itself, and the trace is null: not read, never "nothing dropped".
 
 **Dropped is measured, not classified.** A defining variant counts as drafted when the module
-holds a `haplotypes.csv` row for its haplotype at its rsID, or at its position or the base before
-it (a spelled insertion or deletion is anchored there). The written file is read after the draft;
-a dry run, which writes nothing, is read against the rows its outcomes would add. So a notation
-row the drafter spelled is not reported, and one it withheld this run (no reference to spell it
-with) is, with its reason, until a run that can spell it writes it.
+holds a `haplotypes.csv` or a `haplotype_open_positions.csv` row for its haplotype at its rsID, or
+at its position or the base before it (a spelled insertion or deletion is anchored there). The
+written files are read after the draft; a dry run, which writes nothing, is read against the rows
+its outcomes would add. So a notation row the drafter spelled and an open position it wrote are not
+reported (RM694: an open position logged as not drafted would publish a false line in
+`logs/authoring.log`), and one it withheld this run (no reference to spell it with) is, with its
+reason, until a run that can spell it writes it.
 """
 
 from __future__ import annotations
@@ -112,35 +115,47 @@ def _position(text: str | None) -> int | None:
     return int(candidate) if candidate.isdigit() else None
 
 
-def dropped_positions(
-    spec_dir: Path, gene: str, defining: Sequence[CpicDefiningVariant], result: Any
-) -> list[DroppedPosition]:
-    """Defining positions of the alleles this module holds that no haplotype row carries."""
-    haplotype_rows = _csv_rows(spec_dir / "haplotypes.csv")
+#: The tables a defining position can be drafted into: one base (`HaplotypeRow`), or several that
+#: all fit (`HaplotypeOpenPositionRow`, compiler RM669). Both key a row on (haplotype, rsid or
+#: `chrom:start:ref`), so one reading serves both.
+DEFINING_TABLE = "haplotypes.csv"
+OPEN_TABLE = "haplotype_open_positions.csv"
+
+
+def _held_spots(spec_dir: Path, gene: str, result: Any, csv_name: str) -> dict[str, set[str]]:
+    """Per haplotype, the rsIDs and positions one table carries, written or about to be."""
     held_at: dict[str, set[str]] = {}
-    for row in haplotype_rows:
+    for row in _csv_rows(spec_dir / csv_name):
         if (row.get("gene") or gene) != gene:
             continue
-        name = row.get("haplotype_name") or ""
-        spots = held_at.setdefault(name, set())
+        spots = held_at.setdefault(row.get("haplotype_name") or "", set())
         if row.get("rsid"):
             spots.add(row["rsid"])
         if (pos := _position(row.get("start"))) is not None:
             spots.add(str(pos))
-    for key in _outcome_keys(result, "haplotypes.csv"):
-        # (haplotype_name, rsid or `chrom:start:ref`, allele), as the drafter keys it.
+    for key in _outcome_keys(result, csv_name):
+        # (haplotype_name, rsid or `chrom:start:ref`, ...), as the drafter keys both tables.
         if len(key) < 2:
             continue
         spots = held_at.setdefault(str(key[0]), set())
         spots.add(str(key[1]))
         if (pos := _position(str(key[1]))) is not None:
             spots.add(str(pos))
+    return held_at
+
+
+def dropped_positions(
+    spec_dir: Path, gene: str, defining: Sequence[CpicDefiningVariant], result: Any
+) -> list[DroppedPosition]:
+    """Defining positions of the alleles this module holds that no haplotype or open row carries."""
+    held_at = _held_spots(spec_dir, gene, result, DEFINING_TABLE)
+    open_at = _held_spots(spec_dir, gene, result, OPEN_TABLE)
     alleles = {
         row.get("allele") or ""
         for row in _csv_rows(spec_dir / "allele_function.csv")
         if (row.get("gene") or gene) == gene
     } | {str(k[1]) for k in _outcome_keys(result, "allele_function.csv") if len(k) >= 2}
-    held_names = set(held_at) | alleles
+    held_names = set(held_at) | set(open_at) | alleles
 
     out: list[DroppedPosition] = []
     for variant in defining:
@@ -152,7 +167,13 @@ def dropped_positions(
         at_start = variant.start is not None and (
             str(variant.start) in spots or str(variant.start - 1) in spots
         )
-        if at_rsid or at_start:
+        # An open row is never anchored a base early (it spells nothing), so it holds its own
+        # place only: the base before it may still be a notation the run could not spell.
+        opened = open_at.get(name, set())
+        at_open = (bool(variant.rsid) and variant.rsid in opened) or (
+            variant.start is not None and str(variant.start) in opened
+        )
+        if at_rsid or at_start or at_open:
             continue
         value = variant.variant_allele or ""
         out.append(

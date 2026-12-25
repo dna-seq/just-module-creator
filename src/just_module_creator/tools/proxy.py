@@ -65,7 +65,7 @@ from just_module_creator.models import (
     LaneStatus,
 )
 from just_module_creator.settings import RegistryTarget, Settings
-from just_module_creator.targets import client_for, describe, instance_note
+from just_module_creator.targets import client_for, describe, instance_note, species_note
 from just_module_creator.tools._shared import narrate, offline_for, resolve_dir
 from just_module_creator.tools.refresh import capture_dir, capture_now, finalize_capture
 
@@ -355,7 +355,9 @@ _EXPRESSION_PASS = "alphagenome expression"
 #: (registry 0.43, `api/routers/publish.py`, before any upload is read). A spec too broken to
 #: derive is `invalid_spec`, and only that one is the spec's. Keyed on the code, as upstream keys
 #: its own advisory, never on the sentence (F326: an interval past the cap was glossed as a spec
-#: that did not validate, and `registry_validate` then answered green).
+#: that did not validate, and `registry_validate` then answered green). Registry 0.44's
+#: `species_mismatch` is not here: it names passes the module's organism rules out, and
+#: `targets.species_note` reads it first, for this route, `registry_check` and `remote_draft`.
 _ARGUMENT_REFUSALS: frozenset[str] = frozenset(
     {"unknown_pass", "plan_needs_expression", "expression_needs_interval",
      "expression_interval_too_large"}
@@ -365,6 +367,24 @@ _ARGUMENT_REFUSALS: frozenset[str] = frozenset(
 #: (registry 0.43.6). Prose, because the plan carries no typed field for it yet: our S48 to the
 #: registry asks for one, and when it ships this match gives way to that field (F326).
 _OVER_CAP = re.compile(r"scores at most [\d,]+ bp per request")
+
+
+#: Registry 0.44's two lane refusals, keyed on the wire's `error` code: one is a re-run, the
+#: other a lane that instance does not serve, which no re-run changes.
+_LANE_REFUSALS: dict[str, str] = {
+    "lane_unreachable": " `lane_unreachable`: the instance does not hold the lane and its "
+    "published copy did not answer. Re-run the same call.",
+    "lane_not_available": " `lane_not_available`: that instance does not serve this lane "
+    "(registered but unpublished, or not built there), so a re-run gets the same answer; "
+    "`registry_caches` says which lanes it holds.",
+}
+
+
+def _lane_refusal_note(exc: BaseException) -> str:
+    """The reading of a lane refusal by its code; empty for any other failure."""
+    detail = getattr(exc, "detail", None)
+    code = detail.get("error") if isinstance(detail, dict) else None
+    return _LANE_REFUSALS.get(code, "") if isinstance(code, str) else ""
 
 
 def _argument_refusal(exc: BaseException) -> str | None:
@@ -518,7 +538,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         NonCommercial or not redistributable. A null `licence` is not "unlicensed": the source
         may still ask for attribution. A module leaning on any lane's rows owes a
         `licensing.csv` row. These
-        rows check a cell; they are not a value to copy into one.
+        rows check a cell; they are not a value to copy into one. On `gtex_eqtl`, no row
+        in `significant` is not "no eQTL": look in `tested_variants` and `tested_genes`
+        too, since a pair GTEx never tested says nothing either way.
         """
         if offline_for(settings, False):
             raise ToolError(
@@ -538,6 +560,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         except RegistryError as exc:
             raise ToolError(
                 f"{describe(target, settings)} refused the lane lookup: {exc}{instance_note(exc)}"
+                f"{_lane_refusal_note(exc)}"
             ) from exc
         # F148: the lane's terms travel with its rows, so a row read from an NC-ND or refused
         # lane says so where it is read. Since registry 0.32 (S29) the answer carries them
@@ -821,6 +844,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 f"the registry could not derive this spec: {str(exc).rstrip('.')}."
                 + (
                     instance_note(exc)
+                    or species_note(exc, "passes")
                     or (
                         f" `{refused_argument}` refuses this call's arguments and is not "
                         "about your spec: nothing was sent to be validated, and the "
@@ -1098,7 +1122,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             archive = await run_sync(lambda: client.draft(target_dir, **kwargs))
         except Exception as exc:  # noqa: BLE001 — upstream's own text is the answer
             detail = str(exc).rstrip(".")
-            note = instance_note(exc)
+            note = instance_note(exc) or species_note(exc, "source")
             lane = None
             if "snapshot_unavailable" in detail:
                 lane = detail.split("snapshot_unavailable")[-1].strip(" :\"'")[:60] or None

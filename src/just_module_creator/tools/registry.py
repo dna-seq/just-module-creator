@@ -53,6 +53,7 @@ from just_module_creator.targets import (
     module_page_url,
     polygon_naming_note,
     prod_refusal,
+    species_note,
     throttle_note,
 )
 from just_module_creator.tools._shared import (
@@ -731,7 +732,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         except RegistryError as exc:
             raise ToolError(
                 f"{describe(target, settings)} could not complete the dry run: "
-                f"{exc}{instance_note(exc)}{throttle_note(exc, 'check')}"
+                f"{exc}{instance_note(exc)}{species_note(exc, 'options')}"
+                f"{throttle_note(exc, 'check')}"
             ) from exc
 
         return _preflight(
