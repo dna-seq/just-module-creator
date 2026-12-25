@@ -2783,3 +2783,37 @@ def test_every_field_of_the_registrys_lane_and_variant_answers_is_read_or_left_o
     assert {"rsid", "source", "rsid_live_asked", "rsid_warning_code"} <= variant, "the instrument"
     assert set(routing.VARIANT_HINT_READ) | set(routing.VARIANT_HINT_LEFT_OUT) == variant
     assert not set(routing.VARIANT_HINT_READ) & set(routing.VARIANT_HINT_LEFT_OUT)
+
+
+async def test_remote_derive_sends_named_studies_only_with_their_pass(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44: `studies` reach the client as `study=`; either half alone is refused."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    archive = _archive(
+        {"derived/resolution.csv": _resolution([("2-135851076-G-A", "rs4988235", "ensembl")])}
+    )
+    sent: list[dict] = []
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            sent.append(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_lactose"}
+    async with make_client(settings) as client:
+        await client.call_tool(
+            "remote_derive",
+            {**base, "passes": ["gwas-summary-stats"], "studies": ["GCST90448601"], "live": True},
+        )
+        assert [k["study"] for k in sent] == [["GCST90448601"]]
+        assert sent[0]["passes"] == ["gwas-summary-stats"] and sent[0]["offline"] is False
+        with pytest.raises(ToolError, match="add `gwas-summary-stats` to `passes`"):
+            await client.call_tool("remote_derive", {**base, "studies": ["GCST90448601"]})
+        with pytest.raises(ToolError, match="name the GWAS Catalog studies"):
+            await client.call_tool("remote_derive", {**base, "passes": ["gwas-summary-stats"]})
+        await client.call_tool("remote_derive", base)
+    assert len(sent) == 2, "neither refused call reached the registry"
+    assert "study" not in sent[1], "no study is sent when none was named"

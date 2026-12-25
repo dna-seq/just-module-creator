@@ -12,6 +12,8 @@ on our side, so agents in sibling repos are not surprised.
     mirrored pair, RM695), `registry_check` (`pgx` and a ClinPGx deletion annotation, RM703), `registry_get_module`
     (`missing_ref_count`, null is not zero) and `remote_derive` (`gwas` offline answers from a dated release).
   - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism.
+  - `remote_derive` takes `studies` for the registry's `gwas-summary-stats` pass, and refuses `studies` without the
+    pass, or the pass without `studies`, before uploading anything.
 
 ## [0.48.63] — 2026-12-26
 

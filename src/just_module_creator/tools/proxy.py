@@ -350,6 +350,8 @@ def _absent_from(report: bytes) -> list[str] | None:
 
 #: The pass whose cost `plan_only` asks about (registry 0.42).
 _EXPRESSION_PASS = "alphagenome expression"
+#: Registry 0.44's summary-statistics pass, the one reader of `study=` on `/derived`.
+_SUMSTATS_PASS = "gwas-summary-stats"
 
 #: The `/derived` route's 422 codes that refuse an argument of the call rather than the spec
 #: (registry 0.43, `api/routers/publish.py`, before any upload is read). A spec too broken to
@@ -747,6 +749,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         start: int | None = None,
         end: int | None = None,
         plan_only: bool = False,
+        studies: list[str] | None = None,
         ctx: Context | None = None,
     ) -> DerivedTreeReport:
         """Enrich a spec on a registry that holds the snapshots, and install the result.
@@ -786,7 +789,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         `alphagenome expression` scores one interval
         (`gene`, `chrom`, `start`, `end`) where the operator enabled it; with
         `plan_only=true` (registry 0.42) it says what the interval would cost, status
-        `planned`, and asks nothing. A spec too broken to enrich is a refusal here rather
+        `planned`, and asks nothing. `gwas-summary-stats` (registry 0.44) reads the GWAS
+        Catalog studies named in `studies` (`GCST…`), live only; no row is not "no effect".
+        A spec too broken to enrich is a refusal here rather
         than an empty archive.
         """
         if offline_for(settings, False):
@@ -812,6 +817,17 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 "`passes` with its interval (`gene`, `chrom`, `start`, `end`), or drop "
                 "`plan_only`."
             )
+        # Registry 0.44 answers either mismatch with a 422 (`summary_stats_needs_studies`) after
+        # the upload; refused here first, so nothing is sent for a call that cannot run.
+        if bool(studies) != (_SUMSTATS_PASS in (passes or [])):
+            raise ToolError(
+                f"`studies` are read by the `{_SUMSTATS_PASS}` pass and only by it: "
+                + (
+                    f"add `{_SUMSTATS_PASS}` to `passes`, or drop `studies`."
+                    if studies
+                    else "name the GWAS Catalog studies (`GCST…`) it should read in `studies`."
+                )
+            )
 
         # The derived route is bearer-gated: resolve the token the same way the
         # registry write tools do, or the server answers 401 missing_bearer_token.
@@ -836,6 +852,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     start=start,
                     end=end,
                     plan_only=plan_only,
+                    **({"study": studies} if studies else {}),
                 )
             )
         except Exception as exc:  # noqa: BLE001 — upstream's error text is the answer
