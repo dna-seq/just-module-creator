@@ -4,6 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-26 ~00:30 CET (october lead, session a01b5395), the person away:**
+
+- **0.48.63 released** (tag `v0.48.63` on `b8da4b55`, `release` branch moved; suite 1782 passed, polygon rehearsal
+  verdict true on registry 0.44, installed compile strict): the 0.14 adoption (trio 0.14.1, registry 0.44.0), F330,
+  F331, D8. Both registries moved at 00:03 CET, not 03:00. Issue #22 (Anton: every publish refused) closed. RM185 and
+  RM186 moved to `ROADMAP_HISTORY.md`. The tester rechecks 0.48.63 (keyed in `docs/UX_TESTER.md`).
+- **Still owed by the ledgers** (not called adopted): 0.14 has 6 rows (catalog score `source`, `lookup_eqtl`,
+  `draft_from_supplement`'s packed/class args, `enrich_module` `pgs_file`/`max_score_terms`, the literature pass's
+  supplement args, `draft_from_gwas`' nearest-gene caveat); registry 0.44 has 14 (search by `species`, lane-lookup
+  licence, `sides` in the dry run, `remote_derive` `studies`, `would_refuse`, `errors_summary` on publish, and
+  description halves). `unattended`, after the 0.15 items below.
+- Worktree `.worktrees/adopt-0.14` unlocked; branch `adopt-0.14` merged.
+
 **State at 2026-12-25 ~17:30 CET (october lead, session a01b5395), the person away:**
 
 - **The 0.14 adoption is built on branch `adopt-0.14`** (worktree `.worktrees/adopt-0.14`, locked, pushed, head
