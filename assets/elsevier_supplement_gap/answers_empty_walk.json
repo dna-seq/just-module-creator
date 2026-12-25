@@ -1,0 +1,35 @@
+{
+  "what": "What the widened walk costs, and says, when nothing answers \u2014 the half left unmeasured when issue #20 was rechecked.",
+  "measured": "2026-12-25T00:45-00:52Z, tester, installed copies, own stdio server",
+  "article": {
+    "doi": "10.1016/j.fsigen.2023.102870",
+    "pii": "S1872497323000455",
+    "why_this_one": "a paywalled Elsevier review with no Europe PMC copy, so the pattern rung runs; found through literature_search, not invented"
+  },
+  "0.48.60": {
+    "seconds": 21,
+    "verdict": "not_determinable",
+    "rung": "none",
+    "files": 0,
+    "why_not": "No file answered under the names we guess for Elsevier (1-s2.0-S1872497323000455-mmc1 and the next). That is not evidence the paper has none: look at the article page."
+  },
+  "0.48.61": {
+    "seconds": 51,
+    "verdict": "not_determinable",
+    "rung": "none",
+    "files": 0,
+    "why_not": "No file answered under the names we guess for Elsevier (1-s2.0-S1872497323000455-mmc1 and the next). That is not evidence the paper has none: look at the article page."
+  },
+  "the_sentence_is_identical": true,
+  "what_the_found_answer_is_told_instead": "the first 10 indices are all asked, enumeration stops after two consecutive absent indices once a file answered (see answers_0_48_60_and_61.json)",
+  "a_walk_that_never_ran": {
+    "doi": "10.1371/journal.pone.0015958",
+    "rung": "europepmc_xml",
+    "files": [
+      "pone.0015958.s001.doc",
+      "pone.0015958.s002.doc"
+    ],
+    "seconds": 54,
+    "reading": "PLOS ONE is in Europe PMC, so the authoritative XML rung answers and the numbered walk is never reached; the PLOS walk's own window stays unmeasured"
+  }
+}

@@ -115,6 +115,26 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Unattended, and the gap I published closed: F329 filed (2026-12-25 00:45-00:55Z).** When I reported the
+#20 recheck I named one thing unmeasured — what the widened walk costs when nothing answers — and said so
+in the issue comment. Measured it rather than leaving it in public as an open question.
+
+- **The empty walk costs 21 s → 51 s** on a real paywalled Elsevier review with no PMC copy
+  (`10.1016/j.fsigen.2023.102870`, found through `literature_search`, not invented), and returns the
+  **byte-identical** `why_not`. The fix updated `_PATTERN_BOUND` (the *found* note) to say the first ten
+  indices are all asked, and left both not-found sentences at *"`mmc1` and the next"* / *"`MOESM1_ESM` and
+  the next"*. **F329**: the author who is told the least is the one deciding whether to open the article
+  page by hand. Low — wording, at the decision the tool exists to inform.
+- **The cost itself is not a finding** and is recorded beside it: ten indices is what the issue proposed,
+  and nothing claims the call is cheap. Worth knowing before looping over many DOIs.
+- **The PLOS window stays unmeasured**: PLOS ONE is in Europe PMC, so the authoritative XML rung answers and
+  the numbered walk is never reached. *"Every numbered walk"* is read in the code for PLOS and measured only
+  for Elsevier.
+- **The liaison closed F327's upstream half** (654831071): filed as S271, answered the same evening and moved
+  to the compiler's history as **RM689**, a minor for their pm to place (0.14 is closed to new scope). The
+  `rsid_currency` release rider rode along. S256's `variant_impact` half was *not* carried upstream as held,
+  per my correction — that stands.
+
 **v0.48.61 rechecked, all three claims hold, each against its control (2026-12-24 23:29-23:40Z).** Installed
 copy 0.48.61, own stdio server, polygon on registry 0.43.6. Nothing under `/just-dna-cache` moved in the
 window but the lead's own release-suite directories; `live-answers.sqlite3` unchanged since 06:01Z.

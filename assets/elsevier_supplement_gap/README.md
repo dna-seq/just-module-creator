@@ -33,10 +33,28 @@ PLOS's alike, not only Elsevier's, and `LEADING_WINDOW` is the ten. `max_index` 
 `list_supplementary` exposes no way to lower it, so the note's *"the first 10 are all asked"* cannot
 be made untrue by an argument.
 
+## The empty walk, measured afterwards — F329
+
+The question the recheck left open is answered in `answers_empty_walk.json`:
+`10.1016/j.fsigen.2023.102870`, a paywalled Elsevier review with no Europe PMC copy (so the pattern
+rung really runs), found through `literature_search` rather than invented.
+
+| | 0.48.60 | 0.48.61 |
+|---|---|---|
+| answer | `not_determinable`, no files | `not_determinable`, no files |
+| `why_not` | *"…`-mmc1` and the next"* | **byte-identical** |
+| wall clock | 21 s | **51 s** |
+
+So 2.4× the time, spent on exactly the width the sentence does not mention, for the same words. The
+*found* answer was updated to say *"the first 10 indices are all asked"*; the not-found one, which is
+where the author must decide whether to open the article page by hand, was not. Filed as **F329**.
+
+A third measurement, for the walk that never ran: `10.1371/journal.pone.0015958` is in Europe PMC, so
+the authoritative XML rung answers it (two `.doc` files, 54 s) and the PLOS numbered walk is never
+reached. The PLOS window stays unmeasured.
+
 ## What this does not settle
 
-The cost of the new walk on an article that truly has no supplement: ten indices across the
-candidate extensions, where the old walk stopped at two. Not probed this round, so the 45 s above is
-the found case only. The issue's second half — that this host answers 403 to a request carrying
+The issue's second half — that this host answers 403 to a request carrying
 Python's default client name — is not re-measured here; the files answering at all shows the client
 this rung uses identifies itself.
