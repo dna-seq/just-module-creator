@@ -1598,7 +1598,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         instance is what makes a module you just published look missing.
         Each `verification.checks[]` entry's `written_here` (registry 0.42): true when the
         registry's own run wrote the record, false when it is the publisher's word, null
-        when nobody can say (published before 0.42), never false.
+        when nobody can say (published before 0.42), never false. Its `missing_ref_count`
+        (registry 0.44) counts located rows with no reference base, where nothing was compared;
+        null means the check did not report it, never zero.
         `drafted_from` (registry 0.43) lists the sources and releases the latest version's
         own tables were drafted from, as its `licensing.csv` records them: the publisher's
         word, and an entry may name a paper or a person. `dataset: null` means the release

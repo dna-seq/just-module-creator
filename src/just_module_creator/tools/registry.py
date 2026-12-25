@@ -672,7 +672,9 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         pass — but it is where a fabricated row shows up. `pgx=true` needs
         `declared_use="non_commercial"` to actually run: every PGx upstream
         forbids sale, so on `unstated` each source is skipped with a reason rather
-        than queried, and `"commercial"` is refused outright. Four more legs, also off:
+        than queried, and `"commercial"` is refused outright. Known until 0.15: `pgx` can pass
+        a genotype a deletion cannot produce on a row citing a ClinPGx deletion annotation, so
+        check such a row against the annotation's own records. Four more legs, also off:
         `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
         terms, so `declared_use` again), `variant_impact` (AlphaGenome's snapshot scores;
         with `impact_threshold`, a row too close to it is named and left undecided: a

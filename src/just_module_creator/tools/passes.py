@@ -3240,7 +3240,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         listing, the index and one range read per variant window; a study with no index is
         streamed whole, up to `max_stream_mb` (a legacy file can be hundreds of MB). `strict`
         refuses the whole run before writing when a study cannot be read. `offline=true` is a no-op.
-        Human, GRCh38 modules only; never a source of `weight`.
+        Human, GRCh38 modules only; never a source of `weight`. Known until 0.15: an insertion's
+        or a deletion's row may match the mirrored pair at its position, so read a found indel
+        row's `effect_allele` and `other_allele` against the module's allele.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)

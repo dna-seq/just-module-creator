@@ -8,6 +8,9 @@ on our side, so agents in sibling repos are not surprised.
 - **Owed adoption rows, 0.14 and registry 0.44.**
   - `draft_from_gwas` says, in its description and in the draft's findings, that a stub drawn between genes
     (`include_flank`) carries the nearest gene in `gene`, naming those rsIDs (upstream RM704, known until 0.15).
+  - Four descriptions carry what only a skill said: `enrich_gwas_summary_stats` (an indel row may match the
+    mirrored pair, RM695), `registry_check` (`pgx` and a ClinPGx deletion annotation, RM703), `registry_get_module`
+    (`missing_ref_count`, null is not zero) and `remote_derive` (`gwas` offline answers from a dated release).
 
 ## [0.48.63] — 2026-12-26
 

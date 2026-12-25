@@ -776,7 +776,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         By default it runs what a publish runs. `passes` adds upstream's other derived-table
         passes by command name (`gwas`, `frequencies`, `gene-metrics`, `literature`,
         `alphagenome expression`, …; registry 0.30); `passes_report` says what each did.
-        They answer from the server's snapshots unless `live=true`, which lets a pass's
+        They answer from the server's snapshots unless `live=true`: `gwas` from the server's
+        dated release, named in each row's `dataset`, and `skipped` still means nobody was
+        asked. `live=true` lets a pass's
         live leg run, charged to your daily allowance per upstream before it runs:
         `frequencies` spends one gnomAD lookup per rsID and per placed model term of a
         bound score, up to three per unplaced term, and refuses past your budget with
