@@ -14,6 +14,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   guard, clears at registry 0.44).
 - **RM185 / RM186 wait until upstream's 0.14 tag (~2026-12-29)**: the ledger `docs/adoption/INTEGRATION_0_14.md`,
   floors, lock, registry 0.44 pin, the slice copied again from the tag, merge without the `[tool.uv.sources]` lines.
+- **For the registry 0.44 adoption** (just-dna-lite/correspondence, 654941342, from the registry's draft
+  `docs/INTEGRATION_0_44.md` at `a813517`): a `resolution.csv` made before the module stated its species keeps
+  its human row as placed, so an animal module drops it before `/derived?offline=false`; a module on an animal
+  build with no species is looked up in human sources and warned `missing_species`. Check module-start,
+  module-enrich and SYMPTOMS.md carry both when the ledger is written.
 - **To hand the liaison (unattended)**: upstream's `gwas_catalog_build._ancestry` calls `.explode(...)` without
   `empty_as_null`, and polars warns that its default changes in 2.0 (seen in our suite at 3553ff68).
 
