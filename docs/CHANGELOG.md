@@ -11,6 +11,7 @@ on our side, so agents in sibling repos are not surprised.
   - Four descriptions carry what only a skill said: `enrich_gwas_summary_stats` (an indel row may match the
     mirrored pair, RM695), `registry_check` (`pgx` and a ClinPGx deletion annotation, RM703), `registry_get_module`
     (`missing_ref_count`, null is not zero) and `remote_derive` (`gwas` offline answers from a dated release).
+  - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism.
 
 ## [0.48.63] — 2026-12-26
 

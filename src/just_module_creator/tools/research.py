@@ -1122,6 +1122,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         group: str | None = None,
         namespace: str | None = None,
         pgs_id: str | None = None,
+        species: int | None = None,
         page: int = 1,
         per_page: int = 20,
     ) -> RegistrySearchResult:
@@ -1132,7 +1133,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         text (`query`), by `gene`, or by `category`. `pgs_id` (registry 0.31)
         finds the modules whose `pgs` table names that PGS Catalog score; an older
         instance is refused rather than asked, since it ignores the filter and
-        answers the whole listing.
+        answers the whole listing. `species` (registry 0.44) is an NCBI taxon id
+        (`9606` human, `9615` dog) and keeps the modules about that organism.
 
         `target` is REQUIRED and has no default. `prod` is the published world
         this question is usually about; `test` is the polygon, where a publish is
@@ -1178,6 +1180,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             params["namespace"] = namespace
         if pgs_id:
             params["pgs_id"] = pgs_id
+        if species is not None:
+            params["species"] = species
 
         def _search() -> tuple[dict | None, VersionInfo | None]:
             client = client_for(target, settings)
