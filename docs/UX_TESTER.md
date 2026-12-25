@@ -113,6 +113,38 @@ reproduced across a local recompile and the registry's own; an unanswered source
 **The shape worth repeating:** a layman bringing a machine-written source. It exercised the lookups against
 claims that were plausibly wrong, and it found more than solo probing.
 
+## The unmeasured ledger (U#)
+
+Ruled by the lead acting for the pm, 2026-12-25 (655053597): *"give each unmeasured item a stable U# id, one
+entry each with what it waits on and why it is not merely undone, so an item can be pointed at and closed."*
+The store and a desk view go to the kit's beads seat after tonight's release; until then this is the ledger.
+
+**Ids are never reused.** A closed item keeps its number and its closing line. **Why the second column
+matters**: an item here is not work nobody got to — each is blocked on an input this seat cannot manufacture,
+and saying which input keeps anyone from "just running it" and reporting a vacuous pass.
+
+| id | the item | waits on | why it is not merely undone |
+|---|---|---|---|
+| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
+| **U2** | the gnomAD live leg answering `open: true` | the registry operator (`REGISTRY_HINT_ALLOW_GNOMAD`) | Not ours to open. Re-read **2026-12-25 17:05Z**: still `open: false`, same reason; `alphagenome` open. |
+| **U3** | the registry `stale` lane state | a lane whose snapshot no longer matches its **parents** | **Not** `release_differs`, which is measured (four lanes, 2026-12-25). Upstream's `LaneStatus.stale` is a different state and I nearly logged it as closed. |
+| **U4** | `verify_caches`' **manifest** route, `differs` arm | a way to alter one byte of a 27 GB Ensembl lane | The *path* route's `differs` is measured by copy-and-flip; that does not scale here, and the manifest route supplies the reference differently (entry `size` + `sha256`), so the measured arm does not stand in for it. |
+| **U5** | `dropped_positions: null` from an upstream CPIC client | an upstream client that returns no positions | `[]` and `null` are kept apart deliberately; the `[]` side is measured. Faking the null side would test my fixture, not the client. |
+| **U6** | `enrich_gwas_effects`' `unanswered` **timeout** branch | a real timeout against the live service | The other `unanswered` reasons are measured. A manufactured timeout exercises my stub. |
+| **U7** | `list_supplementary`'s Europe PMC **429** body | a real 429 | Provoking one means hammering Europe PMC, which is not a probe this seat will run. |
+| **U8** | F220's ClinGen date move | the file's date line moving again, **and** RM540 in our lock | Both runs read one date, so the duplicate-row path cannot be re-entered on demand; `r39_hfe_facts` cannot be re-made. |
+| **U9** | the contract-**409** wording | a live format skew between our client and an instance | Read **2026-12-25 17:05Z**: both instances serve registry 0.43.8 on `server_format` 0.13.1, matching our `client_format`. 0.44.0 is on PyPI and deployed to neither, so there is nothing to read the 409 against. |
+| **U10** | whether the Ensembl pull announces itself on stderr | a deliberate decision, not a blocker | **Not run on purpose**: measuring it means letting a ~15 GB pull start for one stderr line, and one attempt already filled 5.8 GB of scratch. The cheap version (a lane directory the process cannot write) measures the **refusal**, not the announcement. |
+| **U11** | F329's **Springer and PLOS** not-found sentences | an article whose publisher pattern rung is actually reached | Elsevier's is measured. Three attempts were each answered first by the authoritative Europe PMC rung — including F274's own asset DOI, which used to reach the pattern rung and no longer does since F274 taught a `doi`-only call to look the PMCID up. So *"every numbered walk"* is read in code for two of three publishers. |
+| **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
+| **U13** | `drafted_from: null` (nobody can say) | a published module whose drafter cannot name its source | Three of the four states are read live on the polygon (`dataset` populated, `dataset: null`, `[]`); only this one has no live example. `assets/registry_0_43_live`. |
+
+**Closed, keeping their ids:**
+
+| id | the item | closed by |
+|---|---|---|
+| **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
+
 ## In flight
 
 **Probing resumed, and three live states read as of 2026-12-25 17:05Z.** Installed copy 0.48.62, own stdio
@@ -140,7 +172,8 @@ server, polygon. No finding in any of them; two close nothing and one corrects m
   for the live legs when they live in `proxy_live_legs` — the notes were right about the tool, wrong about
   where to look.
 
-**The unmeasured list is a ledgering signal, and here is the measurement (2026-12-25 19:00Z).** The person,
+**The unmeasured list became the U# ledger above (2026-12-25, the lead's ruling 655053597).** The measurement
+that earned it: The person,
 2026-12-25: *"look what else is dug by hand in iterative manner, mark it as ledgering signal."* This seat's
 clearest instance is the **still-unmeasured list**: 17 commits have rewritten it (`git log -S'unmeasured' --
 docs/UX_TESTER.md`), it is mentioned in 22 places in this file, and every handoff rebuilds it by hand from
@@ -153,9 +186,9 @@ unreleased" is a fact anyone can read, while "the Ensembl pull announcement is u
 here is the cheap version" survives only because I keep retyping it. **The unmeasured items want the same
 shape**: one entry, an id, what it waits on, and why it is not merely undone.
 
-Not built unilaterally: this repo has no beads store (`.beads` absent, `bd` on PATH), and standing up one is
-not a tester's call. Raised to the pm and the lead with the numbers above; until they decide, the list stays
-in this file and every handoff keeps paying for it.
+Raised rather than built unilaterally, and the lead ruled the same day: a ledger, in this file, with stable
+`U#` ids — the store and a desk view go to the kit's beads seat after tonight's release. **A handoff now
+points at `U1`-`U13` instead of rebuilding them**, which is the cost this was about.
 
 **Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
 (2026-12-25 04:57-05:15Z).** No new release since v0.48.62. **The hold I put on network probing here was wrong and is lifted** — see the standing constraint below: load is no measure on this box (D255), and I gated a decision on it.
