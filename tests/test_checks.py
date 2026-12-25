@@ -1646,10 +1646,14 @@ async def test_a_failed_atlas_handshake_is_a_skip_that_keeps_the_earlier_record(
     spec = _hfe_copy(tmp_path, _STRADDLING)
     monkeypatch.setattr(checks, "new_atlas_client", _Connects())
     async with make_client(routed_settings()) as client:
-        first = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        first = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
         refined = _impact_record(spec)
         monkeypatch.setattr(checks, "new_atlas_client", _Connects(refuse=True))
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert first.refined == ["6:26001343 G>A"] and first.record_unchanged is False
     assert report.warnings[0].startswith("the Atlas did not answer the handshake: probe")
     assert ("6:26001343 G>A", "no_client") in {(u.variant, u.reason) for u in report.unanswered}
