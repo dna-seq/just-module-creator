@@ -25,16 +25,11 @@ compile gate will ever read.
 
 Each one closes off a class of wrong turn.
 
-0. **Which species, on which build?** A module states both, `species` (an NCBI taxon id) and
-   `genome_build`, and `scaffold_module` writes them: nothing given is human on GRCh38, a build alone
-   gives its species, and an animal species without a build is refused with the builds the format
-   knows for it. Pass the build in the format's own spelling (`scaffold_module` lists them). For an
-   animal, pick the newest build of its species: just-dna-lite runs only that one (ROS_Cfam_1.0 for a
-   dog, F.catus_Fca126_mat1.0 a cat, ARS-UCD2.0 cattle, EquCab3.0 a horse, GRCm39 a mouse, as of
-   2026-12-25) and refuses a module stated on another. A position from a paper on an older build is
-   lifted to that build and its reference base checked before it is written. The human-only sources
-   (ClinVar, gnomAD, CPIC, PharmVar, the GWAS Catalog) say nothing about an animal; do not offer their
-   drafters or passes for one.
+0. **Which species, on which build?** `scaffold_module` writes both (`species_taxon`, `genome_build`):
+   nothing given is human on GRCh38; an animal without a build is refused, naming the format's builds.
+   Pick its species' newest build, the one just-dna-lite runs (as of 2026-12-25: ROS_Cfam_1.0 dog,
+   F.catus_Fca126_mat1.0 cat, ARS-UCD2.0 cattle, EquCab3.0 horse, GRCm39 mouse); lift a paper's older
+   positions to it and check their reference base. Offer no human-only drafter or pass for an animal.
 1. **What is each row's subject?** A variant? A diplotype pair? A measured quantity? That picks the
    lead table, and **a module carries only the kinds it uses** — never an empty `variants.csv` to keep
    another table company. → [`module-tables`](../module-tables/GUIDE.md), or `list_tables`.
@@ -315,14 +310,9 @@ Then scaffold. It never overwrites, so re-run it with different `kinds` to add a
 scaffold_module(spec_dir="spec", name="my_module", kinds=["variants.csv", "studies.csv"])
 ```
 
-For another species, name it and its build: `scaffold_module(spec_dir="spec", name="dog_mdr1",
-kinds=["variants.csv", "studies.csv"], species_taxon=9615, genome_build="ROS_Cfam_1.0")`. Its answer
-echoes both; read them back rather than assuming human.
-
-**Write every indel left-aligned**, the way a variant caller writes it (the leftmost position within
-its repeat). just-dna-lite joins by position and reference base first, so a deletion keyed a few bases
-to the right matches no sample even where the event is the same. After `enrich_module`, `audit_module`
-names every row the enricher checked as not left-aligned.
+A dog: `scaffold_module(..., species_taxon=9615, genome_build="ROS_Cfam_1.0")`; read both back.
+**Write every indel left-aligned**, as a caller does: just-dna-lite joins by position and reference
+base, so a deletion keyed further right matches no sample. `audit_module` names any that are not.
 
 `name` is lowercase alphanumeric with underscores; `my-module` is rejected.
 
