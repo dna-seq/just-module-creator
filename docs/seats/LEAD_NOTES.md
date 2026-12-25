@@ -4,6 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~17:30 CET (october lead, session a01b5395), the person away:**
+
+- **The 0.14 adoption is built on branch `adopt-0.14`** (worktree `.worktrees/adopt-0.14`, locked, pushed, head
+  `8e9405ed`): rm185-species merged with main, trio 0.14.1 + registry 0.44.0 from PyPI, no `[tool.uv.sources]`, the
+  field partitions, skills, code rows, reference examples from v0.14.1, ledgers (0 missing; 6 + 14 owed, named in the
+  changelog). Full suite on it: 1779 passed, then the first-install race fixed (3/3 alone).
+- **Release only after the polygon serves 0.44** (from 2026-12-26 03:00 CET; both servers refuse a 0.44 client
+  until they move, so an earlier release breaks every installed copy's registry calls). Steps: curl both
+  `/api/v1/version`; in the main clone merge `origin/adopt-0.14` into main, `uv sync`, then
+  `scripts/release.sh 0.48.63 "0.14 adoption, F330, D8"` (step 6b moves the `release` branch). A session timer is
+  set for 03:13; it dies with the session, so after a reset do it by hand.
+- After the release: post in #just-module-creator and to the haumea lead (topic RM185); unlock the worktree.
+
 **State at 2026-12-25 ~11:45 CET (october lead, session a01b5395), the person away:**
 
 - **The 0.14 adoption is due tonight, not ~12-29**: compiler 0.14.0 is on PyPI, read at the tag by the liaison
