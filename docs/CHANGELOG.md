@@ -24,6 +24,9 @@ on our side, so agents in sibling repos are not surprised.
   - `remote_derive` reads a planned pass's `would_refuse` to say a run of the interval would be refused, instead
     of matching the instance's prose (F326's last mitigation, retired), and says what Ensembl's own species answered
     for an animal module (`species_link`), with `live=true` as the way to ask it online.
+  - `registry_check` says which side of `impact_threshold` each allele is on, and that a straddling one is decided
+    only live and non-commercial; and a quote not found on an article whose supplementary files went unread is
+    listed as unchecked, with the registry's reason, instead of as a miss to look at first.
 
 ## [0.48.63] — 2026-12-26
 

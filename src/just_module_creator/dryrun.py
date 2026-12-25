@@ -94,18 +94,38 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "the cell empty."
         )
     # Registry 0.40 (its note's §3): `quotes_found` is out of `quotes_checked`, the quotes a
-    # retrieved text settled; the rest of those are the misses.
+    # retrieved text settled; the rest of those are the misses. Registry 0.44: a miss on an
+    # article whose supplementary files were not all read is unchecked, never missing, so those
+    # articles leave the "look at first" list for the unchecked one, with upstream's reason.
+    unread = block.unread_supplements
+    settled = [pmid for pmid in block.fulltext_misses if pmid not in unread]
+    unsettled = [pmid for pmid in block.fulltext_misses if pmid in unread]
     missed = block.quotes_checked - block.quotes_found
-    if missed > 0:
+    if missed > 0 and not (unsettled and not settled):
         first = (
-            " The full text was read and lacks the quote for PMID "
-            f"{_listed(block.fulltext_misses)}: look at those first."
-            if block.fulltext_misses
+            f" The full text was read and lacks the quote for PMID {_listed(settled)}: look at "
+            "those first."
+            if settled
             else ""
         )
         found.append(
             f"{missed} of {block.quotes_checked} quote(s) a retrieved text could settle were not "
             f"found in it.{first}"
+        )
+    if missed > 0 and unsettled:
+        unchecked.append(
+            f"A quote not found for PMID {_listed(unsettled)} is unchecked, not missing: "
+            "supplementary files of "
+            + ("those articles" if len(unsettled) > 1 else "that article")
+            + " were not read ("
+            + "; ".join(f"{pmid}: {', '.join(sorted(unread[pmid]))}" for pmid in unsettled)
+            + ")."
+            + (
+                f" {missed} of {block.quotes_checked} settled quote(s) were not found, some of "
+                "them on those articles."
+                if not settled
+                else ""
+            )
         )
     if block.quotes_unchecked:
         unexamined = (
@@ -226,6 +246,23 @@ def _lane_agreement(block: LaneAgreementCheck) -> tuple[list[str], list[str]]:
             f"{block.withheld_count} claim(s) had nothing to compare with"
             + (f": {_listed(block.withheld, '; ')}" if block.withheld else "")
             + ". Not an absence."
+        )
+    # Registry 0.44 (RM658): with `impact_threshold`, which side of it each scored allele is on.
+    # A straddling allele is undecided, and only a live, non-commercial run asks the Atlas.
+    counts = block.side_counts
+    if counts:
+        found.append(
+            "against the threshold: "
+            + ", ".join(f"{counts[side]} {side}" for side in sorted(counts))
+            + "."
+        )
+    straddling = [s.variant for s in block.sides if s.side == "straddles"]
+    if counts.get("straddles"):
+        unchecked.append(
+            f"{counts['straddles']} allele(s) straddle the threshold, undecided"
+            + (f": {_listed(straddling)}" if straddling else "")
+            + ". Only `offline=false` with `declared_use=\"non_commercial\"` asks the Atlas "
+            "to decide them."
         )
     return found, unchecked
 

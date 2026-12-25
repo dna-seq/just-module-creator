@@ -677,8 +677,9 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         check such a row against the annotation's own records. Four more legs, also off:
         `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
         terms, so `declared_use` again), `variant_impact` (AlphaGenome's snapshot scores;
-        with `impact_threshold`, a row too close to it is named and left undecided: a
-        threshold slightly off that value decides it) and `litvar`
+        with `impact_threshold`, each allele's side of it; a straddling one stays undecided
+        unless the run is live, `offline=false` with `declared_use="non_commercial"`, or a
+        threshold outside its interval decides it) and `litvar`
         (papers per locus).
         """
         token = await resolve_api_key(ctx, settings, target, namespace)

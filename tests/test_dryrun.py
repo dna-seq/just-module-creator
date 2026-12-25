@@ -30,6 +30,7 @@ from just_dna_registry.models.api import (
     FunctionConflictEntry,
     HlaAssignmentSummary,
     IdentifierCheck,
+    LaneAgreementCheck,
     LiteratureCheck,
     PgxCheck,
     PlacementSummary,
@@ -40,6 +41,7 @@ from just_dna_registry.models.api import (
     SpellableDeletionEntry,
     SpellingSummary,
     StaleRsidEntry,
+    ThresholdSideEntry,
     VrsCoverage,
 )
 from pydantic import BaseModel
@@ -518,6 +520,53 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
     assert "2 of them were never looked up" in unchecked and "enrich_literature_pass" in unchecked
     assert "3 row(s) are cited with `pmid=NONE`, 1 of them quoted" in unchecked
     assert "10.1007/s00125-019-4880-7" in unchecked and "10.1038/ng.3654" not in unchecked
+
+
+def test_a_miss_on_an_article_with_unread_supplements_is_unchecked() -> None:
+    """Registry 0.44: a quote not found where supplementary files went unread is unchecked,
+    never missing. The PMID leaves "look at those first" for the unchecked list, with the
+    reason upstream gave; a miss on a fully read article stays a finding."""
+    block = LiteratureCheck(
+        quotes_authored=4,
+        quotes_checked=3,
+        quotes_found=1,
+        fulltext_misses=["11788828", "20231535"],
+        unread_supplements={"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}},
+    )
+    reading = read_passes(_report(literature=block), PASSES)
+    found = "\n".join(reading.non_blocking)
+    unchecked = "\n".join(reading.unchecked)
+    assert "2 of 3 quote(s) a retrieved text could settle were not found" in found
+    assert "PMID 11788828: look at those first" in found and "20231535" not in found
+    assert "PMID 20231535 is unchecked, not missing" in unchecked and "size cap" in unchecked
+    only_unread = block.model_copy(update={"fulltext_misses": ["20231535"]})
+    reading = read_passes(_report(literature=only_unread), PASSES)
+    assert not [line for line in reading.non_blocking if "were not found" in line]
+    assert any("2 of 3 settled quote(s) were not found" in line for line in reading.unchecked)
+
+
+def test_variant_impact_says_each_side_of_the_threshold_and_what_decides_a_straddle() -> None:
+    """Registry 0.44 (RM658): `sides` and `side_counts`; a straddling allele is undecided."""
+    block = LaneAgreementCheck(
+        compared=3,
+        sides=[
+            ThresholdSideEntry(
+                variant="6:26001343 G>A", side="straddles", tier="snapshot",
+                phred_lo=2.80, phred_hi=2.81,
+            ),
+            ThresholdSideEntry(
+                variant="6:26090951 C>G", side="below", tier="snapshot", phred_lo=0.4, phred_hi=0.4
+            ),
+        ],
+        side_counts={"above": 1, "below": 1, "straddles": 1},
+    )
+    reading = read_passes(_report(variant_impact=block), PASSES)
+    found = "\n".join(reading.non_blocking)
+    unchecked = "\n".join(reading.unchecked)
+    assert "1 above, 1 below, 1 straddles" in found
+    assert "1 allele(s) straddle the threshold, undecided: 6:26001343 G>A" in unchecked
+    assert "6:26090951" not in unchecked
+    assert "`offline=false`" in unchecked and "non_commercial" in unchecked
 
 
 def test_an_allele_gnomad_answered_with_an_error_is_unchecked_never_missing() -> None:
