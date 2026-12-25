@@ -4,6 +4,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~03:00 CET (the cluster host's lead, session 2608fb35), the person away:**
+
+- **RM185 + RM186 on branch `rm185-species`** (worktree `.worktrees/rm185-species`, head `b13aa3f2`, pinned by
+  `[tool.uv.sources]` to compiler `0.14` `e4e45ba6`; never merge with those lines). Built this session: routers and
+  `meta.csv` rule rows and species symptoms (`0bbe7d36`); `draft_from_gwas`, `enrich_gwas_summary_stats`, the
+  `gwas_summary_stats` dossier, rosters, CLI.md, guides, `tests/test_gwas_014.py` (`b13aa3f2`). One guard red on
+  purpose: the registry roster test, which clears when registry 0.44 (it recognises `gwas_summary_stats.csv`) is
+  pinned. Left for the adoption: the 0.14 ledger at upstream's tag (~2026-12-29), floors, lock, registry 0.44, merge.
+
 **State at 2026-12-25 ~02:40 CET (october lead, session 3d70f7ef, reset after this), the person away:**
 
 - **Unreleased on main**: F328 (10a7597e, `trace.read_ledger` counts a line cut mid-character) and F329 (a09090df,
