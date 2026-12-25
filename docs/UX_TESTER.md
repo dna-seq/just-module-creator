@@ -171,7 +171,16 @@ was.
    apply: a corpus-sized tool must state its cost in the docstring, and the taught workflow must name it.
 6. **`haplotype_open_positions.csv`** — a new table. D4's third condition: reachable from `create-module`'s
    entry points and `module-101`, not only from its dossier.
-7. **The Atlas licence refusal and `errors_summary`** — a refusal must not produce a convincing-looking
+7. **`species` on the registry card reaches an author, not only the partition.** Verified offline on 0.48.62
+   that the guard is real: `CARD_FIELDS_READ | CARD_FIELDS_LEFT_OUT` **equals** `ModuleCard.model_fields`
+   exactly (29 fields, set equality not a subset, an anchor assertion before it, every left-out field needing
+   a reason), and `species` is absent from the installed 0.43.0 client. **It then worked end to end**: the
+   0.44 client bump on `adopt-0.14` turned that test red and `species` was added to `CARD_FIELDS_READ` with
+   the projection reading it — a field the catalog added was caught, not dropped unseen. **No finding; the
+   claim held in practice on a real bump.** What is left for after the release is the author's side: that
+   `registry_search` / `registry_get_module` actually carry `species` into `RegistryModule`, so the decision
+   reached the output and not just the partition.
+8. **The Atlas licence refusal and `errors_summary`** — a refusal must not produce a convincing-looking
    artifact instead of an honest gap.
 
 ## In flight
