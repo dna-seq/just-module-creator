@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.62] — 2026-12-25
+
 - **`check_variant_impact` says when a threshold could not have asked anything, and why an online run had no
   Atlas (F327)**: a `threshold` that lies in no scored row's knot interval (most knots are single points, so a round
   threshold usually is one) asked the Atlas nothing and the reply read only `decided`. It now says, when some row
