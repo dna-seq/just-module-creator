@@ -115,6 +115,31 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Probing resumed, and three live states read as of 2026-12-25 17:05Z.** Installed copy 0.48.62, own stdio
+server, polygon. No finding in any of them; two close nothing and one corrects my own instrument.
+
+- **`release_differs` measured, and it is NOT the `stale` item on my list.** Four lanes name different
+  releases on the two sides: `pharmvar`, `strchive` (local v2.29.1, remote v2.28.0), `mitomap` and
+  `mitomap_miss`. **`mitomap_miss` is crossed**: local `mitomap_2026-11-24 + clinvar_2026-11-29`, remote
+  `mitomap_2026-11-09 + clinvar_2026-12-08` — local newer on mitomap, older on ClinVar, so *"use the newer
+  side"* is not a well-defined choice for a composite lane. **No finding**: the docstring promises only that
+  the two copies *"name different releases, so the same lookup can answer differently depending on the side
+  that serves it"*, which is exactly true, and the `note` repeats it naming all four. Recorded because the
+  crossed case is worth knowing before anyone writes a "prefer the newer snapshot" rule.
+  **The `stale` item stays open**: upstream's `LaneStatus.stale` is a snapshot that no longer matches its
+  *parents*, a different state from two sides' labels differing. I nearly logged this as closing it.
+- **The gnomAD live leg: still closed**, same reason (`the operator has not opened it to the proxy`,
+  `REGISTRY_HINT_ALLOW_GNOMAD`); `alphagenome` open. Unchanged, still the operator's.
+- **The contract-409 wording stays unreachable**: both instances serve registry **0.43.8** on
+  `server_format` **0.13.1**, matching our `client_format`, `contract_compatible: true`. 0.44.0 is on PyPI
+  (the registry's correspondence seat) but **neither instance runs it**, so there is no live skew to read the
+  409 against. Worth the liaison's attention for adoption timing: PyPI is not the deployment.
+- **An instrument error of mine, caught before it became a finding.** My first `registry_caches` call omitted
+  `JUST_DNA_PIPELINES_CACHE_DIR` and answered *"this machine holds 0 of 20 lanes"*. With the real lanes it is
+  19 of 20. **Nothing about the machine changed; my call did.** The same round had my notes naming `lanes[]`
+  for the live legs when they live in `proxy_live_legs` — the notes were right about the tool, wrong about
+  where to look.
+
 **The unmeasured list is a ledgering signal, and here is the measurement (2026-12-25 19:00Z).** The person,
 2026-12-25: *"look what else is dug by hand in iterative manner, mark it as ledgering signal."* This seat's
 clearest instance is the **still-unmeasured list**: 17 commits have rewritten it (`git log -S'unmeasured' --
