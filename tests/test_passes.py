@@ -11,6 +11,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import csv
+import dataclasses
 import inspect
 import json
 import re
@@ -46,7 +47,7 @@ from just_dna_compiler.draft import (
 from just_dna_compiler.hints import Finding
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
-from just_dna_enricher.catalog_terms import ScoreReport
+from just_dna_enricher.catalog_terms import SCORE_SOURCES, ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clients import LookupClients
@@ -75,7 +76,7 @@ from just_dna_format.vocab import VALID_DECLARED_USE
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
-from just_module_creator.models import DraftResult, FactPassReport
+from just_module_creator.models import CatalogScoreAnswer, DraftResult, FactPassReport
 from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes
@@ -3727,6 +3728,35 @@ async def test_enrich_asks_use_only_for_a_bound_catalog_score_online(
     assert calls[0]["declared_use"] == "non_commercial"
     assert report.catalog_scores["PGS000013"].outcome == "unverifiable"
     assert report.catalog_scores["PGS000013"].reason == "no stated digest"
+
+
+async def test_a_catalog_score_says_where_its_terms_were_read(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM551/RM552): `source` and its `source_release` reach the answer, together."""
+    reported = ScoreReport(
+        outcome="verified",
+        digest="jdf1:" + "0" * 64,
+        source="just_prs_mirror",
+        source_release="2026-11-19",
+    )
+    assert reported.source in SCORE_SOURCES
+    monkeypatch.setattr(
+        passes, "enrich", lambda *_a, **_k: _CatalogResult({"PGS000013": reported})
+    )
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    async with make_client(routed_settings()) as client:
+        args = {"spec_dir": str(spec), "use": "non_commercial"}
+        report = (await client.call_tool("enrich_module", args)).data
+    answer = report.catalog_scores["PGS000013"]
+    assert (answer.source, answer.source_release) == ("just_prs_mirror", "2026-11-19")
+
+
+def test_the_catalog_score_answer_carries_every_field_upstream_reports() -> None:
+    """A field `ScoreReport` gains goes red here instead of being dropped by `_catalog_scores`."""
+    upstream = {f.name for f in dataclasses.fields(ScoreReport)}
+    assert "outcome" in upstream and "source" in upstream, "the instrument"
+    assert upstream == set(CatalogScoreAnswer.model_fields)
 
 
 async def test_enrich_without_a_bound_score_asks_nothing_and_reports_none(

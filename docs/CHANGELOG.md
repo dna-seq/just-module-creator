@@ -31,6 +31,8 @@ on our side, so agents in sibling repos are not surprised.
     refused `registry_publish` or `remote_derive` names those codes, so an agent branches on a code, not a phrase.
   - `remote_draft(source="gwas")` carries the registry's `gwas_effects` block: whether the effects pass ran or failed
     after the stubs, and which stubs carry only the nearest gene.
+  - `enrich_module`'s `catalog_scores` say where each score's terms were read (`source`: EBI, the just-prs mirror, a
+    local file or cache, the stored table) and that source's release.
 
 ## [0.48.63] — 2026-12-26
 

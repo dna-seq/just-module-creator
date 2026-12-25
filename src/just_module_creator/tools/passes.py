@@ -501,6 +501,8 @@ def _catalog_scores(reports: Mapping[str, Any] | None) -> dict[str, CatalogScore
             position_disagreements=r.position_disagreements,
             missing_other_alleles=r.missing_other_alleles,
             weight_type=r.weight_type,
+            source=r.source,
+            source_release=r.source_release,
         )
         for score, r in sorted(reports.items())
     }

@@ -2232,6 +2232,17 @@ class CatalogScoreAnswer(BaseModel):
     weight_type: str | None = Field(
         default=None, description="The file's single `weight_type`; null when mixed or absent."
     )
+    source: str | None = Field(
+        default=None,
+        description="Where this run read the terms (0.14, upstream's `SCORE_SOURCES`: "
+        "`ebi_rest`, `just_prs_mirror`, `pgs_file`, `local_cache`, `stored_table`); null when "
+        "none was read.",
+    )
+    source_release: str | None = Field(
+        default=None,
+        description="That source's release, as it states it. Read it beside `source` only: "
+        "a date alone does not say whose copy it dates.",
+    )
 
 
 class SpeciesDeclined(BaseModel):
