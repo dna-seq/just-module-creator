@@ -53,6 +53,8 @@ from just_module_creator.targets import (
     module_page_url,
     polygon_naming_note,
     prod_refusal,
+    refusal_codes,
+    refusal_codes_note,
     species_note,
     throttle_note,
 )
@@ -296,6 +298,7 @@ def _preflight(
     module_clear = bool(getattr(validation, "would_publish_module_level", False))
     name_ok = bool(getattr(validation, "name_matches_path", False))
     errors = [str(e) for e in getattr(validation, "errors", []) or []]
+    summary = getattr(validation, "errors_summary", None)
 
     # `verdict` exists only on a CheckReport, and only once the tier ran.
     skipped = getattr(report, "skipped_reason", None)
@@ -423,6 +426,8 @@ def _preflight(
         # the same defect the no-token path above was fixed for.
         valid=None if _reported_valid is None else bool(_reported_valid),
         errors=errors,
+        # Registry 0.44 (a client below it has no such field, and then this stays null).
+        errors_summary=dict(summary) if isinstance(summary, dict) else None,
         warnings=[str(w) for w in getattr(validation, "warnings", []) or []],
         info=[str(i) for i in getattr(validation, "info", []) or []],
         module_level_clear=module_clear,
@@ -1193,13 +1198,15 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 )
             )
         except RegistryError as exc:
+            summary = refusal_codes(exc)
             return OpResult(
                 success=False,
                 message=(
                     f"{describe(target, settings)} refused the publish: "
                     f"{exc}{instance_note(exc)}{throttle_note(exc, 'publish')}"
+                    f"{refusal_codes_note(summary)}"
                 ),
-                data={"target": target},
+                data={"target": target, "errors_summary": summary},
             )
 
         identity = getattr(manifest, "identity", None)

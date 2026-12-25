@@ -68,7 +68,14 @@ from just_module_creator.models import (
     SpeciesLinkAnswer,
 )
 from just_module_creator.settings import RegistryTarget, Settings
-from just_module_creator.targets import client_for, describe, instance_note, species_note
+from just_module_creator.targets import (
+    client_for,
+    describe,
+    instance_note,
+    refusal_codes,
+    refusal_codes_note,
+    species_note,
+)
 from just_module_creator.tools._shared import narrate, offline_for, resolve_dir
 from just_module_creator.tools.refresh import capture_dir, capture_now, finalize_capture
 
@@ -894,6 +901,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             refused_argument = _argument_refusal(exc)
             raise ToolError(
                 f"the registry could not derive this spec: {str(exc).rstrip('.')}."
+                + refusal_codes_note(refusal_codes(exc))
                 + (
                     instance_note(exc)
                     or species_note(exc, "passes")

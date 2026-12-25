@@ -346,6 +346,31 @@ def _which_side_moves(server: str | None, client: str | None) -> str:
 THROTTLE_BUCKETS = {"check": "enrich", "validate": "validate", "publish": "publish"}
 
 
+def refusal_codes(exc: BaseException) -> dict[str, int] | None:
+    """Registry 0.44's `errors_summary` off a refusal's body (`{code: count}`), or `None`.
+
+    `/validate`, `/check`, a publish's 422 and `/derived`'s 422 carry it; any other failure,
+    or an older server, answers `None` (not reported), never `{}`.
+    """
+    detail = getattr(exc, "detail", None)
+    summary = detail.get("errors_summary") if isinstance(detail, dict) else None
+    if not isinstance(summary, dict):
+        return None
+    return {
+        str(code): count
+        for code, count in sorted(summary.items())
+        if isinstance(count, int) and not isinstance(count, bool)
+    }
+
+
+def refusal_codes_note(summary: dict[str, int] | None) -> str:
+    """The refusal's codes in one clause, for a message; empty when none were reported."""
+    if not summary:
+        return ""
+    counted = ", ".join(f"`{code}` x{count}" for code, count in summary.items())
+    return f" Refused by code: {counted}. Branch on the code, never on the wording."
+
+
 def throttle_note(exc: RegistryError, endpoint: str) -> str:
     """The sentence that says a refusal is a budget, not the module — and which budget.
 

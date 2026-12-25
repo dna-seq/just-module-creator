@@ -12,8 +12,17 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from conftest import REFERENCE_EXAMPLES, offline_settings
+import pytest
+from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
+from fastmcp.exceptions import ToolError
 from just_dna_format.vocab import VALID_ERROR_CODES
+from just_dna_registry import RegistryError
+from just_dna_registry.models.api import ValidationReport
+
+from just_module_creator.settings import Settings
+from just_module_creator.targets import refusal_codes, refusal_codes_note
+from just_module_creator.tools import proxy, registry
+from just_module_creator.tools.registry import _preflight
 
 _CODE = "species_disagrees_with_build"
 
@@ -54,3 +63,82 @@ async def test_validate_compile_and_close_count_their_refusals_by_code(
     assert validated.valid is False and compiled.success is False and closed.closed is False
     for report in (validated, compiled, closed):
         _accounted(report)
+
+
+#: A refusal as the registry's router writes one (`api/routers/publish.py`): the four fixed keys,
+#: plus the service's `extra`, which since 0.44 holds `errors_summary` for an invalid spec.
+_REFUSAL_422 = {
+    "error": "invalid_spec",
+    "errors": ["the module states taxon 9615, but GRCh38 is a build of 9606"],
+    "warnings": [],
+    "info": [],
+    "errors_summary": {_CODE: 1},
+}
+
+
+def test_the_registry_preflight_carries_errors_summary() -> None:
+    """Registry 0.44: `/validate` and `/check`'s `validation` count `errors` by code."""
+    report = ValidationReport(
+        valid=False, strict=True, errors=_REFUSAL_422["errors"], errors_summary={_CODE: 1}
+    )
+    out = _preflight(
+        report,
+        spec_dir="/tmp/spec",
+        namespace="test-sheep",
+        name="hfe",
+        target="test",
+        registry_url="https://module-polygon.just-dna.life",
+    )
+    assert out.errors_summary == {_CODE: 1}
+    assert sum(out.errors_summary.values()) == len(out.errors)
+
+
+async def test_a_refused_publish_names_its_codes(make_client, monkeypatch, tmp_path) -> None:
+    """A publish's 422 carries `errors_summary`; it reaches the result and the message."""
+
+    class _Refuses:
+        def is_published(self, spec, *, namespace=None, name=None):
+            return []
+
+        def publish(self, *args, **kwargs):
+            raise RegistryError(422, _REFUSAL_422)
+
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: _Refuses())
+    settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
+    # A spec our local strict validate passes, so the refusal is the registry's own.
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    args = {"namespace": "test-sheep", "name": "hfe_hemochromatosis", "version": "1.0.0",
+            "spec_dir": str(spec), "target": "test"}
+    async with make_client(settings=settings) as client:
+        result = (await client.call_tool("registry_publish", args)).data
+    assert result.success is False, result.message
+    assert "refused the publish" in result.message, result.message
+    assert result.data["errors_summary"] == {_CODE: 1}
+    assert f"`{_CODE}` x1" in result.message
+
+
+def test_a_refusal_without_a_summary_is_not_reported_not_empty() -> None:
+    assert refusal_codes(RegistryError(503, "maintenance")) is None
+    assert refusal_codes(RegistryError(422, {"error": "invalid_spec", "errors": []})) is None
+    assert refusal_codes_note(None) == ""
+
+
+async def test_a_refused_derive_names_its_codes(make_client, monkeypatch, tmp_path) -> None:
+    """`/derived`'s 422 for an invalid spec carries the same `errors_summary`."""
+
+    class _Refuses:
+        def derived(self, *args, **kwargs):
+            raise RegistryError(422, _REFUSAL_422)
+
+    monkeypatch.setattr(proxy, "client_for", lambda *a, **kw: _Refuses())
+    spec = _refused(tmp_path)
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    async with make_client(settings) as client:
+        with pytest.raises(ToolError) as refused:
+            await client.call_tool(
+                "remote_derive",
+                {"spec_dir": str(spec), "namespace": "test-sheep", "name": "test_hfe"},
+            )
+    assert "invalid_spec" in str(refused.value), "the instrument: the instance's refusal"
+    assert f"`{_CODE}` x1" in str(refused.value)

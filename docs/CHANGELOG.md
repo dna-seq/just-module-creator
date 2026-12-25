@@ -27,6 +27,8 @@ on our side, so agents in sibling repos are not surprised.
   - `registry_check` says which side of `impact_threshold` each allele is on, and that a straddling one is decided
     only live and non-commercial; and a quote not found on an article whose supplementary files went unread is
     listed as unchecked, with the registry's reason, instead of as a miss to look at first.
+  - `registry_validate` and `registry_check` carry the registry's `errors_summary` (refusals counted by code), and a
+    refused `registry_publish` or `remote_derive` names those codes, so an agent branches on a code, not a phrase.
 
 ## [0.48.63] — 2026-12-26
 

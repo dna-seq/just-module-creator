@@ -2685,6 +2685,12 @@ class PublishPreflight(BaseModel):
         ),
     )
     errors: list[str] = Field(default_factory=list, description="Blocking findings.")
+    errors_summary: dict[str, int] | None = Field(
+        default=None,
+        description="`errors` counted by the registry's refusal code (registry 0.44, format "
+        "RM378), so branch on a code, never a phrase; a code you do not know is an error of a "
+        "kind you cannot name. Null means not reported (an older registry).",
+    )
     warnings: list[str] = Field(default_factory=list, description="Non-blocking findings.")
     info: list[str] = Field(
         default_factory=list,
