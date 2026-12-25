@@ -36,6 +36,7 @@ oversight until it is read as a decision:
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -608,6 +609,7 @@ IMPACT_FIELDS: dict[str, str] = {
     "mode": "mode",
     "threshold": "threshold",
     "dataset": "dataset",
+    "sides": "sides",
 }
 
 
@@ -1539,6 +1541,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         snapshot: str | None = None,
         refinement_cap: int = DEFAULT_REFINEMENT_CAP,
         offline: bool = False,
+        use: str = "unstated",
         ctx: Context | None = None,
     ) -> VariantImpactReport:
         """Read a module's variants against AlphaGenome's precomputed impact (AVI) scores.
@@ -1553,7 +1556,12 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         `alphagenome_avi` lane is used. Refining needs `ALPHAGENOME_API_KEY`. Reports and
         never repairs: writes the `variant_impact_agreement` record in
         `verification.json`, no authored cell.
+
+        **`use` is the module's licence position for the Atlas** (`non_commercial` lets it be
+        asked; `unstated`, the default, does not, unless `licensing.csv` declares one).
+        Without it a straddling variant stays straddling, with the reason `not_permitted`.
         """
+        declared = normalize_declared_use(use)
         target = resolve_dir(spec_dir, settings)
         reference = resolve_source(snapshot, settings) if snapshot else None
         eff_offline = offline_for(settings, offline)
@@ -1578,6 +1586,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                     offline=True,
                     write=False,
                     refinement_cap=refinement_cap,
+                    declared_use=declared,
                 ).straddling
             ):
                 try:
@@ -1593,6 +1602,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                 offline=eff_offline,
                 write=True,
                 refinement_cap=refinement_cap,
+                declared_use=declared,
             )
 
         before = _record(target, IMPACT_CHECK)
@@ -1627,6 +1637,8 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             threshold=result.threshold,
             dataset=result.dataset,
             mode=result.mode,
+            # RM658: each scored allele's side of the threshold.
+            sides=[dataclasses.asdict(side) for side in result.sides],
             skipped=record.get("skipped") if record else None,
             recorded_at=record.get("checked_at") if record else None,
             record_unchanged=(record == before) if record else None,

@@ -5517,6 +5517,12 @@ class VariantImpactReport(BaseModel):
     threshold: float | None = None
     dataset: str | None = Field(default=None, description="The AVI snapshot release that answered.")
     mode: str | None = None
+    sides: list[dict] = Field(
+        default_factory=list,
+        description="With a threshold: one entry per scored allele, its PHRED interval in the "
+        "snapshot (`phred_lo`..`phred_hi`), which side of the threshold it sits (`side`) and "
+        "the Atlas's point score `phred` when it resolved one (null otherwise).",
+    )
     skipped: str | None = Field(
         default=None,
         description="The skip key of the record `verification.json` holds after the call, "
