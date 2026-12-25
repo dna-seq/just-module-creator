@@ -39,6 +39,7 @@ from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
+from just_dna_enricher.gwas_draft import READING_FLANK
 from just_dna_format.layout import (
     SidecarCollision,
     sidecar_write_path,
@@ -1324,6 +1325,32 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 )
                 panel_status = f"{carried.status}: {carried.why}" if carried.why else carried.status
 
+        # Registry 0.44: the GWAS drafter's second table, which no `tables[]` entry counts.
+        # `rows: null` is the pass not having run, never zero rows; `error` is the pass failing
+        # after the stubs were written; `drawn` says which stubs only the nearest gene names.
+        gwas_raw = report.get("gwas_effects")
+        gwas = gwas_raw if isinstance(gwas_raw, dict) else None
+        if gwas is not None:
+            if gwas.get("error"):
+                next_step += (
+                    f" The stubs were drafted, then the registry's gwas pass failed "
+                    f"({str(gwas['error']).rstrip('.')}): `enrich_gwas_effects` here, or "
+                    '`remote_derive(passes=["gwas"])`, records their effects.'
+                )
+            elif gwas.get("rows") is None and not dry_run:
+                next_step += " The gwas pass did not run, so gwas_effects.csv holds nothing new."
+            drawn = gwas.get("drawn")
+            flank = sorted(
+                str(rsid)
+                for rsid, reading in (drawn.items() if isinstance(drawn, dict) else [])
+                if reading == READING_FLANK
+            )
+            if flank:
+                next_step += (
+                    f" {len(flank)} stub(s) drawn between genes ({', '.join(flank)}) carry the "
+                    "nearest gene in `gene`, not one they lie inside: review those cells."
+                )
+
         withheld = _account("withheld")
         unconsulted = (withheld or {}).get("caid_unresolved")
         if unconsulted:
@@ -1349,6 +1376,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             folded_studies=_count("folded_studies"),
             panel_provenance=panel_raw if isinstance(panel_raw, dict) else None,
             panel_provenance_status=panel_status,
+            gwas_effects=gwas,
             lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
             skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,

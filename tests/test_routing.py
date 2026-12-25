@@ -32,6 +32,7 @@ from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.caches import LaneStatus as EnricherLaneStatus
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
+from just_dna_enricher.gwas_draft import READING_FLANK, GwasDraftResult
 from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.key_compare import lane_compare
 from just_dna_enricher.lookup import CitationHint, VariantHint
@@ -1850,6 +1851,54 @@ def _producer_report(
         "placeholder": "<<REPLACE>>",
         "needs_curation": needs,
     }
+
+
+async def test_a_gwas_draft_sends_its_arguments_and_reads_its_effects_block(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44 `source=gwas`: the four arguments reach the client, and the report's
+    `gwas_effects` (which no `tables[]` entry counts) reaches the caller. Built from the
+    enricher's own `GwasDraftResult`, keyed as `services/drafting.py` writes the block."""
+    result = GwasDraftResult(
+        dataset="gwas_catalog_2026-11-19",
+        drawn={"rs1800562": READING_FLANK, "rs1799945": "inside"},
+        effects=None,
+        effects_error="the GWAS Catalog lane could not be read",
+    )
+    block = {
+        "dataset": result.dataset,
+        "rows": None if result.effects is None else len(result.effects.rows),
+        "without_association": [],
+        "error": result.effects_error,
+        "drawn": dict(result.drawn),
+    }
+    report = _producer_report([{"csv": "variants.csv", "added": 2}], needs=["variants.csv"])
+    report["gwas_effects"] = block
+    archive = _archive({"draft-report.json": _json.dumps(report).encode()})
+    sent: dict = {}
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            sent.update(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        drafted = (
+            await client.call_tool(
+                "remote_draft",
+                {"spec_dir": str(tmp_path), "source": "gwas", "trait": "EFO_0004528",
+                 "include_flank": True, "max_p": 5e-8, "max_variants": 50},
+            )
+        ).data
+    assert (sent["trait"], sent["include_flank"], sent["max_p"], sent["max_variants"]) == (
+        "EFO_0004528", True, 5e-8, 50
+    )
+    assert drafted.gwas_effects == block
+    assert "gwas pass failed (the GWAS Catalog lane could not be read)" in drafted.next_step
+    assert "1 stub(s) drawn between genes (rs1800562)" in drafted.next_step
+    assert "rs1799945" not in drafted.next_step
 
 
 async def test_a_draft_archive_writes_only_recognised_spec_files(

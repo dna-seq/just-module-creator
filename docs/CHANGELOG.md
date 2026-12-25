@@ -29,6 +29,8 @@ on our side, so agents in sibling repos are not surprised.
     listed as unchecked, with the registry's reason, instead of as a miss to look at first.
   - `registry_validate` and `registry_check` carry the registry's `errors_summary` (refusals counted by code), and a
     refused `registry_publish` or `remote_derive` names those codes, so an agent branches on a code, not a phrase.
+  - `remote_draft(source="gwas")` carries the registry's `gwas_effects` block: whether the effects pass ran or failed
+    after the stubs, and which stubs carry only the nearest gene.
 
 ## [0.48.63] — 2026-12-26
 

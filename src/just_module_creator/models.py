@@ -4723,6 +4723,12 @@ class DraftArchiveReport(BaseModel):
         "`unchanged`, `withheld: <why>` (an authored significance that differs is yours to "
         "settle), or `preview` on a dry run. Null when the report carried no block.",
     )
+    gwas_effects: dict[str, Any] | None = Field(
+        default=None,
+        description="Registry 0.44, the `gwas` source only: what its effects pass did "
+        "(`dataset`, `rows`, `without_association`, `error`, `drawn`). `rows: null` is the "
+        "pass not having run, never zero rows. Null for any other source.",
+    )
     lanes_read: list[str] = Field(
         default_factory=list, description="The snapshot lanes the registry drafted from."
     )
