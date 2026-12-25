@@ -2087,6 +2087,12 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **A probe that reads parquet caps its own thread pool: 8 physical cores on this box, 16 logical.** The
+  person, 2026-12-25: *"Scale threads to real cores number. 48 threads is not speadup, it is slowdown."* Their
+  line is about parallel **test** runs, which are not this seat's, but the mechanism reaches any probe that
+  opens a polars/pyarrow reader — `verify_caches` over the 125-file `ensembl` lane, the AVI knots parquet, a
+  `draft_from_*` over a big table. One probe at a time is usually the whole answer here; where a reader takes a
+  thread count, give it physical cores, and never one pool per logical core while the box carries other work.
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
   from memory: on 2026-12-14 four entries carried times up to 80 minutes off (one later than its own commit), and
   on 2026-12-12 an hour off. Slipped twice.
