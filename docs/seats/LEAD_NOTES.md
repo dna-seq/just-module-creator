@@ -21,14 +21,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   peer commit, so push, tag, reinstall and the installed compile ran by hand). The tester rechecks F327-F329.
 - RM185 / RM186 stay haumea's; the plan watcher lists RM186 as unattended, and it is not this host's to build.
 
-**State at 2026-12-25 ~03:00 CET (the cluster host's lead, session 2608fb35), the person away:**
+**State at 2026-12-25 ~09:00 CET (the cluster host's lead, session 2608fb35, reset after this), the person away:**
 
-- **RM185 + RM186 on branch `rm185-species`** (worktree `.worktrees/rm185-species`, head `b13aa3f2`, pinned by
-  `[tool.uv.sources]` to compiler `0.14` `e4e45ba6`; never merge with those lines). Built this session: routers and
-  `meta.csv` rule rows and species symptoms (`0bbe7d36`); `draft_from_gwas`, `enrich_gwas_summary_stats`, the
-  `gwas_summary_stats` dossier, rosters, CLI.md, guides, `tests/test_gwas_014.py` (`b13aa3f2`). One guard red on
-  purpose: the registry roster test, which clears when registry 0.44 (it recognises `gwas_summary_stats.csv`) is
-  pinned. Left for the adoption: the 0.14 ledger at upstream's tag (~2026-12-29), floors, lock, registry 0.44, merge.
+- **RM185 + RM186 on branch `rm185-species`** (worktree `.worktrees/rm185-species`, head `8ecb7700`, pushed), now
+  pinned by `[tool.uv.sources]` to the compiler's `0.14` head `3553ff68` (78 commits past `e4e45ba6`); never merge
+  with those lines. Built: routers, `meta.csv` rule rows, species symptoms (`0bbe7d36`); `draft_from_gwas`,
+  `enrich_gwas_summary_stats`, `gwas_summary_stats` dossier, rosters, CLI.md, guides (`b13aa3f2`); the re-pin and
+  `haplotype_open_positions.csv` (RM669: dossier, `list_tables` subject, module-draft CPIC caveat, RM694's consumer
+  trap, symptom; the symptom test accepts `VALID_ERROR_CODES`) (`8ecb7700`).
+- **Suite at `8ecb7700`: 1737 passed, 1 failed, 1 error.** The failure is the registry roster guard (clears at
+  registry 0.44). **The error is next:** `tests/test_gwas_014.py` cannot import `GeneContext`/`LaneAssociation`:
+  at `3553ff68` the drafter reads RM607's real lane (`gwas_catalog.open_gwas_catalog`, `GwasCatalogLane`: `data/`
+  holds `associations.parquet` with `ASSOCIATIONS_SCHEMA` and `genomic-contexts.parquet` with `CONTEXT_COLUMNS`,
+  plus `release.json`, a `SnapshotRelease`). Rebuild the fixture as a tiny real lane in `tmp_path` passed through the
+  tool's `lane` argument (no monkeypatch). Then re-check `passes.draft_from_gwas`'s message hook (`"no GWAS Catalog
+  lane"` still matches) and that `GwasDraftResult`'s fields it reads are unchanged (they were at a glance).
+- Left for the adoption: the 0.14 ledger at upstream's tag (~2026-12-29), floors, lock, registry 0.44, merge.
 
 **State at 2026-12-25 ~02:40 CET (october lead, session 3d70f7ef, reset after this), the person away:**
 
