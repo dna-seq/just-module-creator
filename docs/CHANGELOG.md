@@ -5,15 +5,30 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
-- **0.14 preview (branch `rm185-species`, not released): two new GWAS tools and an animal module's way in.**
-  `draft_from_gwas` drafts identity-only `variants.csv` stubs for a gene or one exact trait from the local
-  `gwas_catalog` lane, then records each drawn rsID's associations in `gwas_effects.csv`; a haplotype association
-  drafts nothing, and an over-limit run refuses before writing. `enrich_gwas_summary_stats` writes named studies'
-  harmonised tests of the module's variants, null results included, to `gwas_summary_stats.csv`, keeping untested
-  (`not_in_study`) apart from unread. The table has its dossier, a compare section and a refusal in
-  `refresh_sidecar` (the studies asked cannot be read back from the rows). `create-module` and `module-101` lead a
-  dog, cat, cattle, horse or mouse module to `module-start`; the `meta` dossier describes 0.14's ordered and
-  counted rule rows; `SYMPTOMS.md` covers the species and build warnings and `meta_count_unreachable`.
+- **just-dna 0.14 and registry 0.44 (format, compiler and enricher 0.14.1; registry client 0.44.0).** Both
+  registry instances serve 0.44 from 2026-12-26 03:00 CET and refuse a client on another minor, so this release is
+  the one that keeps publishing, checking and downloading working. The ledgers `docs/adoption/INTEGRATION_0_14.md`
+  and `docs/adoption/REGISTRY_0_44.md` account for both integration notes; the rows they still mark `owed` are what
+  this release does not yet carry, so it is not yet called adopted.
+  - **Two new GWAS tools.** `draft_from_gwas` drafts identity-only `variants.csv` stubs for a gene or one exact
+    trait from the local `gwas_catalog` lane, then records each drawn rsID's associations in `gwas_effects.csv`; a
+    haplotype association drafts nothing, and an over-limit run refuses before writing. `enrich_gwas_summary_stats`
+    writes named studies' harmonised tests of the module's variants, null results included, to
+    `gwas_summary_stats.csv`, keeping untested (`not_in_study`) apart from unread. `enrich_gwas_effects` reads the
+    `gwas_catalog` lane offline (RM607), and `remote_draft` takes the `gwas` source's own arguments.
+  - **Modules for other species.** `create-module` and `module-101` lead a dog, cat, cattle, horse or mouse module
+    to `module-start`; `enrich_module` reports what it did not ask for another organism and what Ensembl's own
+    species answered (`declined`, `species_link`), and `module-enrich` says how the author carries a position
+    Ensembl found into `variants.csv`. A registry card says which organism a module is about (`species`), and a
+    registry refusal for a pass that cannot answer for it (`species_mismatch`) says which passes to drop.
+  - **CPIC's either-base positions** are drafted into `haplotype_open_positions.csv` (RM669), which has its
+    dossier and a `list_tables` subject; the CPIC trace no longer logs them as not drafted (RM694's consumer trap
+    is in the dossier).
+  - **Smaller moves.** Compile, validate and close carry upstream's `errors_summary` (RM378); the AlphaGenome
+    Atlas is asked only under a declared use and a commercial one is answered as a refusal (RM668); a quote found
+    in a supplement reads `quote_source: supplement` (RM496); the dry run reads 0.44's declined species,
+    spellable deletions and stored rsID answers; `registry_caches` shows the terms each lane is read under.
+    `SYMPTOMS.md` covers the new warning and error codes; the reference examples are copied again from `v0.14.1`.
 - **Codex installs from the `release` branch (D8, desk #838)**: the README adds the marketplace with `--ref release`,
   and `scripts/release.sh` fast-forwards that branch to each tag, so Codex replaces the plugin (and cancels the
   `/hooks` approval behind the provenance log) at most once per release instead of at every push to `main`. Added
