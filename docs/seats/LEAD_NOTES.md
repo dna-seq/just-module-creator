@@ -4,6 +4,23 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-26 ~02:30 CET (october lead, session 845ce428), the person away; usage limit reached:**
+
+- **Branch `owed-0.14`** (worktree `.worktrees/owed-0.14`, locked, pushed, head `b3a79627`), not yet merged or released.
+  Carries: F332 fixed (kept-record sentence), F277 closed (`source_licences`), RM704, registry 0.44 ledger at
+  **0 owed** (exit 0), and 0.14's catalog score `source`. A full suite was started detached on it (log
+  `data/interim/suite_*.log` in the worktree):
+  read its verdict before merging.
+- **0.14 ledger: 4 owed left**, in order: `enrich_module(pgs_file, max_score_terms)`, with the same two on
+  `refresh_sidecar` for `catalog_score_terms.csv` only (upstream refuses `pgs_file` over stored terms without
+  `rederive`; refresh's capture-then-delete is our rederive route; `_run_resolution` gets the two as kwargs, sent
+  only when set); `enrich_literature_pass(supplement_max_bytes)` + `unread_supplements` + the enricher's
+  `supplements` extra (check the extra's name in installed metadata, `uv lock` in the same commit);
+  `draft_from_supplement`'s five multinomial args; `lookup_eqtl` last (parity build, `toolbox.GROUPS`, species wrap).
+- Then: suite, merge `owed-0.14` into main, release (0.14 adoption complete only when both ledgers exit 0).
+- Told: the liaison F332's upstream half (655135275) and F277's pending-fixes row (655136153); the tester F332 (655135519).
+  Roadmap check 2026-12-26 done: every item owned and dated. Kit pin v0.8.8.
+
 **State at 2026-12-26 ~00:30 CET (october lead, session a01b5395), the person away:**
 
 - **0.48.63 released** (tag `v0.48.63` on `b8da4b55`, `release` branch moved; suite 1782 passed, polygon rehearsal
