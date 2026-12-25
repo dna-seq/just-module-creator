@@ -115,6 +115,26 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
+(2026-12-25 04:57-05:15Z).** No new release since v0.48.62; network probing stays down (load 213, was 228).
+An offline probe adds no requests and its claim is not a timing, so that much went on.
+
+- **F330 filed (low, open, ours)**, and it closes the `_lane_row` `not_checked` / `unreadable:` item that has
+  sat on this list since the 0.48.55 round. The answer is **why it could not be measured**: upstream's
+  `_inspect_unnamed_lane` catches `OSError` from `lane.inspect()` and returns the ladder directory anyway, so
+  a failed lookup leaves the directory **known**; `looked_in` is `None` only if that helper itself raises,
+  which needs a non-`OSError`, and every lane error upstream is an `OSError` subclass on purpose
+  (`EnsemblGroupReleaseError` subclasses `FileNotFoundError` and says so). Across 20 lanes exactly one
+  resolver's source contains `raise`, in a docstring naming `readable_file`. So the arm is **not reached**,
+  and the comment above it — *"only a failed lookup leaves the directory unknown"* — has upstream's contract
+  backwards. Asset `assets/verify_caches_unknown_directory`; the fifth permission state measured on 0.48.62
+  is in it.
+- **How the item got answered matters more than the item.** Four rounds tried more inputs; this one read the
+  producer's code and found that no input of that shape exists. **An unmeasured item is sometimes a question
+  about the mechanism, not a missing fixture — read the producer before building a sixth state.**
+- **Written as "not reached", not "dead code"**, and the repair left as a decision (delete the arm, or keep
+  it and correct the comment), because which one is right is the lead's call, not a measurement.
+
 **Probing stopped at 03:05Z: the box is at load 228 and my timings stopped meaning anything.** Another seat
 warned `october-mx/sysadmin` that `/data` is I/O-starved (654864578). My own paths are not on it
 (`/just-dna-cache` is on `sda2`, root, 95% full) and `/data` still answers, so nothing of mine is blocked —

@@ -1,0 +1,44 @@
+{
+  "what": "Whether verify_caches' not_checked / 'unreadable:' arm can be reached: it fires only when upstream leaves looked_in None.",
+  "measured": "2026-12-25T04:59-05:10Z, tester, plugin 0.48.62 installed copy, own stdio server, offline",
+  "the_claim": {
+    "ours": "tools/caches.py, above the arm: \"Upstream's contract: only a failed lookup leaves the directory unknown, with one `cannot_say` row giving the failure.\"",
+    "upstream": "just_dna_enricher.caches.LaneVerification: \"Only a failed lookup leaves `looked_in` unknown, with a `cannot_say` row explaining the failure.\""
+  },
+  "measured_state_today": {
+    "input": "JUST_DNA_CPIC_CACHE pointed at a lane whose data/ directory is chmod 000",
+    "answer": {
+      "lane": "cpic",
+      "state": "checked",
+      "lane_state": "unreadable",
+      "directory": "<the scratch lane the override named; a session path, not kept>",
+      "env_var": "JUST_DNA_CPIC_CACHE",
+      "answers": {
+        "cannot_say": 1,
+        "differs": 0,
+        "equal": 0,
+        "missing": 0
+      }
+    },
+    "reading": "a failed lookup, and the directory is named, not unknown: state 'checked' with one cannot_say. Our arm did not fire. The path itself is a session scratch directory and is not recorded here."
+  },
+  "states_tried_in_all": [
+    "a payload file unreadable (earlier round)",
+    "the data/ directory unreadable (earlier round and today)",
+    "pull-record.json unreadable (earlier round)",
+    "the lane root unreadable (earlier round)",
+    "the data/ directory chmod 000 on 0.48.62 (today)"
+  ],
+  "the_mechanism": {
+    "where": "just_dna_enricher.caches.verify_lanes",
+    "how": "cache starts None; _inspect_unnamed_lane() is the first statement of the try and itself catches OSError from lane.inspect(), then returns _ladder_dir(...) regardless, so cache is assigned. verify_lane() raising afterwards leaves cache already set. looked_in is therefore None only if _inspect_unnamed_lane itself raises, which needs a non-OSError.",
+    "why_that_does_not_happen": "every lane-resolution error upstream is an OSError subclass by design: EnsemblGroupReleaseError, the pull-record refusal included, subclasses FileNotFoundError, and its docstring says so ('A FileNotFoundError, as the lane's other could-not-use errors are')."
+  },
+  "the_survey": {
+    "lanes": 20,
+    "resolvers_whose_source_mentions_raise": 1,
+    "that_one": "dbsnp_history, and only in a docstring naming readable_file, which raises OSError",
+    "non_oserror_exception_classes_in_locations": 0
+  },
+  "what_this_does_not_settle": "that the arm is unreachable in principle. A non-OSError from a lane's resolver or from _ladder_dir would reach it; no input this seat could construct does, and the survey says no lane carries such a raise. Stated as 'not reached', not as 'dead code'."
+}
