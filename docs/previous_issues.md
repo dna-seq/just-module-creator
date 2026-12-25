@@ -6,6 +6,55 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F328 — a trace-ledger write our own hook cut mid-character takes `trace_module`'s whole answer, where upstream's compiler names the file and carries on
+
+**Found:** 2026-12-24 23:10-23:25Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
+**Severity:** low (the compile keeps a damaged ledger from travelling, so it stays on the machine that wrote
+it) · **Status:** fixed in main, unreleased (trace.read_ledger reads each line from bytes; a line that does not decode counts in unreadable_lines); test_an_append_cut_mid_character_is_counted_and_the_rest_still_read, red before.
+Asset `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
+
+`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."* A
+line of `logs/trace/*.jsonl` whose bytes do not decode is neither counted nor skipped: `trace_module` raises
+`'utf-8' codec can't decode byte 0xce in position 2870: unexpected end of data`, naming no file, no module and
+no remedy, and the join over every authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`,
+strict.
+
+**The input is our own writer's.** `tracehook` appends each event as
+`json.dumps(event, ensure_ascii=False) + "\n"` — raw UTF-8, not escaped — so any `record_decision` whose
+`why` carries a β, a m², an en dash or an accented name puts multi-byte characters in the line. One such
+decision, written whole, is read fine (the ledger's `decision` count goes 2 → 3). The same write interrupted
+inside its β is what raises.
+
+**One interrupted write, two outcomes, decided by where the cut fell.** Same module, same event, same byte
+count of ledger before it:
+
+| the last append | `unreadable_lines` | the call |
+|---|---|---|
+| completed | 0 | answers, 3 decisions |
+| cut in the line's ASCII head | **1** | answers, the rest intact |
+| cut inside the β | — | **raises**, no answer |
+
+The middle row is the control, and it is the same crash: a cut append is the failure the counter was built
+for, and it only loses the whole report when the cut lands mid-character.
+
+**Upstream reads the same file and keeps its answer.** A compile of that directory succeeds with
+`log_file_not_shipped`: *"logs/trace/2026-11-16-lead.jsonl does not ship with the module: it is not UTF-8 text
+(the first byte that does not decode is at offset 2870)."* — the file, the reason and the offset. This
+repository's own `logscan` reads with `errors="replace"` and a comment saying why. So two readers beside ours
+have a state for this byte and ours has an exception.
+
+**What the compile settles, and what it leaves.** A clean ledger **does** travel: it is written into the
+artifact beside the parquets and `manifest.logs[]` carries its sha256, and `trace_module` reads an artifact
+directory (measured, `decisions` come back; `rows` is empty, there being no authored CSVs there). A **damaged**
+one does not: the compile drops it and `manifest.logs[]` is empty. So this stays on the machine that wrote it,
+which is why it is low — the author who crashed mid-append is the one who loses the trace, and the first
+thing they are likely to run afterwards is the tool that raises.
+
+Same class as F325, which v0.48.61 targets for `logs/authoring.log` in `draft_from_cpic` (unreleased and
+unrechecked as this is written); this is a different file and a different tool, and the narrow guard there
+does not reach it. Blast radius measured, not assumed: `read_ledger`'s two callers are both behind
+`trace_module`, so that one tool is all of it.
+
 ## F326 — `remote_derive`'s plan tells an author to run an interval the same instance has just said it will refuse, and the refusal then sends them to a tool that answers green
 
 **Found:** 2026-12-24 20:29-20:40Z, tester, plugin 0.48.60, installed copy, polygon (registry 0.43.6, alphagenome

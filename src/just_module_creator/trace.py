@@ -74,12 +74,14 @@ def read_ledger(spec_dir: Path) -> Ledger:
     trace_dir = spec_dir / "logs" / "trace"
     for path in sorted(trace_dir.glob("*.jsonl")) if trace_dir.is_dir() else []:
         ledger.files.append(path.name)
-        for line in path.read_text("utf-8").splitlines():
-            if not line.strip():
+        # Line by line from bytes: one append cut inside a multibyte character costs that line,
+        # counted, never the whole ledger (F328); the rest still reads.
+        for raw in path.read_bytes().splitlines():
+            if not raw.strip():
                 continue
             try:
-                event = json.loads(line)
-            except json.JSONDecodeError:
+                event = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
                 ledger.unreadable_lines += 1
                 continue
             _take(ledger, event)

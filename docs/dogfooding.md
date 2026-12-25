@@ -14,54 +14,42 @@ is usable, and what is missing.
 
 ---
 
-## F328 — a trace-ledger write our own hook cut mid-character takes `trace_module`'s whole answer, where upstream's compiler names the file and carries on
+## F329 — the supplement walk tells the author who found files how wide it looked, and the author who found none that it tried `mmc1` "and the next"
 
-**Found:** 2026-12-24 23:10-23:25Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
-**Severity:** low (the compile keeps a damaged ledger from travelling, so it stays on the machine that wrote
-it) · **Status:** open, ours — the read is `trace.py::read_ledger`, the field is `models.py::TraceReport`.
-Asset `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
+**Found:** 2026-12-25 00:45-00:52Z, tester, plugin 0.48.61 (installed copy), own stdio server ·
+**Severity:** low (wording, but at the one decision the tool exists to inform) · **Status:** open, ours —
+`supplementary.py`, the two `why_not` branches at the Springer and Elsevier pattern rungs. Asset
+`assets/elsevier_supplement_gap`, answers in `answers_empty_walk.json`.
 
-`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."* A
-line of `logs/trace/*.jsonl` whose bytes do not decode is neither counted nor skipped: `trace_module` raises
-`'utf-8' codec can't decode byte 0xce in position 2870: unexpected end of data`, naming no file, no module and
-no remedy, and the join over every authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`,
-strict.
+0f899439 widened every numbered walk to ask ten indices before calling an article empty, and updated what the
+author is told — but only on the answer that **found** something. `_PATTERN_BOUND` now reads *"the first 10
+indices are all asked, enumeration stops after two consecutive absent indices once a file answered"*. The
+`why_not` on a `not_determinable` still reads, unchanged:
 
-**The input is our own writer's.** `tracehook` appends each event as
-`json.dumps(event, ensure_ascii=False) + "\n"` — raw UTF-8, not escaped — so any `record_decision` whose
-`why` carries a β, a m², an en dash or an accented name puts multi-byte characters in the line. One such
-decision, written whole, is read fine (the ledger's `decision` count goes 2 → 3). The same write interrupted
-inside its β is what raises.
+> No file answered under the names we guess for Elsevier (`1-s2.0-S1872497323000455-mmc1` and the next). That
+> is not evidence the paper has none: look at the article page.
 
-**One interrupted write, two outcomes, decided by where the cut fell.** Same module, same event, same byte
-count of ledger before it:
+Springer's branch says the same of `{stem}_MOESM1_ESM`. **The author who is told the least is the one who has
+to decide**: whether to go and read the article page by hand. "We tried `mmc1` and the next" and "we asked ten
+indices under eight extensions" are different grounds for that call, and the second is what now happens.
 
-| the last append | `unreadable_lines` | the call |
+**Measured on a real paywalled review with no PMC copy** (`10.1016/j.fsigen.2023.102870`, the same rung and
+publisher as issue #20), same machine, both releases:
+
+| | 0.48.60 | 0.48.61 |
 |---|---|---|
-| completed | 0 | answers, 3 decisions |
-| cut in the line's ASCII head | **1** | answers, the rest intact |
-| cut inside the β | — | **raises**, no answer |
+| answer | `not_determinable`, no files | `not_determinable`, no files |
+| `why_not` | *"…`-mmc1` and the next"* | **the same sentence** |
+| wall clock | 21 s | **51 s** |
 
-The middle row is the control, and it is the same crash: a cut append is the failure the counter was built
-for, and it only loses the whole report when the cut lands mid-character.
+So the run costs 2.4× what it did, spends it on exactly the width the sentence does not mention, and arrives at
+the same words. This is not an argument against the fix — #20 was real and the article there is found now
+(`assets/elsevier_supplement_gap`). It is that the fix's own good news is missing from the branch that needed
+it.
 
-**Upstream reads the same file and keeps its answer.** A compile of that directory succeeds with
-`log_file_not_shipped`: *"logs/trace/2026-11-16-lead.jsonl does not ship with the module: it is not UTF-8 text
-(the first byte that does not decode is at offset 2870)."* — the file, the reason and the offset. This
-repository's own `logscan` reads with `errors="replace"` and a comment saying why. So two readers beside ours
-have a state for this byte and ours has an exception.
-
-**What the compile settles, and what it leaves.** A clean ledger **does** travel: it is written into the
-artifact beside the parquets and `manifest.logs[]` carries its sha256, and `trace_module` reads an artifact
-directory (measured, `decisions` come back; `rows` is empty, there being no authored CSVs there). A **damaged**
-one does not: the compile drops it and `manifest.logs[]` is empty. So this stays on the machine that wrote it,
-which is why it is low — the author who crashed mid-append is the one who loses the trace, and the first
-thing they are likely to run afterwards is the tool that raises.
-
-Same class as F325, which v0.48.61 targets for `logs/authoring.log` in `draft_from_cpic` (unreleased and
-unrechecked as this is written); this is a different file and a different tool, and the narrow guard there
-does not reach it. Blast radius measured, not assumed: `read_ledger`'s two callers are both behind
-`trace_module`, so that one tool is all of it.
+Not a finding, recorded beside it: the cost itself. Ten indices across the candidate extensions is what the
+issue proposed and what the docstring's *"Inventory only — fetches no file"* still honestly describes; nothing
+claims the call is cheap. Worth knowing before a loop over many DOIs.
 
 ---
 

@@ -5,6 +5,9 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`trace_module` counts a ledger line cut mid-character instead of raising (F328)**: `logs/trace/*.jsonl` was
+  read as strict UTF-8 whole, so one append cut inside a multibyte character (a `why` carrying a β) lost the join
+  over every authored row; that line now counts in `unreadable_lines`, as a line that is not JSON always did.
 - **`audit_module` names an indel spelled right of its leftmost position** (`indels_not_left_aligned`): the
   enricher already records `left_aligned` in `resolution.csv`, and a `false` row joins a sample's VCF only
   through `vrs_id`. A position-and-reference join (just-dna-lite's) misses it on every sample that carries the
