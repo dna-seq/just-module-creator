@@ -16,6 +16,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `scripts/release.sh 0.48.63 "0.14 adoption, F330, D8"` (step 6b moves the `release` branch). A session timer is
   set for 03:13; it dies with the session, so after a reset do it by hand.
 - After the release: post in #just-module-creator and to the haumea lead (topic RM185); unlock the worktree.
+- **After the release, `unattended`:** ask the kit's beads seat about a store and desk view for the tester's
+  unmeasured list (the person's ledgering signal; tester 655053087, ruled 655053597: U# ids in `docs/UX_TESTER.md` meanwhile).
 
 **State at 2026-12-25 ~11:45 CET (october lead, session a01b5395), the person away:**
 
