@@ -5,6 +5,14 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`audit_module` names an indel spelled right of its leftmost position** (`indels_not_left_aligned`): the
+  enricher already records `left_aligned` in `resolution.csv`, and a `false` row joins a sample's VCF only
+  through `vrs_id`. A position-and-reference join (just-dna-lite's) misses it on every sample that carries the
+  event, and ClinVar's readers miss it too (F198). A row the enricher could not check is reported as unknown.
+- **A registry card carries the module's `genome_build`**, and the card's fields are held to a partition
+  (`CARD_FIELDS_READ` / `CARD_FIELDS_LEFT_OUT`, each left-out field with its reason), so a field the catalog adds,
+  0.44's `species` first, fails a test instead of being dropped unseen.
+
 ## [0.48.61] — 2026-12-25
 
 - **`remote_derive` no longer sends an author from a plan to a refusal, and from the refusal to a green tool (F326)**:

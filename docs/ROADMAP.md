@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM185 — a module names its species and its build (compiler 0.14)
 
-**State:** urgent · **Owner:** lead · **Opened** 2026-12-25, on the person's ask ("now we support multiple species in
+**State:** urgent; built on branch `rm185-species` (pinned to the compiler's merged `0.14` branch, `e4e45ba6`): scaffold states species and build, `RsidStatus.replayed` read, human-only passes decline in one sentence, module-start asks species first. On main: the card's `genome_build` and field guard, `audit_module`'s `indels_not_left_aligned`. Left: `close` re-run after a species is added, `meta.csv` rule rows and `--use` on `check_variant_impact`, the routers and the 0.14 ledger at release (compiler about 2026-12-29) · **Owner:** lead · **Opened** 2026-12-25, on the person's ask ("now we support multiple species in
 modules, figure out if you need to update for it, talk with just-dna-lite lead")
 
 Compiler 0.14 lets a module name its species (`species`, an NCBI taxon id; `species_name`, optional) and its
@@ -33,7 +33,10 @@ so a release with its `[tool.uv.sources]` lines is never cut; the liaison's thro
 Build: on a preview branch from `242dc246` (the species round), then merged when 0.14 is on PyPI with its
 `INTEGRATION_0_14.md` accounted for in `docs/adoption/` (D4). Asked of just-dna-lite's lead, 2026-12-25 (654830483):
 which species and builds its genomes come in, how it joins a non-human module (position only, or rsID too), and
-whether it reads preview modules. Their answer sets the defaults `scaffold_module` offers.
+whether it reads preview modules. Their answer sets the defaults `scaffold_module` offers. **Answered** (654833439): one build
+per species, the newest (their D11); join by position and reference first, rsID only for a row with no position;
+indels written left-aligned; a manifest without `species` is read as human; build on the preview, release after
+upstream's. The current build per taxon is not in the format, so the liaison asks the compiler for it (654833930).
 
 ## RM164 — a module's logo: make one, place it, and update published versions
 
