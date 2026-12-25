@@ -4,6 +4,20 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~02:40 CET (october lead, session 3d70f7ef, reset after this), the person away:**
+
+- **Unreleased on main**: F328 (10a7597e, `trace.read_ledger` counts a line cut mid-character) and F329 (a09090df,
+  the empty supplement walk names its range). Low; batch with F327's fix into 0.48.62.
+- **F327 open (medium)**: `check_variant_impact`'s `threshold` cannot be aimed (2,001 of 41,474 AVI knots have an
+  interval ~0.0007 PHRED wide; round thresholds straddle nothing; the report returns no score or knot), and both
+  no-Atlas arms read `skipped: "offline"` while our `next_step` repeats it. The typed key is upstream's (S271, their
+  RM689, a minor); ours is the sentence and the aim. Asset `assets/avi_knot_straddle`.
+- **RM185 and RM186 are the haumea lead's** (Anton's host, branch `origin/rm185-species`, committing actively). The
+  october lead withdrew its claim (654833541, 654833857) and offered the `research._module_card` field guard; no
+  answer yet. Do not build either without their word: #20 and #21 both collided.
+- **Issues**: #20 closed (released 0.48.61, tester rechecked). #21 open, answered (execnet bootstrap = pytest-xdist,
+  not enrich_module), waits on the filer's `ps` tree.
+
 **State at 2026-12-25 ~02:15 CET (the cluster host's lead, session b7461363), the person present at the start:**
 
 - **RM185 (species, compiler 0.14)** on branch `rm185-species` (worktree `.worktrees/rm185-species`, pushed), pinned
