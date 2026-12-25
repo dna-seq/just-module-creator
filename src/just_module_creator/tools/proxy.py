@@ -30,7 +30,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import re
 import tarfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -46,15 +45,18 @@ from just_dna_format.layout import (
 )
 from just_dna_format.manifest import PanelProvenance
 from just_dna_registry import RegistryError
+from just_dna_registry.models.api import SpeciesLinkReport
 from just_dna_registry.specfiles import (
     DERIVED_FILES,
     DERIVED_REPORT_FILE,
     RECOGNIZED_SPEC_FILES,
 )
 from mcp.types import ToolAnnotations
+from pydantic import ValidationError
 
 from just_module_creator import panelspec, routing
 from just_module_creator.auth import resolve_api_key, unauthenticated_result
+from just_module_creator.dryrun import species_link_sentence
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     CacheReport,
@@ -63,6 +65,7 @@ from just_module_creator.models import (
     DraftTableCounts,
     LaneLookup,
     LaneStatus,
+    SpeciesLinkAnswer,
 )
 from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import client_for, describe, instance_note, species_note
@@ -360,15 +363,13 @@ _SUMSTATS_PASS = "gwas-summary-stats"
 #: that did not validate, and `registry_validate` then answered green). Registry 0.44's
 #: `species_mismatch` is not here: it names passes the module's organism rules out, and
 #: `targets.species_note` reads it first, for this route, `registry_check` and `remote_draft`.
+#: The registry's code for an interval past its cap, the server's `INTERVAL_TOO_LARGE` (a
+#: server module, outside a consumer install; a test compares the two).
+INTERVAL_TOO_LARGE = "expression_interval_too_large"
 _ARGUMENT_REFUSALS: frozenset[str] = frozenset(
-    {"unknown_pass", "plan_needs_expression", "expression_needs_interval",
-     "expression_interval_too_large"}
+    {"unknown_pass", "plan_needs_expression", "expression_needs_interval", INTERVAL_TOO_LARGE}
 )
 
-#: The instance's own sentence in a `planned` detail when the interval is past its cap
-#: (registry 0.43.6). Prose, because the plan carries no typed field for it yet: our S48 to the
-#: registry asks for one, and when it ships this match gives way to that field (F326).
-_OVER_CAP = re.compile(r"scores at most [\d,]+ bp per request")
 
 
 #: Registry 0.44's two lane refusals, keyed on the wire's `error` code: one is a re-run, the
@@ -405,12 +406,10 @@ _PASS_STATUSES: frozenset[str] = frozenset(
 )
 
 
-def _passes_from(archive: bytes) -> list[dict] | None:
-    """The run's `passes` list (registry 0.30): one `{command, status, detail, tables}` per pass.
+def _report_from(archive: bytes) -> dict | None:
+    """The run's own report member (`check.json`), parsed, or `None` when it carries none.
 
-    Read off the report member only, and only its object entries. `None` when the archive
-    carries no report or the report has no `passes` list: an older server, or a run that
-    asked for none. F150: an earlier reading took it for a dict and so always said `None`.
+    A third party's bytes: a report that is not JSON or not an object answers `None`.
     """
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
         for member in tar.getmembers():
@@ -422,11 +421,39 @@ def _passes_from(archive: bytes) -> list[dict] | None:
                     parsed = json.loads(handle.read().decode("utf-8-sig"))
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     return None
-                passes = parsed.get("passes") if isinstance(parsed, dict) else None
-                if not isinstance(passes, list):
-                    return None
-                return [entry for entry in passes if isinstance(entry, dict)]
+                return parsed if isinstance(parsed, dict) else None
     return None
+
+
+def _passes_from(archive: bytes) -> list[dict] | None:
+    """The run's `passes` list (registry 0.30): one `{command, status, detail, tables}` per pass.
+
+    Read off the report member only, and only its object entries. `None` when the archive
+    carries no report or the report has no `passes` list: an older server, or a run that
+    asked for none. F150: an earlier reading took it for a dict and so always said `None`.
+    """
+    report = _report_from(archive)
+    passes = report.get("passes") if report is not None else None
+    if not isinstance(passes, list):
+        return None
+    return [entry for entry in passes if isinstance(entry, dict)]
+
+
+def _species_link_from(archive: bytes) -> SpeciesLinkReport | None:
+    """Registry 0.44's `enrichment.species_link`: what Ensembl's own species answered.
+
+    `None` for a human module, an older server, or a block this client cannot read; the
+    registry's own model validates it, so a shape it would not send is not guessed at.
+    """
+    report = _report_from(archive)
+    enrichment = report.get("enrichment") if report is not None else None
+    link = enrichment.get("species_link") if isinstance(enrichment, dict) else None
+    if not isinstance(link, dict):
+        return None
+    try:
+        return SpeciesLinkReport.model_validate(link)
+    except ValidationError:
+        return None
 
 
 #: Every spec file name a draft archive may legitimately carry, so a member outside the
@@ -843,6 +870,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             await narrate(ctx, f"Deriving {source.name} on {describe(target, settings)}")
             await ctx.report_progress(progress=1, total=3)
 
+        # Sent only when named, so a call without them is the call it was before 0.44.
+        named_studies: dict[str, Any] = {"study": studies} if studies else {}
         try:
             archive = await run_sync(
                 lambda: client.derived(
@@ -856,7 +885,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     start=start,
                     end=end,
                     plan_only=plan_only,
-                    **({"study": studies} if studies else {}),
+                    **named_studies,
                 )
             )
         except Exception as exc:  # noqa: BLE001 — upstream's error text is the answer
@@ -994,14 +1023,19 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         planned = [e for e in passes_report or [] if e.get("status") == "planned"]
         if planned:
             detail = str(planned[0].get("detail") or "")
-            next_step += (
-                f" `{_EXPRESSION_PASS}` was planned, not run: {detail.rstrip('.')}."
-                + (
-                    " A run of this interval is refused there (`expression_interval_too_large`):"
-                    " split the interval into pieces under that cap and plan or run each."
-                    if _OVER_CAP.search(detail)
-                    else " Drop `plan_only` to score the interval."
-                )
+            # Registry 0.44 (our S48, F326): the plan names the error a run of it would get,
+            # `would_refuse`, null when it would run; absent only from an older server.
+            refusal = planned[0].get("would_refuse")
+            next_step += f" `{_EXPRESSION_PASS}` was planned, not run: {detail.rstrip('.')}." + (
+                f" A run of this interval is refused there (`{refusal}`): split the interval "
+                "into pieces under that cap and plan or run each."
+                if refusal == INTERVAL_TOO_LARGE
+                else f" A run as asked is refused there (`{refusal}`)."
+                if refusal
+                else " Drop `plan_only` to score the interval."
+                if "would_refuse" in planned[0]
+                else " The instance did not say whether a run would be refused (it is older "
+                "than registry 0.44)."
             )
         # F317: a plan that came back anything but `planned` planned nothing, and the dry-run
         # sentence above ("re-run with dry_run=false") sends the caller to a run the same
@@ -1024,6 +1058,12 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 )
             next_step = f"{lead} {next_step}"
 
+        species_link = _species_link_from(archive)
+        if species_link is not None:
+            # Registry 0.44 (RM683): an animal module's positions are Ensembl's species', not
+            # the human snapshots'. Said in `registry_check`'s words, with this route's lever.
+            next_step += " " + species_link_sentence(species_link, "Re-run with `live=true`.")[1]
+
         return DerivedTreeReport(
             spec_dir=str(source),
             target=target,
@@ -1035,6 +1075,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             dry_run=dry_run,
             validation_errors=[],
             notes=[f"archive carried {m}" for m in sorted(extras)],
+            species_link=(
+                SpeciesLinkAnswer(**species_link.model_dump()) if species_link is not None else None
+            ),
             next_step=next_step,
         )
 

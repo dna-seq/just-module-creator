@@ -41,6 +41,7 @@ from just_dna_registry.models.api import (
     LitvarCheck,
     PgxCheck,
     PlacementSummary,
+    SpeciesLinkReport,
     SpellingSummary,
     VrsCoverage,
 )
@@ -546,33 +547,40 @@ def _species(e: EnrichmentReport, out: AlwaysRunReading) -> None:
                 else "."
             ),
         )
-    link = e.species_link
-    if link is None:
+    if e.species_link is None:
         return
+    answered, sentence = species_link_sentence(e.species_link, "Re-run with `offline=false`.")
+    (out.non_blocking if answered else out.unchecked).append(sentence)
+    out.rerun_online = out.rerun_online or e.species_link.outcome == "not_asked"
+
+
+def species_link_sentence(link: SpeciesLinkReport, online_rerun: str) -> tuple[bool, str]:
+    """Whether Ensembl's own species answered, and the sentence that says what it did.
+
+    Shared by `registry_check` and `remote_derive`, which differ only in how a run is asked to go
+    online (`online_rerun`). An outcome a later registry adds reads as not asked, never answered.
+    """
     where = f"Ensembl's {link.species} on {link.genome_build}"
     if link.outcome == "asked":
-        out.non_blocking.append(
+        return True, (
             f"species: the module's rsIDs were looked up at {where}. A position found this way "
             "is not applied: the compiler reads no resolution table outside GRCh38, so author "
             "chrom/start/ref/alts in variants.csv from it, as a logged edit."
         )
-    elif link.outcome == "other_build":
-        out.unchecked.append(
+    if link.outcome == "other_build":
+        return False, (
             f"species: Ensembl serves {link.species} on {link.served or 'another assembly'}, not "
             f"{link.genome_build}, so nothing was asked and nothing lifted over. Author the "
             "positions on the module's own assembly."
         )
-    elif link.outcome == "not_asked":
-        out.rerun_online = True
-        out.unchecked.append(
-            f"species: {where} was not asked: the check ran offline and no snapshot covers an "
-            "animal. Re-run with `offline=false`."
+    if link.outcome == "not_asked":
+        return False, (
+            f"species: {where} was not asked: the run was offline and no snapshot covers an "
+            f"animal. {online_rerun}"
         )
-    elif link.outcome == "unreachable":
-        out.unchecked.append(f"species: {where} did not answer. Re-run.")
-    else:
-        # A later registry's outcome: read it as not asked, never as answered.
-        out.unchecked.append(f"species: {where}: `{link.outcome}`, read here as not asked.")
+    if link.outcome == "unreachable":
+        return False, f"species: {where} did not answer. Re-run."
+    return False, f"species: {where}: `{link.outcome}`, read here as not asked."
 
 
 def _spellable_deletions(e: EnrichmentReport, out: AlwaysRunReading) -> None:

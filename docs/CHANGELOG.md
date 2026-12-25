@@ -21,6 +21,9 @@ on our side, so agents in sibling repos are not surprised.
     pass, or the pass without `studies`, before uploading anything.
   - `registry_lane_lookup` carries each source's own licence and attribution (`source_licences`), so MITOMAP reads
     CC-BY-3.0 instead of a null that only meant "refuses no use" (F277).
+  - `remote_derive` reads a planned pass's `would_refuse` to say a run of the interval would be refused, instead
+    of matching the instance's prose (F326's last mitigation, retired), and says what Ensembl's own species answered
+    for an animal module (`species_link`), with `live=true` as the way to ask it online.
 
 ## [0.48.63] — 2026-12-26
 

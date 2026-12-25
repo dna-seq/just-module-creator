@@ -47,10 +47,12 @@ from just_dna_registry.models.api import (
     CacheStatusReport,
     HintCost,
     ProxyLiveLeg,
+    SpeciesLinkReport,
     VariantHintBatchResponse,
     VariantHintReport,
 )
 from just_dna_registry.services.lanes import lane_terms
+from just_dna_registry.services.passes import INTERVAL_TOO_LARGE, PassOutcome
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
 
@@ -2343,9 +2345,58 @@ _OVER_CAP_REFUSAL = {
 async def test_a_plan_over_the_instances_cap_says_split_not_run(monkeypatch, make_client, tmp_path):
     """F326: the step said to drop `plan_only` right after the instance said it would refuse."""
     (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
-    planned = {"command": "alphagenome expression", "status": "planned", "tables": [],
-               "detail": _OVER_CAP_PLAN}
-    body = json.dumps({"files_absent": [], "passes": [planned]}).encode()
+    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
+            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
+            "passes": ["alphagenome expression"], "live": True, "plan_only": True}
+
+    async def plan(entry: dict) -> str:
+        body = json.dumps({"files_absent": [], "passes": [entry]}).encode()
+        archive = _archive({"check.json": body})
+
+        class _Stub:
+            def derived(self, namespace, name, spec_dir, **kwargs):
+                return archive
+
+        monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+        settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+        async with make_client(settings) as client:
+            return (await client.call_tool("remote_derive", call)).data.next_step
+
+    # Registry 0.44 (S48): the plan carries `would_refuse`, serialised as `services/derived.py`
+    # writes each `PassOutcome` into check.json. The cap is read off that field, not the prose.
+    def entry(would_refuse: str | None) -> dict:
+        o = PassOutcome(
+            "alphagenome expression", "planned", _OVER_CAP_PLAN, would_refuse=would_refuse
+        )
+        return {"command": o.command, "status": o.status, "detail": o.detail,
+                "tables": o.tables, "would_refuse": o.would_refuse}
+
+    over = await plan(entry(INTERVAL_TOO_LARGE))
+    assert "was planned, not run: 20,001 bp is 60,003 variants" in over
+    assert "Drop `plan_only`" not in over
+    assert "split the interval" in over.lower() and f"`{INTERVAL_TOO_LARGE}`" in over
+    assert "Drop `plan_only`" in await plan(entry(None)), "null: the run would be taken"
+    # A 0.43 entry has no field: its prose is no longer matched, and the gap is said.
+    older = {k: v for k, v in entry(None).items() if k != "would_refuse"}
+    said = await plan(older)
+    assert "did not say whether a run would be refused" in said and "Drop" not in said
+
+
+def test_the_cap_code_is_the_servers() -> None:
+    """Our copy of the code (the server's module is outside a consumer install) is the server's."""
+    assert proxy.INTERVAL_TOO_LARGE == INTERVAL_TOO_LARGE
+
+
+async def test_remote_derive_says_what_ensembls_species_answered(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44: check.json's `enrichment.species_link`, as `services/derived.py` writes it."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    link = SpeciesLinkReport(
+        species="canis_lupus_familiaris", genome_build="ROS_Cfam_1.0", served=None,
+        outcome="not_asked",
+    ).model_dump()
+    body = json.dumps({"files_absent": [], "enrichment": {"species_link": link}}).encode()
     archive = _archive({"check.json": body})
 
     class _Stub:
@@ -2354,14 +2405,12 @@ async def test_a_plan_over_the_instances_cap_says_split_not_run(monkeypatch, mak
 
     monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
     settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
-    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
-            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
-            "passes": ["alphagenome expression"], "live": True, "plan_only": True}
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_dog"}
     async with make_client(settings) as client:
-        report = (await client.call_tool("remote_derive", call)).data
-    assert "was planned, not run: 20,001 bp is 60,003 variants" in report.next_step
-    assert "Drop `plan_only`" not in report.next_step
-    assert "split the interval" in report.next_step.lower()
+        report = (await client.call_tool("remote_derive", base)).data
+    assert report.species_link.outcome == "not_asked"
+    assert "canis_lupus_familiaris" in report.next_step
+    assert "Re-run with `live=true`" in report.next_step and "offline=false" not in report.next_step
 
 
 async def test_a_refused_argument_is_not_called_a_spec_that_did_not_validate(

@@ -4613,6 +4613,11 @@ class DerivedTreeReport(BaseModel):
         ),
     )
     notes: list[str] = Field(default_factory=list, description="What the run reported.")
+    species_link: SpeciesLinkAnswer | None = Field(
+        default=None,
+        description="Registry 0.44 (enricher RM683): what the run asked of an animal module's "
+        "own species at Ensembl. Null for a human module, or an older server.",
+    )
     next_step: str = Field(description="What to do now.")
 
 
