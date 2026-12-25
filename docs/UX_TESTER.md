@@ -115,6 +115,28 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**v0.48.62 rechecked: F327, F328 and F329 all hold, and F328's fix is wider than its note
+(2026-12-25 01:45-02:05Z).** Installed copies 0.48.62 against 0.48.60/0.48.61, own stdio server, AVI snapshot
+read-only. Answers in `assets/avi_knot_straddle/answers_0_48_62.json`.
+
+- **F328 fixed, and it repairs a case nobody claimed.** The cut line counts 1 with the other events intact.
+  Then the case I had predicted in these notes: the fix moved the split from `str.splitlines()` to
+  `bytes.splitlines()`, and `str` also breaks on `U+2028`, which `json.dumps(ensure_ascii=False)` leaves raw.
+  On 0.48.61 a decision whose `why` carried one was split in two, counted as **2 unreadable lines** and
+  **silently absent from `decisions`**; on 0.48.62 it arrives whole. So a whole authored decision that was
+  being lost now reaches the report. **Predicted from reading the diff, then measured — that order is worth
+  keeping.**
+- **F327 fixed, both halves, and the lead's own audit arm holds.** At `threshold=3.0` the reply now says the
+  threshold lies in no scored row's interval and no refinement was skipped; at the straddling 2.8016 it says
+  the run was online and had no Atlas client because no key is set. 0.48.60 said *"1 of 1 … decided"* and
+  *"Recorded as skipped (`offline`)"* and stopped. Moving the row to chrY:10000001 leaves nothing decided, and
+  there the threshold sentence is correctly absent with `absent_from_snapshot` named — the audit's point.
+- **F329 fixed on both branches**, and the counts come from `LEADING_WINDOW` and `CANDIDATE_EXTENSIONS` rather
+  than prose, so widening the walk again cannot leave the sentence behind. 51 s → 48 s, within noise.
+- **Still upstream, unchanged by this release**: a row's own score and interval (compiler RM658, 0.14) and the
+  typed skip key (RM689, now placed in compiler 0.15, candidate 1, as `no_credential` — the correspondence
+  seat's 654860262). Neither is ours and both are tracked in `docs/just-dna-format-pending-fixes.md`.
+
 **Unattended, and the gap I published closed: F329 filed (2026-12-25 00:45-00:55Z).** When I reported the
 #20 recheck I named one thing unmeasured — what the widened walk costs when nothing answers — and said so
 in the issue comment. Measured it rather than leaving it in public as an open question.

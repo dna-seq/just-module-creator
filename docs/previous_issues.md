@@ -10,7 +10,7 @@ are not copied.
 
 **Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
 key · **Severity:** medium (the Atlas leg is the documented half of the tool, and on round thresholds it never
-fires; the author is told `decided` either way) · **Status:** resolved here 2026-12-25 (our half: the sentence for a threshold that straddles nothing, and the no-client cause beside the `offline` key; tests in `tests/test_checks.py`); still upstream: the typed key (S271, their RM689) and a row's score and interval (RM658, 0.14), both tracked in `docs/just-dna-format-pending-fixes.md` Asset `assets/avi_knot_straddle`,
+fires; the author is told `decided` either way) · **Status:** resolved here 2026-12-25, **released in v0.48.62 and rechecked** against 0.48.60 on the same module and snapshot: at `threshold=3.0` the reply now says PHRED 3.0 *"lies inside no scored row's knot interval, so the Atlas was asked nothing … no refinement was skipped"* where 0.48.60 said only *"1 of 1 variant label(s) decided"*; at the straddling 2.8016 it says the run *"was online, and it had no Atlas client because no `ALPHAGENOME_API_KEY` is set"* where 0.48.60 ended *"Recorded as skipped (`offline`)"* and stopped. The 8545ecc3 audit arm holds too: with the row moved to chrY:10000001 nothing is decided, the threshold sentence is correctly absent, and `absent_from_snapshot` is named instead — so the sentence does need a decided row. Answers in `answers_0_48_62.json`; still upstream: the typed key (S271, their RM689) and a row's score and interval (RM658, 0.14), both tracked in `docs/just-dna-format-pending-fixes.md` Asset `assets/avi_knot_straddle`,
 answers in `answers_0_48_60.json`.
 
 **One — the threshold cannot be aimed from our surface.** The docstring says *"With a PHRED `threshold`, only
@@ -42,7 +42,7 @@ stays unmeasured. (First written here as "the half holds"; the control was run a
 ## F329 — the supplement walk tells the author who found files how wide it looked, and the author who found none that it tried `mmc1` "and the next"
 
 **Found:** 2026-12-25 00:45-00:52Z, tester, plugin 0.48.61 (installed copy), own stdio server ·
-**Severity:** low (wording, but at the one decision the tool exists to inform) · **Status:** fixed in main, unreleased (both why_not branches name mmc1/MOESM1 to the tenth and the extension count); test_an_empty_elsevier_walk_says_how_wide_it_looked, red on HEAD.
+**Severity:** low (wording, but at the one decision the tool exists to inform) · **Status:** fixed, **released in v0.48.62 and rechecked** on the same paywalled review (`10.1016/j.fsigen.2023.102870`, 48 s): the sentence now reads *"No file answered under the names we guess for Elsevier (`1-s2.0-S1872497323000455-mmc1` to `…-mmc10`, each under 8 extensions)"*, where 0.48.61 said *"`-mmc1` and the next"* in 51 s. Springer's branch says the same of `{stem}_MOESM1_ESM` to `_MOESM10_ESM`, and **both counts are derived** from `LEADING_WINDOW` and `CANDIDATE_EXTENSIONS` rather than written in prose, so widening the walk cannot leave the sentence behind again. test_an_empty_elsevier_walk_says_how_wide_it_looked, red on HEAD.
 `supplementary.py`, the two `why_not` branches at the Springer and Elsevier pattern rungs. Asset
 `assets/elsevier_supplement_gap`, answers in `answers_empty_walk.json`.
 
@@ -80,7 +80,7 @@ claims the call is cheap. Worth knowing before a loop over many DOIs.
 
 **Found:** 2026-12-24 23:10-23:25Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
 **Severity:** low (the compile keeps a damaged ledger from travelling, so it stays on the machine that wrote
-it) · **Status:** fixed in main, unreleased (trace.read_ledger reads each line from bytes; a line that does not decode counts in unreadable_lines); test_an_append_cut_mid_character_is_counted_and_the_rest_still_read, red before.
+it) · **Status:** fixed, released in **v0.48.62**, rechecked 2026-12-25 01:45Z against 0.48.61 on four fixtures. The cut line counts 1 with the other events intact; the complete line and the ASCII-cut line are unchanged. **The fix is wider than its note**: moving the split from `str.splitlines()` to `bytes.splitlines()` also repaired a line carrying `U+2028`, which `json.dumps(ensure_ascii=False)` leaves raw — on 0.48.61 that decision was split in two, counted as 2 unreadable lines and silently absent from `decisions`; on 0.48.62 it arrives whole. So a **whole authored decision that was being lost** now reaches the report, which the changelog claims nothing about. test_an_append_cut_mid_character_is_counted_and_the_rest_still_read, red before.
 Asset `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
 
 `TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."* A
