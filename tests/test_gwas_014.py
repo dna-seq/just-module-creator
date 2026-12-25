@@ -23,7 +23,8 @@ _ALZHEIMER = "MONDO_0004975"
 
 @dataclass
 class _Client:
-    """The `gwas` pass's client over this lane: one empty page per rsID, the Catalog's empty answer."""
+    """The `gwas` pass's client over this lane: one empty page per rsID, the Catalog's empty
+    answer."""
 
     records: dict[str, list[JsonDict]] = field(default_factory=dict)
 
@@ -110,7 +111,12 @@ async def test_a_gene_draft_stubs_identity_and_withholds_the_haplotype(
         result = (
             await client.call_tool(
                 "draft_from_gwas",
-                {"spec_dir": str(spec_dir), "gene": "APOE", "use": "non_commercial", "dry_run": True},
+                {
+                    "spec_dir": str(spec_dir),
+                    "gene": "APOE",
+                    "use": "non_commercial",
+                    "dry_run": True,
+                },
             )
         ).data
     assert result.source == "gwas_catalog"

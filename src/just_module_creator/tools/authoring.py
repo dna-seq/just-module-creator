@@ -116,6 +116,7 @@ _SUBJECTS: dict[str, str] = {
         "module itself, since 0.6 lets a study row name no variant at all"
     ),
     "haplotypes.csv": "which variants make up a named allele",
+    "haplotype_open_positions.csv": "where a named allele accepts more than one base",
     "allele_function.csv": "what a named allele does",
     "diplotypes.csv": "a pair of alleles (in trans)",
     "pharm_variants.csv": "one variant + one drug",

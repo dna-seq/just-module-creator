@@ -248,6 +248,13 @@ found five CPIC positions off Ensembl's on CYP2D6).
   **six alleles turn those 16,290 into 21.** The filter covers all three PGx tables, the gene's CPIC reference
   allele (the one stating every site: `*1` for CYP2C9, `*38` for CYP2C19) is always kept, another `*1`
   only on request, and it takes a single `--gene` because a star name is gene-scoped.
+- **Since 0.14 a CPIC draft also writes `haplotype_open_positions.csv`**: the positions CPIC writes as
+  an IUPAC code (CYP2C19 `*2` is open at rs12769205, rs58973490 and rs3758581), as plain bases a star
+  allele accepts there. Where `haplotypes.csv` already defines the haplotype at that position the open row
+  is withheld, with a warning. **Never delete defining rows to take an open row before the module's
+  consumers read the new table**: one that does not reads the reference base there and stops calling real
+  carriers. The [`haplotype_open_positions` dossier](../module-tables/references/haplotype_open_positions.md)
+  has the whole trap.
 - **A star allele can be *used* without being *defined*.** If `haplotypes.csv` never defines an allele
   that `diplotypes.csv` or `allele_function.csv` names, a caller can never emit it and every row about it
   is dead. Warned, not blocked — leaning on an external caller's definitions is legitimate.

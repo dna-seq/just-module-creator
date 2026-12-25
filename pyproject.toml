@@ -253,6 +253,6 @@ typeCheckingMode = "basic"
 
 # 0.14 preview (RM185's branch, never main): the three tiers at the compiler's merged 0.14 branch, e4e45ba6 (2026-12-24).
 [tool.uv.sources]
-just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "e4e45ba650c603c7a3cd42e6ad8cb0e2cbd5f7f1", subdirectory = "schema" }
-just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "e4e45ba650c603c7a3cd42e6ad8cb0e2cbd5f7f1", subdirectory = "compiler" }
-just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "e4e45ba650c603c7a3cd42e6ad8cb0e2cbd5f7f1", subdirectory = "enricher" }
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "3553ff68d0e8f566e6a9035aa70919b000d9f946", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "3553ff68d0e8f566e6a9035aa70919b000d9f946", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "3553ff68d0e8f566e6a9035aa70919b000d9f946", subdirectory = "enricher" }

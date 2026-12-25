@@ -532,6 +532,12 @@ member or correct the row's `drug`. *Allele ambiguous*: a bare locus on a row st
 where the locus's rows do not share one `effect_allele`; the compile **withholds the direction** in
 `meta.parquet`. Name the genotype in the member, or state one `effect_allele` on every row.
 
+**`haplotype_position_defining_and_open`: `haplotype_open_positions.csv: N position(s) both defining and open for one haplotype`**
+An error since 0.14: a `haplotypes.csv` row requires one base where the open-positions table lets several
+fit. Keep the row that states what the source says. Before deleting a defining row to keep the open one,
+read the `haplotype_open_positions` dossier (`module-tables/references/haplotype_open_positions.md`): a
+consumer that does not read the new table then reads the reference base there.
+
 **`meta_count_unreachable`: `meta.csv line N: min_count=K exceeds the M distinct matched variant(s)`**
 A counted rule asks for more listed variants than its members match, so it can never hold; a warning,
 an error under strict. Lower `min_count` to what the source states, or add the variants the members
