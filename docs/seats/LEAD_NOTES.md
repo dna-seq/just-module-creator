@@ -10,8 +10,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   scored row says so; an online run with no Atlas client names its cause (no key, or a failed handshake) beside
   upstream's `offline` key. A fresh auditor read the first commit; its five findings are fixed or answered in the
   second. The aim itself (a row's interval) waits on upstream's RM658 sides, which haumea's RM185 branch carries.
-- **0.48.62 releasing** (`scripts/release.sh 0.48.62 "F327, F328, F329"`, log `data/interim/release_0.48.62.log`).
-  If it stopped: read the log's last step, and finish by hand as the 01:00 block below says.
+- **0.48.62 released** (tag on `75d41bfe`, posted 654859896; the script stopped at the push past a ROADMAP-only
+  peer commit, so push, tag, reinstall and the installed compile ran by hand). The tester rechecks F327-F329.
 - RM185 / RM186 stay haumea's; the plan watcher lists RM186 as unattended, and it is not this host's to build.
 
 **State at 2026-12-25 ~03:00 CET (the cluster host's lead, session 2608fb35), the person away:**
