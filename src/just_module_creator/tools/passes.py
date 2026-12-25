@@ -3104,8 +3104,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         """Draft `variants.csv` stubs for a gene or a trait from the GWAS Catalog, with effects.
 
         Name exactly one of `gene` (variants inside it by Ensembl's mapping; `include_flank` adds
-        those between genes with it the closest) and `trait` (an EFO id, matched exactly: no child
-        terms). `max_p` filters associations before variants are counted; one with no readable
+        those between genes with it the closest, and writes that nearest gene into their `gene` cell
+        as if they sat inside it: review those cells) and `trait` (an EFO id, matched exactly: no
+        child terms). `max_p` filters associations before variants are counted; one with no readable
         p-value is withheld from it. More than `max_variants` new stubs refuses before writing.
 
         **A stub is identity only**: `rsid` and `gene`, with genotype, state and conclusion left as
@@ -3163,6 +3164,18 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             if count
         }
         findings = list(result.notes)
+        # Upstream's RM704 (known until 0.15): a flank-drawn stub's `gene` is the nearest gene, written
+        # as if the variant sat inside it. The skill says so; the draft names which stubs it touches.
+        flank = sorted(
+            rsid
+            for rsid, reading in result.drawn.items()
+            if reading == upstream_gwas_draft.READING_FLANK
+        )
+        if flank:
+            findings.append(
+                f"just-module-creator: {len(flank)} stub(s) drawn between genes ({', '.join(flank)}) "
+                "carry the nearest gene in `gene`, not one they lie inside: review those cells."
+            )
         effects = result.effects
         if effects is not None:
             findings.append(

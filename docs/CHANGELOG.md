@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Owed adoption rows, 0.14 and registry 0.44.**
+  - `draft_from_gwas` says, in its description and in the draft's findings, that a stub drawn between genes
+    (`include_flank`) carries the nearest gene in `gene`, naming those rsIDs (upstream RM704, known until 0.15).
+
 ## [0.48.63] — 2026-12-26
 
 - **just-dna 0.14 and registry 0.44 (format, compiler and enricher 0.14.1; registry client 0.44.0).** Both
