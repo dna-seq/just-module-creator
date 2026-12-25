@@ -7,11 +7,11 @@ on our side, so agents in sibling repos are not surprised.
 
 - **`check_variant_impact` says when a threshold could not have asked anything, and why an online run had no
   Atlas (F327)**: a `threshold` that lies in no scored row's knot interval (most knots are single points, so a round
-  threshold usually is one) asked the Atlas nothing and the reply read only `decided`. It now says the threshold
-  straddled nothing and no refinement was skipped. Upstream records an online run with no Atlas client under the
-  skip key `offline` (their typed key is S271, RM689), and our `next_step` repeated that key alone. It now says the
-  run was online and names the cause: no `ALPHAGENOME_API_KEY`, no Atlas bindings, or a handshake that failed. A
-  row's own score and interval, the way to aim a threshold, are upstream's per-allele sides (RM658, 0.14).
+  threshold usually is one) asked the Atlas nothing and the reply read only `decided`. It now says, when some row
+  was scored, that the threshold straddled nothing and no refinement was skipped. Upstream records an online run
+  with no Atlas client under the skip key `offline` (their typed key is S271, RM689), and our `next_step` repeated
+  that key alone. It now says the run was online and names the cause: no `ALPHAGENOME_API_KEY`, or a handshake
+  that failed. A row's own score and interval, the way to aim a threshold, are upstream's per-allele sides (RM658).
 - **An empty supplement walk says how wide it looked (F329)**: after #20 the Springer and Elsevier pattern rungs ask
   ten indices under every candidate extension, but a `not_determinable` answer still said it tried the first name
   "and the next"; it now names the range and the extension count, the grounds an author weighs before reading the

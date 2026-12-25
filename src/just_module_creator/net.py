@@ -103,16 +103,14 @@ class StoppableGate(ServiceGate):
 
 
 def atlas_absence() -> list[str]:
-    """Why `new_atlas_client` would return None, empty when it would try to connect.
+    """Why `new_atlas_client` would return None in a running server: `["no_key"]`, or empty.
 
-    `no_bindings` (the `atlas` bindings cannot be imported) and `no_key` (no
-    ``ALPHAGENOME_API_KEY``), both where both hold. F327: upstream records either as the
-    skip key `offline`, so a caller that could not ask says which absence it was.
+    F327: upstream records a run with no client under the skip key `offline`, so a caller
+    that could not ask says why. Missing bindings are not a cause here: this module imports
+    upstream's `atlas_client`, which imports them unguarded, so a server without them never
+    starts. ``ATLAS_CLIENT_AVAILABLE`` stays in `new_atlas_client` as upstream's own guard.
     """
-    absent = [] if ATLAS_CLIENT_AVAILABLE else ["no_bindings"]
-    if not env_value("ALPHAGENOME_API_KEY"):
-        absent.append("no_key")
-    return absent
+    return [] if env_value("ALPHAGENOME_API_KEY") else ["no_key"]
 
 
 def new_atlas_client(gate: StoppableGate) -> Any:
@@ -123,10 +121,11 @@ def new_atlas_client(gate: StoppableGate) -> Any:
     read as upstream's own connect reads it, through public ``env_value``. A handshake that
     fails is upstream's ``ExpressionUnavailable``, the error its own connect would raise.
     """
-    if atlas_absence():
+    key = env_value("ALPHAGENOME_API_KEY") or ""
+    if not ATLAS_CLIENT_AVAILABLE or not key:
         return None
     try:
-        return connect(env_value("ALPHAGENOME_API_KEY") or "", gate=gate)
+        return connect(key, gate=gate)
     except AtlasUnavailable as exc:
         raise ExpressionUnavailable(f"the Atlas did not answer the handshake: {exc}") from exc
 

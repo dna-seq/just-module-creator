@@ -628,7 +628,6 @@ UNPLACED = "unplaced"
 #: S271 (their RM689), so the sentence carries the cause where the key cannot.
 NO_CLIENT_CAUSES: dict[str, str] = {
     "handshake": "the Atlas did not answer the handshake (the first warning)",
-    "no_bindings": "the Atlas bindings are not installed (`warnings` names the fix)",
     "no_key": "no `ALPHAGENOME_API_KEY` is set",
 }
 
@@ -699,18 +698,19 @@ def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -
             " No `threshold` was given, so nothing was refined; pass one to ask the Atlas "
             "about the rows whose interval spans it."
         )
-    elif not report.straddling:
+    elif report.decided and not report.straddling:
         # F327: on the snapshot the tester read, 2,001 of 41,474 knots are intervals, the widest
         # about 0.0007 PHRED, so round thresholds straddled nothing and the run read `decided`
-        # with no word that the Atlas leg could not have fired. The per-allele score and
-        # interval are upstream's field (compiler RM658, decided for 0.14), not a reader of ours.
+        # with no word that the Atlas leg could not have fired. Gated on `decided`: with no row
+        # scored, nothing could straddle and the head already says so. A row's score and
+        # interval are upstream's field (compiler RM658), not a reader of ours; the threshold
+        # prints as given (`repr`), since `:g` rounds inside an interval this narrow.
         head += (
-            f" PHRED {report.threshold:g} lies inside no scored row's knot interval, so the "
+            f" PHRED {report.threshold!r} lies inside no scored row's knot interval, so the "
             "Atlas was asked nothing: at this threshold the snapshot decides each scored row "
-            "on its own, and no refinement was skipped. Most of the snapshot's knots are single "
-            "points, so a round threshold usually straddles nothing. This report carries no "
-            "row's score or interval to aim a threshold by; upstream's per-allele sides "
-            "(compiler RM658, 0.14) bring them."
+            "on its own, and no refinement was skipped. Only a threshold inside a row's "
+            "interval asks; this report does not carry a row's score or interval to aim one by "
+            "(upstream's per-allele sides, compiler RM658)."
         )
     return head + _impact_record_note(report, no_client_because)
 

@@ -1646,27 +1646,18 @@ async def test_variant_impact_says_a_threshold_inside_no_interval_asked_nothing(
         round_ = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=10.0)
         inside = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
     assert round_.straddling == [] and round_.decided
-    assert "PHRED 10 lies inside no scored row's knot interval" in round_.next_step
+    assert "PHRED 10.0 lies inside no scored row's knot interval" in round_.next_step
     assert "the Atlas was asked nothing" in round_.next_step
     assert inside.straddling == ["6:26001343 G>A"]
     assert "lies inside no scored row's knot interval" not in inside.next_step
 
 
-@pytest.mark.parametrize(
-    ("bindings", "key", "cause"),
-    [
-        (True, "", "no `ALPHAGENOME_API_KEY` is set"),
-        (False, "probe-key", "the Atlas bindings are not installed"),
-        (False, "", "the Atlas bindings are not installed (`warnings` names the fix) and no "),
-    ],
-)
-async def test_an_online_run_with_no_atlas_client_says_why_beside_the_offline_key(
-    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch, bindings, key, cause
+async def test_an_online_run_with_no_atlas_key_says_why_beside_the_offline_key(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
 ) -> None:
     """F327 part two: upstream writes `skipped: "offline"` for an online run with no client
     (RM242; their typed key is S271), and our sentence repeated the key alone."""
-    monkeypatch.setenv("ALPHAGENOME_API_KEY", key)
-    monkeypatch.setattr(net, "ATLAS_CLIENT_AVAILABLE", bindings)
+    monkeypatch.setenv("ALPHAGENOME_API_KEY", "")
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
         report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
@@ -1674,7 +1665,7 @@ async def test_an_online_run_with_no_atlas_client_says_why_beside_the_offline_ke
     assert "offline" not in report.unanswered_by_reason
     assert report.skipped == "offline" and report.record_unchanged is False
     assert "this run was online, and it had no Atlas client because" in report.next_step
-    assert cause in report.next_step
+    assert "because no `ALPHAGENOME_API_KEY` is set" in report.next_step
     assert "Recorded as skipped (`offline`)." not in report.next_step
 
 
@@ -1687,6 +1678,30 @@ async def test_a_failed_handshake_names_itself_beside_the_offline_key(
         report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
     assert report.skipped == "offline" and report.record_unchanged is False
     assert "because the Atlas did not answer the handshake (the first warning)" in report.next_step
+
+
+async def test_a_threshold_with_no_scored_row_does_not_blame_the_threshold(
+    make_client, tmp_path: Path, avi_snapshot: Path
+) -> None:
+    """The auditor's state for F327: every row absent from the snapshot, nothing scored, so
+    nothing could straddle whatever the threshold; the head's `0 of N decided` says it."""
+    spec = _hfe_copy(tmp_path)
+    with (spec / "variants.csv").open(newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        fields = list(reader.fieldnames or [])
+        rows = [r for r in reader if r["chrom"] and r["start"]]
+    for row in rows:
+        row["chrom"] = "7"  # the fixture snapshot holds chr6 only
+    with (spec / "variants.csv").open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    (spec / "resolution.csv").unlink()
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=10.0)
+    assert report.subjects > 0 and report.decided == [] and report.straddling == []
+    assert report.next_step.startswith(f"0 of {report.subjects} variant label(s) decided")
+    assert "lies inside no scored row's knot interval" not in report.next_step
 
 
 async def test_an_offline_run_keeps_the_bare_offline_sentence(
