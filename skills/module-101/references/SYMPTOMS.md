@@ -532,6 +532,31 @@ member or correct the row's `drug`. *Allele ambiguous*: a bare locus on a row st
 where the locus's rows do not share one `effect_allele`; the compile **withholds the direction** in
 `meta.parquet`. Name the genotype in the member, or state one `effect_allele` on every row.
 
+**`meta_count_unreachable`: `meta.csv line N: min_count=K exceeds the M distinct matched variant(s)`**
+A counted rule asks for more listed variants than its members match, so it can never hold; a warning,
+an error under strict. Lower `min_count` to what the source states, or add the variants the members
+miss. The `meta` dossier (`module-tables/references/meta.md`) has the rule columns.
+
+**`missing_species: module_spec.yaml: missing species`**, **`missing_genome_build`**
+From 0.14 a module states its NCBI taxon (`species`) and its `genome_build`. A warning; the message
+names the value to add (9606 and GRCh38 for a human module). A module published before 0.14 already
+reads as human and needs no edit. If the module was closed, close it again after the edit
+(`module-close`).
+
+**`unknown_genome_build: module_spec.yaml: unknown genome_build '…'`**
+The build is not in the format's list of assemblies, so the species cannot be checked against it. The
+message lists the known spellings and suggests one differing only in case. Correct the spelling; a
+real assembly missing from the list is the format's to add, filed by the liaison.
+
+**`module_spec.yaml: species N disagrees with genome_build '…' (NCBI taxon M)`**
+An error: the taxon and the build name two organisms. One of them is a typo; fix the one the
+coordinates were not taken from.
+
+**A tool answers that it did nothing for this species and the step is skipped**
+The module states a species the tool's sources do not cover (almost every drafter and pass covers
+humans only; this server turns the enricher's `SpeciesMismatch` into that sentence). Nothing was
+written. Skip the step, do not retry it; `module-enrich` says what still runs.
+
 **A coordinate past its contig's end, or on a contig only the other assembly names**
 An error in **both** modes (RM48). `--strict` is deliberately not the switch, because this is
 arithmetic rather than judgement — the position cannot exist on the build the module declares. Two

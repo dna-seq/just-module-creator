@@ -31,6 +31,16 @@ the grammar is in the `members` column's description) and attaches one or more o
   of it). `draft_from_supplement` writes this row for a local score; the `model_terms` dossier says who
   decides the terms.
 
+- **an ordered or counted rule (0.14, RM587, RM28).** The columns in
+  `just_dna_format.meta.RULE_COLUMNS` (read their descriptions from `describe_table("meta.csv")`)
+  turn rows into a classifier a consumer evaluates: rows sharing a `rule_set` are read by ascending
+  `rule_rank`, the first rank with a true rule names the outcome in `phenotype`, and `otherwise`
+  names it when none fires. `min_count` replaces "every member" by "at least N distinct listed
+  variants", with or without a set; `phase` asks for those alleles on both copies of one gene.
+  These rows compile to `meta_rules.parquet` alone, never into `meta.parquet`, and nothing here
+  evaluates them. Put outcomes the source leaves unordered in separate sets, and take the order
+  from the source: a rank is a claim about which finding wins, so it is the pilot's.
+
 Any row may be scoped to a `sex` or a `drug`, and the scope is part of the key. Which tables a member
 may name is `just_dna_format.meta.META_MEMBER_TABLES`. `studies.csv` is refused by design, because a
 study is evidence for a statement and not a statement. Cite it with the row's `pmid` instead.
@@ -119,6 +129,13 @@ changed in `authored_value`, and how you got there in `reason`. Each call is its
   no strictness). Add `tier_scale:` to `module_spec.yaml`. Do not drop the tiers.
 - **`meta_selector_matches_nothing`, `meta_member_drug_disagrees`, `meta_member_allele_ambiguous`**
   are warnings on a green run. Read them in [`SYMPTOMS.md`](../../module-101/references/SYMPTOMS.md).
+- **`meta_count_unreachable`**: a `min_count` larger than the distinct variants its members
+  match, so the rule can never hold. A warning, refused under strict. Lower the count to what the
+  source says, or add the listed variants the members are missing; never raise the matches to fit
+  a guessed count.
+- **A rule row is missing from `meta.parquet`, by design.** Rows stating `rule_set` or
+  `min_count` appear only in `meta_rules.parquet`, and `manifest.meta_selectors` counts rows of
+  `meta.parquet`, not of `meta.csv`. A consumer that reads combinations only shows none of them.
 - **A combination that can never fire still says `replaces`.** The flag is set by member count, so a
   two-member row whose second member matches nothing compiles with `replaces` true (measured). The
   zero shows only in the warning and in `manifest.meta_selectors`, which lists each member with its
@@ -134,4 +151,4 @@ changed in `authored_value`, and how you got there in `reason`. Each call is its
 least one finding or fact), `get_template("meta.csv")`, `lint_rows`, `list_tables` (its `keyed_on`
 is the key), `describe_spec_file` (`tier_scale`). Symbols worth naming rather than quoting:
 `just_dna_format.meta.MetaRow`, `META_MEMBER_TABLES`, `parse_members`, `member_rank`,
-`allele_bearing`; `just_dna_compiler.compiler.meta.build_meta`, `meta_scale_errors`.
+`allele_bearing`, `RULE_COLUMNS`, `evaluate_rule`, `evaluate_rules`, `in_trans`; `just_dna_compiler.compiler.meta.build_meta`, `meta_scale_errors`.

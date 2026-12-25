@@ -29,6 +29,7 @@ Ask before routing. The answer decides which arrow you enter on, and it is almos
 | a module that exists and something moved | 10 feedback | `module-revise` |
 | a module that exists **in the catalog**, with nothing on your disk | fetch it, then read it | `registry_download` (essentials, verifies as it fetches), then `module-status` |
 | a published prediction model: a paper's equations or coefficients (an additive score, class probabilities such as eye colour) | 1, then its table choice | [`module-start`](../module-start/GUIDE.md), then [`module-tables`](../module-tables/GUIDE.md) (a model is its terms plus its outcomes, not variant rows) |
+| a module for an animal: a dog, a cat, cattle, a horse, a mouse | 0 origin, species first | [`module-start`](../module-start/GUIDE.md) (its first question is species and build; most drafters and passes cover humans only and say so) |
 | "the whole of gene X as ClinVar has it" | 1 then 2 | [`module-start`](../module-start/GUIDE.md), then [`module-draft`](../module-draft/GUIDE.md) |
 | a message they do not recognise | not a stage at all | `module-symptom` |
 | **a question rather than a task**, or a wish in their own words with none of this vocabulary in it | nowhere yet | [`module-101`](../module-101/GUIDE.md), and answer them from it before routing |

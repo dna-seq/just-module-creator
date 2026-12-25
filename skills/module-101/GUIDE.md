@@ -39,6 +39,10 @@ files with a content-addressed `manifest.json`. It carries **annotation only** �
 mapping a genotype, a diplotype or a measured quantity to a phenotype. *What it looks like on disk* —
 below — has the real trees for all four shapes you will meet one in.
 
+**A module is for one species, on one genome build.** Nothing stated means human on GRCh38; a dog
+module says so in `module_spec.yaml` and names the dog's build. The species decides which sources can
+help: almost every archive this plugin reads covers humans only.
+
 ## What you can do with this plugin
 
 | You want to | This is possible | Owned by |
