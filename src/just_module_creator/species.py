@@ -8,9 +8,16 @@ list of ours; a build is accepted only in that exact spelling.
 
 from __future__ import annotations
 
+import functools
+import inspect
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
+from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from just_dna_enricher.pass_species import SpeciesMismatch
 from just_dna_format.spelling import ASSEMBLIES
 
 HUMAN = 9606
@@ -98,3 +105,87 @@ def stamp(spec_text: str, choice: SpeciesChoice) -> str:
             text += "\n"
         text += "".join(f"{k}: {values[k]}\n" for k in missing)
     return text
+
+
+def _species_mismatch(exc: BaseException | None) -> SpeciesMismatch | None:
+    """The `SpeciesMismatch` behind an exception: itself, its causes, or inside a group."""
+    pending: list[BaseException] = [exc] if exc is not None else []
+    seen: set[int] = set()
+    while pending:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        if isinstance(current, SpeciesMismatch):
+            return current
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        for linked in (current.__cause__, current.__context__):
+            if linked is not None:
+                pending.append(linked)
+    return None
+
+
+def declined_message(tool: str, mismatch: SpeciesMismatch) -> str:
+    """What a pass that cannot serve the module's species tells the agent, in place of an error."""
+    declined = mismatch.declined
+    if declined is None:
+        return f"{tool} did nothing: {mismatch} Skip this step for this module."
+    return (
+        f"{tool} did nothing and wrote nothing: it reads {declined.source}, which covers no "
+        f"module for species {declined.species}. Skip this step for this module; it is not a "
+        "fault in the module, and nothing about it was checked."
+    )
+
+
+def declines(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """`fn`, with a pass's species refusal (enricher RM667) said as one plain sentence.
+
+    Upstream raises `SpeciesMismatch` from every pass whose sources cover only humans when the
+    module states another species. Unhandled, it reached the agent as "Error calling tool: ...",
+    which reads as a defect to repair. The call still fails, honestly: nothing ran. Wrapping the
+    function (not a middleware) is what reaches a background task, which runs outside the
+    middleware chain.
+    """
+    if inspect.iscoroutinefunction(fn):
+
+        @functools.wraps(fn)
+        async def wrapped_async(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return await fn(*args, **kwargs)
+            except Exception as exc:
+                mismatch = _species_mismatch(exc)
+                if mismatch is None:
+                    raise
+                raise ToolError(declined_message(fn.__name__, mismatch)) from exc
+
+        return wrapped_async
+
+    @functools.wraps(fn)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            mismatch = _species_mismatch(exc)
+            if mismatch is None:
+                raise
+            raise ToolError(declined_message(fn.__name__, mismatch)) from exc
+
+    return wrapped
+
+
+def wrap_tool_registration(server: FastMCP) -> None:
+    """Make every tool `server.tool` registers from here on decline a species it cannot serve.
+
+    Shadows the instance's `tool` decorator (public API only, both of its call shapes), so a
+    tool added later cannot forget the wrapper. Call it before any `register_*`.
+    """
+    original = server.tool
+
+    def tool(name_or_fn: Any = None, **kwargs: Any) -> Any:
+        if callable(name_or_fn):
+            return original(declines(name_or_fn), **kwargs)
+        decorator = original(name_or_fn, **kwargs)
+        return lambda fn: decorator(declines(fn))
+
+    server.tool = tool

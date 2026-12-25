@@ -56,7 +56,7 @@ import typer
 from fastmcp import FastMCP
 from fastmcp_tasks import TasksExtension
 
-from just_module_creator import __version__, accountcheck, userconfig
+from just_module_creator import __version__, accountcheck, species, userconfig
 from just_module_creator.auth import hide_gated_tools, register_auth
 from just_module_creator.logging_setup import get_logger, setup_logging
 from just_module_creator.net import build_services
@@ -179,6 +179,9 @@ def build_server(
         instructions=instructions_for(settings),
     )
     mcp.add_extension(TasksExtension())
+    # A pass whose sources cover only humans refuses a module stating another species
+    # (enricher RM667); every tool says so as a step to skip, not an error to repair (RM185).
+    species.wrap_tool_registration(mcp)
     # Background tasks (`@mcp.tool(task=True)`): fastmcp 4 refuses to start a server with
     # task tools unless this extension is registered (fastmcp 3's `[tasks]` extra ran them
     # in-process with none). The backend comes from `FASTMCP_DOCKET_*` and defaults to

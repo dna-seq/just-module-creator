@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 import yaml
 from fastmcp.exceptions import ToolError
+from just_dna_enricher.pass_species import SpeciesDecline, SpeciesMismatch
 from just_dna_format.spec import ModuleSpecConfig
 from just_dna_format.spelling import ASSEMBLIES
 
@@ -101,3 +102,55 @@ async def test_scaffold_leaves_an_existing_spec_as_the_author_wrote_it(client, t
         },
     )
     assert (target / "module_spec.yaml").read_bytes() == before
+
+
+async def _dog(client, tmp_path) -> str:
+    target = tmp_path / "dog"
+    await client.call_tool(
+        "scaffold_module",
+        {
+            "spec_dir": str(target),
+            "name": "dog_fgf5",
+            "kinds": ["variants.csv", "studies.csv"],
+            "species_taxon": DOG,
+            "genome_build": DOG_BUILD,
+        },
+    )
+    return str(target)
+
+
+@pytest.mark.parametrize("tool", ["enrich_gwas_effects", "enrich_facts", "check_variant_impact"])
+async def test_a_human_only_pass_says_a_dog_module_skips_it(client, tmp_path, tool) -> None:
+    """Enricher RM667 refuses a human-only source for a dog module. Unhandled, it reached the
+    agent as "Error calling tool: ...". `client` runs the first two as background tasks,
+    outside any middleware, so this is the path that has to hold."""
+    spec_dir = await _dog(client, tmp_path)
+    result = await client.call_tool(tool, {"spec_dir": spec_dir}, raise_on_error=False)
+    assert result.is_error
+    text = result.content[0].text  # type: ignore[union-attr]
+    assert text.startswith(f"{tool} did nothing and wrote nothing"), text
+    assert f"species {DOG}" in text
+    assert "Error calling tool" not in text
+
+
+async def test_the_decline_holds_on_the_handshake_wire_too(make_client, tmp_path) -> None:
+    async with make_client() as legacy:
+        spec_dir = await _dog(legacy, tmp_path)
+        result = await legacy.call_tool(
+            "enrich_gwas_effects", {"spec_dir": spec_dir}, raise_on_error=False
+        )
+    assert result.content[0].text.startswith("enrich_gwas_effects did nothing")  # type: ignore[union-attr]
+
+
+def test_a_species_refusal_is_found_inside_a_group_and_a_cause() -> None:
+    mismatch = SpeciesMismatch(
+        "x", declined=SpeciesDecline(pass_name="enrich_gwas", source="GWAS Catalog", species=DOG)
+    )
+    try:
+        try:
+            raise ExceptionGroup("run", [mismatch])
+        except ExceptionGroup as group:
+            raise RuntimeError("wrapped") from group
+    except RuntimeError as outer:
+        assert species._species_mismatch(outer) is mismatch
+    assert species._species_mismatch(RuntimeError("other")) is None
