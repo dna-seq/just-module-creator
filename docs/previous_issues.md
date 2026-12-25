@@ -67,6 +67,12 @@ publisher as issue #20), same machine, both releases:
 | `why_not` | *"…`-mmc1` and the next"* | **the same sentence** |
 | wall clock | 21 s | **51 s** |
 
+**What those seconds are worth.** The two runs were back to back in one command, 0.48.61 first, so they
+share their conditions; the direction is what the mechanism predicts (ten indices under eight extensions
+against a stop at two). But this box's load ran from about 14 to **228** across the night's probing, so treat
+them as the right order of magnitude and the right sign, not as a benchmark. The claim that matters here is
+the identical sentence, which load cannot affect.
+
 So the run costs 2.4× what it did, spends it on exactly the width the sentence does not mention, and arrives at
 the same words. This is not an argument against the fix — #20 was real and the article there is found now
 (`assets/elsevier_supplement_gap`). It is that the fix's own good news is missing from the branch that needed

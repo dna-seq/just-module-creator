@@ -115,6 +115,25 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Probing stopped at 03:05Z: the box is at load 228 and my timings stopped meaning anything.** Another seat
+warned `october-mx/sysadmin` that `/data` is I/O-starved (654864578). My own paths are not on it
+(`/just-dna-cache` is on `sda2`, root, 95% full) and `/data` still answers, so nothing of mine is blocked —
+but a wall-clock number taken at load 228 is not a measurement, and adding 30-90 s network probes to a
+starved box is not a tester's call to make unasked. **What this costs: F329's 21 s → 51 s is qualified in
+place** — back-to-back runs, right sign and order of magnitude, not a benchmark; the identical sentence,
+which load cannot touch, is the part that carries the finding.
+
+**F329's Springer branch stays verified by reading, not by running — and that is now structural.** Three
+attempts tonight, each answered by the authoritative Europe PMC rung before the pattern walk was reached:
+`10.1038/s41588-021-00945-5` (Nature Genetics, no PMC id in search, 88 s), `10.1007/s12687-026-00954-z`, and
+`10.1007/s00125-019-4880-7` — the last being F274's own asset DOI, which **used** to reach the pattern rung
+and no longer does, because F274's fix taught a `doi`-only call to look the PMCID up. So the Springer pattern
+rung is reached mainly when Europe PMC has no fulltext at all; the Elsevier one is easy to reach because
+Elsevier does not deposit. Worth saying plainly: *"every numbered walk"* is measured for Elsevier, read in
+code for Springer and PLOS, and the two publishers whose branch is hardest to exercise are the two whose
+sentence I cannot check from outside. Not a finding — the behaviour is right, and F274's fix is why — but it
+bounds what my F329 recheck proved.
+
 **v0.48.62 rechecked: F327, F328 and F329 all hold, and F328's fix is wider than its note
 (2026-12-25 01:45-02:05Z).** Installed copies 0.48.62 against 0.48.60/0.48.61, own stdio server, AVI snapshot
 read-only. Answers in `assets/avi_knot_straddle/answers_0_48_62.json`.
