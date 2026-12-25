@@ -22,6 +22,11 @@ where a human must decide, and that placeholder makes every loader refuse the fi
 included, deliberately, because forward resolution is allele-aware and a placeholder genotype would skip
 the allele filter on exactly the one-to-many rsIDs that need it.
 
+**A module for another species** (`species` other than 9606): every source here covers humans
+only, so `enrich_module` and the fact, GWAS, clinical and impact passes each answer that they did
+nothing and that this step is skipped. Only `enrich_literature_pass` runs. The author states positions,
+reference bases and evidence by hand; do not retry a declined pass.
+
 ## Running it
 
 ```

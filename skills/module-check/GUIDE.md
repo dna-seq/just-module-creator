@@ -135,7 +135,8 @@ negative, and an `unplaced` position is a verdict the check declined to reach, n
 
 `check_variant_impact` reads `variants.csv` against AlphaGenome's precomputed impact (AVI) snapshot,
 offline. A PHRED `threshold` asks the AlphaGenome Atlas about the rows whose score interval spans it, and
-only those (needs `ALPHAGENOME_API_KEY`). An rsID-only row is scored at its `resolution.csv` placement
+only those (needs `ALPHAGENOME_API_KEY`, and `use="non_commercial"` or that declaration in `licensing.csv`:
+otherwise each such row stays straddling as `not_permitted`). `sides` gives each allele's interval and side. An rsID-only row is scored at its `resolution.csv` placement
 (`overrides.csv` applied) where that names a usable locus and the row's genotype calls one of the locus's ALTs, so run
 it after `enrich_module`; a placement that moved needs the check run again. A row it could not place (a
 reference-homozygous one, for one) comes back `unplaced`, never looked up; `absent_from_snapshot` means looked up and
