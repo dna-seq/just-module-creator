@@ -1,0 +1,36 @@
+{
+  "what": "What check_variant_impact writes to verification.json when a later run is refused by the new use licence gate, on a module that already carries an impact record.",
+  "measured": "2026-12-25T23:12-23:20Z, tester, plugin 0.48.63 (installed copy, enricher 0.14.1), own stdio server, AVI snapshot 2026-08-27, no ALPHAGENOME_API_KEY",
+  "module": "assets/avi_knot_straddle, the straddling row rs2151621660 at threshold 2.8016",
+  "the_use_gate_works": {
+    "unstated": "unanswered_by_reason {not_permitted: 1}",
+    "non_commercial": "unanswered_by_reason {no_client: 1}",
+    "commercial": "refused before any query, naming the AlphaGenome Output Terms",
+    "reading": "the three states are distinct, and not_permitted is a second typed skip key beside offline - the shape F327's half two and upstream's RM689 asked for"
+  },
+  "on_a_clean_module_the_record_is_written": {
+    "unanswered_by_reason": {
+      "not_permitted": 1
+    },
+    "record": {
+      "skipped": "not_permitted",
+      "subjects": 0,
+      "detail_opens": "Atlas not asked about 1 straddling allele(s). alphagenome_atlas forbids sale and no use was declared."
+    }
+  },
+  "on_a_module_that_already_has_one_it_is_not": {
+    "file_changed": true,
+    "envelope_after_the_refused_run": {
+      "produced_at": "2026-12-25T23:16:14Z",
+      "producer": "just-dna-enricher 0.14.1"
+    },
+    "record_after_the_refused_run": {
+      "checked_at": "2026-12-25T01:52:32Z",
+      "skipped": null,
+      "subjects": 1,
+      "producer": "just-dna-enricher 0.13.1"
+    },
+    "what_the_tool_says": "f the same variant with no answer. verification.json's record equals the one before this call (2026-12-25T01:52:32Z): this call kept it, or wrote the same record within the same second; either way its `skipped` and counts describe that run.",
+    "reading": "the envelope is restamped with this run's time and this release's enricher while the record inside is the earlier run's, so a reader of the file sees a freshly produced attestation whose only impact record says the check skipped nothing over 1 subject - for a call that asked nothing and was refused."
+  }
+}

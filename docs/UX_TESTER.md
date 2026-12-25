@@ -185,6 +185,37 @@ was.
 
 ## In flight
 
+**v0.48.63 rechecked: F330 and F331 hold, the `use` gate works, and F332 came out of it
+(2026-12-25 23:12-23:25Z).** Installed copy 0.48.63, enricher 0.14.1, own stdio server. Items 1-3 of the
+keyed plan are done; 4-8 (species end to end, the GWAS pair's cost, the new table's reachability, the Atlas
+refusal, `errors_summary`, and `species` reaching `RegistryModule`) are next.
+
+- **F331 fixed, in its own words.** The pre-RM270 fixture now reads *"resolution.csv was written before the
+  enricher recorded a left_aligned verdict (format RM270), so none of its 2 indel(s) was checked:
+  enrich_module adds the column and writes each verdict"* — the era named and the remedy naming the column;
+  the blank-verdict fixture keeps the unread-reference wording. The two are no longer byte-identical, which
+  was the claim.
+- **F330 fixed as text, which is what its recheck was.** The arm still is not reached — that was the
+  finding — so I read the code: the comment now states the mechanism (`OSError` caught, the directory named
+  anyway, no input has produced `None`) and says why the arm is kept (upstream types the field `Path | None`
+  and its `except Exception` could land there), and the reason reads *"the lookup raised before naming a
+  directory"* instead of claiming a failed lookup.
+- **The `use` gate measured on all three values, and it does what its docstring says**: `unstated` →
+  `not_permitted`, `non_commercial` → `no_client`, `commercial` → refused before any query with the Atlas
+  terms. **`not_permitted` is a second typed skip key beside `offline`** — the shape F327's half two asked
+  for. **U1 is still blocked**: all three are skips; `ran()` needs the key.
+- **F332 filed (medium, open, ours)** out of pulling one thread: the `next_step` sentence *"either way its
+  `skipped` and counts describe that run"*. On a module already carrying a record, a refused run restamps the
+  envelope (`produced_at` now, `producer` 0.14.1) and keeps the earlier record (`skipped: null`,
+  `subjects: 1`, producer 0.13.1) — so the file reads as a fresh attestation of a clean check for a call that
+  asked nothing. **The contrast that makes it a finding**: remove the record first and the same call writes
+  `skipped: "not_permitted"` correctly. Surfaced, not repaired: keeping a real attestation over an empty one
+  is defensible, and the three repairs are not equivalent.
+- **The method that found it**: I noticed the tool asserting the record "equals the one before" across two
+  runs whose *reasons* differed, and checked the file instead of accepting the sentence. **A sentence that
+  reconciles two possibilities ("kept it, or wrote the same record") is worth opening — the disjunction is
+  where a wrong claim hides.**
+
 **F331 filed on 0.48.62's newest signal, unattended (2026-12-25 19:12-19:35Z).** 0.48.63 is not tagged and
 the polygon still served registry 0.43.8 / format 0.13.1 at 19:12Z, so **U9 stays blocked** and the F330
 recheck stays keyed and waiting. With the release watcher idle I took a fresh probe instead of a recheck.
