@@ -1,0 +1,100 @@
+{
+  "what": "The v0.48.62 recheck of F327, F328 and F329, each against the release before it on the same machine.",
+  "measured": "2026-12-25T01:45-02:05Z, tester, installed copies 0.48.62 and 0.48.60/0.48.61, own stdio server",
+  "F328": {
+    "claim": "a ledger line cut mid-character is counted in unreadable_lines instead of raising",
+    "fixture": "assets/fto_bmi plus the committed ledger, one decision appended by tracehook's own dumps call",
+    "0.48.61": {
+      "whole": {
+        "unreadable_lines": 0,
+        "decision_events": 3,
+        "decisions": 3,
+        "answered": true
+      },
+      "cut": {
+        "answered": false,
+        "raised": "Error calling tool 'trace_module': 'utf-8' codec can't decode byte 0xce in position 2885: unexpected end of data"
+      },
+      "cut_ascii": {
+        "unreadable_lines": 1,
+        "decision_events": 2,
+        "decisions": 2,
+        "answered": true
+      },
+      "sep2028": {
+        "unreadable_lines": 2,
+        "decision_events": 2,
+        "decisions": 2,
+        "answered": true
+      }
+    },
+    "0.48.62": {
+      "whole": {
+        "unreadable_lines": 0,
+        "decision_events": 3,
+        "decisions": 3,
+        "answered": true
+      },
+      "cut": {
+        "unreadable_lines": 1,
+        "decision_events": 2,
+        "decisions": 2,
+        "answered": true
+      },
+      "cut_ascii": {
+        "unreadable_lines": 1,
+        "decision_events": 2,
+        "decisions": 2,
+        "answered": true
+      },
+      "sep2028": {
+        "unreadable_lines": 0,
+        "decision_events": 3,
+        "decisions": 3,
+        "answered": true
+      }
+    },
+    "verdict": "fixed: the cut line counts 1 and the other events survive",
+    "wider_than_its_sentence": {
+      "case": "a decision whose why carries U+2028 (LINE SEPARATOR), which json.dumps(ensure_ascii=False) leaves raw",
+      "why": "the fix also moved line splitting from str.splitlines() to bytes.splitlines(); str breaks on \\x0b \\x85 \\u2028 \\u2029, bytes only on \\r \\n",
+      "0.48.61": "unreadable_lines 2, the decision silently absent (decisions seen: rs9939609, pmid:37621650)",
+      "0.48.62": "unreadable_lines 0, the decision arrives whole with its why intact",
+      "reading": "a whole authored decision that was lost before now reaches the report; the release note claims only the crash"
+    }
+  },
+  "F329": {
+    "claim": "an empty walk names the range and extensions it asked",
+    "article": "10.1016/j.fsigen.2023.102870 (paywalled Elsevier review, no PMC copy)",
+    "0.48.61": {
+      "seconds": 51,
+      "why_not": "No file answered under the names we guess for Elsevier (1-s2.0-S1872497323000455-mmc1 and the next). That is not evidence the paper has none: look at the article page."
+    },
+    "0.48.62": {
+      "seconds": 48,
+      "why_not": "No file answered under the names we guess for Elsevier (1-s2.0-S1872497323000455-mmc1 to 1-s2.0-S1872497323000455-mmc10, each under 8 extensions). That is not evidence the paper has none: look at the article page."
+    },
+    "verdict": "fixed: the sentence names mmc1 to mmc10, each under 8 extensions",
+    "both_branches": "Springer's says the same of {stem}_MOESM1_ESM to _MOESM10_ESM; both counts are derived from LEADING_WINDOW and CANDIDATE_EXTENSIONS, not written in prose"
+  },
+  "F327": {
+    "claim": "a threshold that straddles nothing says so, and an online run with no Atlas says why",
+    "module": "assets/avi_knot_straddle, AVI snapshot 2026-08-27, no ALPHAGENOME_API_KEY",
+    "half_one_threshold_3.0": {
+      "0.48.60": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27).",
+      "0.48.62": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). PHRED 3.0 lies inside no scored row's knot interval, so the Atlas was asked nothing: at this threshold the snapshot decides each scored row on its own, and no refinement was skipped. Only a threshold inside a row's interval asks; this report does not carry a row's score or interval to aim one by (upstream's per-allele sides, compiler RM658)."
+    },
+    "half_two_threshold_2.8016_straddling": {
+      "0.48.60": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_client). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`).",
+      "0.48.62": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_client). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`), upstream's one key for a run that needed the Atlas and had none: this run was online, and it had no Atlas client because no `ALPHAGENOME_API_KEY` is set. `unanswered` says `no_client`, and the record's `detail` keeps the reason beside the key."
+    },
+    "the_audit_arm_8545ecc3": {
+      "case": "every row absent from the snapshot (the same module at chrY:10000001)",
+      "decided": [],
+      "straddling": [],
+      "next_step": "0 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 absent_from_snapshot). None of these is a low score.",
+      "reading": "the threshold sentence is correctly absent and absent_from_snapshot is named instead, so the sentence does need a decided row"
+    },
+    "verdict": "both halves fixed; the report still carries no row score or interval, and says so, naming compiler RM658"
+  }
+}

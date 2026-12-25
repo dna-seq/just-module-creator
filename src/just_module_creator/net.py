@@ -102,6 +102,17 @@ class StoppableGate(ServiceGate):
         super().wait()
 
 
+def atlas_absence() -> list[str]:
+    """Why `new_atlas_client` would return None in a running server: `["no_key"]`, or empty.
+
+    F327: upstream records a run with no client under the skip key `offline`, so a caller
+    that could not ask says why. Missing bindings are not a cause here: this module imports
+    upstream's `atlas_client`, which imports them unguarded, so a server without them never
+    starts. ``ATLAS_CLIENT_AVAILABLE`` stays in `new_atlas_client` as upstream's own guard.
+    """
+    return [] if env_value("ALPHAGENOME_API_KEY") else ["no_key"]
+
+
 def new_atlas_client(gate: StoppableGate) -> Any:
     """Upstream's Atlas client on a gate the tool can stop, or None to let upstream refuse.
 

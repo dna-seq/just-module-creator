@@ -2360,6 +2360,12 @@ class RegistryModule(BaseModel):
     )
     variant_count: int | None = Field(default=None, description="Variants in the module.")
     license: str | None = Field(default=None, description="Declared licence.")
+    genome_build: str | None = Field(
+        default=None,
+        description="The genome build the latest version states (`GRCh38` for a human "
+        "module); a module for another species states its own. Null when the catalog "
+        "did not say.",
+    )
 
 
 class RegistrySearchResult(BaseModel):

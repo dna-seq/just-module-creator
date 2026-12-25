@@ -64,7 +64,12 @@ from just_module_creator.targets import (
 )
 from just_module_creator.tools import registry, research
 from just_module_creator.tools.registry import _preflight, _unauthenticated_preflight
-from just_module_creator.tools.research import _module_card, _search_next_step
+from just_module_creator.tools.research import (
+    CARD_FIELDS_LEFT_OUT,
+    CARD_FIELDS_READ,
+    _module_card,
+    _search_next_step,
+)
 
 REGISTRY_TOOL_DEFAULTS = {
     "registry_register": "test",
@@ -789,6 +794,29 @@ def test_a_card_carries_the_subtitle_registry_set_subtitle_sets() -> None:
     )
     assert card.short_description == subtitle
     assert card.description == "HFE C282Y and H63D hemochromatosis risk"
+
+
+def test_every_field_of_the_catalogs_card_is_read_or_left_out_with_a_reason() -> None:
+    """RM185: registry 0.44 adds `species` to the card. A projection that names its fields
+    drops a new one silently, so the card's fields are held to a partition: read, or left out
+    with a reason. A new field turns this red until someone decides which."""
+
+    fields = set(ModuleCard.model_fields)
+    assert {"namespace", "genome_build", "stats"} <= fields, "the instrument reads the card"
+    assert not CARD_FIELDS_READ & set(CARD_FIELDS_LEFT_OUT)
+    assert fields == CARD_FIELDS_READ | set(CARD_FIELDS_LEFT_OUT)
+    assert all(reason.strip() for reason in CARD_FIELDS_LEFT_OUT.values())
+
+
+def test_a_card_says_which_genome_build_the_module_states() -> None:
+    """A module for a dog states `ROS_Cfam_1.0`; dropping the build made every card read as
+    human by default."""
+
+    dog = _module_card(
+        {"namespace": "test-sheep", "name": "test_dog_build", "genome_build": "ROS_Cfam_1.0"}
+    )
+    assert dog.genome_build == "ROS_Cfam_1.0"
+    assert _module_card({"namespace": "test-sheep", "name": "test_no_build"}).genome_build is None
 
 
 # --------------------------------------------------------------------------- #

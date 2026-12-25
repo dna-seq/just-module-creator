@@ -115,6 +115,120 @@ claims that were plausibly wrong, and it found more than solo probing.
 
 ## In flight
 
+**Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
+(2026-12-25 04:57-05:15Z).** No new release since v0.48.62; network probing stays down (load 213, was 228).
+An offline probe adds no requests and its claim is not a timing, so that much went on.
+
+- **F330 filed (low, open, ours)**, and it closes the `_lane_row` `not_checked` / `unreadable:` item that has
+  sat on this list since the 0.48.55 round. The answer is **why it could not be measured**: upstream's
+  `_inspect_unnamed_lane` catches `OSError` from `lane.inspect()` and returns the ladder directory anyway, so
+  a failed lookup leaves the directory **known**; `looked_in` is `None` only if that helper itself raises,
+  which needs a non-`OSError`, and every lane error upstream is an `OSError` subclass on purpose
+  (`EnsemblGroupReleaseError` subclasses `FileNotFoundError` and says so). Across 20 lanes exactly one
+  resolver's source contains `raise`, in a docstring naming `readable_file`. So the arm is **not reached**,
+  and the comment above it — *"only a failed lookup leaves the directory unknown"* — has upstream's contract
+  backwards. Asset `assets/verify_caches_unknown_directory`; the fifth permission state measured on 0.48.62
+  is in it.
+- **How the item got answered matters more than the item.** Four rounds tried more inputs; this one read the
+  producer's code and found that no input of that shape exists. **An unmeasured item is sometimes a question
+  about the mechanism, not a missing fixture — read the producer before building a sixth state.**
+- **Written as "not reached", not "dead code"**, and the repair left as a decision (delete the arm, or keep
+  it and correct the comment), because which one is right is the lead's call, not a measurement.
+
+**Probing stopped at 03:05Z: the box is at load 228 and my timings stopped meaning anything.** Another seat
+warned `october-mx/sysadmin` that `/data` is I/O-starved (654864578). My own paths are not on it
+(`/just-dna-cache` is on `sda2`, root, 95% full) and `/data` still answers, so nothing of mine is blocked —
+but a wall-clock number taken at load 228 is not a measurement, and adding 30-90 s network probes to a
+starved box is not a tester's call to make unasked. **What this costs: F329's 21 s → 51 s is qualified in
+place** — back-to-back runs, right sign and order of magnitude, not a benchmark; the identical sentence,
+which load cannot touch, is the part that carries the finding.
+
+**F329's Springer branch stays verified by reading, not by running — and that is now structural.** Three
+attempts tonight, each answered by the authoritative Europe PMC rung before the pattern walk was reached:
+`10.1038/s41588-021-00945-5` (Nature Genetics, no PMC id in search, 88 s), `10.1007/s12687-026-00954-z`, and
+`10.1007/s00125-019-4880-7` — the last being F274's own asset DOI, which **used** to reach the pattern rung
+and no longer does, because F274's fix taught a `doi`-only call to look the PMCID up. So the Springer pattern
+rung is reached mainly when Europe PMC has no fulltext at all; the Elsevier one is easy to reach because
+Elsevier does not deposit. Worth saying plainly: *"every numbered walk"* is measured for Elsevier, read in
+code for Springer and PLOS, and the two publishers whose branch is hardest to exercise are the two whose
+sentence I cannot check from outside. Not a finding — the behaviour is right, and F274's fix is why — but it
+bounds what my F329 recheck proved.
+
+**v0.48.62 rechecked: F327, F328 and F329 all hold, and F328's fix is wider than its note
+(2026-12-25 01:45-02:05Z).** Installed copies 0.48.62 against 0.48.60/0.48.61, own stdio server, AVI snapshot
+read-only. Answers in `assets/avi_knot_straddle/answers_0_48_62.json`.
+
+- **F328 fixed, and it repairs a case nobody claimed.** The cut line counts 1 with the other events intact.
+  Then the case I had predicted in these notes: the fix moved the split from `str.splitlines()` to
+  `bytes.splitlines()`, and `str` also breaks on `U+2028`, which `json.dumps(ensure_ascii=False)` leaves raw.
+  On 0.48.61 a decision whose `why` carried one was split in two, counted as **2 unreadable lines** and
+  **silently absent from `decisions`**; on 0.48.62 it arrives whole. So a whole authored decision that was
+  being lost now reaches the report. **Predicted from reading the diff, then measured — that order is worth
+  keeping.**
+- **F327 fixed, both halves, and the lead's own audit arm holds.** At `threshold=3.0` the reply now says the
+  threshold lies in no scored row's interval and no refinement was skipped; at the straddling 2.8016 it says
+  the run was online and had no Atlas client because no key is set. 0.48.60 said *"1 of 1 … decided"* and
+  *"Recorded as skipped (`offline`)"* and stopped. Moving the row to chrY:10000001 leaves nothing decided, and
+  there the threshold sentence is correctly absent with `absent_from_snapshot` named — the audit's point.
+- **F329 fixed on both branches**, and the counts come from `LEADING_WINDOW` and `CANDIDATE_EXTENSIONS` rather
+  than prose, so widening the walk again cannot leave the sentence behind. 51 s → 48 s, within noise.
+- **Still upstream, unchanged by this release**: a row's own score and interval (compiler RM658, 0.14) and the
+  typed skip key (RM689, now placed in compiler 0.15, candidate 1, as `no_credential` — the correspondence
+  seat's 654860262). Neither is ours and both are tracked in `docs/just-dna-format-pending-fixes.md`.
+
+**Unattended, and the gap I published closed: F329 filed (2026-12-25 00:45-00:55Z).** When I reported the
+#20 recheck I named one thing unmeasured — what the widened walk costs when nothing answers — and said so
+in the issue comment. Measured it rather than leaving it in public as an open question.
+
+- **The empty walk costs 21 s → 51 s** on a real paywalled Elsevier review with no PMC copy
+  (`10.1016/j.fsigen.2023.102870`, found through `literature_search`, not invented), and returns the
+  **byte-identical** `why_not`. The fix updated `_PATTERN_BOUND` (the *found* note) to say the first ten
+  indices are all asked, and left both not-found sentences at *"`mmc1` and the next"* / *"`MOESM1_ESM` and
+  the next"*. **F329**: the author who is told the least is the one deciding whether to open the article
+  page by hand. Low — wording, at the decision the tool exists to inform.
+- **The cost itself is not a finding** and is recorded beside it: ten indices is what the issue proposed,
+  and nothing claims the call is cheap. Worth knowing before looping over many DOIs.
+- **The PLOS window stays unmeasured**: PLOS ONE is in Europe PMC, so the authoritative XML rung answers and
+  the numbered walk is never reached. *"Every numbered walk"* is read in the code for PLOS and measured only
+  for Elsevier.
+- **F328 fixed in main (10a7597e), queued for the next release.** `read_ledger` reads bytes, splits lines and
+  decodes per line, counting `UnicodeDecodeError` beside `json.JSONDecodeError`. The recheck, on the installed
+  copy when it ships: the `cut` fixture should answer `unreadable_lines: 1` with the other events intact
+  (decisions 2), and the `cut_ascii` and `whole` rows unchanged — `assets/trace_ledger_bad_byte` carries all
+  three. **A second case to probe then, which the fix claims nothing about**: `bytes.splitlines()` breaks only
+  on `\r` and `\n`, where `str.splitlines()` also breaks on `\x0b`, `\x85`, `\u2028` and `\u2029` — and
+  `json.dumps(..., ensure_ascii=False)` leaves `\u2028` raw. So a `record_decision` whose `why` carries one was
+  split into two fragments and counted as two unreadable lines before, and should parse whole now. If it does,
+  the fix is wider than its sentence.
+- **My F329 hunk landed under the lead's commit** (10a7597e), because their `--only` on `docs/dogfooding.md`
+  took the working tree as it stood. Content is right and on the trunk; the attribution is not, and history
+  rewriting is gated, so it is fixed forward by saying so. **In a clone this busy, write the finding and commit
+  it in the same minute, or stage it before the long measurement, not after.**
+- **The liaison closed F327's upstream half** (654831071): filed as S271, answered the same evening and moved
+  to the compiler's history as **RM689**, a minor for their pm to place (0.14 is closed to new scope). The
+  `rsid_currency` release rider rode along. S256's `variant_impact` half was *not* carried upstream as held,
+  per my correction — that stands.
+
+**v0.48.61 rechecked, all three claims hold, each against its control (2026-12-24 23:29-23:40Z).** Installed
+copy 0.48.61, own stdio server, polygon on registry 0.43.6. Nothing under `/just-dna-cache` moved in the
+window but the lead's own release-suite directories; `live-answers.sqlite3` unchanged since 06:01Z.
+
+- **Issue #20 fixed.** `list_supplementary` on `10.1016/j.fsigen.2013.12.006` goes from
+  `not_determinable`/no files (0.48.60, measured here before the release, so this is a real before/after)
+  to `found`/`mmc4`-`mmc7` by the publisher pattern. New asset `assets/elsevier_supplement_gap`. Cost moved
+  21 s → 45 s on the found case; **the empty case's cost is not measured** — ten indices across the candidate
+  extensions where the old walk stopped at two, and no article without a supplement was probed.
+- **F325 fixed, and the half nobody asked about holds.** Same gene, same injected non-UTF-8
+  `logs/authoring.log`, fresh directories: 0.48.61 answers with all five positions, 0.48.60 raises on the
+  same input. Then the second run into the folder the first left: the log stays 6 lines and 512 bytes, so the
+  `errors="replace"` dedup still matches, and the undecodable line is untouched on disk.
+- **F326 fixed, both halves, and the control did not move.** 20,000 bp still says *"Drop `plan_only`"*;
+  20,001 bp says *"so split it"* and names `expression_interval_too_large`. The 422 note says the code
+  *"refuses this call's arguments and is not about your spec"* — measured on three of the four codes;
+  `plan_needs_expression` is unreachable because our own guard refuses first. On `invalid_spec` the old advice
+  survives, and `registry_validate` on that directory answers `valid: false` with the same error, so the
+  advice is now given only where it is true.
+
 **v0.48.61 is cutting; the wait spent on F328 (2026-12-24 23:05-23:15Z).** The lead's `done:` (654825550) says
 v0.48.61 carries F326, F325, F315 and issue #20. Not tagged yet at 23:13Z. What is ready for the moment it lands:
 
@@ -1973,14 +2087,23 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **A probe that reads parquet caps its own thread pool: 8 physical cores on this box, 16 logical.** The
+  person, 2026-12-25: *"Scale threads to real cores number. 48 threads is not speadup, it is slowdown."* Their
+  line is about parallel **test** runs, which are not this seat's, but the mechanism reaches any probe that
+  opens a polars/pyarrow reader — `verify_caches` over the 125-file `ensembl` lane, the AVI knots parquet, a
+  `draft_from_*` over a big table. One probe at a time is usually the whole answer here; where a reader takes a
+  thread count, give it physical cores, and never one pool per logical core while the box carries other work.
 - **An asset or note gets its time from `date -u` in the command that writes it, or from `TZ=UTC git log`**, never
   from memory: on 2026-12-14 four entries carried times up to 80 minutes off (one later than its own commit), and
   on 2026-12-12 an hour off. Slipped twice.
 - **`watchdog.sh nothing` with no ids counts every shown message as noise**, the release-tag watcher line
   included. That line is what starts a recheck, so it is not noise. Pass the ids of the notices only.
-  Slipped four times: 2026-11-23, 2026-11-24, 2026-11-26, and 2026-12-23, where I passed the v0.48.57 tag
-  line's own id straight after running the recheck it had started. Passing ids explicitly is not the guard:
-  the guard is reading each line for what it is before passing its id.
+  Slipped five times: 2026-11-23, 2026-11-24, 2026-11-26, 2026-12-23, and **2026-12-25**, where I passed
+  v0.48.62's tag line (`188125`) in a batch of 23 ids minutes after finishing the recheck it had started —
+  the same slip as 2026-12-23, in the same shape. Passing ids explicitly is not the guard, and neither is
+  knowing the rule: **the batch is the hazard**. One `nothing` call per batch means one decision for twenty
+  lines, and the tag line rides along. Next time: send the watcher lines' ids in a call of their own, after
+  naming each aloud, or leave them unpassed.
 
 - Never commit in a sibling repo. Writing the upstream note is the whole job; leaving
   `../just-dna-format` dirty is the expected end state.

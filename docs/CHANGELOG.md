@@ -14,6 +14,39 @@ on our side, so agents in sibling repos are not surprised.
   `refresh_sidecar` (the studies asked cannot be read back from the rows). `create-module` and `module-101` lead a
   dog, cat, cattle, horse or mouse module to `module-start`; the `meta` dossier describes 0.14's ordered and
   counted rule rows; `SYMPTOMS.md` covers the species and build warnings and `meta_count_unreachable`.
+- **Codex installs from the `release` branch (D8, desk #838)**: the README adds the marketplace with `--ref release`,
+  and `scripts/release.sh` fast-forwards that branch to each tag, so Codex replaces the plugin (and cancels the
+  `/hooks` approval behind the provenance log) at most once per release instead of at every push to `main`. Added
+  earlier without the ref: remove the `just-dna` marketplace and add it again once.
+- **`verify_caches` no longer explains its unknown-directory answer backwards (F330)**: the comment over
+  `_lane_row`'s `looked_in is None` arm said only a failed lookup leaves the directory unknown, when a failed
+  lookup (an `OSError`, which every lane error upstream is) comes back `checked` with the directory named. The arm
+  stays, since upstream types the field `Path | None`, and its reason now reads "the lookup raised before naming a
+  directory" instead of `unreadable:`.
+
+## [0.48.62] — 2026-12-25
+
+- **`check_variant_impact` says when a threshold could not have asked anything, and why an online run had no
+  Atlas (F327)**: a `threshold` that lies in no scored row's knot interval (most knots are single points, so a round
+  threshold usually is one) asked the Atlas nothing and the reply read only `decided`. It now says, when some row
+  was scored, that the threshold straddled nothing and no refinement was skipped. Upstream records an online run
+  with no Atlas client under the skip key `offline` (their typed key is S271, RM689), and our `next_step` repeated
+  that key alone. It now says the run was online and names the cause: no `ALPHAGENOME_API_KEY`, or a handshake
+  that failed. A row's own score and interval, the way to aim a threshold, are upstream's per-allele sides (RM658).
+- **An empty supplement walk says how wide it looked (F329)**: after #20 the Springer and Elsevier pattern rungs ask
+  ten indices under every candidate extension, but a `not_determinable` answer still said it tried the first name
+  "and the next"; it now names the range and the extension count, the grounds an author weighs before reading the
+  article page by hand.
+- **`trace_module` counts a ledger line cut mid-character instead of raising (F328)**: `logs/trace/*.jsonl` was
+  read as strict UTF-8 whole, so one append cut inside a multibyte character (a `why` carrying a β) lost the join
+  over every authored row; that line now counts in `unreadable_lines`, as a line that is not JSON always did.
+- **`audit_module` names an indel spelled right of its leftmost position** (`indels_not_left_aligned`): the
+  enricher already records `left_aligned` in `resolution.csv`, and a `false` row joins a sample's VCF only
+  through `vrs_id`. A position-and-reference join (just-dna-lite's) misses it on every sample that carries the
+  event, and ClinVar's readers miss it too (F198). A row the enricher could not check is reported as unknown.
+- **A registry card carries the module's `genome_build`**, and the card's fields are held to a partition
+  (`CARD_FIELDS_READ` / `CARD_FIELDS_LEFT_OUT`, each left-out field with its reason), so a field the catalog adds,
+  0.44's `species` first, fails a test instead of being dropped unseen.
 
 ## [0.48.61] — 2026-12-25
 

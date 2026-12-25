@@ -6,11 +6,172 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F330 — `verify_caches`' unknown-directory arm is never reached, and the comment keeping it reads upstream's contract backwards
+
+**Found:** 2026-12-25 04:59-05:10Z, tester, plugin 0.48.62 (installed copy), own stdio server, offline ·
+**Severity:** low (no author is misled; a documented output nobody can see, and a comment that is wrong) ·
+**Status:** resolved here 2026-12-25 (the arm kept, since upstream types `looked_in` as `Path | None`; the comment, the reason and the test fixture now say a non-`OSError` from the directory helper is what reaches it). Upstream's `LaneVerification` docstring carries the same backwards sentence: handed to the liaison Asset `assets/verify_caches_unknown_directory`,
+answers in `answers_0_48_62.json`.
+
+`_lane_row` branches on `verified.looked_in is None` and returns `state="not_checked"`,
+`reason="unreadable: …"`. The comment above it:
+
+> Upstream's contract: only a failed lookup leaves the directory unknown, with one `cannot_say` row giving the
+> failure.
+
+**A failed lookup is the case that leaves the directory known.** Upstream's `LaneVerification` docstring
+carries the same sentence, and `caches.verify_lanes` does the opposite: `cache = None`, then
+`_, cache = _inspect_unnamed_lane(lane)` as the **first** statement of the try — and that helper catches
+`OSError` from `lane.inspect()` and returns the ladder directory regardless, which is its documented job
+(*"Verify still needs the directory to check each file independently"*). Whatever `verify_lane` raises next
+arrives with `cache` already assigned. So `looked_in` is `None` only if `_inspect_unnamed_lane` itself raises,
+which takes a **non-`OSError`** — and every lane-resolution error upstream is an `OSError` subclass on
+purpose: `EnsemblGroupReleaseError`, which carries even the unreadable-`pull-record.json` refusal, subclasses
+`FileNotFoundError`, its docstring saying *"as the lane's other could-not-use errors are"*.
+
+Measured on 0.48.62, a lane whose `data/` is `chmod 000` — a failed lookup by any reading — answers
+`state: "checked"`, `lane_state: "unreadable"`, **the directory named**, one `cannot_say`. That is the fifth
+such state across two rounds (a payload file, `data/`, `pull-record.json`, the lane root, and this one), each
+answering the same way. Across all **20** lanes exactly one resolver's source contains `raise` at all, in a
+docstring naming `readable_file`, which raises `OSError`.
+
+**Written as not reached, not as dead code**: a non-`OSError` from a resolver or from `_ladder_dir` would
+reach it, and no input this seat could construct does. The repair is a decision — delete the arm, or keep it
+and fix the comment to say what actually leaves the directory unknown — so it is surfaced rather than
+guessed at. The comment is wrong on either choice, and that part needs no more measurement. **This closes a
+"still unmeasured" item open since the 0.48.55 round** by explaining why it could not be measured, which is
+the answer rather than an obstacle.
+
+## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
+
+**Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
+key · **Severity:** medium (the Atlas leg is the documented half of the tool, and on round thresholds it never
+fires; the author is told `decided` either way) · **Status:** resolved here 2026-12-25, **released in v0.48.62 and rechecked** against 0.48.60 on the same module and snapshot: at `threshold=3.0` the reply now says PHRED 3.0 *"lies inside no scored row's knot interval, so the Atlas was asked nothing … no refinement was skipped"* where 0.48.60 said only *"1 of 1 variant label(s) decided"*; at the straddling 2.8016 it says the run *"was online, and it had no Atlas client because no `ALPHAGENOME_API_KEY` is set"* where 0.48.60 ended *"Recorded as skipped (`offline`)"* and stopped. The 8545ecc3 audit arm holds too: with the row moved to chrY:10000001 nothing is decided, the threshold sentence is correctly absent, and `absent_from_snapshot` is named instead — so the sentence does need a decided row. Answers in `answers_0_48_62.json`; still upstream: the typed key (S271, their RM689) and a row's score and interval (RM658, 0.14), both tracked in `docs/just-dna-format-pending-fixes.md` Asset `assets/avi_knot_straddle`,
+answers in `answers_0_48_60.json`.
+
+**One — the threshold cannot be aimed from our surface.** The docstring says *"With a PHRED `threshold`, only
+the variants whose score interval spans it are asked of the AlphaGenome Atlas"*. On this snapshot
+`avi_knots.parquet` holds 41,474 knots, of which **2,001** have `phred_lo < phred_hi`; the widest of those
+intervals is about **0.0007** PHRED. Every other knot is a point, and a point spans nothing. Measured beside
+it: thresholds 1, 5, 10, 20 and 30 on `assets/longevity_2026` (19 rows, 16 scored alleles) each answered
+`straddling: []`, so no request was ever put and the report said `decided` without saying the threshold could
+not have straddled anything. The threshold that does straddle (2.8016, inside the knot at `raw_score_e5 -230`,
+PHRED 2.80137-2.80194) was found by reading the snapshot's parquet **outside the tool**: `VariantImpactReport`
+returns no score, no knot and no interval, so nothing on the surface leads an author to a number that works.
+What would close it: say in the report (or in `next_step`) that the threshold given lies in no knot's
+interval, and give the author a way to see a row's interval.
+
+**Two — the skip key says `offline` on a run that was not.** With the straddling row, `offline: true` and
+`offline` unset-with-no-key differ in our answer (`unanswered_by_reason` `{"offline": 1}` against
+`{"no_client": 1}`) and in the record's `detail`, but both write `skipped: "offline"` into `verification.json`,
+and our `next_step` ends *"Recorded as skipped (`offline`)"* on both. The typed key is upstream's deliberate
+choice (`just_dna_enricher/alphagenome_check.py`, the comment citing RM242); the sentence that repeats it
+without the discriminator our own field carries is ours. The upstream half is a question for the liaison, not
+an F#.
+
+**What this does not settle:** S256's `variant_impact` half. Both arms write a `detail`, but the control
+refuses the reading — the same four runs on the 0.48.59 copy (enricher 0.13.0, before RM662) produce
+byte-identical `detail` strings, differing only in `producer`. RM662 guards the `ran()` records; these are
+skips, and a skip carried its detail before 0.13.1 too. The `ran()` arm needs an `ALPHAGENOME_API_KEY` and
+stays unmeasured. (First written here as "the half holds"; the control was run afterwards and withdrew it.)
+
+## F329 — the supplement walk tells the author who found files how wide it looked, and the author who found none that it tried `mmc1` "and the next"
+
+**Found:** 2026-12-25 00:45-00:52Z, tester, plugin 0.48.61 (installed copy), own stdio server ·
+**Severity:** low (wording, but at the one decision the tool exists to inform) · **Status:** fixed, **released in v0.48.62 and rechecked** on the same paywalled review (`10.1016/j.fsigen.2023.102870`, 48 s): the sentence now reads *"No file answered under the names we guess for Elsevier (`1-s2.0-S1872497323000455-mmc1` to `…-mmc10`, each under 8 extensions)"*, where 0.48.61 said *"`-mmc1` and the next"* in 51 s. Springer's branch says the same of `{stem}_MOESM1_ESM` to `_MOESM10_ESM`, and **both counts are derived** from `LEADING_WINDOW` and `CANDIDATE_EXTENSIONS` rather than written in prose, so widening the walk cannot leave the sentence behind again. test_an_empty_elsevier_walk_says_how_wide_it_looked, red on HEAD.
+`supplementary.py`, the two `why_not` branches at the Springer and Elsevier pattern rungs. Asset
+`assets/elsevier_supplement_gap`, answers in `answers_empty_walk.json`.
+
+0f899439 widened every numbered walk to ask ten indices before calling an article empty, and updated what the
+author is told — but only on the answer that **found** something. `_PATTERN_BOUND` now reads *"the first 10
+indices are all asked, enumeration stops after two consecutive absent indices once a file answered"*. The
+`why_not` on a `not_determinable` still reads, unchanged:
+
+> No file answered under the names we guess for Elsevier (`1-s2.0-S1872497323000455-mmc1` and the next). That
+> is not evidence the paper has none: look at the article page.
+
+Springer's branch says the same of `{stem}_MOESM1_ESM`. **The author who is told the least is the one who has
+to decide**: whether to go and read the article page by hand. "We tried `mmc1` and the next" and "we asked ten
+indices under eight extensions" are different grounds for that call, and the second is what now happens.
+
+**Measured on a real paywalled review with no PMC copy** (`10.1016/j.fsigen.2023.102870`, the same rung and
+publisher as issue #20), same machine, both releases:
+
+| | 0.48.60 | 0.48.61 |
+|---|---|---|
+| answer | `not_determinable`, no files | `not_determinable`, no files |
+| `why_not` | *"…`-mmc1` and the next"* | **the same sentence** |
+| wall clock | 21 s | **51 s** |
+
+**What those seconds are worth.** The two runs were back to back in one command, 0.48.61 first, so they
+share their conditions; the direction is what the mechanism predicts (ten indices under eight extensions
+against a stop at two). But this box's load ran from about 14 to **228** across the night's probing, so treat
+them as the right order of magnitude and the right sign, not as a benchmark. The claim that matters here is
+the identical sentence, which load cannot affect.
+
+So the run costs 2.4× what it did, spends it on exactly the width the sentence does not mention, and arrives at
+the same words. This is not an argument against the fix — #20 was real and the article there is found now
+(`assets/elsevier_supplement_gap`). It is that the fix's own good news is missing from the branch that needed
+it.
+
+Not a finding, recorded beside it: the cost itself. Ten indices across the candidate extensions is what the
+issue proposed and what the docstring's *"Inventory only — fetches no file"* still honestly describes; nothing
+claims the call is cheap. Worth knowing before a loop over many DOIs.
+
+## F328 — a trace-ledger write our own hook cut mid-character takes `trace_module`'s whole answer, where upstream's compiler names the file and carries on
+
+**Found:** 2026-12-24 23:10-23:25Z, tester, plugin 0.48.60 (installed copy), own stdio server, offline ·
+**Severity:** low (the compile keeps a damaged ledger from travelling, so it stays on the machine that wrote
+it) · **Status:** fixed, released in **v0.48.62**, rechecked 2026-12-25 01:45Z against 0.48.61 on four fixtures. The cut line counts 1 with the other events intact; the complete line and the ASCII-cut line are unchanged. **The fix is wider than its note**: moving the split from `str.splitlines()` to `bytes.splitlines()` also repaired a line carrying `U+2028`, which `json.dumps(ensure_ascii=False)` leaves raw — on 0.48.61 that decision was split in two, counted as 2 unreadable lines and silently absent from `decisions`; on 0.48.62 it arrives whole. So a **whole authored decision that was being lost** now reaches the report, which the changelog claims nothing about. test_an_append_cut_mid_character_is_counted_and_the_rest_still_read, red before.
+Asset `assets/trace_ledger_bad_byte`, answers in `answers_0_48_60.json`.
+
+`TraceReport.unreadable_lines` is described as *"Ledger lines that did not parse; never skipped silently."* A
+line of `logs/trace/*.jsonl` whose bytes do not decode is neither counted nor skipped: `trace_module` raises
+`'utf-8' codec can't decode byte 0xce in position 2870: unexpected end of data`, naming no file, no module and
+no remedy, and the join over every authored row is gone. `read_ledger` reads with `path.read_text("utf-8")`,
+strict.
+
+**The input is our own writer's.** `tracehook` appends each event as
+`json.dumps(event, ensure_ascii=False) + "\n"` — raw UTF-8, not escaped — so any `record_decision` whose
+`why` carries a β, a m², an en dash or an accented name puts multi-byte characters in the line. One such
+decision, written whole, is read fine (the ledger's `decision` count goes 2 → 3). The same write interrupted
+inside its β is what raises.
+
+**One interrupted write, two outcomes, decided by where the cut fell.** Same module, same event, same byte
+count of ledger before it:
+
+| the last append | `unreadable_lines` | the call |
+|---|---|---|
+| completed | 0 | answers, 3 decisions |
+| cut in the line's ASCII head | **1** | answers, the rest intact |
+| cut inside the β | — | **raises**, no answer |
+
+The middle row is the control, and it is the same crash: a cut append is the failure the counter was built
+for, and it only loses the whole report when the cut lands mid-character.
+
+**Upstream reads the same file and keeps its answer.** A compile of that directory succeeds with
+`log_file_not_shipped`: *"logs/trace/2026-11-16-lead.jsonl does not ship with the module: it is not UTF-8 text
+(the first byte that does not decode is at offset 2870)."* — the file, the reason and the offset. This
+repository's own `logscan` reads with `errors="replace"` and a comment saying why. So two readers beside ours
+have a state for this byte and ours has an exception.
+
+**What the compile settles, and what it leaves.** A clean ledger **does** travel: it is written into the
+artifact beside the parquets and `manifest.logs[]` carries its sha256, and `trace_module` reads an artifact
+directory (measured, `decisions` come back; `rows` is empty, there being no authored CSVs there). A **damaged**
+one does not: the compile drops it and `manifest.logs[]` is empty. So this stays on the machine that wrote it,
+which is why it is low — the author who crashed mid-append is the one who loses the trace, and the first
+thing they are likely to run afterwards is the tool that raises.
+
+Same class as F325, which v0.48.61 targets for `logs/authoring.log` in `draft_from_cpic` (unreleased and
+unrechecked as this is written); this is a different file and a different tool, and the narrow guard there
+does not reach it. Blast radius measured, not assumed: `read_ledger`'s two callers are both behind
+`trace_module`, so that one tool is all of it.
+
 ## F326 — `remote_derive`'s plan tells an author to run an interval the same instance has just said it will refuse, and the refusal then sends them to a tool that answers green
 
 **Found:** 2026-12-24 20:29-20:40Z, tester, plugin 0.48.60, installed copy, polygon (registry 0.43.6, alphagenome
 leg open) · **Severity:** medium (the plan is the call an author makes *in order to decide*, and following its
-step costs a refused round trip and then a wrong diagnosis) · **Status:** fixed in main, unreleased (tools/proxy.py: the plan's step keyed on the instance's cap sentence, the 422 note on the argument codes); two tests in tests/test_routing.py, red before. The typed field is the registry's S48.
+step costs a refused round trip and then a wrong diagnosis) · **Status:** fixed, released in **v0.48.61**, rechecked 2026-12-24 23:32-23:40Z on the polygon (registry 0.43.6, `contract_compatible: true`), both halves and the control. The plan at 20,000 bp still ends *"Drop `plan_only` to score the interval"*; at 20,001 bp it ends *"This server scores at most 20,000 bp per request, so split it. A run of this interval is refused there (`expression_interval_too_large`): split the interval into pieces under that cap and plan or run each."* — the instance's advice and ours now agree. The 422 note reads *"refuses this call's arguments and is not about your spec: nothing was sent to be validated"*, measured on three of the four codes (`expression_interval_too_large`, `expression_needs_interval`, `unknown_pass`); the fourth, `plan_needs_expression`, is unreachable through this tool because our own guard refuses `plan_only` without the expression pass first. **The control did not move**: an `invalid_spec` 422 still ends *"`registry_validate` is the tool that reports instead"*, and `registry_validate` on that same directory answers `valid: false` with the identical error — the advice is now given only where it is true, which is what F326 was about. Two tests in tests/test_routing.py, red before. The typed field is the registry's S48.
 `tools/proxy.py::remote_derive`'s. Asset `assets/remote_derive_plan_only` (its 0.48.60 section), answers in
 `answers_0_48_60.json`.
 
@@ -88,7 +249,7 @@ in that file leave `release` null and this check mixes a live answer with a lane
 ## F325 — F324's narrower guard: a `logs/authoring.log` that is not valid UTF-8 now raises out of `draft_from_cpic`, after the draft is written
 
 **Found:** 2026-12-24 11:27-11:28Z, tester, plugin 0.48.60 (format/compiler/enricher 0.13.1), installed copy ·
-**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** fixed in main, unreleased (the dedup read replaces bad bytes; the guard catches a read failure); test_a_log_that_is_not_utf8_is_still_deduped_and_appended, red before.
+**Severity:** low (the input is unusual, and the draft on disk is correct) · **Status:** fixed, released in **v0.48.61**, rechecked 2026-12-24 23:30Z against 0.48.60 as the control (same gene, same injected log, fresh directories): 0.48.61 answers with all five `dropped_positions` and five files on disk where 0.48.60 raises on the same input. The dedup half holds too — a second `draft_from_cpic` into the folder the first left appends nothing (6 lines, 512 bytes, unchanged), so the replaced bytes do not defeat the comparison, and the undecodable line survives on disk untouched. test_a_log_that_is_not_utf8_is_still_deduped_and_appended, red before.
 guard is `tools/passes.py::_trace_dropped`, the read is `tools/cpic_trace.py::log_dropped`. Asset
 `assets/cpic_dropped_positions` (its 0.48.60 section), answers in `draft_from_cpic_0_48_60.json`.
 

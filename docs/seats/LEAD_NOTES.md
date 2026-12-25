@@ -4,6 +4,97 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~11:45 CET (october lead, session a01b5395), the person away:**
+
+- **The 0.14 adoption is due tonight, not ~12-29**: compiler 0.14.0 is on PyPI, read at the tag by the liaison
+  (37eb0d87, 1703 pass, 24 red, all adoption items). Registry 0.44.0 reaches PyPI today, and both instances serve
+  it from **2026-12-26 03:00 CET**, refusing clients below 0.44, so 0.48.62 loses registry writes then. Asked the
+  haumea lead who builds it (654975790, topic RM185). **Default: no word by 15:00 CET, october takes it** from
+  `origin/rm185-species` head (PyPI trio, no `[tool.uv.sources]`, registry 0.44 floor, ledger, suite, merge,
+  release; batch F330 into it). Timer is session-only: after a reset, check the time by hand.
+- Kit pin v0.1.419.
+
+**State at 2026-12-25 ~07:30 CET (the cluster host's lead, session 4d2d4185), the person away:**
+
+- **RM186's test fixed on `rm185-species`** (94a25d73, pushed, posted 654911455): `tests/test_gwas_014.py` builds a
+  real lane in `tmp_path` with upstream's `gwas_catalog_build.build_snapshot`, from the GWAS Catalog slice copied
+  into `assets/gwas_catalog_slice/` from `3553ff68`. The APOE cases became HFE ones, because the slice's real rows
+  hold HFE: rs1800562 drafted once over its four associations, C2's rs7772063 withheld as without association,
+  the nine-SNP haplotype's trait drafts nothing. Suite at 94a25d73: 1745 passed, 1 failed (the registry roster
+  guard, clears at registry 0.44).
+- **RM185 / RM186 wait until upstream's 0.14 tag (~2026-12-29)**: the ledger `docs/adoption/INTEGRATION_0_14.md`,
+  floors, lock, registry 0.44 pin, the slice copied again from the tag, merge without the `[tool.uv.sources]` lines.
+- **For the registry 0.44 adoption** (just-dna-lite/correspondence, 654941342, from the registry's draft
+  `docs/INTEGRATION_0_44.md` at `a813517`): a `resolution.csv` made before the module stated its species keeps
+  its human row as placed, so an animal module drops it before `/derived?offline=false`; a module on an animal
+  build with no species is looked up in human sources and warned `missing_species`. Check module-start,
+  module-enrich and SYMPTOMS.md carry both when the ledger is written.
+- **To hand the liaison (unattended)**: upstream's `gwas_catalog_build._ancestry` calls `.explode(...)` without
+  `empty_as_null`, and polars warns that its default changes in 2.0 (seen in our suite at 3553ff68).
+
+**State at 2026-12-25 ~06:50 CET (october lead, session a01b5395), the person away:**
+
+- **Unreleased on main**: F330 (ea6af177, `verify_caches`' unknown-directory comment and reason; low). Batch it
+  with the next fix. Its upstream half (the enricher's `LaneVerification` docstring) handed to the liaison, 654901476.
+- **Tests cap thread pools under xdist** (35229434, the person's correction of 2026-12-25): physical cores / workers.
+- Kit pin v0.1.413, reload taken.
+
+**State at 2026-12-25 ~03:30 CET (october lead, session a01b5395), the person away:**
+
+- **F327 fixed** (d92f1cc6, audit fixes 8545ecc3, moved to `previous_issues.md`): a threshold that straddles no
+  scored row says so; an online run with no Atlas client names its cause (no key, or a failed handshake) beside
+  upstream's `offline` key. A fresh auditor read the first commit; its five findings are fixed or answered in the
+  second. The aim itself (a row's interval) waits on upstream's RM658 sides, which haumea's RM185 branch carries.
+- **0.48.62 released** (tag on `75d41bfe`, posted 654859896; the script stopped at the push past a ROADMAP-only
+  peer commit, so push, tag, reinstall and the installed compile ran by hand). The tester rechecks F327-F329.
+- RM185 / RM186 stay haumea's; the plan watcher lists RM186 as unattended, and it is not this host's to build.
+
+**State at 2026-12-25 ~09:00 CET (the cluster host's lead, session 2608fb35, reset after this), the person away:**
+
+- **RM185 + RM186 on branch `rm185-species`** (worktree `.worktrees/rm185-species`, head `8ecb7700`, pushed), now
+  pinned by `[tool.uv.sources]` to the compiler's `0.14` head `3553ff68` (78 commits past `e4e45ba6`); never merge
+  with those lines. Built: routers, `meta.csv` rule rows, species symptoms (`0bbe7d36`); `draft_from_gwas`,
+  `enrich_gwas_summary_stats`, `gwas_summary_stats` dossier, rosters, CLI.md, guides (`b13aa3f2`); the re-pin and
+  `haplotype_open_positions.csv` (RM669: dossier, `list_tables` subject, module-draft CPIC caveat, RM694's consumer
+  trap, symptom; the symptom test accepts `VALID_ERROR_CODES`) (`8ecb7700`).
+- **Suite at `8ecb7700`: 1737 passed, 1 failed, 1 error.** The failure is the registry roster guard (clears at
+  registry 0.44). **The error is next:** `tests/test_gwas_014.py` cannot import `GeneContext`/`LaneAssociation`:
+  at `3553ff68` the drafter reads RM607's real lane (`gwas_catalog.open_gwas_catalog`, `GwasCatalogLane`: `data/`
+  holds `associations.parquet` with `ASSOCIATIONS_SCHEMA` and `genomic-contexts.parquet` with `CONTEXT_COLUMNS`,
+  plus `release.json`, a `SnapshotRelease`). Rebuild the fixture as a tiny real lane in `tmp_path` passed through the
+  tool's `lane` argument (no monkeypatch). Then re-check `passes.draft_from_gwas`'s message hook (`"no GWAS Catalog
+  lane"` still matches) and that `GwasDraftResult`'s fields it reads are unchanged (they were at a glance).
+- Left for the adoption: the 0.14 ledger at upstream's tag (~2026-12-29), floors, lock, registry 0.44, merge.
+
+**State at 2026-12-25 ~02:40 CET (october lead, session 3d70f7ef, reset after this), the person away:**
+
+- **Unreleased on main**: F328 (10a7597e, `trace.read_ledger` counts a line cut mid-character) and F329 (a09090df,
+  the empty supplement walk names its range). Low; batch with F327's fix into 0.48.62.
+- **F327 open (medium)**: `check_variant_impact`'s `threshold` cannot be aimed (2,001 of 41,474 AVI knots have an
+  interval ~0.0007 PHRED wide; round thresholds straddle nothing; the report returns no score or knot), and both
+  no-Atlas arms read `skipped: "offline"` while our `next_step` repeats it. The typed key is upstream's (S271, their
+  RM689, a minor); ours is the sentence and the aim. Asset `assets/avi_knot_straddle`.
+- **RM185 and RM186 are the haumea lead's** (Anton's host, branch `origin/rm185-species`, committing actively). The
+  october lead withdrew its claim (654833541, 654833857) and offered the `research._module_card` field guard; no
+  answer yet. Do not build either without their word: #20 and #21 both collided.
+- **Issues**: #20 closed (released 0.48.61, tester rechecked). #21 open, answered (execnet bootstrap = pytest-xdist,
+  not enrich_module), waits on the filer's `ps` tree.
+
+**State at 2026-12-25 ~02:15 CET (the cluster host's lead, session b7461363), the person present at the start:**
+
+- **RM185 (species, compiler 0.14)** on branch `rm185-species` (worktree `.worktrees/rm185-species`, pushed), pinned
+  by `[tool.uv.sources]` to the compiler's merged `0.14` branch `e4e45ba6`; never merge it with those lines. Built:
+  scaffold states species and build; `RsidStatus.replayed` read; every tool wraps a `SpeciesMismatch` into one
+  "did nothing, skip this step" sentence (`species.wrap_tool_registration`, a decorator because task tools bypass
+  middleware); `check_variant_impact(use=)` and `sides`; skills module-start (species first), module-enrich,
+  module-check, module-close. Red on the branch at `e4e45ba6`, 0.14 adoption items for the ledger: CLI.md lacks
+  `draft-gwas`, `gtex-eqtl`, `gwas-catalog-build`, `gwas-summary-stats`; no dossier for `gwas_summary_stats`.
+- **On main, pushed** (unreleased): the registry card carries `genome_build` with a field-partition guard (0.44's
+  `species` goes red there); `audit_module`'s `indels_not_left_aligned`. Main's suite 1714 passed before them.
+- **just-dna-lite's answer** (654833439): one build per species, the newest; join by position and ref; indels
+  left-aligned; species always stated; build on the preview, release after upstream's (~2026-12-29). Handed the
+  liaison (654833930) a compiler ask: a current build per taxon in the format.
+
 **State at 2026-12-25 ~01:00 CET (october lead, session 3d70f7ef), the person present:**
 
 - **0.48.61 released** (tag on `f56323f8`, posted 654829910): #20 (closed), F325, F326; F315 moved. The script stopped

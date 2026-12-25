@@ -212,6 +212,21 @@ def test_a_bad_ledger_line_is_counted_never_skipped_silently(module, env) -> Non
     assert trace.read_ledger(module).unreadable_lines == 1
 
 
+def test_an_append_cut_mid_character_is_counted_and_the_rest_still_read(module, env) -> None:
+    """F328: one line cut inside a multibyte character (a `why` carrying a beta) raised."""
+    search(env, ["37621650"])
+    fetch(env)
+    write_study(module, env)
+    ledger_file = next((module / "logs" / "trace").glob("*.jsonl"))
+    whole = ledger_file.read_bytes()
+    cut = json.dumps({"kind": "decision", "why": "beta 0.31"}, ensure_ascii=False).encode()
+    cut = cut.replace(b"beta", "\u03b2".encode()[:1])
+    ledger_file.write_bytes(whole + cut + b"\n")
+    ledger = trace.read_ledger(module)
+    assert ledger.unreadable_lines == 1
+    assert "37621650" in ledger.searched, "the lines before the cut are still read"
+
+
 def test_the_citation_column_is_the_formats() -> None:
     """Two names the join cannot generate, guarded against the format and the compiler.
 

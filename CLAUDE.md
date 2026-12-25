@@ -289,6 +289,10 @@ claude --plugin-dir .
 uv run manuscript manuscript                   # paper → .md + .pdf (§8)
 ```
 
+Under xdist, `tests/conftest.py`'s `pytest_configure` caps each worker's thread pools (polars, rayon, OpenMP,
+BLAS, tokio) at physical cores / workers / 2 unless the variable is already set (the person, 2026-12-25: "Scale
+threads to real cores number", then halved for agents' stacked runs); `tests/test_thread_pools.py` checks polars took it.
+
 `just` is not installed on this box; read the `justfile` for recipes, don't invoke it (re-check with
 `just --version`). **Always run `uv run pytest` and `uv run ruff check .` after changing code.** Before a commit,
 `scripts/commit_check.sh PATH...` runs ruff on the paths and prints what each changes against HEAD.

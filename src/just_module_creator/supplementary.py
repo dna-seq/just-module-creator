@@ -1010,7 +1010,9 @@ def inventory(
             f"{publisher}'s file host could not be reached."
             if cut_short
             else f"No file answered under the names we guess for {publisher} "
-            f"({stem}_MOESM1_ESM and the next). That is not evidence the paper has none: look at "
+            f"({stem}_MOESM1_ESM to {stem}_MOESM{LEADING_WINDOW}_ESM, each under "
+            f"{len(CANDIDATE_EXTENSIONS)} extensions). That is not evidence the paper has none: "
+            "look at "
             "the article page."
         ),
     )
@@ -1169,7 +1171,9 @@ def _elsevier_inventory(
             f"{publisher}'s file host could not be reached."
             if cut_short
             else f"No file answered under the names we guess for {publisher} "
-            f"(1-s2.0-{pii}-mmc1 and the next). That is not evidence the paper has none: look at "
+            f"(1-s2.0-{pii}-mmc1 to 1-s2.0-{pii}-mmc{LEADING_WINDOW}, each under "
+            f"{len(CANDIDATE_EXTENSIONS)} extensions). That is not evidence the paper has none: "
+            "look at "
             "the article page."
         ),
     )
