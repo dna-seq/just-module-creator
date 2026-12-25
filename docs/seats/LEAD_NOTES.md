@@ -43,23 +43,15 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   release; batch F330 into it). Timer is session-only: after a reset, check the time by hand.
 - Kit pin v0.1.419.
 
-**State at 2026-12-25 ~07:30 CET (the cluster host's lead, session 4d2d4185), the person away:**
+**State at 2026-12-26 ~00:20 CET (the cluster host's lead, session 4d2d4185), the person away:**
 
-- **RM186's test fixed on `rm185-species`** (94a25d73, pushed, posted 654911455): `tests/test_gwas_014.py` builds a
-  real lane in `tmp_path` with upstream's `gwas_catalog_build.build_snapshot`, from the GWAS Catalog slice copied
-  into `assets/gwas_catalog_slice/` from `3553ff68`. The APOE cases became HFE ones, because the slice's real rows
-  hold HFE: rs1800562 drafted once over its four associations, C2's rs7772063 withheld as without association,
-  the nine-SNP haplotype's trait drafts nothing. Suite at 94a25d73: 1745 passed, 1 failed (the registry roster
-  guard, clears at registry 0.44).
-- **RM185 / RM186 wait until upstream's 0.14 tag (~2026-12-29)**: the ledger `docs/adoption/INTEGRATION_0_14.md`,
-  floors, lock, registry 0.44 pin, the slice copied again from the tag, merge without the `[tool.uv.sources]` lines.
-- **For the registry 0.44 adoption** (just-dna-lite/correspondence, 654941342, from the registry's draft
-  `docs/INTEGRATION_0_44.md` at `a813517`): a `resolution.csv` made before the module stated its species keeps
-  its human row as placed, so an animal module drops it before `/derived?offline=false`; a module on an animal
-  build with no species is looked up in human sources and warned `missing_species`. Check module-start,
-  module-enrich and SYMPTOMS.md carry both when the ledger is written.
-- **To hand the liaison (unattended)**: upstream's `gwas_catalog_build._ancestry` calls `.explode(...)` without
-  `empty_as_null`, and polars warns that its default changes in 2.0 (seen in our suite at 3553ff68).
+- **The 0.14 adoption shipped as 0.48.63** (october lead, b8da4b55; issue #22 closed by it). `rm185-species`,
+  with the real-lane GWAS test (94a25d73), is in main; its worktree here is removed. Daily line posted
+  (655130238).
+- **Still owed, `unattended`**: upstream's `gwas_catalog_build.py` at v0.14.1 line 252 calls `.explode(_CATEGORY)`
+  without `empty_as_null` (polars 2.0 default change; line 285 passes it). For the liaison to file in
+  `../just-dna-format/docs/CONSUMER_SUGGESTIONS.md`; no liaison account answers on this machine, so it waits here.
+- Kit pin v0.8.7 (untracked `.claude/settings.local.json`).
 
 **State at 2026-12-25 ~06:50 CET (october lead, session a01b5395), the person away:**
 
