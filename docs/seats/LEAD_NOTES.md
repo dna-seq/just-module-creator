@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~02:15 CET (the cluster host's lead, session b7461363), the person present at the start:**
+
+- **RM185 (species, compiler 0.14)** on branch `rm185-species` (worktree `.worktrees/rm185-species`, pushed), pinned
+  by `[tool.uv.sources]` to the compiler's merged `0.14` branch `e4e45ba6`; never merge it with those lines. Built:
+  scaffold states species and build; `RsidStatus.replayed` read; every tool wraps a `SpeciesMismatch` into one
+  "did nothing, skip this step" sentence (`species.wrap_tool_registration`, a decorator because task tools bypass
+  middleware); `check_variant_impact(use=)` and `sides`; skills module-start (species first), module-enrich,
+  module-check, module-close. Red on the branch at `e4e45ba6`, 0.14 adoption items for the ledger: CLI.md lacks
+  `draft-gwas`, `gtex-eqtl`, `gwas-catalog-build`, `gwas-summary-stats`; no dossier for `gwas_summary_stats`.
+- **On main, pushed** (unreleased): the registry card carries `genome_build` with a field-partition guard (0.44's
+  `species` goes red there); `audit_module`'s `indels_not_left_aligned`. Main's suite 1714 passed before them.
+- **just-dna-lite's answer** (654833439): one build per species, the newest; join by position and ref; indels
+  left-aligned; species always stated; build on the preview, release after upstream's (~2026-12-29). Handed the
+  liaison (654833930) a compiler ask: a current build per taxon in the format.
+
 **State at 2026-12-25 ~01:00 CET (october lead, session 3d70f7ef), the person present:**
 
 - **0.48.61 released** (tag on `f56323f8`, posted 654829910): #20 (closed), F325, F326; F315 moved. The script stopped
