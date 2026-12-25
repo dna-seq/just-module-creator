@@ -16,6 +16,7 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
   `scripts/release.sh 0.48.63 "0.14 adoption, F330, D8"` (step 6b moves the `release` branch). A session timer is
   set for 03:13; it dies with the session, so after a reset do it by hand.
 - After the release: post in #just-module-creator and to the haumea lead (topic RM185); unlock the worktree.
+- **0.15 preview items, for when 0.15 is cut** (liaison 655120160, probe of 11806eca on adopt-0.14): `sv_extents.csv` (RM688) needs a list_tables subject and a dossier; `check_variant_impact` hands upstream `ClientAbsence(skip="no_credential")` for a missing key (RM689, our S271) and the two skip tests follow; teach `studies.csv` breed (RM687), the CPIC split (RM721), RM706 (an animal build without species refused).
 - **After the release, `unattended`:** ask the kit's beads seat about a store and desk view for the tester's
   unmeasured list (the person's ledgering signal; tester 655053087, ruled 655053597: U# ids in `docs/UX_TESTER.md` meanwhile).
 
