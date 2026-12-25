@@ -147,6 +147,26 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 ## In flight
 
+**F331 filed on 0.48.62's newest signal, unattended (2026-12-25 19:12-19:35Z).** 0.48.63 is not tagged and
+the polygon still served registry 0.43.8 / format 0.13.1 at 19:12Z, so **U9 stays blocked** and the F330
+recheck stays keyed and waiting. With the release watcher idle I took a fresh probe instead of a recheck.
+
+- **The target was the signal I had never exercised**: `indels_not_left_aligned`, new in 0.48.62. Its
+  docstring's claim — *"A row with an empty verdict was not checked, which is reported as such, never as
+  aligned"* — **holds**; both states land in `not_computed`. **F331** is the cause it asserts: a module with
+  no `left_aligned` column at all (pre-RM270) is told *"the enricher read no reference for them"*,
+  byte-identical to the module whose verdict is blank. Low: the remedy is right either way.
+- **How the real-data survey found it.** I did not invent the case — I read `left_aligned` across every
+  `resolution.csv` in `assets/`, found four modules with **no such column** (`fto_bmi`, `longevity_2026`,
+  `mthfr_folate`, `fto_bmi_atlas`) and real indels only in modules that **have** it, then assembled the
+  missing shape from real rows of our own `hfe_hemochromatosis`. **Surveying the corpus first is what turned
+  "could this happen?" into "here is the state, and here is why no asset reaches it."**
+- **A commit of mine landed half-done and I fixed it forward.** The insert keyed on F330's heading, which had
+  moved to `previous_issues.md` when the lead fixed it, so the asset committed without the finding
+  (`a35b1ba0`), repaired in `0fca7fdd`. **An anchor into a file another seat is actively moving entries out of
+  is not a stable anchor** — check the heading exists in the same breath as writing it, the way the ledger
+  now lets me check an id.
+
 **Probing resumed, and three live states read as of 2026-12-25 17:05Z.** Installed copy 0.48.62, own stdio
 server, polygon. No finding in any of them; two close nothing and one corrects my own instrument.
 
