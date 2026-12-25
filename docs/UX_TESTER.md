@@ -125,7 +125,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 | id | the item | waits on | why it is not merely undone |
 |---|---|---|---|
-| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
+| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` — **0.48.63 does not unblock it**: the new `use` gate adds a *keyless* refusal (`not_permitted`), which is a skip, and `ran()` is still only reached by a real Atlas call | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
 | **U2** | the gnomAD live leg answering `open: true` | the registry operator (`REGISTRY_HINT_ALLOW_GNOMAD`) | Not ours to open. Re-read **2026-12-25 17:05Z**: still `open: false`, same reason; `alphagenome` open. |
 | **U3** | the registry `stale` lane state | a lane whose snapshot no longer matches its **parents** | **Not** `release_differs`, which is measured (four lanes, 2026-12-25). Upstream's `LaneStatus.stale` is a different state and I nearly logged it as closed. |
 | **U4** | `verify_caches`' **manifest** route, `differs` arm | a way to alter one byte of a 27 GB Ensembl lane | The *path* route's `differs` is measured by copy-and-flip; that does not scale here, and the manifest route supplies the reference differently (entry `size` + `sha256`), so the measured arm does not stand in for it. |
@@ -144,6 +144,35 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | id | the item | closed by |
 |---|---|---|
 | **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
+
+## Keyed for 0.48.63 — the 0.14 adoption, run these rather than read them
+
+The release the lead is cutting after the polygon moves carries **85 files, ~5,160 insertions**: non-human
+modules, a GWAS drafting pair, a licence gate on the Atlas, a new table, and my F330 and F331. Written now so
+the next session runs instead of reading, each item **keyed to the claim it must break**, as the F326 recheck
+was.
+
+1. **F330** (`ea6af177`, already on main) — the `looked_in` arm. Its asset carries the five permission states;
+   the fix should change the *comment and the reason*, so the recheck is that the arm's text no longer claims
+   a failed lookup leaves the directory unknown, not that a new state appeared.
+2. **F331** (`9bd0a4e1`, on `adopt-0.14`) — claim: *"the header tells a pre-RM270 table from a blank
+   verdict"*. `assets/audit_indel_verdict_era` carries the three fixtures; the two messages must stop being
+   byte-identical, and the **blank-verdict** one must keep saying the reference was unread.
+3. **`check_variant_impact`'s `use` gate** — claim: *"`commercial` is refused before any Atlas query"* and
+   *"without it a straddling variant stays straddling, with the reason `not_permitted`"*. **Reachable without
+   a key**, unlike U1: `assets/avi_knot_straddle` with `threshold=2.8016` is the straddling row already built.
+   Attack: does `unanswered_by_reason` now distinguish `not_permitted` from `no_client`, and does the
+   `licensing.csv`-declared path really override `unstated`?
+4. **The species surface** (RM185) — claim: a human-only pass refuses for a non-human module
+   (`pass_species.require_species`), and `enrich`/`check`/`close` say what changes. Attack the D4 condition a
+   tester can test: **is a non-human module reachable end to end from the routers**, or does the surface name
+   species while a step still assumes human? `species_mismatch` is the other half.
+5. **`draft_from_gwas` / `enrich_gwas_summary_stats`** (RM186) — new drafting surface, so the parity rules
+   apply: a corpus-sized tool must state its cost in the docstring, and the taught workflow must name it.
+6. **`haplotype_open_positions.csv`** — a new table. D4's third condition: reachable from `create-module`'s
+   entry points and `module-101`, not only from its dossier.
+7. **The Atlas licence refusal and `errors_summary`** — a refusal must not produce a convincing-looking
+   artifact instead of an honest gap.
 
 ## In flight
 
