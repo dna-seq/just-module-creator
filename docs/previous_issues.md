@@ -6,6 +6,42 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F331 — a module that predates the `left_aligned` column is told the enricher "read no reference" for its indels
+
+**Found:** 2026-12-25 19:20-19:30Z, tester, plugin 0.48.62 (installed copy), own stdio server, offline ·
+**Severity:** low (the remedy it gives is right; the diagnosis sends the author after the wrong thing) ·
+**Status:** Fixed on branch adopt-0.14, ships in 0.48.63: a resolution.csv with no left_aligned column is told it predates format RM270's verdict, and enrich_module adds it; a blank verdict keeps its own sentence Asset `assets/audit_indel_verdict_era`,
+answers in `answers_0_48_62.json`.
+
+The signal's docstring claims *"A row with an empty verdict was not checked, which is reported as such, never
+as aligned"*, and **that half holds**: both states land in `not_computed`, never in `clear`. What does not
+hold is the cause it asserts. A `resolution.csv` **with no `left_aligned` column at all** — a module drafted
+before format RM270 added the verdict — gets this, byte-identical to the module whose verdict is merely
+blank:
+
+> 2 of 2 indel(s) carry no left_aligned verdict (rs1199530060, rs765804978): the enricher read no reference
+> for them, so whether they are left-aligned is unknown. enrich_module with the reference reachable (or
+> sequence_uri) writes the verdict
+
+No reference was ever sought for that module. Measured on this repository's own
+`assets/reference_examples/hfe_hemochromatosis` (real rows, two real indels) in three states: column present
+and `true` → `clear`; column **absent** → the message above; column present and **blank** → the same message.
+The second is true of the third case and false of the second.
+
+**The distinction is available and unused**: `left_aligned` is field 20 of the header when present, so "the
+column is not there" and "the cell is empty" are separable before a row is read.
+
+**Why it is worth a line rather than a shrug.** The owner's standing preference for a module being brought
+forward is *"Don't say 'broken' to user — say: needs this this and this decision to work in latest"*, and this
+plugin's `to_current_state` stance exists to carry older modules forward. This is the place that misreads the
+era: the author is sent to look at a cache or a `sequence_uri` that was never the problem, when what they
+have is a module that needs re-enriching to gain a column. **The remedy is right either way** —
+`enrich_module` writes the verdict and adds the column — so the cost is the diagnosis, not the action.
+
+**Not settled**: whether any published module is in this state. The four pre-RM270 modules here lack the
+column but none carries an indel, so none reaches the signal; the fixture is the real shape assembled from
+real rows, not a module found in the wild.
+
 ## F330 — `verify_caches`' unknown-directory arm is never reached, and the comment keeping it reads upstream's contract backwards
 
 **Found:** 2026-12-25 04:59-05:10Z, tester, plugin 0.48.62 (installed copy), own stdio server, offline ·

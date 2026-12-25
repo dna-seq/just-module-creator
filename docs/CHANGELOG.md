@@ -29,6 +29,10 @@ on our side, so agents in sibling repos are not surprised.
     in a supplement reads `quote_source: supplement` (RM496); the dry run reads 0.44's declined species,
     spellable deletions and stored rsID answers; `registry_caches` shows the terms each lane is read under.
     `SYMPTOMS.md` covers the new warning and error codes; the reference examples are copied again from `v0.14.1`.
+- **`audit_module` tells an out-of-date table from an unread reference (F331)**: a `resolution.csv` written
+  before format RM270 has no `left_aligned` column, and `indels_not_left_aligned` told its author the enricher
+  "read no reference" for the indels, sending them to a cache that was never the cause. It now says the table
+  predates the verdict and that `enrich_module` adds it; a blank verdict keeps its own sentence.
 - **Codex installs from the `release` branch (D8, desk #838)**: the README adds the marketplace with `--ref release`,
   and `scripts/release.sh` fast-forwards that branch to each tag, so Codex replaces the plugin (and cancels the
   `/hooks` approval behind the provenance log) at most once per release instead of at every push to `main`. Added
