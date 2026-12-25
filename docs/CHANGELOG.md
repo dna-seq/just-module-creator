@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **An empty supplement walk says how wide it looked (F329)**: after #20 the Springer and Elsevier pattern rungs ask
+  ten indices under every candidate extension, but a `not_determinable` answer still said it tried the first name
+  "and the next"; it now names the range and the extension count, the grounds an author weighs before reading the
+  article page by hand.
 - **`trace_module` counts a ledger line cut mid-character instead of raising (F328)**: `logs/trace/*.jsonl` was
   read as strict UTF-8 whole, so one append cut inside a multibyte character (a `why` carrying a β) lost the join
   over every authored row; that line now counts in `unreadable_lines`, as a line that is not JSON always did.

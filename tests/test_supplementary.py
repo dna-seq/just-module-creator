@@ -1624,6 +1624,19 @@ def test_an_elsevier_paper_with_no_files_asks_only_the_leading_window(monkeypatc
     assert not any(f"-mmc{S.LEADING_WINDOW + 1}." in url for url in asked)
 
 
+def test_an_empty_elsevier_walk_says_how_wide_it_looked(monkeypatch) -> None:
+    """F329: the empty answer said `mmc1` "and the next" while the walk asked ten indices."""
+    probe = _host({}, monkeypatch)
+    result = S.inventory(
+        doi=_NETHANDER, xml=None, xml_base_url=None, probe=probe,
+        elsevier_pii=lambda _d: _NETHANDER_PII,
+    )
+    assert result.verdict == "not_determinable"
+    assert f"-mmc1 to 1-s2.0-{_NETHANDER_PII}-mmc{S.LEADING_WINDOW}" in result.why_not
+    assert f"{len(S.CANDIDATE_EXTENSIONS)} extensions" in result.why_not
+    assert "and the next" not in result.why_not
+
+
 def test_an_elsevier_paper_without_a_pii_is_a_gap_never_an_absence(monkeypatch) -> None:
     probe = _host({}, monkeypatch)
     result = S.inventory(

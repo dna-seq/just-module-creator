@@ -14,45 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F329 — the supplement walk tells the author who found files how wide it looked, and the author who found none that it tried `mmc1` "and the next"
-
-**Found:** 2026-12-25 00:45-00:52Z, tester, plugin 0.48.61 (installed copy), own stdio server ·
-**Severity:** low (wording, but at the one decision the tool exists to inform) · **Status:** open, ours —
-`supplementary.py`, the two `why_not` branches at the Springer and Elsevier pattern rungs. Asset
-`assets/elsevier_supplement_gap`, answers in `answers_empty_walk.json`.
-
-0f899439 widened every numbered walk to ask ten indices before calling an article empty, and updated what the
-author is told — but only on the answer that **found** something. `_PATTERN_BOUND` now reads *"the first 10
-indices are all asked, enumeration stops after two consecutive absent indices once a file answered"*. The
-`why_not` on a `not_determinable` still reads, unchanged:
-
-> No file answered under the names we guess for Elsevier (`1-s2.0-S1872497323000455-mmc1` and the next). That
-> is not evidence the paper has none: look at the article page.
-
-Springer's branch says the same of `{stem}_MOESM1_ESM`. **The author who is told the least is the one who has
-to decide**: whether to go and read the article page by hand. "We tried `mmc1` and the next" and "we asked ten
-indices under eight extensions" are different grounds for that call, and the second is what now happens.
-
-**Measured on a real paywalled review with no PMC copy** (`10.1016/j.fsigen.2023.102870`, the same rung and
-publisher as issue #20), same machine, both releases:
-
-| | 0.48.60 | 0.48.61 |
-|---|---|---|
-| answer | `not_determinable`, no files | `not_determinable`, no files |
-| `why_not` | *"…`-mmc1` and the next"* | **the same sentence** |
-| wall clock | 21 s | **51 s** |
-
-So the run costs 2.4× what it did, spends it on exactly the width the sentence does not mention, and arrives at
-the same words. This is not an argument against the fix — #20 was real and the article there is found now
-(`assets/elsevier_supplement_gap`). It is that the fix's own good news is missing from the branch that needed
-it.
-
-Not a finding, recorded beside it: the cost itself. Ten indices across the candidate extensions is what the
-issue proposed and what the docstring's *"Inventory only — fetches no file"* still honestly describes; nothing
-claims the call is cheap. Worth knowing before a loop over many DOIs.
-
----
-
 ## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
 
 **Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas
