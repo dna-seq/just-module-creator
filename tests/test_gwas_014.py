@@ -1,82 +1,63 @@
 """RM186: 0.14's GWAS drafter and summary-statistics pass, through the in-memory client.
 
-The drafter reads a lane behind upstream's `GwasLane` seam; these tests hand it a lane built here
-(the data source, not the transformation) and let upstream's drafter and `gwas` pass run for real.
+The lane is a real one: upstream's own builder (`gwas_catalog_build.build_snapshot`) builds it in
+`tmp_path` from `assets/gwas_catalog_slice/`, a slice of the GWAS Catalog's 2026-11-19 release that
+upstream keeps for its reader's tests, and the tool reads it through its `lane` argument. Nothing is
+patched: upstream's reader, drafter and `gwas` pass run as an author's call runs them.
+
+Expected values are read off the slice's own rows, never typed as counts.
 """
 
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+import json
 from pathlib import Path
 
+import polars as pl
 import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
-from just_dna_enricher import gwas_draft
-from just_dna_enricher.gwas_draft import GeneContext, LaneAssociation
-from pydantic.config import JsonDict
+from just_dna_enricher import gwas_catalog_build
 
-#: APOE's two defining SNPs, both inside the gene, and a haplotype association joining them.
-_RS429358 = "rs429358"
-_RS7412 = "rs7412"
-_ALZHEIMER = "MONDO_0004975"
-
-
-@dataclass
-class _Client:
-    """The `gwas` pass's client over this lane: one empty page per rsID, the Catalog's empty
-    answer."""
-
-    records: dict[str, list[JsonDict]] = field(default_factory=dict)
-
-    def release(self) -> str | None:
-        return "2026-12-01"
-
-    def association_pages(self, rsid: str) -> list[list[JsonDict]]:
-        return [self.records.get(rsid, [])]
-
-    def follow(self, url: str) -> JsonDict:
-        return {}
-
-    def study_ancestries_url(self, accession: str) -> str:
-        return accession
-
-    @property
-    def size_refusals(self) -> int:
-        return 0
-
-    def close(self) -> None:
-        """Nothing to release."""
+_SLICE = Path(__file__).resolve().parent.parent / "assets" / "gwas_catalog_slice"
+#: The slice's release folder date; the builder reads the label off the folder's path.
+_RELEASE = ("2026", "11", "19")
+#: HFE's C282Y, the one rsID inside HFE by Ensembl's mapping in the slice.
+_RS1800562 = "rs1800562"
+#: C2's rsID in the slice: a genomic context and no association.
+_RS7772063 = "rs7772063"
+#: The trait of the slice's one haplotype association (nine SNPs).
+_HAPLOTYPE_TRAIT = "HP_0001873"
+_SNP_LINK = "/single-nucleotide-polymorphisms/"
 
 
-class _Lane:
-    release = "2026-12-01"
+def _associations() -> list[dict]:
+    return json.loads((_SLICE / "parquet_associations.json").read_text())
 
-    def gene_contexts(self, gene: str) -> list[GeneContext]:
-        if gene.upper() != "APOE":
-            return []
-        return [
-            GeneContext(_RS429358, "APOE", is_intergenic=False, is_closest_gene=True),
-            GeneContext(_RS7412, "APOE", is_intergenic=False, is_closest_gene=True),
-        ]
 
-    def rsid_contexts(self, rsids: Sequence[str]) -> list[GeneContext]:
-        return [c for c in self.gene_contexts("APOE") if c.rsid in rsids]
+def _linked(record: dict) -> set[str]:
+    return {link["href"].rsplit(_SNP_LINK, 1)[-1] for link in record["_links"]["snp"]}
 
-    def associations_for_rsids(self, rsids: Sequence[str]) -> list[LaneAssociation]:
-        return [a for a in self._all() if set(a.rsids) & set(rsids)]
 
-    def associations_for_trait(self, efo_id: str) -> list[LaneAssociation]:
-        return [a for a in self._all() if efo_id in a.efo_ids]
-
-    def pass_client(self, rsids: Sequence[str]) -> _Client:
-        return _Client()
-
-    @staticmethod
-    def _all() -> list[LaneAssociation]:
-        return [
-            LaneAssociation("1", (_RS429358,), (_ALZHEIMER,), 1e-300, multi_snp=False),
-            LaneAssociation("2", (_RS429358, _RS7412), (_ALZHEIMER,), 1e-50, multi_snp=True),
-        ]
+@pytest.fixture
+def lane(tmp_path: Path) -> Path:
+    """The slice laid out as EBI publishes a release, then built by upstream's builder."""
+    folder = tmp_path.joinpath("release", *_RELEASE)
+    parquet = folder / "experimental" / "parquet"
+    parquet.mkdir(parents=True)
+    pl.DataFrame(_associations(), infer_schema_length=None).write_parquet(
+        parquet / "associations.parquet"
+    )
+    contexts = json.loads((_SLICE / "genomic-contexts.json").read_text())
+    pl.DataFrame(contexts, infer_schema_length=None).write_parquet(
+        parquet / "genomic-contexts.parquet"
+    )
+    (folder / "gwas-catalog-ancestry.tsv").write_bytes(
+        (_SLICE / "gwas-catalog-ancestry.tsv").read_bytes()
+    )
+    built = tmp_path / "gwas_catalog"
+    assert gwas_catalog_build.build_snapshot(built, source=folder) == (
+        f"gwas_catalog_{'-'.join(_RELEASE)}"
+    )
+    return built
 
 
 def _spec(tmp_path: Path) -> Path:
@@ -85,79 +66,83 @@ def _spec(tmp_path: Path) -> Path:
     (spec_dir / "module_spec.yaml").write_text(
         "schema_version: '1.0'\n"
         "module:\n"
-        "  name: apoe_gwas\n"
-        "  title: APOE GWAS loci\n"
-        "  description: APOE variants the GWAS Catalog associates with traits.\n"
-        "  report_title: APOE GWAS loci\n"
+        "  name: hfe_gwas\n"
+        "  title: HFE GWAS loci\n"
+        "  description: HFE variants the GWAS Catalog associates with traits.\n"
+        "  report_title: HFE GWAS loci\n"
         "species: 9606\n"
         "genome_build: GRCh38\n"
     )
     return spec_dir
 
 
-@pytest.fixture
-def lane(monkeypatch) -> _Lane:
-    built = _Lane()
-    monkeypatch.setattr(gwas_draft, "open_gwas_lane", lambda reference=None: built)
-    return built
-
-
-async def test_a_gene_draft_stubs_identity_and_withholds_the_haplotype(
-    make_client, tmp_path: Path, lane: _Lane
-) -> None:
-    """Only rs429358 has a single-variant association; the haplotype association drafts nothing."""
-    spec_dir = _spec(tmp_path)
+async def _draft(make_client, spec_dir: Path, lane: Path, **subject: object):
     async with make_client(offline_settings()) as client:
-        result = (
+        return (
             await client.call_tool(
                 "draft_from_gwas",
-                {
-                    "spec_dir": str(spec_dir),
-                    "gene": "APOE",
-                    "use": "non_commercial",
-                    "dry_run": True,
-                },
+                {"spec_dir": str(spec_dir), "use": "non_commercial", "lane": str(lane), **subject},
             )
         ).data
+
+
+async def test_a_gene_draft_stubs_the_variant_inside_it(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    """HFE drafts rs1800562 once, however many of the slice's associations link it."""
+    spec_dir = _spec(tmp_path)
+    linking = [a for a in _associations() if _RS1800562 in _linked(a)]
+    assert len(linking) > 1, "the slice must hold several associations for one rsID"
+    result = await _draft(make_client, spec_dir, lane, gene="HFE", dry_run=True)
     assert result.source == "gwas_catalog"
     assert [(t.csv, t.added) for t in result.tables] == [("variants.csv", 1)]
-    assert result.withheld == {"multi_snp": 1, "without_association": 1}
-    assert result.candidates == 2
+    assert result.candidates == len(linking)
+    assert not result.withheld, result.withheld
     assert not (spec_dir / "variants.csv").exists(), "a dry run writes nothing"
 
 
-async def test_an_applied_draft_writes_stubs_then_runs_the_pass(
-    make_client, tmp_path: Path, lane: _Lane
+async def test_a_variant_with_no_association_is_withheld(
+    make_client, tmp_path: Path, lane: Path
 ) -> None:
-    """The stub carries rsid and gene only, and the pass records the Catalog's empty answer."""
+    """C2's rsID has a genomic context and no association at this release: no stub, counted."""
+    assert not [a for a in _associations() if _RS7772063 in _linked(a)]
+    result = await _draft(make_client, _spec(tmp_path), lane, gene="C2", dry_run=True)
+    assert result.withheld == {"without_association": 1}
+    assert not [t for t in result.tables if t.added]
+
+
+async def test_a_haplotype_association_drafts_nothing(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    haplotypes = [
+        a
+        for a in _associations()
+        if a["multi_snp_haplotype"] and _HAPLOTYPE_TRAIT in {t["efo_id"] for t in a["efo_traits"]}
+    ]
+    assert len(haplotypes) == 1 and len(_linked(haplotypes[0])) > 1
+    result = await _draft(make_client, _spec(tmp_path), lane, trait=_HAPLOTYPE_TRAIT, dry_run=True)
+    assert result.withheld.get("multi_snp") == 1
+    assert not [t for t in result.tables if t.added]
+
+
+async def test_an_applied_draft_writes_stubs_then_runs_the_pass(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    """The stub carries rsid and gene only, and the pass writes the rsID's effects from the lane."""
     spec_dir = _spec(tmp_path)
-    async with make_client(offline_settings()) as client:
-        result = (
-            await client.call_tool(
-                "draft_from_gwas",
-                {"spec_dir": str(spec_dir), "gene": "APOE", "use": "non_commercial"},
-            )
-        ).data
+    result = await _draft(make_client, spec_dir, lane, gene="HFE")
     variants = (spec_dir / "variants.csv").read_text()
-    assert _RS429358 in variants and _RS7412 not in variants
+    assert _RS1800562 in variants and "HFE" in variants
     assert "<<REPLACE>>" in variants
-    assert (spec_dir / "gwas_effects.csv").is_file()
+    effects = (spec_dir / "gwas_effects.csv").read_text()
+    assert _RS1800562 in effects
     assert any("gwas_effects.csv" in f for f in result.source_findings)
     assert not result.warnings, result.warnings
 
 
-async def test_a_draft_names_exactly_one_subject(make_client, tmp_path: Path, lane: _Lane) -> None:
-    async with make_client(offline_settings()) as client:
-        with pytest.raises(ToolError, match="exactly one"):
-            await client.call_tool(
-                "draft_from_gwas",
-                {
-                    "spec_dir": str(_spec(tmp_path)),
-                    "gene": "APOE",
-                    "trait": _ALZHEIMER,
-                    "use": "non_commercial",
-                },
-            )
+async def test_a_draft_names_exactly_one_subject(make_client, tmp_path: Path, lane: Path) -> None:
+    with pytest.raises(ToolError, match="exactly one"):
+        await _draft(make_client, _spec(tmp_path), lane, gene="HFE", trait=_HAPLOTYPE_TRAIT)
 
 
 async def test_with_no_lane_the_draft_names_the_tool_that_builds_one(
