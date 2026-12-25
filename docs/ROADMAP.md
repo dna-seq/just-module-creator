@@ -16,7 +16,7 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ## RM185 — a module names its species and its build (compiler 0.14)
 
-**State:** urgent; built on branch `rm185-species` (pinned to the compiler's merged `0.14` branch, `e4e45ba6`): scaffold states species and build, `RsidStatus.replayed` read, human-only passes decline in one sentence, module-start asks species first. On main: the card's `genome_build` and field guard, `audit_module`'s `indels_not_left_aligned`. Left: `close` re-run after a species is added, `meta.csv` rule rows and `--use` on `check_variant_impact`, the routers and the 0.14 ledger at release (compiler about 2026-12-29) · **Owner:** lead · **Opened** 2026-12-25, on the person's ask ("now we support multiple species in
+**State:** urgent; built on branch `rm185-species` (pinned to the compiler's merged `0.14` branch, `e4e45ba6`): scaffold states species and build, `RsidStatus.replayed` read, human-only passes decline in one sentence, module-start asks species first. On main: the card's `genome_build` and field guard, `audit_module`'s `indels_not_left_aligned`. Since built there (2026-12-25): `check_variant_impact(use=)` and `sides`, close/enrich/check say what changes for another species, the routers (`create-module`, `module-101`) lead an animal module to `module-start`, `meta.csv`'s rule rows in its dossier, the species and build symptoms (`0bbe7d36`). Left: the 0.14 ledger at upstream's tag (about 2026-12-29), then floors, lock and merge · **Owner:** lead · **Opened** 2026-12-25, on the person's ask ("now we support multiple species in
 modules, figure out if you need to update for it, talk with just-dna-lite lead")
 
 Compiler 0.14 lets a module name its species (`species`, an NCBI taxon id; `species_name`, optional) and its
@@ -40,8 +40,7 @@ upstream's. The current build per taxon is not in the format, so the liaison ask
 
 ## RM186 — wrap 0.14's new GWAS surfaces: the GWAS drafter and the summary-statistics table
 
-**State:** unattended, before the 0.14 release (the compiler's cut, about 2026-12-29); built on `rm185-species` or
-its successor adoption branch · **Owner:** lead · **Opened** 2026-12-25, from the suite at the compiler's merged
+**State:** built on `rm185-species` (`b13aa3f2`, 2026-12-25): `draft_from_gwas`, `enrich_gwas_summary_stats`, the dossier, rosters, `CLI.md`, guides and tests; seven of the eight guards green. The eighth (`test_the_produced_roster_agrees_with_the_registry_that_recognises_the_same_files`) clears when registry 0.44 is pinned, which recognises `gwas_summary_stats.csv`; merges with RM185 at the 0.14 adoption · **Owner:** lead · **Opened** 2026-12-25, from the suite at the compiler's merged
 `0.14` branch (`e4e45ba6`)
 
 Eight parity guards go red at that pin, all on two new surfaces (CLAUDE.md §5, parity is the default):
