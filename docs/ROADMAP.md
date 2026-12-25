@@ -38,6 +38,19 @@ per species, the newest (their D11); join by position and reference first, rsID 
 indels written left-aligned; a manifest without `species` is read as human; build on the preview, release after
 upstream's. The current build per taxon is not in the format, so the liaison asks the compiler for it (654833930).
 
+## RM186 — wrap 0.14's new GWAS surfaces: the GWAS drafter and the summary-statistics table
+
+**State:** unattended, before the 0.14 release (the compiler's cut, about 2026-12-29); built on `rm185-species` or
+its successor adoption branch · **Owner:** lead · **Opened** 2026-12-25, from the suite at the compiler's merged
+`0.14` branch (`e4e45ba6`)
+
+Eight parity guards go red at that pin, all on two new surfaces (CLAUDE.md §5, parity is the default):
+`draft-gwas` (`gwas_draft.draft_from_gwas`, a drafter no tool exposes) and `gwas-summary-stats` with its derived
+table `gwas_summary_stats.csv` (RM609: no dossier, no roster entry in `refresh_sidecar`, `compare_modules`,
+`compare_to_published` or `list_tables`' produced roster). `CLI.md` also lacks `gtex-eqtl` and `gwas-catalog-build`
+(upstream lists both under "not built"; map or abstain with that reason). Both GWAS passes are human-only
+(`pass_species`), so each tool inherits RM185's decline sentence.
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** waits until 2027-01-05: the person's ✅ per badge, asked in five DMs, and each owner's production token; nothing an unattended night can build meanwhile (checked 2026-12-25), so the DMs are read again then. Desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
