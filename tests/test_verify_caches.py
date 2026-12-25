@@ -60,13 +60,15 @@ def test_upstream_looks_where_the_lane_variable_points_and_absent_is_no_pass(pla
 
 @pytest.fixture
 def answered(monkeypatch, tmp_path):
-    """Upstream's answer for five lanes, as its own dataclasses, the lookup of `clinvar` failed."""
+    """Upstream's answer for five lanes, as its own dataclasses. `clinvar`'s lookup raised a
+    non-`OSError` before naming a directory, the one way `looked_in` is None (F330): an
+    `OSError` such as a refused permission comes back with the directory named."""
     civic, mane, cpic, pharmvar = (tmp_path / n for n in ("civic", "mane", "cpic", "pharmvar"))
     rows = {
         "clinvar": UpstreamLaneVerification(
             lane=LANES["clinvar"],
             looked_in=None,
-            files=(CacheFileVerification(Path("."), "cannot_say", "Permission denied", None),),
+            files=(CacheFileVerification(Path("."), "cannot_say", "KeyError: 'release'", None),),
         ),
         "pharmvar": UpstreamLaneVerification(lane=LANES["pharmvar"], looked_in=pharmvar, files=()),
         "cpic": UpstreamLaneVerification(
@@ -126,7 +128,9 @@ def test_upstreams_verdicts_are_read_lane_by_lane_and_one_damaged_file_decides(a
     assert by_lane["mane"].cannot_say == {"There is no record.": 1}
     assert by_lane["pharmvar"].state == "absent"
     assert (by_lane["clinvar"].state, by_lane["clinvar"].directory) == ("not_checked", None)
-    assert "Permission denied" in (by_lane["clinvar"].reason or "")
+    assert by_lane["clinvar"].reason == (
+        "the lookup raised before naming a directory: KeyError: 'release'"
+    )
     counts = {"equal": 1, "differs": 1, "cannot_say": 2}
     assert report.totals == {a: counts.get(a, 0) for a in VERIFY_ANSWERS}
     # One damaged file decides `false`, whatever the absent and unreadable lanes leave unknown.
@@ -205,8 +209,9 @@ async def test_the_tool_asks_for_lanes_and_refuses_offline(make_client) -> None:
 
 
 _F322_STATES = json.loads(
-    (Path(__file__).parent.parent / "assets/cache_lane_states_0_42/verify_caches_0_48_58.json")
-    .read_text(encoding="utf-8")
+    (
+        Path(__file__).parent.parent / "assets/cache_lane_states_0_42/verify_caches_0_48_58.json"
+    ).read_text(encoding="utf-8")
 )["verify_caches"]
 
 
@@ -242,7 +247,9 @@ def test_an_unreadable_lane_is_said_in_every_branch_and_at_its_real_width(state)
 
 def test_the_f322_answers_cover_both_symptoms() -> None:
     """The instrument: the asset holds a partly-read lane and an unread lane beside damage."""
-    assert {"damaged_file_unreadable", "second_lane_unreadable_this_one_damaged",
-            "mixed_one_file_unreadable_one_damaged", "readable_control_one_byte_flipped"} <= set(
-        _F322_STATES
-    )
+    assert {
+        "damaged_file_unreadable",
+        "second_lane_unreadable_this_one_damaged",
+        "mixed_one_file_unreadable_one_damaged",
+        "readable_control_one_byte_flipped",
+    } <= set(_F322_STATES)

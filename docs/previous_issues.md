@@ -6,6 +6,42 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F330 — `verify_caches`' unknown-directory arm is never reached, and the comment keeping it reads upstream's contract backwards
+
+**Found:** 2026-12-25 04:59-05:10Z, tester, plugin 0.48.62 (installed copy), own stdio server, offline ·
+**Severity:** low (no author is misled; a documented output nobody can see, and a comment that is wrong) ·
+**Status:** resolved here 2026-12-25 (the arm kept, since upstream types `looked_in` as `Path | None`; the comment, the reason and the test fixture now say a non-`OSError` from the directory helper is what reaches it). Upstream's `LaneVerification` docstring carries the same backwards sentence: handed to the liaison Asset `assets/verify_caches_unknown_directory`,
+answers in `answers_0_48_62.json`.
+
+`_lane_row` branches on `verified.looked_in is None` and returns `state="not_checked"`,
+`reason="unreadable: …"`. The comment above it:
+
+> Upstream's contract: only a failed lookup leaves the directory unknown, with one `cannot_say` row giving the
+> failure.
+
+**A failed lookup is the case that leaves the directory known.** Upstream's `LaneVerification` docstring
+carries the same sentence, and `caches.verify_lanes` does the opposite: `cache = None`, then
+`_, cache = _inspect_unnamed_lane(lane)` as the **first** statement of the try — and that helper catches
+`OSError` from `lane.inspect()` and returns the ladder directory regardless, which is its documented job
+(*"Verify still needs the directory to check each file independently"*). Whatever `verify_lane` raises next
+arrives with `cache` already assigned. So `looked_in` is `None` only if `_inspect_unnamed_lane` itself raises,
+which takes a **non-`OSError`** — and every lane-resolution error upstream is an `OSError` subclass on
+purpose: `EnsemblGroupReleaseError`, which carries even the unreadable-`pull-record.json` refusal, subclasses
+`FileNotFoundError`, its docstring saying *"as the lane's other could-not-use errors are"*.
+
+Measured on 0.48.62, a lane whose `data/` is `chmod 000` — a failed lookup by any reading — answers
+`state: "checked"`, `lane_state: "unreadable"`, **the directory named**, one `cannot_say`. That is the fifth
+such state across two rounds (a payload file, `data/`, `pull-record.json`, the lane root, and this one), each
+answering the same way. Across all **20** lanes exactly one resolver's source contains `raise` at all, in a
+docstring naming `readable_file`, which raises `OSError`.
+
+**Written as not reached, not as dead code**: a non-`OSError` from a resolver or from `_ladder_dir` would
+reach it, and no input this seat could construct does. The repair is a decision — delete the arm, or keep it
+and fix the comment to say what actually leaves the directory unknown — so it is surfaced rather than
+guessed at. The comment is wrong on either choice, and that part needs no more measurement. **This closes a
+"still unmeasured" item open since the 0.48.55 round** by explaining why it could not be measured, which is
+the answer rather than an obstacle.
+
 ## F327 — `check_variant_impact`'s `threshold` names a straddle an author has no way to aim at, and the run that could not ask reads as "offline" when it was online
 
 **Found:** 2026-12-24 22:39-22:50Z, tester, plugin 0.48.60 (installed copy), AVI snapshot 2026-08-27, no Atlas

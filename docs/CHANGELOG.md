@@ -5,6 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`verify_caches` no longer explains its unknown-directory answer backwards (F330)**: the comment over
+  `_lane_row`'s `looked_in is None` arm said only a failed lookup leaves the directory unknown, when a failed
+  lookup (an `OSError`, which every lane error upstream is) comes back `checked` with the directory named. The arm
+  stays, since upstream types the field `Path | None`, and its reason now reads "the lookup raised before naming a
+  directory" instead of `unreadable:`.
 ## [0.48.62] — 2026-12-25
 
 - **`check_variant_impact` says when a threshold could not have asked anything, and why an online run had no

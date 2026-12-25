@@ -58,11 +58,18 @@ def verify_lanes(names: list[str] | None) -> CacheVerification:
 def _lane_row(verified: UpstreamLaneVerification, held: str | None) -> LaneVerification:
     lane = verified.lane
     if verified.looked_in is None:
-        # Upstream's contract: only a failed lookup leaves the directory unknown, with one
-        # `cannot_say` row giving the failure.
+        # F330: not a failed lookup. `verify_lanes` names the directory first, through a helper
+        # that turns an `OSError` from the lane's inspection into the ladder directory anyway,
+        # and every lane-resolution error upstream is an `OSError`; so an unreadable lane comes
+        # back `checked` with its directory and a `cannot_say`. `looked_in` is None only when
+        # that helper raises something else, which no input has produced. Kept because upstream
+        # types the field `Path | None` and its `except Exception` would land such a case here.
         why = "; ".join(row.reason for row in verified.files) or "upstream gave no reason"
         return LaneVerification(
-            lane=lane.name, state="not_checked", lane_state=held, reason=f"unreadable: {why}"
+            lane=lane.name,
+            state="not_checked",
+            lane_state=held,
+            reason=f"the lookup raised before naming a directory: {why}",
         )
     directory = str(verified.looked_in)
     if held == "absent" and not verified.files:
