@@ -537,9 +537,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
 
         Nothing is uploaded and no token is needed. Terms that restrict a use (`licence`, its
         notice) and the `redistribution` status come with every answer: some lanes are
-        NonCommercial or not redistributable. A null `licence` is not "unlicensed": the source
-        may still ask for attribution. A module leaning on any lane's rows owes a
-        `licensing.csv` row. These
+        NonCommercial or not redistributable. A null `licence` is not "unlicensed": from
+        registry 0.44, `source_licences` carries each source's own licence and attribution.
+        A module leaning on any lane's rows owes a `licensing.csv` row. These
         rows check a cell; they are not a value to copy into one. On `gtex_eqtl`, no row
         in `significant` is not "no eQTL": look in `tested_variants` and `tested_genes`
         too, since a pair GTEx never tested says nothing either way.
@@ -591,6 +591,10 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             licence=licence,
             licence_notice=notice,
             licence_url=url,
+            # Registry 0.44 (F277): each source's own licence, beside the declared-use gate
+            # above. Absent from an older registry, and then null, never an empty list.
+            source_licences=answer.get("licence"),
+            source_licences_reason=answer.get("licence_reason"),
             redistribution=unpublished,
             terms_from=terms_from,
             lane=lane,

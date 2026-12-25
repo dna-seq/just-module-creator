@@ -4511,6 +4511,17 @@ class LaneLookup(BaseModel):
         default=None, description="The terms' own notice: use limits, attribution duties."
     )
     licence_url: str | None = None
+    source_licences: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Each source's own licence the lane is read under (registry 0.44): "
+        "`source`, `license`, `license_url`, `attribution`, `notice` and the use axes, as the "
+        "enricher states them; a derived lane lists every source it joins. This, not `licence`, "
+        "is what a `licensing.csv` row cites. `[]` has its reason in `source_licences_reason`; "
+        "**null means not reported** (an older registry).",
+    )
+    source_licences_reason: str | None = Field(
+        default=None, description="Why `source_licences` is empty, in the registry's words."
+    )
     redistribution: str | None = Field(
         default=None,
         description=(

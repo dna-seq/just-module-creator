@@ -50,6 +50,7 @@ from just_dna_registry.models.api import (
     VariantHintBatchResponse,
     VariantHintReport,
 )
+from just_dna_registry.services.lanes import lane_terms
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
 
@@ -2629,6 +2630,41 @@ async def test_a_0_32_registry_states_the_terms_and_they_win(monkeypatch, make_c
     # pubmind's installed catalogue says CC-BY-NC-ND-4.0 and refused: the registry's word wins.
     assert (found.licence, found.licence_notice) == ("CC-BY-4.0", "Attribute the deployment.")
     assert found.redistribution is None and found.terms_from == "registry"
+
+
+async def test_a_0_44_registry_names_each_sources_own_licence(monkeypatch, make_client):
+    """F277: MITOMAP's declared-use terms are null (CC BY refuses no use) while its licence is
+    CC-BY-3.0 with an attribution duty. Registry 0.44 sends the second as `licence`; the answer
+    here is built by the installed server's own `lane_terms`, so it is the shape the route sends."""
+    said = lane_terms("mitomap")
+    assert said.terms is None and said.licence, "MITOMAP no longer shows the F277 split"
+
+    class _Lane044(_LaneStub):
+        def lane_tables(self, lane):
+            answer = super().lane_tables(lane)
+            answer.update(
+                terms=said.terms,
+                unpublished=said.unpublished,
+                licence=said.licence,
+                licence_reason=said.licence_reason,
+            )
+            return answer
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Lane044())
+    async with make_client(routed_settings()) as client:
+        found = (
+            await client.call_tool("registry_lane_lookup", {"lane": "mitomap", "target": "test"})
+        ).data
+    assert found.licence is None, "the gate stays what the registry states"
+    assert [s["license"] for s in found.source_licences] == ["CC-BY-3.0"]
+    assert found.source_licences[0]["attribution"]
+    # The pre-0.44 stub sends no `licence`: not reported, never an empty list.
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _LaneStub())
+    async with make_client(routed_settings()) as client:
+        older = (
+            await client.call_tool("registry_lane_lookup", {"lane": "mitomap", "target": "test"})
+        ).data
+    assert (older.source_licences, older.source_licences_reason) == (None, None)
 
 
 async def test_a_0_33_registry_says_which_release_answered(monkeypatch, make_client):

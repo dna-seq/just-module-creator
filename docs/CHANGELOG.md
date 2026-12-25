@@ -19,6 +19,8 @@ on our side, so agents in sibling repos are not surprised.
   - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism.
   - `remote_derive` takes `studies` for the registry's `gwas-summary-stats` pass, and refuses `studies` without the
     pass, or the pass without `studies`, before uploading anything.
+  - `registry_lane_lookup` carries each source's own licence and attribution (`source_licences`), so MITOMAP reads
+    CC-BY-3.0 instead of a null that only meant "refuses no use" (F277).
 
 ## [0.48.63] — 2026-12-26
 
