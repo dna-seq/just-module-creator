@@ -353,6 +353,10 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "clin_sig_comparison",
         "hla_assignment",
         "answer_usage",
+        "declined",
+        "species_link",
+        "spellable_deletions",
+        "spellable_deletions_not_checked",
     }
 )
 
@@ -523,6 +527,72 @@ def _vrs(block: VrsCoverage, out: AlwaysRunReading) -> None:
         + ". Never blocks; a reason that names the registry's own reference is its limit, not "
         "your row's."
     )
+
+
+def _species(e: EnrichmentReport, out: AlwaysRunReading) -> None:
+    """Registry 0.44 (format 0.14, RM667/RM683): what a module about another organism was not
+    asked, what Ensembl's own species answered, in the registry's terms. `declined` comes first:
+    beside it every empty list above means *not checked*, never *nothing found*."""
+    if e.declined is not None:
+        d = e.declined
+        out.unchecked.insert(
+            0,
+            f"species: the module states taxon {d.species}, which {d.source} do not cover, so "
+            f"{d.pass_name} asked none of them: every empty finding of theirs here means not "
+            "checked, not nothing found"
+            + (
+                ", positions excepted where Ensembl's own species was asked."
+                if e.species_link is not None and e.species_link.outcome == "asked"
+                else "."
+            ),
+        )
+    link = e.species_link
+    if link is None:
+        return
+    where = f"Ensembl's {link.species} on {link.genome_build}"
+    if link.outcome == "asked":
+        out.non_blocking.append(
+            f"species: the module's rsIDs were looked up at {where}. A position found this way "
+            "is not applied: the compiler reads no resolution table outside GRCh38, so author "
+            "chrom/start/ref/alts in variants.csv from it, as a logged edit."
+        )
+    elif link.outcome == "other_build":
+        out.unchecked.append(
+            f"species: Ensembl serves {link.species} on {link.served or 'another assembly'}, not "
+            f"{link.genome_build}, so nothing was asked and nothing lifted over. Author the "
+            "positions on the module's own assembly."
+        )
+    elif link.outcome == "not_asked":
+        out.rerun_online = True
+        out.unchecked.append(
+            f"species: {where} was not asked: the check ran offline and no snapshot covers an "
+            "animal. Re-run with `offline=false`."
+        )
+    elif link.outcome == "unreachable":
+        out.unchecked.append(f"species: {where} did not answer. Re-run.")
+    else:
+        # A later registry's outcome: read it as not asked, never as answered.
+        out.unchecked.append(f"species: {where}: `{link.outcome}`, read here as not asked.")
+
+
+def _spellable_deletions(e: EnrichmentReport, out: AlwaysRunReading) -> None:
+    """Registry 0.44 (RM656): a symbolic deletion a VCF states as plain alleles never matches."""
+    if e.spellable_deletions:
+        spelled = [
+            f"{d.chrom}:{d.start} {d.token} = {d.ref}>{d.alt}" for d in e.spellable_deletions
+        ]
+        out.non_blocking.append(
+            f"{len(spelled)} symbolic deletion(s) the reference can spell as plain alleles, which "
+            f"a sample's VCF states and the symbol does not match: {_listed(spelled, '; ')}. "
+            "Check the position is the anchor base, then author the alleles; nothing is "
+            "rewritten."
+        )
+    if e.spellable_deletions_not_checked:
+        out.unchecked.append(
+            "symbolic deletions: "
+            + ("the list above is partial: " if e.spellable_deletions else "not all were checked: ")
+            + e.spellable_deletions_not_checked
+        )
 
 
 #: The causes a re-run may clear (`read_always_run` puts them in `rerun`). Every other cause is
@@ -773,5 +843,7 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
     if e.spelling is not None:
         _spelling(e.spelling, out)
     _vrs(e.vrs, out)
+    _spellable_deletions(e, out)
+    _species(e, out)
     out.unchecked += [str(note) for note in e.notes]
     return out

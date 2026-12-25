@@ -35,6 +35,9 @@ from just_dna_registry.models.api import (
     PlacementSummary,
     RefMismatchEntry,
     RsidWarningEntry,
+    SpeciesDeclined,
+    SpeciesLinkReport,
+    SpellableDeletionEntry,
     SpellingSummary,
     StaleRsidEntry,
     VrsCoverage,
@@ -366,6 +369,16 @@ _ONE_EACH = {
             source="clinvar", release="2026-12-08", stored=12, live=3, store_enabled=True
         )
     ],
+    "declined": SpeciesDeclined(pass_name="enrich", source="ClinVar, dbSNP", species=9615),
+    "species_link": SpeciesLinkReport(
+        species="canis_lupus_familiaris", genome_build="ROS_Cfam_1.0", served="ROS_Cfam_1.0",
+        outcome="asked",
+    ),
+    # CFTR F508del at its GRCh38 anchor, written as the symbol a VCF never uses for it.
+    "spellable_deletions": [
+        SpellableDeletionEntry(chrom="7", start=117559590, token="<DEL:3>", ref="ATCT", alt="A")
+    ],
+    "spellable_deletions_not_checked": "no_reference",
 }
 
 
@@ -381,6 +394,47 @@ def test_each_field_read_yields_a_line_of_its_own(name: str) -> None:
     filled = _lines(dryrun.read_always_run(EnrichmentReport(**{name: value}), strict=True))
     assert empty == [], "an empty report says nothing"
     assert filled, f"{name} filled alone yields no line"
+
+
+def test_a_declined_species_says_its_empty_findings_are_not_checked() -> None:
+    """Registry 0.44: beside `declined` every empty list means not asked, so that line leads the
+    unchecked ones; Ensembl's species link reads by outcome, an unknown one as not asked."""
+
+    def reading(**fields) -> dryrun.AlwaysRunReading:
+        return dryrun.read_always_run(EnrichmentReport(**fields), strict=True)
+
+    declined = _ONE_EACH["declined"]
+    first = reading(declined=declined, notes=["a later note"])
+    assert "taxon 9615" in first.unchecked[0] and "not checked" in first.unchecked[0]
+    assert "positions excepted" not in first.unchecked[0]
+    asked = reading(declined=declined, species_link=_ONE_EACH["species_link"])
+    assert "positions excepted" in asked.unchecked[0]
+    assert any("author" in line and "GRCh38" in line for line in asked.non_blocking)
+
+    def link(outcome: str) -> SpeciesLinkReport:
+        return SpeciesLinkReport(
+            species="canis_lupus_familiaris", genome_build="CanFam3.1", served="ROS_Cfam_1.0",
+            outcome=outcome,
+        )
+
+    other = reading(species_link=link("other_build"))
+    assert "ROS_Cfam_1.0" in other.unchecked[0] and not other.non_blocking
+    offline = reading(species_link=link("not_asked"))
+    assert offline.rerun_online and "offline=false" in offline.unchecked[0]
+    assert "Re-run" in reading(species_link=link("unreachable")).unchecked[0]
+    assert "not asked" in reading(species_link=link("lifted")).unchecked[0]
+
+
+def test_a_partial_deletion_check_says_its_list_is_partial() -> None:
+    both = dryrun.read_always_run(
+        EnrichmentReport(
+            spellable_deletions=_ONE_EACH["spellable_deletions"],
+            spellable_deletions_not_checked="no_reference",
+        ),
+        strict=True,
+    )
+    assert "7:117559590 <DEL:3> = ATCT>A" in both.non_blocking[0]
+    assert both.unchecked == ["symbolic deletions: the list above is partial: no_reference"]
 
 
 def test_the_clin_sig_comparison_hla_check_and_stored_answers_say_only_what_they_add() -> None:

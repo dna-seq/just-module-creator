@@ -819,6 +819,32 @@ def test_a_card_says_which_genome_build_the_module_states() -> None:
     assert _module_card({"namespace": "test-sheep", "name": "test_no_build"}).genome_build is None
 
 
+def test_a_card_says_which_organism_and_how_the_catalog_knows() -> None:
+    """Registry 0.44's card carries `species` as `module_species` reads it. A null taxon with
+    `source: unknown` means "match against no genome", which a missing block must not imitate:
+    an older server's card leaves `species_source` null, not `unknown`."""
+
+    dog = _module_card(
+        {
+            "namespace": "test-sheep",
+            "name": "test_dog_build",
+            "genome_build": "ROS_Cfam_1.0",
+            "species": {"species": 9615, "name": "Canis lupus familiaris", "source": "stated"},
+        }
+    )
+    assert (dog.species, dog.species_name, dog.species_source) == (
+        9615,
+        "Canis lupus familiaris",
+        "stated",
+    )
+    unknown = _module_card(
+        {"namespace": "test-sheep", "name": "test_odd_build", "species": {"source": "unknown"}}
+    )
+    assert (unknown.species, unknown.species_source) == (None, "unknown")
+    older = _module_card({"namespace": "test-sheep", "name": "test_no_block"})
+    assert (older.species, older.species_source) == (None, None)
+
+
 # --------------------------------------------------------------------------- #
 # A listing is narrower than the instance (F14/F20, D15)
 # --------------------------------------------------------------------------- #

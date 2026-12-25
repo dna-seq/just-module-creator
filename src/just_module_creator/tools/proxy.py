@@ -87,7 +87,8 @@ _ARCHIVE_PREFIX = "derived/"
 #: registry adds arrives as a failing test rather than as a silently dropped answer.
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
-     "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason"}
+     "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason",
+     "licence", "licence_reason"}
 )
 LANE_LEFT_OUT: dict[str, str] = {
     "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
@@ -167,6 +168,12 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
                 release_labels_match=_labels_match(
                     local_releases.get(lane.name, (None, None))[0], far_release
                 ),
+                # Registry 0.44: the terms each source of the lane is read under there. `[]`
+                # has its reason beside it; null is an older server, or the lane not asked.
+                remote_licence=getattr(far, "licence", None) if far is not None else None,
+                remote_licence_reason=getattr(far, "licence_reason", None)
+                if far is not None
+                else None,
             )
         )
 
@@ -1005,6 +1012,10 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         max_citations: int | None = None,
         min_confidence: int | None = None,
         min_evidence_level: str | None = None,
+        trait: str | None = None,
+        include_flank: bool = False,
+        max_p: float | None = None,
+        max_variants: int | None = None,
         use: str | None = None,
         target: RegistryTarget = "test",
         dry_run: bool = True,
@@ -1014,8 +1025,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
 
         **Every source it takes has a local drafter that uploads nothing**:
         `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_pubmind`,
-        `draft_from_civic`, `draft_from_mitomap` (for `mitomap-miss`) and
-        `draft_from_strchive`, each reading this machine's snapshot. This route is for a
+        `draft_from_civic`, `draft_from_mitomap` (for `mitomap-miss`), `draft_from_strchive`
+        and `draft_from_gwas` (for `gwas`: `trait`, `include_flank`, `max_p`,
+        `max_variants`), each reading this machine's snapshot. This route is for a
         source whose lane this machine lacks and the registry holds. Run `registry_caches`
         first: a lane the deployment lacks comes back naming that lane, which is a
         different failure from the tier being absent and only one of the two is fixed by
@@ -1072,10 +1084,15 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             ("max_citations", max_citations),
             ("min_confidence", min_confidence),
             ("min_evidence_level", min_evidence_level),
+            ("trait", trait),
+            ("max_p", max_p),
+            ("max_variants", max_variants),
             ("declared_use", use),
         ):
             if value not in (None, ()):
                 kwargs[key] = value
+        if include_flank:
+            kwargs["include_flank"] = True
 
         try:
             archive = await run_sync(lambda: client.draft(target_dir, **kwargs))

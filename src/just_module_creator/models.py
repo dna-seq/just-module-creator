@@ -2366,6 +2366,21 @@ class RegistryModule(BaseModel):
         "module); a module for another species states its own. Null when the catalog "
         "did not say.",
     )
+    species: int | None = Field(
+        default=None,
+        description="NCBI taxon id of the organism the module is about (9606 human, 9615 dog). "
+        "**Null means it cannot be said**, so match it against no genome; read "
+        "`species_source` beside it.",
+    )
+    species_name: str | None = Field(
+        default=None, description="The author's label for the taxon, when stated."
+    )
+    species_source: str | None = Field(
+        default=None,
+        description="Where the taxon comes from, in the catalog's words: `stated`, "
+        "`pre_0_14_default` (compiled before 0.14, so human), `genome_build` (read off a known "
+        "build) or `unknown`. Null when the catalog sent no species block (a server before 0.44).",
+    )
 
 
 class RegistrySearchResult(BaseModel):
@@ -4297,6 +4312,16 @@ class LaneStatus(BaseModel):
         "name one, null otherwise, never true by default. A label names a release, never the "
         "bytes: a stale copy under a newer `release.json` reads the newer label, and "
         "`verify_caches` checks the files here.",
+    )
+    remote_licence: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="The terms each source of the lane is read under at the instance "
+        "(registry 0.44): `source`, `license`, `license_url`, `attribution`, `notice` and the "
+        "use axes, as the enricher states them. `[]` has its reason in "
+        "`remote_licence_reason`; **null means not reported** (an older server, or not asked).",
+    )
+    remote_licence_reason: str | None = Field(
+        default=None, description="Why `remote_licence` is empty, in the instance's words."
     )
 
 

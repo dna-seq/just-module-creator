@@ -437,7 +437,8 @@ def cost_from(hint: Any) -> dict[str, Any] | None:
 VARIANT_HINT_READ: frozenset[str] = frozenset(
     {"rsid", "rsid_state", "rsid_current", "rsid_live_asked", "source", "loci", "rsid_candidates",
      "clin_sig", "populations", "pubmind", "vrs_id", "ambiguous", "cost", "routes", "findings",
-     "alterations", "rsid_warning_code", "rsid_source_release", "rsid_history_targets"}
+     "alterations", "rsid_warning_code", "rsid_source_release", "rsid_history_targets",
+     "rsid_replayed"}
 )
 VARIANT_HINT_LEFT_OUT: dict[str, str] = {
     "rsid_warning": "the same sentence reaches `findings`: the enricher appends the rsID warning "
@@ -491,8 +492,8 @@ def variant_fields(hint: Any, *, proxied: bool) -> dict[str, Any]:
             # `rsid_live_asked` is three-valued; null is "no live batch", never false.
             "source": getattr(hint, "source", None),
             "rsid_live_asked": getattr(hint, "rsid_live_asked", None),
-            # Enricher 0.14 (RM633): the registry's model carries no `replayed` yet, so the
-            # proxied half reads it if it ever appears and says null (not asked) until then.
+            # Enricher 0.14 (RM633), registry 0.44: whether the answer store supplied the id;
+            # null (not asked) from an older server.
             "rsid_replayed": getattr(hint, "rsid_replayed", None),
             # Registry 0.40 (its V13 closed): the rest of `RsidStatus`, flattened. The
             # registry sends `[]` targets for an rsID it never checked; with no state there

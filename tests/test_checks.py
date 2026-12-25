@@ -1685,7 +1685,9 @@ async def test_an_online_run_with_no_atlas_key_says_why_beside_the_offline_key(
     monkeypatch.setenv("ALPHAGENOME_API_KEY", "")
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert report.unanswered_by_reason.get("no_client") == 1
     assert "offline" not in report.unanswered_by_reason
     assert report.skipped == "offline" and report.record_unchanged is False
@@ -1700,7 +1702,9 @@ async def test_a_failed_handshake_names_itself_beside_the_offline_key(
     monkeypatch.setattr(checks, "new_atlas_client", _Connects(refuse=True))
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert report.skipped == "offline" and report.record_unchanged is False
     assert "because the Atlas did not answer the handshake (the first warning)" in report.next_step
 
