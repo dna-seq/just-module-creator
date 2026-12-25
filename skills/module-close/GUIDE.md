@@ -54,7 +54,7 @@ There is no `reopen` command and none is needed.
 | a row added, removed or reordered | a re-enrichment that rewrites a derived sidecar |
 | a cell requoted, a column reordered | a README, changelog or logo edit |
 | **an `authorship:` entry appended** | |
-| **`species` added to the spec** (compiler 0.14): run `close_module` again | |
+| **`species` added to the spec** (compiler 0.14): run `close_module` again, after re-deriving a `resolution.csv` enriched before it ([`module-enrich`](../module-enrich/GUIDE.md), RM699) | |
 
 **A BOM, trailing whitespace and a missing final newline are still edits** — a human typed those. The
 line-ending exemption is the *binding* only: `manifest.inputs[]` still lists the raw hash and size, so

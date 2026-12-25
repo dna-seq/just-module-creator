@@ -84,16 +84,18 @@ because they are not the same claim:
 was read and the passage was not in it. Neither is a failure and neither is a reason to delete a
 quote.
 
-**A fifth state: the passage may be in a supplement.** The checker searches the article body only,
-so a quote located in a supplementary file is never found. Since 0.11 (RM496) the literature pass
-records `supplementary_files` per article (whether Europe PMC reports supplements for it), and a body
-miss settles a quote, counting in `quotes_checked`, only when that is `false`. On an article with
-supplements, or a blank flag, the miss leaves the quote unsettled rather than scored absent, and the
-pass names the articles whose supplements it did not search. Record which file the passage came from
-yourself ([`SUPPLEMENTARY.md`](SUPPLEMENTARY.md)). A `literature.csv` written by 0.10 or earlier has
-the flag blank, and a manifest compiled before 0.11 may overstate `quotes_checked`: re-run
-`enrich_literature_pass` (online; it back-fills the flag without refetching the article), then
-recompile, to publish the corrected denominator.
+**A fifth state: the passage may be in a supplement.** Since 0.14 (RM496) the literature pass
+downloads each article's supplementary files from Europe PMC (a per-article size cap, 100 MB by
+default) and searches them after the body. When the files were searched and none went unread, the
+row says `quote_source=supplement`; a quote settled by the body alone stays `fulltext`. A body miss
+settles a quote, counting in `quotes_checked`, only after that search, or when the article's
+`supplementary_files` is `false`. A file the pass could not
+read (over the cap, a time limit, no reader for the format: PDF needs the enricher's `supplements`
+extra) leaves a `fulltext` miss unsettled rather than scored absent, and the pass names those files.
+Record which file the passage came from yourself ([`SUPPLEMENTARY.md`](SUPPLEMENTARY.md)). A
+`literature.csv` written before 0.14 never searched a supplement, and a plain re-run leaves a row
+already matched against a fulltext as it is: re-derive it with `refresh_sidecar(sidecar="literature")`
+(online), then recompile, to publish the corrected denominator.
 
 ### 3c. A variant NAME and no identifier is not an unresolvable record
 

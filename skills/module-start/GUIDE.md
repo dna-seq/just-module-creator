@@ -30,6 +30,8 @@ Each one closes off a class of wrong turn.
    Pick its species' newest build, the one just-dna-lite runs (as of 2026-12-25: ROS_Cfam_1.0 dog,
    F.catus_Fca126_mat1.0 cat, ARS-UCD2.0 cattle, EquCab3.0 horse, GRCm39 mouse); lift a paper's older
    positions to it and check their reference base. Offer no human-only drafter or pass for an animal.
+   An inherited spec on an animal build with no `species:` gets one before anything runs, then
+   `close_module` again if it was closed; [`module-enrich`](../module-enrich/GUIDE.md) places its rsIDs and says what to copy.
 1. **What is each row's subject?** A variant? A diplotype pair? A measured quantity? That picks the
    lead table, and **a module carries only the kinds it uses** — never an empty `variants.csv` to keep
    another table company. → [`module-tables`](../module-tables/GUIDE.md), or `list_tables`.

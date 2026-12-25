@@ -153,7 +153,7 @@ the enricher's literature tier verifies citations you already have and deliberat
 the roster below is what `caches.CACHE_LANES` declares — **ask that rather than this list**, a hand-kept
 copy that drifts:
 `clinvar`, `clinpgx`, `acmg`, `gnomad`, `cpic`, `pharmvar`, `civic`, `pubmind`, `mane`, `strchive`,
-`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), `gwas-catalog-build` (0.14: one dated GWAS Catalog release, read by `draft-gwas` and `gwas --offline`), `gtex-eqtl` (0.14: the GTEx v8 cis-eQTL snapshot), `dbsnp-history` (0.11: dbSNP's merged and unsupported rsIDs, read offline by `enrich`), plus `cache` and `upload`.
+`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), `gwas-catalog-build` (0.14: one dated GWAS Catalog release, read by `draft-gwas` and `gwas --offline`), `gtex-eqtl` (0.14: the GTEx v8 cis-eQTL snapshot; no row in its `significant` table is not "no eQTL", so read `tested_variants` and `tested_genes` before saying a variant was tested null), `dbsnp-history` (0.11: dbSNP's merged and unsupported rsIDs, read offline by `enrich`), plus `cache` and `upload`.
 
 Three of them are worth knowing about by name:
 

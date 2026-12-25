@@ -55,6 +55,7 @@ help: almost every archive this plugin reads covers humans only.
 | record published GWAS effect sizes | yes — **beside** `weight`, never into it | [`module-weights`](../module-weights/GUIDE.md) |
 | point at a published polygenic score | yes, as a manifest of PGS Catalog ids | [`module-weights`](../module-weights/GUIDE.md) |
 | carry a published prediction model: an additive score's or a multinomial model's equations, e.g. eye colour from six SNPs | yes, as its terms (`model_terms.csv`) and the outcome each equation predicts (`meta.csv`); a consumer evaluates them, nothing here does | [`module-tables`](../module-tables/GUIDE.md) |
+| carry a classifier as rules: ranked rules where the first that holds names the outcome, or a count ("two or more of these variants") | yes, as rule rows in `meta.csv`; a consumer evaluates them, nothing here does | [the `meta` dossier](../module-tables/references/meta.md) |
 | build and verify the artifact | yes, reproducibly and offline once resolved | [`module-compile`](../module-compile/GUIDE.md) |
 | rehearse a publish, then publish | polygon first, then the immutable catalog | `module-publish` |
 | **revise a module that already exists** | yes — and this is the common case | `module-revise` |

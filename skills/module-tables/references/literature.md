@@ -63,7 +63,7 @@ this row?*; `literature.csv` is a verification record **over** those citations; 
 | In `artifact.digest`? | **Yes**, via its parquet — and only over the **kept** rows (RM79). Also byte-hashed into `manifest.derived[]`, transport only |
 | Manifest block | `manifest.literature` = `{signature, sources, row_count, resolved_count, missing_count, open_access_count, abstract_only_count, quotes_authored, quotes_checked, quotes_found, quotes_unchecked}` (`manifest.py`, built in `compiler.py`); `quotes_unchecked` (format 0.6.5, RM119) separates *nothing was checkable* from *nothing was found*, and `quotes_checked` (RM256, null on an older manifest) is the denominator `quotes_found` is read against; absent when the module carries no sidecar |
 | Location | root or `derived/literature.csv`, resolved through `licensing.sidecar_path` (`enricher/literature.py`). Both at once is a `SidecarCollision` error, never a merge |
-| Vocabularies | `quote_source` → `vocab.VALID_QUOTE_SOURCE` = `{fulltext, abstract}`; `status` → `vocab.VALID_RESOLUTION_STATUS` = `{resolved, not_found, ambiguous}` |
+| Vocabularies | `quote_source` → `vocab.VALID_QUOTE_SOURCE` (read the set from `describe_machine_table("literature.csv")`; `supplement` joined in 0.14, RM496); `status` → `vocab.VALID_RESOLUTION_STATUS` = `{resolved, not_found, ambiguous}` |
 
 ## Who populates what
 
@@ -213,9 +213,12 @@ citation(s) no study or bin in this module cites … left out of the artifact, a
 - **`quotes_found`** — **null means not checked**, `0` means a text was read and the quote was not in
   it. Folding null into zero is "the single most misleading thing" the manifest block could do
   (`compiler.py`).
-- **`quote_source`** — `fulltext` or `abstract`, null when neither could be retrieved. It exists
-  because **a hit is conclusive from either and a miss is only conclusive against fulltext**; an
-  abstract miss is counted as *unchecked*, not as *not found* (`enricher/literature.py`).
+- **`quote_source`** — `fulltext` or `abstract`, null when neither could be retrieved, and since 0.14
+  `supplement` (RM496): the body **and every supplementary file** were searched, none unread. It
+  exists because **a hit is conclusive from any text, and a miss only once nothing is left unread**:
+  `supplement`, or `fulltext` on an article whose `supplementary_files` is `false`. An abstract miss is
+  counted as *unchecked*, not as *not found*, and so is any other `fulltext` miss
+  (`LiteratureRow.quotes_checked`, `enricher/literature.py`).
 - **`license`** — stored **verbatim** as Europe PMC spells it (`cc by`, `cc by-nc`, `cc by-nc-nd`,
   `cc0` — lowercase, probed over 100 records on 2026-08-13). Independent of `is_open_access` and not
   derivable from it: PMID 28546431 is `isOpenAccess: N` with `license: cc by`.

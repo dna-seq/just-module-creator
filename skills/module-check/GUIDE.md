@@ -121,7 +121,10 @@ pair the two PGx drafters the same way, and **`use` is required on both**: every
 no-sale clause, so `unstated` skips the leg and `commercial` is refused. `check_pgx` also writes a
 `licensing.csv` row per source it consulted — a source you checked against is a source the module
 records. On a module drafted from CPIC or ClinPGx the leg that reads the drafting release reports
-`tautology` rather than agreement; only an edited value is compared. PharmVar is not a second opinion on
+`tautology` rather than agreement; only an edited value is compared. **Known issue until 0.15
+(RM703):** for a `pharm_variants.csv` row citing a ClinPGx deletion annotation, `check_clinpgx` takes
+that annotation's level for any genotype spelling, so it can pass a genotype the deletion cannot
+produce; check such a row's genotype against the annotation's own records. PharmVar is not a second opinion on
 `check_pgx`: it displays CPIC's function, so its agreement with a CPIC draft confirms names only. An
 allele a source names with no function (PharmVar's `function not assigned`) is not compared, and
 `next_step` counts it with the authored functions no source was found for.

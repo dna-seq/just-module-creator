@@ -22,10 +22,26 @@ where a human must decide, and that placeholder makes every loader refuse the fi
 included, deliberately, because forward resolution is allele-aware and a placeholder genotype would skip
 the allele filter on exactly the one-to-many rsIDs that need it.
 
-**A module for another species** (`species` other than 9606): every source here covers humans
-only, so `enrich_module` and the fact, GWAS, clinical and impact passes each answer that they did
-nothing and that this step is skipped. Only `enrich_literature_pass` runs. The author states positions,
-reference bases and evidence by hand; do not retry a declined pass.
+**A module for another species** (`species` other than 9606): the fact, GWAS, clinical and impact
+passes cover humans only, so each answers that it did nothing and that this step is skipped; do not
+retry a declined pass. `enrich_literature_pass` runs. **`enrich_module` places the rsIDs through
+Ensembl's own species** (enricher 0.14, RM683), locally or with `remote_derive(live=true)`, but only
+when Ensembl serves the species on the module's own build. On an older build, offline (the snapshot
+lane is human) or with Ensembl unreachable it writes nothing, so read whether `resolution.csv` gained
+rows rather than trusting a green run. The compiler applies `resolution.csv` on GRCh38 only, so copy
+each placed row's `chrom`, `start`, `ref` and `alts` into `variants.csv`, logged through
+`record_override` (one record for the set is enough; say in `reason` how it was derived). That is not
+the source checking itself: off GRCh38 the `variants.csv` position is the only one the compiler reads,
+and until 0.15 (RM700) nothing compares an animal SNV's `ref` with the assembly, so check it yourself
+where the row matters. Evidence stays the author's.
+
+- **State `species` before the first enrich.** An animal `genome_build` with no `species:` is not
+  refused: the gene-symbol passes look it up in human sources and write human rows, each warning once
+  (`missing_species` names the taxon; 0.15 refuses such a module).
+- **A `resolution.csv` made before `species` was stated keeps its human rows**, and a recorded row
+  counts as placed whatever its build (RM699), so Ensembl is never asked for it. Re-derive it with
+  `refresh_sidecar(sidecar="resolution")` before re-enriching or before `remote_derive(live=true)`;
+  `restored` in its answer means Ensembl placed nothing and the old rows came back.
 
 ## Running it
 

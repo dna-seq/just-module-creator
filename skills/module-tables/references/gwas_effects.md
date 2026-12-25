@@ -212,7 +212,10 @@ Ask the live model for the full list (below). These are the ones that get misrea
 - **`status`** — `resolved|not_found|ambiguous`. **`not_found` is a fact**: the Catalog was consulted
   and holds no published association for this variant. A variant never queried has no row at all.
 - **`trait` vs `trait_efo_id`** — the label is descriptive and **outside** the fact hash; the id is
-  the fact. `trait_efo_id` may be a comma-joined list (7 of 62 distinct cells on `hfe`).
+  the fact. `trait_efo_id` may be a comma-joined list (7 of 62 distinct cells on `hfe`). Since 0.14
+  (RM607) such a list is sorted by EFO id, each label kept with its id. A table written before keeps
+  its old order, and the registry's sweep does not re-derive it: `refresh_sidecar(sidecar="gwas_effects", use=…)`,
+  or delete the file and `remote_derive(passes=["gwas"])`, writes the new one (`audit_module` names it).
 - **`dataset`** — required, non-empty. Which Catalog release. A fact, inside the hash.
 
 ## Gotchas

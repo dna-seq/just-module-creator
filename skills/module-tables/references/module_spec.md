@@ -49,6 +49,14 @@ Gotchas open with.
 - **author** — `module.title`, `module.description`, `module.report_title`, `module.name`,
   `module.icon`, `module.icon_set`, `module.color`, `module.version`, `genome_build`, `defaults.*`,
   `license`, `weighting.*`, `authorship[]`. All of it. There is no other writer.
+- **`species` and `species_name`** (format 0.14, RM652) — the author's, decided at scaffold:
+  `scaffold_module(species_taxon=…, genome_build=…)` writes the NCBI taxon (9606 for human) beside the
+  build, and `species_name` is an optional binomial that must agree with it. The taxon enters
+  `content_signature` only when it is not 9606, so stating `species: 9606` on a human module moves no
+  identity, while an animal's taxon does. Like every edit to this file, adding either drops a closure:
+  run `close_module` again ([`module-close`](../../module-close/GUIDE.md)). Leaving `species` out of an
+  animal module is not cosmetic: `missing_species` in
+  [SYMPTOMS](../../module-101/references/SYMPTOMS.md) says what the human passes then did.
 - **drafter** — **none upstream.** No provider writes this file (this server's `draft_from_clinvar` writes its `panel_provenance:` key, below). `clinvar_draft` (`clinvar_draft.py`) and `pgx_draft` (`pgx_draft.py`)
   *read* it (for `genome_build`) and refuse when it will not parse.
 - **enricher pass** — **none writes it.** `enrich` reads `genome_build` out of it and will not guess:
@@ -118,7 +126,8 @@ against format/compiler 0.6.1. Baseline: `artifact.digest sha256:6c6e103d14f9…
 | recompile, nothing touched | unchanged | unchanged | unchanged | kept |
 | delete the file and re-derive it | n/a — `reverse` fabricates a *different* file; see Gotcha 6 | | | |
 
-1. **Is this table inside `content_signature`?** Only in the two places above. `genome_build` feeds the
+1. **Is this table inside `content_signature`?** Only in the two places above, plus `species` (0.14)
+   when it is not 9606. `genome_build` feeds the
    hash **only when it is not the default**, so every GRCh38 module keeps its existing signature byte
    for byte and only the misidentified ones move (`integrity.py`). `defaults:` is folded into
    each row first, because *"a value written once under `defaults:` and the same value written on every

@@ -237,35 +237,24 @@ Three counting rules, each protecting against a record that reads clean when not
 A module stating no `function_status` anywhere records `nothing_to_check`, not `0 of 0` — zero out of
 zero would read as agreement.
 
-### 4. The drafter drops 56% of CPIC's alleles, and eleven whole genes, on a rule the table does not enforce
+### 4. The drafter skips a few CPIC spellings, and counts each skip by reason
 
-`AlleleFunctionRow.allele` accepts any whitespace-free name. `pgx_draft` checks
-`STAR_ALLELE_PATTERN` instead (`pgx_draft.py`) and skips anything failing it. Measured over the
-shipped CPIC snapshot's 1,361 alleles:
+`AlleleFunctionRow.allele` accepts any whitespace-free name, and since 0.14 (RM625) the CPIC drafter
+writes plain names too: G6PD's `Tondela` and CFTR's alleles are matched on the spelling without
+whitespace (`B(reference)`, `ivacaftornon-responsiveCFTRsequence`). Re-measured 2026-12-25 on enricher
+0.14.1, offline, against the local `cpic_snapshot_b0ffd4c6f010` (`just-dna-enricher draft --gene G
+--use non-commercial --offline`): every gene of the old eleven-gene list drafts, G6PD with 170 rows here
+and CFTR with 103; HLA-A (`*31:01`) and HLA-B (`*15:02`, `*57:01`, `*58:01`) get rows with only `gene`
+and `allele` filled. What is still left out is named per reason, each warning line ending `skipped —`
+and the reason (`cpic_notation.draft_name_refusal` gives it for one spelling):
 
-| | count |
-|---|---|
-| pass `STAR_ALLELE_PATTERN` (drafted) | 598 |
-| fail it but **legal** as a haplotype name (silently dropped) | 693 |
-| fail both (a name with a space or comma) | 70 |
+- a comma-separated alias list (`'F508C,S1251N'`, G6PD's `'Canton, Taiwan-Hakka, …'`): writing `&` would
+  claim an HGVS compound;
+- copy-number notation (`x≥3`), which has no defining nucleotide event;
+- a single call (`*31:01 positive`, `m.1095T>C`), not a pair for `diplotypes.csv`.
 
-**Measured on 0.6-era packages, superseded below for DPYD and RYR1:** eleven CPIC genes lost **every** allele: `ABCG2, CACNA1S, CFTR, DPYD, G6PD, HLA-A, HLA-B, IFNL3,
-MT-RNR1, RYR1, VKORC1`. Run `just-dna-enricher draft <dir> --gene DPYD --use non-commercial` and you get
-248 individual skip warnings and `added 0 row(s)`. (Two skips in `pgx_draft` are un-aggregated, not
-one: measured on that same `--gene DPYD` run, 84 lines of *"… is not a star-allele string —
-skipped."* from this table's loop **and** 164 lines of *"… is not a star-allele string this format
-can hold — skipped."* from `_haplotype_rows`.) Same for G6PD, whose alleles CPIC names `Tondela`, `Wayne`, `Wisconsin`. **These
-alleles are perfectly authorable by hand** — the block is the provider, not the schema.
-`reference_examples/apoe_epsilon/README.md:56-59` records the model half of this fix and states the
-provider stays strict; nobody measured what that costs.
-
-> **Re-measured 2026-12-21 on enricher 0.12.0, offline, the local CPIC lane** (`just-dna-enricher draft --gene G
-> --use non-commercial --offline`): **DPYD drafts** (84 `allele_function.csv` rows, 164 haplotypes) and so does
-> **RYR1** (347, 657); upstream RM253 (0.8) fixed the HGVS-named alleles the eleven-gene list above was about.
-> **G6PD still drafts nothing**: each allele is skipped as *"not a star-allele string or an HGVS-named allele this
-> drafter can write"* and no table is written. For G6PD hand-author `allele_function.csv` from CPIC's table, and
-> write its CPIC licence row yourself, since a draft that adds nothing writes none (`licensing.md`). The other
-> genes of the old list were not re-measured; read the draft's row counts and warnings before trusting a run.
+**A skipped allele is authorable by hand**; the refusal is the provider's, not the schema's. A draft
+that adds nothing writes no CPIC licence row, so write it yourself then (`licensing.md`).
 
 ### 5. 408 CPIC statuses map to a blank cell, without a warning
 
