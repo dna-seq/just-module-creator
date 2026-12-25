@@ -118,7 +118,13 @@ from just_module_creator.models import (
     UnaskedLocusRow,
     VariantImpactReport,
 )
-from just_module_creator.net import ATLAS_INTERVAL, StoppableGate, new_atlas_client, until_stopped
+from just_module_creator.net import (
+    ATLAS_INTERVAL,
+    StoppableGate,
+    atlas_absence,
+    new_atlas_client,
+    until_stopped,
+)
 from just_module_creator.settings import Settings
 from just_module_creator.tools._shared import (
     narrate,
@@ -617,11 +623,21 @@ IMPACT_FIELDS: dict[str, str] = {
 UNPLACED = "unplaced"
 
 
-def _impact_next_step(report: VariantImpactReport) -> str:
-    return _impact_reading(report)
+#: Why a straddling run had no Atlas client, in this tool's words (F327). Upstream records
+#: every one of them, and `offline` itself, as the skip key `offline` (RM242); its typed key is
+#: S271 (their RM689), so the sentence carries the cause where the key cannot.
+NO_CLIENT_CAUSES: dict[str, str] = {
+    "handshake": "the Atlas did not answer the handshake (the first warning)",
+    "no_bindings": "the Atlas bindings are not installed (`warnings` names the fix)",
+    "no_key": "no `ALPHAGENOME_API_KEY` is set",
+}
 
 
-def _impact_reading(report: VariantImpactReport) -> str:
+def _impact_next_step(report: VariantImpactReport, no_client_because: list[str]) -> str:
+    return _impact_reading(report, no_client_because)
+
+
+def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -> str:
     if not report.subjects and not report.warnings:
         return (
             "variants.csv has no rows, so the check does not apply and nothing was recorded. "
@@ -632,7 +648,7 @@ def _impact_reading(report: VariantImpactReport) -> str:
             "Not compared: no AVI snapshot was read; `warnings` says why. The built snapshot "
             'is published on the Hub: `provision_caches(lanes=["alphagenome_avi"])` pulls '
             "it (about 30 GB), or point `snapshot` at one you built. Nothing here is a verdict "
-            "on the module." + _impact_record_note(report)
+            "on the module." + _impact_record_note(report, no_client_because)
         )
     # `subjects` counts distinct labels; `decided` and `unanswered` hold one entry per scored
     # allele or row, and since RM630 an rsID-only row is labelled by its rsID, so one label can
@@ -683,15 +699,46 @@ def _impact_reading(report: VariantImpactReport) -> str:
             " No `threshold` was given, so nothing was refined; pass one to ask the Atlas "
             "about the rows whose interval spans it."
         )
-    return head + _impact_record_note(report)
+    elif not report.straddling:
+        # F327: on the snapshot the tester read, 2,001 of 41,474 knots are intervals, the widest
+        # about 0.0007 PHRED, so round thresholds straddled nothing and the run read `decided`
+        # with no word that the Atlas leg could not have fired. The per-allele score and
+        # interval are upstream's field (compiler RM658, decided for 0.14), not a reader of ours.
+        head += (
+            f" PHRED {report.threshold:g} lies inside no scored row's knot interval, so the "
+            "Atlas was asked nothing: at this threshold the snapshot decides each scored row "
+            "on its own, and no refinement was skipped. Most of the snapshot's knots are single "
+            "points, so a round threshold usually straddles nothing. This report carries no "
+            "row's score or interval to aim a threshold by; upstream's per-allele sides "
+            "(compiler RM658, 0.14) bring them."
+        )
+    return head + _impact_record_note(report, no_client_because)
 
 
-def _impact_record_note(report: VariantImpactReport) -> str:
+def _impact_record_note(report: VariantImpactReport, no_client_because: list[str]) -> str:
     if report.record_unchanged:
         return (
             f" verification.json's record equals the one before this call ({report.recorded_at}):"
             " this call kept it, or wrote the same record within the same second; either way its"
             " `skipped` and counts describe that run."
+        )
+    online_without_client = (
+        report.skipped == "offline"
+        and "no_client" in report.unanswered_by_reason
+        and "offline" not in report.unanswered_by_reason
+    )
+    if online_without_client:
+        causes = [NO_CLIENT_CAUSES[c] for c in no_client_because if c in NO_CLIENT_CAUSES]
+        because = (
+            " and ".join(causes)
+            if causes
+            else "of a cause this tool could not tell; `warnings` carries upstream's"
+        )
+        return (
+            " Recorded as skipped (`offline`), upstream's one key for a run that needed the "
+            "Atlas and had none: this run was online, and it had no Atlas client because "
+            f"{because}. `unanswered` says `no_client`, and the record's `detail` keeps the "
+            "reason beside the key."
         )
     if report.skipped:
         return f" Recorded as skipped (`{report.skipped}`)."
@@ -1546,7 +1593,8 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         The local AVI snapshot decides most rows offline. With a PHRED `threshold`, only
         the variants whose score interval spans it are asked of the AlphaGenome Atlas:
         **up to `refinement_cap` requests** (upstream refuses above it, before any
-        request), none without a threshold or offline. Each variant with no answer
+        request), none without a threshold or offline, and none for a threshold that
+        lies in no row's interval (`next_step` says so). Each variant with no answer
         keeps its reason in `unanswered`; none of them is a zero.
 
         `snapshot` points at a built AVI snapshot; omit it and the provisioned
@@ -1559,6 +1607,7 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         eff_offline = offline_for(settings, offline)
         refine = threshold is not None and not eff_offline
         handshake: list[str] = []
+        no_client_because: list[str] = []
         gate = StoppableGate(interval=ATLAS_INTERVAL)
 
         def _run():
@@ -1584,6 +1633,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                     client = new_atlas_client(gate)
                 except ExpressionUnavailable as exc:
                     handshake.append(f"{exc}; refining fell back to no client.")
+                    no_client_because.append("handshake")
+                else:
+                    if client is None:
+                        no_client_because.extend(atlas_absence())
             return check_variant_impact_(
                 target,
                 reference=reference,
@@ -1633,5 +1686,5 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             warnings=handshake + list(result.warnings),
             attested=record is not None,
         )
-        report.next_step = _impact_next_step(report)
+        report.next_step = _impact_next_step(report, no_client_because)
         return report
