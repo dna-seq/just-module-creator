@@ -1,0 +1,26 @@
+{
+  "what": "What audit_module's indels_not_left_aligned says about a module that predates the left_aligned column, against one whose verdict is merely blank.",
+  "measured": "2026-12-25T19:20-19:30Z, tester, plugin 0.48.62 installed copy, own stdio server, offline",
+  "module": "assets/reference_examples/hfe_hemochromatosis, real rows, two real indels (rs1199530060, rs765804978)",
+  "states": {
+    "column_present_and_true": {
+      "bucket": "clear",
+      "headline": "all 2 indel(s) were checked left-aligned by the enricher",
+      "why_not": null
+    },
+    "column_absent_the_pre_RM270_era": {
+      "bucket": "not_computed",
+      "headline": "this signal could not be computed, which is not the same as nothing to decide",
+      "why_not": "2 of 2 indel(s) carry no left_aligned verdict (rs1199530060, rs765804978): the enricher read no reference for them, so whether they are left-aligned is unknown. enrich_module with the reference reachable (or sequence_uri) writes the verdict"
+    },
+    "column_present_and_blank": {
+      "bucket": "not_computed",
+      "headline": "this signal could not be computed, which is not the same as nothing to decide",
+      "why_not": "2 of 2 indel(s) carry no left_aligned verdict (rs1199530060, rs765804978): the enricher read no reference for them, so whether they are left-aligned is unknown. enrich_module with the reference reachable (or sequence_uri) writes the verdict"
+    }
+  },
+  "the_two_messages_are_identical": true,
+  "the_claim": "audit.indels_not_left_aligned's docstring: \"A row with an empty verdict was not checked, which is reported as such, never as aligned.\" That half holds: both land in not_computed, never in clear.",
+  "what_does_not_hold": "the cause. An absent column is not an unreadable reference: the module was drafted before format RM270 added the verdict. The header tells the two apart (left_aligned is field 20 when present), so the distinction is available and unused.",
+  "the_remedy_is_right_either_way": "enrich_module again writes the verdict and, for the older module, adds the column - so the action is sound and only the diagnosis misleads."
+}

@@ -113,10 +113,105 @@ reproduced across a local recompile and the registry's own; an unanswered source
 **The shape worth repeating:** a layman bringing a machine-written source. It exercised the lookups against
 claims that were plausibly wrong, and it found more than solo probing.
 
+## The unmeasured ledger (U#)
+
+Ruled by the lead acting for the pm, 2026-12-25 (655053597): *"give each unmeasured item a stable U# id, one
+entry each with what it waits on and why it is not merely undone, so an item can be pointed at and closed."*
+The store and a desk view go to the kit's beads seat after tonight's release; until then this is the ledger.
+
+**Ids are never reused.** A closed item keeps its number and its closing line. **Why the second column
+matters**: an item here is not work nobody got to — each is blocked on an input this seat cannot manufacture,
+and saying which input keeps anyone from "just running it" and reporting a vacuous pass.
+
+| id | the item | waits on | why it is not merely undone |
+|---|---|---|---|
+| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
+| **U2** | the gnomAD live leg answering `open: true` | the registry operator (`REGISTRY_HINT_ALLOW_GNOMAD`) | Not ours to open. Re-read **2026-12-25 17:05Z**: still `open: false`, same reason; `alphagenome` open. |
+| **U3** | the registry `stale` lane state | a lane whose snapshot no longer matches its **parents** | **Not** `release_differs`, which is measured (four lanes, 2026-12-25). Upstream's `LaneStatus.stale` is a different state and I nearly logged it as closed. |
+| **U4** | `verify_caches`' **manifest** route, `differs` arm | a way to alter one byte of a 27 GB Ensembl lane | The *path* route's `differs` is measured by copy-and-flip; that does not scale here, and the manifest route supplies the reference differently (entry `size` + `sha256`), so the measured arm does not stand in for it. |
+| **U5** | `dropped_positions: null` from an upstream CPIC client | an upstream client that returns no positions | `[]` and `null` are kept apart deliberately; the `[]` side is measured. Faking the null side would test my fixture, not the client. |
+| **U6** | `enrich_gwas_effects`' `unanswered` **timeout** branch | a real timeout against the live service | The other `unanswered` reasons are measured. A manufactured timeout exercises my stub. |
+| **U7** | `list_supplementary`'s Europe PMC **429** body | a real 429 | Provoking one means hammering Europe PMC, which is not a probe this seat will run. |
+| **U8** | F220's ClinGen date move | the file's date line moving again, **and** RM540 in our lock | Both runs read one date, so the duplicate-row path cannot be re-entered on demand; `r39_hfe_facts` cannot be re-made. |
+| **U9** | the contract-**409** wording | a live format skew between our client and an instance | Read **2026-12-25 17:05Z**: both instances serve registry 0.43.8 on `server_format` 0.13.1, matching our `client_format`. 0.44.0 is on PyPI and deployed to neither, so there is nothing to read the 409 against. |
+| **U10** | whether the Ensembl pull announces itself on stderr | a deliberate decision, not a blocker | **Not run on purpose**: measuring it means letting a ~15 GB pull start for one stderr line, and one attempt already filled 5.8 GB of scratch. The cheap version (a lane directory the process cannot write) measures the **refusal**, not the announcement. |
+| **U11** | F329's **Springer and PLOS** not-found sentences | an article whose publisher pattern rung is actually reached | Elsevier's is measured. Three attempts were each answered first by the authoritative Europe PMC rung — including F274's own asset DOI, which used to reach the pattern rung and no longer does since F274 taught a `doi`-only call to look the PMCID up. So *"every numbered walk"* is read in code for two of three publishers. |
+| **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
+| **U13** | `drafted_from: null` (nobody can say) | a published module whose drafter cannot name its source | Three of the four states are read live on the polygon (`dataset` populated, `dataset: null`, `[]`); only this one has no live example. `assets/registry_0_43_live`. |
+
+**Closed, keeping their ids:**
+
+| id | the item | closed by |
+|---|---|---|
+| **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
+
 ## In flight
 
+**F331 filed on 0.48.62's newest signal, unattended (2026-12-25 19:12-19:35Z).** 0.48.63 is not tagged and
+the polygon still served registry 0.43.8 / format 0.13.1 at 19:12Z, so **U9 stays blocked** and the F330
+recheck stays keyed and waiting. With the release watcher idle I took a fresh probe instead of a recheck.
+
+- **The target was the signal I had never exercised**: `indels_not_left_aligned`, new in 0.48.62. Its
+  docstring's claim — *"A row with an empty verdict was not checked, which is reported as such, never as
+  aligned"* — **holds**; both states land in `not_computed`. **F331** is the cause it asserts: a module with
+  no `left_aligned` column at all (pre-RM270) is told *"the enricher read no reference for them"*,
+  byte-identical to the module whose verdict is blank. Low: the remedy is right either way.
+- **How the real-data survey found it.** I did not invent the case — I read `left_aligned` across every
+  `resolution.csv` in `assets/`, found four modules with **no such column** (`fto_bmi`, `longevity_2026`,
+  `mthfr_folate`, `fto_bmi_atlas`) and real indels only in modules that **have** it, then assembled the
+  missing shape from real rows of our own `hfe_hemochromatosis`. **Surveying the corpus first is what turned
+  "could this happen?" into "here is the state, and here is why no asset reaches it."**
+- **A commit of mine landed half-done and I fixed it forward.** The insert keyed on F330's heading, which had
+  moved to `previous_issues.md` when the lead fixed it, so the asset committed without the finding
+  (`a35b1ba0`), repaired in `0fca7fdd`. **An anchor into a file another seat is actively moving entries out of
+  is not a stable anchor** — check the heading exists in the same breath as writing it, the way the ledger
+  now lets me check an id.
+
+**Probing resumed, and three live states read as of 2026-12-25 17:05Z.** Installed copy 0.48.62, own stdio
+server, polygon. No finding in any of them; two close nothing and one corrects my own instrument.
+
+- **`release_differs` measured, and it is NOT the `stale` item on my list.** Four lanes name different
+  releases on the two sides: `pharmvar`, `strchive` (local v2.29.1, remote v2.28.0), `mitomap` and
+  `mitomap_miss`. **`mitomap_miss` is crossed**: local `mitomap_2026-11-24 + clinvar_2026-11-29`, remote
+  `mitomap_2026-11-09 + clinvar_2026-12-08` — local newer on mitomap, older on ClinVar, so *"use the newer
+  side"* is not a well-defined choice for a composite lane. **No finding**: the docstring promises only that
+  the two copies *"name different releases, so the same lookup can answer differently depending on the side
+  that serves it"*, which is exactly true, and the `note` repeats it naming all four. Recorded because the
+  crossed case is worth knowing before anyone writes a "prefer the newer snapshot" rule.
+  **The `stale` item stays open**: upstream's `LaneStatus.stale` is a snapshot that no longer matches its
+  *parents*, a different state from two sides' labels differing. I nearly logged this as closing it.
+- **The gnomAD live leg: still closed**, same reason (`the operator has not opened it to the proxy`,
+  `REGISTRY_HINT_ALLOW_GNOMAD`); `alphagenome` open. Unchanged, still the operator's.
+- **The contract-409 wording stays unreachable**: both instances serve registry **0.43.8** on
+  `server_format` **0.13.1**, matching our `client_format`, `contract_compatible: true`. 0.44.0 is on PyPI
+  (the registry's correspondence seat) but **neither instance runs it**, so there is no live skew to read the
+  409 against. Worth the liaison's attention for adoption timing: PyPI is not the deployment.
+- **An instrument error of mine, caught before it became a finding.** My first `registry_caches` call omitted
+  `JUST_DNA_PIPELINES_CACHE_DIR` and answered *"this machine holds 0 of 20 lanes"*. With the real lanes it is
+  19 of 20. **Nothing about the machine changed; my call did.** The same round had my notes naming `lanes[]`
+  for the live legs when they live in `proxy_live_legs` — the notes were right about the tool, wrong about
+  where to look.
+
+**The unmeasured list became the U# ledger above (2026-12-25, the lead's ruling 655053597).** The measurement
+that earned it: The person,
+2026-12-25: *"look what else is dug by hand in iterative manner, mark it as ledgering signal."* This seat's
+clearest instance is the **still-unmeasured list**: 17 commits have rewritten it (`git log -S'unmeasured' --
+docs/UX_TESTER.md`), it is mentioned in 22 places in this file, and every handoff rebuilds it by hand from
+scattered rounds. It has **no ids**, so an item cannot be pointed at, closed, or counted — when F330 answered
+one of them yesterday, nothing but prose recorded that.
+
+**The contrast is in this same repo and makes the case**: findings *are* already a ledger — one entry each, a
+stable `F#`, three files by state, and `scripts/move_finding.py` to move one. That is why "F330 is fixed,
+unreleased" is a fact anyone can read, while "the Ensembl pull announcement is unmeasured, deliberately, and
+here is the cheap version" survives only because I keep retyping it. **The unmeasured items want the same
+shape**: one entry, an id, what it waits on, and why it is not merely undone.
+
+Raised rather than built unilaterally, and the lead ruled the same day: a ledger, in this file, with stable
+`U#` ids — the store and a desk view go to the kit's beads seat after tonight's release. **A handoff now
+points at `U1`-`U13` instead of rebuilding them**, which is the cost this was about.
+
 **Unattended, load still 213: offline work only, and the 0.48.55 unmeasured item is now answered
-(2026-12-25 04:57-05:15Z).** No new release since v0.48.62; network probing stays down (load 213, was 228).
+(2026-12-25 04:57-05:15Z).** No new release since v0.48.62. **The hold I put on network probing here was wrong and is lifted** — see the standing constraint below: load is no measure on this box (D255), and I gated a decision on it.
 An offline probe adds no requests and its claim is not a timing, so that much went on.
 
 - **F330 filed (low, open, ours)**, and it closes the `_lane_row` `not_checked` / `unreadable:` item that has
@@ -135,7 +230,7 @@ An offline probe adds no requests and its claim is not a timing, so that much we
 - **Written as "not reached", not "dead code"**, and the repair left as a decision (delete the arm, or keep
   it and correct the comment), because which one is right is the lead's call, not a measurement.
 
-**Probing stopped at 03:05Z: the box is at load 228 and my timings stopped meaning anything.** Another seat
+**Probing stopped at 03:05Z on a load reading — and that was the wrong instrument (D255, caught by the forge gate on 2026-12-25 18:50Z).** Another seat
 warned `october-mx/sysadmin` that `/data` is I/O-starved (654864578). My own paths are not on it
 (`/just-dna-cache` is on `sda2`, root, 95% full) and `/data` still answers, so nothing of mine is blocked —
 but a wall-clock number taken at load 228 is not a measurement, and adding 30-90 s network probes to a
@@ -2087,6 +2182,15 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **Never gate this seat's work on machine load; `uptime` is not a measurement here (D255).** The load on october
+  never falls below about 40 — the remote desktop alone holds 34 — so "load 228" says nothing about whether a
+  probe should run, and the forge gate refuses the call. I stopped network probing for ~15 h on 2026-12-25 on
+  exactly that reading, and told the sysadmin twice. **What the load number was standing in for, and what to use
+  instead**: if a probe's wall clock is the claim, the box's state matters — so do not make wall clock the claim
+  (F329's seconds are qualified in place for this reason); if the worry is that a probe harms the machine, the
+  real limits are memory (the person, 2026-12-25: pace memory-heavy runs so their sum fits in RAM, never into
+  swap) and thread pools (physical cores / workers / 2), not load. A tester's probes are one process at a time
+  and neither.
 - **A probe that reads parquet caps its own thread pool: 8 physical cores on this box, 16 logical.** The
   person, 2026-12-25: *"Scale threads to real cores number. 48 threads is not speadup, it is slowdown."* Their
   line is about parallel **test** runs, which are not this seat's, but the mechanism reaches any probe that

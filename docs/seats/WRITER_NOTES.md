@@ -180,6 +180,11 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   `surface_at_current_release` proposal holds with only its version and date to refresh. RM185 (species and
   build, compiler 0.14) is on the lead's branch, not released: nothing for the paper until it is. No co-author
   commit; companion unmoved since 742d88a. Desk: the five questions still open, no comments (as of 23:30 UTC).
+- **Pass 2026-12-25 18:10 CET**: no co-author commit; no plugin release since 0.48.62 (0.14 adoption under way,
+  registry 0.44.0 on PyPI; the paper's sentences stay true as dated). Companion: 17 manuscript commits since
+  742d88a (to 2b68d38, cohorts, ancestry, Table 1 on the registry of 25 December). What we quote still holds
+  there: Table 2's full-run medians 33.2 s and 65.1 s, the 19 default modules' 216.4 s on the cluster node
+  (23 December), and the title and author list our bib entry carries.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
