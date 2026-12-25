@@ -2053,9 +2053,12 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   on 2026-12-12 an hour off. Slipped twice.
 - **`watchdog.sh nothing` with no ids counts every shown message as noise**, the release-tag watcher line
   included. That line is what starts a recheck, so it is not noise. Pass the ids of the notices only.
-  Slipped four times: 2026-11-23, 2026-11-24, 2026-11-26, and 2026-12-23, where I passed the v0.48.57 tag
-  line's own id straight after running the recheck it had started. Passing ids explicitly is not the guard:
-  the guard is reading each line for what it is before passing its id.
+  Slipped five times: 2026-11-23, 2026-11-24, 2026-11-26, 2026-12-23, and **2026-12-25**, where I passed
+  v0.48.62's tag line (`188125`) in a batch of 23 ids minutes after finishing the recheck it had started —
+  the same slip as 2026-12-23, in the same shape. Passing ids explicitly is not the guard, and neither is
+  knowing the rule: **the batch is the hazard**. One `nothing` call per batch means one decision for twenty
+  lines, and the tag line rides along. Next time: send the watcher lines' ids in a call of their own, after
+  naming each aloud, or leave them unpassed.
 
 - Never commit in a sibling repo. Writing the upstream note is the whole job; leaving
   `../just-dna-format` dirty is the expected end state.
