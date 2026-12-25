@@ -4,6 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~11:45 CET (october lead, session a01b5395), the person away:**
+
+- **The 0.14 adoption is due tonight, not ~12-29**: compiler 0.14.0 is on PyPI, read at the tag by the liaison
+  (37eb0d87, 1703 pass, 24 red, all adoption items). Registry 0.44.0 reaches PyPI today, and both instances serve
+  it from **2026-12-26 03:00 CET**, refusing clients below 0.44, so 0.48.62 loses registry writes then. Asked the
+  haumea lead who builds it (654975790, topic RM185). **Default: no word by 15:00 CET, october takes it** from
+  `origin/rm185-species` head (PyPI trio, no `[tool.uv.sources]`, registry 0.44 floor, ledger, suite, merge,
+  release; batch F330 into it). Timer is session-only: after a reset, check the time by hand.
+- Kit pin v0.1.419.
+
 **State at 2026-12-25 ~07:30 CET (the cluster host's lead, session 4d2d4185), the person away:**
 
 - **RM186's test fixed on `rm185-species`** (94a25d73, pushed, posted 654911455): `tests/test_gwas_014.py` builds a
