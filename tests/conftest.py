@@ -38,6 +38,8 @@ from just_module_creator.userconfig import CONFIG_FILE_VAR
 #: Thread pools a worker's libraries size to every logical core unless told (polars, rayon
 #: under it, OpenMP and BLAS, tokio). The person, 2026-12-25: "Scale threads to real cores
 #: number. 48 threads is not speedup, it is slowdown": `-n 4` on 16 logical cores ran ~50.
+#: Halved again the same day, since many agents' runs stack on one machine: "add yet another
+#: one 1/2 multiplier".
 THREAD_POOL_VARS = (
     "POLARS_MAX_THREADS",
     "RAYON_NUM_THREADS",
@@ -64,15 +66,20 @@ def physical_cores() -> int:
     return len(pairs) or os.cpu_count() or 1
 
 
+def thread_share(workers: int) -> int:
+    """One worker's pool size: physical cores / workers / 2, at least one."""
+    return max(1, physical_cores() // workers // 2)
+
+
 def pytest_configure(config: pytest.Config) -> None:
-    """Under xdist, cap each worker's pools at physical cores / workers, before they spawn.
+    """Under xdist, cap each worker's pools at physical cores / workers / 2, before they spawn.
 
     Workers inherit the controller's environment, and the controller configures first. A
     value already set wins, so a run can still choose its own.
     """
     workers = getattr(config.option, "numprocesses", None)
     if isinstance(workers, int) and workers > 1:
-        per_worker = str(max(1, physical_cores() // workers))
+        per_worker = str(thread_share(workers))
         for var in THREAD_POOL_VARS:
             os.environ.setdefault(var, per_worker)
 

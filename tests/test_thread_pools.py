@@ -4,7 +4,7 @@ import os
 
 import polars as pl
 import pytest
-from conftest import THREAD_POOL_VARS, physical_cores
+from conftest import THREAD_POOL_VARS, physical_cores, thread_share
 
 
 def test_physical_cores_is_at_most_the_logical_count() -> None:
@@ -16,7 +16,8 @@ def test_physical_cores_is_at_most_the_logical_count() -> None:
 )
 def test_a_parallel_worker_sizes_its_pools_to_its_share_of_the_physical_cores() -> None:
     workers = int(os.environ["PYTEST_XDIST_WORKER_COUNT"])
-    share = max(1, physical_cores() // workers)
+    share = thread_share(workers)
+    assert share == max(1, physical_cores() // workers // 2)
     for var in THREAD_POOL_VARS:
         assert os.environ.get(var) == str(share), var
     # The variable reached polars before its pool was built, not merely the environment.
