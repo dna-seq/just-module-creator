@@ -3164,8 +3164,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             if count
         }
         findings = list(result.notes)
-        # Upstream's RM704 (known until 0.15): a flank-drawn stub's `gene` is the nearest gene, written
-        # as if the variant sat inside it. The skill says so; the draft names which stubs it touches.
+        # Upstream's RM704 (known until 0.15): a flank-drawn stub's `gene` is the nearest gene,
+        # written as if the variant sat inside it. The skill says so; the draft names the stubs.
         flank = sorted(
             rsid
             for rsid, reading in result.drawn.items()
@@ -3173,8 +3173,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         )
         if flank:
             findings.append(
-                f"just-module-creator: {len(flank)} stub(s) drawn between genes ({', '.join(flank)}) "
-                "carry the nearest gene in `gene`, not one they lie inside: review those cells."
+                f"just-module-creator: {len(flank)} stub(s) drawn between genes "
+                f"({', '.join(flank)}) carry the nearest gene in `gene`, not one they lie "
+                "inside: review those cells."
             )
         effects = result.effects
         if effects is not None:

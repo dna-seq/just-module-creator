@@ -155,7 +155,7 @@ def _closest_intergenic(rsid: str) -> list[str]:
 async def test_a_flank_stub_says_its_gene_is_only_the_nearest(
     make_client, tmp_path: Path, lane: Path
 ) -> None:
-    """RM704: a variant drawn between genes carries the nearest gene in `gene`; the draft says which."""
+    """RM704: a stub drawn between genes carries the nearest gene in `gene`; the draft says so."""
     closest = _closest_intergenic(_RS1800562)
     assert closest, "the slice must place rs1800562 between genes, closest to some gene"
     flanked = await _draft(
