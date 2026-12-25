@@ -4,6 +4,19 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-25 ~07:30 CET (the cluster host's lead, session 4d2d4185), the person away:**
+
+- **RM186's test fixed on `rm185-species`** (94a25d73, pushed, posted 654911455): `tests/test_gwas_014.py` builds a
+  real lane in `tmp_path` with upstream's `gwas_catalog_build.build_snapshot`, from the GWAS Catalog slice copied
+  into `assets/gwas_catalog_slice/` from `3553ff68`. The APOE cases became HFE ones, because the slice's real rows
+  hold HFE: rs1800562 drafted once over its four associations, C2's rs7772063 withheld as without association,
+  the nine-SNP haplotype's trait drafts nothing. Suite at 94a25d73: 1745 passed, 1 failed (the registry roster
+  guard, clears at registry 0.44).
+- **RM185 / RM186 wait until upstream's 0.14 tag (~2026-12-29)**: the ledger `docs/adoption/INTEGRATION_0_14.md`,
+  floors, lock, registry 0.44 pin, the slice copied again from the tag, merge without the `[tool.uv.sources]` lines.
+- **To hand the liaison (unattended)**: upstream's `gwas_catalog_build._ancestry` calls `.explode(...)` without
+  `empty_as_null`, and polars warns that its default changes in 2.0 (seen in our suite at 3553ff68).
+
 **State at 2026-12-25 ~06:50 CET (october lead, session a01b5395), the person away:**
 
 - **Unreleased on main**: F330 (ea6af177, `verify_caches`' unknown-directory comment and reason; low). Batch it
