@@ -39,6 +39,10 @@ files with a content-addressed `manifest.json`. It carries **annotation only** �
 mapping a genotype, a diplotype or a measured quantity to a phenotype. *What it looks like on disk* —
 below — has the real trees for all four shapes you will meet one in.
 
+**A module is for one species, on one genome build.** Nothing stated means human on GRCh38; a dog
+module says so in `module_spec.yaml` and names the dog's build. The species decides which sources can
+help: almost every archive this plugin reads covers humans only.
+
 ## What you can do with this plugin
 
 | You want to | This is possible | Owned by |
@@ -51,6 +55,7 @@ below — has the real trees for all four shapes you will meet one in.
 | record published GWAS effect sizes | yes — **beside** `weight`, never into it | [`module-weights`](../module-weights/GUIDE.md) |
 | point at a published polygenic score | yes, as a manifest of PGS Catalog ids | [`module-weights`](../module-weights/GUIDE.md) |
 | carry a published prediction model: an additive score's or a multinomial model's equations, e.g. eye colour from six SNPs | yes, as its terms (`model_terms.csv`) and the outcome each equation predicts (`meta.csv`); a consumer evaluates them, nothing here does | [`module-tables`](../module-tables/GUIDE.md) |
+| carry a classifier as rules: ranked rules where the first that holds names the outcome, or a count ("two or more of these variants") | yes, as rule rows in `meta.csv`; a consumer evaluates them, nothing here does | [the `meta` dossier](../module-tables/references/meta.md) |
 | build and verify the artifact | yes, reproducibly and offline once resolved | [`module-compile`](../module-compile/GUIDE.md) |
 | rehearse a publish, then publish | polygon first, then the immutable catalog | `module-publish` |
 | **revise a module that already exists** | yes — and this is the common case | `module-revise` |
@@ -283,7 +288,7 @@ match.
 | get an account and a token | `registry_register` | **no token needed — it mints one** |
 | draft the PGx tables | `draft_from_cpic`, `draft_from_clinpgx` | a corpus sizes it |
 | has this finding been replicated | `paper_citations` | read `total`; `limit` sizes the answer |
-| fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects` | a corpus sizes it |
+| fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects`, `enrich_gwas_summary_stats` | a corpus sizes it |
 | refresh `gwas_effects.csv` | `refresh_sidecar` on that name | a corpus sizes it |
 | ask whether it would publish, cost-free | `registry_check`, `registry_validate` | gated |
 | publish, or rehearse a publish | `authenticate` → `registry_whoami` → `registry_claim_namespace` → `registry_publish` | gated |

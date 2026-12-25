@@ -1069,7 +1069,15 @@ def test_every_upstream_field_this_layer_reads_by_name_still_exists():
         ),
         (
             RsidStatus,
-            {"state", "current", "live_asked", "warning", "source_release", "history_targets"},
+            {
+                "state",
+                "current",
+                "live_asked",
+                "warning",
+                "source_release",
+                "history_targets",
+                "replayed",
+            },
         ),
         # tools/research.py::lookup_citation — twelve names, and a rename in any of them
         # nulls a field an author reads as "the source does not say".
@@ -1264,6 +1272,26 @@ def test_which_link_placed_it_and_whether_currency_was_asked_live_cross_the_seam
     assert (unasked["source"], unasked["rsid_live_asked"]) == (None, None)
     for name in ("source", "rsid_live_asked"):
         assert name in models.VariantLookup.model_fields
+
+
+def test_whether_the_answer_store_replayed_an_rsid_crosses_the_seam_three_valued():
+    """Enricher 0.14 (RM633): `RsidStatus.replayed` says the answer store, not esummary,
+    supplied this id. True, false and null are three histories; the registry's report has no
+    such field yet, so the proxied half says null, never false."""
+    for replayed in (True, False, None):
+        hint = VariantHint(
+            rsid="rs1801133",
+            rsid_status=RsidStatus(
+                rsid="rs1801133", state="live", live_asked=True, replayed=replayed
+            ),
+        )
+        assert routing.variant_fields(hint, proxied=False)["rsid_replayed"] is replayed
+    there = routing.variant_fields(
+        registry_api.VariantHintReport(rsid="rs1801133", rsid_live_asked=True), proxied=True
+    )
+    assert there["rsid_live_asked"] is True
+    assert there["rsid_replayed"] is None
+    assert "rsid_replayed" in models.VariantLookup.model_fields
 
 
 def test_rsid_state_names_the_states_upstream_declares_and_live_asked_points_at_the_ledger():

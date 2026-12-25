@@ -60,6 +60,7 @@ here would be the hand-kept list this whole file argues against.
 | [`variants.md`](references/variants.md) | one (variant, genotype) pair, plus the prose conclusion | the only table joined directly against a VCF genotype; becomes **two** parquets |
 | [`studies.md`](references/studies.md) | the receipt for a claim | required **iff** `variants.csv` is present |
 | [`haplotypes.md`](references/haplotypes.md) | one variant belonging to one named allele | a junction table: a two-SNP haplotype is two rows |
+| [`haplotype_open_positions.md`](references/haplotype_open_positions.md) | a position where a named allele accepts either base (0.14) | beside `haplotypes.csv`, never inside it; consumers must read it before a defining row is dropped |
 | [`allele_function.md`](references/allele_function.md) | what a named star allele *does* | as one expert panel graded it |
 | [`diplotypes.md`](references/diplotypes.md) | a **pair** of haplotypes → a phenotype | this is what *in trans* means |
 | [`pharm_variants.md`](references/pharm_variants.md) | one variant + one drug + one genotype | the calls can be *opposed* across genotypes |

@@ -60,6 +60,8 @@ _AUTHORING: dict[str, str] = {
     ),
     f"{ENRICHER} draft-repeats": "draft_from_strchive",
     f"{ENRICHER} draft-model-terms": "draft_from_supplement",
+    f"{ENRICHER} draft-gwas": "draft_from_gwas",
+    f"{ENRICHER} gwas-summary-stats": "enrich_gwas_summary_stats",
     f"{ENRICHER} check-identifiers": "check_identifiers",
     f"{ENRICHER} hint recover": "lookup_old_assembly",
     f"{ENRICHER} check-acmg": "check_acmg",

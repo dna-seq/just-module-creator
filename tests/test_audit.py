@@ -929,6 +929,27 @@ def test_an_indel_with_no_verdict_is_unknown_never_aligned(tmp_path: Path):
     assert "unknown" in (signal.why_not or "")
 
 
+def test_a_table_from_before_the_verdict_is_out_of_date_not_unread(tmp_path: Path):
+    """F331: a resolution.csv with no left_aligned column predates format RM270. It was told
+    "the enricher read no reference", sending the author to a cache that was never the cause."""
+    spec = _indel_probe(tmp_path, "left_aligned")
+    path = spec / "resolution.csv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = [f for f in reader.fieldnames or [] if f != "left_aligned"]
+        rows = list(reader)
+    assert len(fields) < len(reader.fieldnames or []), "the instrument: the column was there"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    signal = audit.indels_not_left_aligned(spec)
+    assert signal.state == "not_computed", signal
+    why = signal.why_not or ""
+    assert "written before" in why and "RM270" in why and "enrich_module" in why
+    assert "read no reference" not in why
+
+
 def test_no_resolution_yet_is_not_computed_for_the_indel_signal(tmp_path: Path):
     spec = _indel_probe(tmp_path, "shifted")
     (spec / "resolution.csv").unlink()

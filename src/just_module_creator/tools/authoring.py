@@ -44,7 +44,7 @@ from mcp.types import ClientCapabilities, ElicitationCapability, ToolAnnotations
 from mcp_types import ElicitRequest, ElicitRequestFormParams, ElicitResult, InputRequiredResult
 from pydantic import BaseModel
 
-from just_module_creator import audit, authored_checks, dryrun, logscan, trace
+from just_module_creator import audit, authored_checks, dryrun, logscan, species, trace
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     AuditReport,
@@ -116,6 +116,7 @@ _SUBJECTS: dict[str, str] = {
         "module itself, since 0.6 lets a study row name no variant at all"
     ),
     "haplotypes.csv": "which variants make up a named allele",
+    "haplotype_open_positions.csv": "where a named allele accepts more than one base",
     "allele_function.csv": "what a named allele does",
     "diplotypes.csv": "a pair of alleles (in trans)",
     "pharm_variants.csv": "one variant + one drug",
@@ -1022,6 +1023,8 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         kinds: list[str] | None = None,
         rows: int = 1,
         dry_run: bool = False,
+        species_taxon: int | None = None,
+        genome_build: str | None = None,
     ) -> ScaffoldResult:
         """Create module_spec.yaml plus a stub CSV per table kind. Never overwrites.
 
@@ -1037,11 +1040,18 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         leave the kind out, for a table a `draft_from_*` tool will fill, because a
         drafter refuses a table whose stub row still carries `<<REPLACE>>`. A binning
         table (`repeat_alleles.csv`) keeps the one `unresolved=true` row every binning
-        table must carry even at `rows=0`; drafters append past it.
+        table must carry even at `rows=0`; drafters append past it. The spec states its
+        species (`species_taxon`, an NCBI taxon id: 9615 is dog) and `genome_build`, spelled
+        exactly as the format knows it: neither means human on GRCh38, a build alone gives
+        its species, and a non-human species without a build is refused.
         """
         target = resolve_dir(spec_dir, settings, must_exist=False)
         for kind in kinds or []:
             _refuse_spec_file(kind)
+        try:
+            choice = species.resolve(species_taxon, genome_build)
+        except species.SpeciesError as exc:
+            raise ToolError(str(exc)) from exc
         requested = [known_kind(k, draft.DRAFTABLE, _PRODUCED_CSVS) for k in (kinds or [])]
         # Zero is header-only, and it is what a drafter wants to find: `draft.merge_rows`
         # keys new rows against the existing table and refuses one that does not validate,
@@ -1075,6 +1085,14 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         )
         created = [str(p) for p in plan.created]
         refused = [f"{p}: {why}" for p, why in plan.refused]
+        # 0.14 reads a module's species and build from the spec, and a 0.13 reader refuses the
+        # warning a 0.14 compile gives a spec stating neither, so a new spec states both
+        # (RM185). Only a spec this call created is stamped: one already there is the author's.
+        spec_file = target / "module_spec.yaml"
+        if plan.written and any(Path(p) == spec_file for p in plan.created):
+            spec_file.write_text(
+                species.stamp(spec_file.read_text(encoding="utf-8"), choice), encoding="utf-8"
+            )
 
         # `companions_for` applies the conditional half of the mapping upstream 0.6.5
         # made public (our `S49`, their RM114): `studies.csv` pulls `variants.csv` in
@@ -1098,6 +1116,8 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             refused=refused,
             warnings=list(plan.warnings) + missing_companion + spelling_notes,
             written=plan.written,
+            species_taxon=choice.species,
+            genome_build=choice.genome_build,
             next_step=(
                 "Replace every <<REPLACE>> in module_spec.yaml (title, description, "
                 "report_title are required; keep description to one short sentence, "
@@ -1185,6 +1205,9 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             valid=result.valid,
             strict=strict,
             errors=list(result.errors),
+            # RM378: each error's code is lost once it crosses as a plain string; the summary
+            # is upstream's own count of them, keyed on the code.
+            errors_summary=dict(result.errors_summary),
             warnings=list(result.warnings),
             warnings_summary=summary,
             carried=list(getattr(result, "carried", None) or []) if classified else None,
@@ -1628,6 +1651,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             success=result.success,
             output_dir=str(result.output_dir) if result.output_dir else None,
             errors=list(result.errors),
+            errors_summary=dict(result.errors_summary),
             # Ours first: it is about this call's arguments and is actionable now,
             # where the compiler's are about the module. Never merged into the
             # compiler's list — a warning of ours must be legible as ours.
@@ -1706,6 +1730,7 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             signed=result.signed,
             dropped_checks=list(result.dropped_checks),
             errors=list(result.errors),
+            errors_summary=dict(result.errors_summary),
             warnings=list(result.warnings),
         )
 

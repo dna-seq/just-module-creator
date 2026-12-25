@@ -43,6 +43,7 @@ other direction is nothing, because the publish already happened.
 from __future__ import annotations
 
 import re
+from typing import Literal
 from urllib.parse import quote
 
 from just_dna_registry import RegistryError
@@ -253,6 +254,45 @@ def instance_note(exc: BaseException) -> str:
             f"{when}; nothing in the spec changes the answer."
         )
     return ""
+
+
+#: What each route asks of the caller after a `species_mismatch`, by what its `passes` list
+#: names: a `/derived` pass, a `/check` option (a `registry_check` flag), or a `/drafts` source.
+_SPECIES_REMEDY: dict[str, str] = {
+    "passes": "Call again without those `passes`.",
+    "options": "Call again with those options off.",
+    "source": "That source does not draft for this organism: author the rows instead.",
+}
+
+
+def species_note(exc: BaseException, asked: Literal["passes", "options", "source"]) -> str:
+    """The sentence for registry 0.44's `422 species_mismatch`, empty for any other failure.
+
+    The module states another organism and a pass it asked for answers only for the species its
+    source covers, so the instance refused before anything ran and refunded the token. The body
+    names them (`passes`, `species`; the reasons are in `errors`). It is neither the spec failing
+    to validate nor an argument typo (F326's shape): the call has to drop those passes.
+    """
+    detail = getattr(exc, "detail", None)
+    if not (
+        getattr(exc, "status_code", None) == 422
+        and isinstance(detail, dict)
+        and detail.get("error") == "species_mismatch"
+    ):
+        return ""
+    names = detail.get("passes")
+    named = (
+        ", ".join(f"`{name}`" for name in names)
+        if isinstance(names, list) and names
+        else "a pass this call asked for"
+    )
+    species = detail.get("species")
+    stated = f"species {species}" if species is not None else "another species"
+    return (
+        f" `species_mismatch`: the module states {stated}, and {named} cannot answer for it, so "
+        "the instance refused before anything ran and spent no token. This is not your spec "
+        f"failing to validate. {_SPECIES_REMEDY[asked]}"
+    )
 
 
 #: The contract versions in upstream's own sentence (`version.compatibility_error`):

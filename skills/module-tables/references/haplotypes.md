@@ -225,17 +225,22 @@ Ordered by how likely a first-timer is to hit them.
    (`enricher/provenance.py`), so the drafted-unchanged digest does not track this file
    either. If you mistype an `allele`, no pass will disagree with you.
 
-5. **CPIC's IUPAC codes are skipped, permanently.** `*2`, `*4` and `*35` each have one defining
-   variant CPIC records as `R`/`Y`/`M` — a *set* of nucleotides. `cpic.unusable_allele_reason`
-   classifies it `"ambiguity"` and the drafter reports and drops the row, because expanding `R` to two
-   rows *"would invent two defining variants where CPIC recorded one uncertainty"*
-   (`cpic.py, 105-108`). The alleles survive with fewer defining positions, and the file keeps no
-   trace of the ones left out: a matcher that reads an absent position as the reference base reads
-   CYP2C19 `*2`'s three `R` positions as G where CPIC says A or G. `draft_from_cpic` names each in
-   `dropped_positions` and logs it once to `logs/authoring.log` (RM184); say it in the README until
-   upstream's table of open positions ships (compiler RM669). This is separate
-   from `"symbolic"` (`DELTCT`, `AAAGGGGCG(2)`), which is a grammar gap RM5 partly closed — the two
-   were once reported as one thing and that was wrong.
+5. **CPIC's either-base positions live in `haplotype_open_positions.csv`, never here.** `*2`, `*4` and
+   `*35` each have a defining position CPIC records as `R`/`Y`/`M`, a *set* of nucleotides. This table
+   holds one base per row and refuses a code letter, and expanding `R` into two rows *"would invent two
+   defining variants where CPIC recorded one uncertainty"*. Since 0.14 (RM669) the CPIC drafter writes
+   each such position as an open row in
+   [`haplotype_open_positions.csv`](haplotype_open_positions.md) (any base in `allowed`, or no call),
+   and a position may not be both defining here and open there (`haplotype_position_defining_and_open`,
+   an error). Where this file already defines the haplotype by one base at such a position, the draft
+   withholds the open row and says *"open position(s) withheld"*; keeping the defining row is a
+   complete answer. **The consumer trap (RM694):** to take CPIC's open row instead you delete every
+   defining row there (some modules state either-base as two lines, CYP2C19 `*2` at rs3758581 as `A`
+   and as `G`), and then a consumer that does not read the open-positions table reads the reference
+   base there and rules a G/G `*2` carrier out. Publish such a module only once its consumers read
+   the table. A position that reached neither table is still named in `draft_from_cpic`'s
+   `dropped_positions` and logged once (RM184). This is separate from `"symbolic"` (`DELTCT`, `AAAGGGGCG(2)`), a grammar gap RM5 partly
+   closed; the two were once reported as one thing and that was wrong.
 
 6. **A dropped row silently redefines the haplotype, so the symbolic-allele finding is fatal here in
    both modes.** `_SYMBOLIC_DROPPABLE_TABLES` is `{variants.csv, pharm_variants.csv}` only
@@ -310,7 +315,7 @@ Ordered by how likely a first-timer is to hit them.
 - **No `callable_from`, anywhere but `variants.csv`.** *"A proof is required"* travelled and *"here
   is where the proof lives"* did not, so a star-allele row can demand callability and cannot say
   which file answers for it.
-- **No expansion of IUPAC codes**, ever. Refused with a reason (gotcha 5).
+- **No expansion of IUPAC codes**, ever. An either-base position is an open row in another table (gotcha 5).
 - **No `resolve_with_ensembl=False` escape.** Despite the name it is the master switch for *all*
   resolution, injected `resolution.csv` included, and it compiles every row with `chrom=None` and
   **succeeds**. Upstream refused a `--no-ensembl` rename with a reason (the compiler has no network

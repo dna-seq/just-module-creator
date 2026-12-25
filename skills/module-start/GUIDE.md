@@ -21,14 +21,21 @@ of these questions: a module that declared no `weighting:` never gets asked agai
 never checked is authored into 400 rows, and a licence position taken here is the only one the
 compile gate will ever read.
 
-## The three questions, before anything is created
+## The questions, before anything is created
 
 Each one closes off a class of wrong turn.
 
+0. **Which species, on which build?** `scaffold_module` writes both (`species_taxon`, `genome_build`):
+   nothing given is human on GRCh38; an animal without a build is refused, naming the format's builds.
+   Pick its species' newest build, the one just-dna-lite runs (as of 2026-12-25: ROS_Cfam_1.0 dog,
+   F.catus_Fca126_mat1.0 cat, ARS-UCD2.0 cattle, EquCab3.0 horse, GRCm39 mouse); lift a paper's older
+   positions to it and check their reference base. Offer no human-only drafter or pass for an animal.
+   An inherited spec on an animal build with no `species:` gets one before anything runs, then
+   `close_module` again if it was closed; [`module-enrich`](../module-enrich/GUIDE.md) places its rsIDs and says what to copy.
 1. **What is each row's subject?** A variant? A diplotype pair? A measured quantity? That picks the
    lead table, and **a module carries only the kinds it uses** — never an empty `variants.csv` to keep
    another table company. → [`module-tables`](../module-tables/GUIDE.md), or `list_tables`.
-2. **Are the coordinates GRCh38, and are they VCF positions?** Two separate questions, and the second
+2. **Are the coordinates on the module's build (GRCh38 for a human), and are they VCF positions?** Two separate questions, and the second
    has bitten harder. `start` is the **1-based VCF position** — the number Ensembl, dbSNP, ClinVar and
    gnomAD all show you. Paste it; never convert it. Off GRCh38 the module falls back to a
    **build-relative** key that will not join against gnomAD, ClinVar or ClinGen. [`module-curate`](../module-curate/GUIDE.md) has
@@ -304,6 +311,10 @@ Then scaffold. It never overwrites, so re-run it with different `kinds` to add a
 ```
 scaffold_module(spec_dir="spec", name="my_module", kinds=["variants.csv", "studies.csv"])
 ```
+
+A dog: `scaffold_module(..., species_taxon=9615, genome_build="ROS_Cfam_1.0")`; read both back.
+**Write every indel left-aligned**, as a caller does: just-dna-lite joins by position and reference
+base, so a deletion keyed further right matches no sample. `audit_module` names any that are not.
 
 `name` is lowercase alphanumeric with underscores; `my-module` is rejected.
 

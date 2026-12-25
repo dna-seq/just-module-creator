@@ -94,15 +94,20 @@ pattern the CPIC provider checks, so those rows are skipped and counted (RM5's n
 
 **`draft --gene CYP2D6` produced thousands of diplotype rows**
 Expected without a filter, and the fix is `--allele`: name the star alleles your consumer's caller can
-emit and every table is drafted to that set (`*1` is kept automatically). Six alleles turn CYP2D6's
+emit and every table is drafted to that set (the gene's CPIC reference allele, the one stating every
+site, is kept automatically: `*38` for CYP2C19, not `*1`). Six alleles turn CYP2D6's
 16,290 diplotypes into 21. One `--gene` at a time, because `*2` means a different allele in each gene.
 
-**`CYP2C19: 5 defining allele(s) skipped — CPIC records an IUPAC ambiguity code`**
-CPIC gives those positions as a set of bases (`R` is A or G), and the drafter does not expand one, so
-the haplotype is drafted without them. The count is the whole gene's; `draft_from_cpic`'s
-`dropped_positions` lists the ones of the alleles you kept, each with CPIC's value, and a real run logs
-each once to `logs/authoring.log`. Nothing to repair in the rows: gotcha 5 of [the haplotypes dossier](../../module-tables/references/haplotypes.md) says
-what an absent position costs a matcher and what to tell the reader.
+**`CYP2C19: N open position(s) withheld — haplotypes.csv already defines the haplotype at that position`**
+Since 0.14 the CPIC drafter writes the positions CPIC gives as a set of bases (`R` is A or G) into
+`haplotype_open_positions.csv`; the old "defining allele(s) skipped — CPIC records an IUPAC ambiguity
+code" warning is gone. This one names the open rows it kept out because your `haplotypes.csv` already
+states one base there, and a position cannot be both. Keeping the defining row is a complete answer.
+To take CPIC's statement instead, delete every defining row at that position (one per base, where the
+module stated either) and re-draft, then publish only once the module's consumers read the new table:
+gotcha 5 of [the haplotypes dossier](../../module-tables/references/haplotypes.md) says why (RM694).
+A defining position neither table received (a notation the run could not spell) is still listed in
+`draft_from_cpic`'s `dropped_positions`, with CPIC's value.
 
 **`cannot read the module's genome_build: module_spec.yaml []: … unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.description, module.report_title, module.title … or pass genome_build= explicitly`**
 Raised by a drafter (`draft_from_cpic`, `draft_from_clinvar`, `draft_from_clinpgx`) before it touches
@@ -386,6 +391,16 @@ that release. The live answer wins and the rsID is treated as current. **What to
 Run the enrichment online so the live answer is recorded: as the message says, an offline run with no
 recorded live answer has only the historical one, and would read the id as withdrawn.
 
+**`unplaced_mirrored_genotype`: `pharm_variants.csv: N unplaced row(s) at mirrored sites`**
+A warning, and `strict` still passes (RM673). A ClinPGx carrier row drafted at a site where a deletion
+and its mirrored insertion share a spelling (`A/ATCT` at CFTR F508del) stays placed only while
+`resolution.csv` records the deletion's `same_event` verdict; an enrich without the witness lanes, or a
+witness release that dropped the record, leaves it unplaced. Matched by rsID and genotype, such a row
+can report a non-carrier as homozygous for the deletion. Provision the witness lanes
+(`provision_caches(lanes=["clinvar", "clinvar_gkm"])`) and re-derive with
+`refresh_sidecar(sidecar="resolution")`; a row still unplaced is a curation
+decision: identify the event or remove the row (the `pharm_variants` dossier).
+
 ## Validation and compile
 
 **`haplotype_site_without_ref`: `haplotypes.csv: <gene>: N site(s) with null ref (<reason>) — haplotypes that omit each site lack a reference base in the artifact`** (0.13)
@@ -531,6 +546,69 @@ sorted). *Drug disagrees*: a drug-scoped row reaches findings about another drug
 member or correct the row's `drug`. *Allele ambiguous*: a bare locus on a row stating a direction,
 where the locus's rows do not share one `effect_allele`; the compile **withholds the direction** in
 `meta.parquet`. Name the genotype in the member, or state one `effect_allele` on every row.
+
+**`haplotype_position_defining_and_open`: `haplotype_open_positions.csv: N position(s) both defining and open for one haplotype`**
+An error since 0.14: a `haplotypes.csv` row requires one base where the open-positions table lets several
+fit. Keep the row that states what the source says. Before deleting a defining row to keep the open one,
+read the `haplotype_open_positions` dossier (`module-tables/references/haplotype_open_positions.md`): a
+consumer that does not read the new table then reads the reference base there.
+
+**`meta_count_unreachable`: `meta.csv line N: min_count=K exceeds the M distinct matched variant(s)`**
+A counted rule asks for more listed variants than its members match, so it can never hold; a warning,
+an error under strict. Lower `min_count` to what the source states, or add the variants the members
+miss. The `meta` dossier (`module-tables/references/meta.md`) has the rule columns.
+
+**`meta_rule_set_disagrees`: `meta.csv rule_set '…' disagrees on <column>`**
+An error: the rows of one ordered rule set must share their scope (and `otherwise`), because the set is
+read as one decision. Make the named column agree across the set's rows, or split them into two sets.
+
+**`meta_phase_needs_one_gene`**, **`meta_phase_impossible_contig`: `meta.csv line N: phase …`**
+Errors on a rule stating `phase`: its matches must all sit in one gene, and on a contig where two copies
+can be phased (not MT, nor Y outside the pseudoautosomal regions). Narrow the members to one gene, or drop `phase` from
+a rule that cannot hold it. The `meta` dossier has the rule columns.
+
+**`missing_species`: `module_spec.yaml: missing species`**, **`missing_genome_build`**
+From 0.14 a module states its NCBI taxon (`species`) and its `genome_build`. A warning; the message
+names the value to add (9606 and GRCh38 for a human module). A module published before 0.14 already
+reads as human and needs no edit. **On an animal build** (`ROS_Cfam_1.0` with no `species:`) it is not
+cosmetic: the enricher's gene-symbol passes looked the module up in human sources and wrote human rows.
+Add the taxon the message names, re-derive what those passes wrote and re-enrich
+([`module-enrich`](../../module-enrich/GUIDE.md)); 0.15 refuses such a module. If the module was
+closed, close it again after the edit (`module-close`).
+
+**`unknown_genome_build`: `module_spec.yaml: unknown genome_build '…'`**
+The build is not in the format's list of assemblies, so the species cannot be checked against it. The
+message lists the known spellings and suggests one differing only in case. Correct the spelling; a
+real assembly missing from the list is the format's to add, filed by the liaison.
+
+**`species_disagrees_with_build`: `module_spec.yaml: species N disagrees with genome_build '…' (NCBI taxon M)`**
+An error: the taxon and the build name two organisms. One of them is a typo; fix the one the
+coordinates were not taken from.
+
+**`species_without_genome_build`: `module_spec.yaml: the module states species N and no genome_build`**
+An error since 0.14 (RM679): a non-human taxon with no build would be read on the human default, so
+validation stops before loading a row. The message lists the species' known assemblies; state the one
+the coordinates are on (`module-start` step 0 picks it).
+
+**`contig_not_in_build`: `chrom must be a contig of '<build>', got: '<cell>'`** (or *"… name contig X, which is a top-level sequence of <build> and of no other build"*)
+An error in both modes since 0.14 (RM666): each `variants.csv` `chrom` is held to the contigs of the
+module's `genome_build` (the check reads the build, not `species`), and this row names one that build
+lacks while another build has it. Either the build is wrong (a cat's `B1` on a spec left at GRCh38:
+state the right `genome_build` and `species`), or the row is (human `1`-`22` on a cat assembly, `Y` on
+several dog, cattle and horse builds). When the message adds *"The contig was filled by
+resolution.csv"*, the authored row is fine and the sidecar was derived for another build: re-derive it
+with `refresh_sidecar(sidecar="resolution")`.
+
+**`enrich_module` on an animal module places nothing, though Ensembl serves its build**
+A `resolution.csv` written before the module stated `species` still holds human rows, and a recorded row
+counts as placed whatever its build (RM699, until 0.15), so Ensembl is never asked. Re-derive it with
+`refresh_sidecar(sidecar="resolution")`; if that reports the old bytes `restored`, Ensembl placed nothing
+on this build either ([`module-enrich`](../../module-enrich/GUIDE.md)).
+
+**A tool answers that it did nothing for this species and the step is skipped**
+The module states a species the tool's sources do not cover (almost every drafter and pass covers
+humans only; this server turns the enricher's `SpeciesMismatch` into that sentence). Nothing was
+written. Skip the step, do not retry it; `module-enrich` says what still runs.
 
 **A coordinate past its contig's end, or on a contig only the other assembly names**
 An error in **both** modes (RM48). `--strict` is deliberately not the switch, because this is

@@ -154,8 +154,7 @@ def _cut_short(root: Path, env: dict[str, str]) -> None:
     while not list(root.glob(".venv/lib/python*/site-packages/polars_runtime_32*.dist-info")):
         assert sync.poll() is None, "the install ended before polars arrived; nothing was cut"
         assert time.monotonic() < deadline, "the install never reached polars"
-        time.sleep(0.005)
-    time.sleep(0.05)
+        time.sleep(0.002)
     os.killpg(sync.pid, signal.SIGKILL)
     sync.wait()
 
@@ -217,9 +216,17 @@ def test_a_start_after_an_interrupted_install_compiles_a_module(tmp_path: Path):
     env = {**inherited, "UV_LINK_MODE": "copy", "JMC_OFFLINE": "1",
            "JUST_DNA_PIPELINES_CACHE_DIR": str(tmp_path / "cache")}
     try:
-        _cut_short(root, env)
-        damaged = launch.incomplete_packages(root / ".venv")
-        assert damaged, "the kill left every package whole, so this run tests nothing"
+        # The kill races polars' copy, which a warm page cache finishes within milliseconds of
+        # its dist-info appearing (2026-12-25, on 0.14's dependency set: a fixed 50 ms delay never
+        # caught it, an immediate kill about two runs in three). Cut a fresh install again until
+        # one leaves the engine half written; the repair below is what is tested.
+        damaged: list[str] = []
+        for _attempt in range(6):
+            shutil.rmtree(root / ".venv", ignore_errors=True)
+            _cut_short(root, env)
+            damaged = launch.incomplete_packages(root / ".venv")
+            if "polars-runtime-32" in damaged:
+                break
         assert "polars-runtime-32" in damaged, damaged  # the engine `compile_module` needs
 
         log = tmp_path / "server.err"

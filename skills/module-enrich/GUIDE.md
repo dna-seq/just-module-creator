@@ -22,6 +22,27 @@ where a human must decide, and that placeholder makes every loader refuse the fi
 included, deliberately, because forward resolution is allele-aware and a placeholder genotype would skip
 the allele filter on exactly the one-to-many rsIDs that need it.
 
+**A module for another species** (`species` other than 9606): the fact, GWAS, clinical and impact
+passes cover humans only, so each answers that it did nothing and that this step is skipped; do not
+retry a declined pass. `enrich_literature_pass` runs. **`enrich_module` places the rsIDs through
+Ensembl's own species** (enricher 0.14, RM683), locally or with `remote_derive(live=true)`, but only
+when Ensembl serves the species on the module's own build. On an older build, offline (the snapshot
+lane is human) or with Ensembl unreachable it writes nothing, so read whether `resolution.csv` gained
+rows rather than trusting a green run. The compiler applies `resolution.csv` on GRCh38 only, so copy
+each placed row's `chrom`, `start`, `ref` and `alts` into `variants.csv`, logged through
+`record_override` (one record for the set is enough; say in `reason` how it was derived). That is not
+the source checking itself: off GRCh38 the `variants.csv` position is the only one the compiler reads,
+and until 0.15 (RM700) nothing compares an animal SNV's `ref` with the assembly, so check it yourself
+where the row matters. Evidence stays the author's.
+
+- **State `species` before the first enrich.** An animal `genome_build` with no `species:` is not
+  refused: the gene-symbol passes look it up in human sources and write human rows, each warning once
+  (`missing_species` names the taxon; 0.15 refuses such a module).
+- **A `resolution.csv` made before `species` was stated keeps its human rows**, and a recorded row
+  counts as placed whatever its build (RM699), so Ensembl is never asked for it. Re-derive it with
+  `refresh_sidecar(sidecar="resolution")` before re-enriching or before `remote_derive(live=true)`;
+  `restored` in its answer means Ensembl placed nothing and the old rows came back.
+
 ## Running it
 
 ```
@@ -96,6 +117,15 @@ Since registry 0.30, `passes=[...]` asks for the others by their command names (
 `enrich_expression_effects` run here by default, and on the server only when asked by name. A
 lane the deployment lacks comes back naming that lane, which is different from the tier being
 absent and only one of the two is fixed by provisioning.
+
+**Named studies' full results, null ones included: `enrich_gwas_summary_stats`.** After
+`enrich_module` has written GRCh38 placements, give it GWAS Catalog accessions (`studies=["GCST…"]`)
+and it writes each study's harmonised test of each module variant to `gwas_summary_stats.csv`, a
+non-significant result included, matched by position and allele pair. A variant the study lacks is
+listed in `not_in_study` and means untested, never no effect; a study that could not be read is
+`unread`, unchecked. Cost follows the studies' files (range reads, or a whole-file stream under
+`max_stream_mb`). The `gwas_summary_stats` dossier in `module-tables` says what each cell is; none of
+it is a `weight`.
 
 **Substitution VRS ids mint offline; indels and MNVs need the reference sequence.** Expect ~50% id
 coverage on an indel-heavy module offline against ~99% online. Re-run `vrs mint` **without** `--offline`

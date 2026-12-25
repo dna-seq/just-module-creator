@@ -131,7 +131,7 @@ log = get_logger()
 #: catalog adds (0.44's `species`, RM185) goes red here instead of being dropped unseen.
 CARD_FIELDS_READ: frozenset[str] = frozenset(
     {"namespace", "name", "title", "description", "short_description", "latest_version",
-     "genome_build", "license", "stats"}
+     "genome_build", "species", "license", "stats"}
 )
 _PRESENTATION = "how the catalog draws the card; an agent choosing a module does not read it"
 _POPULARITY = "popularity and review counters; `registry_reviews` and `registry_stats` answer them"
@@ -173,6 +173,8 @@ def _module_card(card: dict) -> RegistryModule:
     identity = card.get("identity") or {}
     display = card.get("display") or {}
     stats = card.get("stats") or {}
+    raw_species = card.get("species")
+    species: dict = raw_species if isinstance(raw_species, dict) else {}
 
     def pick(*keys: str, default=None):
         for source in (card, identity, display, stats):
@@ -204,6 +206,11 @@ def _module_card(card: dict) -> RegistryModule:
         variant_count=pick("variant_count"),
         license=pick("license"),
         genome_build=pick("genome_build"),
+        # Registry 0.44 (format 0.14, RM652): which organism, as `module_species` reads it. An
+        # older server sends none, and `species_source` then stays null rather than "unknown".
+        species=species.get("species"),
+        species_name=species.get("name"),
+        species_source=species.get("source"),
     )
 
 
@@ -716,6 +723,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             rsid_state=fields["rsid_state"],
             rsid_current=fields["rsid_current"],
             rsid_live_asked=fields["rsid_live_asked"],
+            rsid_replayed=fields["rsid_replayed"],
             rsid_warning_code=fields["rsid_warning_code"],
             rsid_source_release=fields["rsid_source_release"],
             rsid_history_targets=fields["rsid_history_targets"],

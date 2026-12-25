@@ -1108,6 +1108,19 @@ def indels_not_left_aligned(spec_dir: Path) -> AuditSignal:
         spelled = f"{row.get('chrom')}:{row.get('start')} {row.get('ref')}>{row.get('alts')}"
         return key if key and key != spelled else spelled
 
+    with resolution.open(encoding="utf-8", newline="") as handle:
+        header = next(csv.reader(handle), [])
+    if "left_aligned" not in header:
+        # F331: a table written before format RM270 has no verdict column at all. That is a
+        # module from an earlier format, not a reference the enricher failed to read.
+        return _blocked(
+            name,
+            f"{RESOLUTION_CSV} was written before the enricher recorded a left_aligned verdict "
+            f"(format RM270), so none of its {len(indels)} indel(s) "
+            f"({_listed(sorted({label(row) for row in indels}))}) was checked: enrich_module "
+            "adds the column and writes each verdict",
+        )
+
     verdicts = [(row, (row.get("left_aligned") or "").strip().lower()) for row in indels]
     shifted = sorted({label(row) for row, v in verdicts if v == "false"})
     unchecked = sorted({label(row) for row, v in verdicts if v not in ("true", "false")})

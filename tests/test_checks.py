@@ -26,7 +26,7 @@ from just_dna_enricher import cli as enricher_cli
 from just_dna_enricher import litvar as upstream_litvar
 from just_dna_enricher import pgx as upstream_pgx
 from just_dna_enricher.acmg import AcmgReport, AcmgVerdict
-from just_dna_enricher.alphagenome_check import ImpactFinding, VariantImpactResult
+from just_dna_enricher.alphagenome_check import ImpactFinding, ThresholdSide, VariantImpactResult
 from just_dna_enricher.cpic import CpicAllele, CpicSnapshotClient
 from just_dna_enricher.drafting import stamp_draft_digest
 from just_dna_enricher.drug_labels import (
@@ -47,6 +47,7 @@ from just_dna_enricher.identifiers import (
     PgsStatus,
     TraitStatus,
 )
+from just_dna_enricher.licensing import ALPHAGENOME_ATLAS_TERMS
 from just_dna_enricher.pharmvar import PharmVarAllele, PharmVarSnapshotClient
 from just_dna_format.snapshot import SnapshotRelease
 
@@ -1581,11 +1582,50 @@ async def test_variant_impact_asks_the_atlas_only_about_the_straddling_row(
     monkeypatch.setattr(checks, "new_atlas_client", connects)
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert connects.asked == [("6", 26001343, "G", "A", ("AVI_SCORE",))]
     assert connects.handshakes == 1
     assert report.refined == ["6:26001343 G>A"]
     assert report.skipped is None and report.attested is True
+
+
+async def test_variant_impact_asks_the_atlas_nothing_under_an_unstated_use(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    """Enricher RM668 (0.14): the Atlas is asked only under a declared `non_commercial` use.
+    Unstated, the straddling allele stays straddling with the reason `not_permitted`, and no
+    request goes out."""
+    connects = _Connects()
+    monkeypatch.setattr(checks, "new_atlas_client", connects)
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+    assert report.straddling == ["6:26001343 G>A"], "the instrument: the row straddles"
+    assert connects.asked == [] and report.refined == []
+    assert report.unanswered_by_reason.get("not_permitted") == 1, report.unanswered_by_reason
+    assert [s["side"] for s in report.sides if s["variant"] == "6:26001343 G>A"] == ["straddles"]
+
+
+async def test_variant_impact_refuses_a_commercial_use_as_a_refusal_not_a_crash(
+    make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
+) -> None:
+    """Enricher RM668 (0.14): a commercial declaration raises `LicenseRefusal` before any Atlas
+    request. It escaped `check_variant_impact` as a bare error; it answers as `check_drug_labels`
+    does, `refused:` and upstream's reason, and nothing was asked."""
+    connects = _Connects()
+    monkeypatch.setattr(checks, "new_atlas_client", connects)
+    spec = _hfe_copy(tmp_path, _STRADDLING)
+    async with make_client(routed_settings()) as client:
+        with pytest.raises(ToolError) as excinfo:
+            await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="commercial")
+    message = str(excinfo.value)
+    assert message.startswith("refused:"), message
+    assert ALPHAGENOME_ATLAS_TERMS.source in message, message
+    # No request; the handshake still happens first, because the offline probe that decides a
+    # variant straddles does not read the licence (the unstated-use path has the same order).
+    assert connects.asked == [] and connects.handshakes == 1
 
 
 async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddles(
@@ -1610,7 +1650,9 @@ async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddle
     assert connects.handshakes == 0
     # The control: the same patches do reach `connect` when a row straddles under the cap.
     async with make_client(routed_settings()) as client:
-        straddled = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        straddled = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert straddled.refined == ["6:26001343 G>A"] and connects.handshakes == 1
 
 
@@ -1625,10 +1667,14 @@ async def test_a_failed_atlas_handshake_is_a_skip_that_keeps_the_earlier_record(
     spec = _hfe_copy(tmp_path, _STRADDLING)
     monkeypatch.setattr(checks, "new_atlas_client", _Connects())
     async with make_client(routed_settings()) as client:
-        first = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        first = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
         refined = _impact_record(spec)
         monkeypatch.setattr(checks, "new_atlas_client", _Connects(refuse=True))
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert first.refined == ["6:26001343 G>A"] and first.record_unchanged is False
     assert report.warnings[0].startswith("the Atlas did not answer the handshake: probe")
     assert ("6:26001343 G>A", "no_client") in {(u.variant, u.reason) for u in report.unanswered}
@@ -1660,7 +1706,9 @@ async def test_an_online_run_with_no_atlas_key_says_why_beside_the_offline_key(
     monkeypatch.setenv("ALPHAGENOME_API_KEY", "")
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert report.unanswered_by_reason.get("no_client") == 1
     assert "offline" not in report.unanswered_by_reason
     assert report.skipped == "offline" and report.record_unchanged is False
@@ -1675,7 +1723,9 @@ async def test_a_failed_handshake_names_itself_beside_the_offline_key(
     monkeypatch.setattr(checks, "new_atlas_client", _Connects(refuse=True))
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
-        report = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0)
+        report = await _impact(
+            client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
+        )
     assert report.skipped == "offline" and report.record_unchanged is False
     assert "because the Atlas did not answer the handshake (the first warning)" in report.next_step
 
@@ -1795,6 +1845,7 @@ async def test_every_variant_impact_field_upstream_fills_reaches_the_report(
         mode="strict",
         threshold=3.0,
         dataset="2026-08-27",
+        sides=[ThresholdSide("6:26001343 G>A", "straddles", "snapshot", 2.99961, 3.00027, None)],
     )
     unset = [
         f.name

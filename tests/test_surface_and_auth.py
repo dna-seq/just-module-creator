@@ -88,6 +88,7 @@ CORPUS_SIZED = {
     "enrich_facts",
     "enrich_literature_pass",
     "enrich_gwas_effects",
+    "enrich_gwas_summary_stats",
     "remote_derive",
     "check_variant_impact",
 }
@@ -782,6 +783,7 @@ DRAFTER_TOOLS = {
     "pubmind_draft": "draft_from_pubmind",
     "strchive_draft": "draft_from_strchive",
     "prs_supplement_draft": "draft_from_supplement",
+    "gwas_draft": "draft_from_gwas",
 }
 
 #: Providers deliberately not exposed, each with the reason. Empty today, and that

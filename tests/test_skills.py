@@ -33,7 +33,7 @@ from just_dna_compiler import cli as compiler_cli
 from just_dna_compiler import draft, hints
 from just_dna_enricher import cli as enricher_cli
 from just_dna_format import vocab
-from just_dna_format.vocab import RETIRED_WARNING_CODES, VALID_WARNING_CODES
+from just_dna_format.vocab import RETIRED_WARNING_CODES, VALID_ERROR_CODES, VALID_WARNING_CODES
 
 from just_module_creator import toolbox
 from just_module_creator.tools.refresh import REWRITTEN_WHOLE
@@ -295,8 +295,8 @@ def test_the_symptom_table_names_warning_codes_upstream_still_emits():
 
     Upstream's result models keep each warning's code only as a count in `warnings_summary`,
     so the code is the join between a result and this table. A code named here must be a
-    live member of `VALID_WARNING_CODES`; a retired one may appear only on a line that says
-    it is retired, for a reader holding an older manifest.
+    live member of `VALID_WARNING_CODES` or, since 0.14, `VALID_ERROR_CODES`; a retired one may
+    appear only on a line that says it is retired, for a reader holding an older manifest.
     """
     text = (SKILLS / "module-101" / "references" / "SYMPTOMS.md").read_text(encoding="utf-8")
     # A code titles an entry as `**`code`:`, `**`code`,` or `**`code`**`; a title that merely opens
@@ -306,7 +306,9 @@ def test_the_symptom_table_names_warning_codes_upstream_still_emits():
 
     assert "rsid_placements_disagree" in titled, "the instrument must find the code it is surest of"
     assert len(titled) >= 8, titled
-    assert titled <= VALID_WARNING_CODES, titled - VALID_WARNING_CODES
+    # Since 0.14 (RM378) an error carries a code too, from its own closed set.
+    coded = VALID_WARNING_CODES | VALID_ERROR_CODES
+    assert titled <= coded, titled - coded
     for code in named & set(RETIRED_WARNING_CODES):
         lines = [line for line in text.splitlines() if f"`{code}`" in line]
         assert lines and all("retired" in line for line in lines), (code, lines)

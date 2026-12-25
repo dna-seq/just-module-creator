@@ -728,6 +728,21 @@ UNREFRESHABLE["expression_effects.csv"] = (
 )
 
 
+#: `gwas_summary_stats.csv` (0.14, RM609) is refused for the expression table's kind of reason:
+#: its pass answers for the STUDIES the author names, and the file cannot give them back. A study
+#: holding none of the module's variants writes no row, so the accessions in the rows are a subset
+#: of the question; re-deriving from them would drop that study and then read its absence as
+#: nothing withdrawn. Each study is also a range read or a whole-file stream of up to
+#: `max_stream_mb` against the Catalog's FTP host. Reversal: a `SidecarPass` that takes the
+#: studies from a recorded run, once the table (or `logs/`) records which studies were asked.
+UNREFRESHABLE["gwas_summary_stats.csv"] = (
+    "this table records the rows the named studies held and not which studies were asked, so a "
+    "refresh cannot re-ask it: a study holding none of the module's variants left no row. Run "
+    "`enrich_gwas_summary_stats` yourself with the same studies, then validate_module and "
+    "compile_module. It MERGES rather than clobbers, so delete this file first if you want a "
+    "clean derivation."
+)
+
 # --------------------------------------------------------------------------- #
 # Row identity, derived from the live models
 # --------------------------------------------------------------------------- #

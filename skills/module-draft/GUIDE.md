@@ -20,7 +20,7 @@ Letting a provider write what it can, and leaving **loudly incomplete** what onl
 Drafting appends and never mutates a cell, which is what makes this the one stage designed for
 repetition.
 
-## The eight drafters
+## The nine drafters
 
 ```
 draft_from_clinvar(spec_dir="spec", genes=["HFE"], use="non_commercial", dry_run=True)
@@ -31,6 +31,7 @@ draft_from_mitomap(...)     # mtDNA: only what ClinVar lacks, so draft_from_clin
 draft_from_pubmind(...)     # machine-extracted literature calls — see the warning below
 draft_from_strchive(...)    # repeat loci → repeat_alleles.csv, NOT variants.csv; bands are yours
 draft_from_supplement(...)  # a paper's supplementary table → model_terms.csv for one local score
+draft_from_gwas(...)        # the GWAS Catalog lane: identity-only stubs for a gene or one trait
 ```
 
 **One per published source upstream ships, and that is deliberate**: this plugin is the only
@@ -38,7 +39,19 @@ user-side exposure of the toolchain, so a source with no tool reaches nobody. If
 missing, it is a bug rather than a boundary — `tests/test_surface_and_auth.py` fails on an
 unwrapped provider.
 
-Five of them carry a caveat you should read before the row counts:
+Six of them carry a caveat you should read before the row counts:
+
+- **`draft_from_gwas` drafts identity, never meaning.** It reads the local `gwas_catalog` lane
+  (`provision_caches(lanes=["gwas_catalog"])`), draws the variants inside one `gene` (Ensembl's
+  mapping; `include_flank` adds the intergenic ones whose closest gene it is, and writes that nearest
+  gene into their `gene` cell as if they sat inside it: review those cells, RM704) or naming one `trait`
+  exactly (no child terms), and writes `rsid` and `gene` with genotype, state and conclusion as
+  placeholders: an association says an allele goes with a trait, never what a genotype means for a
+  person. Haplotype and interaction associations draft nothing. Then it records every association of
+  each drawn rsID in `gwas_effects.csv`, as `enrich_gwas_effects` does, so read `module-weights` before
+  a number there tempts you toward `weight`. Over `max_variants` it refuses before writing; narrow
+  with `max_p`. A trait draft can be hundreds of loci of small effect: whether they belong in this
+  module is the triage `create-module` step 0 asks, not a count to accept.
 
 - **`draft_from_supplement` drafts a scored model, not findings.** It transcribes one local score's
   terms from a supplement on this machine (a CSV or TSV table; a workbook's sheet is saved as one by
@@ -194,29 +207,25 @@ run's: the module now holds rows drafted under both, and which one the block cla
 call, so put it to them. An older module's `panel:` block stays until the compiler's
 `panel_block_deprecated` warning says it can go.
 
-## What the PGx drafters drop, silently
+## What the PGx drafters drop
 
-🚧 **ROADWORKS — `pgx_draft` drops 763 of CPIC's 1,361 alleles**, 693 of them names the model would
-accept. The drafter checks `STAR_ALLELE_PATTERN` while the table itself checks only non-empty and
-no-whitespace. **Eleven genes lose every allele** — `ABCG2`, `CACNA1S`, `CFTR`, `DPYD`, `G6PD`,
-`HLA-A`, `HLA-B`, `IFNL3`, `MT-RNR1`, `RYR1`, `VKORC1`. `draft --gene DPYD` emits 248 skips and adds
-**0 rows**.
-
-**And a zero-row draft writes no `SourceRow` either**, so the module can end up with **no
-`licensing.csv` entry for CPIC at all** — and `licensing.csv` is the file the compile licence gate keys
-on. **Guard:** for those genes, hand-author the table from CPIC's own, **write the source row
-yourself**, and never read `added 0 row(s)` as a clean run.
+**What `draft_from_cpic` still skips, and says so.** Re-measured 2026-12-25 on enricher 0.14.1 against
+the local `cpic_snapshot_b0ffd4c6f010`: all eleven genes the 0.6-era drafter emptied (`ABCG2`,
+`CACNA1S`, `CFTR`, `DPYD`, `G6PD`, `HLA-A`, `HLA-B`, `IFNL3`, `MT-RNR1`, `RYR1`, `VKORC1`) now draft,
+G6PD and CFTR by their plain names (RM625), and HLA-A/HLA-B as `allele_function.csv` rows with only
+`gene` and `allele` filled. What is left out is counted per reason, each warning naming it after a
+dash: a comma-separated alias list (`'F508C,S1251N'`), copy-number notation, a single call that
+is not a pair for `diplotypes.csv`, and, offline, a notation that needs reference bases to spell (10
+G6PD alleles here: run online, or pass `sequence_uri`). Hand-author a skipped allele from CPIC's table if the module
+needs it; a draft that adds nothing writes no `licensing.csv` row either, so write CPIC's yourself then.
 
 🚧 **ROADWORKS — 408 of CPIC's 1,275 graded alleles (32%) map to a blank `function_status`, with no
 warning.** `ivacaftor responsive` (103), `III/Deficient` (37), the MT-RNR1 aminoglycoside-risk phrases
 (25 rows across four strings, including a `Normal risk…` / `normal risk…` case-variant pair), `IV/Normal`
 (5) and others. **A blank is unknown**, so the later comparison skips the row — and a blank is
 indistinguishable from *"CPIC has not graded this"*. **Guard:** count blank `function_status` cells after
-every `draft --gene` and check each against CPIC's table.
-
-**Two skip families are un-aggregated, not one.** Measured on a single `--gene DPYD` run: 84 lines from
-the allele-function loop and 164 from `_haplotype_rows`. Expect volume; read the counts rather than the
-lines.
+every `draft --gene` and check each against CPIC's table. Still so on 0.14.1, and larger now that more
+genes draft: G6PD came back 164 blank of 170 rows, CFTR 103 of 103 (same run as above).
 
 **Every CPIC-drafted `haplotypes.csv` row carries `rsid`, `chrom` and `start`.** Such a row takes the
 forward branch when the reference knows its rsID: the loci are recorded, an id mints, and a pair that
@@ -236,6 +245,13 @@ found five CPIC positions off Ensembl's on CYP2D6).
   **six alleles turn those 16,290 into 21.** The filter covers all three PGx tables, the gene's CPIC reference
   allele (the one stating every site: `*1` for CYP2C9, `*38` for CYP2C19) is always kept, another `*1`
   only on request, and it takes a single `--gene` because a star name is gene-scoped.
+- **Since 0.14 a CPIC draft also writes `haplotype_open_positions.csv`**: the positions CPIC writes as
+  an IUPAC code (CYP2C19 `*2` is open at rs12769205, rs58973490 and rs3758581), as plain bases a star
+  allele accepts there. Where `haplotypes.csv` already defines the haplotype at that position the open row
+  is withheld, with a warning. **Never delete defining rows to take an open row before the module's
+  consumers read the new table**: one that does not reads the reference base there and stops calling real
+  carriers. The [`haplotype_open_positions` dossier](../module-tables/references/haplotype_open_positions.md)
+  has the whole trap.
 - **A star allele can be *used* without being *defined*.** If `haplotypes.csv` never defines an allele
   that `diplotypes.csv` or `allele_function.csv` names, a caller can never emit it and every row about it
   is dead. Warned, not blocked — leaning on an external caller's definitions is legitimate.
@@ -318,8 +334,8 @@ and why it cannot repair.
 
 **It cannot tell you a source is stale.** Nothing watches ClinVar, CPIC or ClinPGx for a release.
 
-**It cannot draft what its own pattern rejects** — see the eleven genes above — and it does not say it
-refused.
+**It cannot draft a spelling CPIC's grammar withholds** (an alias list, copy-number notation, a single
+call): it counts each by reason, above, and the allele is the author's to write.
 
 ## Symptoms
 
