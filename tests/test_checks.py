@@ -1271,8 +1271,11 @@ async def test_a_drug_label_skip_after_a_comparison_says_the_record_is_older(
     assert second.not_checked == "not_permitted"
     assert second.record_unchanged is True
     assert second.recorded_at == first.recorded_at is not None
-    assert "equals the one before this call" in second.next_step
-    assert "within the same second" in second.next_step
+    # F332: the record is the first run's, and the restamped envelope dates the document only.
+    assert f"still the one checked at {second.recorded_at}" in second.next_step
+    assert "not this one" in second.next_step
+    assert "`produced_at`" in second.next_step and "dates the document" in second.next_step
+    assert "describe that run" not in second.next_step
 
 
 async def test_drug_labels_on_a_module_with_no_pgx_table_mint_no_record(
@@ -1542,8 +1545,11 @@ async def test_variant_impact_offline_names_the_straddling_row_and_keeps_the_ear
     assert "(6:26001343 G>A): a decided row left unrefined" in second.next_step
     assert second.record_unchanged is True
     assert second.recorded_at == _impact_record(spec)["checked_at"]
-    assert "equals the one before this call" in second.next_step
-    assert "within the same second" in second.next_step
+    # F332: the record is the first run's, and the restamped envelope dates the document only.
+    assert f"still the one checked at {second.recorded_at}" in second.next_step
+    assert "not this one" in second.next_step
+    assert "`produced_at`" in second.next_step and "dates the document" in second.next_step
+    assert "describe that run" not in second.next_step
 
 
 async def test_variant_impact_refuses_over_the_cap_before_any_request(

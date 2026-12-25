@@ -6,6 +6,40 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F332 — a refused impact run restamps `verification.json`'s envelope and keeps the earlier record, then says that record describes this run
+
+**Found:** 2026-12-25 23:12-23:20Z, tester, plugin 0.48.63 (installed copy, enricher 0.14.1), own stdio
+server, no `ALPHAGENOME_API_KEY` · **Severity:** medium (a reader of the file sees a freshly produced
+attestation reporting a clean check, for a call that asked nothing) · **Status:** fixed 2026-12-26 on branch owed-0.14 (lead), ours: the kept-record sentence now says the record is the one checked at its own time, not this run's, and that the restamped envelope dates the document only (tools/checks.py `_kept_record_note`, both `check_variant_impact` and `check_drug_labels`; tests/test_checks.py, red on HEAD). Repairs 1 and 3 are upstream's merge rule (`verification.record_verification`, RM72), handed to the liaison 655135275
+`tools/checks.py`'s impact record and its `next_step`. Asset `assets/impact_record_not_refreshed`,
+answers in `answers_0_48_63.json`.
+
+**The new `use` gate works, and that is the control.** On the straddling row `rs2151621660` at
+`threshold=2.8016`: `unstated` → `unanswered_by_reason {not_permitted: 1}`, `non_commercial` →
+`{no_client: 1}`, `commercial` → refused before any query naming the AlphaGenome Output Terms. So
+**`not_permitted` is a second typed skip key beside `offline`** — the shape F327's half two and RM689 asked
+for. On a module with **no** prior record a refused run writes one correctly: `skipped: "not_permitted"`,
+`subjects: 0`, detail naming the licence and the remedy.
+
+**On a module that already carries a record, the same run leaves the two halves disagreeing:**
+
+| | value |
+|---|---|
+| envelope `produced_at` | **2026-12-25T23:16:14Z** (this run) |
+| envelope `producer` | **just-dna-enricher 0.14.1** (this release) |
+| record `checked_at` | 2026-12-25T01:52:32Z (the earlier run) |
+| record `skipped` / `subjects` | **`null` / 1** |
+| record `producer` | just-dna-enricher 0.13.1 |
+
+The bytes changed, so the call wrote — the envelope, not the record. And `next_step` says *"either way its
+`skipped` and counts describe that run"*, which is false: they describe the 01:52Z run. **This is the
+apparently-verified hazard**, with the envelope's freshness lending the stale record its currency.
+
+**Surfaced, not repaired, because keeping a real attestation rather than overwriting it with an empty one is
+defensible.** Three repairs exist and are not equivalent: stop restamping the envelope when no record was
+refreshed; drop the "describe that run" clause; or write the refused run as its own record beside the kept
+one. Which is right is a design decision, not a measurement.
+
 ## F331 — a module that predates the `left_aligned` column is told the enricher "read no reference" for its indels
 
 **Found:** 2026-12-25 19:20-19:30Z, tester, plugin 0.48.62 (installed copy), own stdio server, offline ·

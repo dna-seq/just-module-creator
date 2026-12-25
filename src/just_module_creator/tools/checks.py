@@ -556,12 +556,26 @@ LABEL_CHECK = "regulator_label_agreement"
 def _label_next_step(report: DrugLabelReport) -> str:
     said = _label_reading(report)
     if report.record_unchanged:
-        said += (
-            f" verification.json's record equals the one before this call ({report.recorded_at}):"
-            " this call kept it, or wrote the same record within the same second; either way it"
-            " describes that run."
-        )
+        said += _kept_record_note(LABEL_CHECK, report.recorded_at, "`not_checked`")
     return said
+
+
+def _kept_record_note(check: str, recorded_at: str | None, outcome: str) -> str:
+    """What an unchanged record says, and what it does not (F332).
+
+    Upstream's `record_verification` keeps an earlier answer when this run only skipped (RM72),
+    and restamps the document's envelope at every write. So the file reads freshly produced while
+    its record is the earlier run's: say whose run the record describes, and that the envelope
+    dates the document. Which run the record should describe is upstream's merge rule, not ours.
+    """
+    return (
+        f" verification.json's `{check}` record is still the one checked at {recorded_at}: this"
+        " call did not replace it (a skip never displaces an earlier answer while the authored"
+        f" rows stand), so its counts describe the run at {recorded_at}, not this one, unless this"
+        " call wrote the same record within that second. The file's envelope (`produced_at`,"
+        " `producer`) is restamped at every write and dates the document, not that record. This"
+        f" run's own outcome is {outcome} above."
+    )
 
 
 def _label_reading(report: DrugLabelReport) -> str:
@@ -719,11 +733,7 @@ def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -
 
 def _impact_record_note(report: VariantImpactReport, no_client_because: list[str]) -> str:
     if report.record_unchanged:
-        return (
-            f" verification.json's record equals the one before this call ({report.recorded_at}):"
-            " this call kept it, or wrote the same record within the same second; either way its"
-            " `skipped` and counts describe that run."
-        )
+        return _kept_record_note(IMPACT_CHECK, report.recorded_at, "`skipped` and `unanswered`")
     online_without_client = (
         report.skipped == "offline"
         and "no_client" in report.unanswered_by_reason

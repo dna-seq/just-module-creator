@@ -14,42 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F332 — a refused impact run restamps `verification.json`'s envelope and keeps the earlier record, then says that record describes this run
-
-**Found:** 2026-12-25 23:12-23:20Z, tester, plugin 0.48.63 (installed copy, enricher 0.14.1), own stdio
-server, no `ALPHAGENOME_API_KEY` · **Severity:** medium (a reader of the file sees a freshly produced
-attestation reporting a clean check, for a call that asked nothing) · **Status:** open, ours —
-`tools/checks.py`'s impact record and its `next_step`. Asset `assets/impact_record_not_refreshed`,
-answers in `answers_0_48_63.json`.
-
-**The new `use` gate works, and that is the control.** On the straddling row `rs2151621660` at
-`threshold=2.8016`: `unstated` → `unanswered_by_reason {not_permitted: 1}`, `non_commercial` →
-`{no_client: 1}`, `commercial` → refused before any query naming the AlphaGenome Output Terms. So
-**`not_permitted` is a second typed skip key beside `offline`** — the shape F327's half two and RM689 asked
-for. On a module with **no** prior record a refused run writes one correctly: `skipped: "not_permitted"`,
-`subjects: 0`, detail naming the licence and the remedy.
-
-**On a module that already carries a record, the same run leaves the two halves disagreeing:**
-
-| | value |
-|---|---|
-| envelope `produced_at` | **2026-12-25T23:16:14Z** (this run) |
-| envelope `producer` | **just-dna-enricher 0.14.1** (this release) |
-| record `checked_at` | 2026-12-25T01:52:32Z (the earlier run) |
-| record `skipped` / `subjects` | **`null` / 1** |
-| record `producer` | just-dna-enricher 0.13.1 |
-
-The bytes changed, so the call wrote — the envelope, not the record. And `next_step` says *"either way its
-`skipped` and counts describe that run"*, which is false: they describe the 01:52Z run. **This is the
-apparently-verified hazard**, with the envelope's freshness lending the stale record its currency.
-
-**Surfaced, not repaired, because keeping a real attestation rather than overwriting it with an empty one is
-defensible.** Three repairs exist and are not equivalent: stop restamping the envelope when no record was
-refreshed; drop the "describe that run" clause; or write the refused run as its own record beside the kept
-one. Which is right is a design decision, not a measurement.
-
----
-
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
 **Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.

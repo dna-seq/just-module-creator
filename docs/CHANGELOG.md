@@ -5,6 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **F332: a refused impact or drug-label run no longer reads as describing a record it kept.** When
+  `verification.json` keeps an earlier answer (a skip never displaces one), `check_variant_impact` and
+  `check_drug_labels` now say the record is the one checked at its own time, not this run's, and that the file's
+  restamped envelope (`produced_at`, `producer`) dates the document, not the record.
+
 - **Owed adoption rows, 0.14 and registry 0.44.**
   - `draft_from_gwas` says, in its description and in the draft's findings, that a stub drawn between genes
     (`include_flank`) carries the nearest gene in `gene`, naming those rsIDs (upstream RM704, known until 0.15).
