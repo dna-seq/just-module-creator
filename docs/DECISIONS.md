@@ -80,3 +80,15 @@ minor (option 3), which loses the strict guard against a misspelled field and co
 earliest. Cost accepted: at each minor, odd ones included, a window where registry and clients refuse each other
 until both move, and a release of ours each time. Registry S47 (widen `contract_compatible` to the pair) loses its
 reason.
+
+## D8 — Codex users install from a `release` branch, moved only at a release (2026-12-25)
+
+The README's Codex install adds the marketplace with `--ref release`, and `scripts/release.sh` fast-forwards the
+branch `release` to each version's tag (step 6b), never by hand and never forced. Asked on
+[desk #838](https://github.com/fogbank-isles/desk/issues/838) and answered "A: 1". Why: Codex replaces an installed
+plugin whenever its source changes, and each replacement cancels the `/hooks` approval that keeps the provenance log
+running; following `main` (146 commits on 2026-12-15) left it off most of the time. A release branch keeps updates
+coming at most once per release. **Rejected:** a fixed version in the README (option 2: no fix arrives until the
+author reinstalls by hand), and following `main` with a warning (option 3, the default shipped in 0.48.40). Cost
+accepted: a second public branch that every release must move (the script does it), and authors who added the
+marketplace earlier reinstall once.

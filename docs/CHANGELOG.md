@@ -5,6 +5,10 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **Codex installs from the `release` branch (D8, desk #838)**: the README adds the marketplace with `--ref release`,
+  and `scripts/release.sh` fast-forwards that branch to each tag, so Codex replaces the plugin (and cancels the
+  `/hooks` approval behind the provenance log) at most once per release instead of at every push to `main`. Added
+  earlier without the ref: remove the `just-dna` marketplace and add it again once.
 - **`verify_caches` no longer explains its unknown-directory answer backwards (F330)**: the comment over
   `_lane_row`'s `looked_in is None` arm said only a failed lookup leaves the directory unknown, when a failed
   lookup (an `OSError`, which every lane error upstream is) comes back `checked` with the directory named. The arm

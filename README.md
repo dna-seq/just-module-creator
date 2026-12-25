@@ -35,11 +35,11 @@ From a checkout you already have, the same two lines with `.` in place of the Gi
 ### Codex
 
 ```bash
-codex plugin marketplace add dna-seq/just-module-creator
+codex plugin marketplace add dna-seq/just-module-creator --ref release
 codex plugin add just-module-creator@just-dna
 ```
 
-Codex keeps the plugin current by replacing it whenever this repository changes, and each replacement **cancels your approval of its hooks**, without telling you. Those hooks write the provenance log (`logs/trace/`: which searches, articles and decisions a module came from), and nothing is recorded until you approve them again. Open `/hooks` at the start of a session you want recorded; "Modified since last trusted" means it is off. To stop the replacements, add the marketplace at a release instead, with `--ref` and [its tag](https://github.com/dna-seq/just-module-creator/tags), and move it yourself when you want a newer one.
+The `release` branch moves only when a version is released, so Codex replaces the plugin at most once per release. Each replacement **cancels your approval of its hooks**, without telling you. Those hooks write the provenance log (`logs/trace/`: which searches, articles and decisions a module came from), and nothing is recorded until you approve them again: after an update, open `/hooks`; "Modified since last trusted" means it is off. Added the marketplace before 2026-12-25 without `--ref release`? Then you follow every change on `main`: run `codex plugin marketplace remove just-dna` and the two lines above once. To stay on one version, use `--ref` with [its tag](https://github.com/dna-seq/just-module-creator/tags) instead, and move it yourself.
 
 Every skill shows up in Codex's skill picker and runs as a slash command under its own name. Codex starts the plugin from its installed folder.
 

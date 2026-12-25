@@ -13,6 +13,7 @@
 #   4 rehearsal   scripts/release_check.py, a registry_check on the polygon (one dry run)
 #   5 push main   a fast-forward, never forced
 #   6 tag         vVERSION, pushed only after main
+#   6b release    the branch `release` fast-forwarded to the tag: what Codex users install (D8)
 #   7 reinstall   scripts/reinstall_plugin.py, retried while GitHub lacks the push
 #   8 compile     scripts/installed_compile.py, fto_bmi strict through the installed copy
 #
@@ -90,13 +91,19 @@ ok "polygon rehearsal"
 
 step 5 push main
 git push -q origin main || stop "origin refused main (a peer pushed?)" \
-    "git fetch; git merge origin/main; rerun the suite; git push origin main; git tag $tag; git push origin $tag; scripts/reinstall_plugin.py; scripts/installed_compile.py --version $version"
+    "git fetch; git merge origin/main; rerun the suite; git push origin main; git tag $tag; git push origin $tag; git push origin $tag^{commit}:refs/heads/release; scripts/reinstall_plugin.py; scripts/installed_compile.py --version $version"
 ok "main pushed"
 
 step 6 tag
-git tag "$tag" || stop "git tag failed" "git tag $tag; git push origin $tag; then steps 7 and 8"
-git push -q origin "$tag" || stop "origin refused $tag" "git push origin $tag; then steps 7 and 8"
+git tag "$tag" || stop "git tag failed" "git tag $tag; git push origin $tag; then steps 6b, 7 and 8"
+git push -q origin "$tag" || stop "origin refused $tag" "git push origin $tag; then steps 6b, 7 and 8"
 ok "$tag pushed"
+
+step 6b release branch
+# D8 (desk #838): Codex users install from `release`, so it moves only here, never forced.
+git push -q origin "$tag^{commit}:refs/heads/release" \
+    || stop "origin refused the release branch (not a fast-forward?)" "git push origin $tag^{commit}:refs/heads/release; then steps 7 and 8"
+ok "release branch at $tag"
 
 step 7 reinstall
 for attempt in 1 2 3 4; do
