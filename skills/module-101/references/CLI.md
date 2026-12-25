@@ -45,7 +45,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | reword a published card's subtitle (no version) | `registry_set_subtitle` | `registry-client set-short-description` |
 | members of a namespace or organisation; your or an organisation's profile | `registry_members`, `registry_profile` | — |
 | reviews and stars | `registry_reviews` (read), `registry_review`, `registry_star` | — |
-| drafting from a source | `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_civic`, `draft_from_mitomap`, `draft_from_pubmind`, `draft_from_strchive`, `draft_from_supplement` | `draft-panel`, `draft`, `draft-clinpgx`, `civic`, `mitomap`, `pubmind`, `draft-repeats`, `draft-model-terms` |
+| drafting from a source | `draft_from_clinvar`, `draft_from_cpic`, `draft_from_clinpgx`, `draft_from_civic`, `draft_from_mitomap`, `draft_from_pubmind`, `draft_from_strchive`, `draft_from_supplement`, `draft_from_gwas` | `draft-panel`, `draft`, `draft-clinpgx`, `civic`, `mitomap`, `pubmind`, `draft-repeats`, `draft-model-terms`, `draft-gwas` |
 | fact passes | `enrich_facts`, `enrich_literature_pass` | `frequencies`, `gene-metrics`, `dosage`, `literature` |
 | **signing** | — | `keygen`, `sign` (and `close --private-key`) |
 | PGx cross-checks | `check_pgx`, `check_clinpgx` | `pgx`, `clinpgx check` |
@@ -57,6 +57,7 @@ Install: `pip install just-dna-enricher` pulls the compiler and the format tier.
 | a module's variants vs AlphaGenome's impact scores | `check_variant_impact` | `alphagenome check` |
 | **fact tables from ClinGen / ClinVar / STRchive** (first fill or re-derive) | `refresh_sidecar(sidecar="gene_validity.csv")`, `refresh_sidecar(sidecar="clinical_assertions.csv")` | `gene-validity`, `strchive-validity`, `assertions` |
 | **published GWAS effect sizes** | `enrich_gwas_effects` | `gwas` |
+| **a named study's harmonised tests, null results included** (0.14) | `enrich_gwas_summary_stats` | `gwas-summary-stats` |
 | **which rsID sits at a GRCh37 coordinate** | `lookup_old_assembly` | `hint recover` |
 | **locus-to-gene, colocalisations, consequences** (Open Targets) | — | `opentargets enrich` |
 | **LD between a study's proxy rsID and its lead** | — | `ld-pairs` |
@@ -132,6 +133,8 @@ kind, so the compile succeeds and writes a module whose every row has no `chrom`
 | `alphagenome check <spec>` | a module's variants vs AlphaGenome's precomputed impact scores. Reports, never repairs; offline unless `--threshold` names a cut the local snapshot cannot decide, and it refuses to refine more than `--refinement-cap` rows over the network. Wrapped as `check_variant_impact`; an rsID-only row is scored at its `resolution.csv` placement where that names a usable locus and the genotype calls one of its ALTs |
 | `litvar coverage\|gene` | which papers a variant-literature index holds for a module's alleles, and at which tier. Reports only. Wrapped as `check_literature_coverage` and `lookup_litvar_gene` |
 | `draft-repeats <dir>` | STRchive → `repeat_alleles.csv` identity rows |
+| `draft-gwas <dir> --gene G \| --trait EFO` | the local GWAS Catalog lane → identity-only `variants.csv` stubs (rsid, gene) for a gene or one exact trait, then the `gwas` pass over the same lane. Refuses over `--max-variants` before writing. Wrapped as `draft_from_gwas` |
+| `gwas-summary-stats <dir> --study GCST…` | → `gwas_summary_stats.csv`: each named study's harmonised test of each module variant, matched by GRCh38 position from `resolution.csv` and the allele pair; a missing pair is untested, never no effect. Range reads where the file is indexed, else a whole-file stream under `--max-stream-mb`. Wrapped as `enrich_gwas_summary_stats` |
 | `draft-model-terms <dir> --file F --model M --source S --use U` | a paper's supplementary table → `model_terms.csv` for one local score, plus its `meta.csv` outcome; strand checked against Ensembl, an unsettled term stubbed |
 | `hint variant\|citation\|trait\|gene` | look up one identifier. Writes nothing. `--json`, `--offline`, `--ambiguity`, `--frequencies` |
 | `vrs mint <dir>` | stamp `ga4gh:VA.…` ids onto `resolution.csv` (substitutions offline, indels online) |
@@ -150,7 +153,7 @@ the enricher's literature tier verifies citations you already have and deliberat
 the roster below is what `caches.CACHE_LANES` declares — **ask that rather than this list**, a hand-kept
 copy that drifts:
 `clinvar`, `clinpgx`, `acmg`, `gnomad`, `cpic`, `pharmvar`, `civic`, `pubmind`, `mane`, `strchive`,
-`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), `dbsnp-history` (0.11: dbSNP's merged and unsupported rsIDs, read offline by `enrich`), plus `cache` and `upload`.
+`mitomap`, `alphagenome`, `atlas`, `opentargets`, `clinvar-gkm`, `ipd-imgt-hla` (per host, never published: the curators ask that their data not be mirrored), `gwas-catalog-build` (0.14: one dated GWAS Catalog release, read by `draft-gwas` and `gwas --offline`), `gtex-eqtl` (0.14: the GTEx v8 cis-eQTL snapshot), `dbsnp-history` (0.11: dbSNP's merged and unsupported rsIDs, read offline by `enrich`), plus `cache` and `upload`.
 
 Three of them are worth knowing about by name:
 

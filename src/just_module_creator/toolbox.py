@@ -193,26 +193,29 @@ GROUPS: tuple[Group, ...] = (
     ),
     Group(
         "drafting",
-        "The other four published sources rows can be drafted from: CIViC's curated clinical "
-        "evidence, MITOMAP's mtDNA, PubMind's machine-extracted literature calls, and STRchive's "
-        "repeat bands; and a paper's supplementary table, for a local score's terms. ClinVar is "
-        "in core because the taught order names it.",
+        "The other five published sources rows can be drafted from: CIViC's curated clinical "
+        "evidence, MITOMAP's mtDNA, PubMind's machine-extracted literature calls, STRchive's "
+        "repeat bands and the GWAS Catalog's variants for a gene or a trait; and a paper's "
+        "supplementary table, for a local score's terms. ClinVar is in core because the taught "
+        "order names it.",
         (
             "draft_from_civic",
             "draft_from_mitomap",
             "draft_from_pubmind",
             "draft_from_strchive",
             "draft_from_supplement",
+            "draft_from_gwas",
         ),
-        7946,
+        9978,
     ),
     Group(
         "passes",
-        "Fill or re-derive the machine-written sidecars. A corpus sizes four of these.",
+        "Fill or re-derive the machine-written sidecars. A corpus sizes five of these.",
         (
             "enrich_facts",
             "enrich_literature_pass",
             "enrich_gwas_effects",
+            "enrich_gwas_summary_stats",
             "enrich_expression_effects",
             "top_expression_effects",
             "refresh_sidecar",

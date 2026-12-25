@@ -425,6 +425,7 @@ _SIGNATURES: dict[str, Callable[[Sequence[BaseModel]], str]] = {
     "clin_sig_authority_calls.csv": integrity.clin_sig_authority_call_signature,
     "clin_sig_concordance.csv": integrity.clin_sig_concordance_signature,
     "expression_effects.csv": integrity.expression_effect_signature,
+    "gwas_summary_stats.csv": integrity.gwas_summary_stat_signature,
 }
 SIGNED_ONLY: dict[str, SignedTable] = {
     name: SignedTable(DERIVED_TABLE_MODELS[name], fn) for name, fn in _SIGNATURES.items()
@@ -657,6 +658,7 @@ FACT_BLOCKS: tuple[FactBlock, ...] = (
     FactBlock("gene_metrics.csv", "gene_metrics", "signature", "row_count"),
     FactBlock("gene_validity.csv", "gene_validity", "signature", "row_count"),
     FactBlock("gwas_effects.csv", "gwas_effects", "signature", "row_count"),
+    FactBlock("gwas_summary_stats.csv", "gwas_summary_stats", "signature", "row_count"),
     FactBlock("ld_pairs.csv", "ld_pairs", "signature", "row_count"),
     FactBlock("licensing.csv", "sources", "signature", "row_count", _LICENCE_READING),
     FactBlock("literature.csv", "literature", "signature", "row_count"),

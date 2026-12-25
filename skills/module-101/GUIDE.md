@@ -287,7 +287,7 @@ match.
 | get an account and a token | `registry_register` | **no token needed — it mints one** |
 | draft the PGx tables | `draft_from_cpic`, `draft_from_clinpgx` | a corpus sizes it |
 | has this finding been replicated | `paper_citations` | read `total`; `limit` sizes the answer |
-| fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects` | a corpus sizes it |
+| fill the fact sidecars | `enrich_facts`, `enrich_literature_pass`, `enrich_gwas_effects`, `enrich_gwas_summary_stats` | a corpus sizes it |
 | refresh `gwas_effects.csv` | `refresh_sidecar` on that name | a corpus sizes it |
 | ask whether it would publish, cost-free | `registry_check`, `registry_validate` | gated |
 | publish, or rehearse a publish | `authenticate` → `registry_whoami` → `registry_claim_namespace` → `registry_publish` | gated |

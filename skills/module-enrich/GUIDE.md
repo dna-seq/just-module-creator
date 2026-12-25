@@ -102,6 +102,15 @@ Since registry 0.30, `passes=[...]` asks for the others by their command names (
 lane the deployment lacks comes back naming that lane, which is different from the tier being
 absent and only one of the two is fixed by provisioning.
 
+**Named studies' full results, null ones included: `enrich_gwas_summary_stats`.** After
+`enrich_module` has written GRCh38 placements, give it GWAS Catalog accessions (`studies=["GCST…"]`)
+and it writes each study's harmonised test of each module variant to `gwas_summary_stats.csv`, a
+non-significant result included, matched by position and allele pair. A variant the study lacks is
+listed in `not_in_study` and means untested, never no effect; a study that could not be read is
+`unread`, unchecked. Cost follows the studies' files (range reads, or a whole-file stream under
+`max_stream_mb`). The `gwas_summary_stats` dossier in `module-tables` says what each cell is; none of
+it is a `weight`.
+
 **Substitution VRS ids mint offline; indels and MNVs need the reference sequence.** Expect ~50% id
 coverage on an indel-heavy module offline against ~99% online. Re-run `vrs mint` **without** `--offline`
 to fill the rest.

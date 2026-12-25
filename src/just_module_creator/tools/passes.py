@@ -43,7 +43,7 @@ import re
 import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol, cast
@@ -57,6 +57,8 @@ from just_dna_compiler.draft import DRAFTABLE, DraftError
 from just_dna_compiler.hints import key_fields
 from just_dna_compiler.resolution import pseudoautosomal_twin
 from just_dna_compiler.resolution_findings import pseudoautosomal_twin_reading
+from just_dna_enricher import gwas_draft as upstream_gwas_draft
+from just_dna_enricher import gwas_sumstats as upstream_gwas_sumstats
 from just_dna_enricher.answer_store import answer_run
 from just_dna_enricher.civic_draft import (
     CivicDraftError,
@@ -97,6 +99,7 @@ from just_dna_enricher.licensing import (
     CLINPGX_TERMS,
     CLINVAR_TERMS,
     CPIC_TERMS,
+    GWAS_CATALOG_TERMS,
     MITOMAP_TERMS,
     PUBMIND_TERMS,
     STRCHIVE_TERMS,
@@ -151,6 +154,7 @@ from just_module_creator.models import (
     FactPassReport,
     GeneHintOut,
     GwasReport,
+    GwasSummaryStatsReport,
     LiteratureReport,
     NearbyGeneOut,
     RankedExpressionEffect,
@@ -367,6 +371,27 @@ _GWAS_NOTE = (
 )
 
 
+#: How to read `gwas_summary_stats.csv`, appended to every report of its pass.
+_SUMSTATS_NOTE = (
+    _REGENERATE
+    + " Each row is one study's harmonised test of one module variant, in the file's own allele "
+    "orientation (nothing is flipped to agree with a curated row). A missing pair is untested, "
+    "never no effect. These are not weights, and the table stays apart from gwas_effects.csv: a "
+    "consumer joins them by study and variant."
+)
+
+
+@dataclass
+class _GwasDraftView:
+    """`GwasDraftResult` in the shape `_draft_result` reads: one report, counts by reason."""
+
+    report: Any
+    warnings: list[str]
+    candidates: int
+    withheld: dict[str, int]
+    skipped: bool = False
+
+
 def _gwas_catalog_client(offline: bool) -> GwasCatalogClient | None:
     """The client the GWAS pass runs on, built here so its `size_refusals` can be read after.
 
@@ -538,6 +563,7 @@ _SOURCE_TERMS = {
     "clinpgx": CLINPGX_TERMS,
     "clinvar": CLINVAR_TERMS,
     "cpic": CPIC_TERMS,
+    "gwas_catalog": GWAS_CATALOG_TERMS,
     "mitomap": MITOMAP_TERMS,
     "pubmind": PUBMIND_TERMS,
     "strchive": STRCHIVE_TERMS,
@@ -2946,6 +2972,268 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             use=declared,
             dry_run=dry_run,
             findings=findings,
+        )
+
+    # 0.14 (RM608, our RM186): upstream's `gwas_draft`, the ninth drafter. It reads the local
+    # `gwas_catalog` lane only (`provision_caches` builds it), writes identity-only stubs, then
+    # hands the drawn rsIDs to the `gwas` pass over the same lane, so it asks no service. Upstream
+    # refuses an over-limit run before writing; its lane-missing message names CLI flags, so the
+    # provisioning call is appended rather than the message rewritten.
+    @mcp.tool(
+        task=True,
+        annotations=ToolAnnotations(
+            title="Draft variants for a gene or a trait from the GWAS Catalog",
+            read_only_hint=False,
+            idempotent_hint=False,
+            open_world_hint=False,
+        ),
+    )
+    async def draft_from_gwas(
+        spec_dir: str,
+        use: str,
+        gene: str | None = None,
+        trait: str | None = None,
+        include_flank: bool = False,
+        max_p: float | None = None,
+        max_variants: int = upstream_gwas_draft.DEFAULT_MAX_VARIANTS,
+        strict: bool = False,
+        dry_run: bool = False,
+        lane: str | None = None,
+        ctx: Context | None = None,
+    ) -> DraftResult:
+        """Draft `variants.csv` stubs for a gene or a trait from the GWAS Catalog, with effects.
+
+        Name exactly one of `gene` (variants inside it by Ensembl's mapping; `include_flank` adds
+        those between genes with it the closest) and `trait` (an EFO id, matched exactly: no child
+        terms). `max_p` filters associations before variants are counted; one with no readable
+        p-value is withheld from it. More than `max_variants` new stubs refuses before writing.
+
+        **A stub is identity only**: `rsid` and `gene`, with genotype, state and conclusion left as
+        `<<REPLACE>>`. An association says an allele goes with a trait, never what a genotype means.
+        A haplotype or interaction association drafts nothing. Each drawn rsID's associations, all
+        traits included, then go into `gwas_effects.csv`, as `enrich_gwas_effects` writes them.
+
+        It reads the local `gwas_catalog` lane only (`lane` points at another), so it asks no
+        service; `provision_caches(lanes=["gwas_catalog"])` builds the lane. Human modules only.
+        """
+        declared = _check_use(use)
+        target = resolve_dir(spec_dir, settings)
+        reference = resolve_source(lane, settings) if lane else None
+        subject = f"gene {gene}" if gene else f"trait {trait}"
+        if ctx:
+            await narrate(
+                ctx, f"Drafting the GWAS Catalog's variants for {subject} into {target.name}"
+            )
+            await ctx.report_progress(progress=1, total=2)
+        try:
+            result = await run_sync(
+                lambda: upstream_gwas_draft.draft_from_gwas(
+                    target,
+                    gene=gene,
+                    trait=trait,
+                    include_flank=include_flank,
+                    max_p=max_p,
+                    max_variants=max_variants,
+                    reference=reference,
+                    declared_use=declared,
+                    mode="strict" if strict else "best_effort",
+                    dry_run=dry_run,
+                )
+            )
+        except upstream_gwas_draft.GwasDraftError as exc:
+            message = str(exc)
+            if "no GWAS Catalog lane" in message:
+                message += (
+                    ' Here: provision_caches(lanes=["gwas_catalog"]) builds it, or pass `lane`.'
+                )
+            raise ToolError(message) from exc
+        if ctx:
+            await ctx.report_progress(progress=2, total=2)
+        withheld = {
+            reason: count
+            for reason, count in (
+                ("multi_snp", len(result.multi_snp)),
+                ("no_rsid_link", result.unlinked),
+                ("above_max_p", result.above_max_p),
+                ("p_value_unknown", result.p_unknown),
+                ("context_unknown", len(result.context_unknown)),
+                ("without_association", len(result.without_association)),
+                ("named_elsewhere", len(result.named_elsewhere)),
+            )
+            if count
+        }
+        findings = list(result.notes)
+        effects = result.effects
+        if effects is not None:
+            findings.append(
+                f"just-module-creator: the gwas pass wrote {len(effects.rows)} row(s) into "
+                f"gwas_effects.csv for {len(result.handed)} handed rsID(s); read them with "
+                "study_facts, and never as weights."
+            )
+        result_view = _GwasDraftView(
+            report=result.report,
+            warnings=[result.effects_error] if result.effects_error else [],
+            candidates=result.associations,
+            withheld=withheld,
+        )
+        drafted = _draft_result(
+            result_view,
+            spec_dir=target,
+            source="gwas_catalog",
+            use=declared,
+            dry_run=dry_run,
+            findings=findings,
+        )
+        if result.effects_error:
+            drafted.next_step = (
+                "The stubs were written, then the gwas pass failed (see warnings): run "
+                "enrich_gwas_effects, or this tool again, to record their effects. "
+            ) + drafted.next_step
+        return drafted
+
+    # 0.14 (RM609, our RM186): the summary-statistics pass. It reads each named study's harmonised
+    # file on the GWAS Catalog's FTP host by range where an index exists, else streams it whole
+    # under `max_stream_mb`, so the cost is set by the studies' published files, not by the rows.
+    # ONE except arm: `SummaryStatsUnavailable`/`SummaryStatsRetired` are subclasses of
+    # `SummaryStatsError` and mean the same here (the run wrote nothing).
+    @mcp.tool(
+        task=True,
+        annotations=ToolAnnotations(
+            title="Fill gwas_summary_stats.csv",
+            read_only_hint=False,
+            idempotent_hint=False,
+            open_world_hint=True,
+        ),
+    )
+    async def enrich_gwas_summary_stats(
+        spec_dir: str,
+        studies: list[str],
+        use: str = "unstated",
+        strict: bool = False,
+        max_stream_mb: int = upstream_gwas_sumstats.DEFAULT_MAX_STREAM_MB,
+        offline: bool = False,
+        ctx: Context | None = None,
+    ) -> GwasSummaryStatsReport:
+        """Record named studies' harmonised tests of module variants (gwas_summary_stats.csv).
+
+        `studies` are GWAS Catalog accessions (`GCST…`). Matching is by the GRCh38 position in
+        `resolution.csv` and the unordered allele pair, so run `enrich_module` first. A row may be a
+        null result: tested, nothing found. A variant the study lacks gets no row and is listed in
+        `not_in_study`, which never means "no effect". Rows merge; each study gets its own licence
+        row from its live record, unknown when the record names none (`use` gates nothing).
+
+        **Cost follows the studies' published files**: the requests per study are a record, a folder
+        listing, the index and one range read per variant window; a study with no index is
+        streamed whole, up to `max_stream_mb` (a legacy file can be hundreds of MB). `strict`
+        refuses the whole run before writing when a study cannot be read. `offline=true` is a no-op.
+        Human, GRCh38 modules only; never a source of `weight`.
+        """
+        target = resolve_dir(spec_dir, settings)
+        eff_offline = offline_for(settings, offline)
+        mode = "strict" if strict else "best_effort"
+        declared = _check_use(use)
+        if ctx:
+            await narrate(
+                ctx, f"Reading {len(studies)} study file(s) for {target.name} (mode={mode})"
+            )
+            await ctx.report_progress(progress=1, total=2)
+        try:
+            result = await run_sync(
+                lambda: upstream_gwas_sumstats.enrich_gwas_summary_stats(
+                    target,
+                    studies,
+                    mode=mode,
+                    offline=eff_offline,
+                    declared_use=declared,
+                    max_stream_mb=max_stream_mb,
+                )
+            )
+        except upstream_gwas_sumstats.SummaryStatsError as exc:
+            warnings = [str(exc)]
+            if strict:
+                warnings.append(
+                    "This ran strict, which refuses the whole run before any write when a study "
+                    "could not be read or a matched line cannot be held: gwas_summary_stats.csv "
+                    "is as it was. Re-run with strict=false to record what is holdable."
+                )
+            # Every counter stays `null`: the pass raised before reporting any of them.
+            return GwasSummaryStatsReport(
+                success=False,
+                spec_dir=str(target),
+                mode=mode,
+                offline=eff_offline,
+                studies=list(studies),
+                declared_use=declared,
+                warnings=warnings,
+                note=_SUMSTATS_NOTE,
+            )
+        if ctx:
+            await ctx.report_progress(progress=2, total=2)
+        if result.skipped_offline:
+            return GwasSummaryStatsReport(
+                success=True,
+                spec_dir=str(target),
+                mode=mode,
+                offline=eff_offline,
+                studies=list(studies),
+                declared_use=declared,
+                skipped_offline=True,
+                warnings=[
+                    "Offline: this pass did NOTHING. There is no snapshot of the summary "
+                    "statistics, so any existing gwas_summary_stats.csv is unchanged."
+                ],
+                note=_SUMSTATS_NOTE,
+            )
+        warnings = []
+        if result.unread:
+            warnings.append(
+                f"{len(result.unread)} study/studies could not be read, so their variants are "
+                f"unchecked, not absent: {', '.join(sorted(result.unread))}. Reasons in `unread`."
+            )
+        if result.unplaced:
+            warnings.append(
+                f"{len(result.unplaced)} module variant(s) have no GRCh38 position and allele pair "
+                "in resolution.csv and were not asked: run enrich_module first."
+            )
+        if result.off_build:
+            warnings.append(
+                f"{len(result.off_build)} module variant(s) are resolved on another build and were "
+                "not asked: the files are GRCh38 only."
+            )
+        unknown_terms = sorted(s for s, terms in result.terms.items() if not terms)
+        if unknown_terms:
+            warnings.append(
+                f"{len(unknown_terms)} study record(s) name no licence "
+                f"({', '.join(unknown_terms)}): their licence rows say unknown, which is not "
+                "permission."
+            )
+        if result.withheld:
+            warnings.append(
+                f"{sum(result.withheld.values())} matched line(s) hold a cell the format cannot "
+                f"store and were not written, by column: {dict(sorted(result.withheld.items()))}."
+            )
+        return GwasSummaryStatsReport(
+            success=True,
+            spec_dir=str(target),
+            mode=mode,
+            offline=eff_offline,
+            studies=list(studies),
+            rows=len(result.rows),
+            read=dict(result.read),
+            unread=dict(result.unread),
+            terms=dict(result.terms),
+            found=list(result.found),
+            other_alleles=list(result.other_alleles),
+            not_in_study=list(result.not_in_study),
+            unreadable=list(result.unreadable),
+            off_build=list(result.off_build),
+            unplaced=list(result.unplaced),
+            withheld=dict(result.withheld),
+            p_value_underflows=result.p_value_underflows,
+            bytes_read=result.bytes_read,
+            declared_use=declared,
+            warnings=warnings,
+            note=_SUMSTATS_NOTE,
         )
 
     # 0.12 (RM542): upstream's `prs_supplement_draft`, the eighth drafter. Its result keeps only

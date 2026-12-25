@@ -5,6 +5,16 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **0.14 preview (branch `rm185-species`, not released): two new GWAS tools and an animal module's way in.**
+  `draft_from_gwas` drafts identity-only `variants.csv` stubs for a gene or one exact trait from the local
+  `gwas_catalog` lane, then records each drawn rsID's associations in `gwas_effects.csv`; a haplotype association
+  drafts nothing, and an over-limit run refuses before writing. `enrich_gwas_summary_stats` writes named studies'
+  harmonised tests of the module's variants, null results included, to `gwas_summary_stats.csv`, keeping untested
+  (`not_in_study`) apart from unread. The table has its dossier, a compare section and a refusal in
+  `refresh_sidecar` (the studies asked cannot be read back from the rows). `create-module` and `module-101` lead a
+  dog, cat, cattle, horse or mouse module to `module-start`; the `meta` dossier describes 0.14's ordered and
+  counted rule rows; `SYMPTOMS.md` covers the species and build warnings and `meta_count_unreachable`.
+
 ## [0.48.61] — 2026-12-25
 
 - **`remote_derive` no longer sends an author from a plan to a refusal, and from the refusal to a green tool (F326)**:

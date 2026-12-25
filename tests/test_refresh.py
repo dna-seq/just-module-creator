@@ -290,7 +290,9 @@ _WHOLE_REWRITE_SIDECARS = frozenset({"clin_sig_concordance.csv", "clin_sig_autho
 #: now: `enrich_expression_effects` wraps it, and `enrich_expression` raises rather than
 #: returning blank. What refuses it is that a row records the query's date and not its
 #: interval, so the question cannot be re-asked from the file.
-_UNREPRODUCIBLE_QUERY_SIDECARS = frozenset({"expression_effects.csv"})
+#: `gwas_summary_stats.csv` joined it in 0.14 (RM609): the studies asked are the question, and a
+#: study holding none of the module's variants leaves no row to read them back from.
+_UNREPRODUCIBLE_QUERY_SIDECARS = frozenset({"expression_effects.csv", "gwas_summary_stats.csv"})
 #: Empty since the 0.8 ledger's gap 3 wrapped the Open Targets and LD-pair producers; kept so a
 #: future unwrapped producer has its kind to join.
 _UNWRAPPED_PRODUCER_SIDECARS: frozenset[str] = frozenset()

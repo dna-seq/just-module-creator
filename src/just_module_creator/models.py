@@ -2763,7 +2763,7 @@ class DraftResult(_NamesUpstreamCommands):
     spec_dir: str = Field(description="The spec directory.")
     source: str = Field(
         description="clinvar | cpic | clinpgx | civic | mitomap | pubmind | strchive | "
-        "prs_supplement."
+        "prs_supplement | gwas_catalog."
     )
     declared_use: str = Field(description="The licence position you declared.")
     skipped: bool = Field(
@@ -3015,6 +3015,93 @@ class FactPassReport(BaseModel):
     )
     warnings: list[str] = Field(default_factory=list, description="Advisory notes.")
     note: str = Field(default="", description="How to regenerate.")
+
+
+class GwasSummaryStatsReport(BaseModel):
+    """Outcome of the summary-statistics pass: named studies' tests of this module's variants.
+
+    One row per (study, module variant, allele pair) in `gwas_summary_stats.csv`, a null result
+    included: the only table that can say *tested, and nothing was found*. Nothing here is an
+    authored cell, and no column of it is a candidate for `weight`.
+    """
+
+    success: bool = Field(description="Whether the pass completed.")
+    spec_dir: str = Field(description="The spec directory.")
+    mode: str = Field(
+        description=(
+            "strict | best_effort. Strict refuses the whole run, before any write, when a study "
+            "could not be read or a matched line holds a cell the format cannot store."
+        )
+    )
+    offline: bool = Field(description="Whether the offline ceiling was in force.")
+    studies: list[str] = Field(description="The study accessions asked, as given.")
+    rows: int | None = Field(
+        default=None,
+        description=(
+            "Rows in gwas_summary_stats.csv after the merge, existing ones included. `null` means "
+            "nothing counted them: the pass failed, or it was a no-op offline."
+        ),
+    )
+    read: dict[str, str] | None = Field(
+        default=None,
+        description="Study → `indexed` (range reads) or `streamed` (whole file), per study read.",
+    )
+    unread: dict[str, str] | None = Field(
+        default=None,
+        description=(
+            "Study → why it was not read. No row was written for it and its variants are "
+            "unchecked, never absent."
+        ),
+    )
+    terms: dict[str, str | None] | None = Field(
+        default=None,
+        description=(
+            "Study → the licence its live record states (a URL, or the record's own text). `null` "
+            "inside means the record states none; each study is its own licence row."
+        ),
+    )
+    found: list[str] | None = Field(
+        default=None, description="`study:variant_key` pairs the study holds with these alleles."
+    )
+    other_alleles: list[str] | None = Field(
+        default=None,
+        description="Pairs whose position the study holds with other alleles only: no row.",
+    )
+    not_in_study: list[str] | None = Field(
+        default=None,
+        description='Pairs the study does not hold at all. **Never "no effect"**: untested.',
+    )
+    unreadable: list[str] | None = Field(
+        default=None,
+        description="Pairs whose window held a line of another width than the header: unknown.",
+    )
+    off_build: list[str] | None = Field(
+        default=None,
+        description="Module variants resolved on a build other than GRCh38, not asked.",
+    )
+    unplaced: list[str] | None = Field(
+        default=None,
+        description=(
+            "Module variants with no GRCh38 position and allele pair in resolution.csv, not asked: "
+            "run enrich_module first."
+        ),
+    )
+    withheld: dict[str, int] | None = Field(
+        default=None,
+        description="Matched lines not written because the format cannot hold a cell, by column.",
+    )
+    p_value_underflows: int | None = Field(
+        default=None,
+        description="Rows kept with `p_value_num` withheld: a p-value below float64's range.",
+    )
+    bytes_read: int | None = Field(
+        default=None,
+        description="Body bytes received from the Catalog and its FTP host: what the run cost.",
+    )
+    declared_use: str = Field(description="The licence position you declared, recorded per study.")
+    skipped_offline: bool = Field(default=False, description="True: offline, nothing was asked.")
+    warnings: list[str] = Field(default_factory=list)
+    note: str = Field(default="", description="How to read the table, and what it is not.")
 
 
 class GwasReport(BaseModel):

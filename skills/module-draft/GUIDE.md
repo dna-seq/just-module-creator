@@ -20,7 +20,7 @@ Letting a provider write what it can, and leaving **loudly incomplete** what onl
 Drafting appends and never mutates a cell, which is what makes this the one stage designed for
 repetition.
 
-## The eight drafters
+## The nine drafters
 
 ```
 draft_from_clinvar(spec_dir="spec", genes=["HFE"], use="non_commercial", dry_run=True)
@@ -31,6 +31,7 @@ draft_from_mitomap(...)     # mtDNA: only what ClinVar lacks, so draft_from_clin
 draft_from_pubmind(...)     # machine-extracted literature calls — see the warning below
 draft_from_strchive(...)    # repeat loci → repeat_alleles.csv, NOT variants.csv; bands are yours
 draft_from_supplement(...)  # a paper's supplementary table → model_terms.csv for one local score
+draft_from_gwas(...)        # the GWAS Catalog lane: identity-only stubs for a gene or one trait
 ```
 
 **One per published source upstream ships, and that is deliberate**: this plugin is the only
@@ -38,7 +39,18 @@ user-side exposure of the toolchain, so a source with no tool reaches nobody. If
 missing, it is a bug rather than a boundary — `tests/test_surface_and_auth.py` fails on an
 unwrapped provider.
 
-Five of them carry a caveat you should read before the row counts:
+Six of them carry a caveat you should read before the row counts:
+
+- **`draft_from_gwas` drafts identity, never meaning.** It reads the local `gwas_catalog` lane
+  (`provision_caches(lanes=["gwas_catalog"])`), draws the variants inside one `gene` (Ensembl's
+  mapping; `include_flank` adds the intergenic ones whose closest gene it is) or naming one `trait`
+  exactly (no child terms), and writes `rsid` and `gene` with genotype, state and conclusion as
+  placeholders: an association says an allele goes with a trait, never what a genotype means for a
+  person. Haplotype and interaction associations draft nothing. Then it records every association of
+  each drawn rsID in `gwas_effects.csv`, as `enrich_gwas_effects` does, so read `module-weights` before
+  a number there tempts you toward `weight`. Over `max_variants` it refuses before writing; narrow
+  with `max_p`. A trait draft can be hundreds of loci of small effect: whether they belong in this
+  module is the triage `create-module` step 0 asks, not a count to accept.
 
 - **`draft_from_supplement` drafts a scored model, not findings.** It transcribes one local score's
   terms from a supplement on this machine (a CSV or TSV table; a workbook's sheet is saved as one by
