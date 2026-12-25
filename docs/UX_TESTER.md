@@ -130,6 +130,19 @@ in the issue comment. Measured it rather than leaving it in public as an open qu
 - **The PLOS window stays unmeasured**: PLOS ONE is in Europe PMC, so the authoritative XML rung answers and
   the numbered walk is never reached. *"Every numbered walk"* is read in the code for PLOS and measured only
   for Elsevier.
+- **F328 fixed in main (10a7597e), queued for the next release.** `read_ledger` reads bytes, splits lines and
+  decodes per line, counting `UnicodeDecodeError` beside `json.JSONDecodeError`. The recheck, on the installed
+  copy when it ships: the `cut` fixture should answer `unreadable_lines: 1` with the other events intact
+  (decisions 2), and the `cut_ascii` and `whole` rows unchanged — `assets/trace_ledger_bad_byte` carries all
+  three. **A second case to probe then, which the fix claims nothing about**: `bytes.splitlines()` breaks only
+  on `\r` and `\n`, where `str.splitlines()` also breaks on `\x0b`, `\x85`, `\u2028` and `\u2029` — and
+  `json.dumps(..., ensure_ascii=False)` leaves `\u2028` raw. So a `record_decision` whose `why` carries one was
+  split into two fragments and counted as two unreadable lines before, and should parse whole now. If it does,
+  the fix is wider than its sentence.
+- **My F329 hunk landed under the lead's commit** (10a7597e), because their `--only` on `docs/dogfooding.md`
+  took the working tree as it stood. Content is right and on the trunk; the attribution is not, and history
+  rewriting is gated, so it is fixed forward by saying so. **In a clone this busy, write the finding and commit
+  it in the same minute, or stage it before the long measurement, not after.**
 - **The liaison closed F327's upstream half** (654831071): filed as S271, answered the same evening and moved
   to the compiler's history as **RM689**, a minor for their pm to place (0.14 is closed to new scope). The
   `rsid_currency` release rider rode along. S256's `variant_impact` half was *not* carried upstream as held,
