@@ -175,6 +175,11 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   0.48.52 sentences stay true (dated); moving them is the record's `surface_at_current_release`, best done just before
   a submission. Companion: 742d88a republished its 19 default modules, its dated snapshot stands, our 216 s too.
   Desk #958 #553 #484 #485 #524 open, no comments (as of 2026-12-24 06:00 UTC).
+- **Pass 2026-12-25 00:30 CET**: 0.48.61 touches neither the pins (format/compiler/enricher 0.13.1, registry
+  0.43.0) nor the surface (no tool registered or dropped, 22 skills: 7 commands, 15 guides), so the record's
+  `surface_at_current_release` proposal holds with only its version and date to refresh. RM185 (species and
+  build, compiler 0.14) is on the lead's branch, not released: nothing for the paper until it is. No co-author
+  commit; companion unmoved since 742d88a. Desk: the five questions still open, no comments (as of 23:30 UTC).
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
