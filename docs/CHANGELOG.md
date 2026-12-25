@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.63] — 2026-12-26
+
 - **just-dna 0.14 and registry 0.44 (format, compiler and enricher 0.14.1; registry client 0.44.0).** Both
   registry instances serve 0.44 from 2026-12-26 03:00 CET and refuse a client on another minor, so this release is
   the one that keeps publishing, checking and downloading working. The ledgers `docs/adoption/INTEGRATION_0_14.md`
