@@ -2945,6 +2945,17 @@ class DraftResult(_NamesUpstreamCommands):
             "this run's is yours to settle), or `preview` on a dry run."
         ),
     )
+    class_counts: dict[str, dict[str, int]] | None = Field(
+        default=None,
+        description="`draft_from_supplement` on a multinomial model (0.14, RM626): each "
+        "non-reference class, then its terms' append statuses, its constant included. Null for "
+        "an additive model and for every other drafter.",
+    )
+    packed_cells: int | None = Field(
+        default=None,
+        description="`draft_from_supplement` (0.14, RM620): cells in a `packed` field whose "
+        "interval was read and dropped, keeping the estimate. Null for every other drafter.",
+    )
     next_step: str = Field(description="What to do now.")
 
 

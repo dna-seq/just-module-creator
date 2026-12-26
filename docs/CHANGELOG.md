@@ -39,6 +39,9 @@ on our side, so agents in sibling repos are not surprised.
   - `enrich_literature_pass` searches open articles' supplementary files up to `supplement_max_bytes` each, says
     which went unread and why (`unread_supplements`), and the plugin now installs the PDF and spreadsheet readers it
     needs for them.
+  - `draft_from_supplement` drafts a multinomial model (one column per class, its reference class and sign, the
+    intercept row) and reads cells that pack an estimate with its interval (`packed`), reporting `class_counts` and
+    `packed_cells`.
 
 ## [0.48.63] — 2026-12-26
 

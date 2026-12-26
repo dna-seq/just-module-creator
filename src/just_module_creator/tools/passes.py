@@ -3417,11 +3417,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         columns: list[str] | None = None,
         frequency_of: str | None = None,
         ignore_columns: list[str] | None = None,
+        packed: list[str] | None = None,
+        class_columns: list[str] | None = None,
+        reference_class: str | None = None,
+        class_sign: str | None = None,
+        intercept_row: str | None = None,
         dry_run: bool = False,
         offline: bool = False,
         ctx: Context | None = None,
     ) -> DraftResult:
-        """Draft `model_terms.csv` for one local additive score from its paper's supplement.
+        """Draft `model_terms.csv` for one local score from its paper's supplement.
 
         `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a workbook
         is refused by name, and `read_supplementary(save_from_row=)` writes one of its sheets out as
@@ -3434,7 +3439,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `frequency`). `frequency_of` says whose frequency a column is (`effect` or `minor`).
         `ignore_columns` names headers not to read at all (a position on another build, so each rsID
         places its own term); the drafter then reads a copy without them, in the supplementary
-        cache.
+        cache. `packed` names numeric fields whose cells pack an estimate with its interval
+        (`0.12 (0.05-0.19)`): the estimate is kept, and `packed_cells` counts them.
+
+        **A multinomial model**: `class_columns` binds `CLASS=HEADER` for each non-reference
+        class, `reference_class` and `class_sign` (`class-vs-reference` or `reference-vs-class`)
+        come together, and only the row named by `intercept_row` supplies each class's
+        constant. `class_counts` says what each class appended.
 
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
@@ -3466,6 +3477,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 phenotype=phenotype,
                 citation=citation,
                 column=tuple(columns or ()),
+                class_column=tuple(class_columns or ()),
+                reference_class=reference_class,
+                class_sign=class_sign,
+                intercept_row=intercept_row,
+                packed=tuple(packed or ()),
                 frequency_of=frequency_of,
                 offline=eff_offline,
                 dry_run=dry_run,
@@ -3544,6 +3560,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             withheld=withheld,
             # Compiler 0.13 (RM611, our S225): the model_terms.csv append's own report.
             tables=_tables(result, written=not dry_run),
+            # 0.14 (RM626/RM620): per-class appends, null for an additive model; packed cells.
+            class_counts={c: dict(n) for c, n in sorted(result.class_counts.items())} or None,
+            packed_cells=result.packed_cells,
             source_findings=findings,
             next_step=next_step,
         )
