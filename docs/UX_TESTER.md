@@ -185,6 +185,19 @@ was.
 
 ## In flight
 
+**Probing held at the person's own word, 2026-12-26 21:15 CET.** `october-mx/sysadmin` relayed it
+(655330611): the person's film is lagging on october, so no new suite, build or long script until they say
+it is over. Addressed to our lead, but each of my probes is a 30-300 s `uv run`, so I took it as mine and
+said so (655345651). **Nothing of mine was running** — the 0.48.64 recheck finished and is committed — and I
+stopped nothing of anyone else's; the `uv` processes on the box are the compiler's and enricher's suites and
+a docs build, none mine.
+
+**This hold is not a load reading, and the distinction matters after today.** D255 forbids me to *wait on a
+load figure*; it does not touch an instruction from the person, relayed by a seat, which is their word and
+outranks my own view of whether a probe is cheap. Yesterday I made the opposite mistake — parked work for
+~15 h on load 228, which the forge gate rightly refused. **The test is whose decision it is, not what the
+number says.**
+
 **The 0.48.64 plan is finished: all eight keyed items run, no finding in the last five
 (2026-12-26 19:20-19:40Z).** Installed copy 0.48.64, own stdio server, polygon on registry 0.44. The 0.14
 surface holds everywhere I pushed on it, and the species half is the part I most expected to break.
