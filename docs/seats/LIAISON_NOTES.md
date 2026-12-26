@@ -5,6 +5,12 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
+**Open as of 2026-12-26 19:2x UTC** (0.14 and registry 0.44 adopted in v0.48.64 `3be3414a`, both ledgers carried whole; D24 told to compiler correspondence):
+1. **Probe registry 0.45 preview + compiler 0.15** (owed; note read at registry `55783fd`, built on compiler `0.15` `af3efd31`; parity list handed to the lead 655327260). The compiler-0.15-only probe is in locked `.worktrees/liaison-preview-0.15` (on adopt-0.14 `9bd0a4e1`, trio @ `11806eca`; result in `docs/UPSTREAM_COMPILER.md`). For the 0.45 probe: a fresh worktree on main, trio @ the compiler `0.15` head, registry `[server]` @ the 0.45 preview commit, `override-dependencies` for the trio; `--basetemp` OUTSIDE the clone (inside, `test_userconfig` finds the main `.env`).
+2. **Weekly bump Tue 2026-12-29 after 12:00 CET** (power cut 07:50 to 12:00): takes trio 0.14.2/enricher 0.14.3 (S280, RM643 re-derive note) and registry 0.44.1.
+3. **Daily line** for 2026-12-26 at the first turn of 2026-12-27 (keep it at most 150 characters).
+4. Compiler 0.15 cuts after registry, us and lite integrate 0.14 (D24): we are done; watch the cut, then read `INTEGRATION_0_15.md` at the tag.
+
 **Commit guard (2026-12-24, after 297138bd carried the lead's 16 unpushed commits to origin):** fetch, then commit and push only if `git rev-list --count origin/main..HEAD` is 0 *before* my commit; else commit nothing and wait until origin holds them. A printed `ahead N` in a chained command does not stop it.
 
 First seating 2026-11-07 (the seat-builder's handout and first work). Commits: `c361614` (polars, duckdb `<2` in
