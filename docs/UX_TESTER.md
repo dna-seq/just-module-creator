@@ -185,6 +185,33 @@ was.
 
 ## In flight
 
+**v0.48.64 rechecked: F332 and F277 both fixed, and the 0.14 licence chain is coherent
+(2026-12-26 19:01-19:15Z).** Installed copy 0.48.64, own stdio server, polygon on registry 0.44. **No new
+finding this round** — recorded as plainly as a defect, since four of these could have been one.
+
+- **F332 fixed, as the lead chose**: `next_step` now says the kept record's *"counts describe the run at
+  2026-12-25T01:52:32Z, not this one"*, and that the envelope *"is restamped at every write and dates the
+  document, not that record"*, then points at this run's own `skipped` and `unanswered`. The two merge-rule
+  repairs went upstream, which is the right half to hand over.
+- **F277 fixed on the polygon, all four lanes**: `source_licences` now carries each source's own licence —
+  `mitomap` CC-BY-3.0 with its attribution sentence, `clinvar` public-domain, `civic` CC0-1.0, `strchive`
+  MIT — beside a `licence` that stays null because it is the declared-use gate. The attribution duty is now
+  visible where the rows are read, which was the finding.
+- **`lookup_eqtl` keeps its three-valued state at the refusal too.** With no lane on this machine it answers
+  *"No GTEx eQTL lane on this machine, so nothing was looked up (**this is not "untested"**)"* and names both
+  routes. The distinction the lead flagged is defended before the lookup, not only inside it.
+- **A thread I followed and dropped, because the chain holds.** GTEx's `source_licences` entry has
+  `license: null` — F277's shape — but carries `license_url`, the required attribution, a `notice` naming the
+  v8 caveat, and `commercial_use: null` for unknown. The model calls this field *"what a `licensing.csv` row
+  cites"*, and `table_requirements(licensing.csv)` lists **`license` as optional**, so a null licence is
+  citable rather than a hole. **No finding: the null is honest and the table accepts it.**
+- **The GWAS pair's cost** (plan item 5): `enrich_gwas_summary_stats` states it per study — a record, a
+  folder listing, the index and one range read per variant window — and `draft_from_gwas` reads a lane
+  rather than scaling with a corpus, so the rule does not bite it.
+
+**Plan items left**: species end to end from the routers, `haplotype_open_positions.csv`'s reachability,
+`errors_summary`, and whether `species` reaches `RegistryModule` for an author.
+
 **v0.48.63 rechecked: F330 and F331 hold, the `use` gate works, and F332 came out of it
 (2026-12-25 23:12-23:25Z).** Installed copy 0.48.63, enricher 0.14.1, own stdio server. Items 1-3 of the
 keyed plan are done; 4-8 (species end to end, the GWAS pair's cost, the new table's reachability, the Atlas
