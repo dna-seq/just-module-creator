@@ -22,7 +22,7 @@ States: carried (where it lives), not ours (whose, why), or owed (what is missin
 
 | item (doc heading or id, quoted short) | concerns us? | evidence in our tree (path:line, or NONE FOUND) | note |
 |---|---|---|---|
-| Title: "Integrating 0.14 — what changed against the 0.13 surfaces" | yes | this ledger; pyproject.toml floors | carried: this ledger is the account, open while the owed rows below stand |
+| Title: "Integrating 0.14 — what changed against the 0.13 surfaces" | yes | this ledger; pyproject.toml floors | carried: this ledger is the account; no row is owed since branch `owed-0.14` (2026-12-26) |
 | Preamble: the `0.14` branch cut from `0.13` (D28), grew per item (D25), preview page (D34) | no | n/a | not ours: upstream's release process. Our own D-series ids are unrelated |
 | "1. The surface delta" | yes | rows below | item by item |
 | "Old-reader breaks" (upgrade format first) | yes | pyproject.toml (`just-dna-format>=0.14.0,<0.15`, compiler and enricher the same, registry `>=0.44.0`) | carried: floors raised together, lock at 0.14.1 |

@@ -24,13 +24,13 @@ re-derives `gwas_effects.csv` (upstream's RM607 trait order): an author who want
 `passes=gwas` again. That is not in the note; its row is at the end.
 
 States: **carried** (code, test or skill named), **not ours** (why, or whose), **owed** (what is missing, and the
-file it goes in). Several rows below are still owed, and the minor is not adopted until they are carried (CLAUDE.md §8, D4).
+file it goes in). Every row is carried since branch `owed-0.14` (2026-12-26), so the minor is adopted (CLAUDE.md §8, D4).
 "Pass-through" means a tool hands the registry's answer to the caller whole, so a new field reaches it with no
 code of ours; no test holds a pass-through field unless one is named.
 
 | item (doc heading or id, quoted short) | concerns us? | evidence in our tree | note |
 |---|---|---|---|
-| Title: "Integrating registry 0.44 — what changes against 0.43" | yes | per row below | carried in part; the owed rows say what is left |
+| Title: "Integrating registry 0.44 — what changes against 0.43" | yes | per row below | carried: per row below, none owed since branch `owed-0.14` (2026-12-26) |
 | "1. What you must change" | yes | per bullet below | carried |
 | §1 move to format 0.14 first, then to 0.44, a server and its clients together | yes | `pyproject.toml` (trio `>=0.14.0,<0.15`, `just-dna-registry>=0.44.0`); `tests/test_dependency_pins.py` (one minor for the trio, registry floored and never capped) | carried: one release takes both; the refusal window is in the header |
 | §1 read a module's `species` before matching it against a genome; `species: null` matches nothing | no | `skills/module-install-local/SKILL.md` hands genome runs to just-dna-lite | not ours: we match no module against a genome; just-dna-lite does. What we owe is showing `species` on a card, the next row |
