@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.64] — 2026-12-26
+
 - **F332: a refused impact or drug-label run no longer reads as describing a record it kept.** When
   `verification.json` keeps an earlier answer (a skip never displaces one), `check_variant_impact` and
   `check_drug_labels` now say the record is the one checked at its own time, not this run's, and that the file's
