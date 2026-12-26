@@ -185,6 +185,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   742d88a (to 2b68d38, cohorts, ancestry, Table 1 on the registry of 25 December). What we quote still holds
   there: Table 2's full-run medians 33.2 s and 65.1 s, the 19 default modules' 216.4 s on the cluster node
   (23 December), and the title and author list our bib entry carries.
+- **Pass 2026-12-26 01:40 CET**: v0.48.63 carries 0.14 (format/compiler/enricher 0.14.1, registry 0.44.0): 111
+  tools (two GWAS tools added), 22 skills (7 + 15). The record's `surface_at_current_release` refreshed to it; the
+  paper's 0.48.52 sentence stays true as dated. No co-author commit. Companion: 5 commits since 2b68d38 (to
+  b8f6cd1: S18 exome run, Table S7, 5.4); 33.2 s, 65.1 s, 216.4 s and the title hold. Desk silent.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
