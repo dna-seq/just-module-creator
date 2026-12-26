@@ -94,38 +94,32 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "the cell empty."
         )
     # Registry 0.40 (its note's §3): `quotes_found` is out of `quotes_checked`, the quotes a
-    # retrieved text settled; the rest of those are the misses. Registry 0.44: a miss on an
-    # article whose supplementary files were not all read is unchecked, never missing, so those
-    # articles leave the "look at first" list for the unchecked one, with upstream's reason.
-    unread = block.unread_supplements
-    settled = [pmid for pmid in block.fulltext_misses if pmid not in unread]
-    unsettled = [pmid for pmid in block.fulltext_misses if pmid in unread]
+    # retrieved text settled; the rest of those are definite misses. `fulltext_misses` is another
+    # set: rows whose full text was read and lacks a quote that is still unsettled (enricher's
+    # `pinned > settled`), so their quotes sit in `quotes_unchecked`, never in that difference.
+    # Registry 0.44: where such an article's supplementary files went unread, the quote may be in
+    # them, so it is named as unchecked with upstream's reason, not as the claim to look at first.
     missed = block.quotes_checked - block.quotes_found
-    if missed > 0 and not (unsettled and not settled):
-        first = (
-            f" The full text was read and lacks the quote for PMID {_listed(settled)}: look at "
-            "those first."
-            if settled
-            else ""
-        )
+    if missed > 0:
         found.append(
             f"{missed} of {block.quotes_checked} quote(s) a retrieved text could settle were not "
-            f"found in it.{first}"
+            "found in it."
         )
-    if missed > 0 and unsettled:
+    unread = block.unread_supplements
+    read_whole = [pmid for pmid in block.fulltext_misses if pmid not in unread]
+    unsettled = [pmid for pmid in block.fulltext_misses if pmid in unread]
+    if read_whole:
+        found.append(
+            f"The full text was read and lacks the quote for PMID {_listed(read_whole)}: look at "
+            "those first."
+        )
+    if unsettled:
         unchecked.append(
-            f"A quote not found for PMID {_listed(unsettled)} is unchecked, not missing: "
-            "supplementary files of "
-            + ("those articles" if len(unsettled) > 1 else "that article")
+            f"The full text lacks the quote for PMID {_listed(unsettled)}, but supplementary files "
+            + ("of those articles" if len(unsettled) > 1 else "of that article")
             + " were not read ("
             + "; ".join(f"{pmid}: {', '.join(sorted(unread[pmid]))}" for pmid in unsettled)
-            + ")."
-            + (
-                f" {missed} of {block.quotes_checked} settled quote(s) were not found, some of "
-                "them on those articles."
-                if not settled
-                else ""
-            )
+            + "), so the quote is unchecked, not missing."
         )
     if block.quotes_unchecked:
         unexamined = (

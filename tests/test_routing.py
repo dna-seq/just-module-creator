@@ -52,6 +52,7 @@ from just_dna_registry.models.api import (
     VariantHintBatchResponse,
     VariantHintReport,
 )
+from just_dna_registry.services import drafting
 from just_dna_registry.services.lanes import lane_terms
 from just_dna_registry.services.passes import INTERVAL_TOO_LARGE, PassOutcome
 from just_dna_registry.specfiles import DERIVED_FILES
@@ -1865,13 +1866,8 @@ async def test_a_gwas_draft_sends_its_arguments_and_reads_its_effects_block(
         effects=None,
         effects_error="the GWAS Catalog lane could not be read",
     )
-    block = {
-        "dataset": result.dataset,
-        "rows": None if result.effects is None else len(result.effects.rows),
-        "without_association": [],
-        "error": result.effects_error,
-        "drawn": dict(result.drawn),
-    }
+    # The installed server's own builder of the block, so a renamed key goes red here.
+    block = drafting._gwas_effects(result, str)
     report = _producer_report([{"csv": "variants.csv", "added": 2}], needs=["variants.csv"])
     report["gwas_effects"] = block
     archive = _archive({"draft-report.json": _json.dumps(report).encode()})

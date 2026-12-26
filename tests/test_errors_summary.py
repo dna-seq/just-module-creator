@@ -91,6 +91,18 @@ def test_the_registry_preflight_carries_errors_summary() -> None:
     )
     assert out.errors_summary == {_CODE: 1}
     assert sum(out.errors_summary.values()) == len(out.errors)
+    # A report that never carried the field (a server before 0.44) is not reported, not `{}`.
+    older = ValidationReport(valid=False, strict=True, errors=_REFUSAL_422["errors"])
+    assert "errors_summary" not in older.model_fields_set and older.errors_summary == {}
+    unreported = _preflight(
+        older,
+        spec_dir="/tmp/spec",
+        namespace="test-sheep",
+        name="hfe",
+        target="test",
+        registry_url="https://module-polygon.just-dna.life",
+    )
+    assert unreported.errors_summary is None
 
 
 async def test_a_refused_publish_names_its_codes(make_client, monkeypatch, tmp_path) -> None:

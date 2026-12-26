@@ -17,9 +17,9 @@ import json
 import re
 import shutil
 import time
+import tomllib
 from dataclasses import fields
 from datetime import UTC, datetime
-from importlib import metadata
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -399,9 +399,8 @@ async def test_the_literature_pass_names_the_supplements_it_did_not_read(
 def test_a_consumer_install_reads_supplementary_pdf_and_xlsx() -> None:
     """The enricher's `supplements` extra (openpyxl, pypdf) is in our runtime requirements, so
     an install without the dev group can read the files the pass searches."""
-    runtime = [
-        r for r in metadata.requires("just-module-creator") or [] if "extra ==" not in r
-    ]
+    project = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text())
+    runtime = project["project"]["dependencies"]
     enricher = [r for r in runtime if r.startswith("just-dna-enricher")]
     assert len(enricher) == 1, runtime
     assert "supplements" in enricher[0]

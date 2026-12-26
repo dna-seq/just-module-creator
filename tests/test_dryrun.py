@@ -523,26 +523,25 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
 
 
 def test_a_miss_on_an_article_with_unread_supplements_is_unchecked() -> None:
-    """Registry 0.44: a quote not found where supplementary files went unread is unchecked,
-    never missing. The PMID leaves "look at those first" for the unchecked list, with the
-    reason upstream gave; a miss on a fully read article stays a finding."""
+    """Registry 0.44, in the state enricher 0.14 emits: `fulltext_misses` are rows whose quotes are
+    still unsettled (counted in `quotes_unchecked`), apart from the settled misses. One settled miss
+    on a third paper; 11788828's text was read whole and lacks its quote; 20231535's supplements
+    went unread, so its quote is unchecked and leaves "look at those first"."""
     block = LiteratureCheck(
         quotes_authored=4,
-        quotes_checked=3,
+        quotes_checked=2,
         quotes_found=1,
+        quotes_unchecked=2,
         fulltext_misses=["11788828", "20231535"],
         unread_supplements={"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}},
     )
     reading = read_passes(_report(literature=block), PASSES)
     found = "\n".join(reading.non_blocking)
     unchecked = "\n".join(reading.unchecked)
-    assert "2 of 3 quote(s) a retrieved text could settle were not found" in found
+    assert "1 of 2 quote(s) a retrieved text could settle were not found in it." in found
     assert "PMID 11788828: look at those first" in found and "20231535" not in found
-    assert "PMID 20231535 is unchecked, not missing" in unchecked and "size cap" in unchecked
-    only_unread = block.model_copy(update={"fulltext_misses": ["20231535"]})
-    reading = read_passes(_report(literature=only_unread), PASSES)
-    assert not [line for line in reading.non_blocking if "were not found" in line]
-    assert any("2 of 3 settled quote(s) were not found" in line for line in reading.unchecked)
+    assert "PMID 20231535, but supplementary files of that article" in unchecked
+    assert "size cap" in unchecked and "unchecked, not missing" in unchecked
 
 
 def test_variant_impact_says_each_side_of_the_threshold_and_what_decides_a_straddle() -> None:

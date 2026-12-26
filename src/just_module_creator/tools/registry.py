@@ -298,7 +298,14 @@ def _preflight(
     module_clear = bool(getattr(validation, "would_publish_module_level", False))
     name_ok = bool(getattr(validation, "name_matches_path", False))
     errors = [str(e) for e in getattr(validation, "errors", []) or []]
-    summary = getattr(validation, "errors_summary", None)
+    # Registry 0.44: the client model defaults the field to `{}`, so an older server's report
+    # (no field sent) is told apart by what was set, and stays null rather than reading empty.
+    fields_set = getattr(validation, "model_fields_set", None)
+    summary = (
+        getattr(validation, "errors_summary", None)
+        if fields_set is None or "errors_summary" in fields_set
+        else None
+    )
 
     # `verdict` exists only on a CheckReport, and only once the tier ran.
     skipped = getattr(report, "skipped_reason", None)

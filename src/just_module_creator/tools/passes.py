@@ -2201,8 +2201,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         **Budget: one or more requests per citation in the module**, so the cost rises
         with the corpus you have cited rather than with anything named in this call — a
         module with hundreds of studies is a long run. An open article's supplementary files
-        are searched too, up to `supplement_max_bytes` each; `unread_supplements` names the
-        files left unread and why, and a quote not found on such an article is unchecked.
+        are searched too, within `supplement_max_bytes` shared by all of that article's files;
+        `unread_supplements` names the files left unread and why, and a quote not found on
+        such an article is unchecked.
         `offline=true` makes this a **no-op**: there is no offline literature snapshot and
         there will not be one, because
         once `literature.csv` is written it *is* the pin.

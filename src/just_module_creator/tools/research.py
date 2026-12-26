@@ -294,13 +294,22 @@ def serves_claims(info: VersionInfo | None) -> bool | None:
     Asked before `pgs_id` is sent, because a 0.30 server ignores a query parameter it does not
     know and answers the unfiltered listing (measured on the polygon, 2026-11-14: 47 of 47).
     """
+    return serves_release(info, CLAIMS_RELEASE)
+
+
+#: Registry 0.44's `species` filter on the listing; an older server ignores it the same way.
+SPECIES_RELEASE = (0, 44)
+
+
+def serves_release(info: VersionInfo | None, release_floor: tuple[int, int]) -> bool | None:
+    """Whether an instance's `/version` is at `release_floor` or later; `None` if it did not say."""
     release = getattr(info, "registry", None) if info is not None else None
     if not release:
         return None
     parts = str(release).split(".")[:2]
     if len(parts) < 2 or not all(p.isdigit() for p in parts):
         return None
-    return (int(parts[0]), int(parts[1])) >= CLAIMS_RELEASE
+    return (int(parts[0]), int(parts[1])) >= release_floor
 
 
 def older_instance(target: str, info: VersionInfo | None, what: str) -> str:
@@ -1226,7 +1235,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         finds the modules whose `pgs` table names that PGS Catalog score; an older
         instance is refused rather than asked, since it ignores the filter and
         answers the whole listing. `species` (registry 0.44) is an NCBI taxon id
-        (`9606` human, `9615` dog) and keeps the modules about that organism.
+        (`9606` human, `9615` dog) and keeps the modules about that organism; a module whose
+        organism cannot be said matches none, human included. An older instance is refused.
 
         `target` is REQUIRED and has no default. `prod` is the published world
         this question is usually about; `test` is the polygon, where a publish is
@@ -1277,12 +1287,14 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
 
         def _search() -> tuple[dict | None, VersionInfo | None]:
             client = client_for(target, settings)
-            if pgs_id:
-                # A 0.30 server ignores `pgs_id` and answers every module, which reads as
-                # a filtered result; so the release is read first and the filter never
-                # sent to an instance that would drop it.
+            # A server older than a filter ignores it and answers every module, which reads
+            # as a filtered result; so the release is read first and the filter never sent
+            # to an instance that would drop it (`pgs_id` from 0.31, `species` from 0.44).
+            floors = [f for f, asked in ((CLAIMS_RELEASE, pgs_id), (SPECIES_RELEASE, species))
+                      if asked is not None and asked != ""]
+            if floors:
                 info = client.server_version()
-                if not serves_claims(info):
+                if not all(serves_release(info, floor) for floor in floors):
                     return None, info
             return client.list_modules(**params), None
 
@@ -1305,7 +1317,11 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             ) from refused
         if payload is None:
             raise ToolError(
-                older_instance(target, refused_by, "`pgs_id`")
+                older_instance(
+                    target,
+                    refused_by,
+                    " and ".join(n for n, v in (("`pgs_id`", pgs_id), ("`species`", species)) if v),
+                )
                 + " An older server ignores the filter and answers the unfiltered listing, so "
                 "nothing was asked; search by `query` or `gene` there."
             )

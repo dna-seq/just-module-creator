@@ -16,7 +16,9 @@ on our side, so agents in sibling repos are not surprised.
   - Four descriptions carry what only a skill said: `enrich_gwas_summary_stats` (an indel row may match the
     mirrored pair, RM695), `registry_check` (`pgx` and a ClinPGx deletion annotation, RM703), `registry_get_module`
     (`missing_ref_count`, null is not zero) and `remote_derive` (`gwas` offline answers from a dated release).
-  - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism.
+  - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism;
+    a module whose organism cannot be said matches none, and an instance older than 0.44 is refused rather than
+    asked, since it would answer the unfiltered listing.
   - `remote_derive` takes `studies` for the registry's `gwas-summary-stats` pass, and refuses `studies` without the
     pass, or the pass without `studies`, before uploading anything.
   - `registry_lane_lookup` carries each source's own licence and attribution (`source_licences`), so MITOMAP reads
