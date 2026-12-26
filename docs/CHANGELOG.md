@@ -33,6 +33,9 @@ on our side, so agents in sibling repos are not surprised.
     after the stubs, and which stubs carry only the nearest gene.
   - `enrich_module`'s `catalog_scores` say where each score's terms were read (`source`: EBI, the just-prs mirror, a
     local file or cache, the stored table) and that source's release.
+  - `enrich_module` reads a harmonized PGS scoring file you hold (`pgs_file`) and can leave a score past a size
+    unread (`max_score_terms`); `refresh_sidecar(sidecar="catalog_score_terms.csv")` takes both, so a score with
+    stored terms is re-read from your file behind the usual capture.
 
 ## [0.48.63] — 2026-12-26
 

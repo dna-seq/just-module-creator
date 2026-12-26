@@ -3752,6 +3752,29 @@ async def test_a_catalog_score_says_where_its_terms_were_read(
     assert (answer.source, answer.source_release) == ("just_prs_mirror", "2026-11-19")
 
 
+async def test_enrich_hands_a_held_scoring_file_and_a_ceiling_to_upstream(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM574): `pgs_file` (resolved) and `max_score_terms` reach `enrich`; unset, neither
+    is sent, so upstream's own defaults stand."""
+    calls: list[dict] = []
+
+    def _enrich(*_a, **kwargs):
+        calls.append(kwargs)
+        return _CatalogResult({})
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    held = tmp_path / "PGS000013_hmPOS_GRCh38.txt.gz"
+    held.write_bytes(b"")
+    async with make_client(routed_settings()) as client:
+        for extra in ({"pgs_file": str(held), "max_score_terms": 500}, {}):
+            args = {"spec_dir": str(spec), "use": "unstated", **extra}
+            await client.call_tool("enrich_module", args)
+    assert (calls[0]["pgs_file"], calls[0]["max_score_terms"]) == (held.resolve(), 500)
+    assert "pgs_file" not in calls[1] and "max_score_terms" not in calls[1]
+
+
 def test_the_catalog_score_answer_carries_every_field_upstream_reports() -> None:
     """A field `ScoreReport` gains goes red here instead of being dropped by `_catalog_scores`."""
     upstream = {f.name for f in dataclasses.fields(ScoreReport)}

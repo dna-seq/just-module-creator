@@ -181,6 +181,7 @@ from just_module_creator.tools._shared import (
     normalize_declared_use,
     offline_for,
     resolve_dir,
+    resolve_source,
     schema_versions,
 )
 
@@ -271,7 +272,9 @@ class Sidecar:
     corpus_sized: bool = False
 
 
-def _run_resolution(spec_dir: Path, mode: str, offline: bool, use: str, services: Any) -> Any:
+def _run_resolution(
+    spec_dir: Path, mode: str, offline: bool, use: str, services: Any, **catalog_inputs: Any
+) -> Any:
     # `enrich`'s own defaults everywhere else. Note this is not `compile_module`'s
     # `resolve_with_ensembl` trap: `enrich` has no such master switch. `use` is `unstated`
     # (upstream's default) unless the module binds a Catalog score, where `check_use` asked it.
@@ -282,6 +285,8 @@ def _run_resolution(spec_dir: Path, mode: str, offline: bool, use: str, services
         write=True,
         declared_use=use,
         **services.enrich_clients(),
+        # `pgs_file` / `max_score_terms`, given only on a catalog_score_terms.csv refresh.
+        **catalog_inputs,
     )
 
 
@@ -1084,6 +1089,8 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         strict: bool = False,
         offline: bool = False,
         subjects: list[str] | None = None,
+        pgs_file: str | None = None,
+        max_score_terms: int | None = None,
         ctx: Context | None = None,
     ) -> SidecarRefreshReport:
         """Re-derive one derived sidecar against its source, keeping your own rows.
@@ -1126,7 +1133,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         `licensing.csv` cannot be refreshed at all because no pass derives it.
         `subjects` (a list of `variant_key`s, `resolution.csv` only) re-asks just those, in
         place: every other row is carried byte for byte, `drift` names what moved, and a named
-        subject's `source=manual` row is replaced and named in `conflicts`.
+        subject's `source=manual` row is replaced and named in `conflicts`. `pgs_file` and
+        `max_score_terms` (`catalog_score_terms.csv` only) are `enrich_module`'s: a stored score
+        is re-read from the harmonized file you hold.
 
         **One entry is expensive and nothing stops you.** `gwas_effects.csv` runs a pass
         sized by how much has been published rather than by the rows you wrote, measured
@@ -1136,6 +1145,20 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
         """
         target = resolve_dir(spec_dir, settings)
         chosen = check_sidecar(sidecar)
+        # 0.14 (RM574): upstream refuses a scoring file over stored terms without a re-derive,
+        # and this capture-then-delete is our re-derive, so the file is taken here too. Only
+        # for the table whose pass reads it: anywhere else it would be a dropped argument.
+        catalog_inputs: dict[str, Any] = {}
+        if pgs_file is not None or max_score_terms is not None:
+            if chosen.csv != CATALOG_SCORE_TERMS_CSV:
+                raise ToolError(
+                    f"`pgs_file` and `max_score_terms` are read by {CATALOG_SCORE_TERMS_CSV}'s "
+                    f"pass only, not {chosen.csv}'s: drop them, or refresh that table."
+                )
+            if pgs_file is not None:
+                catalog_inputs["pgs_file"] = resolve_source(pgs_file, settings)
+            if max_score_terms is not None:
+                catalog_inputs["max_score_terms"] = max_score_terms
         if chosen.corpus_sized and ctx is not None:
             await narrate(
                 ctx,
@@ -1317,7 +1340,9 @@ def register_refresh(mcp: FastMCP, settings: Settings, services: NetworkServices
                     # opens a distinct run of its own and returns that count on its result.
                     result, lines = await run_sync(
                         lambda s=step: answered(
-                            lambda: s.run(target, mode, eff_offline, declared, services),
+                            lambda: s.run(
+                                target, mode, eff_offline, declared, services, **catalog_inputs
+                            ),
                             services.lookup_clients.answer_store,
                         )
                     )

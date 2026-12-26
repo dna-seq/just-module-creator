@@ -424,6 +424,9 @@ _FLAG_TO_ARG = {
     "--offline": "offline=false",
     "--snapshot": "snapshot=<path>",
     "--use": "use=<unstated|non_commercial|commercial>",
+    # Any pass's re-derive is `refresh_sidecar` on its table; the catalog terms' one also takes
+    # the scoring file, which is why a stored score refuses `pgs_file` here (0.14, RM574).
+    "--rederive": "refresh_sidecar(sidecar=<that table>; pgs_file for catalog_score_terms.csv)",
 }
 
 
@@ -1208,6 +1211,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         answer_store: bool = True,
         use: str | None = None,
         verify_written_only: bool = False,
+        pgs_file: str | None = None,
+        max_score_terms: int | None = None,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -1246,6 +1251,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         score's scoring file when the module holds none for its build, and records its licence
         row; `use` is then required online (your licence position, recorded in that row:
         `unstated` is one), and `catalog_scores` says what checking each score's terms found.
+        `pgs_file` reads a harmonized scoring file you hold (`PGS000013_hmPOS_GRCh38.txt.gz`,
+        or its folder) instead; a score with stored terms is re-read from it through
+        `refresh_sidecar`. `max_score_terms` leaves a score past that many terms unread.
         `verify_written_only=true` runs the row checks over the rows this run writes only,
         so a strict run passes a mismatch on a row already recorded; `checks_scoped_to_written`
         and a warning say so. A re-derive of named subjects is `refresh_sidecar`'s `subjects`.
@@ -1277,6 +1285,11 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             )
         else:
             declared = None
+        catalog_inputs: dict[str, Any] = {}
+        if pgs_file is not None:
+            catalog_inputs["pgs_file"] = resolve_source(pgs_file, settings)
+        if max_score_terms is not None:
+            catalog_inputs["max_score_terms"] = max_score_terms
         sequences = await _host_sequences(
             sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
         )
@@ -1395,6 +1408,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # Upstream's own PGS Catalog client and pacing, as `check_identifiers`
                             # already uses; it opens a connection only for a bound score.
                             **({"declared_use": declared} if declared is not None else {}),
+                            # 0.14 (RM574): a scoring file the author holds, and a per-score
+                            # ceiling; sent only when given, so upstream's defaults stand.
+                            **catalog_inputs,
                         )
                     )
                     beat.cancel_scope.cancel()
