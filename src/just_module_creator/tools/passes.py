@@ -106,7 +106,11 @@ from just_dna_enricher.licensing import (
     LicenseRefusal,
     check_declared_use,
 )
-from just_dna_enricher.literature import LiteratureEnrichmentError, enrich_literature
+from just_dna_enricher.literature import (
+    DEFAULT_SUPPLEMENT_MAX_BYTES,
+    LiteratureEnrichmentError,
+    enrich_literature,
+)
 from just_dna_enricher.locations import resolve_civic_reference
 from just_dna_enricher.mitomap_draft import (
     MitomapDraftError,
@@ -2175,6 +2179,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         check_fulltext: bool = True,
         check_doi: bool = True,
         offline: bool = False,
+        supplement_max_bytes: int = DEFAULT_SUPPLEMENT_MAX_BYTES,
         ctx: Context | None = None,
     ) -> LiteratureReport:
         """Resolve every citation in `studies.csv` into `literature.csv`.
@@ -2195,8 +2200,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         **Budget: one or more requests per citation in the module**, so the cost rises
         with the corpus you have cited rather than with anything named in this call — a
-        module with hundreds of studies is a long run. `offline=true` makes this a **no-
-        op**: there is no offline literature snapshot and there will not be one, because
+        module with hundreds of studies is a long run. An open article's supplementary files
+        are searched too, up to `supplement_max_bytes` each; `unread_supplements` names the
+        files left unread and why, and a quote not found on such an article is unchecked.
+        `offline=true` makes this a **no-op**: there is no offline literature snapshot and
+        there will not be one, because
         once `literature.csv` is written it *is* the pin.
 
         **No thin path: `remote_derive` does not run this.** That route runs what a
@@ -2224,6 +2232,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                         offline=eff_offline,
                         check_fulltext=check_fulltext,
                         check_doi=check_doi,
+                        supplement_max_bytes=supplement_max_bytes,
                         write=True,
                         eutils=services.lookup_clients.eutils,
                         europepmc=services.lookup_clients.europepmc,
@@ -2265,11 +2274,26 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 f"{' …' if len(titles_as_quotes) > 5 else ''}. Replace each with a passage that "
                 "states the finding, and record who located it in `curator`."
             )
+        # 0.14 (RM496): an article whose supplementary files were not all read leaves its quote
+        # misses unsettled; upstream's reasons (`size cap`, `unsupported type`, ...) say why.
+        unread = {
+            str(citation): {str(r): [str(n) for n in names] for r, names in sorted(why.items())}
+            for citation, why in sorted(dict(result.unread_supplements).items())
+        }
+        if unread:
+            capped = any("size cap" in why for why in unread.values())
+            warnings.append(
+                f"{len(unread)} article(s) have supplementary files this run did not read "
+                "(`unread_supplements`): a quote not found on one of them is unchecked, not "
+                "missing."
+                + (" Raise `supplement_max_bytes` to read the capped ones." if capped else "")
+            )
         return LiteratureReport(
             success=True,
             spec_dir=str(target),
             mode=mode,
             rows=len(result.rows),
+            unread_supplements=unread,
             missing=list(result.missing),
             doi_conflicts=[str(c) for c in result.doi_conflicts],
             quotes_authored=result.quotes_authored,

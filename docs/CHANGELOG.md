@@ -36,6 +36,9 @@ on our side, so agents in sibling repos are not surprised.
   - `enrich_module` reads a harmonized PGS scoring file you hold (`pgs_file`) and can leave a score past a size
     unread (`max_score_terms`); `refresh_sidecar(sidecar="catalog_score_terms.csv")` takes both, so a score with
     stored terms is re-read from your file behind the usual capture.
+  - `enrich_literature_pass` searches open articles' supplementary files up to `supplement_max_bytes` each, says
+    which went unread and why (`unread_supplements`), and the plugin now installs the PDF and spreadsheet readers it
+    needs for them.
 
 ## [0.48.63] — 2026-12-26
 

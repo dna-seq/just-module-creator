@@ -3002,6 +3002,13 @@ class LiteratureReport(BaseModel):
         default=0,
         description="**Not failures** — nothing retrievable to check them against.",
     )
+    unread_supplements: dict[str, dict[str, list[str]]] = Field(
+        default_factory=dict,
+        description="0.14: supplementary files this run did not read, by citation, then "
+        "upstream's reason (`size cap`, `unsupported type`, `could not fetch`, ...), then the "
+        "file names (empty where even the names were not to be had). A quote not found on such "
+        "an article is unchecked, never missing.",
+    )
     titles_as_quotes: list[str] = Field(
         default_factory=list,
         description="PMIDs whose `provenance_quote` IS the article's own title. A title is always "

@@ -19,6 +19,7 @@ import shutil
 import time
 from dataclasses import fields
 from datetime import UTC, datetime
+from importlib import metadata
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -45,6 +46,7 @@ from just_dna_compiler.draft import (
     stub_template,
 )
 from just_dna_compiler.hints import Finding
+from just_dna_enricher import literature as literature_module
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
 from just_dna_enricher.catalog_terms import SCORE_SOURCES, ScoreReport
@@ -362,6 +364,47 @@ async def test_the_literature_pass_reports_the_quotes_a_text_settled(
 
     assert (data["quotes_authored"], data["quotes_checked"], data["quotes_found"]) == (7, 2, 1)
     assert data["quotes_unchecked"] == 5
+
+
+async def test_the_literature_pass_names_the_supplements_it_did_not_read(
+    make_client, monkeypatch, tmp_path
+) -> None:
+    """0.14 (RM496): the per-article cap reaches upstream, and the files it left unread come
+    back by citation and reason, with a miss on such an article said to be unchecked."""
+
+    seen: list[dict] = []
+
+    def enrich_literature(*_: object, **kwargs: object) -> LiteratureResult:
+        seen.append(kwargs)
+        result = LiteratureResult(rows=[], quotes_authored=2, quotes_found=1, quotes_checked=2)
+        # Filled as upstream's own search fills it: the public `unread_supplements` and the
+        # properties beside it all read this one per-citation record (enricher 0.14).
+        report = literature_module._SupplementReport(remaining=0, searched=True)
+        report.unread["size cap"] = ["MOESM1_ESM.xlsx"]
+        result._supplement_reports["20231535"] = report
+        return result
+
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    monkeypatch.setattr(passes, "enrich_literature", enrich_literature)
+    async with make_client(offline_settings()) as client:
+        args = {"spec_dir": str(spec), "supplement_max_bytes": 250_000_000}
+        data = (await client.call_tool("enrich_literature_pass", args)).data
+    assert seen[0]["supplement_max_bytes"] == 250_000_000
+    assert data.unread_supplements == {"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}}
+    assert any("unchecked, not missing" in w and "supplement_max_bytes" in w for w in data.warnings)
+
+
+def test_a_consumer_install_reads_supplementary_pdf_and_xlsx() -> None:
+    """The enricher's `supplements` extra (openpyxl, pypdf) is in our runtime requirements, so
+    an install without the dev group can read the files the pass searches."""
+    runtime = [
+        r for r in metadata.requires("just-module-creator") or [] if "extra ==" not in r
+    ]
+    enricher = [r for r in runtime if r.startswith("just-dna-enricher")]
+    assert len(enricher) == 1, runtime
+    assert "supplements" in enricher[0]
 
 
 async def test_an_unknown_fact_pass_names_the_valid_ones(make_client, tmp_path) -> None:
