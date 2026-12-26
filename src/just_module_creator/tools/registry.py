@@ -53,6 +53,8 @@ from just_module_creator.targets import (
     module_page_url,
     polygon_naming_note,
     prod_refusal,
+    refusal_codes,
+    refusal_codes_note,
     species_note,
     throttle_note,
 )
@@ -296,6 +298,14 @@ def _preflight(
     module_clear = bool(getattr(validation, "would_publish_module_level", False))
     name_ok = bool(getattr(validation, "name_matches_path", False))
     errors = [str(e) for e in getattr(validation, "errors", []) or []]
+    # Registry 0.44: the client model defaults the field to `{}`, so an older server's report
+    # (no field sent) is told apart by what was set, and stays null rather than reading empty.
+    fields_set = getattr(validation, "model_fields_set", None)
+    summary = (
+        getattr(validation, "errors_summary", None)
+        if fields_set is None or "errors_summary" in fields_set
+        else None
+    )
 
     # `verdict` exists only on a CheckReport, and only once the tier ran.
     skipped = getattr(report, "skipped_reason", None)
@@ -423,6 +433,8 @@ def _preflight(
         # the same defect the no-token path above was fixed for.
         valid=None if _reported_valid is None else bool(_reported_valid),
         errors=errors,
+        # Registry 0.44 (a client below it has no such field, and then this stays null).
+        errors_summary=dict(summary) if isinstance(summary, dict) else None,
         warnings=[str(w) for w in getattr(validation, "warnings", []) or []],
         info=[str(i) for i in getattr(validation, "info", []) or []],
         module_level_clear=module_clear,
@@ -672,11 +684,14 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         pass — but it is where a fabricated row shows up. `pgx=true` needs
         `declared_use="non_commercial"` to actually run: every PGx upstream
         forbids sale, so on `unstated` each source is skipped with a reason rather
-        than queried, and `"commercial"` is refused outright. Four more legs, also off:
+        than queried, and `"commercial"` is refused outright. Known until 0.15: `pgx` can pass
+        a genotype a deletion cannot produce on a row citing a ClinPGx deletion annotation, so
+        check such a row against the annotation's own records. Four more legs, also off:
         `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
         terms, so `declared_use` again), `variant_impact` (AlphaGenome's snapshot scores;
-        with `impact_threshold`, a row too close to it is named and left undecided: a
-        threshold slightly off that value decides it) and `litvar`
+        with `impact_threshold`, each allele's side of it; a straddling one stays undecided
+        unless the run is live, `offline=false` with `declared_use="non_commercial"`, or a
+        threshold outside its interval decides it) and `litvar`
         (papers per locus).
         """
         token = await resolve_api_key(ctx, settings, target, namespace)
@@ -1190,13 +1205,15 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 )
             )
         except RegistryError as exc:
+            summary = refusal_codes(exc)
             return OpResult(
                 success=False,
                 message=(
                     f"{describe(target, settings)} refused the publish: "
                     f"{exc}{instance_note(exc)}{throttle_note(exc, 'publish')}"
+                    f"{refusal_codes_note(summary)}"
                 ),
-                data={"target": target},
+                data={"target": target, "errors_summary": summary},
             )
 
         identity = getattr(manifest, "identity", None)

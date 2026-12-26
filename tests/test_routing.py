@@ -32,6 +32,7 @@ from conftest import offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.caches import LaneStatus as EnricherLaneStatus
 from just_dna_enricher.enrich.build_declaration import read_draft_spec
+from just_dna_enricher.gwas_draft import READING_FLANK, GwasDraftResult
 from just_dna_enricher.identifiers import RsidStatus
 from just_dna_enricher.key_compare import lane_compare
 from just_dna_enricher.lookup import CitationHint, VariantHint
@@ -47,9 +48,13 @@ from just_dna_registry.models.api import (
     CacheStatusReport,
     HintCost,
     ProxyLiveLeg,
+    SpeciesLinkReport,
     VariantHintBatchResponse,
     VariantHintReport,
 )
+from just_dna_registry.services import drafting
+from just_dna_registry.services.lanes import lane_terms
+from just_dna_registry.services.passes import INTERVAL_TOO_LARGE, PassOutcome
 from just_dna_registry.specfiles import DERIVED_FILES
 from just_dna_registry.version import VersionInfo
 
@@ -1849,6 +1854,49 @@ def _producer_report(
     }
 
 
+async def test_a_gwas_draft_sends_its_arguments_and_reads_its_effects_block(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44 `source=gwas`: the four arguments reach the client, and the report's
+    `gwas_effects` (which no `tables[]` entry counts) reaches the caller. Built from the
+    enricher's own `GwasDraftResult`, keyed as `services/drafting.py` writes the block."""
+    result = GwasDraftResult(
+        dataset="gwas_catalog_2026-11-19",
+        drawn={"rs1800562": READING_FLANK, "rs1799945": "inside"},
+        effects=None,
+        effects_error="the GWAS Catalog lane could not be read",
+    )
+    # The installed server's own builder of the block, so a renamed key goes red here.
+    block = drafting._gwas_effects(result, str)
+    report = _producer_report([{"csv": "variants.csv", "added": 2}], needs=["variants.csv"])
+    report["gwas_effects"] = block
+    archive = _archive({"draft-report.json": _json.dumps(report).encode()})
+    sent: dict = {}
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            sent.update(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        drafted = (
+            await client.call_tool(
+                "remote_draft",
+                {"spec_dir": str(tmp_path), "source": "gwas", "trait": "EFO_0004528",
+                 "include_flank": True, "max_p": 5e-8, "max_variants": 50},
+            )
+        ).data
+    assert (sent["trait"], sent["include_flank"], sent["max_p"], sent["max_variants"]) == (
+        "EFO_0004528", True, 5e-8, 50
+    )
+    assert drafted.gwas_effects == block
+    assert "gwas pass failed (the GWAS Catalog lane could not be read)" in drafted.next_step
+    assert "1 stub(s) drawn between genes (rs1800562)" in drafted.next_step
+    assert "rs1799945" not in drafted.next_step
+
+
 async def test_a_draft_archive_writes_only_recognised_spec_files(
     monkeypatch, make_client, tmp_path
 ):
@@ -2342,9 +2390,58 @@ _OVER_CAP_REFUSAL = {
 async def test_a_plan_over_the_instances_cap_says_split_not_run(monkeypatch, make_client, tmp_path):
     """F326: the step said to drop `plan_only` right after the instance said it would refuse."""
     (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
-    planned = {"command": "alphagenome expression", "status": "planned", "tables": [],
-               "detail": _OVER_CAP_PLAN}
-    body = json.dumps({"files_absent": [], "passes": [planned]}).encode()
+    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
+            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
+            "passes": ["alphagenome expression"], "live": True, "plan_only": True}
+
+    async def plan(entry: dict) -> str:
+        body = json.dumps({"files_absent": [], "passes": [entry]}).encode()
+        archive = _archive({"check.json": body})
+
+        class _Stub:
+            def derived(self, namespace, name, spec_dir, **kwargs):
+                return archive
+
+        monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+        settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+        async with make_client(settings) as client:
+            return (await client.call_tool("remote_derive", call)).data.next_step
+
+    # Registry 0.44 (S48): the plan carries `would_refuse`, serialised as `services/derived.py`
+    # writes each `PassOutcome` into check.json. The cap is read off that field, not the prose.
+    def entry(would_refuse: str | None) -> dict:
+        o = PassOutcome(
+            "alphagenome expression", "planned", _OVER_CAP_PLAN, would_refuse=would_refuse
+        )
+        return {"command": o.command, "status": o.status, "detail": o.detail,
+                "tables": o.tables, "would_refuse": o.would_refuse}
+
+    over = await plan(entry(INTERVAL_TOO_LARGE))
+    assert "was planned, not run: 20,001 bp is 60,003 variants" in over
+    assert "Drop `plan_only`" not in over
+    assert "split the interval" in over.lower() and f"`{INTERVAL_TOO_LARGE}`" in over
+    assert "Drop `plan_only`" in await plan(entry(None)), "null: the run would be taken"
+    # A 0.43 entry has no field: its prose is no longer matched, and the gap is said.
+    older = {k: v for k, v in entry(None).items() if k != "would_refuse"}
+    said = await plan(older)
+    assert "did not say whether a run would be refused" in said and "Drop" not in said
+
+
+def test_the_cap_code_is_the_servers() -> None:
+    """Our copy of the code (the server's module is outside a consumer install) is the server's."""
+    assert proxy.INTERVAL_TOO_LARGE == INTERVAL_TOO_LARGE
+
+
+async def test_remote_derive_says_what_ensembls_species_answered(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44: check.json's `enrichment.species_link`, as `services/derived.py` writes it."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    link = SpeciesLinkReport(
+        species="canis_lupus_familiaris", genome_build="ROS_Cfam_1.0", served=None,
+        outcome="not_asked",
+    ).model_dump()
+    body = json.dumps({"files_absent": [], "enrichment": {"species_link": link}}).encode()
     archive = _archive({"check.json": body})
 
     class _Stub:
@@ -2353,14 +2450,12 @@ async def test_a_plan_over_the_instances_cap_says_split_not_run(monkeypatch, mak
 
     monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
     settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
-    call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
-            "gene": "HFE", "chrom": "6", "start": 26090000, "end": 26110000,
-            "passes": ["alphagenome expression"], "live": True, "plan_only": True}
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_dog"}
     async with make_client(settings) as client:
-        report = (await client.call_tool("remote_derive", call)).data
-    assert "was planned, not run: 20,001 bp is 60,003 variants" in report.next_step
-    assert "Drop `plan_only`" not in report.next_step
-    assert "split the interval" in report.next_step.lower()
+        report = (await client.call_tool("remote_derive", base)).data
+    assert report.species_link.outcome == "not_asked"
+    assert "canis_lupus_familiaris" in report.next_step
+    assert "Re-run with `live=true`" in report.next_step and "offline=false" not in report.next_step
 
 
 async def test_a_refused_argument_is_not_called_a_spec_that_did_not_validate(
@@ -2631,6 +2726,41 @@ async def test_a_0_32_registry_states_the_terms_and_they_win(monkeypatch, make_c
     assert found.redistribution is None and found.terms_from == "registry"
 
 
+async def test_a_0_44_registry_names_each_sources_own_licence(monkeypatch, make_client):
+    """F277: MITOMAP's declared-use terms are null (CC BY refuses no use) while its licence is
+    CC-BY-3.0 with an attribution duty. Registry 0.44 sends the second as `licence`; the answer
+    here is built by the installed server's own `lane_terms`, so it is the shape the route sends."""
+    said = lane_terms("mitomap")
+    assert said.terms is None and said.licence, "MITOMAP no longer shows the F277 split"
+
+    class _Lane044(_LaneStub):
+        def lane_tables(self, lane):
+            answer = super().lane_tables(lane)
+            answer.update(
+                terms=said.terms,
+                unpublished=said.unpublished,
+                licence=said.licence,
+                licence_reason=said.licence_reason,
+            )
+            return answer
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Lane044())
+    async with make_client(routed_settings()) as client:
+        found = (
+            await client.call_tool("registry_lane_lookup", {"lane": "mitomap", "target": "test"})
+        ).data
+    assert found.licence is None, "the gate stays what the registry states"
+    assert [s["license"] for s in found.source_licences] == ["CC-BY-3.0"]
+    assert found.source_licences[0]["attribution"]
+    # The pre-0.44 stub sends no `licence`: not reported, never an empty list.
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _LaneStub())
+    async with make_client(routed_settings()) as client:
+        older = (
+            await client.call_tool("registry_lane_lookup", {"lane": "mitomap", "target": "test"})
+        ).data
+    assert (older.source_licences, older.source_licences_reason) == (None, None)
+
+
 async def test_a_0_33_registry_says_which_release_answered(monkeypatch, make_client):
     """Registry 0.33 (our S34): both lane answers carry `release` and `release_unreadable`, and a
     remote read the `revision` it was pinned to. Passed through as stated; absent stays null.
@@ -2783,3 +2913,37 @@ def test_every_field_of_the_registrys_lane_and_variant_answers_is_read_or_left_o
     assert {"rsid", "source", "rsid_live_asked", "rsid_warning_code"} <= variant, "the instrument"
     assert set(routing.VARIANT_HINT_READ) | set(routing.VARIANT_HINT_LEFT_OUT) == variant
     assert not set(routing.VARIANT_HINT_READ) & set(routing.VARIANT_HINT_LEFT_OUT)
+
+
+async def test_remote_derive_sends_named_studies_only_with_their_pass(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.44: `studies` reach the client as `study=`; either half alone is refused."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    archive = _archive(
+        {"derived/resolution.csv": _resolution([("2-135851076-G-A", "rs4988235", "ensembl")])}
+    )
+    sent: list[dict] = []
+
+    class _Stub:
+        def derived(self, namespace, name, spec_dir, **kwargs):
+            sent.append(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+    base = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_lactose"}
+    async with make_client(settings) as client:
+        await client.call_tool(
+            "remote_derive",
+            {**base, "passes": ["gwas-summary-stats"], "studies": ["GCST90448601"], "live": True},
+        )
+        assert [k["study"] for k in sent] == [["GCST90448601"]]
+        assert sent[0]["passes"] == ["gwas-summary-stats"] and sent[0]["offline"] is False
+        with pytest.raises(ToolError, match="add `gwas-summary-stats` to `passes`"):
+            await client.call_tool("remote_derive", {**base, "studies": ["GCST90448601"]})
+        with pytest.raises(ToolError, match="name the GWAS Catalog studies"):
+            await client.call_tool("remote_derive", {**base, "passes": ["gwas-summary-stats"]})
+        await client.call_tool("remote_derive", base)
+    assert len(sent) == 2, "neither refused call reached the registry"
+    assert "study" not in sent[1], "no study is sent when none was named"

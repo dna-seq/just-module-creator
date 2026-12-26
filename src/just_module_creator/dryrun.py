@@ -41,6 +41,7 @@ from just_dna_registry.models.api import (
     LitvarCheck,
     PgxCheck,
     PlacementSummary,
+    SpeciesLinkReport,
     SpellingSummary,
     VrsCoverage,
 )
@@ -93,18 +94,32 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "the cell empty."
         )
     # Registry 0.40 (its note's §3): `quotes_found` is out of `quotes_checked`, the quotes a
-    # retrieved text settled; the rest of those are the misses.
+    # retrieved text settled; the rest of those are definite misses. `fulltext_misses` is another
+    # set: rows whose full text was read and lacks a quote that is still unsettled (enricher's
+    # `pinned > settled`), so their quotes sit in `quotes_unchecked`, never in that difference.
+    # Registry 0.44: where such an article's supplementary files went unread, the quote may be in
+    # them, so it is named as unchecked with upstream's reason, not as the claim to look at first.
     missed = block.quotes_checked - block.quotes_found
     if missed > 0:
-        first = (
-            " The full text was read and lacks the quote for PMID "
-            f"{_listed(block.fulltext_misses)}: look at those first."
-            if block.fulltext_misses
-            else ""
-        )
         found.append(
             f"{missed} of {block.quotes_checked} quote(s) a retrieved text could settle were not "
-            f"found in it.{first}"
+            "found in it."
+        )
+    unread = block.unread_supplements
+    read_whole = [pmid for pmid in block.fulltext_misses if pmid not in unread]
+    unsettled = [pmid for pmid in block.fulltext_misses if pmid in unread]
+    if read_whole:
+        found.append(
+            f"The full text was read and lacks the quote for PMID {_listed(read_whole)}: look at "
+            "those first."
+        )
+    if unsettled:
+        unchecked.append(
+            f"The full text lacks the quote for PMID {_listed(unsettled)}, but supplementary files "
+            + ("of those articles" if len(unsettled) > 1 else "of that article")
+            + " were not read ("
+            + "; ".join(f"{pmid}: {', '.join(sorted(unread[pmid]))}" for pmid in unsettled)
+            + "), so the quote is unchecked, not missing."
         )
     if block.quotes_unchecked:
         unexamined = (
@@ -225,6 +240,23 @@ def _lane_agreement(block: LaneAgreementCheck) -> tuple[list[str], list[str]]:
             f"{block.withheld_count} claim(s) had nothing to compare with"
             + (f": {_listed(block.withheld, '; ')}" if block.withheld else "")
             + ". Not an absence."
+        )
+    # Registry 0.44 (RM658): with `impact_threshold`, which side of it each scored allele is on.
+    # A straddling allele is undecided, and only a live, non-commercial run asks the Atlas.
+    counts = block.side_counts
+    if counts:
+        found.append(
+            "against the threshold: "
+            + ", ".join(f"{counts[side]} {side}" for side in sorted(counts))
+            + "."
+        )
+    straddling = [s.variant for s in block.sides if s.side == "straddles"]
+    if counts.get("straddles"):
+        unchecked.append(
+            f"{counts['straddles']} allele(s) straddle the threshold, undecided"
+            + (f": {_listed(straddling)}" if straddling else "")
+            + ". Only `offline=false` with `declared_use=\"non_commercial\"` asks the Atlas "
+            "to decide them."
         )
     return found, unchecked
 
@@ -546,33 +578,40 @@ def _species(e: EnrichmentReport, out: AlwaysRunReading) -> None:
                 else "."
             ),
         )
-    link = e.species_link
-    if link is None:
+    if e.species_link is None:
         return
+    answered, sentence = species_link_sentence(e.species_link, "Re-run with `offline=false`.")
+    (out.non_blocking if answered else out.unchecked).append(sentence)
+    out.rerun_online = out.rerun_online or e.species_link.outcome == "not_asked"
+
+
+def species_link_sentence(link: SpeciesLinkReport, online_rerun: str) -> tuple[bool, str]:
+    """Whether Ensembl's own species answered, and the sentence that says what it did.
+
+    Shared by `registry_check` and `remote_derive`, which differ only in how a run is asked to go
+    online (`online_rerun`). An outcome a later registry adds reads as not asked, never answered.
+    """
     where = f"Ensembl's {link.species} on {link.genome_build}"
     if link.outcome == "asked":
-        out.non_blocking.append(
+        return True, (
             f"species: the module's rsIDs were looked up at {where}. A position found this way "
             "is not applied: the compiler reads no resolution table outside GRCh38, so author "
             "chrom/start/ref/alts in variants.csv from it, as a logged edit."
         )
-    elif link.outcome == "other_build":
-        out.unchecked.append(
+    if link.outcome == "other_build":
+        return False, (
             f"species: Ensembl serves {link.species} on {link.served or 'another assembly'}, not "
             f"{link.genome_build}, so nothing was asked and nothing lifted over. Author the "
             "positions on the module's own assembly."
         )
-    elif link.outcome == "not_asked":
-        out.rerun_online = True
-        out.unchecked.append(
-            f"species: {where} was not asked: the check ran offline and no snapshot covers an "
-            "animal. Re-run with `offline=false`."
+    if link.outcome == "not_asked":
+        return False, (
+            f"species: {where} was not asked: the run was offline and no snapshot covers an "
+            f"animal. {online_rerun}"
         )
-    elif link.outcome == "unreachable":
-        out.unchecked.append(f"species: {where} did not answer. Re-run.")
-    else:
-        # A later registry's outcome: read it as not asked, never as answered.
-        out.unchecked.append(f"species: {where}: `{link.outcome}`, read here as not asked.")
+    if link.outcome == "unreachable":
+        return False, f"species: {where} did not answer. Re-run."
+    return False, f"species: {where}: `{link.outcome}`, read here as not asked."
 
 
 def _spellable_deletions(e: EnrichmentReport, out: AlwaysRunReading) -> None:

@@ -106,7 +106,11 @@ from just_dna_enricher.licensing import (
     LicenseRefusal,
     check_declared_use,
 )
-from just_dna_enricher.literature import LiteratureEnrichmentError, enrich_literature
+from just_dna_enricher.literature import (
+    DEFAULT_SUPPLEMENT_MAX_BYTES,
+    LiteratureEnrichmentError,
+    enrich_literature,
+)
 from just_dna_enricher.locations import resolve_civic_reference
 from just_dna_enricher.mitomap_draft import (
     MitomapDraftError,
@@ -424,6 +428,9 @@ _FLAG_TO_ARG = {
     "--offline": "offline=false",
     "--snapshot": "snapshot=<path>",
     "--use": "use=<unstated|non_commercial|commercial>",
+    # Any pass's re-derive is `refresh_sidecar` on its table; the catalog terms' one also takes
+    # the scoring file, which is why a stored score refuses `pgs_file` here (0.14, RM574).
+    "--rederive": "refresh_sidecar(sidecar=<that table>; pgs_file for catalog_score_terms.csv)",
 }
 
 
@@ -501,6 +508,8 @@ def _catalog_scores(reports: Mapping[str, Any] | None) -> dict[str, CatalogScore
             position_disagreements=r.position_disagreements,
             missing_other_alleles=r.missing_other_alleles,
             weight_type=r.weight_type,
+            source=r.source,
+            source_release=r.source_release,
         )
         for score, r in sorted(reports.items())
     }
@@ -1206,6 +1215,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         answer_store: bool = True,
         use: str | None = None,
         verify_written_only: bool = False,
+        pgs_file: str | None = None,
+        max_score_terms: int | None = None,
         ctx: Context | None = None,
     ) -> EnrichReport:
         """Resolve rsIDs to coordinates and mint VRS ids, writing resolution.csv.
@@ -1244,6 +1255,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
         score's scoring file when the module holds none for its build, and records its licence
         row; `use` is then required online (your licence position, recorded in that row:
         `unstated` is one), and `catalog_scores` says what checking each score's terms found.
+        `pgs_file` reads a harmonized scoring file you hold (`PGS000013_hmPOS_GRCh38.txt.gz`,
+        or its folder) instead; a score with stored terms is re-read from it through
+        `refresh_sidecar`. `max_score_terms` leaves a score past that many terms unread.
         `verify_written_only=true` runs the row checks over the rows this run writes only,
         so a strict run passes a mismatch on a row already recorded; `checks_scoped_to_written`
         and a warning say so. A re-derive of named subjects is `refresh_sidecar`'s `subjects`.
@@ -1275,6 +1289,11 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             )
         else:
             declared = None
+        catalog_inputs: dict[str, Any] = {}
+        if pgs_file is not None:
+            catalog_inputs["pgs_file"] = resolve_source(pgs_file, settings)
+        if max_score_terms is not None:
+            catalog_inputs["max_score_terms"] = max_score_terms
         sequences = await _host_sequences(
             sequence_uri, offline=eff_offline, settings=settings, ctx=ctx
         )
@@ -1393,6 +1412,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                             # Upstream's own PGS Catalog client and pacing, as `check_identifiers`
                             # already uses; it opens a connection only for a bound score.
                             **({"declared_use": declared} if declared is not None else {}),
+                            # 0.14 (RM574): a scoring file the author holds, and a per-score
+                            # ceiling; sent only when given, so upstream's defaults stand.
+                            **catalog_inputs,
                         )
                     )
                     beat.cancel_scope.cancel()
@@ -2157,6 +2179,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         check_fulltext: bool = True,
         check_doi: bool = True,
         offline: bool = False,
+        supplement_max_bytes: int = DEFAULT_SUPPLEMENT_MAX_BYTES,
         ctx: Context | None = None,
     ) -> LiteratureReport:
         """Resolve every citation in `studies.csv` into `literature.csv`.
@@ -2177,8 +2200,12 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         **Budget: one or more requests per citation in the module**, so the cost rises
         with the corpus you have cited rather than with anything named in this call — a
-        module with hundreds of studies is a long run. `offline=true` makes this a **no-
-        op**: there is no offline literature snapshot and there will not be one, because
+        module with hundreds of studies is a long run. An open article's supplementary files
+        are searched too, within `supplement_max_bytes` shared by all of that article's files;
+        `unread_supplements` names the files left unread and why, and a quote not found on
+        such an article is unchecked.
+        `offline=true` makes this a **no-op**: there is no offline literature snapshot and
+        there will not be one, because
         once `literature.csv` is written it *is* the pin.
 
         **No thin path: `remote_derive` does not run this.** That route runs what a
@@ -2206,6 +2233,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                         offline=eff_offline,
                         check_fulltext=check_fulltext,
                         check_doi=check_doi,
+                        supplement_max_bytes=supplement_max_bytes,
                         write=True,
                         eutils=services.lookup_clients.eutils,
                         europepmc=services.lookup_clients.europepmc,
@@ -2247,11 +2275,26 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 f"{' …' if len(titles_as_quotes) > 5 else ''}. Replace each with a passage that "
                 "states the finding, and record who located it in `curator`."
             )
+        # 0.14 (RM496): an article whose supplementary files were not all read leaves its quote
+        # misses unsettled; upstream's reasons (`size cap`, `unsupported type`, ...) say why.
+        unread = {
+            str(citation): {str(r): [str(n) for n in names] for r, names in sorted(why.items())}
+            for citation, why in sorted(dict(result.unread_supplements).items())
+        }
+        if unread:
+            capped = any("size cap" in why for why in unread.values())
+            warnings.append(
+                f"{len(unread)} article(s) have supplementary files this run did not read "
+                "(`unread_supplements`): a quote not found on one of them is unchecked, not "
+                "missing."
+                + (" Raise `supplement_max_bytes` to read the capped ones." if capped else "")
+            )
         return LiteratureReport(
             success=True,
             spec_dir=str(target),
             mode=mode,
             rows=len(result.rows),
+            unread_supplements=unread,
             missing=list(result.missing),
             doi_conflicts=[str(c) for c in result.doi_conflicts],
             quotes_authored=result.quotes_authored,
@@ -3104,8 +3147,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         """Draft `variants.csv` stubs for a gene or a trait from the GWAS Catalog, with effects.
 
         Name exactly one of `gene` (variants inside it by Ensembl's mapping; `include_flank` adds
-        those between genes with it the closest) and `trait` (an EFO id, matched exactly: no child
-        terms). `max_p` filters associations before variants are counted; one with no readable
+        those between genes with it the closest, and writes that nearest gene into their `gene` cell
+        as if they sat inside it: review those cells) and `trait` (an EFO id, matched exactly: no
+        child terms). `max_p` filters associations before variants are counted; one with no readable
         p-value is withheld from it. More than `max_variants` new stubs refuses before writing.
 
         **A stub is identity only**: `rsid` and `gene`, with genotype, state and conclusion left as
@@ -3163,6 +3207,19 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             if count
         }
         findings = list(result.notes)
+        # Upstream's RM704 (known until 0.15): a flank-drawn stub's `gene` is the nearest gene,
+        # written as if the variant sat inside it. The skill says so; the draft names the stubs.
+        flank = sorted(
+            rsid
+            for rsid, reading in result.drawn.items()
+            if reading == upstream_gwas_draft.READING_FLANK
+        )
+        if flank:
+            findings.append(
+                f"just-module-creator: {len(flank)} stub(s) drawn between genes "
+                f"({', '.join(flank)}) carry the nearest gene in `gene`, not one they lie "
+                "inside: review those cells."
+            )
         effects = result.effects
         if effects is not None:
             findings.append(
@@ -3226,7 +3283,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         listing, the index and one range read per variant window; a study with no index is
         streamed whole, up to `max_stream_mb` (a legacy file can be hundreds of MB). `strict`
         refuses the whole run before writing when a study cannot be read. `offline=true` is a no-op.
-        Human, GRCh38 modules only; never a source of `weight`.
+        Human, GRCh38 modules only; never a source of `weight`. Known until 0.15: an insertion's
+        or a deletion's row may match the mirrored pair at its position, so read a found indel
+        row's `effect_allele` and `other_allele` against the module's allele.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -3359,11 +3418,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         columns: list[str] | None = None,
         frequency_of: str | None = None,
         ignore_columns: list[str] | None = None,
+        packed: list[str] | None = None,
+        class_columns: list[str] | None = None,
+        reference_class: str | None = None,
+        class_sign: str | None = None,
+        intercept_row: str | None = None,
         dry_run: bool = False,
         offline: bool = False,
         ctx: Context | None = None,
     ) -> DraftResult:
-        """Draft `model_terms.csv` for one local additive score from its paper's supplement.
+        """Draft `model_terms.csv` for one local score from its paper's supplement.
 
         `file` is the supplement on this machine as a TSV or CSV table, gzipped or not; a workbook
         is refused by name, and `read_supplementary(save_from_row=)` writes one of its sheets out as
@@ -3376,7 +3440,13 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `frequency`). `frequency_of` says whose frequency a column is (`effect` or `minor`).
         `ignore_columns` names headers not to read at all (a position on another build, so each rsID
         places its own term); the drafter then reads a copy without them, in the supplementary
-        cache.
+        cache. `packed` names numeric fields whose cells pack an estimate with its interval
+        (`0.12 (0.05-0.19)`): the estimate is kept, and `packed_cells` counts them.
+
+        **A multinomial model**: `class_columns` binds `CLASS=HEADER` for each non-reference
+        class, `reference_class` and `class_sign` (`class-vs-reference` or `reference-vs-class`)
+        come together, and only the row named by `intercept_row` supplies each class's
+        constant. `class_counts` says what each class appended.
 
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
@@ -3408,6 +3478,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 phenotype=phenotype,
                 citation=citation,
                 column=tuple(columns or ()),
+                class_column=tuple(class_columns or ()),
+                reference_class=reference_class,
+                class_sign=class_sign,
+                intercept_row=intercept_row,
+                packed=tuple(packed or ()),
                 frequency_of=frequency_of,
                 offline=eff_offline,
                 dry_run=dry_run,
@@ -3486,6 +3561,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             withheld=withheld,
             # Compiler 0.13 (RM611, our S225): the model_terms.csv append's own report.
             tables=_tables(result, written=not dry_run),
+            # 0.14 (RM626/RM620): per-class appends, null for an additive model; packed cells.
+            class_counts={c: dict(n) for c, n in sorted(result.class_counts.items())} or None,
+            packed_cells=result.packed_cells,
             source_findings=findings,
             next_step=next_step,
         )

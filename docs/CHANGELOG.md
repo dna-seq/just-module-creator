@@ -5,6 +5,48 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **F332: a refused impact or drug-label run no longer reads as describing a record it kept.** When
+  `verification.json` keeps an earlier answer (a skip never displaces one), `check_variant_impact` and
+  `check_drug_labels` now say the record is the one checked at its own time, not this run's, and that the file's
+  restamped envelope (`produced_at`, `producer`) dates the document, not the record.
+
+- **Owed adoption rows, 0.14 and registry 0.44.**
+  - `draft_from_gwas` says, in its description and in the draft's findings, that a stub drawn between genes
+    (`include_flank`) carries the nearest gene in `gene`, naming those rsIDs (upstream RM704, known until 0.15).
+  - Four descriptions carry what only a skill said: `enrich_gwas_summary_stats` (an indel row may match the
+    mirrored pair, RM695), `registry_check` (`pgx` and a ClinPGx deletion annotation, RM703), `registry_get_module`
+    (`missing_ref_count`, null is not zero) and `remote_derive` (`gwas` offline answers from a dated release).
+  - `registry_search` takes `species`, an NCBI taxon id (`9615` for dog), and filters the catalog to that organism;
+    a module whose organism cannot be said matches none, and an instance older than 0.44 is refused rather than
+    asked, since it would answer the unfiltered listing.
+  - `remote_derive` takes `studies` for the registry's `gwas-summary-stats` pass, and refuses `studies` without the
+    pass, or the pass without `studies`, before uploading anything.
+  - `registry_lane_lookup` carries each source's own licence and attribution (`source_licences`), so MITOMAP reads
+    CC-BY-3.0 instead of a null that only meant "refuses no use" (F277).
+  - `remote_derive` reads a planned pass's `would_refuse` to say a run of the interval would be refused, instead
+    of matching the instance's prose (F326's last mitigation, retired), and says what Ensembl's own species answered
+    for an animal module (`species_link`), with `live=true` as the way to ask it online.
+  - `registry_check` says which side of `impact_threshold` each allele is on, and that a straddling one is decided
+    only live and non-commercial; and a quote not found on an article whose supplementary files went unread is
+    listed as unchecked, with the registry's reason, instead of as a miss to look at first.
+  - `registry_validate` and `registry_check` carry the registry's `errors_summary` (refusals counted by code), and a
+    refused `registry_publish` or `remote_derive` names those codes, so an agent branches on a code, not a phrase.
+  - `remote_draft(source="gwas")` carries the registry's `gwas_effects` block: whether the effects pass ran or failed
+    after the stubs, and which stubs carry only the nearest gene.
+  - `enrich_module`'s `catalog_scores` say where each score's terms were read (`source`: EBI, the just-prs mirror, a
+    local file or cache, the stored table) and that source's release.
+  - `enrich_module` reads a harmonized PGS scoring file you hold (`pgs_file`) and can leave a score past a size
+    unread (`max_score_terms`); `refresh_sidecar(sidecar="catalog_score_terms.csv")` takes both, so a score with
+    stored terms is re-read from your file behind the usual capture.
+  - `enrich_literature_pass` searches open articles' supplementary files up to `supplement_max_bytes` each, says
+    which went unread and why (`unread_supplements`), and the plugin now installs the PDF and spreadsheet readers it
+    needs for them.
+  - `draft_from_supplement` drafts a multinomial model (one column per class, its reference class and sign, the
+    intercept row) and reads cells that pack an estimate with its interval (`packed`), reporting `class_counts` and
+    `packed_cells`.
+  - New tool `lookup_eqtl`: what GTEx v8's measured eQTLs say about one allele, read from this machine's
+    `gtex_eqtl` lane, keeping "tested, nothing found" apart from "never tested".
+
 ## [0.48.63] — 2026-12-26
 
 - **just-dna 0.14 and registry 0.44 (format, compiler and enricher 0.14.1; registry client 0.44.0).** Both

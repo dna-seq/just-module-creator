@@ -30,7 +30,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-import re
 import tarfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,21 +39,25 @@ from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
+from just_dna_enricher.gwas_draft import READING_FLANK
 from just_dna_format.layout import (
     SidecarCollision,
     sidecar_write_path,
 )
 from just_dna_format.manifest import PanelProvenance
 from just_dna_registry import RegistryError
+from just_dna_registry.models.api import SpeciesLinkReport
 from just_dna_registry.specfiles import (
     DERIVED_FILES,
     DERIVED_REPORT_FILE,
     RECOGNIZED_SPEC_FILES,
 )
 from mcp.types import ToolAnnotations
+from pydantic import ValidationError
 
 from just_module_creator import panelspec, routing
 from just_module_creator.auth import resolve_api_key, unauthenticated_result
+from just_module_creator.dryrun import species_link_sentence
 from just_module_creator.logging_setup import get_logger
 from just_module_creator.models import (
     CacheReport,
@@ -63,9 +66,17 @@ from just_module_creator.models import (
     DraftTableCounts,
     LaneLookup,
     LaneStatus,
+    SpeciesLinkAnswer,
 )
 from just_module_creator.settings import RegistryTarget, Settings
-from just_module_creator.targets import client_for, describe, instance_note, species_note
+from just_module_creator.targets import (
+    client_for,
+    describe,
+    instance_note,
+    refusal_codes,
+    refusal_codes_note,
+    species_note,
+)
 from just_module_creator.tools._shared import narrate, offline_for, resolve_dir
 from just_module_creator.tools.refresh import capture_dir, capture_now, finalize_capture
 
@@ -350,6 +361,8 @@ def _absent_from(report: bytes) -> list[str] | None:
 
 #: The pass whose cost `plan_only` asks about (registry 0.42).
 _EXPRESSION_PASS = "alphagenome expression"
+#: Registry 0.44's summary-statistics pass, the one reader of `study=` on `/derived`.
+_SUMSTATS_PASS = "gwas-summary-stats"
 
 #: The `/derived` route's 422 codes that refuse an argument of the call rather than the spec
 #: (registry 0.43, `api/routers/publish.py`, before any upload is read). A spec too broken to
@@ -358,15 +371,13 @@ _EXPRESSION_PASS = "alphagenome expression"
 #: that did not validate, and `registry_validate` then answered green). Registry 0.44's
 #: `species_mismatch` is not here: it names passes the module's organism rules out, and
 #: `targets.species_note` reads it first, for this route, `registry_check` and `remote_draft`.
+#: The registry's code for an interval past its cap, the server's `INTERVAL_TOO_LARGE` (a
+#: server module, outside a consumer install; a test compares the two).
+INTERVAL_TOO_LARGE = "expression_interval_too_large"
 _ARGUMENT_REFUSALS: frozenset[str] = frozenset(
-    {"unknown_pass", "plan_needs_expression", "expression_needs_interval",
-     "expression_interval_too_large"}
+    {"unknown_pass", "plan_needs_expression", "expression_needs_interval", INTERVAL_TOO_LARGE}
 )
 
-#: The instance's own sentence in a `planned` detail when the interval is past its cap
-#: (registry 0.43.6). Prose, because the plan carries no typed field for it yet: our S48 to the
-#: registry asks for one, and when it ships this match gives way to that field (F326).
-_OVER_CAP = re.compile(r"scores at most [\d,]+ bp per request")
 
 
 #: Registry 0.44's two lane refusals, keyed on the wire's `error` code: one is a re-run, the
@@ -403,12 +414,10 @@ _PASS_STATUSES: frozenset[str] = frozenset(
 )
 
 
-def _passes_from(archive: bytes) -> list[dict] | None:
-    """The run's `passes` list (registry 0.30): one `{command, status, detail, tables}` per pass.
+def _report_from(archive: bytes) -> dict | None:
+    """The run's own report member (`check.json`), parsed, or `None` when it carries none.
 
-    Read off the report member only, and only its object entries. `None` when the archive
-    carries no report or the report has no `passes` list: an older server, or a run that
-    asked for none. F150: an earlier reading took it for a dict and so always said `None`.
+    A third party's bytes: a report that is not JSON or not an object answers `None`.
     """
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
         for member in tar.getmembers():
@@ -420,11 +429,39 @@ def _passes_from(archive: bytes) -> list[dict] | None:
                     parsed = json.loads(handle.read().decode("utf-8-sig"))
                 except (UnicodeDecodeError, json.JSONDecodeError):
                     return None
-                passes = parsed.get("passes") if isinstance(parsed, dict) else None
-                if not isinstance(passes, list):
-                    return None
-                return [entry for entry in passes if isinstance(entry, dict)]
+                return parsed if isinstance(parsed, dict) else None
     return None
+
+
+def _passes_from(archive: bytes) -> list[dict] | None:
+    """The run's `passes` list (registry 0.30): one `{command, status, detail, tables}` per pass.
+
+    Read off the report member only, and only its object entries. `None` when the archive
+    carries no report or the report has no `passes` list: an older server, or a run that
+    asked for none. F150: an earlier reading took it for a dict and so always said `None`.
+    """
+    report = _report_from(archive)
+    passes = report.get("passes") if report is not None else None
+    if not isinstance(passes, list):
+        return None
+    return [entry for entry in passes if isinstance(entry, dict)]
+
+
+def _species_link_from(archive: bytes) -> SpeciesLinkReport | None:
+    """Registry 0.44's `enrichment.species_link`: what Ensembl's own species answered.
+
+    `None` for a human module, an older server, or a block this client cannot read; the
+    registry's own model validates it, so a shape it would not send is not guessed at.
+    """
+    report = _report_from(archive)
+    enrichment = report.get("enrichment") if report is not None else None
+    link = enrichment.get("species_link") if isinstance(enrichment, dict) else None
+    if not isinstance(link, dict):
+        return None
+    try:
+        return SpeciesLinkReport.model_validate(link)
+    except ValidationError:
+        return None
 
 
 #: Every spec file name a draft archive may legitimately carry, so a member outside the
@@ -535,9 +572,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
 
         Nothing is uploaded and no token is needed. Terms that restrict a use (`licence`, its
         notice) and the `redistribution` status come with every answer: some lanes are
-        NonCommercial or not redistributable. A null `licence` is not "unlicensed": the source
-        may still ask for attribution. A module leaning on any lane's rows owes a
-        `licensing.csv` row. These
+        NonCommercial or not redistributable. A null `licence` is not "unlicensed": from
+        registry 0.44, `source_licences` carries each source's own licence and attribution.
+        A module leaning on any lane's rows owes a `licensing.csv` row. These
         rows check a cell; they are not a value to copy into one. On `gtex_eqtl`, no row
         in `significant` is not "no eQTL": look in `tested_variants` and `tested_genes`
         too, since a pair GTEx never tested says nothing either way.
@@ -589,6 +626,10 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             licence=licence,
             licence_notice=notice,
             licence_url=url,
+            # Registry 0.44 (F277): each source's own licence, beside the declared-use gate
+            # above. Absent from an older registry, and then null, never an empty list.
+            source_licences=answer.get("licence"),
+            source_licences_reason=answer.get("licence_reason"),
             redistribution=unpublished,
             terms_from=terms_from,
             lane=lane,
@@ -747,6 +788,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         start: int | None = None,
         end: int | None = None,
         plan_only: bool = False,
+        studies: list[str] | None = None,
         ctx: Context | None = None,
     ) -> DerivedTreeReport:
         """Enrich a spec on a registry that holds the snapshots, and install the result.
@@ -776,7 +818,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         By default it runs what a publish runs. `passes` adds upstream's other derived-table
         passes by command name (`gwas`, `frequencies`, `gene-metrics`, `literature`,
         `alphagenome expression`, …; registry 0.30); `passes_report` says what each did.
-        They answer from the server's snapshots unless `live=true`, which lets a pass's
+        They answer from the server's snapshots unless `live=true`: `gwas` from the server's
+        dated release, named in each row's `dataset`, and `skipped` still means nobody was
+        asked. `live=true` lets a pass's
         live leg run, charged to your daily allowance per upstream before it runs:
         `frequencies` spends one gnomAD lookup per rsID and per placed model term of a
         bound score, up to three per unplaced term, and refuses past your budget with
@@ -784,7 +828,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         `alphagenome expression` scores one interval
         (`gene`, `chrom`, `start`, `end`) where the operator enabled it; with
         `plan_only=true` (registry 0.42) it says what the interval would cost, status
-        `planned`, and asks nothing. A spec too broken to enrich is a refusal here rather
+        `planned`, and asks nothing. `gwas-summary-stats` (registry 0.44) reads the GWAS
+        Catalog studies named in `studies` (`GCST…`), live only; no row is not "no effect".
+        A spec too broken to enrich is a refusal here rather
         than an empty archive.
         """
         if offline_for(settings, False):
@@ -810,6 +856,17 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 "`passes` with its interval (`gene`, `chrom`, `start`, `end`), or drop "
                 "`plan_only`."
             )
+        # Registry 0.44 answers either mismatch with a 422 (`summary_stats_needs_studies`) after
+        # the upload; refused here first, so nothing is sent for a call that cannot run.
+        if bool(studies) != (_SUMSTATS_PASS in (passes or [])):
+            raise ToolError(
+                f"`studies` are read by the `{_SUMSTATS_PASS}` pass and only by it: "
+                + (
+                    f"add `{_SUMSTATS_PASS}` to `passes`, or drop `studies`."
+                    if studies
+                    else "name the GWAS Catalog studies (`GCST…`) it should read in `studies`."
+                )
+            )
 
         # The derived route is bearer-gated: resolve the token the same way the
         # registry write tools do, or the server answers 401 missing_bearer_token.
@@ -821,6 +878,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             await narrate(ctx, f"Deriving {source.name} on {describe(target, settings)}")
             await ctx.report_progress(progress=1, total=3)
 
+        # Sent only when named, so a call without them is the call it was before 0.44.
+        named_studies: dict[str, Any] = {"study": studies} if studies else {}
         try:
             archive = await run_sync(
                 lambda: client.derived(
@@ -834,6 +893,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                     start=start,
                     end=end,
                     plan_only=plan_only,
+                    **named_studies,
                 )
             )
         except Exception as exc:  # noqa: BLE001 — upstream's error text is the answer
@@ -842,6 +902,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             refused_argument = _argument_refusal(exc)
             raise ToolError(
                 f"the registry could not derive this spec: {str(exc).rstrip('.')}."
+                + refusal_codes_note(refusal_codes(exc))
                 + (
                     instance_note(exc)
                     or species_note(exc, "passes")
@@ -971,14 +1032,19 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         planned = [e for e in passes_report or [] if e.get("status") == "planned"]
         if planned:
             detail = str(planned[0].get("detail") or "")
-            next_step += (
-                f" `{_EXPRESSION_PASS}` was planned, not run: {detail.rstrip('.')}."
-                + (
-                    " A run of this interval is refused there (`expression_interval_too_large`):"
-                    " split the interval into pieces under that cap and plan or run each."
-                    if _OVER_CAP.search(detail)
-                    else " Drop `plan_only` to score the interval."
-                )
+            # Registry 0.44 (our S48, F326): the plan names the error a run of it would get,
+            # `would_refuse`, null when it would run; absent only from an older server.
+            refusal = planned[0].get("would_refuse")
+            next_step += f" `{_EXPRESSION_PASS}` was planned, not run: {detail.rstrip('.')}." + (
+                f" A run of this interval is refused there (`{refusal}`): split the interval "
+                "into pieces under that cap and plan or run each."
+                if refusal == INTERVAL_TOO_LARGE
+                else f" A run as asked is refused there (`{refusal}`)."
+                if refusal
+                else " Drop `plan_only` to score the interval."
+                if "would_refuse" in planned[0]
+                else " The instance did not say whether a run would be refused (it is older "
+                "than registry 0.44)."
             )
         # F317: a plan that came back anything but `planned` planned nothing, and the dry-run
         # sentence above ("re-run with dry_run=false") sends the caller to a run the same
@@ -1001,6 +1067,12 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 )
             next_step = f"{lead} {next_step}"
 
+        species_link = _species_link_from(archive)
+        if species_link is not None:
+            # Registry 0.44 (RM683): an animal module's positions are Ensembl's species', not
+            # the human snapshots'. Said in `registry_check`'s words, with this route's lever.
+            next_step += " " + species_link_sentence(species_link, "Re-run with `live=true`.")[1]
+
         return DerivedTreeReport(
             spec_dir=str(source),
             target=target,
@@ -1012,6 +1084,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             dry_run=dry_run,
             validation_errors=[],
             notes=[f"archive carried {m}" for m in sorted(extras)],
+            species_link=(
+                SpeciesLinkAnswer(**species_link.model_dump()) if species_link is not None else None
+            ),
             next_step=next_step,
         )
 
@@ -1250,6 +1325,32 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 )
                 panel_status = f"{carried.status}: {carried.why}" if carried.why else carried.status
 
+        # Registry 0.44: the GWAS drafter's second table, which no `tables[]` entry counts.
+        # `rows: null` is the pass not having run, never zero rows; `error` is the pass failing
+        # after the stubs were written; `drawn` says which stubs only the nearest gene names.
+        gwas_raw = report.get("gwas_effects")
+        gwas = gwas_raw if isinstance(gwas_raw, dict) else None
+        if gwas is not None:
+            if gwas.get("error"):
+                next_step += (
+                    f" The stubs were drafted, then the registry's gwas pass failed "
+                    f"({str(gwas['error']).rstrip('.')}): `enrich_gwas_effects` here, or "
+                    '`remote_derive(passes=["gwas"])`, records their effects.'
+                )
+            elif gwas.get("rows") is None and not dry_run:
+                next_step += " The gwas pass did not run, so gwas_effects.csv holds nothing new."
+            drawn = gwas.get("drawn")
+            flank = sorted(
+                str(rsid)
+                for rsid, reading in (drawn.items() if isinstance(drawn, dict) else [])
+                if reading == READING_FLANK
+            )
+            if flank:
+                next_step += (
+                    f" {len(flank)} stub(s) drawn between genes ({', '.join(flank)}) carry the "
+                    "nearest gene in `gene`, not one they lie inside: review those cells."
+                )
+
         withheld = _account("withheld")
         unconsulted = (withheld or {}).get("caid_unresolved")
         if unconsulted:
@@ -1275,6 +1376,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             folded_studies=_count("folded_studies"),
             panel_provenance=panel_raw if isinstance(panel_raw, dict) else None,
             panel_provenance_status=panel_status,
+            gwas_effects=gwas,
             lanes_read=[str(lane) for lane in (report.get("lanes_read") or [])],
             skipped=report["skipped"] if isinstance(report.get("skipped"), bool) else None,
             needs_curation=needs,

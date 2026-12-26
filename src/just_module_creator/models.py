@@ -2232,6 +2232,17 @@ class CatalogScoreAnswer(BaseModel):
     weight_type: str | None = Field(
         default=None, description="The file's single `weight_type`; null when mixed or absent."
     )
+    source: str | None = Field(
+        default=None,
+        description="Where this run read the terms (0.14, upstream's `SCORE_SOURCES`: "
+        "`ebi_rest`, `just_prs_mirror`, `pgs_file`, `local_cache`, `stored_table`); null when "
+        "none was read.",
+    )
+    source_release: str | None = Field(
+        default=None,
+        description="That source's release, as it states it. Read it beside `source` only: "
+        "a date alone does not say whose copy it dates.",
+    )
 
 
 class SpeciesDeclined(BaseModel):
@@ -2685,6 +2696,12 @@ class PublishPreflight(BaseModel):
         ),
     )
     errors: list[str] = Field(default_factory=list, description="Blocking findings.")
+    errors_summary: dict[str, int] | None = Field(
+        default=None,
+        description="`errors` counted by the registry's refusal code (registry 0.44, format "
+        "RM378), so branch on a code, never a phrase; a code you do not know is an error of a "
+        "kind you cannot name. Null means not reported (an older registry).",
+    )
     warnings: list[str] = Field(default_factory=list, description="Non-blocking findings.")
     info: list[str] = Field(
         default_factory=list,
@@ -2928,6 +2945,17 @@ class DraftResult(_NamesUpstreamCommands):
             "this run's is yours to settle), or `preview` on a dry run."
         ),
     )
+    class_counts: dict[str, dict[str, int]] | None = Field(
+        default=None,
+        description="`draft_from_supplement` on a multinomial model (0.14, RM626): each "
+        "non-reference class, then its terms' append statuses, its constant included. Null for "
+        "an additive model and for every other drafter.",
+    )
+    packed_cells: int | None = Field(
+        default=None,
+        description="`draft_from_supplement` (0.14, RM620): cells in a `packed` field whose "
+        "interval was read and dropped, keeping the estimate. Null for every other drafter.",
+    )
     next_step: str = Field(description="What to do now.")
 
 
@@ -2984,6 +3012,13 @@ class LiteratureReport(BaseModel):
     quotes_unchecked: int = Field(
         default=0,
         description="**Not failures** — nothing retrievable to check them against.",
+    )
+    unread_supplements: dict[str, dict[str, list[str]]] = Field(
+        default_factory=dict,
+        description="0.14: supplementary files this run did not read, by citation, then "
+        "upstream's reason (`size cap`, `unsupported type`, `could not fetch`, ...), then the "
+        "file names (empty where even the names were not to be had). A quote not found on such "
+        "an article is unchecked, never missing.",
     )
     titles_as_quotes: list[str] = Field(
         default_factory=list,
@@ -4511,6 +4546,17 @@ class LaneLookup(BaseModel):
         default=None, description="The terms' own notice: use limits, attribution duties."
     )
     licence_url: str | None = None
+    source_licences: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Each source's own licence the lane is read under (registry 0.44): "
+        "`source`, `license`, `license_url`, `attribution`, `notice` and the use axes, as the "
+        "enricher states them; a derived lane lists every source it joins. This, not `licence`, "
+        "is what a `licensing.csv` row cites. `[]` has its reason in `source_licences_reason`; "
+        "**null means not reported** (an older registry).",
+    )
+    source_licences_reason: str | None = Field(
+        default=None, description="Why `source_licences` is empty, in the registry's words."
+    )
     redistribution: str | None = Field(
         default=None,
         description=(
@@ -4602,6 +4648,11 @@ class DerivedTreeReport(BaseModel):
         ),
     )
     notes: list[str] = Field(default_factory=list, description="What the run reported.")
+    species_link: SpeciesLinkAnswer | None = Field(
+        default=None,
+        description="Registry 0.44 (enricher RM683): what the run asked of an animal module's "
+        "own species at Ensembl. Null for a human module, or an older server.",
+    )
     next_step: str = Field(description="What to do now.")
 
 
@@ -4700,6 +4751,12 @@ class DraftArchiveReport(BaseModel):
         description="ClinVar only: `written` (into module_spec.yaml, read back, logged), "
         "`unchanged`, `withheld: <why>` (an authored significance that differs is yours to "
         "settle), or `preview` on a dry run. Null when the report carried no block.",
+    )
+    gwas_effects: dict[str, Any] | None = Field(
+        default=None,
+        description="Registry 0.44, the `gwas` source only: what its effects pass did "
+        "(`dataset`, `rows`, `without_association`, `error`, `drawn`). `rows: null` is the "
+        "pass not having run, never zero rows. Null for any other source.",
     )
     lanes_read: list[str] = Field(
         default_factory=list, description="The snapshot lanes the registry drafted from."
@@ -5819,3 +5876,41 @@ class LitvarGeneReport(BaseModel):
         description="Up to `limit` nodes, most papers first; `total_nodes` is the whole count.",
     )
     next_step: str | None = None
+
+
+class EqtlEffect(BaseModel):
+    """One significant (gene, tissue) pair GTEx found for the allele."""
+
+    gene_id: str
+    gene_symbol: str
+    tissue: str
+    slope: float = Field(description="The expression slope on `effect_allele` (GTEx's ALT).")
+    slope_se: float
+    pval_nominal: float
+
+
+class EqtlAnswer(BaseModel):
+    """What this machine's GTEx eQTL lane says about one placed GRCh38 allele (0.14, RM555)."""
+
+    state: str = Field(
+        description="Upstream's `GTEX_EQTL_STATES`: `significant` (a pair in scope passed GTEx's "
+        "threshold), `tested_null` (GTEx tested it in scope and found none), or `untested` "
+        "(GTEx never tested it here, which says nothing either way)."
+    )
+    chrom: str
+    start: int = Field(description="1-based VCF position, as compared.")
+    ref: str
+    alt: str
+    gene_id: str | None = Field(default=None, description="The gene scope asked; null for all.")
+    tissue: str | None = Field(default=None, description="The tissue scope asked; null for all.")
+    effect_allele: str | None = Field(
+        default=None, description="GTEx's ALT when the variant was tested; every slope is on it."
+    )
+    other_allele: str | None = None
+    tested_pairs: int = Field(
+        description="(gene, tissue) pairs in scope GTEx tested for this variant, significant "
+        "ones included."
+    )
+    significant: list[EqtlEffect] = Field(default_factory=list)
+    release: str = Field(description="The lane's release (`release.json` `dataset`).")
+    next_step: str

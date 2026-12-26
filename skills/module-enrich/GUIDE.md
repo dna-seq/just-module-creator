@@ -154,6 +154,13 @@ way a variant moves that gene's predicted expression and how many tissue tracks 
 `top_expression_effects` reads it back strongest-first, because the pass answers for **every scored
 variant in the window** and a 4 kb query returns ~12,000 rows.
 
+That is a prediction. For a measured answer on one allele, `lookup_eqtl` reads GTEx v8's eQTLs from
+this machine's `gtex_eqtl` lane (`provision_caches(lanes=["gtex_eqtl"])` builds it). It answers in three
+states: `significant`, `tested_null` (GTEx tested the allele and found nothing), and `untested` (GTEx
+never asked, which is no evidence either way). Every slope is on `effect_allele`, GTEx's ALT, so read it
+against the allele your row carries. GTEx's terms for commercial use are unknown: record that on the
+source's licensing row if a row cites it.
+
 **Two things decide whether you should run it at all.**
 
 **It is sized by the interval, not by your module.** A whole gene plus its attribution flanks is ~3.1M

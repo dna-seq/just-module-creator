@@ -1458,6 +1458,45 @@ async def test_the_build_reading_reaches_next_step_in_both_modes(
         assert any(f.startswith("just-module-creator: 267 of 270") for f in answer.source_findings)
 
 
+async def test_a_multinomial_model_reaches_the_drafter_and_its_classes_come_back(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM626, RM620): the five arguments reach upstream's drafter as it names them, and
+    `class_counts` and `packed_cells` come back; an additive draft reports no classes."""
+    seen: list[dict] = []
+
+    def stand_in(*_args: object, **kwargs: object) -> SupplementDraftResult:
+        seen.append(kwargs)
+        result = SupplementDraftResult(rows_read=3, added=4)
+        if kwargs["class_column"]:
+            result.class_counts = {"CAD": {"added": 2}, "T2D": {"added": 2}}
+            result.packed_cells = 4
+        return result
+
+    monkeypatch.setattr(passes, "draft_model_terms", stand_in)
+    table = tmp_path / "st3.csv"
+    table.write_text("rsid,Effect allele,beta\nrs738408,T,0.05\n", encoding="utf-8")
+    spec = _drafting_spec(tmp_path)
+    multinomial = {
+        "class_columns": ["CAD=beta_cad", "T2D=beta_t2d"],
+        "reference_class": "control",
+        "class_sign": "class-vs-reference",
+        "intercept_row": "(Intercept)",
+        "packed": ["coefficient"],
+    }
+    async with make_client(offline_settings(workspace=str(tmp_path))) as client:
+        args = {**_draft_args(spec, table), **multinomial}
+        drafted = (await client.call_tool("draft_from_supplement", args)).data
+        additive = (await client.call_tool("draft_from_supplement", _draft_args(spec, table))).data
+    assert seen[0]["class_column"] == ("CAD=beta_cad", "T2D=beta_t2d")
+    assert (seen[0]["reference_class"], seen[0]["class_sign"]) == ("control", "class-vs-reference")
+    assert (seen[0]["intercept_row"], seen[0]["packed"]) == ("(Intercept)", ("coefficient",))
+    assert drafted.class_counts == {"CAD": {"added": 2}, "T2D": {"added": 2}}
+    assert drafted.packed_cells == 4
+    assert (additive.class_counts, additive.packed_cells) == (None, 0)
+    assert seen[1]["class_column"] == () and seen[1]["packed"] == ()
+
+
 async def test_a_preview_that_would_add_nothing_does_not_invite_the_apply(
     make_client, tmp_path, monkeypatch
 ) -> None:

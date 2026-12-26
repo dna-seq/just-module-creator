@@ -142,6 +142,34 @@ async def test_an_applied_draft_writes_stubs_then_runs_the_pass(
     assert not result.warnings, result.warnings
 
 
+def _closest_intergenic(rsid: str) -> list[str]:
+    """Genes the slice's own contexts name as closest to `rsid` while it lies between genes."""
+    contexts = json.loads((_SLICE / "genomic-contexts.json").read_text())
+    return sorted(
+        c["gene"]["gene_name"]
+        for c in contexts
+        if c["rs_id"] == rsid and c["is_intergenic"] and c["is_closest_gene"]
+    )
+
+
+async def test_a_flank_stub_says_its_gene_is_only_the_nearest(
+    make_client, tmp_path: Path, lane: Path
+) -> None:
+    """RM704: a stub drawn between genes carries the nearest gene in `gene`; the draft says so."""
+    closest = _closest_intergenic(_RS1800562)
+    assert closest, "the slice must place rs1800562 between genes, closest to some gene"
+    flanked = await _draft(
+        make_client, _spec(tmp_path), lane, gene=closest[0], include_flank=True, dry_run=True
+    )
+    assert [(t.csv, t.added) for t in flanked.tables] == [("variants.csv", 1)]
+    named = [f for f in flanked.source_findings if "nearest gene" in f]
+    assert len(named) == 1 and _RS1800562 in named[0], flanked.source_findings
+    (tmp_path / "b").mkdir()
+    inside = await _draft(make_client, _spec(tmp_path / "b"), lane, gene="HFE", dry_run=True)
+    assert [(t.csv, t.added) for t in inside.tables] == [("variants.csv", 1)]
+    assert not [f for f in inside.source_findings if "nearest gene" in f]
+
+
 async def test_a_draft_names_exactly_one_subject(make_client, tmp_path: Path, lane: Path) -> None:
     with pytest.raises(ToolError, match="exactly one"):
         await _draft(make_client, _spec(tmp_path), lane, gene="HFE", trait=_HAPLOTYPE_TRAIT)

@@ -30,6 +30,7 @@ from just_dna_registry.models.api import (
     FunctionConflictEntry,
     HlaAssignmentSummary,
     IdentifierCheck,
+    LaneAgreementCheck,
     LiteratureCheck,
     PgxCheck,
     PlacementSummary,
@@ -40,6 +41,7 @@ from just_dna_registry.models.api import (
     SpellableDeletionEntry,
     SpellingSummary,
     StaleRsidEntry,
+    ThresholdSideEntry,
     VrsCoverage,
 )
 from pydantic import BaseModel
@@ -518,6 +520,52 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
     assert "2 of them were never looked up" in unchecked and "enrich_literature_pass" in unchecked
     assert "3 row(s) are cited with `pmid=NONE`, 1 of them quoted" in unchecked
     assert "10.1007/s00125-019-4880-7" in unchecked and "10.1038/ng.3654" not in unchecked
+
+
+def test_a_miss_on_an_article_with_unread_supplements_is_unchecked() -> None:
+    """Registry 0.44, in the state enricher 0.14 emits: `fulltext_misses` are rows whose quotes are
+    still unsettled (counted in `quotes_unchecked`), apart from the settled misses. One settled miss
+    on a third paper; 11788828's text was read whole and lacks its quote; 20231535's supplements
+    went unread, so its quote is unchecked and leaves "look at those first"."""
+    block = LiteratureCheck(
+        quotes_authored=4,
+        quotes_checked=2,
+        quotes_found=1,
+        quotes_unchecked=2,
+        fulltext_misses=["11788828", "20231535"],
+        unread_supplements={"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}},
+    )
+    reading = read_passes(_report(literature=block), PASSES)
+    found = "\n".join(reading.non_blocking)
+    unchecked = "\n".join(reading.unchecked)
+    assert "1 of 2 quote(s) a retrieved text could settle were not found in it." in found
+    assert "PMID 11788828: look at those first" in found and "20231535" not in found
+    assert "PMID 20231535, but supplementary files of that article" in unchecked
+    assert "size cap" in unchecked and "unchecked, not missing" in unchecked
+
+
+def test_variant_impact_says_each_side_of_the_threshold_and_what_decides_a_straddle() -> None:
+    """Registry 0.44 (RM658): `sides` and `side_counts`; a straddling allele is undecided."""
+    block = LaneAgreementCheck(
+        compared=3,
+        sides=[
+            ThresholdSideEntry(
+                variant="6:26001343 G>A", side="straddles", tier="snapshot",
+                phred_lo=2.80, phred_hi=2.81,
+            ),
+            ThresholdSideEntry(
+                variant="6:26090951 C>G", side="below", tier="snapshot", phred_lo=0.4, phred_hi=0.4
+            ),
+        ],
+        side_counts={"above": 1, "below": 1, "straddles": 1},
+    )
+    reading = read_passes(_report(variant_impact=block), PASSES)
+    found = "\n".join(reading.non_blocking)
+    unchecked = "\n".join(reading.unchecked)
+    assert "1 above, 1 below, 1 straddles" in found
+    assert "1 allele(s) straddle the threshold, undecided: 6:26001343 G>A" in unchecked
+    assert "6:26090951" not in unchecked
+    assert "`offline=false`" in unchecked and "non_commercial" in unchecked
 
 
 def test_an_allele_gnomad_answered_with_an_error_is_unchecked_never_missing() -> None:

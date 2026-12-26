@@ -140,7 +140,8 @@ GROUPS: tuple[Group, ...] = (
         "agree with the row, and "
         "what allele does a source's bare variant NAME denote, which rs-number an hg19 "
         "coordinate carries, which variants the Ensembl snapshot records in a gene or window, and "
-        "which variants LitVar's literature index holds under a gene.",
+        "which variants LitVar's literature index holds under a gene, and what GTEx's eQTLs say "
+        "about an allele.",
         (
             "check_identifiers",
             "lookup_identifier",
@@ -149,6 +150,7 @@ GROUPS: tuple[Group, ...] = (
             "lookup_litvar_gene",
             "lookup_old_assembly",
             "variants_in_region",
+            "lookup_eqtl",
         ),
         9680,
     ),

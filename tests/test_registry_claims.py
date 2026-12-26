@@ -16,7 +16,7 @@ import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
 from just_dna_registry import client as registry_client
-from just_dna_registry.models.api import UpgradeStatusItem, UpgradeStatusReport
+from just_dna_registry.models.api import SpeciesInfo, UpgradeStatusItem, UpgradeStatusReport
 from just_dna_registry.version import VersionInfo
 
 from just_module_creator.settings import Settings
@@ -29,6 +29,7 @@ APOE = json.loads((REPLIES / "gene_claims_apoe.json").read_text())
 
 V030 = VersionInfo(registry="0.30.0", format="0.8.4", compiler="0.8.4", mode="test")
 V031 = VersionInfo(registry="0.31.0", format="0.8.6", compiler="0.8.6", mode="prod")
+V044 = VersionInfo(registry="0.44.0", format="0.14.1", compiler="0.14.1", mode="test")
 
 
 class _ClaimsStub:
@@ -465,3 +466,38 @@ async def test_upgrade_status_says_would_upgrade_asks_nothing_of_the_author(
     assert "3 would_upgrade" in message
     assert "nothing is asked of the author" in message
     assert "`held`" not in message and "`behind`" not in message
+
+
+async def test_species_reaches_the_listing_and_the_card_says_it(make_client, monkeypatch):
+    """Registry 0.44: `species` filters the listing, and each card carries the organism back."""
+    card = {
+        "namespace": "test-sheep",
+        "name": "test_dog_mdr1",
+        # Built by the installed server's own model, so the card is the shape 0.44 sends.
+        "species": SpeciesInfo(
+            species=9615, name="Canis lupus familiaris", source="stated"
+        ).model_dump(),
+    }
+    stub = _ClaimsStub(version=V044, listing={"items": [card], "total": 1, "page": 1})
+    data = await _call(
+        make_client, monkeypatch, stub, "registry_search", {"target": "test", "species": 9615}
+    )
+    sent = [c[1] for c in stub.calls if c[0] == "list_modules"]
+    assert sent and sent[0]["species"] == 9615
+    [module] = data["modules"]
+    assert (module["species"], module["species_source"]) == (9615, "stated")
+    stub = _ClaimsStub(listing={"items": [], "total": 0, "page": 1})
+    await _call(make_client, monkeypatch, stub, "registry_search", {"target": "test"})
+    sent = [c[1] for c in stub.calls if c[0] == "list_modules"]
+    assert sent and "species" not in sent[0], "an unset filter is never sent"
+    assert [c[0] for c in stub.calls] == ["list_modules"], "and costs no version request"
+
+
+async def test_species_is_not_sent_to_an_instance_that_would_ignore_it(make_client, monkeypatch):
+    """A server older than 0.44 ignores `species` and would answer the unfiltered listing."""
+    stub = _ClaimsStub(version=V031, listing={"items": [], "total": 47, "page": 1})
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+    async with make_client(settings=_online()) as client:
+        with pytest.raises(ToolError, match="`species`"):
+            await client.call_tool("registry_search", {"target": "test", "species": 9615})
+    assert not [c for c in stub.calls if c[0] == "list_modules"]

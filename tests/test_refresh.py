@@ -794,6 +794,59 @@ async def test_a_score_the_catalog_did_not_serve_restores_rather_than_reading_as
     assert data.only_in_capture == [] and data.conflicts == []
 
 
+async def test_a_catalog_refresh_reads_the_scoring_file_the_author_holds(
+    make_client, online, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM574): upstream refuses `pgs_file` over stored terms without a re-derive, and this
+    capture-then-delete is ours, so the file and the ceiling reach the pass here; any other
+    table refuses them rather than dropping them."""
+    spec = _metaprs_cad(tmp_path)
+    terms = (spec / "catalog_score_terms.csv").read_bytes()
+    held = tmp_path / "PGS002262_hmPOS_GRCh38.txt.gz"
+    held.write_bytes(b"")
+    seen: list[dict] = []
+    served = ScoreReport(outcome="verified", digest="jdf1:served", source="pgs_file")
+    write = _catalog_pass(terms, {"PGS002262": served})
+
+    def run(spec_dir, mode, offline, use, services, **catalog_inputs):
+        seen.append(catalog_inputs)
+        return write(spec_dir, mode, offline, use, services)
+
+    _patch_catalog_pass(monkeypatch, run)
+    base = {"spec_dir": str(spec), "use": "unstated"}
+    async with make_client(online) as client:
+        result = await client.call_tool(
+            "refresh_sidecar",
+            {**base, "sidecar": "catalog_score_terms.csv", "pgs_file": str(held),
+             "max_score_terms": 2000},
+        )
+        refused = await client.call_tool(
+            "refresh_sidecar",
+            {**base, "sidecar": "resolution.csv", "pgs_file": str(held)},
+            raise_on_error=False,
+        )
+    assert result.data.success is True, result.data.refused
+    assert seen == [{"pgs_file": held.resolve(), "max_score_terms": 2000}]
+    assert refused.is_error and "catalog_score_terms.csv's pass only" in str(refused.content)
+    assert len(seen) == 1, "the refused call ran no pass"
+
+
+def test_the_resolution_runner_hands_the_catalog_inputs_to_enrich(monkeypatch, tmp_path) -> None:
+    """`_run_resolution` forwards them to upstream's `enrich`, and sends nothing unasked."""
+    calls: list[dict] = []
+    monkeypatch.setattr(module, "enrich", lambda *_a, **kw: calls.append(kw))
+
+    class _Services:
+        def enrich_clients(self) -> dict:
+            return {}
+
+    held = tmp_path / "PGS002262_hmPOS_GRCh38.txt.gz"
+    module._run_resolution(tmp_path, "best_effort", False, "unstated", _Services(), pgs_file=held)
+    module._run_resolution(tmp_path, "best_effort", False, "unstated", _Services())
+    assert calls[0]["pgs_file"] == held
+    assert "pgs_file" not in calls[1] and "max_score_terms" not in calls[1]
+
+
 _FREQUENCY_HEADER = list(FrequencyRow.model_fields)
 # The two LCT alleles the `spec_dir` fixture authors, at their GRCh38 positions.
 _LCT_PERSISTENCE = {

@@ -11,11 +11,13 @@ from __future__ import annotations
 import ast
 import contextlib
 import csv
+import dataclasses
 import inspect
 import json
 import re
 import shutil
 import time
+import tomllib
 from dataclasses import fields
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,9 +46,10 @@ from just_dna_compiler.draft import (
     stub_template,
 )
 from just_dna_compiler.hints import Finding
+from just_dna_enricher import literature as literature_module
 from just_dna_enricher.answer_store import AnswerRun, AnswerUsage
 from just_dna_enricher.atlas_client import ATLAS_REQUEST_INTERVAL, AtlasClient
-from just_dna_enricher.catalog_terms import ScoreReport
+from just_dna_enricher.catalog_terms import SCORE_SOURCES, ScoreReport
 from just_dna_enricher.civic_build import CIVIC_DROP_REASONS
 from just_dna_enricher.civic_draft import CivicDraftResult
 from just_dna_enricher.clients import LookupClients
@@ -75,7 +78,7 @@ from just_dna_format.vocab import VALID_DECLARED_USE
 
 from just_module_creator import net
 from just_module_creator.expression import ROW_STATUSES, module_sites, plan_windows, report_rows
-from just_module_creator.models import DraftResult, FactPassReport
+from just_module_creator.models import CatalogScoreAnswer, DraftResult, FactPassReport
 from just_module_creator.server import build_server
 from just_module_creator.settings import Settings
 from just_module_creator.tools import passes
@@ -361,6 +364,46 @@ async def test_the_literature_pass_reports_the_quotes_a_text_settled(
 
     assert (data["quotes_authored"], data["quotes_checked"], data["quotes_found"]) == (7, 2, 1)
     assert data["quotes_unchecked"] == 5
+
+
+async def test_the_literature_pass_names_the_supplements_it_did_not_read(
+    make_client, monkeypatch, tmp_path
+) -> None:
+    """0.14 (RM496): the per-article cap reaches upstream, and the files it left unread come
+    back by citation and reason, with a miss on such an article said to be unchecked."""
+
+    seen: list[dict] = []
+
+    def enrich_literature(*_: object, **kwargs: object) -> LiteratureResult:
+        seen.append(kwargs)
+        result = LiteratureResult(rows=[], quotes_authored=2, quotes_found=1, quotes_checked=2)
+        # Filled as upstream's own search fills it: the public `unread_supplements` and the
+        # properties beside it all read this one per-citation record (enricher 0.14).
+        report = literature_module._SupplementReport(remaining=0, searched=True)
+        report.unread["size cap"] = ["MOESM1_ESM.xlsx"]
+        result._supplement_reports["20231535"] = report
+        return result
+
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "module_spec.yaml").write_text("module:\n  name: spec\n", encoding="utf-8")
+    monkeypatch.setattr(passes, "enrich_literature", enrich_literature)
+    async with make_client(offline_settings()) as client:
+        args = {"spec_dir": str(spec), "supplement_max_bytes": 250_000_000}
+        data = (await client.call_tool("enrich_literature_pass", args)).data
+    assert seen[0]["supplement_max_bytes"] == 250_000_000
+    assert data.unread_supplements == {"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}}
+    assert any("unchecked, not missing" in w and "supplement_max_bytes" in w for w in data.warnings)
+
+
+def test_a_consumer_install_reads_supplementary_pdf_and_xlsx() -> None:
+    """The enricher's `supplements` extra (openpyxl, pypdf) is in our runtime requirements, so
+    an install without the dev group can read the files the pass searches."""
+    project = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text())
+    runtime = project["project"]["dependencies"]
+    enricher = [r for r in runtime if r.startswith("just-dna-enricher")]
+    assert len(enricher) == 1, runtime
+    assert "supplements" in enricher[0]
 
 
 async def test_an_unknown_fact_pass_names_the_valid_ones(make_client, tmp_path) -> None:
@@ -3727,6 +3770,58 @@ async def test_enrich_asks_use_only_for_a_bound_catalog_score_online(
     assert calls[0]["declared_use"] == "non_commercial"
     assert report.catalog_scores["PGS000013"].outcome == "unverifiable"
     assert report.catalog_scores["PGS000013"].reason == "no stated digest"
+
+
+async def test_a_catalog_score_says_where_its_terms_were_read(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM551/RM552): `source` and its `source_release` reach the answer, together."""
+    reported = ScoreReport(
+        outcome="verified",
+        digest="jdf1:" + "0" * 64,
+        source="just_prs_mirror",
+        source_release="2026-11-19",
+    )
+    assert reported.source in SCORE_SOURCES
+    monkeypatch.setattr(
+        passes, "enrich", lambda *_a, **_k: _CatalogResult({"PGS000013": reported})
+    )
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    async with make_client(routed_settings()) as client:
+        args = {"spec_dir": str(spec), "use": "non_commercial"}
+        report = (await client.call_tool("enrich_module", args)).data
+    answer = report.catalog_scores["PGS000013"]
+    assert (answer.source, answer.source_release) == ("just_prs_mirror", "2026-11-19")
+
+
+async def test_enrich_hands_a_held_scoring_file_and_a_ceiling_to_upstream(
+    make_client, tmp_path, monkeypatch
+) -> None:
+    """0.14 (RM574): `pgs_file` (resolved) and `max_score_terms` reach `enrich`; unset, neither
+    is sent, so upstream's own defaults stand."""
+    calls: list[dict] = []
+
+    def _enrich(*_a, **kwargs):
+        calls.append(kwargs)
+        return _CatalogResult({})
+
+    monkeypatch.setattr(passes, "enrich", _enrich)
+    spec = _catalog_spec(tmp_path, _PGS_ONE_BOUND)
+    held = tmp_path / "PGS000013_hmPOS_GRCh38.txt.gz"
+    held.write_bytes(b"")
+    async with make_client(routed_settings()) as client:
+        for extra in ({"pgs_file": str(held), "max_score_terms": 500}, {}):
+            args = {"spec_dir": str(spec), "use": "unstated", **extra}
+            await client.call_tool("enrich_module", args)
+    assert (calls[0]["pgs_file"], calls[0]["max_score_terms"]) == (held.resolve(), 500)
+    assert "pgs_file" not in calls[1] and "max_score_terms" not in calls[1]
+
+
+def test_the_catalog_score_answer_carries_every_field_upstream_reports() -> None:
+    """A field `ScoreReport` gains goes red here instead of being dropped by `_catalog_scores`."""
+    upstream = {f.name for f in dataclasses.fields(ScoreReport)}
+    assert "outcome" in upstream and "source" in upstream, "the instrument"
+    assert upstream == set(CatalogScoreAnswer.model_fields)
 
 
 async def test_enrich_without_a_bound_score_asks_nothing_and_reports_none(

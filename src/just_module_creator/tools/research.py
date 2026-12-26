@@ -45,10 +45,12 @@ from just_dna_compiler import compiler
 from just_dna_enricher import lookup as enricher_lookup
 from just_dna_enricher.gene_spans import SPAN_REASONS, GeneSpanError, gene_span
 from just_dna_enricher.grch37 import recover_rsid
+from just_dna_enricher.gtex_eqtl import GtexEqtlReferenceError
+from just_dna_enricher.gtex_eqtl import lookup_eqtl as lookup_eqtl_reader
 from just_dna_enricher.lane_io import LaneInspectionError
 from just_dna_enricher.literature import EuropePmcClient
 from just_dna_enricher.litvar import LitvarError, LitvarNode, LitvarUnavailable
-from just_dna_enricher.locations import resolve_ensembl_reference
+from just_dna_enricher.locations import resolve_ensembl_reference, resolve_gtex_eqtl_reference
 from just_dna_enricher.net import could_not_ask_reason
 from just_dna_enricher.resolver import EnsemblReferenceError
 from just_dna_enricher.resolver import variants_in_region as variants_in_region_reader
@@ -71,6 +73,8 @@ from just_module_creator.models import (
     AlleleIdentityReport,
     CitationLookup,
     DuplicateCheck,
+    EqtlAnswer,
+    EqtlEffect,
     FullTextResult,
     IdentifierStatus,
     InstanceHealth,
@@ -290,13 +294,22 @@ def serves_claims(info: VersionInfo | None) -> bool | None:
     Asked before `pgs_id` is sent, because a 0.30 server ignores a query parameter it does not
     know and answers the unfiltered listing (measured on the polygon, 2026-11-14: 47 of 47).
     """
+    return serves_release(info, CLAIMS_RELEASE)
+
+
+#: Registry 0.44's `species` filter on the listing; an older server ignores it the same way.
+SPECIES_RELEASE = (0, 44)
+
+
+def serves_release(info: VersionInfo | None, release_floor: tuple[int, int]) -> bool | None:
+    """Whether an instance's `/version` is at `release_floor` or later; `None` if it did not say."""
     release = getattr(info, "registry", None) if info is not None else None
     if not release:
         return None
     parts = str(release).split(".")[:2]
     if len(parts) < 2 or not all(p.isdigit() for p in parts):
         return None
-    return (int(parts[0]), int(parts[1])) >= CLAIMS_RELEASE
+    return (int(parts[0]), int(parts[1])) >= release_floor
 
 
 def older_instance(target: str, info: VersionInfo | None, what: str) -> str:
@@ -775,6 +788,94 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
     # among one position's ALTs: resuming at that position then repeats nothing and loses
     # nothing, and a position holding `limit` ALTs or more asks for a larger limit instead
     # of a resume that would return the same page forever.
+    # 0.14 (RM555): GTEx's eQTL lane, read on this machine. Parity with upstream's
+    # `gtex_eqtl.lookup_eqtl`; the registry's copy is `registry_lane_lookup(lane="gtex_eqtl")`.
+    # Three states, kept apart on purpose: `untested` (GTEx never asked) is never folded into
+    # `tested_null`, and a lane that cannot be read is a refusal, never an `untested` answer.
+    # `load_dotenv_file=False`: `userconfig.load_env` already layered the environment at start,
+    # and upstream's own walk would start from the plugin copy rather than the author's project.
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            title="Look up an allele's GTEx eQTLs on this machine",
+            read_only_hint=True,
+            idempotent_hint=True,
+            open_world_hint=False,
+        )
+    )
+    async def lookup_eqtl(
+        chrom: str,
+        start: int,
+        ref: str,
+        alt: str,
+        gene_id: str | None = None,
+        tissue: str | None = None,
+        lane: str | None = None,
+    ) -> EqtlAnswer:
+        """What GTEx's eQTL lane on this machine says about one placed GRCh38 allele.
+
+        `start` is the 1-based VCF position; `gene_id` (Ensembl, versioned or not) and `tissue`
+        narrow the scope. `state` is `significant`, `tested_null` (tested, nothing found) or
+        `untested` (GTEx never tested it, which says nothing either way); every slope is on
+        `effect_allele`. It asks no service: `provision_caches(lanes=["gtex_eqtl"])` builds the
+        lane (`lane` points at another), and `registry_lane_lookup` reads the registry's copy.
+        """
+        reference = (
+            resolve_source(lane, settings)
+            if lane
+            else resolve_gtex_eqtl_reference(None, load_dotenv_file=False)
+        )
+        if reference is None:
+            raise ToolError(
+                "No GTEx eQTL lane on this machine, so nothing was looked up (this is not "
+                '"untested"). provision_caches(lanes=["gtex_eqtl"]) builds it, or '
+                'registry_lane_lookup(lane="gtex_eqtl") reads the registry\'s copy.'
+            )
+        try:
+            answer = await run_sync(
+                lambda: lookup_eqtl_reader(
+                    reference,
+                    chrom=chrom,
+                    start=start,
+                    ref=ref,
+                    alt=alt,
+                    gene_id=gene_id,
+                    tissue=tissue,
+                )
+            )
+        except GtexEqtlReferenceError as exc:
+            raise ToolError(
+                f"The GTEx eQTL lane at {reference} could not be read: {exc}. Nothing was looked "
+                "up, so this is not an answer of `untested`."
+            ) from exc
+        except ValueError as exc:
+            raise ToolError(f"Not a query the lane can answer: {exc}") from exc
+        scope = " in this scope" if gene_id or tissue else ""
+        next_step = {
+            "significant": f"{len(answer.significant)} significant pair(s){scope}; each slope is "
+            "on `effect_allele`, so read it against the allele your row carries.",
+            "tested_null": f"GTEx tested this allele in {answer.tested_pairs} pair(s){scope} and "
+            "found no significant eQTL: a tested null, not an absence of data.",
+        }.get(
+            answer.state,
+            f"GTEx never tested this allele{scope}: that says nothing either way about its "
+            "effect on expression.",
+        )
+        return EqtlAnswer(
+            state=answer.state,
+            chrom=answer.chrom,
+            start=answer.start,
+            ref=answer.ref,
+            alt=answer.alt,
+            gene_id=answer.gene_id,
+            tissue=answer.tissue,
+            effect_allele=answer.effect_allele,
+            other_allele=answer.other_allele,
+            tested_pairs=answer.tested_pairs,
+            significant=[EqtlEffect(**vars(e)) for e in answer.significant],
+            release=answer.release,
+            next_step=next_step,
+        )
+
     @mcp.tool(
         annotations=ToolAnnotations(
             title="List the variants in a gene or region",
@@ -1122,6 +1223,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         group: str | None = None,
         namespace: str | None = None,
         pgs_id: str | None = None,
+        species: int | None = None,
         page: int = 1,
         per_page: int = 20,
     ) -> RegistrySearchResult:
@@ -1132,7 +1234,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         text (`query`), by `gene`, or by `category`. `pgs_id` (registry 0.31)
         finds the modules whose `pgs` table names that PGS Catalog score; an older
         instance is refused rather than asked, since it ignores the filter and
-        answers the whole listing.
+        answers the whole listing. `species` (registry 0.44) is an NCBI taxon id
+        (`9606` human, `9615` dog) and keeps the modules about that organism; a module whose
+        organism cannot be said matches none, human included. An older instance is refused.
 
         `target` is REQUIRED and has no default. `prod` is the published world
         this question is usually about; `test` is the polygon, where a publish is
@@ -1178,15 +1282,19 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             params["namespace"] = namespace
         if pgs_id:
             params["pgs_id"] = pgs_id
+        if species is not None:
+            params["species"] = species
 
         def _search() -> tuple[dict | None, VersionInfo | None]:
             client = client_for(target, settings)
-            if pgs_id:
-                # A 0.30 server ignores `pgs_id` and answers every module, which reads as
-                # a filtered result; so the release is read first and the filter never
-                # sent to an instance that would drop it.
+            # A server older than a filter ignores it and answers every module, which reads
+            # as a filtered result; so the release is read first and the filter never sent
+            # to an instance that would drop it (`pgs_id` from 0.31, `species` from 0.44).
+            floors = [f for f, asked in ((CLAIMS_RELEASE, pgs_id), (SPECIES_RELEASE, species))
+                      if asked is not None and asked != ""]
+            if floors:
                 info = client.server_version()
-                if not serves_claims(info):
+                if not all(serves_release(info, floor) for floor in floors):
                     return None, info
             return client.list_modules(**params), None
 
@@ -1209,7 +1317,11 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             ) from refused
         if payload is None:
             raise ToolError(
-                older_instance(target, refused_by, "`pgs_id`")
+                older_instance(
+                    target,
+                    refused_by,
+                    " and ".join(n for n, v in (("`pgs_id`", pgs_id), ("`species`", species)) if v),
+                )
                 + " An older server ignores the filter and answers the unfiltered listing, so "
                 "nothing was asked; search by `query` or `gene` there."
             )
@@ -1598,7 +1710,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         instance is what makes a module you just published look missing.
         Each `verification.checks[]` entry's `written_here` (registry 0.42): true when the
         registry's own run wrote the record, false when it is the publisher's word, null
-        when nobody can say (published before 0.42), never false.
+        when nobody can say (published before 0.42), never false. Its `missing_ref_count`
+        (registry 0.44) counts located rows with no reference base, where nothing was compared;
+        null means the check did not report it, never zero.
         `drafted_from` (registry 0.43) lists the sources and releases the latest version's
         own tables were drafted from, as its `licensing.csv` records them: the publisher's
         word, and an entry may name a paper or a person. `dataset: null` means the release
