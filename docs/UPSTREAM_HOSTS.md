@@ -11,6 +11,8 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Claude Code 2.1.358** (read 2026-12-26 ~19:3x UTC from the local `changelog.md` cache).
+  - *Nothing for us:* one Windows auto-mode `rm` check under Git Bash. Codex still 0.179.0.
 - **Claude Code 2.1.357** (read 2026-12-23 ~14:5x UTC from the local `changelog.md` cache).
   - *Nothing for us:* "Bug fixes and reliability improvements" only. Codex still 0.179.0.
 - **Claude Code 2.1.356** (read 2026-12-23 ~00:0x UTC from the local `changelog.md` cache, 2.1.355 and 2.1.356).
