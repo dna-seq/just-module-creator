@@ -4,21 +4,16 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-26 ~01:45 CET (october lead, session 845ce428), the person away; reset after this:**
+**State at 2026-12-26 ~03:00 CET (october lead, session 845ce428), the person present:**
 
-- **Branch `owed-0.14`** (worktree `.worktrees/owed-0.14`, locked, pushed, head `b3a79627`), not yet merged or released.
-  Carries: F332 fixed (kept-record sentence), F277 closed (`source_licences`), RM704, registry 0.44 ledger at
-  **0 owed** (exit 0), and 0.14's catalog score `source`. Full suite at 355a3c04: 1798 passed, 1 skipped
-  (`data/interim/suite_20261225T235440Z.log` in the worktree); b3a79627 and 7180e614 came after, their tests run alone.
-- **0.14 ledger: 4 owed left**, in order: `enrich_module(pgs_file, max_score_terms)`, with the same two on
-  `refresh_sidecar` for `catalog_score_terms.csv` only (upstream refuses `pgs_file` over stored terms without
-  `rederive`; refresh's capture-then-delete is our rederive route; `_run_resolution` gets the two as kwargs, sent
-  only when set); `enrich_literature_pass(supplement_max_bytes)` + `unread_supplements` + the enricher's
-  `supplements` extra (check the extra's name in installed metadata, `uv lock` in the same commit);
-  `draft_from_supplement`'s five multinomial args; `lookup_eqtl` last (parity build, `toolbox.GROUPS`, species wrap).
-- Then: suite, merge `owed-0.14` into main, release (0.14 adoption complete only when both ledgers exit 0).
-- Told: the liaison F332's upstream half (655135275) and F277's pending-fixes row (655136153); the tester F332 (655135519).
-  Roadmap check 2026-12-26 done: every item owned and dated. Kit pin v0.8.9. The liaison declined F332's envelope half (upstream's settled S71).
+- **0.48.64 released** (tag `v0.48.64` on `3be3414a`, `release` branch moved; suite green, polygon rehearsal true,
+  installed compile strict). **0.14 and registry 0.44 adopted**: both ledgers exit 0. Carries F332 (fixed), F277
+  (closed), `lookup_eqtl`, and the owed rows' arguments and readers; a fresh auditor's findings fixed in `40332285`.
+  Announced 655156205; the tester rechecks F332, F277 and the new surface.
+- Worktree `.worktrees/owed-0.14` unlocked; branch `owed-0.14` merged.
+- **Next, `unattended`**: the 0.15 items below wait for upstream's 0.15 cut; then ask the kit's beads seat about a
+  store and desk view for the tester's U# ledger (`docs/UX_TESTER.md`).
+- The liaison and tester sessions sat stalled on a usage-limit screen (~01:30 CET); said to the person.
 
 **State at 2026-12-26 ~00:30 CET (october lead, session a01b5395), the person away:**
 
