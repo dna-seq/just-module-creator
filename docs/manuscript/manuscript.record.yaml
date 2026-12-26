@@ -371,17 +371,17 @@ title_quote_refusal:
   applied_2026_12_23: The proposed sentence is in Results since the update pass of 2026-12-23, on Anton's request to update the manuscript.
 surface_at_current_release:
   checked: '2026-12-26'
-  fact: Plugin 0.48.63 (tagged 26 December 2026, 00:06 CET) locks just-dna-format, -compiler and -enricher 0.14.1
-    and just-dna-registry 0.44.0; it lists 111 tools (an in-memory client over build_server at a head whose src
-    equals the tag's) and 22 skills, 7 commands and 15 guides. The two tools added since 0.48.62 are a GWAS Catalog
-    drafter (draft_from_gwas) and enrich_gwas_summary_stats. Earlier check, 2026-12-24, 0.48.60 on 0.13.1 and
-    0.43.0 with 109 tools.
+  fact: Plugin 0.48.64 (tagged 26 December 2026, 02:13 CET) locks just-dna-format, -compiler and -enricher 0.14.1
+    and just-dna-registry 0.44.0; it lists 112 tools (an in-memory client over build_server at a head whose src
+    equals the tag's) and 22 skills, 7 commands and 15 guides. Added since 0.48.62 are a GWAS Catalog drafter
+    (draft_from_gwas) and enrich_gwas_summary_stats (0.48.63), then lookup_eqtl, GTEx eQTLs (0.48.64). Earlier
+    checks, 2026-12-24, 0.48.60 on 0.13.1 and 0.43.0 with 109 tools; 2026-12-26, 0.48.63 with 111.
   applied: Nothing. The Results sentence and the skills paragraph name 0.48.52 and its date, so both stay true.
   proposed: New text, for the authors, best done once just before a submission rather than at each release. Move
     "Version 0.48.52 (23 December 2026), built on just-dna-format, -compiler and -enricher 0.12.3 and
-    just-dna-registry 0.39" to the release current then, counts recounted; 0.48.63 would read "Version 0.48.63
+    just-dna-registry 0.39" to the release current then, counts recounted; 0.48.64 would read "Version 0.48.64
     (26 December 2026), built on just-dna-format, -compiler and -enricher 0.14.1 and just-dna-registry 0.44, lists
-    111 tools and 22 skills", and the list of added drafters after it would gain "the GWAS Catalog".
+    112 tools and 22 skills", and the list of added drafters after it would gain "the GWAS Catalog".
 companion_timing_split:
   checked: '2026-12-23'
   fact: The companion's v0.8 masters (just-dna-lite docs/manuscript/v0.8, f3ba433 and 2d43467) time the release
