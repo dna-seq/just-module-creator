@@ -18,7 +18,7 @@ The description: *"The lane's `licence`, its notice and its `redistribution` sta
 
 **Found:** 2026-12-25 23:12-23:20Z, tester, plugin 0.48.63 (installed copy, enricher 0.14.1), own stdio
 server, no `ALPHAGENOME_API_KEY` · **Severity:** medium (a reader of the file sees a freshly produced
-attestation reporting a clean check, for a call that asked nothing) · **Status:** fixed 2026-12-26 on branch owed-0.14 (lead), ours: the kept-record sentence now says the record is the one checked at its own time, not this run's, and that the restamped envelope dates the document only (tools/checks.py `_kept_record_note`, both `check_variant_impact` and `check_drug_labels`; tests/test_checks.py, red on HEAD). Repairs 1 and 3 are upstream's merge rule (`verification.record_verification`, RM72), handed to the liaison 655135275
+attestation reporting a clean check, for a call that asked nothing) · **Status:** fixed 2026-12-26 on branch owed-0.14 (lead), ours: the kept-record sentence now says the record is the one checked at its own time, not this run's, and that the restamped envelope dates the document only (tools/checks.py `_kept_record_note`, both `check_variant_impact` and `check_drug_labels`; tests/test_checks.py, red on HEAD). Repairs 1 and 3 are upstream's merge rule (`verification.record_verification`, RM72); the liaison weighed the envelope half and did not file it (655135410): upstream's S71 settled that the envelope dates the document's last write and each record carries its own `producer` and `checked_at`, which is what the new sentence says
 `tools/checks.py`'s impact record and its `next_step`. Asset `assets/impact_record_not_refreshed`,
 answers in `answers_0_48_63.json`.
 
