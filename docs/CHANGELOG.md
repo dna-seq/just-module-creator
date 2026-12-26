@@ -42,6 +42,8 @@ on our side, so agents in sibling repos are not surprised.
   - `draft_from_supplement` drafts a multinomial model (one column per class, its reference class and sign, the
     intercept row) and reads cells that pack an estimate with its interval (`packed`), reporting `class_counts` and
     `packed_cells`.
+  - New tool `lookup_eqtl`: what GTEx v8's measured eQTLs say about one allele, read from this machine's
+    `gtex_eqtl` lane, keeping "tested, nothing found" apart from "never tested".
 
 ## [0.48.63] — 2026-12-26
 

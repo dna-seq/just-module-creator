@@ -5876,3 +5876,41 @@ class LitvarGeneReport(BaseModel):
         description="Up to `limit` nodes, most papers first; `total_nodes` is the whole count.",
     )
     next_step: str | None = None
+
+
+class EqtlEffect(BaseModel):
+    """One significant (gene, tissue) pair GTEx found for the allele."""
+
+    gene_id: str
+    gene_symbol: str
+    tissue: str
+    slope: float = Field(description="The expression slope on `effect_allele` (GTEx's ALT).")
+    slope_se: float
+    pval_nominal: float
+
+
+class EqtlAnswer(BaseModel):
+    """What this machine's GTEx eQTL lane says about one placed GRCh38 allele (0.14, RM555)."""
+
+    state: str = Field(
+        description="Upstream's `GTEX_EQTL_STATES`: `significant` (a pair in scope passed GTEx's "
+        "threshold), `tested_null` (GTEx tested it in scope and found none), or `untested` "
+        "(GTEx never tested it here, which says nothing either way)."
+    )
+    chrom: str
+    start: int = Field(description="1-based VCF position, as compared.")
+    ref: str
+    alt: str
+    gene_id: str | None = Field(default=None, description="The gene scope asked; null for all.")
+    tissue: str | None = Field(default=None, description="The tissue scope asked; null for all.")
+    effect_allele: str | None = Field(
+        default=None, description="GTEx's ALT when the variant was tested; every slope is on it."
+    )
+    other_allele: str | None = None
+    tested_pairs: int = Field(
+        description="(gene, tissue) pairs in scope GTEx tested for this variant, significant "
+        "ones included."
+    )
+    significant: list[EqtlEffect] = Field(default_factory=list)
+    release: str = Field(description="The lane's release (`release.json` `dataset`).")
+    next_step: str
