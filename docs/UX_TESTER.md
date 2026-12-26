@@ -185,6 +185,34 @@ was.
 
 ## In flight
 
+**The 0.48.64 plan is finished: all eight keyed items run, no finding in the last five
+(2026-12-26 19:20-19:40Z).** Installed copy 0.48.64, own stdio server, polygon on registry 0.44. The 0.14
+surface holds everywhere I pushed on it, and the species half is the part I most expected to break.
+
+- **Species, end to end, on a real dog module.** `scaffold_module(species_taxon=9615,
+  genome_build="ROS_Cfam_1.0")` writes both; **an animal with no build is refused** — *"without one the
+  build would default to the human GRCh38. Builds known for it: CanFam3.1, ROS_Cfam_1.0,
+  UU_Cfam_GSD_1.0"* — while a human module with no build proceeds, which is the documented default.
+  Then both human-only drafters refuse it in the owner's own register: *"it reads ClinVar, which covers no
+  module for species 9615. Skip this step for this module; **it is not a fault in the module, and nothing
+  about it was checked**"* — the no-fault wording and the could-not-run/did-not-pass distinction in one
+  sentence. `module-start` matches: *"Offer no human-only drafter or pass for an animal."*
+- **`species` reaches an author, not only the partition** (the half the card test cannot cover): a polygon
+  `registry_search` card carries `species: 9606` with `species_name` and `species_source` beside
+  `genome_build`. So 0.48.62's guard, which went red at the 0.44 client bump, was carried through to the
+  output.
+- **`haplotype_open_positions.csv` is reachable where an author meets it**: named in `module-draft`'s guide
+  (the stage the router owns for drafting) and in `module-tables` with its own dossier. **Not** in
+  `create-module` or `module-101`, and I do not read that as a D4 miss — it is a companion table to
+  `haplotypes.csv`, not a new kind of module, so an author drafting star alleles meets it at the stage that
+  produces it.
+- **`errors_summary` on a module with real errors**: `{"module_spec_rejected": 1, "no_recognized_table": 1}`
+  beside the full strings, with `verdict: null` and *"the network tier was skipped (invalid_spec)"* — a
+  count that aggregates without hiding, and a null verdict rather than a false one.
+- **The GWAS pair's cost** and **the Atlas `commercial` refusal** were measured earlier in the round.
+
+**Nothing of mine is open against 0.48.64.** The U# ledger is unchanged: U1-U13 open, U0 closed.
+
 **v0.48.64 rechecked: F332 and F277 both fixed, and the 0.14 licence chain is coherent
 (2026-12-26 19:01-19:15Z).** Installed copy 0.48.64, own stdio server, polygon on registry 0.44. **No new
 finding this round** — recorded as plainly as a defect, since four of these could have been one.
