@@ -98,3 +98,18 @@ the arm with a credential, and the arm a consumer who has not updated meets toda
 the sentence is computed per direction rather than appended to every mismatch. `registry_health(target="test")`
 from the same copy reports `contract_compatible: false`, `server_format: "0.15.0"`, `client_format: "0.14.1"`,
 and reads keep working (74 modules, 659 versions) exactly as it says they do.
+
+## 2026-12-27, ~21:00Z — the instance-behind arm is no longer reproducible
+
+The person moved **production to registry 0.45.0 / format 0.15.0** at 21:08 CET, ahead of the 5 January
+default (the registry's correspondence seat, `agent-chat>registry releases`). Re-measured on the installed
+0.48.67 minutes later:
+
+- `registry_health(target="prod")` → `status: "ok"`, **`contract_compatible: true`**, `server_format` and
+  `client_format` both `0.15.0`, `contract_note: null`.
+- `registry_download(target="prod", just-dna-seq/coronary@2.4.18)` — the call that returned the full 409 and
+  left the destination empty — now **downloads and verifies** 15 files.
+
+So the refusal wording recorded in `answers_0_48_66.json` is the record of the 0.44.1 / 0.14.2 era on that
+instance; it is not a live reproduction any more. **The plugin-behind direction is unaffected** and still
+reproducible: the 0.48.65 copy in the plugin cache (client 0.14.1) against either 0.15 instance.

@@ -125,7 +125,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 | id | the item | waits on | why it is not merely undone |
 |---|---|---|---|
-| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` **the Atlas accepts**. Refined 2026-12-27: a key it *rejects* is measured (F334) and writes `skipped: null, subjects: 1, findings: 1` — a record that reads as having run while nothing was compared, so it is **not** the `ran()` this waits on — **0.48.63 does not unblock it**: the new `use` gate adds a *keyless* refusal (`not_permitted`), which is a skip, and `ran()` is still only reached by a real Atlas call | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
+| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` **the Atlas accepts**. Refined 2026-12-27: a key it *rejects* is measured (F334) and writes `skipped: null, subjects: 1, findings: 1` — a record that reads as having run while nothing was compared, so it is **not** the `ran()` this waits on — **0.48.63 does not unblock it**: the new `use` gate adds a *keyless* refusal (`not_permitted`), which is a skip, and `ran()` is still only reached by a real Atlas call. **2026-12-27, 0.48.67**: F334's fix glosses each finding *kind*; only the `refused` gloss is measured, so the `ref_mismatch` wording rides this | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
 | **U2** | the gnomAD live leg answering `open: true` | the registry operator (`REGISTRY_HINT_ALLOW_GNOMAD`) | Not ours to open. Re-read **2026-12-25 17:05Z**: still `open: false`, same reason; `alphagenome` open. |
 | **U3** | the registry `stale` lane state | a lane whose snapshot no longer matches its **parents** | **Not** `release_differs`, which is measured (four lanes, 2026-12-25). Upstream's `LaneStatus.stale` is a different state and I nearly logged it as closed. |
 | **U4** | `verify_caches`' **manifest** route, `differs` arm | a way to alter one byte of a 27 GB Ensembl lane | The *path* route's `differs` is measured by copy-and-flip; that does not scale here, and the manifest route supplies the reference differently (entry `size` + `sha256`), so the measured arm does not stand in for it. |
@@ -137,8 +137,14 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U11** | F329's **Springer and PLOS** not-found sentences | an article whose publisher pattern rung is actually reached | Elsevier's is measured. Three attempts were each answered first by the authoritative Europe PMC rung — including F274's own asset DOI, which used to reach the pattern rung and no longer does since F274 taught a `doi`-only call to look the PMCID up. So *"every numbered walk"* is read in code for two of three publishers. |
 | **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
 | **U13** | `drafted_from: null` (nobody can say) | a published module whose drafter cannot name its source | Three of the four states are read live on the polygon (`dataset` populated, `dataset: null`, `[]`); only this one has no live example. `assets/registry_0_43_live`. |
-| **U14** | the dry run's `subjects: 0` sentence (0.48.66, enricher RM686) | a module whose always-run tier considers **no** variant *and* reports `subjects` as `0` rather than `null` | `registry_check` on the `hirisplex` reference example — `variant_count: 0`, `unresolved_causes: {}` — did **not** produce it, and the dry run does not expose `subjects`, so from outside there is no telling whether the tier counted something or reported `null` (*"not counted, and says nothing"*). Not a finding: both readings are the documented behaviour. The claim stays unverified until a module makes the number 0. |
+| **U14** | the dry run's `subjects: 0` sentence (0.48.66, enricher RM686) | a module whose always-run tier considers **no** variant *and* reports `subjects` as `0` rather than `null` | `registry_check` on the `hirisplex` reference example — `variant_count: 0`, `unresolved_causes: {}` — did **not** produce it, and the dry run does not expose `subjects`, so from outside there is no telling whether the tier counted something or reported `null` (*"not counted, and says nothing"*). Not a finding: both readings are the documented behaviour. The claim stays unverified until a module makes the number 0. **2026-12-27, 0.48.67**: `enrich_module`'s own `subjects` is measured (12 and 24, both matching an independent count), which is a **different tool** and does not close this. |
 | **U15** | `check_variant_impact`'s **`unreachable`** arm (0.48.66, RM711) | a handshake that fails while building the client — `new_atlas_client` raising `ExpressionUnavailable` | A **rejected key does not reach it**: `atlas_absence()` only reads whether the variable is set, the client builds, and the refusal arrives per request as a finding (F334). Upstream's own gloss rules the substitute out — `unreachable` is *"the source was asked and never answered (a failed request, not a no)"*. Reaching it means breaking name resolution for the probe's process, which is the kind of workaround this seat does not run silently. |
+
+| **U16** | the `refused` gloss with **more than one** refused row | a module with several *straddling* rows and a key the Atlas rejects | The sentence counts refusals (`Counter`) but quotes only the **first** `detail`, which carries one row's coordinates — so with N refusals it names one locus. Not reachable with the assets we hold: `avi_knot_straddle` has one straddling row by construction, and every `hfe_hemochromatosis` row is a point estimate (`phred_lo == phred_hi`), so no threshold makes two straddle. Building a module to order would measure my own fixture. |
+| **U17** | `enrich_module`'s `subjects: null` arm | an upstream that does not count them | Measured on 0.15 it is always an integer; `null` is the pre-0.15 reading, and a 0.14 server has no such field at all rather than a null one. The `0` arm is not reachable either with a module that has any variant key. |
+| **U18** | `publish_notes` **populated** | a publish the 0.45 server rewrites, finds something in, or cannot check | The empty arm is measured (`[]`, deliberately not `null`), so the three-valued reading is half-read. A note is the server's to produce; nothing an author writes asks for one. |
+| **U19** | the summary-statistics pass's **successful** read | egress to `ftp.ebi.ac.uk:443` from this machine | Not a tool gap: plain `curl` is refused the same way, so `unreachable` is truthful. Two failure reasons are measured (`time_limit`, `unreachable`); `run_seconds` / `study_seconds` are therefore measured only on the failure side, and `rows`, `found`, `not_in_study` and `bytes_read` past the record have never been non-empty here. |
+| **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
 
 **Closed, keeping their ids:**
 
@@ -186,6 +192,45 @@ was.
    artifact instead of an honest gap.
 
 ## In flight
+
+**v0.48.67 rechecked on the installed consumer copy (2026-12-27 20:45–21:05Z): F334 fixed, five new surface
+claims met, production moved under the probe.** Asset `assets/surface_0_48_67` (README + `answers_0_48_67.json`).
+Every arm names the control that would have undercut it.
+
+- **F334's `refused` gloss is fixed, and only that arm is measured.** The rejected-key run now ends *"The Atlas
+  declined 1 request(s) and looked at no row (`refused`): … Nothing about the module was checked; if it names
+  the key, repair `ALPHAGENOME_API_KEY` …"*. All three of the lead's claims hold. The `ref_mismatch` gloss needs
+  a key the Atlas accepts, so it **rides U1**; "fixed" means fixed for `refused`. Controls held: an empty key
+  still gives `no_credential`, `offline=true` still gives `offline`. **The attestation is unchanged** —
+  `subjects: 1, findings: 1, skipped: null` — which is the upstream half the liaison holds, not a new defect.
+- **Production moved to registry 0.45 / format 0.15 at 21:08 CET**, mid-round. Everything the 409 probe
+  measured this morning is now historical: `contract_compatible` **true**, the `registry_download` that
+  returned 409 and wrote nothing now **downloads and verifies**, and `remote_table_terms` went from `null` on
+  all 23 lanes to 22 `{}` plus a populated `cpic`. The three-valued reading is now measured on **two server
+  generations of one instance**. Guarded *writes* there stay unmeasured (U20).
+- **`enrich_module` reports `subjects`, and the denominator is real**: 12 for `hfe_hemochromatosis` (13 rows,
+  12 distinct keys) and 24 for `hirisplex` (no `variants.csv` at all; 24 distinct rsIDs in `model_terms.csv`).
+  Both match a count taken from the authored tables, not from the tool. Does **not** close U14 — different tool.
+- **A `module_spec.yaml` that does not load gets words**, with 0.48.66 as a measured red control (it raised
+  `Error calling tool 'module_signature'`). `compare_modules` with one broken side reports
+  `content: "unknown"`, never "no difference", and adds the `defaults:`-not-folded caveat 0.48.66 lacked.
+- **`check_pgx` names `pharmvar=false` only where it works — and the advice was then taken.** A licence table
+  with no no-sale row: *"Pass `pharmvar=false` …"*, and it runs. The asset as shipped (`cpic_definitions`,
+  CC-BY-SA-4.0): *"no leg can run commercially on this module, `pharmvar=false` included"*, and it is refused.
+  The working arm is honest about proving nothing: `compared: 0` with the tautology warning.
+- **The summary-statistics pass says why each study went unread**: `time_limit` at `study_seconds=0.5`,
+  `unreachable` at 90 s, both carrying upstream's sentence, the warning reading them as *"unchecked, not
+  absent"*. **This host cannot reach `ftp.ebi.ac.uk:443` at all** (plain `curl` fails the same way), so the
+  successful-read path is unmeasurable here (U19).
+- **A polygon rehearsal published**: `test-sheep/test_cyp2c19_0_48_67@0.1.0`, dry run `verdict: true`, the
+  publish's `content_signature` identical to the dry run's, and the new `publish_notes` is **`[]`, not null**
+  (U18 for the populated arm). Beside it the documented 500-subject cap met honestly: `metaprs_cad` (510)
+  refused with `HTTP 422 {'subject_count': 510, 'limit': 500}`.
+- **F333's guard holds**: phenytoin refused, directory left with **zero** entries, enricher still 0.15.0 in the
+  lock — so it is correctly still in, and comes out when 0.15.1 lands.
+- **Desk #1393 unchanged**: `git diff v0.48.66 v0.48.67 -- src/just_module_creator/tracehook.py hooks/` is
+  empty, so nothing it asks about moved, and the probe home stays pinned at v0.48.66 (the approval is bound to
+  the installed copy's hash). No `**Update:**` posted — nothing moved.
 
 **Desk #720 withdrawn, #1393 filed in its place (2026-12-27 21:0xZ), after the secretary's sweep asked me to
 read it against now.** The drift was mine and larger than drift:
@@ -242,7 +287,10 @@ nobody asked for.
   `no_credential` is a new member, not a rename of the old one.
 - `registry_caches(target="prod")` against the 0.44.1 server answers `remote_table_terms: **null**` on all 23
   lanes, where the 0.45 polygon answers `{}` on 22 and the populated map on `cpic`. Null, empty and populated
-  are three states measured on two real server generations, not on a fixture.
+  are three states measured on two real server generations, not on a fixture. **Superseded as a live reading
+  2026-12-27 ~21:00Z**: production moved to registry 0.45 and now answers 22 `{}` plus the populated `cpic`
+  too, so the `null` side is the 0.44.1 era's record. The three-way reading survives it — it is now measured
+  on two generations of the *same* instance, which is stronger.
 - `use="commercial"` is refused before any handshake, with the AlphaGenome terms, their URL and the repair.
 
 **F334 filed (medium, ours), found by the fourth control.** With a key the Atlas *rejects*, `next_step` still

@@ -1,0 +1,301 @@
+{
+ "probe": "the 0.48.67 surface recheck: F334's fix, production on registry 0.45, and the six new answers",
+ "when": "2026-12-27T20:45Z-21:05Z",
+ "plugin": "0.48.67, the installed consumer copy (~/.claude/plugins/cache/just-dna/just-module-creator/0.48.67)",
+ "upstream": {
+  "just-dna-format": "0.15.0",
+  "just-dna-enricher": "0.15.0",
+  "registry client": "0.45.0"
+ },
+ "f334_refused_key": {
+  "env": "ALPHAGENOME_API_KEY=not-a-real-key-probe-0-48-67, use=non_commercial, threshold=2.8016",
+  "answer": {
+   "spec_dir": "<scratch>/avi_badkey",
+   "subjects": 1,
+   "decided": [
+    "rs2151621660"
+   ],
+   "straddling": [
+    "rs2151621660"
+   ],
+   "refined": [],
+   "unanswered": [
+    {
+     "variant": "rs2151621660",
+     "reason": "refused"
+    }
+   ],
+   "unanswered_by_reason": {
+    "refused": 1
+   },
+   "findings": [
+    {
+     "kind": "refused",
+     "variant": "rs2151621660",
+     "detail": "the Atlas declined: chr16:53767092 A>G: API key not valid. Please pass a valid API key.",
+     "observed_ref": null
+    }
+   ],
+   "threshold": 2.8016,
+   "dataset": "2026-08-27",
+   "mode": "best_effort",
+   "sides": [
+    {
+     "variant": "16:53767092 A>G",
+     "side": "straddles",
+     "tier": "snapshot",
+     "phred_lo": 2.80137,
+     "phred_hi": 2.80194,
+     "phred": null
+    }
+   ],
+   "skipped": null,
+   "recorded_at": "2026-12-27T20:45:23Z",
+   "record_unchanged": false,
+   "warnings": [],
+   "attested": true,
+   "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 refused). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. The Atlas declined 1 request(s) and looked at no row (`refused`): the Atlas declined: chr16:53767092 A>G: API key not valid. Please pass a valid API key. Nothing about the module was checked; if it names the key, repair `ALPHAGENOME_API_KEY` where the server's environment sets it, and run the check again."
+  },
+  "attestation_record": {
+   "check": "variant_impact_agreement",
+   "subjects": 1,
+   "findings": 1,
+   "skipped": null,
+   "detail": "1 refused: rs2151621660",
+   "source": "alphagenome_avi",
+   "release": "2026-08-27",
+   "checked_at": "2026-12-27T20:45:23Z",
+   "producer": "just-dna-enricher 0.15.0",
+   "checked_source": "authored",
+   "witness_source": "alphagenome_avi",
+   "independence": "independent",
+   "undecided": null,
+   "drafted_copies": null
+  }
+ },
+ "f334_controls": {
+  "no_key": {
+   "skipped": "no_credential",
+   "unanswered_by_reason": {
+    "no_credential": 1
+   },
+   "findings": [],
+   "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_credential). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`no_credential`): this run was online and no usable `ALPHAGENOME_API_KEY` is set, so the straddling rows were not refined. The record's `detail` keeps upstream's cause."
+  },
+  "offline": {
+   "skipped": "offline",
+   "unanswered_by_reason": {
+    "offline": 1
+   },
+   "findings": [],
+   "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 offline). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`)."
+  }
+ },
+ "production_on_0_45": {
+  "registry_health": {
+   "reachable": true,
+   "target": "prod",
+   "registry_url": "https://module-registry.just-dna.life",
+   "status": "ok",
+   "version": "0.45.0",
+   "mode": "prod",
+   "mode_matches_target": true,
+   "catalog": {
+    "modules": 38,
+    "versions": 334,
+    "yanked": 0,
+    "namespaces": 6
+   },
+   "server_format": "0.15.0",
+   "client_format": "0.15.0",
+   "contract_compatible": true,
+   "contract_note": null,
+   "groups": [
+    {
+     "key": "all",
+     "label": "All",
+     "description": "Everything published (test/sandbox spaces excluded)."
+    },
+    {
+     "key": "featured",
+     "label": "Featured",
+     "description": "Chosen by the operators."
+    },
+    {
+     "key": "curated",
+     "label": "Curated",
+     "description": "Has an owner-highlighted review with verdict verified from outside its namespace."
+    },
+    {
+     "key": "popular",
+     "label": "Popular",
+     "description": "Most viewed, downloaded, and starred."
+    },
+    {
+     "key": "new",
+     "label": "New",
+     "description": "Most recently updated."
+    },
+    {
+     "key": "test",
+     "label": "Test",
+     "description": "Sandbox / test namespaces (hidden from other tabs)."
+    }
+   ],
+   "message": "ok, registry 0.45.0. Confirmed: this really is production (https://module-registry.just-dna.life)."
+  },
+  "registry_caches_shape": {
+   "lanes": 23,
+   "remote_table_terms": {
+    "empty": 22,
+    "populated": 1
+   },
+   "cpic": [
+    "alleles",
+    "diplotypes",
+    "genes",
+    "recommendations"
+   ]
+  },
+  "registry_download": {
+   "success": true,
+   "message": "Downloaded and verified into <scratch>/dl.",
+   "data": {
+    "dest": "<scratch>/dl",
+    "target": "prod",
+    "canonical_id": "just-dna-seq/coronary@2.4.18"
+   }
+  },
+  "coronary_latest_version": "2.4.18"
+ },
+ "enrich_module_subjects": {
+  "hfe_hemochromatosis": {
+   "subjects": 12,
+   "resolved": 12,
+   "unresolved": [],
+   "fully_resolved": null,
+   "resolution_subjects": null
+  },
+  "hirisplex": {
+   "subjects": 24,
+   "resolved": 24,
+   "unresolved": [],
+   "fully_resolved": null,
+   "resolution_subjects": null
+  },
+  "independent_count": {
+   "hfe variants.csv rows": 13,
+   "hfe distinct keys": 12,
+   "hirisplex model_terms.csv distinct rsids": 24
+  }
+ },
+ "broken_spec": {
+  "module_signature_0_48_67": "broken has no content signature: its module_spec.yaml does not load (module_spec.yaml is not valid YAML: while scanning a quoted scalar\n  in \"<unicode string>\", line 2, column 9:\n      name: \"hfe\n            ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 4, column 1:\n    \n    ^). Fix the spec (validate_module names each problem) and ask again.",
+  "module_signature_0_48_66": "Error calling tool 'module_signature': module_spec.yaml is not valid YAML: while scanning a quoted scalar\n  in \"<unicode string>\", line 2, column 9:\n      name: \"hfe\n            ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 4, column 1:\n    \n    ^",
+  "compare_modules_0_48_67_unknown": [
+   {
+    "subject": "module_spec.yaml (left)",
+    "reason": "broken's module_spec.yaml does not load (module_spec.yaml is not valid YAML: while scanning a quoted scalar\n  in \"<unicode string>\", line 2, column 9:\n      name: \"hfe\n            ^\nfound unexpected end of stream\n  in \"<unicode string>\", line 4, column 1:\n    \n    ^), so its rows are compared as written, without `defaults:` folded in: a value moved into or out of `defaults:` reads as a change here."
+   },
+   {
+    "subject": "verification.json (left)",
+    "reason": "its records describe other bytes, so none is compared: the attestation was computed over different module bytes (sha256:49a6d0cd3fb54b1c4c3e9b03aefacfc87c0b3528080a0140d2f2d9be6848deef vs sha256:481c4f75e1e02870d34cf8d6591f15ccfb758d0916e854eba866b61263953110) \u2014 the spec has been edited since this was written, so nothing here describes the rows being compiled"
+   },
+   {
+    "subject": "content_signature (left)",
+    "reason": "broken could not be read as a spec directory, so the content verdict is unknown rather than moved."
+   }
+  ],
+  "compare_modules_0_48_66_unknown": [
+   {
+    "subject": "verification.json (left)",
+    "reason": "its records describe other bytes, so none is compared: the attestation was computed over different module bytes (sha256:49a6d0cd3fb54b1c4c3e9b03aefacfc87c0b3528080a0140d2f2d9be6848deef vs sha256:481c4f75e1e02870d34cf8d6591f15ccfb758d0916e854eba866b61263953110) \u2014 the spec has been edited since this was written, so nothing here describes the rows being compiled"
+   },
+   {
+    "subject": "content_signature (left)",
+    "reason": "broken could not be read as a spec directory, so the content verdict is unknown rather than moved."
+   }
+  ],
+  "compare_modules_0_48_67_content": "unknown",
+  "compare_modules_0_48_67_frame": {
+   "left_build": null,
+   "right_build": "GRCh38",
+   "verdict": "unknown",
+   "note": "At least one side declares no build, or its `module_spec.yaml` could not be read. The row comparison is reported, and it is not known to be comparable."
+  }
+ },
+ "check_pgx_pharmvar": {
+  "arm_a_no_no_sale_row_commercial": "the PGx allele-function check could not run: pharmvar is CC-BY-SA-4.0 and its terms forbid offering the data for sale (https://www.pharmvar.org/terms-and-conditions). A commercial declaration cannot be reconciled with that, so nothing was fetched. Use --use non-commercial if that describes your use. Pass `pharmvar=false` to run the CPIC leg alone: CPIC's curation is CC0.",
+  "arm_b_cpic_definitions_commercial": "the PGx allele-function check could not run: A commercial declaration conflicts with the no-sale terms licensing.csv records for cpic_definitions. Review those rows, or check a module drafted under CC0 terms only. The licence table records no-sale terms for cpic_definitions, so no leg can run commercially on this module, `pharmvar=false` included.",
+  "arm_a_pharmvar_false": {
+   "compared": 0,
+   "conflicts": [],
+   "routes": {
+    "cpic": "snapshot"
+   },
+   "warnings": [
+    "cpic: this module's licence row records that these rows were drafted from cpic_snapshot_b0ffd4c6f010, the release this leg reads, and every authored function_status still hashes to what the drafter wrote \u2014 so each is a copy of the value it would be compared against. Edit any of them and this leg runs again in full."
+   ],
+   "declared_use": "commercial"
+  },
+  "arm_b_pharmvar_false": "the PGx allele-function check could not run: A commercial declaration conflicts with the no-sale terms licensing.csv records for cpic_definitions. Review those rows, or check a module drafted under CC0 terms only. The licence table records no-sale terms for cpic_definitions, so no leg can run commercially on this module, `pharmvar=false` included."
+ },
+ "gwas_summary_stats": {
+  "study_seconds_0_5": {
+   "unread": {
+    "GCST008598": "study record: time limit reached"
+   },
+   "unread_reasons": {
+    "GCST008598": "time_limit"
+   },
+   "bytes_read": 0,
+   "rows": 0,
+   "warnings": [
+    "1 study/studies could not be read, so their variants are unchecked, not absent: GCST008598 (time_limit). The sentence for each is in `unread`."
+   ]
+  },
+  "study_seconds_90_max_stream_2mb": {
+   "unread": {
+    "GCST008598": "the GWAS Catalog request failed for https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST008001-GCST009000/GCST008598/harmonised/: [Errno 111] Connection refused"
+   },
+   "unread_reasons": {
+    "GCST008598": "unreachable"
+   },
+   "bytes_read": 1282,
+   "rows": 0,
+   "warnings": [
+    "1 study/studies could not be read, so their variants are unchecked, not absent: GCST008598 (unreachable). The sentence for each is in `unread`."
+   ]
+  },
+  "host_fact": "ftp.ebi.ac.uk:443 does not answer this machine (curl: connection refused), so the pass's successful-read path is unmeasurable here."
+ },
+ "polygon_publish": {
+  "registry_check": {
+   "valid": true,
+   "verdict": true,
+   "blocking": [],
+   "content_signature": "sha256:13aec2307353d457ef7b07b5f80462fa48f6f7c7b140371b592e06b5d034009e"
+  },
+  "registry_publish_data": {
+   "target": "test",
+   "canonical_id": "test-sheep/test_cyp2c19_0_48_67@0.1.0",
+   "namespace": "test-sheep",
+   "name": "test_cyp2c19_0_48_67",
+   "version": "0.1.0",
+   "owner": "sheep",
+   "artifact_digest": "sha256:1be1e8c012ea77f1aacc381f09ac9ceaf0a3d2d3896f01885eeb0b1c76c5ffec",
+   "content_signature": "sha256:13aec2307353d457ef7b07b5f80462fa48f6f7c7b140371b592e06b5d034009e",
+   "registry_url": "https://module-polygon.just-dna.life",
+   "published_at": "2026-12-27T20:59:50+00:00",
+   "page_url": "https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_cyp2c19_0_48_67",
+   "receipt_file": "<scratch>/c19/published.json",
+   "publish_notes": []
+  },
+  "registry_check_over_cap": "the polygon (https://module-polygon.just-dna.life) could not complete the dry run: HTTP 422: {'subject_count': 510, 'limit': 500, 'validation': {'valid': True, 'strict': False, 'errors': [], 'errors_summary': {}, 'warnings': ['verification.json is stale: the a"
+ },
+ "f333_phenytoin_guard": {
+  "refusal": "CPIC drafts of phenytoin are withheld until just-dna 0.15.1 (upstream RM754): the drafter drops CPIC's HLA-B condition, so it would write \"No adjustments needed\" (strong) where CPIC says not to use the drug for HLA-B*15:02 carriers. The published snapshot has the same fault, so offline does not avoid it. Draft the other drugs now, and these once 0.15.1 is installed.",
+  "directory_entries_after": 0,
+  "enricher_in_lock": "0.15.0"
+ }
+}
