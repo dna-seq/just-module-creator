@@ -1,0 +1,327 @@
+{
+  "probe": "0.14 -> 0.15: CPIC's licence table splits, and a module already drafted keeps its own row",
+  "when": "2026-12-27T18:47Z-18:49Z",
+  "gene": "CYP2C9",
+  "drugs": [
+    "celecoxib"
+  ],
+  "use": "non-commercial",
+  "fresh_draft_0_48_65": {
+    "on_this_surface": [],
+    "spec_dir": "<scratch>/cele65",
+    "source": "cpic",
+    "declared_use": "non_commercial",
+    "skipped": false,
+    "tables": [
+      {
+        "csv": "haplotypes.csv",
+        "added": 187,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "haplotype_open_positions.csv",
+        "added": 1,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "allele_function.csv",
+        "added": 94,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "diplotypes.csv",
+        "added": 5700,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      }
+    ],
+    "warnings": [
+      "CYP2C9: 2184 diplotype(s) carry no numeric activity score — CPIC records them as not scored, so the cell is simply empty. e.g. *1/*10=n/a, *1/*17=n/a, *1/*18=n/a (+2181 more).",
+      "CYP2C9: 1 defining position(s) of *85 have no haplotypes.csv or haplotype_open_positions.csv row (`dropped_positions` lists each with the value CPIC gave; 1 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README."
+    ],
+    "dry_run": false,
+    "candidates": null,
+    "withheld": {},
+    "source_findings": [],
+    "panel_provenance": null,
+    "panel_provenance_status": null,
+    "class_counts": null,
+    "packed_cells": null,
+    "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+    "dropped_positions": [
+      {
+        "gene": "CYP2C9",
+        "haplotype": "*85",
+        "rsid": null,
+        "chrom": "10",
+        "start": 94949163,
+        "cpic_allele": "DELT",
+        "reason": "notation"
+      }
+    ]
+  },
+  "fresh_draft_0_48_66": {
+    "on_this_surface": [],
+    "spec_dir": "<scratch>/cele66",
+    "source": "cpic",
+    "declared_use": "non_commercial",
+    "skipped": false,
+    "tables": [
+      {
+        "csv": "haplotypes.csv",
+        "added": 187,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "haplotype_open_positions.csv",
+        "added": 1,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "allele_function.csv",
+        "added": 94,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      },
+      {
+        "csv": "diplotypes.csv",
+        "added": 5700,
+        "already_present": 0,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": true
+      }
+    ],
+    "warnings": [
+      "CYP2C9: 2184 diplotype(s) carry no numeric activity score — CPIC records them as not scored, so the cell is simply empty. e.g. *1/*10=n/a, *1/*17=n/a, *1/*18=n/a (+2181 more).",
+      "CYP2C9: 1 defining position(s) of *85 have no haplotypes.csv or haplotype_open_positions.csv row (`dropped_positions` lists each with the value CPIC gave; 1 newly logged to logs/authoring.log, 0 already there). Without the row a matcher reads the position as the reference base: right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README."
+    ],
+    "dry_run": false,
+    "candidates": null,
+    "withheld": {},
+    "source_findings": [],
+    "panel_provenance": null,
+    "panel_provenance_status": null,
+    "class_counts": null,
+    "packed_cells": null,
+    "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+    "dropped_positions": [
+      {
+        "gene": "CYP2C9",
+        "haplotype": "*85",
+        "rsid": null,
+        "chrom": "10",
+        "start": 94949163,
+        "cpic_allele": "DELT",
+        "reason": "notation"
+      }
+    ]
+  },
+  "redraft_of_the_0_48_65_module_by_0_48_66": {
+    "on_this_surface": [],
+    "spec_dir": "<scratch>/cele65",
+    "source": "cpic",
+    "declared_use": "non_commercial",
+    "skipped": false,
+    "tables": [
+      {
+        "csv": "haplotypes.csv",
+        "added": 0,
+        "already_present": 187,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": false
+      },
+      {
+        "csv": "haplotype_open_positions.csv",
+        "added": 0,
+        "already_present": 1,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": false
+      },
+      {
+        "csv": "allele_function.csv",
+        "added": 0,
+        "already_present": 94,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": false
+      },
+      {
+        "csv": "diplotypes.csv",
+        "added": 0,
+        "already_present": 5700,
+        "repeated_in_batch": 0,
+        "differs": 0,
+        "invalid": 0,
+        "differences": [],
+        "shifted": 0,
+        "written": false
+      }
+    ],
+    "warnings": [
+      "CYP2C9: kept the earlier CPIC restrictions. Review licensing.csv and the origin of both definition tables before replacing the old row. A fresh draft separates CC0 curation.",
+      "CYP2C9: 2184 diplotype(s) carry no numeric activity score — CPIC records them as not scored, so the cell is simply empty. e.g. *1/*10=n/a, *1/*17=n/a, *1/*18=n/a (+2181 more).",
+      "CYP2C9: 1 defining position(s) of *85 have no haplotypes.csv or haplotype_open_positions.csv row (`dropped_positions` lists each with the value CPIC gave; 0 newly logged to logs/authoring.log, 1 already there). Without the row a matcher reads the position as the reference base: right for the 1 given as a notation only where CPIC's value there is the reference. Say so in the module's README."
+    ],
+    "dry_run": false,
+    "candidates": null,
+    "withheld": {},
+    "source_findings": [],
+    "panel_provenance": null,
+    "panel_provenance_status": null,
+    "class_counts": null,
+    "packed_cells": null,
+    "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+    "dropped_positions": [
+      {
+        "gene": "CYP2C9",
+        "haplotype": "*85",
+        "rsid": null,
+        "chrom": "10",
+        "start": 94949163,
+        "cpic_allele": "DELT",
+        "reason": "notation"
+      }
+    ]
+  },
+  "registry_caches_cpic_lane_table_terms": [
+    {
+      "lane": "cpic",
+      "serves": "alleles/diplotypes/recommendations (pgx, draft)",
+      "local": true,
+      "local_reason": null,
+      "remote": "present",
+      "remote_route": "pullable",
+      "remote_reason": null,
+      "env_var": "JUST_DNA_CPIC_CACHE",
+      "build_command": "cpic build",
+      "approx_mb": 1,
+      "provision_lanes": [],
+      "provision_mb": 0,
+      "local_release": "cpic_snapshot_b0ffd4c6f010",
+      "local_release_unreadable": false,
+      "remote_release": "cpic_snapshot_b0ffd4c6f010",
+      "remote_release_unreadable": false,
+      "release_labels_match": true,
+      "remote_licence": [
+        {
+          "source": "cpic",
+          "license": "CC0-1.0",
+          "license_url": "https://www.clinpgx.org/page/dataUsagePolicy",
+          "attribution": "CPIC (https://cpicpgx.org), part of ClinPGx",
+          "notice": "CPIC requests attribution to CPIC whenever possible and appropriate. CPIC's terms of use and disclaimer on the policy page apply.",
+          "share_alike": false,
+          "commercial_use": true,
+          "redistribution": true
+        },
+        {
+          "source": "cpic_definitions",
+          "license": "CC-BY-SA-4.0",
+          "license_url": "https://www.pharmvar.org/terms-and-conditions",
+          "attribution": "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+          "notice": "CPIC allele definitions include updates from PharmVar. Retain PharmVar's research-only, ShareAlike and no-sale restrictions until CPIC's CC0 coverage is clarified.",
+          "share_alike": true,
+          "commercial_use": false,
+          "redistribution": true
+        }
+      ],
+      "remote_licence_reason": null,
+      "remote_table_terms": {
+        "alleles": {
+          "source": "cpic",
+          "license": "CC0-1.0",
+          "license_url": "https://www.clinpgx.org/page/dataUsagePolicy",
+          "attribution": "CPIC (https://cpicpgx.org), part of ClinPGx",
+          "notice": "CPIC requests attribution to CPIC whenever possible and appropriate. CPIC's terms of use and disclaimer on the policy page apply.",
+          "share_alike": false,
+          "commercial_use": true,
+          "redistribution": true
+        },
+        "diplotypes": {
+          "source": "cpic",
+          "license": "CC0-1.0",
+          "license_url": "https://www.clinpgx.org/page/dataUsagePolicy",
+          "attribution": "CPIC (https://cpicpgx.org), part of ClinPGx",
+          "notice": "CPIC requests attribution to CPIC whenever possible and appropriate. CPIC's terms of use and disclaimer on the policy page apply.",
+          "share_alike": false,
+          "commercial_use": true,
+          "redistribution": true
+        },
+        "genes": {
+          "source": "cpic",
+          "license": "CC0-1.0",
+          "license_url": "https://www.clinpgx.org/page/dataUsagePolicy",
+          "attribution": "CPIC (https://cpicpgx.org), part of ClinPGx",
+          "notice": "CPIC requests attribution to CPIC whenever possible and appropriate. CPIC's terms of use and disclaimer on the policy page apply.",
+          "share_alike": false,
+          "commercial_use": true,
+          "redistribution": true
+        },
+        "recommendations": {
+          "source": "cpic",
+          "license": "CC0-1.0",
+          "license_url": "https://www.clinpgx.org/page/dataUsagePolicy",
+          "attribution": "CPIC (https://cpicpgx.org), part of ClinPGx",
+          "notice": "CPIC requests attribution to CPIC whenever possible and appropriate. CPIC's terms of use and disclaimer on the policy page apply.",
+          "share_alike": false,
+          "commercial_use": true,
+          "redistribution": true
+        }
+      }
+    }
+  ]
+}

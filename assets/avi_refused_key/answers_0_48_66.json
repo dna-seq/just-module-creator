@@ -1,0 +1,201 @@
+{
+  "probe": "F334: check_variant_impact's next_step explains every finding as a ref_mismatch",
+  "when": "2026-12-27T19:58Z-20:01Z",
+  "plugin": "0.48.66 (consumer copy), just-dna-enricher 0.15.0",
+  "asset": "a copy of assets/avi_knot_straddle per arm, so the committed one is not rewritten",
+  "arms": {
+    "rejected_key": {
+      "env": "ALPHAGENOME_API_KEY=not-a-real-key-probe-0-48-66, use=non_commercial, threshold=2.8016",
+      "answer": {
+        "spec_dir": "<scratch>/avi_badkey",
+        "subjects": 1,
+        "decided": [
+          "rs2151621660"
+        ],
+        "straddling": [
+          "rs2151621660"
+        ],
+        "refined": [],
+        "unanswered": [
+          {
+            "variant": "rs2151621660",
+            "reason": "refused"
+          }
+        ],
+        "unanswered_by_reason": {
+          "refused": 1
+        },
+        "findings": [
+          {
+            "kind": "refused",
+            "variant": "rs2151621660",
+            "detail": "the Atlas declined: chr16:53767092 A>G: API key not valid. Please pass a valid API key.",
+            "observed_ref": null
+          }
+        ],
+        "threshold": 2.8016,
+        "dataset": "2026-08-27",
+        "mode": "best_effort",
+        "sides": [
+          {
+            "variant": "16:53767092 A>G",
+            "side": "straddles",
+            "tier": "snapshot",
+            "phred_lo": 2.80137,
+            "phred_hi": 2.80194,
+            "phred": null
+          }
+        ],
+        "skipped": null,
+        "recorded_at": "2026-12-27T19:00:44Z",
+        "record_unchanged": false,
+        "warnings": [],
+        "attested": true,
+        "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 refused). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. 1 finding(s) from the Atlas: a `ref_mismatch` says the row's identity is wrong, not its score. A model's score is evidence, never authority over an authored `weight`; change a row only on a reason that outranks it, and `record_override` keeps that reason."
+      },
+      "attestation_record": [
+        {
+          "check": "variant_impact_agreement",
+          "subjects": 1,
+          "findings": 1,
+          "skipped": null,
+          "detail": "1 refused: rs2151621660",
+          "source": "alphagenome_avi",
+          "release": "2026-08-27",
+          "checked_at": "2026-12-27T19:00:44Z",
+          "producer": "just-dna-enricher 0.15.0",
+          "checked_source": "authored",
+          "witness_source": "alphagenome_avi",
+          "independence": "independent",
+          "undecided": null,
+          "drafted_copies": null
+        }
+      ]
+    },
+    "no_key": {
+      "env": "ALPHAGENOME_API_KEY=\"\", use=non_commercial",
+      "answer": {
+        "spec_dir": "/sources/just-module-creator/assets/avi_knot_straddle",
+        "subjects": 1,
+        "decided": [
+          "rs2151621660"
+        ],
+        "straddling": [
+          "rs2151621660"
+        ],
+        "refined": [],
+        "unanswered": [
+          {
+            "variant": "rs2151621660",
+            "reason": "no_credential"
+          }
+        ],
+        "unanswered_by_reason": {
+          "no_credential": 1
+        },
+        "findings": [],
+        "threshold": 2.8016,
+        "dataset": "2026-08-27",
+        "mode": "best_effort",
+        "sides": [
+          {
+            "variant": "16:53767092 A>G",
+            "side": "straddles",
+            "tier": "snapshot",
+            "phred_lo": 2.80137,
+            "phred_hi": 2.80194,
+            "phred": null
+          }
+        ],
+        "skipped": "no_credential",
+        "recorded_at": "2026-12-27T18:43:24Z",
+        "record_unchanged": false,
+        "warnings": [
+          "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies."
+        ],
+        "attested": true,
+        "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_credential). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`no_credential`): this run was online and no usable `ALPHAGENOME_API_KEY` is set, so the straddling rows were not refined. The record's `detail` keeps upstream's cause."
+      }
+    },
+    "offline": {
+      "env": "ALPHAGENOME_API_KEY=\"\", use=non_commercial, offline=true",
+      "answer": {
+        "spec_dir": "<scratch>/avi_offline",
+        "subjects": 1,
+        "decided": [
+          "rs2151621660"
+        ],
+        "straddling": [
+          "rs2151621660"
+        ],
+        "refined": [],
+        "unanswered": [
+          {
+            "variant": "rs2151621660",
+            "reason": "offline"
+          }
+        ],
+        "unanswered_by_reason": {
+          "offline": 1
+        },
+        "findings": [],
+        "threshold": 2.8016,
+        "dataset": "2026-08-27",
+        "mode": "best_effort",
+        "sides": [
+          {
+            "variant": "16:53767092 A>G",
+            "side": "straddles",
+            "tier": "snapshot",
+            "phred_lo": 2.80137,
+            "phred_hi": 2.80194,
+            "phred": null
+          }
+        ],
+        "skipped": "offline",
+        "recorded_at": "2026-12-27T18:59:10Z",
+        "record_unchanged": false,
+        "warnings": [
+          "1 variant(s) sit inside a knot spanning PHRED 2.8016 and were not refined: --offline. That is nobody-asked, not a decision — the local artifact cannot resolve them and nothing was recorded either way."
+        ],
+        "attested": true,
+        "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 offline). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`)."
+      },
+      "attestation_record": [
+        {
+          "check": "variant_impact_agreement",
+          "subjects": 0,
+          "findings": 0,
+          "skipped": "offline",
+          "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and were not refined: --offline. That is nobody-asked, not a decision — the local artifact cannot resolve them and nothing was recorded either way.",
+          "source": "alphagenome_avi",
+          "release": null,
+          "checked_at": "2026-12-27T18:59:10Z",
+          "producer": "just-dna-enricher 0.15.0",
+          "checked_source": "authored",
+          "witness_source": "alphagenome_avi",
+          "independence": "independent",
+          "undecided": null,
+          "drafted_copies": null
+        }
+      ]
+    },
+    "commercial_declaration": {
+      "env": "use=commercial",
+      "answer_is_a_refusal_string": "refused: alphagenome_atlas is AlphaGenome Output Terms of Use (2025-06-25; 2026-10-09 for Output generated from that date), under the AlphaGenome Services Additional Terms and its terms forbid offering the data for sale (https://deepmind.google.com/science/alphagenome/output-terms). A commercial declaration cannot be reconciled with that, so nothing was fetched. Use --use non-commercial if that describes your use."
+    }
+  },
+  "upstream_skip_vocabulary": [
+    "no_client",
+    "no_credential",
+    "no_reference",
+    "not_permitted",
+    "not_requested",
+    "nothing_to_check",
+    "offline",
+    "retired",
+    "tautology",
+    "unreachable",
+    "unsupported"
+  ]
+}

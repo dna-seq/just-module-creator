@@ -1,0 +1,47 @@
+{
+  "probe": "v0.48.66: check_variant_impact's skipped reason with no AlphaGenome key (upstream RM689, our S271)",
+  "when": "2026-12-27T18:43Z",
+  "run": "ALPHAGENOME_API_KEY set to the empty string, use=non_commercial, threshold=2.8016 (straddling), online",
+  "answer": {
+    "spec_dir": "/sources/just-module-creator/assets/avi_knot_straddle",
+    "subjects": 1,
+    "decided": [
+      "rs2151621660"
+    ],
+    "straddling": [
+      "rs2151621660"
+    ],
+    "refined": [],
+    "unanswered": [
+      {
+        "variant": "rs2151621660",
+        "reason": "no_credential"
+      }
+    ],
+    "unanswered_by_reason": {
+      "no_credential": 1
+    },
+    "findings": [],
+    "threshold": 2.8016,
+    "dataset": "2026-08-27",
+    "mode": "best_effort",
+    "sides": [
+      {
+        "variant": "16:53767092 A>G",
+        "side": "straddles",
+        "tier": "snapshot",
+        "phred_lo": 2.80137,
+        "phred_hi": 2.80194,
+        "phred": null
+      }
+    ],
+    "skipped": "no_credential",
+    "recorded_at": "2026-12-27T18:43:24Z",
+    "record_unchanged": false,
+    "warnings": [
+      "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies."
+    ],
+    "attested": true,
+    "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_credential). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`no_credential`): this run was online and no usable `ALPHAGENOME_API_KEY` is set, so the straddling rows were not refined. The record's `detail` keeps upstream's cause."
+  }
+}

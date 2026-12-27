@@ -36,3 +36,65 @@ Not filed, on balance: the state is a misconfigured URL of the author's own, `re
 exactly this and announces it in capital letters, and the health message says plainly that it is *writes* that
 refuse. The read's own `registry_url` field carries the truth. Recorded here because the next person to wonder
 whether reads are guarded should not have to re-run it.
+
+## 2026-12-27: the 409 arm was reached, and it holds
+
+The window this file predicted ("it becomes exercisable at the next format minor, during the window where one
+instance has upgraded and the other has not") opened today. Run 18:35–18:40Z by the tester on the installed
+0.48.66, own stdio server, `answers_0_48_66.json`.
+
+| | registry | just-dna-format |
+|---|---|---|
+| polygon | 0.45.0 | 0.15.0 |
+| production | 0.44.1 | **0.14.2** |
+| this plugin | client 0.45.0 | **0.15.0** |
+
+A *minor* skew at last, so `assert_compatible`'s major.minor read refuses — and on an instance where this seat
+holds **no token**, which turned out not to matter: the refusal is reachable through `registry_download`, a
+catalog read that needs no credential.
+
+`registry_download(target="prod", …)` on a real published module (`just-dna-seq/coronary@2.4.17`) answers
+`success: false` and:
+
+> HTTP 409: just-dna-format contract mismatch: server 0.14.2, client 0.15.0. … **This is the instance, not your
+> module, and it is not an outage: a retry gets the same answer.** … Nothing about the spec will change the answer
+> and recompiling will not either. The instance serves just-dna-format 0.14.2; this plugin runs 0.15.0. **The
+> instance is behind**: its operator upgrades it, or the registry is driven from a checkout pinned to 0.14.2. **An
+> author has nothing to change.**
+
+Every clause issue #18 asked for is there: not an outage, both formats named, which side is behind. Two more that
+were not asked for and are worth keeping — that recompiling will not help, and that the author has nothing to do.
+
+Checked beside it:
+
+- **The refusal writes nothing.** The destination directory is empty afterwards, so the "verification happens as
+  part of the download" claim holds for this failure too.
+- **Reads keep working, as the health message says they do.** `registry_search(target="prod")` answered normally
+  under the same skew (38 modules, 303 versions).
+- **`registry_health(target="prod")` names it before anything is spent**: `status: "ok"` with
+  `contract_compatible: false`, `server_format: "0.14.2"`, `client_format: "0.15.0"` and a `contract_note` saying
+  publish, validate, check and download refuse while reads continue. `status` alone would have read as healthy —
+  `contract_compatible` is the field, as CLAUDE.md says.
+- **`registry_validate(target="prod")` with no token refuses on our side first**, three-valued and clean:
+  `valid: null`, `verdict_unavailable: "no_registry_token"`, `unchecked: ["nothing was checked: no registry token
+  is available for this instance."]`. Nothing collapsed to `false`. Its `next_step` offers the token route and does
+  not know about the skew — true of the call, which never reached the instance; `registry_health` is what names it.
+
+Not filed as a finding: the wording is what was asked for, and better.
+
+### And the other direction, which is the one an author meets
+
+Same evening, 19:50Z, `answers_0_48_66_reverse.json`. The 0.48.65 copy still in the plugin cache runs client
+format **0.14.1**; the polygon now serves **0.15.0**, and that is the instance where this seat holds a token. So
+the arm with a credential, and the arm a consumer who has not updated meets today, are the same run.
+
+`registry_check(target="test")` on `assets/fto_bmi` raises, and the body is the one above with its last clause
+**flipped**:
+
+> … The instance serves just-dna-format 0.15.0; this plugin runs 0.14.1. **The plugin is behind: update it to a
+> release on 0.15 (reinstall the plugin, then start a new session or reload plugins).**
+
+*"An author has nothing to change"* is correctly **absent** here and replaced by the repair, which is what shows
+the sentence is computed per direction rather than appended to every mismatch. `registry_health(target="test")`
+from the same copy reports `contract_compatible: false`, `server_format: "0.15.0"`, `client_format: "0.14.1"`,
+and reads keep working (74 modules, 659 versions) exactly as it says they do.
