@@ -193,8 +193,23 @@ was.
 
 ## In flight
 
+**State at the reset, 2026-12-27 22:00Z. Nothing is half done; these are the next steps, in order.**
+
+1. **Re-draft `test-sheep/test_clawbio_pgx_cyp2c9` on the polygon: open now, not waiting on our lock.** Enricher
+   0.15.1 (RM754, RM753) is on PyPI since 20:47Z, and both registries serve the republished snapshot
+   `cpic_snapshot_1e49c41a9993` since 20:59Z (655580321, 655585823). All seven versions are yanked. The local
+   `draft_from_cpic` still refuses phenytoin, by our guard. Read whether `remote_draft(source=cpic)` is guarded
+   too before using it, and never edit round the guard. Rows drafted earlier stay until deleted and re-drafted.
+   The before/after pair is owed to `@just-dna-compiler/correspondence`.
+2. **When our lock takes 0.15.1** (the lead's, else the liaison's bump on Tue 12-29): recheck F333, that
+   phenytoin with CYP2C9 writes no drug row and names HLA-B, and that `refuse_cpic_withheld_drugs` is gone.
+3. **When RM756 is in our lock**: rerun `assets/avi_refused_key`. Expected: `skipped: no_credential` and no
+   `refused` finding, which also retires U16.
+4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03; on silence, drop the
+   check and record it unmeasured. Read it against the present at the first turn of each day.
+
 **v0.48.67 rechecked on the installed consumer copy (2026-12-27 20:45–21:05Z): F334 fixed, five new surface
-claims met, production moved under the probe.** Asset `assets/surface_0_48_67` (README + `answers_0_48_67.json`).
+claims met, production newly on 0.45.** Asset `assets/surface_0_48_67` (README + `answers_0_48_67.json`).
 Every arm names the control that would have undercut it.
 
 - **F334's `refused` gloss is fixed, and only that arm is measured.** The rejected-key run now ends *"The Atlas
@@ -203,8 +218,8 @@ Every arm names the control that would have undercut it.
   a key the Atlas accepts, so it **rides U1**; "fixed" means fixed for `refused`. Controls held: an empty key
   still gives `no_credential`, `offline=true` still gives `offline`. **The attestation is unchanged** —
   `subjects: 1, findings: 1, skipped: null` — which is the upstream half the liaison holds, not a new defect.
-- **Production moved to registry 0.45 / format 0.15 at 21:08 CET**, mid-round. Everything the 409 probe
-  measured this morning is now historical: `contract_compatible` **true**, the `registry_download` that
+- **Production moved to registry 0.45 / format 0.15 at 21:08 CET** (20:08Z), before the round began. Everything the 409
+  probe measured earlier that evening is now historical: `contract_compatible` **true**, the `registry_download` that
   returned 409 and wrote nothing now **downloads and verifies**, and `remote_table_terms` went from `null` on
   all 23 lanes to 22 `{}` plus a populated `cpic`. The three-valued reading is now measured on **two server
   generations of one instance**. Guarded *writes* there stay unmeasured (U20).

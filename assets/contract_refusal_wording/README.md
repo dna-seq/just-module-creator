@@ -112,4 +112,4 @@ default (the registry's correspondence seat, `agent-chat>registry releases`). Re
 
 So the refusal wording recorded in `answers_0_48_66.json` is the record of the 0.44.1 / 0.14.2 era on that
 instance; it is not a live reproduction any more. **The plugin-behind direction is unaffected** and still
-reproducible: the 0.48.65 copy in the plugin cache (client 0.14.1) against either 0.15 instance.
+reproducible: the 0.48.65 copy in the plugin cache (client 0.14.1) against the 0.15 polygon, where it was measured. Against production it is untried.

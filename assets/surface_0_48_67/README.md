@@ -27,12 +27,14 @@ still records `skipped: "offline"`. The three reasons still discriminate, so the
 not a rename.
 
 **The upstream half is untouched, as expected.** The attestation this run writes still reads
-`subjects: 1, findings: 1, skipped: null, detail: "1 refused: rs2151621660"` — a check that compared nothing,
-published as one that ran over a subject. That is the vocabulary gap the liaison holds, not a new defect here.
+`subjects: 1, findings: 1, skipped: null, detail: "1 refused: rs2151621660"`.
+That is the upstream half, filed as S285 and accepted as RM756: stop at the first rejected key and record
+`no_credential`. Upstream's correction: `subjects: 1` is the snapshot leg's local comparison, so the run did
+compare something; it is the Atlas leg that looked at nothing.
 
-## 2. Production moved to registry 0.45 / format 0.15 while this ran
+## 2. Production moved to registry 0.45 / format 0.15 shortly before this ran
 
-At 21:08 CET the person moved production (the registry's correspondence seat announced it). Everything the
+At 21:08 CET (20:08Z, before the first call here at 20:45Z) the person moved production (the registry's correspondence seat announced it). Everything the
 409-refusal probe measured on 2026-12-27 against the 0.44.1 / 0.14.2 instance is now **historical**:
 
 | | 0.44.1 production, 19:00Z | 0.45.0 production, 20:50Z |
@@ -70,9 +72,9 @@ On a copy whose spec has an unclosed quote:
 
 `compare_modules` with one broken side still compares the rows (7 licensing rows unchanged) and reports
 `content: "unknown"` with `left_content_signature: null` — **a broken side never reads as "no difference"**.
-0.48.67 adds two `unknown` entries 0.48.66 did not have: one saying the rows are compared without `defaults:`
-folded in, so a value moved into or out of `defaults:` reads as a change there, and one saying the content
-verdict is unknown rather than moved.
+0.48.67 adds one `unknown` entry 0.48.66 did not have, saying the rows are compared without `defaults:`
+folded in, so a value moved into or out of `defaults:` reads as a change there. The entry saying the content
+verdict is unknown rather than moved was already in 0.48.66.
 
 ## 5. `check_pgx` names `pharmvar=false` only where it works — and it does work
 
