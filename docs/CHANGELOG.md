@@ -5,6 +5,28 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The CPIC phenytoin guard is gone: enricher 0.15.1 fixes it at the source** (upstream RM754 and
+  RM753; our F333). `draft_from_cpic` and `remote_draft(source="cpic")` no longer refuse phenytoin or
+  fosphenytoin: the drafter writes no drug row for a recommendation CPIC keys on two genes and names
+  the partner gene in `warnings`. Measured on this lock: 0 rows for both drugs live and from either
+  CPIC snapshot, celecoxib unchanged. RM753 with it, live drafts work again — CYP2C9/celecoxib and
+  CYP2D6/tamoxifen write rows where about two drugs in three used to fail.
+- **A module drafted before that fix keeps its rows, and now something says so (F335).** A draft only
+  appends, so re-drafting a module holding the old phenytoin rows leaves every one, and no upstream
+  check names them. `lint_rows` and `validate_module` warn, per gene and drug, when a `diplotypes.csv`
+  conclusion gives advice naming an allele of a gene the row does not carry. Read off the prose, not
+  off a CPIC lane: a lane built before the fix answers "no partner gene" for exactly those rows, so the
+  source would agree with itself. It asks rather than convicts — a row that only mentions the other
+  gene is kept. `SYMPTOMS.md`, `module-draft`, `module-refresh` and `module-curate` teach delete, then
+  re-draft.
+- **`prune_rows` can keep the rows whose key cell is empty.** With `key_column`, `""` in `keep` names
+  them instead of being dropped from the list in silence; an unmatched `""` is shown as `""` in the
+  refusal rather than printed as nothing. On the measured module, trimming by drug took the 6 phenotype
+  rows along with the 12 phenytoin ones.
+- **Both adoption ledgers read at what the lock installs**: `INTEGRATION_0_15.md` at `v0.15.1`, its
+  first patch accounted for row by row, and `REGISTRY_0_45.md` with production on registry 0.45 since
+  2026-12-27 21:08 CET. Both exit 0.
+
 ## [0.48.67] — 2026-12-27
 
 - **The just-dna 0.15 and registry 0.45 adoption, built whole (RM187).** Both ledgers,
