@@ -185,6 +185,25 @@ was.
 
 ## In flight
 
+**v0.48.65 rechecked: F333's guard holds on both routes, with the control (2026-12-27 17:26-17:35Z).**
+Installed 0.48.65, offline for the local route, polygon for the remote one.
+
+- **Both routes refuse, before writing or uploading.** `draft_from_cpic` on phenytoin and on fosphenytoin
+  writes **nothing at all** — the spec directory stays empty — and `remote_draft(source="cpic")` refuses in
+  **7 seconds**, locally, with our own words rather than a server 4xx. The message names the cause: the
+  drafter drops CPIC's HLA-B condition, *"so it would write 'No adjustments needed' (strong) where CPIC says
+  not to use the drug for HLA-B\*15:02 carriers"*, and adds that the published snapshot has the same fault,
+  **so offline does not avoid it**.
+- **The control is what makes the refusal honest**: celecoxib on the same gene still drafts, 2,850 rows. The
+  block is drug-scoped, not a blanket stop on CPIC, which is the way it could have been wrong.
+- **The documentation half holds**: `SYMPTOMS.md` carries the message with its cause, and tells an author
+  that **a phenytoin row a module already carries has the same fault and wants re-drafting under 0.15.1
+  before publishing** — which is the part that reaches modules already written, not just new drafts.
+- **The rehearsal question answered itself in timing.** Upstream asks for `test-sheep/test_clawbio_pgx_cyp2c9`
+  to be withdrawn or re-drafted **after 0.15.1**, and says plainly that nothing is asked tonight. So the fork
+  I put to the person is no longer urgent: re-drafting under 0.15.1 gets both halves at once, which neither
+  option gave on its own. **Still nothing deleted.**
+
 **F333 filed: the phenytoin draft reproduced on our own surface (2026-12-27 16:53-17:05Z).** The liaison
 relayed upstream's RM754; my job was to show it on the shipped product rather than pass the claim on, and it
 reproduces worse than the relay reads.
