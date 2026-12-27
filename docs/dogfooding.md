@@ -14,6 +14,35 @@ is usable, and what is missing.
 
 ---
 
+## F333 — a CYP2C9 phenytoin draft says "no adjustments needed" at `strong` and never mentions HLA-B
+
+**Found:** 2026-12-27 16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), offline ·
+**Severity:** high (the drafted cells are clinical guidance, and the omission is a contraindication) ·
+**Status:** open — the root fault is upstream's **RM754**, filed by the liaison; **ours is the silence**.
+Asset `assets/cpic_phenytoin_hla_gap`, answers in `answers_0_48_64.json`.
+
+`draft_from_cpic(gene="CYP2C9", drugs=["phenytoin"])` writes **8,550 diplotype rows, 5,700 of them
+phenytoin**, of which six conclude *"Normal phenytoin metabolism No adjustments needed from typical dosing
+strategies"* at `recommendation_strength: strong`, for `*1/*1` and `*1/*9`. **No row of any table names an
+HLA gene**, so CPIC's contraindication of phenytoin for HLA-B\*15:02 carriers is nowhere in the draft. For
+the commonest diplotype the module would say, strongly, that nothing needs adjusting.
+
+**Upstream's half is filed** (RM754, high): the CPIC draft counts genes from `phenotypes`, which omits HLA
+genes, so the contraindication is dropped at the source and the published snapshot carries the same hole.
+Their ask until 0.15.1: draft and publish no phenytoin or fosphenytoin rows from CPIC.
+
+**Ours is that the surface reaches it and says nothing.** `module-draft`'s guide tells an author HLA-A and
+HLA-B draft as `allele_function.csv` rows — true when those genes are drafted — and nothing anywhere says a
+single drug's guidance can span genes, so a gene-scoped draft that omits half a guideline reads as complete.
+That is the signature this file exists for: the surface names a thing it cannot do.
+
+**Two things this does not settle.** Which other drugs span genes the same way (fosphenytoin is named beside
+phenytoin upstream; no sweep has been run here). And what becomes of the polygon rehearsal
+`test-sheep/test_clawbio_pgx_cyp2c9@0.1.0`, which the liaison reports carries 12 such rows: it is this seat's
+rehearsal, published, `test-`prefixed — **nothing deleted, the call put to the person.**
+
+---
+
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

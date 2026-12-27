@@ -1,0 +1,62 @@
+{
+  "what": "What draft_from_cpic writes for CYP2C9 + phenytoin on the shipped surface, and what it leaves out.",
+  "measured": "2026-12-27T16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), own stdio server, local cpic snapshot, offline",
+  "call": "draft_from_cpic(spec_dir=..., gene=\"CYP2C9\", use=\"non-commercial\", drugs=[\"phenytoin\"])",
+  "what_was_drafted": {
+    "diplotype_rows": 8550,
+    "phenytoin_rows": 5700,
+    "genes_present": [
+      "CYP2C9"
+    ],
+    "rows_naming_an_HLA_gene": 0,
+    "allele_function_rows": 94,
+    "haplotype_rows": 187
+  },
+  "the_rows_that_matter": [
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*1/*1",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT naive",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*1/*1",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT use >3mos",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*1/*9",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT naive",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*1/*9",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT use >3mos",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*9/*9",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT naive",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*9/*9",
+      "recommendation_strength": "strong",
+      "clinical_context": "PHT use >3mos",
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+    }
+  ],
+  "what_is_absent": "any row, in any table, carrying CPIC's phenytoin contraindication for HLA-B*15:02 carriers. The draft is gene-scoped, so a CYP2C9 draft cannot reach it - and nothing in the answer says a second gene carries guidance for this drug.",
+  "upstream": "compiler RM754 (high): a CPIC draft counts genes from `phenotypes`, which omits HLA genes, so the contraindication is dropped at the source too; the published cpic snapshot has it. Upstream's ask until 0.15.1 is to draft and publish no phenytoin or fosphenytoin rows from CPIC.",
+  "ours": "our surface reaches it and says nothing. module-draft's GUIDE says HLA-A/HLA-B draft as allele_function.csv rows, which is true when those genes are drafted and gives no hint that a drug's guidance can span genes."
+}

@@ -185,6 +185,23 @@ was.
 
 ## In flight
 
+**F333 filed: the phenytoin draft reproduced on our own surface (2026-12-27 16:53-17:05Z).** The liaison
+relayed upstream's RM754; my job was to show it on the shipped product rather than pass the claim on, and it
+reproduces worse than the relay reads.
+
+- **8,550 diplotype rows, 5,700 phenytoin, zero naming an HLA gene**, and six concluding *"No adjustments
+  needed from typical dosing strategies"* at `recommendation_strength: strong` for `*1/*1` and `*1/*9`. The
+  draft reads as "phenytoin, covered" while CPIC's contraindication for HLA-B\*15:02 carriers is absent.
+- **The split matters and I kept it**: the root fault is upstream's and already filed (RM754); **ours is the
+  silence** — `module-draft` says HLA-A/HLA-B draft as `allele_function.csv` rows, true when those genes are
+  drafted, and nothing says a drug's guidance can span genes, so a gene-scoped draft that omits half a
+  guideline looks complete.
+- **Nothing deleted.** The polygon rehearsal `test-sheep/test_clawbio_pgx_cyp2c9@0.1.0` is this seat's and
+  carries 12 such rows. It is a real fork — delete and lose a reproduction of the very defect, or leave
+  wrong clinical guidance published even behind a `test-` prefix — so it goes to the person, who is back.
+- **Severity high, which is a first for this seat's own filings**: the drafted cells are clinical guidance
+  and what is missing is a contraindication, so the usual "low, it is only wording" does not apply.
+
 **Probing resumed; the live skew is a patch skew, and a real check passes across it
 (2026-12-27 04:21Z).** Installed 0.48.64, polygon on registry 0.44.1.
 
