@@ -125,7 +125,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 | id | the item | waits on | why it is not merely undone |
 |---|---|---|---|
-| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` — **0.48.63 does not unblock it**: the new `use` gate adds a *keyless* refusal (`not_permitted`), which is a skip, and `ran()` is still only reached by a real Atlas call | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
+| **U1** | S256's `variant_impact` `ran()` arm | an `ALPHAGENOME_API_KEY` **the Atlas accepts**. Refined 2026-12-27: a key it *rejects* is measured (F334) and writes `skipped: null, subjects: 1, findings: 1` — a record that reads as having run while nothing was compared, so it is **not** the `ran()` this waits on — **0.48.63 does not unblock it**: the new `use` gate adds a *keyless* refusal (`not_permitted`), which is a skip, and `ran()` is still only reached by a real Atlas call | Every skip arm is measured. The 0.48.59 control (enricher 0.13.0) writes byte-identical `detail` strings, so RM662's fix cannot be read off a skip: only the `ran()` records it guards would show it. |
 | **U2** | the gnomAD live leg answering `open: true` | the registry operator (`REGISTRY_HINT_ALLOW_GNOMAD`) | Not ours to open. Re-read **2026-12-25 17:05Z**: still `open: false`, same reason; `alphagenome` open. |
 | **U3** | the registry `stale` lane state | a lane whose snapshot no longer matches its **parents** | **Not** `release_differs`, which is measured (four lanes, 2026-12-25). Upstream's `LaneStatus.stale` is a different state and I nearly logged it as closed. |
 | **U4** | `verify_caches`' **manifest** route, `differs` arm | a way to alter one byte of a 27 GB Ensembl lane | The *path* route's `differs` is measured by copy-and-flip; that does not scale here, and the manifest route supplies the reference differently (entry `size` + `sha256`), so the measured arm does not stand in for it. |
@@ -138,6 +138,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
 | **U13** | `drafted_from: null` (nobody can say) | a published module whose drafter cannot name its source | Three of the four states are read live on the polygon (`dataset` populated, `dataset: null`, `[]`); only this one has no live example. `assets/registry_0_43_live`. |
 | **U14** | the dry run's `subjects: 0` sentence (0.48.66, enricher RM686) | a module whose always-run tier considers **no** variant *and* reports `subjects` as `0` rather than `null` | `registry_check` on the `hirisplex` reference example — `variant_count: 0`, `unresolved_causes: {}` — did **not** produce it, and the dry run does not expose `subjects`, so from outside there is no telling whether the tier counted something or reported `null` (*"not counted, and says nothing"*). Not a finding: both readings are the documented behaviour. The claim stays unverified until a module makes the number 0. |
+| **U15** | `check_variant_impact`'s **`unreachable`** arm (0.48.66, RM711) | a handshake that fails while building the client — `new_atlas_client` raising `ExpressionUnavailable` | A **rejected key does not reach it**: `atlas_absence()` only reads whether the variable is set, the client builds, and the refusal arrives per request as a finding (F334). Upstream's own gloss rules the substitute out — `unreachable` is *"the source was asked and never answered (a failed request, not a no)"*. Reaching it means breaking name resolution for the probe's process, which is the kind of workaround this seat does not run silently. |
 
 **Closed, keeping their ids:**
 
@@ -241,12 +242,11 @@ Installed 0.48.65, offline for the local route, polygon for the remote one.
   drafter drops CPIC's HLA-B condition, *"so it would write 'No adjustments needed' (strong) where CPIC says
   not to use the drug for HLA-B\*15:02 carriers"*, and adds that the published snapshot has the same fault,
   **so offline does not avoid it**.
-- **The control is what makes the refusal honest**: celecoxib on the same gene still drafts. The block is
-  drug-scoped, not a blanket stop on CPIC, which is the way it could have been wrong. **The "2,850 rows"
-  written here first was one arm of the answer**, corrected 2026-12-27: the draft writes **5,700**
-  `diplotypes.csv` rows — 2,850 carrying no drug (the phenotype rows CPIC gives whatever the drug) and 2,850
-  celecoxib. Re-measured on the 0.48.65 copy the same day: identical, so nothing moved across the floor bump
-  and the first number was my own mis-read, not a change.
+- **The control is what makes the refusal honest**: celecoxib on the same gene still drafts, **2,850
+  celecoxib-naming rows of 5,700** (the other 2,850 carry no drug: the phenotype rows CPIC gives whatever the
+  drug, the same convention as F333's "8,550 rows, 5,700 phenytoin"). The block is drug-scoped, not a blanket
+  stop on CPIC, which is the way it could have been wrong. Re-measured on the 0.48.65 copy on 2026-12-27:
+  byte-identical, so nothing moved across the floor bump.
 - **The documentation half holds**: `SYMPTOMS.md` carries the message with its cause, and tells an author
   that **a phenytoin row a module already carries has the same fault and wants re-drafting under 0.15.1
   before publishing** — which is the part that reaches modules already written, not just new drafts.
@@ -254,6 +254,14 @@ Installed 0.48.65, offline for the local route, polygon for the remote one.
   to be withdrawn or re-drafted **after 0.15.1**, and says plainly that nothing is asked tonight. So the fork
   I put to the person is no longer urgent: re-drafting under 0.15.1 gets both halves at once, which neither
   option gave on its own. **Still nothing deleted.**
+- **Corrected 2026-12-27 20:1xZ, read from the polygon rather than from this note.** All **seven** versions of
+  `test-sheep/test_clawbio_pgx_cyp2c9` are **yanked** — `latest_version: null`, and they are the only seven
+  yanks on the whole polygon — which the lead did and recorded (`LEAD_NOTES.md`: *"all seven versions yanked
+  (reversible). Delete vs re-draft after 0.15.1 put to the person (default: re-draft after 0.15.1)"*). So the
+  withdrawal upstream asked for **is in effect**, by the reversible route, and my own wording to their
+  correspondence seat — *"re-drafted, not withdrawn"* — reads as if nothing had moved. Nothing is deleted, the
+  default is unchanged, and the re-draft after 0.15.1 now means unyanking or publishing a fresh version. Told
+  them once; the lesson is the one that bit me before: **the live state, not my own note, is the source.**
 
 **F333 filed: the phenytoin draft reproduced on our own surface (2026-12-27 16:53-17:05Z).** The liaison
 relayed upstream's RM754; my job was to show it on the shipped product rather than pass the claim on, and it

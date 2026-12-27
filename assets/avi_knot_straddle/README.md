@@ -68,3 +68,26 @@ the `--offline` one above are the check needs egress and the run had none"*. The
 network problem that does not exist"*, which is the reading this record invites. That is upstream's call to
 revisit, not ours; the liaison holds it. Ours is the sentence: our `next_step` repeats the typed key while our
 own `unanswered_by_reason` in the same answer says `no_client`.
+
+## 2026-12-27, 0.48.66: the table above is the 0.13/0.14 era, and the committed `verification.json` has moved
+
+Upstream's S271 was accepted as RM689 and shipped in just-dna 0.15.0, which is in our lock from plugin 0.48.66.
+The "no key" column above says the record's `skipped` was **`offline`** and `unanswered_by_reason` said
+`no_client`; both are now wrong as a description of the current release, and are kept because they are what the
+finding was filed against.
+
+Measured 18:43Z on the installed 0.48.66 (`answers_0_48_66.json`), `ALPHAGENOME_API_KEY` set to the empty string,
+`use="non_commercial"`, threshold 2.8016:
+
+| | then (0.13.1) | now (0.15.0) |
+|---|---|---|
+| `unanswered_by_reason` | `{"no_client": 1}` | `{"no_credential": 1}` |
+| record `skipped` | `offline` | **`no_credential`** |
+| record `detail` | "… no Atlas client was supplied. Pass an `ALPHAGENOME_API_KEY` …" | "… no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies." |
+
+This asset's committed `verification.json` carries the new record, because the probe ran against the asset
+itself; the probes after it each ran on a copy. The `offline` arm was re-measured the same evening and still
+records `offline` — *"nobody-asked, not a decision"* — so the new member is an addition, not a rename.
+
+**A third cause has no member at all**, and it is F334: a key the Atlas *rejects* is not a skip but a per-row
+finding (`kind: "refused"`), with `skipped: null`. See `assets/avi_refused_key`.

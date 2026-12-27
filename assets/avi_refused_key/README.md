@@ -51,3 +51,19 @@ runs compared nothing, and this one publishes as a check that ran over one subje
 **none of them is "the service answered and refused the credential"**. `unreachable` is a transport failure, so
 it would not be honest either. That is a vocabulary gap of the same shape as S271, which upstream accepted as
 RM689; it is asked, not asserted.
+
+## Whose classification it is
+
+Our client factory (`checks.py`, `_atlas`) decides three keys, all of them *before* a request is made:
+`no_credential` when `atlas_absence()` finds the variable unset, `unreachable` when `new_atlas_client` raises
+while **building** the client, `no_client` when it returns `None`. A key that is present but invalid passes all
+three — the variable is set, the client builds — so the rejection arrives inside upstream's per-request path and
+becomes a finding rather than a skip. The gloss settles the substitutes: `no_credential` is *"the check needs a
+credential the run did not supply"*, and one was supplied; `unreachable` is *"the source was asked and never
+answered (**a failed request, not a no**)"*, and it answered with a no.
+
+That also means **this probe did not reach the `unreachable` arm** that 0.48.66's changelog names, which needs a
+handshake that fails while the client is built. Recorded as U15 rather than claimed.
+
+The sentence in `next_step` is ours either way: it is emitted on `if report.findings:` and names `ref_mismatch`
+without reading `kind`.

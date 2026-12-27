@@ -245,6 +245,14 @@ any handshake with the Atlas terms and the repair.
 
 **Upstream's half, asked not asserted** (to the liaison, with the measurement): the attestation for the rejected
 key reads `subjects: 1, findings: 1, skipped: null`, where the no-key arm reads `subjects: 0, findings: 0,
-skipped: "no_credential"`. Both compared nothing. `VALID_VERIFICATION_SKIPS`'s eleven members hold no "the
-service answered and refused the credential" — `unreachable` is a transport failure — which is the gap S271 had
-for the keyless arm, accepted as RM689.
+skipped: "no_credential"`. Both compared nothing, and the first publishes as a check that ran over one subject.
+
+**Whose classification it is, read rather than assumed.** Our client factory (`checks.py`, `_atlas`) decides
+only three keys, and all three are decided *before* a request: `no_credential` when `atlas_absence()` finds the
+variable unset, `unreachable` when `new_atlas_client` raises while **building** the client, `no_client` when it
+returns `None`. A key that is present but invalid passes all three — the variable is set, the client builds —
+and the rejection arrives inside upstream's per-request path, where it becomes a finding rather than a skip. So
+the record is upstream's to classify, and the vocabulary has no member for it: `no_credential` is *"the check
+needs a credential the run did not supply"* (one was supplied) and `unreachable` is *"the source was asked and
+never answered (**a failed request, not a no**)"* (it answered, with a no). The parenthetical rules out the
+substitute explicitly. Same shape as S271, which upstream accepted as RM689 for the keyless arm.
