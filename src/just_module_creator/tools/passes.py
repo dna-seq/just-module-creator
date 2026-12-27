@@ -183,7 +183,6 @@ from just_module_creator.tools._shared import (
     narrate,
     normalize_declared_use,
     offline_for,
-    refuse_cpic_withheld_drugs,
     resolve_dir,
     resolve_source,
     supplementary_cache_dir,
@@ -2022,8 +2021,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         every clinical context is drafted and kept apart by `clinical_context`, so the
         consumer picks at query time. `population` narrows that to one context, and is
         refused without `drugs`. A drug or population CPIC does not publish drafts no
-        recommendation and is named in `warnings`. Phenytoin and fosphenytoin are
-        refused until just-dna 0.15.1: upstream's drafter drops their HLA-B condition (RM754).
+        recommendation and is named in `warnings`, and so does one CPIC keys on
+        this gene and another together (phenytoin: CYP2C9 and HLA-B). Rows an earlier draft
+        left for such a drug stay: delete them first, since a draft only appends.
 
         **Budget: a whole-source draft, not one question.** It pulls every allele
         CPIC publishes for the gene and writes three tables from it, so the work
@@ -2042,7 +2042,6 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `seqrepo+https://` service, as `enrich_module` takes it, is read online only.
         """
         declared = _check_use(use)
-        refuse_cpic_withheld_drugs(drugs)
         # Upstream reads `population` inside each drug's recommendations, so with no drug it is
         # dropped in silence, a typo included (F279).
         if population is not None and not drugs:

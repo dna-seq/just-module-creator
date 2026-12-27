@@ -3795,8 +3795,8 @@ class PruneResult(BaseModel):
     blank_key_rows: int = Field(
         default=0,
         description=(
-            "With `key_column`: dropped rows with an empty key cell. No keep-list can name "
-            "them, so they go; counted apart in case that was not what the list meant."
+            "With `key_column`: dropped rows with an empty key cell. Put `\"\"` in `keep` to "
+            "keep them; counted apart in case dropping them was not what the list meant."
         ),
     )
     unkeyed_kept: int = Field(

@@ -6,6 +6,28 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F335 — `SYMPTOMS.md` tells an author to repair an old phenytoin row by re-drafting, and a re-draft leaves the row in place
+
+**Found:** 2026-12-27, tester, plugin 0.48.67 (installed copy, enricher 0.15.0), own stdio server, preparing the
+`test_clawbio_pgx_cyp2c9` re-draft · **Severity:** high (the rows left are F333's: clinical guidance without its
+contraindication) · **Status:** fixed here in the 0.15.1 adoption: enricher 0.15.1 drafts no row for a two-gene recommendation and the hand guard is gone; `lint_rows`/`validate_module` warn on a kept row whose advice names another gene's allele (authored_checks.other_gene_advice_findings), SYMPTOMS, module-draft, module-refresh and module-curate teach delete-then-re-draft, and `prune_rows` keeps the rows naming no drug when `keep` holds `""`; tests/test_f335_withdrawn_rows.py ·
+change that takes enricher 0.15.1 and drops the guard. Asset `assets/cpic_redraft_keeps_withdrawn_rows`.
+
+`SYMPTOMS.md`: *"A phenytoin row a module already carries from CPIC has the same fault: re-draft it under 0.15.1 before
+publishing."* `module-refresh` says the opposite of what that needs: *"A re-draft appends and reports; it never
+rewrites."* Upstream's text has both steps: a module holding such rows *"keeps
+them, since drafting appends: delete those rows and re-draft"* (`INTEGRATION_0_15.md` at `v0.15.1`); ours dropped the
+deletion. On a copy of the 2026-09-20 module, an in-place draft of its five other drugs answered `added: 0`,
+`already_present: 36` and left all 12 phenytoin rows without a word. Strict validate and strict compile pass on that
+module, and neither they nor `audit_module`, `review_queue` or `trace_module` names the rows. The `SYMPTOMS.md`
+entry is keyed on the refusal, so an author meets it only by asking to draft phenytoin again. Not run: phenytoin under
+0.15.1, which the guard refuses here.
+
+`prune_rows` is the only tool that removes them, and it takes good rows along: keyed on `drug`, a keep-list of the five
+drugs drops 18 rows, the 12 and the 6 phenotype rows whose `drug` is blank. That limit is documented, but a `""` in
+`keep` is discarded silently and is missing from `unmatched_keep`. A draft into an empty directory works: 36 rows, cell
+for cell the old table without phenytoin.
+
 ## F334 — `check_variant_impact`'s `next_step` explains every finding as a `ref_mismatch`, including a rejected API key
 
 **Found:** 2026-12-27, tester, plugin 0.48.66 (enricher 0.15.0), own stdio server, while rechecking the release ·
@@ -46,7 +68,8 @@ substitute explicitly. Same shape as S271, which upstream accepted as RM689 for 
 
 **Found:** 2026-12-27 16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), offline ·
 **Severity:** high (the drafted cells are clinical guidance, and the omission is a contraindication) ·
-**Status:** fixed in 0.48.65 (1bcdfcd2): draft_from_cpic and remote_draft(source=cpic) refuse phenytoin and fosphenytoin until just-dna 0.15.1; SYMPTOMS.md and module-draft say why and that one drug's guidance can span genes. Upstream's half is RM754 (row in just-dna-format-pending-fixes.md); the guard comes out once 0.15.1 is in our lock. The polygon rehearsal is yanked (all seven versions); delete or re-draft is the person's.
+**Status:** fixed in 0.48.65 (1bcdfcd2): draft_from_cpic and remote_draft(source=cpic) refuse phenytoin and fosphenytoin until just-dna 0.15.1; SYMPTOMS.md and module-draft say why and that one drug's guidance can span genes. Upstream's half, RM754, is released in enricher 0.15.1 and in our lock from 0.48.68: the guard is gone, the drafter
+itself writes no row for a recommendation CPIC keys on two genes, and the rows an earlier draft left are F335's. The polygon rehearsal is yanked (all seven versions); delete or re-draft is the person's.
 Asset `assets/cpic_phenytoin_hla_gap`, answers in `answers_0_48_64.json`.
 
 `draft_from_cpic(gene="CYP2C9", drugs=["phenytoin"])` writes **8,550 diplotype rows, 5,700 of them

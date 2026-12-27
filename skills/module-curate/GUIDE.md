@@ -365,7 +365,8 @@ with no rsID (the key `validate_module` prints; a ClinVar draft writes indels an
 this way). One list may mix both. Name an allele, not a position: a `chrom:start:ref` that reaches two
 alleles is refused with the alleles listed, because which one you meant is your call. A value that
 matches no row refuses too, since the likeliest cause is a typo that would drop the row it meant.
-`key_column` matches one named column instead, for a table that carries no variant.
+`key_column` matches one named column instead, for a table that carries no variant. Rows whose cell in that
+column is empty go too unless `keep` contains `""` (`diplotypes.csv` keyed on `drug`: its phenotype rows name none).
 
 Run it with `dry_run=true` first: it answers the same refusal the real run would, `dropped_keys`
 (`dropped_distinct` counts them all), and `orphaned_studies`, the `studies.csv` rows the trim leaves

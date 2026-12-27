@@ -149,12 +149,13 @@ over rows a change still reaches. `sources.csv` cannot be refreshed: re-run the 
 only when rows were actually added; running `record_source_terms` twice against one spec directory
 gives a byte-identical file.
 
-**And a drafter fix does not reach a module already drafted.** This is the trap, and the two shapes
-need opposite remediations:
+**And a drafter fix does not reach a module already drafted.** This is the trap, and the shapes
+need different remediations:
 
 | The old bug | A plain re-run | What you must do |
 |---|---|---|
 | **skipped** rows | converges exactly — the skipped rows are simply added | re-run, and you are done |
+| **wrote** rows the fixed drafter **no longer writes** (phenytoin from CPIC, before enricher 0.15.1) | adds nothing and **leaves every one of them** | delete them (`prune_rows`), then re-run |
 | **wrote** rows under an identity that has since **moved** | restores the lost records and **leaves the collapsed ones beside them** | re-run, then delete the stale rows by hand |
 
 Measured on MLH1 after enricher 0.6.3: the ClinVar fix moved identities → **0 missing, 31 stale**; the

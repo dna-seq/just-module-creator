@@ -67,7 +67,7 @@ def _prune_refusal(
     if unmatched and not allow_unmatched:
         return (
             f"{len(unmatched)} keep value(s) match no row in {table} "
-            f"({', '.join(unmatched[:10])}). A typo there drops the row it meant to "
+            f"({', '.join(v or '\"\"' for v in unmatched[:10])}). A typo there drops the row it "
             "keep. Fix the list, or pass allow_unmatched=true if they are meant to be "
             "absent. Nothing was touched."
         )
@@ -332,7 +332,8 @@ def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServi
         (`allow_unmatched=true` lets the second through); rows naming no variant are
         kept. In a table without `alts` (`studies.csv`) an allele key also matches its
         position, so the list that trimmed `variants.csv` trims its studies.
-        `key_column` matches one column exactly instead, for a table with no identity.
+        `key_column` matches one column exactly instead, for a table with no identity;
+        there `""` in `keep` keeps the rows whose cell is empty, which otherwise go.
 
         `dry_run` writes nothing and answers the same refusal a real run gives.
         Trimming a locus table reports the `studies.csv` rows it orphaned. The old
@@ -362,7 +363,9 @@ def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServi
             reader = csv.DictReader(io.StringIO(text, newline=""))
             header = list(reader.fieldnames or [])
             rows = list(reader)
-            wanted = sorted({k.strip() for k in keep if k.strip()})
+            # `""` is a decision only against a column: there it names the rows whose cell is
+            # empty (F335). An identity list has no such row to name; unkeyed ones are kept.
+            wanted = sorted({k.strip() for k in keep if k.strip() or key_column is not None})
             if key_column is None:
                 if not prune.identity_mode(header):
                     raise ToolError(

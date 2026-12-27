@@ -1,16 +1,16 @@
 # Integration ledger: just-dna-registry 0.45
 
-Read at: `v0.45.0`
+Read at: `v0.45.0` (our lock installs 0.45.1, whose note adds nothing to a consumer: the liaison read its client surface as unchanged, `b4d15c3e`)
 
 Source: `git -C /sources/just-dna-registry show v0.45.0:docs/INTEGRATION_0_45.md`, the release's own tag ("Complete
-for 0.45.0"), which our lock installs (`just-dna-registry` 0.45.0 with the trio at 0.15.0, read by
+for 0.45.0"), which our lock installs (`just-dna-registry` 0.45.1, format and compiler 0.15.0, the enricher 0.15.1, read by
 `importlib.metadata` in the `adopt-0.15` worktree on 2026-12-27). Checked with
 `scripts/integration_ledger.py 0.45 --upstream registry`. The liaison's reading is the 0.45 paragraph in
 `docs/UPSTREAM_REGISTRY.md`.
 
-**Where it runs, as of 2026-12-27 evening:** the polygon serves 0.45.0 / format 0.15.0; production stays on
-0.44.1 / format 0.14 until just-dna-lite 0.3.28 or 2027-01-05 at the latest (the liaison's reading). So a plugin
-on format 0.15 is refused by production on contract-checked calls until production moves.
+**Where it runs, as of 2026-12-27 22:00 CET:** both instances serve registry 0.45 / format 0.15 — production
+moved at 21:08 CET, ahead of the 2027-01-05 ceiling the first reading gave — so contract-checked calls work on
+both and the 409 caveat of 0.48.66 is history. Both serve the republished `cpic` snapshot.
 
 States: **carried** (code, test or skill named), **not ours** (why, or whose), **owed** (what is missing; each names
 RM187). "Pass-through" means a tool hands the registry's answer to the caller whole, so a new field reaches it with
@@ -54,11 +54,11 @@ no code of ours.
 | `/check?variant_impact=true` says it on the allele (RM727) | yes | pass-through | carried |
 | A symbolic deletion's verdict is bound to its allele (RM747) | yes | see the § 1 row | carried there |
 | `gwas-summary-stats` tells a timed-out study from a withdrawn one | yes | pass-through | carried |
-| CPIC's phenytoin defect (RM754) | yes | tools `_shared.refuse_cpic_withheld_drugs`; tests/test_cpic_rm754.py | carried: our guard stays until 0.15.1 is in our lock |
+| CPIC's phenytoin defect (RM754) | yes | the enricher floor `>=0.15.1`; authored_checks.py `other_gene_advice_findings` | carried: fixed upstream in enricher 0.15.1, which our lock installs, and the registry serves the republished `cpic` snapshot; our hand guard is removed |
 | `GET /admin/runs/{id}` `seconds`, `drift_to_read` | no | n/a | not ours: site admins only |
 | "5. Known limits" | yes | rows below | item by item |
-| Draft no phenytoin or fosphenytoin row from CPIC until 0.45.1 (RM754) | yes | `_shared.refuse_cpic_withheld_drugs` | carried |
-| A live CPIC lookup fails for 73 of 109 drugs (RM753); ask with `offline=true` | yes | skills/module-101/references/SYMPTOMS.md (the RM753 entry) | carried until 0.15.1 |
+| Draft no phenytoin or fosphenytoin row from CPIC until 0.45.1 (RM754) | yes | the enricher floor `>=0.15.1` | superseded: the registry republished the `cpic` snapshot on 2026-12-27 (`cpic_snapshot_1e49c41a9993`), so `remote_draft` writes no such row either |
+| A live CPIC lookup fails for 73 of 109 drugs (RM753); ask with `offline=true` | yes | the enricher floor `>=0.15.1` | superseded by enricher 0.15.1, measured live on this lock |
 | A strict publish accepts a deletion stating its rsID and a symbolic allele of its table's length (RM730) | no | n/a | not ours: upstream's acceptance; nothing of ours refuses it |
 | After a species pass, a disagreeing reference base is told only in the server's log (RM700, RM731 for 0.16) | yes | skills/module-enrich/GUIDE.md (the RM700 sentence names RM731) | carried |
 | After the sweep a module may have moved one PATCH: RM707's off-primary placements gone, or RM643's `resolution.csv` re-read; `content_signature` does not move | yes | `compare_to_published` reads `content_signature` beside `artifact_digest` | carried: the comparison already tells a sweep from an author's change |
