@@ -4,6 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-27 ~21:20 UTC+1 (october lead, session 78fd7410), the person away:**
+
+- **RM187 done: 0.48.67 released** (tag `v0.48.67` on `02beefa8`, RM187 out in `a9d415e9`; log `data/interim/release_0.48.67.log`, started
+  20:16 UTC on `1c1f245c`, suite green, polygon rehearsal true, installed compile strict). Both ledgers exit 0 with the widened owed match
+  (`integration_ledger.py` now counts "owed there"/"owed above" state cells). Commits: `acde2b4e` (the 14 rows),
+  `005ea6a2` (a fresh auditor's findings), `1c1f245c` (two 0.44 description pins moved). Announced 655576147
+  (tester rechecks F334 and the new surface). Worktree `.worktrees/adopt-0.15` unlocked. Kit pin v0.8.25 is held
+  for the daily batch (2026-12-28 05:16 CET); the watchdog moves and tells.
+- **Next, `unattended`**: 0.15.1 (RM753/RM754) once on PyPI: raise the lock and take out
+  `_shared.refuse_cpic_withheld_drugs`, `tests/test_cpic_rm754.py`, the SYMPTOMS RM754/RM753 entries and the
+  module-draft sentence (keep "one drug's guidance can span genes"). Then the yanked polygon rehearsal
+  `test-sheep/test_clawbio_pgx_cyp2c9`: re-draft (default) unless the person says delete; read the tester's
+  correction 655558916 first. Roadmap otherwise has no lead item.
+- **Production moved to registry 0.45 / format 0.15 at 21:08 CET** (the person's decision, registry
+  correspondence 655569989): the 409 caveat of 0.48.66 is gone; guarded calls on prod work from 0.48.66 on.
+- **0.15.1 still not on PyPI (checked ~20:40 UTC)**: the RM754 guard stays.
+- Not run: a real cancellation of `enrich_gwas_summary_stats` (stop event wired, untested).
+
 **State at 2026-12-27 ~22:45 CET (october lead, session 7c67e8bb), the person away:**
 
 - **RM187, the 0.15 / registry 0.45 adoption, building on branch `adopt-0.15`** (worktree `.worktrees/adopt-0.15`,
