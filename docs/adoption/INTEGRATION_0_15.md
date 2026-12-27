@@ -1,11 +1,11 @@
 # Integration ledger: just-dna 0.15
 
-Read at: `v0.15.0`
+Read at: `v0.15.1`
 
 Source: `git -C /sources/just-dna-compiler show v0.15.0:docs/INTEGRATION_0_15.md` (270 lines), titled "Integrating
 0.15 — what changed against the 0.14 surfaces". Lock on branch `adopt-0.15`: format, compiler and enricher 0.15.0
-(floors `>=0.15.0,<0.16`), registry 0.45.0, read by `importlib.metadata` in the worktree's `.venv`
-(`.venv/lib/python3.14/site-packages/`) on 2026-12-27. 0.15.1 (RM753, RM754) is not on PyPI at this reading.
+(floors `>=0.15.0,<0.16`; the enricher `>=0.15.1`, where RM753 and RM754 landed), registry 0.45.1, read by
+`importlib.metadata` in the worktree's `.venv` (`.venv/lib/python3.14/site-packages/`) on 2026-12-27.
 The floors themselves landed in `0cbee744` (released as 0.48.66, not called adopted).
 
 States: carried (where it lives), not ours (whose, why), or owed (what is missing; each names RM187, the roadmap
@@ -89,6 +89,15 @@ item that builds the rest of this adoption).
 | RM713 (no-integration: printed lists only) | no | n/a | not ours: upstream says no surface moved |
 | RM718 (no-integration: same SQL from the key registry) | no | n/a | not ours: no answer moves |
 | RM709 (no-integration: canceled) | no | n/a | not ours |
+| "0.15.1, the first patch (2026-12-27)" | yes | rows below | item by item |
+| 0.15.1: the enricher alone moves; no `RELEASE_RECORDS` entry, no closed member, no reader break | yes | pyproject.toml (the enricher floor `>=0.15.1`; format and compiler stay `>=0.15.0`) | carried |
+| 0.15.1: `CpicClient.recommendation_scope`, `CpicSnapshotClient.recommendation_scope` | no | n/a | not ours: the drafter calls it. A snapshot built before the fix answers "no partner gene" for the very rows the fix is about, so no check of ours may key on it |
+| 0.15.1 RM754: a CYP2C9-and-HLA-B recommendation drafts no drug row and names the partner gene | yes | tools/passes.py `draft_from_cpic` docstring; skills/module-draft/GUIDE.md; skills/module-101/references/SYMPTOMS.md (the "nothing drafted for 'phenytoin'" entry) | carried: our 0.48.65 hand guard (`_shared.refuse_cpic_withheld_drugs`, `tests/test_cpic_rm754.py`) is removed with it. Measured on this lock: 0 rows for phenytoin and fosphenytoin, live and from either snapshot; celecoxib unchanged |
+| 0.15.1 RM754: "a module that already holds phenytoin or fosphenytoin rows keeps them ... delete those rows and re-draft" | yes | authored_checks.py `other_gene_advice_findings`; tools/provenance.py `prune_rows` (`""` under `key_column`); tests/test_f335_withdrawn_rows.py; skills/module-101/references/SYMPTOMS.md, module-refresh, module-curate | carried (our F335): `lint_rows` and `validate_module` warn on advice naming an allele of a gene the row does not carry, and the deletion that sentence needs now keeps the rows naming no drug |
+| 0.15.1 RM754: `conflicting CPIC advice`, `no matching activity score` warnings | yes | skills/module-101/references/SYMPTOMS.md (both entries) | carried: the first is what a snapshot built before the fix says for the same cells, so it is not a second defect |
+| 0.15.1 RM753: `cpic build`, `cache rebuild --only cpic` and live CPIC drafts work again | yes | skills/module-101/references/SYMPTOMS.md (the failure's entry goes with it) | carried: measured live on this lock, CYP2C9/celecoxib and CYP2D6/tamoxifen draft 6 rows each |
+| 0.15.1: the `cpic` snapshot rebuilt and republished, one row per `lookupkey` gene in `gene_count` | yes | `provision_caches`, `registry_caches` | carried: a lane built before the fix withholds those cells rather than writing them |
+| 0.15.1: `DERIVATION_RECORDS["0.15.1"]` examined and empty, `needs_rederive` false for every table | yes | n/a | carried: nothing to re-derive |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | "Module authors and compiler operators (including just-module-creator)" | yes | rows below | carried unless noted |
 | Authors: `breed` separated by `;` or `\|` | yes | see the RM687 row | carried there |

@@ -109,21 +109,30 @@ gotcha 5 of [the haplotypes dossier](../../module-tables/references/haplotypes.m
 A defining position neither table received (a notation the run could not spell) is still listed in
 `draft_from_cpic`'s `dropped_positions`, with CPIC's value.
 
-**`CPIC drafts of phenytoin are withheld until just-dna 0.15.1 (upstream RM754)`** (or fosphenytoin)
-From `draft_from_cpic` and from `remote_draft` with `source="cpic"`, before anything runs. Upstream's
-drafter counts a recommendation's genes from CPIC's `phenotypes`, which leaves out HLA genes. A row
-CPIC keys on CYP2C9 *and* HLA-B therefore comes out as CYP2C9 alone, "No adjustments needed" (strong),
-and CPIC's "do not use" for HLA-B*15:02 carriers is lost. The published snapshot has the same fault,
-so `offline=true` is no way round it, and upstream asked for no such rows until its fix. Draft the
-module's other drugs now; add these once 0.15.1 is installed and re-run. A phenytoin row a module
-already carries from CPIC has the same fault: re-draft it under 0.15.1 before publishing.
+**`CYP2C9, phenytoin: 12 row(s) give advice that names an allele of HLA-B, a gene the row does not carry`**
+From `lint_rows` and `validate_module`, about `diplotypes.csv`; a warning of this plugin's, so a strict
+compile passes over it. Guidance for two genes together sits on a row keyed on one, and a reader gets it
+whatever their other gene says. The known cause is a CPIC draft from before enricher 0.15.1 (upstream RM754):
+phenytoin and fosphenytoin came out as "No adjustments needed" (strong) for CYP2C9 alone, without CPIC's
+"do not use" for HLA-B\*15:02 carriers. **Delete the rows; a re-draft alone leaves every one in place**,
+because a draft only appends. `prune_rows(table="diplotypes.csv", key_column="drug", keep=[…])` with every
+other drug the table holds **and `""`**, which keeps the phenotype rows that name no drug; read `dropped` in
+a dry run first. A re-draft of the drug then adds no row, which is right: no table holds advice for the
+pair, so say in the module's README that it does not cover the drug. If the text only mentions the other
+gene in passing, keep the row. The warning reads the conclusion's wording, so a row that never names the
+other gene passes it unseen.
 
-**`CpicError: CPIC recommendation could not be read: Expected CPIC implications, received str`**
-From a live `draft_from_cpic` with `drugs`: CPIC's API changed the shape of `implications` on about
-500 rows (2026-12), and the installed enricher refuses the new shape, so a live draft fails for
-about two drugs in three (tamoxifen and atomoxetine among them). Upstream RM753; the fix ships in
-0.15.1. The published snapshot predates the change, so `offline=true` drafts from it, except
-phenytoin and fosphenytoin (the entry above).
+**`CYP2C9: nothing drafted for 'phenytoin' — CPIC keys every recommendation for it that names CYP2C9 on more than one gene`**, or **`14 cell(s) withheld for conflicting CPIC advice: …`**
+From `draft_from_cpic` with `drugs`; no recommendation was written for those cells, and that is the correct
+outcome. The first names the partner gene. The second is the same drug read from a CPIC snapshot built
+before enricher 0.15.1, which holds two contradicting recommendations for one phenotype and does not say
+which gene separates them: `provision_caches` brings the rebuilt snapshot, and a live draft names the gene.
+Rows an earlier draft wrote are still in the table (the entry above).
+
+**`no matching activity score`**
+From `draft_from_cpic`: CPIC publishes this drug's advice per activity score, and none of its rows has this
+diplotype's, so its recommendation is left out rather than borrowed from a neighbouring score. Read CPIC's
+table for that score before authoring one by hand.
 
 **`cannot read the module's genome_build: module_spec.yaml []: … unreplaced template placeholder '<<REPLACE>>' in module_spec.yaml: module.description, module.report_title, module.title … or pass genome_build= explicitly`**
 Raised by a drafter (`draft_from_cpic`, `draft_from_clinvar`, `draft_from_clinpgx`) before it touches

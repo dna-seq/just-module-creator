@@ -224,11 +224,11 @@ is not a pair for `diplotypes.csv`, and, offline, a notation that needs referenc
 G6PD alleles here: run online, or pass `sequence_uri`). Hand-author a skipped allele from CPIC's table if the module
 needs it; a draft that adds nothing writes no `licensing.csv` row either, so write CPIC's yourself then.
 
-**One drug's guidance can span genes, and a draft holds only the gene you named.** CPIC keys phenytoin
-on CYP2C9 *and* HLA-B, so a CYP2C9 draft carries CYP2C9's part alone and reads as complete. Say so in
-the module's README, and draft the other gene too where the module claims the drug. Until just-dna
-0.15.1, phenytoin and fosphenytoin are refused outright: upstream's drafter drops the HLA-B condition
-itself (the RM754 entry in [SYMPTOMS.md](../module-101/references/SYMPTOMS.md)).
+**One drug's guidance can span genes, and then no row is drafted for it.** CPIC keys phenytoin on CYP2C9
+*and* HLA-B, so a CYP2C9 draft writes no phenytoin advice and says so in `warnings`. Say in the module's
+README that it does not cover the drug. **A module drafted before enricher 0.15.1 may still hold such rows,
+and a re-draft leaves them**: delete them first, as the entry on advice naming another gene's allele in
+[SYMPTOMS.md](../module-101/references/SYMPTOMS.md) says.
 
 🚧 **ROADWORKS — 408 of CPIC's 1,275 graded alleles (32%) map to a blank `function_status`, with no
 warning.** `ivacaftor responsive` (103), `III/Deficient` (37), the MT-RNR1 aminoglycoside-risk phrases

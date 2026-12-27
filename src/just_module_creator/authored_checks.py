@@ -340,6 +340,54 @@ def shared_conclusion_findings(
     ]
 
 
+# --------------------------------------------------------------------------- #
+# Drug advice that turns on a gene its row does not carry — `F335`
+# --------------------------------------------------------------------------- #
+#: A star allele with its gene in front, as guideline prose writes it: `HLA-B*15:02`.
+_GENE_ALLELE = re.compile(r"\b([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*)\*\d")
+
+
+def other_gene_advice_findings(
+    rows: Sequence[Mapping[str, str | None]],
+) -> list[LintFinding]:
+    """Report drug rows whose conclusion names an allele of a gene the row does not carry.
+
+    `diplotypes.csv` keys a row on one gene, so advice a guideline gives for two genes together
+    reads as holding for everyone with this one. CPIC drafts before enricher 0.15.1 wrote such
+    rows for phenytoin (upstream RM754), a later draft leaves them in place, and no upstream
+    check names them. **Read off the prose, not off a list of drugs or a CPIC lane**: a lane
+    built before the fix answers "no partner gene" for the same rows. So it is silent on a row
+    whose text does not mention the other gene, and it asks rather than convicts: a sentence may
+    name another gene's allele only in passing.
+    """
+    found: dict[tuple[str, str], tuple[int, set[str]]] = {}
+    for row in rows:
+        gene = (row.get("gene") or "").strip()
+        drug = (row.get("drug") or "").strip()
+        if not gene or not drug:
+            continue
+        others = set(_GENE_ALLELE.findall(row.get(_CONCLUSION) or "")) - {gene.upper()}
+        if others:
+            count, named = found.get((gene, drug), (0, set()))
+            found[(gene, drug)] = (count + 1, named | others)
+    return [
+        LintFinding(
+            column=_CONCLUSION,
+            level="warning",
+            source=OURS,
+            message=(
+                f"{gene}, {drug}: {count} row(s) give advice that names an allele of "
+                f"{', '.join(sorted(named))}, a gene the row does not carry, so a reader gets it "
+                f"whatever their {', '.join(sorted(named))} result. Check the guideline. If its "
+                "advice depends on both genes, delete these rows (a CPIC draft from before "
+                "enricher 0.15.1 wrote such rows for phenytoin and fosphenytoin, and a re-draft "
+                "leaves them). If the other gene is only mentioned, keep them."
+            ),
+        )
+        for (gene, drug), (count, named) in sorted(found.items())
+    ]
+
+
 def _rows_from_text(csv_text: str) -> list[dict[str, str | None]]:
     return list(csv.DictReader(io.StringIO(csv_text)))
 
@@ -351,6 +399,8 @@ def findings_for_csv_text(csv_name: str, csv_text: str) -> list[LintFinding]:
         return repeated_quote_findings(rows)
     if csv_name == "variants.csv":
         return conclusion_genotype_findings(rows) + shared_conclusion_findings(rows)
+    if csv_name == "diplotypes.csv":
+        return other_gene_advice_findings(rows)
     return []
 
 
@@ -363,7 +413,7 @@ def findings_for_spec_dir(spec_dir: Path) -> list[LintFinding]:
     this problem, which is what `F49` measured.
     """
     findings: list[LintFinding] = []
-    for name in ("studies.csv", "variants.csv"):
+    for name in ("studies.csv", "variants.csv", "diplotypes.csv"):
         path = spec_dir / name
         if path.is_file():
             findings += findings_for_csv_text(name, path.read_text(encoding="utf-8"))

@@ -101,7 +101,10 @@ dependencies = [
     # (the AVI warning names `cache pull`). It floors duckdb >=1.3.0; our `<2` cap below stands.
     # `supplements` (0.14, RM496): openpyxl and pypdf, so the literature pass reads an article's
     # supplementary XLSX and PDF files in a consumer install, not only beside the dev group.
-    "just-dna-enricher[atlas,supplements]>=0.15.0,<0.16",
+    # >=0.15.1: RM754, a CPIC recommendation keyed on two genes (phenytoin: CYP2C9 and HLA-B) is
+    # no longer drafted as one gene's; below it our hand guard would have to come back. RM753 too:
+    # live CPIC recommendation drafts failed for about two drugs in three.
+    "just-dna-enricher[atlas,supplements]>=0.15.1,<0.16",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling
