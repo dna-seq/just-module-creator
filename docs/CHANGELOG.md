@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.66] — 2026-12-27
+
 - **On just-dna 0.15 and registry 0.45, so the polygon answers again.** The polygon moved to registry
   0.45 / format 0.15 on 2026-12-27 and refuses a 0.14 client on check, publish and download; production
   stays on 0.44.1 until -lite 0.3.28 or 2027-01-05. Floors: format, compiler and enricher `>=0.15.0,<0.16`,
