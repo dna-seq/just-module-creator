@@ -2008,9 +2008,11 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
 
         A position CPIC gives as an ambiguity code (`R`, A or G) is written to
         `haplotype_open_positions.csv`, the haplotype leaving it open (RM669).
-        **`use` is required** — see `draft_from_clinvar` for why, and note every PGx
-        upstream (ClinPGx, CPIC, PharmVar) is CC BY-SA **plus a no-sale clause**, so
-        none of them is sellable. Do not read a bare "CC BY-SA" as permission.
+        **`use` is required** — see `draft_from_clinvar` for why. CPIC's own curation
+        (function, phenotypes, recommendations) is CC0, but its allele definitions
+        (`haplotypes.csv`, `haplotype_open_positions.csv`) are no-sale and are drafted only
+        under `use="non-commercial"`, recorded as a second `cpic_definitions` licence row;
+        otherwise they are withheld and `warnings` says so. ClinPGx and PharmVar stay no-sale.
 
         **`drugs` names the drugs whose recommendations are drafted, and without it
         none are**: `diplotypes.csv` then holds phenotypes alone. For each drug named,

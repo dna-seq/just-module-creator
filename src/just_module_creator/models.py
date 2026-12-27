@@ -4459,6 +4459,13 @@ class LaneStatus(BaseModel):
     remote_licence_reason: str | None = Field(
         default=None, description="Why `remote_licence` is empty, in the instance's words."
     )
+    remote_table_terms: dict[str, dict[str, Any]] | None = Field(
+        default=None,
+        description="Tables of the lane under terms of their own at the instance, by table "
+        "(registry 0.45): the `cpic` lane's curation tables are CC0 beside allele definitions "
+        "that refuse a sale. A table not named is under `remote_licence`. **Null means not "
+        "reported** (an older server, or not asked).",
+    )
 
 
 class CacheReport(BaseModel):

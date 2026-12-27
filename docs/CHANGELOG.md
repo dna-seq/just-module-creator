@@ -5,6 +5,23 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **On just-dna 0.15 and registry 0.45, so the polygon answers again.** The polygon moved to registry
+  0.45 / format 0.15 on 2026-12-27 and refuses a 0.14 client on check, publish and download; production
+  stays on 0.44.1 until -lite 0.3.28 or 2027-01-05. Floors: format, compiler and enricher `>=0.15.0,<0.16`,
+  registry `>=0.45.0`. **Not yet called adopted**: `docs/adoption/INTEGRATION_0_15.md` and `REGISTRY_0_45.md`
+  are still owed, and so are `hint_eqtl`, `publish_notes`, `species_unstated` and `studies.csv`'s `breed`.
+  Carried now:
+  - `sv_extents.csv` (RM688) has a `list_tables` subject and a dossier.
+  - `check_variant_impact` hands upstream a client factory, so a missing `ALPHAGENOME_API_KEY` records
+    `no_credential` and a failed handshake `unreachable`, never `offline` (RM689, RM711; our S271, F327).
+    A commercial declaration is now refused before any handshake.
+  - `draft_from_cpic` and the licensing dossier teach CPIC's split (RM721): its curation is CC0, and its
+    allele definitions are no-sale, drafted only under `use="non-commercial"` as a `cpic_definitions` row.
+  - `registry_caches` carries a lane's `partial_reason` and its per-table terms (`remote_table_terms`).
+  - The dry run reads `subjects`: zero beside an empty `unresolved` means nothing needed a position.
+  - Upstream's note, said here: a module enriched under 0.14.4 needs `resolution.csv` re-derived once
+    (`refresh_sidecar`) before a strict compile (RM747).
+
 ## [0.48.65] — 2026-12-27
 
 - **No phenytoin or fosphenytoin drafted from CPIC until just-dna 0.15.1 (upstream RM754).** Upstream's

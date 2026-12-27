@@ -176,10 +176,14 @@ it did before the table existed (Principle 3).
 
 What it becomes **effectively required** by:
 
-- **any PGx content.** ClinPGx, CPIC and PharmVar are each CC BY-SA 4.0 *plus* a contractual bar on
-  sale. `taints_commercial_use` fires, and with no `declared_use="non_commercial"` on that row the
-  compile refuses in **both** modes. So a CPIC- or ClinPGx-drafted module cannot compile without this
-  file — the drafter writes it, but a hand-copied PGx row leaves it to you.
+- **any PGx content.** ClinPGx and PharmVar are each CC BY-SA 4.0 *plus* a contractual bar on sale,
+  and so are CPIC's allele definitions (`cpic_definitions`, from 0.15). CPIC's own curation (function,
+  phenotypes, recommendations) is CC0 from 0.15 (RM721): the drafter writes `cpic` with
+  `commercial_use=true`, and adds a `cpic_definitions` row only when it drafted the definitions, which
+  it does under a non-commercial declaration alone. A module drafted before 0.15 keeps its restricted
+  `cpic` row: draft afresh to separate the two, never edit the row by hand. A no-sale row fires
+  `taints_commercial_use`, and with no `declared_use="non_commercial"` on it the compile refuses in
+  **both** modes; the drafter writes the row, but a hand-copied PGx row leaves it to you.
 - **anything you copied by hand.** `vocab.MISPLACED_COLUMN_REASONS['source']` tells an author to
   declare a hand-read source by adding a row here; there is no other place for it.
 - **a `license:` in `module_spec.yaml`.** Not required, but if present it is compared, string-equal

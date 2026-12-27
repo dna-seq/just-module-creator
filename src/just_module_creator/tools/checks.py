@@ -39,6 +39,7 @@ from __future__ import annotations
 import dataclasses
 import json
 from pathlib import Path
+from typing import Any
 
 from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
@@ -53,6 +54,7 @@ from just_dna_enricher.acmg import verification_record as acmg_record
 from just_dna_enricher.alphagenome_check import CHECK as IMPACT_CHECK
 from just_dna_enricher.alphagenome_check import (
     DEFAULT_REFINEMENT_CAP,
+    ClientAbsence,
     VariantImpactError,
     load_module_variants,
 )
@@ -639,20 +641,21 @@ IMPACT_FIELDS: dict[str, str] = {
 UNPLACED = "unplaced"
 
 
-#: Why a straddling run had no Atlas client, in this tool's words (F327). Upstream records
-#: every one of them, and `offline` itself, as the skip key `offline` (RM242); its typed key is
-#: S271 (their RM689), so the sentence carries the cause where the key cannot.
+#: What each skip key our client factory hands upstream means, in this tool's words. Since
+#: enricher 0.15 (RM689, RM711, our S271 and F327) the key itself says why a straddling run had
+#: no Atlas client, where 0.14 recorded every cause as `offline`.
 NO_CLIENT_CAUSES: dict[str, str] = {
-    "handshake": "the Atlas did not answer the handshake (the first warning)",
-    "no_key": "no `ALPHAGENOME_API_KEY` is set",
+    "no_credential": "this run was online and no usable `ALPHAGENOME_API_KEY` is set",
+    "unreachable": "the Atlas did not answer the handshake (the first warning)",
+    "no_client": "no Atlas client could be built on this machine",
 }
 
 
-def _impact_next_step(report: VariantImpactReport, no_client_because: list[str]) -> str:
-    return _impact_reading(report, no_client_because)
+def _impact_next_step(report: VariantImpactReport) -> str:
+    return _impact_reading(report)
 
 
-def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -> str:
+def _impact_reading(report: VariantImpactReport) -> str:
     if not report.subjects and not report.warnings:
         return (
             "variants.csv has no rows, so the check does not apply and nothing was recorded. "
@@ -663,7 +666,7 @@ def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -
             "Not compared: no AVI snapshot was read; `warnings` says why. The built snapshot "
             'is published on the Hub: `provision_caches(lanes=["alphagenome_avi"])` pulls '
             "it (about 30 GB), or point `snapshot` at one you built. Nothing here is a verdict "
-            "on the module." + _impact_record_note(report, no_client_because)
+            "on the module." + _impact_record_note(report)
         )
     # `subjects` counts distinct labels; `decided` and `unanswered` hold one entry per scored
     # allele or row, and since RM630 an rsID-only row is labelled by its rsID, so one label can
@@ -728,29 +731,16 @@ def _impact_reading(report: VariantImpactReport, no_client_because: list[str]) -
             "interval asks; this report does not carry a row's score or interval to aim one by "
             "(upstream's per-allele sides, compiler RM658)."
         )
-    return head + _impact_record_note(report, no_client_because)
+    return head + _impact_record_note(report)
 
 
-def _impact_record_note(report: VariantImpactReport, no_client_because: list[str]) -> str:
+def _impact_record_note(report: VariantImpactReport) -> str:
     if report.record_unchanged:
         return _kept_record_note(IMPACT_CHECK, report.recorded_at, "`skipped` and `unanswered`")
-    online_without_client = (
-        report.skipped == "offline"
-        and "no_client" in report.unanswered_by_reason
-        and "offline" not in report.unanswered_by_reason
-    )
-    if online_without_client:
-        causes = [NO_CLIENT_CAUSES[c] for c in no_client_because if c in NO_CLIENT_CAUSES]
-        because = (
-            " and ".join(causes)
-            if causes
-            else "of a cause this tool could not tell; `warnings` carries upstream's"
-        )
+    if report.skipped in NO_CLIENT_CAUSES:
         return (
-            " Recorded as skipped (`offline`), upstream's one key for a run that needed the "
-            "Atlas and had none: this run was online, and it had no Atlas client because "
-            f"{because}. `unanswered` says `no_client`, and the record's `detail` keeps the "
-            "reason beside the key."
+            f" Recorded as skipped (`{report.skipped}`): {NO_CLIENT_CAUSES[report.skipped]}, so "
+            "the straddling rows were not refined. The record's `detail` keeps upstream's cause."
         )
     if report.skipped:
         return f" Recorded as skipped (`{report.skipped}`)."
@@ -1626,41 +1616,34 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         eff_offline = offline_for(settings, offline)
         refine = threshold is not None and not eff_offline
         handshake: list[str] = []
-        no_client_because: list[str] = []
         gate = StoppableGate(interval=ATLAS_INTERVAL)
 
+        def _atlas() -> Any:
+            # RM711: upstream calls this only once it has an allowed, bounded request to make
+            # (a straddling row under a non-commercial declaration, online), so no handshake is
+            # spent on a run that needs none (RM178's probe, now upstream's). The absence it
+            # returns is the skip key the record keeps; a failed handshake is `unreachable` and,
+            # like every skip, keeps an earlier record.
+            if atlas_absence():
+                return ClientAbsence(
+                    skip="no_credential", detail="no usable `ALPHAGENOME_API_KEY` is set."
+                )
+            try:
+                client = new_atlas_client(gate)
+            except ExpressionUnavailable as exc:
+                handshake.append(f"{exc}; refining fell back to no client.")
+                return ClientAbsence(skip="unreachable", detail=f"{exc}.")
+            if client is None:
+                return ClientAbsence(
+                    skip="no_client", detail="no Atlas client could be built on this machine."
+                )
+            return client
+
         def _run():
-            client = None
-            # RM178: upstream decides the straddle and the cap offline, so ask it that first,
-            # writing nothing, and connect (a TLS handshake) only when a variant straddles. A
-            # failed handshake still passes `client=None`, which upstream records as a skip
-            # that keeps an earlier record; a client that answered nothing would attest `ran`.
-            # The probe reads the module and the snapshot a second time; unmeasured, and
-            # bounded by the module's own rows.
-            if (
-                refine
-                and check_variant_impact_(
-                    target,
-                    reference=reference,
-                    threshold=threshold,
-                    offline=True,
-                    write=False,
-                    refinement_cap=refinement_cap,
-                    declared_use=declared,
-                ).straddling
-            ):
-                try:
-                    client = new_atlas_client(gate)
-                except ExpressionUnavailable as exc:
-                    handshake.append(f"{exc}; refining fell back to no client.")
-                    no_client_because.append("handshake")
-                else:
-                    if client is None:
-                        no_client_because.extend(atlas_absence())
             return check_variant_impact_(
                 target,
                 reference=reference,
-                client=client,
+                client_factory=_atlas if refine else None,
                 threshold=threshold,
                 mode="best_effort",
                 offline=eff_offline,
@@ -1713,5 +1696,5 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             warnings=handshake + list(result.warnings),
             attested=record is not None,
         )
-        report.next_step = _impact_next_step(report, no_client_because)
+        report.next_step = _impact_next_step(report)
         return report

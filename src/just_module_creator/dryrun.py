@@ -389,6 +389,7 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "species_link",
         "spellable_deletions",
         "spellable_deletions_not_checked",
+        "subjects",
     }
 )
 
@@ -824,6 +825,14 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
                 f"{len(e.unresolved)} position(s) did not resolve — not blocking here, but the "
                 f"registry compiles with strict, so it will block a real publish.{why}"
             )
+    # Registry 0.45 (enricher RM686): how many variants the run considered. Zero beside an empty
+    # `unresolved` means nothing needed a position, never that every one was found; null is
+    # not counted, and says nothing.
+    if e.subjects == 0 and not e.unresolved:
+        out.non_blocking.append(
+            "The always-run tier considered no variant (`subjects: 0`), so its empty "
+            "`unresolved` means nothing needed a position, not that every one was found."
+        )
     for key, items, advice in answered:
         out.causes[key] = items
         unresolved_list.append(f"unresolved: {len(items)} ({_listed(items, '; ')}): {advice}.")

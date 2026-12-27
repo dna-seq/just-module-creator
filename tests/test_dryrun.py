@@ -333,6 +333,8 @@ _MISMATCH = AlleleMismatchEntry(
 
 #: One populated value per field read: each alone must yield a line of its own.
 _ONE_EACH = {
+    # Registry 0.45 (RM686): zero is the reading that needs a line; a count above it does not.
+    "subjects": 0,
     "unresolved": ["rs1801133"],
     "unreachable_rsids": ["rs6567160"],
     "unanchored_rsids": ["rs1799945"],

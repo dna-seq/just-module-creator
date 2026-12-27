@@ -1629,9 +1629,9 @@ async def test_variant_impact_refuses_a_commercial_use_as_a_refusal_not_a_crash(
     message = str(excinfo.value)
     assert message.startswith("refused:"), message
     assert ALPHAGENOME_ATLAS_TERMS.source in message, message
-    # No request; the handshake still happens first, because the offline probe that decides a
-    # variant straddles does not read the licence (the unstated-use path has the same order).
-    assert connects.asked == [] and connects.handshakes == 1
+    # No request and, since enricher 0.15's client factory (RM711), no handshake either: upstream
+    # refuses the use before it asks the factory for a client.
+    assert connects.asked == [] and connects.handshakes == 0
 
 
 async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddles(
@@ -1649,7 +1649,14 @@ async def test_variant_impact_connects_to_the_atlas_only_when_a_variant_straddle
     async with make_client(routed_settings()) as client:
         clear = await _impact(client, spec, snapshot=str(avi_snapshot), threshold=10.0)
         with pytest.raises(ToolError) as excinfo:
-            await _impact(client, spec, snapshot=str(avi_snapshot), threshold=3.0, refinement_cap=0)
+            await _impact(
+                client,
+                spec,
+                snapshot=str(avi_snapshot),
+                threshold=3.0,
+                refinement_cap=0,
+                use="non_commercial",
+            )
     assert clear.threshold == 10.0 and clear.straddling == [] and clear.refined == []
     assert clear.skipped is None and clear.attested is True
     assert "over the cap of 0" in str(excinfo.value)
@@ -1668,7 +1675,7 @@ async def test_a_failed_atlas_handshake_is_a_skip_that_keeps_the_earlier_record(
     """RM178: a refined record is not displaced by a run whose Atlas never answered.
 
     Upstream attests `ran` for a client that answered nothing, so the failed handshake
-    must reach it as `client=None`, which it records as a skip that keeps the record.
+    reaches it as `ClientAbsence(skip="unreachable")`, a skip that keeps the record (RM711).
     """
     spec = _hfe_copy(tmp_path, _STRADDLING)
     monkeypatch.setattr(checks, "new_atlas_client", _Connects())
@@ -1683,7 +1690,7 @@ async def test_a_failed_atlas_handshake_is_a_skip_that_keeps_the_earlier_record(
         )
     assert first.refined == ["6:26001343 G>A"] and first.record_unchanged is False
     assert report.warnings[0].startswith("the Atlas did not answer the handshake: probe")
-    assert ("6:26001343 G>A", "no_client") in {(u.variant, u.reason) for u in report.unanswered}
+    assert ("6:26001343 G>A", "unreachable") in {(u.variant, u.reason) for u in report.unanswered}
     assert report.record_unchanged is True
     assert _impact_record(spec) == refined
 
@@ -1704,26 +1711,25 @@ async def test_variant_impact_says_a_threshold_inside_no_interval_asked_nothing(
     assert "lies inside no scored row's knot interval" not in inside.next_step
 
 
-async def test_an_online_run_with_no_atlas_key_says_why_beside_the_offline_key(
+async def test_an_online_run_with_no_atlas_key_records_no_credential(
     make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
 ) -> None:
-    """F327 part two: upstream writes `skipped: "offline"` for an online run with no client
-    (RM242; their typed key is S271), and our sentence repeated the key alone."""
+    """F327 part two, typed since enricher 0.15 (RM689, our S271): an online run with no key
+    records `no_credential`, never `offline`, which stays a run with no egress."""
     monkeypatch.setenv("ALPHAGENOME_API_KEY", "")
     spec = _hfe_copy(tmp_path, _STRADDLING)
     async with make_client(routed_settings()) as client:
         report = await _impact(
             client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
         )
-    assert report.unanswered_by_reason.get("no_client") == 1
+    assert report.unanswered_by_reason.get("no_credential") == 1
     assert "offline" not in report.unanswered_by_reason
-    assert report.skipped == "offline" and report.record_unchanged is False
-    assert "this run was online, and it had no Atlas client because" in report.next_step
-    assert "because no `ALPHAGENOME_API_KEY` is set" in report.next_step
+    assert report.skipped == "no_credential" and report.record_unchanged is False
+    assert "this run was online and no usable `ALPHAGENOME_API_KEY` is set" in report.next_step
     assert "Recorded as skipped (`offline`)." not in report.next_step
 
 
-async def test_a_failed_handshake_names_itself_beside_the_offline_key(
+async def test_a_failed_handshake_records_unreachable(
     make_client, tmp_path: Path, avi_snapshot: Path, monkeypatch
 ) -> None:
     monkeypatch.setattr(checks, "new_atlas_client", _Connects(refuse=True))
@@ -1732,8 +1738,8 @@ async def test_a_failed_handshake_names_itself_beside_the_offline_key(
         report = await _impact(
             client, spec, snapshot=str(avi_snapshot), threshold=3.0, use="non_commercial"
         )
-    assert report.skipped == "offline" and report.record_unchanged is False
-    assert "because the Atlas did not answer the handshake (the first warning)" in report.next_step
+    assert report.skipped == "unreachable" and report.record_unchanged is False
+    assert "the Atlas did not answer the handshake (the first warning)" in report.next_step
 
 
 async def test_a_threshold_with_no_scored_row_does_not_blame_the_threshold(

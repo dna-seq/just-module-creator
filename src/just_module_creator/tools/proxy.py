@@ -104,7 +104,7 @@ _ARCHIVE_PREFIX = "derived/"
 LANE_READ: frozenset[str] = frozenset(
     {"name", "state", "route", "licence_skip", "route_reason", "unreadable_reason", "approx_mb",
      "provision_lanes", "provision_mb", "release", "release_unreadable", "stale_reason",
-     "licence", "licence_reason"}
+     "licence", "licence_reason", "partial_reason", "table_terms"}
 )
 LANE_LEFT_OUT: dict[str, str] = {
     "serves": "the row carries this machine's `CACHE_LANES` wording for the same lane",
@@ -146,6 +146,8 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
         return (
             getattr(far, "unreadable_reason", None)
             or getattr(far, "stale_reason", None)
+            # Registry 0.45: what is wrong with a `partial` lane's files, where it can say.
+            or getattr(far, "partial_reason", None)
             or getattr(far, "licence_skip", None)
             or getattr(far, "route_reason", None)
         )
@@ -190,6 +192,9 @@ def _lane_rows(target: RegistryTarget, remote: Any | None) -> list[LaneStatus]:
                 remote_licence_reason=getattr(far, "licence_reason", None)
                 if far is not None
                 else None,
+                # Registry 0.45 (enricher RM721): tables under terms of their own, by table
+                # (CPIC's curation CC0 beside its no-sale allele definitions).
+                remote_table_terms=getattr(far, "table_terms", None) if far is not None else None,
             )
         )
 
