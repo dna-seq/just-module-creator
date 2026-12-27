@@ -143,7 +143,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U16** | the `refused` gloss with **more than one** refused row | a module with several *straddling* rows and a key the Atlas rejects | The sentence counts refusals (`Counter`) but quotes only the **first** `detail`, which carries one row's coordinates — so with N refusals it names one locus. Not reachable with the assets we hold: `avi_knot_straddle` has one straddling row by construction, and every `hfe_hemochromatosis` row is a point estimate (`phred_lo == phred_hi`), so no threshold makes two straddle. Building a module to order would measure my own fixture. |
 | **U17** | `enrich_module`'s `subjects: null` arm | an upstream that does not count them | Measured on 0.15 it is always an integer; `null` is the pre-0.15 reading, and a 0.14 server has no such field at all rather than a null one. The `0` arm is not reachable either with a module that has any variant key. |
 | **U18** | `publish_notes` **populated** | a publish the 0.45 server rewrites, finds something in, or cannot check | The empty arm is measured (`[]`, deliberately not `null`), so the three-valued reading is half-read. A note is the server's to produce; nothing an author writes asks for one. |
-| **U19** | the summary-statistics pass's **successful** read | egress to `ftp.ebi.ac.uk:443` from this machine | Not a tool gap: plain `curl` is refused the same way, so `unreachable` is truthful. Two failure reasons are measured (`time_limit`, `unreachable`); `run_seconds` / `study_seconds` are therefore measured only on the failure side, and `rows`, `found`, `not_in_study` and `bytes_read` past the record have never been non-empty here. |
+| **U19** | the summary-statistics pass's **successful** read | a study that publishes harmonised statistics **and** overlaps a module we hold | **Not an egress problem** (corrected 2026-12-27 21:30Z from a first reading that blamed the host): `ftp.ebi.ac.uk:443` answers this machine intermittently, and three consecutive tool runs got through. GCST008598 simply publishes no harmonised folder (`not_published`, and a `curl` 404). Three failure reasons are measured (`time_limit`, `not_published`, `unreachable`), so `rows`, `found`, `not_in_study` and `bytes_read` past the study record have never been non-empty. The Catalog's download API answers `410` here, so locating a suitable study is itself work rather than a lookup. |
 | **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
 
 **Closed, keeping their ids:**
@@ -218,10 +218,14 @@ Every arm names the control that would have undercut it.
   with no no-sale row: *"Pass `pharmvar=false` …"*, and it runs. The asset as shipped (`cpic_definitions`,
   CC-BY-SA-4.0): *"no leg can run commercially on this module, `pharmvar=false` included"*, and it is refused.
   The working arm is honest about proving nothing: `compared: 0` with the tautology warning.
-- **The summary-statistics pass says why each study went unread**: `time_limit` at `study_seconds=0.5`,
-  `unreachable` at 90 s, both carrying upstream's sentence, the warning reading them as *"unchecked, not
-  absent"*. **This host cannot reach `ftp.ebi.ac.uk:443` at all** (plain `curl` fails the same way), so the
-  successful-read path is unmeasurable here (U19).
+- **The summary-statistics pass says why each study went unread**: `time_limit` (forced at 0.5 s),
+  **`not_published`** (GCST008598's real state, stable over three runs and confirmed by a `curl` 404) and
+  `unreachable` (one attempt whose connection failed), each carrying upstream's sentence, the warning reading
+  them as *"unchecked, not absent"*. **Corrected the same evening**: I first wrote that this host cannot reach
+  `ftp.ebi.ac.uk:443` at all. That generalised one transient failure — egress is intermittent (`curl` on the
+  same URL: fail, 404, fail; the tool then got through three times running). The successful-read path is still
+  unmeasured (U19), but for a different reason: no study was located that publishes harmonised statistics
+  *and* overlaps this module.
 - **A polygon rehearsal published**: `test-sheep/test_cyp2c19_0_48_67@0.1.0`, dry run `verdict: true`, the
   publish's `content_signature` identical to the dry run's, and the new `publish_notes` is **`[]`, not null**
   (U18 for the populated arm). Beside it the documented 500-subject cap met honestly: `metaprs_cad` (510)

@@ -166,7 +166,8 @@
     "canonical_id": "just-dna-seq/coronary@2.4.18"
    }
   },
-  "coronary_latest_version": "2.4.18"
+  "coronary_latest_version": "2.4.18",
+  "registry_download_file_count": 23
  },
  "enrich_module_subjects": {
   "hfe_hemochromatosis": {
@@ -267,7 +268,48 @@
     "1 study/studies could not be read, so their variants are unchecked, not absent: GCST008598 (unreachable). The sentence for each is in `unread`."
    ]
   },
-  "host_fact": "ftp.ebi.ac.uk:443 does not answer this machine (curl: connection refused), so the pass's successful-read path is unmeasurable here."
+  "host_fact": "CORRECTED 2026-12-27 21:30Z. The earlier text here said ftp.ebi.ac.uk:443 does not answer this machine at all; that generalised one transient failure and is wrong. Egress is INTERMITTENT: plain curl on the same harmonised URL failed twice and answered 404 once in three tries, and the tool then got through on three consecutive runs. GCST008598's real state is `not_published` (no harmonised/ folder; the URL is a 404 when reached), so `unreachable` was the honest label for the one attempt whose connection failed, not this study's answer. The successful-read path is unmeasured because no study was located that publishes harmonised statistics and overlaps this module; the Catalog's download API answers 410 here.",
+  "study_seconds_60_three_consecutive_runs": [
+   {
+    "unread": {
+     "GCST008598": "the study publishes no harmonised/ folder"
+    },
+    "unread_reasons": {
+     "GCST008598": "not_published"
+    },
+    "bytes_read": 1282,
+    "rows": 0
+   },
+   {
+    "unread": {
+     "GCST008598": "the study publishes no harmonised/ folder"
+    },
+    "unread_reasons": {
+     "GCST008598": "not_published"
+    },
+    "bytes_read": 1282,
+    "rows": 0
+   },
+   {
+    "unread": {
+     "GCST008598": "the study publishes no harmonised/ folder"
+    },
+    "unread_reasons": {
+     "GCST008598": "not_published"
+    },
+    "bytes_read": 1282,
+    "rows": 0
+   }
+  ],
+  "curl_control": {
+   "harmonised_url_tries": [
+    "000",
+    "404",
+    "000"
+   ],
+   "ftp.ebi.ac.uk/pub/databases/gwas/": "200",
+   "gwas download API": "410"
+  }
  },
  "polygon_publish": {
   "registry_check": {

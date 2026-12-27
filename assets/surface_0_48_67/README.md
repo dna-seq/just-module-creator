@@ -38,7 +38,7 @@ At 21:08 CET the person moved production (the registry's correspondence seat ann
 | | 0.44.1 production, 19:00Z | 0.45.0 production, 20:50Z |
 |---|---|---|
 | `registry_health.contract_compatible` | `false`, with a note naming both formats | **`true`**, `server_format` and `client_format` both 0.15.0 |
-| `registry_download` of a catalog module | HTTP 409, destination left **empty** | **downloaded and verified**, 15 files |
+| `registry_download` of a catalog module | HTTP 409, destination left **empty** | **downloaded and verified**, 23 files |
 | `registry_caches.remote_table_terms` | `null` on all 23 lanes | 22 `{}`, `cpic` populated with the same four CC0 tables |
 
 `just-dna-seq/coronary` moved 2.4.17 → 2.4.18 under us, which is the sweep the registry seat warned of.
@@ -89,20 +89,32 @@ second it is refused with the same sentence. The first arm's answer is also hone
 `compared: 0` with a warning that every authored `function_status` still hashes to what the drafter wrote, so
 each is a copy of the value it would be compared against — a check that could not fail, said out loud.
 
-## 6. The summary-statistics pass says why a study went unread — two members measured
+## 6. The summary-statistics pass says why a study went unread — three members measured
 
-Same real study (`GCST008598`), same module, two limits:
+Same real study (`GCST008598`), same module:
 
 | limits | `unread_reasons` | `unread` sentence |
 |---|---|---|
 | `study_seconds=0.5` | `time_limit` | "study record: time limit reached" |
-| `study_seconds=90`, `max_stream_mb=2` | `unreachable` | names the harmonised-folder URL and `[Errno 111] Connection refused` |
+| `study_seconds=60`, three consecutive runs | **`not_published`** | "the study publishes no harmonised/ folder" |
+| one run, 2026-12-27 20:57Z | `unreachable` | names the harmonised-folder URL and `[Errno 111] Connection refused` |
 
 The warning names the reason and reads it correctly: *"their variants are unchecked, not absent"*.
 
-**A host fact worth knowing**: `ftp.ebi.ac.uk:443` does not answer this machine at all (plain `curl` fails the
-same way), so the pass's **successful** read is unmeasurable here, and `run_seconds` / `study_seconds` are
-measured only on the failure side. The `unreachable` label is truthful, not a mislabelled success.
+**`not_published` is this study's real state**, stable over three runs, and confirmed independently: the
+harmonised URL answers **404** when `curl` reaches it. The `unreachable` run was a transport failure, and
+`unreachable` was the honest label for that attempt — upstream's own gloss is *"the source was asked and never
+answered (a failed request, not a no)"*, which is exactly what happened.
+
+**The host's egress to `ftp.ebi.ac.uk:443` is intermittent**, not absent: plain `curl` on the same URL failed
+twice and answered 404 once in three tries, and the tool itself got through on three consecutive runs
+afterwards. An earlier draft of this file said the host could not reach EBI at all; that was a single
+transient failure generalised into a host fact, and it is wrong.
+
+**The successful-read path stays unmeasured** (U19), for a different reason than the host: no study was
+located that publishes harmonised statistics *and* overlaps this module's variants. The GWAS Catalog's
+download API answers `410` here, so finding one is itself work. `rows`, `found`, `not_in_study` and
+`bytes_read` past the study record have never been non-empty in any run.
 
 ## 7. A polygon rehearsal, and the new `publish_notes`
 
