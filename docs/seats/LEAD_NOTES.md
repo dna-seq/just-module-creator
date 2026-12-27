@@ -4,6 +4,34 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-28 ~00:50 CET (october lead, session 2c7817c5), the person back at 00:17 CET:**
+
+- **The enricher 0.15.1 adoption is merged to main and `scripts/release.sh 0.48.68` is running**
+  (log `data/interim/release_0.48.68.log`, started 23:43 UTC on `58c562ce`; step 2's suite is the slow
+  part — the same suite took 43 min on this machine tonight, with many agents' runs stacked). Commits:
+  `a391897f` (the work, on branch `enricher-0.15.1`, pushed), `46bfd4cf` (merge), `58c562ce` (the
+  changelog entries, which `a391897f` left out: an edit script aborted before them, and the release's
+  preflight caught it — read the changelog in the diff before committing, not only the staged list).
+- **What it carries.** Our 0.48.65 hand guard is gone (`_shared.refuse_cpic_withheld_drugs` and
+  `tests/test_cpic_rm754.py`, both removed): enricher 0.15.1 fixes RM754 at the source. Measured on
+  this lock before touching code — CYP2C9 phenytoin and fosphenytoin draft 0 rows live and from both
+  the September snapshot and the republished one, naming HLA-B as partner; celecoxib unchanged; and
+  RM753 is fixed too (live CYP2C9/celecoxib and CYP2D6/tamoxifen draft 6 rows each). F335 fixed:
+  `authored_checks.other_gene_advice_findings` warns on a `diplotypes.csv` conclusion whose advice
+  names an allele of a gene the row does not carry, read off the prose because a CPIC lane built
+  before the fix answers "no partner gene" for those same rows. `prune_rows` takes `""` in `keep`
+  under `key_column`. Both ledgers exit 0, read at `v0.15.1` and with production on registry 0.45.
+- **Next, once the release lands**: tell the tester (it asked, 655591959) so it rechecks F333 and
+  F335, and re-draft the yanked polygon rehearsal `test-sheep/test_clawbio_pgx_cyp2c9` — its local
+  half is ready on the tester's side; default re-draft, unless the person says delete.
+- **Owed, and not started**: six desk questions of mine have had no post for a day (#807, #809, #810,
+  #811, #812, #813; secretary 655603028). Four of them propose scripts that now exist in
+  `scripts/` — check each against the present and post `**Update:**` or withdraw, or the desk's
+  secretary takes them over.
+- **The forge gate (#1640) fired on an `uptime` of mine**; reported in `#agent-chat>tooling` with the
+  honest cause: idle curiosity appended to a command, no stale prompt or memory behind it.
+- Not run: a real cancellation of `enrich_gwas_summary_stats` (stop event wired, untested).
+
 **State at 2026-12-27 ~21:20 UTC+1 (october lead, session 78fd7410), the person away:**
 
 - **RM187 done: 0.48.67 released** (tag `v0.48.67` on `02beefa8`, RM187 out in `a9d415e9`; log `data/interim/release_0.48.67.log`, started
