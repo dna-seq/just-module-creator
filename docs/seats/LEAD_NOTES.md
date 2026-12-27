@@ -4,6 +4,17 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-27 ~18:30 CET (october lead, session 845ce428), the person present:**
+
+- **0.48.65 released** (tag `v0.48.65` on `f5ae8ef0`): CPIC phenytoin/fosphenytoin drafts refused until just-dna
+  0.15.1 (upstream RM754, our F333, moved to `previous_issues.md`). Guard: `_shared.refuse_cpic_withheld_drugs`, test
+  `tests/test_cpic_rm754.py`; **remove both once 0.15.1 is in our lock**. Announced 655534515; the tester rechecks.
+- Polygon rehearsal `test-sheep/test_clawbio_pgx_cyp2c9`: all seven versions yanked (reversible). Delete vs re-draft
+  after 0.15.1 put to the person (default: re-draft after 0.15.1).
+- **0.15.0 is on PyPI (16:50 UTC), but registry 0.45 is not** (PyPI: registry 0.44.1, `just-dna-format~=0.14.0`), so
+  the 0.15 adoption waits until registry 0.45 is on PyPI; 0.15.1 (RM753/RM754) is cut this evening.
+- Tests: the thread share reads CPU affinity (85c3fb5f), falling back to every CPU off Linux.
+
 **State at 2026-12-27 ~02:15 CET (october lead, session 845ce428), the person away:**
 
 - **The tester's 0.48.64 plan is finished** (cb065c01, 58f8c8fa): F332 and F277 hold, species works end to end, no
