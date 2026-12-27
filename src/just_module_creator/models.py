@@ -5897,7 +5897,8 @@ class EqtlEffect(BaseModel):
 
 
 class EqtlAnswer(BaseModel):
-    """What this machine's GTEx eQTL lane says about one placed GRCh38 allele (0.14, RM555)."""
+    """What GTEx's eQTL lane says about one placed GRCh38 allele (0.14, RM555): this machine's
+    copy, or the registry's through `hint_eqtl` (registry 0.45)."""
 
     state: str = Field(
         description="Upstream's `GTEX_EQTL_STATES`: `significant` (a pair in scope passed GTEx's "
@@ -5920,4 +5921,9 @@ class EqtlAnswer(BaseModel):
     )
     significant: list[EqtlEffect] = Field(default_factory=list)
     release: str = Field(description="The lane's release (`release.json` `dataset`).")
+    route: RouteInfo | None = Field(
+        default=None,
+        description="Where the answer came from: this machine's lane, or the registry's copy "
+        "through `hint_eqtl` (registry 0.45). Null when a `lane` path was named.",
+    )
     next_step: str

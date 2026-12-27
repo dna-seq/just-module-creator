@@ -91,6 +91,9 @@ LANES_FOR: dict[str, tuple[str, ...]] = {
     # `mane` lane, which is not routed: its absence is `gene_span`'s own `no_snapshot`,
     # said by the tool.
     "variants_in_region": ("ensembl",),
+    # Registry 0.45: GTEx's eQTL lane; a route out asks the registry's `hint_eqtl`, which reads
+    # the deployment's copy. No live leg: GTEx publishes no per-allele API.
+    "lookup_eqtl": ("gtex_eqtl",),
     "lookup_citation": (),
     "lookup_identifier": (),
     "lookup_allele_identity": (),
@@ -190,6 +193,7 @@ PROXY_METHODS: tuple[str, ...] = (
     "hint_gene",
     "hint_trait",
     "hint_old_assembly",
+    "hint_eqtl",
 )
 
 #: One response model, guarded the same way and for a second reason: this is what the

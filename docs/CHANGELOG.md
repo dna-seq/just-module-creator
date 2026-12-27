@@ -11,6 +11,11 @@ on our side, so agents in sibling repos are not surprised.
     Enricher 0.15 refuses a known animal build that states no species, naming the line to add; our message
     said "Skip this step for this module", which left the module without its declaration. It now names the
     line, says to rerun, and shows upstream's sidecar advice (R2-2) when there is some.
+  - **`lookup_eqtl` answers without a local lane** (registry 0.45's `hint_eqtl`). With no `gtex_eqtl` lane
+    here, or with `JMC_SNAPSHOT_ROUTE=registry`, it asks the registry's copy, and `route` says which
+    answered. The three states pass through unchanged; an instance without the endpoint (production until
+    it moves to 0.45), without the snapshot (`503`) or unreachable is a refusal that says so, never
+    `untested`. Offline it never routes out.
 
 ## [0.48.66] — 2026-12-27
 

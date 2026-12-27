@@ -426,6 +426,24 @@ def claims_message(
     return " ".join(parts) or "Every claim is listed."
 
 
+def _eqtl_next_step(state: str, significant: int, tested_pairs: int, scope: str) -> str:
+    """What an eQTL answer's state means, said the same way on both routes."""
+    if state == "significant":
+        return (
+            f"{significant} significant pair(s){scope}; each slope is on `effect_allele`, so read "
+            "it against the allele your row carries."
+        )
+    if state == "tested_null":
+        return (
+            f"GTEx tested this allele in {tested_pairs} pair(s){scope} and found no significant "
+            "eQTL: a tested null, not an absence of data."
+        )
+    return (
+        f"GTEx never tested this allele{scope}: that says nothing either way about its effect on "
+        "expression."
+    )
+
+
 def _collapse_pubmind(withheld: list[LintAlteration]) -> list[LintAlteration]:
     """F136: one withheld `clin_sig` for PubMind, however many records it holds.
 
@@ -788,18 +806,23 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
     # among one position's ALTs: resuming at that position then repeats nothing and loses
     # nothing, and a position holding `limit` ALTs or more asks for a larger limit instead
     # of a resume that would return the same page forever.
-    # 0.14 (RM555): GTEx's eQTL lane, read on this machine. Parity with upstream's
-    # `gtex_eqtl.lookup_eqtl`; the registry's copy is `registry_lane_lookup(lane="gtex_eqtl")`.
-    # Three states, kept apart on purpose: `untested` (GTEx never asked) is never folded into
-    # `tested_null`, and a lane that cannot be read is a refusal, never an `untested` answer.
+    # 0.14 (RM555): GTEx's eQTL lane. Parity with upstream's `gtex_eqtl.lookup_eqtl` on this
+    # machine and, from registry 0.45, with the registry's `GET /hint/eqtl` (`hint_eqtl`), which
+    # reads the deployment's copy: routed as `variants_in_region` is (`route_for`, lane
+    # `gtex_eqtl`). Three states, kept apart on purpose: `untested` (GTEx never asked) is never
+    # folded into `tested_null`, and a lane that cannot be read, or a registry that cannot answer,
+    # is a refusal, never an `untested` answer. There is no live leg (GTEx publishes no per-allele
+    # API), so a registry miss has nothing to fall through to and `missed_at_registry` does not
+    # apply; answering from a local lane the caller routed away from would be the silent
+    # substitute §2 forbids. A named `lane` path is the caller's choice and is read as given.
     # `load_dotenv_file=False`: `userconfig.load_env` already layered the environment at start,
     # and upstream's own walk would start from the plugin copy rather than the author's project.
     @mcp.tool(
         annotations=ToolAnnotations(
-            title="Look up an allele's GTEx eQTLs on this machine",
+            title="Look up an allele's GTEx eQTLs",
             read_only_hint=True,
             idempotent_hint=True,
-            open_world_hint=False,
+            open_world_hint=True,
         )
     )
     async def lookup_eqtl(
@@ -811,24 +834,40 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         tissue: str | None = None,
         lane: str | None = None,
     ) -> EqtlAnswer:
-        """What GTEx's eQTL lane on this machine says about one placed GRCh38 allele.
+        """What GTEx's eQTL lane says about one placed GRCh38 allele.
 
         `start` is the 1-based VCF position; `gene_id` (Ensembl, versioned or not) and `tissue`
         narrow the scope. `state` is `significant`, `tested_null` (tested, nothing found) or
         `untested` (GTEx never tested it, which says nothing either way); every slope is on
-        `effect_allele`. It asks no service: `provision_caches(lanes=["gtex_eqtl"])` builds the
-        lane (`lane` points at another), and `registry_lane_lookup` reads the registry's copy.
+        `effect_allele`. It reads this machine's lane (`provision_caches(lanes=["gtex_eqtl"])`
+        builds it; `lane` points at another), else asks the registry's copy, and `route` says which.
         """
+        route = (
+            None
+            if lane
+            else routing.route_for(
+                "lookup_eqtl",
+                snapshot_route=settings.snapshot_route,
+                offline=offline_for(settings, False),
+                target=settings.proxy_target,
+            )
+        )
+        scope = " in this scope" if gene_id or tissue else ""
+        if route is not None and route.answered_by == "registry":
+            return await _registry_eqtl(
+                route, chrom=chrom, start=start, ref=ref, alt=alt, gene_id=gene_id, tissue=tissue
+            )
         reference = (
             resolve_source(lane, settings)
             if lane
             else resolve_gtex_eqtl_reference(None, load_dotenv_file=False)
         )
         if reference is None:
+            why = f" {route.why}" if route is not None else ""
             raise ToolError(
                 "No GTEx eQTL lane on this machine, so nothing was looked up (this is not "
-                '"untested"). provision_caches(lanes=["gtex_eqtl"]) builds it, or '
-                'registry_lane_lookup(lane="gtex_eqtl") reads the registry\'s copy.'
+                f'"untested").{why} provision_caches(lanes=["gtex_eqtl"]) builds it; online, '
+                "with JMC_SNAPSHOT_ROUTE `auto` or `registry`, the registry's copy answers."
             )
         try:
             answer = await run_sync(
@@ -849,17 +888,6 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             ) from exc
         except ValueError as exc:
             raise ToolError(f"Not a query the lane can answer: {exc}") from exc
-        scope = " in this scope" if gene_id or tissue else ""
-        next_step = {
-            "significant": f"{len(answer.significant)} significant pair(s){scope}; each slope is "
-            "on `effect_allele`, so read it against the allele your row carries.",
-            "tested_null": f"GTEx tested this allele in {answer.tested_pairs} pair(s){scope} and "
-            "found no significant eQTL: a tested null, not an absence of data.",
-        }.get(
-            answer.state,
-            f"GTEx never tested this allele{scope}: that says nothing either way about its "
-            "effect on expression.",
-        )
         return EqtlAnswer(
             state=answer.state,
             chrom=answer.chrom,
@@ -873,7 +901,72 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             tested_pairs=answer.tested_pairs,
             significant=[EqtlEffect(**vars(e)) for e in answer.significant],
             release=answer.release,
-            next_step=next_step,
+            route=RouteInfo(**route.as_dict()) if route is not None else None,
+            next_step=_eqtl_next_step(
+                answer.state, len(answer.significant), answer.tested_pairs, scope
+            ),
+        )
+
+    async def _registry_eqtl(
+        route: routing.Route,
+        *,
+        chrom: str,
+        start: int,
+        ref: str,
+        alt: str,
+        gene_id: str | None,
+        tissue: str | None,
+    ) -> EqtlAnswer:
+        """`lookup_eqtl` answered by the registry's `hint_eqtl` (registry 0.45)."""
+        target = settings.proxy_target
+        client = client_for(target, settings)
+        try:
+            report = await run_sync(
+                lambda: client.hint_eqtl(
+                    chrom=chrom, start=start, ref=ref, alt=alt, gene_id=gene_id, tissue=tissue
+                )
+            )
+        except (RegistryError, httpx.HTTPError) as exc:
+            status = getattr(exc, "status_code", None)
+            if status == 503 and "lane_unreadable" in str(exc):
+                why = "its GTEx eQTL snapshot could not be read (`lane_unreadable`)"
+            elif status == 503:
+                why = "it holds no GTEx eQTL snapshot (`snapshot_unavailable`)"
+            elif status == 422:
+                why = f"it refused the query: {exc}"
+            elif status == 404:
+                why = "it has no eQTL hint (`GET /hint/eqtl` arrived in registry 0.45)"
+            else:
+                why = f"it did not answer: {exc}{instance_note(exc)}"
+            held = "gtex_eqtl" in route.lanes_local
+            raise ToolError(
+                f"Nothing was looked up, so this is not \"untested\": the call was routed to "
+                f"{describe(target, settings)}, and {why}. {route.why} "
+                + (
+                    "This machine does hold the `gtex_eqtl` lane: set JMC_SNAPSHOT_ROUTE to "
+                    "`auto` or `local` to read it here."
+                    if held
+                    else 'provision_caches(lanes=["gtex_eqtl"]) builds the lane here.'
+                )
+            ) from exc
+        scope = " in this scope" if gene_id or tissue else ""
+        return EqtlAnswer(
+            state=report.state,
+            chrom=report.chrom,
+            start=report.start,
+            ref=report.ref,
+            alt=report.alt,
+            gene_id=report.gene_id,
+            tissue=report.tissue,
+            effect_allele=report.effect_allele,
+            other_allele=report.other_allele,
+            tested_pairs=report.tested_pairs,
+            significant=[EqtlEffect(**e.model_dump()) for e in report.significant],
+            release=report.release,
+            route=RouteInfo(**route.as_dict()),
+            next_step=_eqtl_next_step(
+                report.state, len(report.significant), report.tested_pairs, scope
+            ),
         )
 
     @mcp.tool(
