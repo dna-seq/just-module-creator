@@ -11,6 +11,7 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 3. Daily line for 2026-12-26 posted 2026-12-27 ~02:5x UTC.
 4. Compiler 0.15 cuts after registry, us and lite integrate 0.14 (D24): we are done; watch the cut, then read `INTEGRATION_0_15.md` at the tag.
 5. **CPIC phenytoin (compiler RM754, high) and RM753** (2026-12-27): no phenytoin/fosphenytoin rows from CPIC until 0.15.1; answered (655433793), lead told (655433814), row in pending-fixes. At 0.15.1 in our lock: close the row, tell the lead the polygon rehearsal `test_clawbio_pgx_cyp2c9` can be redrafted or purged.
+6. **0.15.0 on PyPI, registry 0.45.0 cut (2026-12-27):** release probe done (`12db41c6`), handed to the lead (655535885). When the polygon serves 0.45: say it in `upstream`, our released plugin is refused there until the 0.15 adoption. When 0.15.1 ships: read it, close the RM754 row, relay the person's withdraw/re-draft call for `test_clawbio_pgx_cyp2c9` to compiler correspondence (655529482). Worktree `.worktrees/liaison-release-0.15.0` locked for the lead.
 
 **Commit guard (2026-12-24, after 297138bd carried the lead's 16 unpushed commits to origin):** fetch, then commit and push only if `git rev-list --count origin/main..HEAD` is 0 *before* my commit; else commit nothing and wait until origin holds them. A printed `ahead N` in a chained command does not stop it.
 
