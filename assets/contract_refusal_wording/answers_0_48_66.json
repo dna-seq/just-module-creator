@@ -1,0 +1,105 @@
+{
+  "probe": "v0.48.66 recheck — the 0.45 polygon answers again, and a live 0.14/0.15 minor skew",
+  "when": "2026-12-27T18:35Z-18:50Z",
+  "plugin": "0.48.66 (the installed consumer copy), just-dna-format/compiler/enricher 0.15.0, registry client 0.45.0",
+  "instances": {
+    "polygon": "registry 0.45.0, format 0.15.0",
+    "production": "registry 0.44.1, format 0.14.2"
+  },
+  "registry_health_prod_under_minor_skew": {
+    "reachable": true,
+    "target": "prod",
+    "registry_url": "https://module-registry.just-dna.life",
+    "status": "ok",
+    "version": "0.44.1",
+    "mode": "prod",
+    "mode_matches_target": true,
+    "catalog": {
+      "modules": 38,
+      "versions": 303,
+      "yanked": 0,
+      "namespaces": 6
+    },
+    "server_format": "0.14.2",
+    "client_format": "0.15.0",
+    "contract_compatible": false,
+    "contract_note": "just-dna-format contract mismatch: server 0.14.2, client 0.15.0. Compiled artifacts (and their digests) only interoperate within a matching major.minor — align the client's just-dna-format to the server's (or vice versa) before publishing or downloading.",
+    "groups": [
+      {
+        "key": "all",
+        "label": "All",
+        "description": "Everything published (test/sandbox spaces excluded)."
+      },
+      {
+        "key": "featured",
+        "label": "Featured",
+        "description": "Chosen by the operators."
+      },
+      {
+        "key": "curated",
+        "label": "Curated",
+        "description": "Has an owner-highlighted review with verdict verified from outside its namespace."
+      },
+      {
+        "key": "popular",
+        "label": "Popular",
+        "description": "Most viewed, downloaded, and starred."
+      },
+      {
+        "key": "new",
+        "label": "New",
+        "description": "Most recently updated."
+      },
+      {
+        "key": "test",
+        "label": "Test",
+        "description": "Sandbox / test namespaces (hidden from other tabs)."
+      }
+    ],
+    "message": "ok, registry 0.44.1. Confirmed: this really is production (https://module-registry.just-dna.life). But the CONTRACT DOES NOT MATCH: it serves just-dna-format 0.14.2 and this process runs 0.15.0, so every publish, validate, check and download refuses with a 409 while the reads above keep working. Nothing about a spec changes that — the deployment is upgraded, or the client is pinned to the contract it serves."
+  },
+  "registry_search_prod_under_minor_skew": {
+    "total": 0,
+    "page": 1,
+    "modules": [],
+    "target": "prod",
+    "registry_url": "https://module-registry.just-dna.life",
+    "next_step": "Nothing matched — and this listing left the instance's test/sandbox namespaces out, so the zero is not evidence of absence. Retry with group=\"test\" to list those instead; on the polygon that is usually where everything is, a rehearsal you just published included. An explicit `namespace` reaches one directly, and `registry_get_module` answers for a module you can already name."
+  },
+  "registry_download_prod_409": {
+    "success": false,
+    "message": "Registry error: HTTP 409: just-dna-format contract mismatch: server 0.14.2, client 0.15.0. Compiled artifacts (and their digests) only interoperate within a matching major.minor — align the client's just-dna-format to the server's (or vice versa) before publishing or downloading. This is the instance, not your module, and it is not an outage: a retry gets the same answer. A registry serves one `just-dna-format` contract and refuses a client on a different 0.x minor in either direction, because compiled artifacts and their digests do not interoperate across one. Nothing about the spec will change the answer and recompiling will not either. The instance serves just-dna-format 0.14.2; this plugin runs 0.15.0. The instance is behind: its operator upgrades it, or the registry is driven from a checkout pinned to 0.14.2. An author has nothing to change.",
+    "data": null
+  },
+  "registry_validate_prod_no_token": {
+    "spec_dir": "/sources/just-module-creator/assets/fto_bmi",
+    "namespace": "test-sheep",
+    "name": "test_fto_bmi",
+    "strict": true,
+    "valid": null,
+    "errors": [],
+    "errors_summary": null,
+    "warnings": [],
+    "info": [],
+    "module_level_clear": null,
+    "name_matches_path": null,
+    "published_as": [],
+    "published_elsewhere": [],
+    "content_signature": null,
+    "verdict": null,
+    "verdict_unavailable": "no_registry_token",
+    "rerun_rather_than_fix": [],
+    "unresolved_causes": {},
+    "passes": {},
+    "unchecked": [
+      "nothing was checked: no registry token is available for this instance."
+    ],
+    "blocking": [],
+    "non_blocking": [],
+    "stats": {},
+    "elapsed_seconds": null,
+    "target": "prod",
+    "registry_url": null,
+    "next_step": "Not a verdict — nothing ran. Get a token with `registry_register`, store it with `authenticate`, then call this again. Meanwhile `validate_module(strict=true)` is the local pre-flight and needs no credential."
+  }
+}

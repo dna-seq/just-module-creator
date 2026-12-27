@@ -133,7 +133,6 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U6** | `enrich_gwas_effects`' `unanswered` **timeout** branch | a real timeout against the live service | The other `unanswered` reasons are measured. A manufactured timeout exercises my stub. |
 | **U7** | `list_supplementary`'s Europe PMC **429** body | a real 429 | Provoking one means hammering Europe PMC, which is not a probe this seat will run. |
 | **U8** | F220's ClinGen date move | the file's date line moving again, **and** RM540 in our lock | Both runs read one date, so the duplicate-row path cannot be re-entered on demand; `r39_hfe_facts` cannot be re-made. |
-| **U9** | the contract-**409** wording | a **minor** format skew between our client and an instance — **not** the patch skew that now exists. Read 2026-12-27 04:21Z: server `0.14.2`, client `0.14.1`, `contract_compatible: true`, because `assert_compatible` checks major.minor only. A patch skew cannot raise the 409 | the 409 is a minor-skew refusal; manufacturing one means pointing at an instance a minor behind or ahead, which no deployment offers today |
 | **U10** | whether the Ensembl pull announces itself on stderr | a deliberate decision, not a blocker | **Not run on purpose**: measuring it means letting a ~15 GB pull start for one stderr line, and one attempt already filled 5.8 GB of scratch. The cheap version (a lane directory the process cannot write) measures the **refusal**, not the announcement. |
 | **U11** | F329's **Springer and PLOS** not-found sentences | an article whose publisher pattern rung is actually reached | Elsevier's is measured. Three attempts were each answered first by the authoritative Europe PMC rung — including F274's own asset DOI, which used to reach the pattern rung and no longer does since F274 taught a `doi`-only call to look the PMCID up. So *"every numbered walk"* is read in code for two of three publishers. |
 | **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
@@ -144,6 +143,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | id | the item | closed by |
 |---|---|---|
 | **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
+| **U9** | the contract-**409** wording | **measured live 2026-12-27 18:35Z**, no finding. v0.48.66 raised us to format 0.15.0 while **production still serves 0.14.2** — the minor skew this waited on, and it arrived on the instance where we hold no token, which did not matter: `registry_download(target="prod")` is a catalog read that needs none, and it is refused. The body carries every clause issue #18 asked for (not an outage, both formats named, which side is behind) plus two more (recompiling will not help, the author has nothing to change), writes nothing to the destination, and `registry_health` reports `contract_compatible: false` under `status: "ok"`. Asset `assets/contract_refusal_wording` (`answers_0_48_66.json`). |
 
 ## Keyed for 0.48.63 — the 0.14 adoption, run these rather than read them
 
@@ -185,6 +185,37 @@ was.
 
 ## In flight
 
+**v0.48.66 rechecked: the 0.45 polygon answers again, and the 409 arm was finally reachable (2026-12-27
+18:35-18:50Z).** Installed 0.48.66 (the consumer copy in the plugin cache), format/compiler/enricher 0.15.0,
+registry client 0.45.0; own stdio server throughout. The lead's three asks, plus F333's guard and one thing
+nobody asked for.
+
+- **A polygon check and publish work.** `registry_check` on a renamed `hirisplex` (a *model* module, no
+  variants table) → `valid: true`, `verdict: true`, 1.0 s; `registry_publish` →
+  `test-sheep/test_hirisplex_0_48_66@0.1.0`, whose `content_signature` is **identical to the dry run's**, so the
+  pre-flight measured what was published; `registry_get_module` read it back with `compile_success: true`. The
+  first subject was refused before it could publish: the HFE reference example's data is already claimed by
+  `test-sheep/test_hfe_hemochromatosis@0.1.0`, and retitling it did **not** move the signature — the claim is
+  over authored data, not prose. Asset `assets/polygon_0_45_rehearsal`.
+- **`check_variant_impact` says `no_credential`** with `ALPHAGENOME_API_KEY` set to the empty string and
+  `use="non_commercial"`: `unanswered_by_reason: {"no_credential": 1}`, `phred: null` beside the lo/hi interval,
+  and the warning keeps the interval standing. That is **S271 / upstream RM689 landed and in our lock** — the
+  member this seat recommended — where 0.13.1 wrote `skipped: "offline"` on a run that had egress. The ladder
+  ran `offline` → `no_client` (0.48.63) → `no_credential`. The liaison's interim ("pass the record through
+  verbatim") can come out. Asset `assets/avi_knot_straddle` (`answers_0_48_66.json`, and its
+  `verification.json` now carries the new record).
+- **`registry_caches`' `remote_table_terms` on `cpic`** names the four CC0 tables; the definitions table is
+  absent **by design**, and our field description states the rule. 22 of 23 lanes answer `{}`, none `null`.
+- **F333's guard holds across the floor bump**: phenytoin refused with the directory left empty, celecoxib
+  drafts. Byte-identical data tables on 0.48.65 and 0.48.66.
+- **Not asked for, and the only thing that moved: `licensing.csv`.** 0.15 splits CPIC's one strict row into
+  CC0 curation plus a `cpic_definitions` row that keeps PharmVar's no-sale bar. Re-drafting a 0.14-era module
+  with 0.15 **keeps the author's old row** and says so — *"kept the earlier CPIC restrictions … A fresh draft
+  separates CC0 curation"* — which is the counterstance working: a licence position is authored, so the
+  decision is surfaced, not conformed. No finding. Asset `assets/cpic_licensing_split_0_15`.
+
+**No finding of mine is open against 0.48.66.** U9 closed; nothing filed.
+
 **v0.48.65 rechecked: F333's guard holds on both routes, with the control (2026-12-27 17:26-17:35Z).**
 Installed 0.48.65, offline for the local route, polygon for the remote one.
 
@@ -194,8 +225,12 @@ Installed 0.48.65, offline for the local route, polygon for the remote one.
   drafter drops CPIC's HLA-B condition, *"so it would write 'No adjustments needed' (strong) where CPIC says
   not to use the drug for HLA-B\*15:02 carriers"*, and adds that the published snapshot has the same fault,
   **so offline does not avoid it**.
-- **The control is what makes the refusal honest**: celecoxib on the same gene still drafts, 2,850 rows. The
-  block is drug-scoped, not a blanket stop on CPIC, which is the way it could have been wrong.
+- **The control is what makes the refusal honest**: celecoxib on the same gene still drafts. The block is
+  drug-scoped, not a blanket stop on CPIC, which is the way it could have been wrong. **The "2,850 rows"
+  written here first was one arm of the answer**, corrected 2026-12-27: the draft writes **5,700**
+  `diplotypes.csv` rows — 2,850 carrying no drug (the phenotype rows CPIC gives whatever the drug) and 2,850
+  celecoxib. Re-measured on the 0.48.65 copy the same day: identical, so nothing moved across the floor bump
+  and the first number was my own mis-read, not a change.
 - **The documentation half holds**: `SYMPTOMS.md` carries the message with its cause, and tells an author
   that **a phenytoin row a module already carries has the same fault and wants re-drafting under 0.15.1
   before publishing** — which is the part that reaches modules already written, not just new drafts.

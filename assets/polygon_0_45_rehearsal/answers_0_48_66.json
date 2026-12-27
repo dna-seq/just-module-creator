@@ -1,0 +1,1005 @@
+{
+  "probe": "v0.48.66: a polygon check and publish against registry 0.45 on the 0.15 contract",
+  "when": "2026-12-27T18:44Z-18:47Z",
+  "subject": "assets/reference_examples/hirisplex copied out and renamed test_hirisplex_0_48_66; a model module, no variants table",
+  "registry_check_duplicate_content_arm": {
+    "spec_dir": "<scratch>/test_hfe_0_48_66",
+    "namespace": "test-sheep",
+    "name": "test_hfe_0_48_66",
+    "strict": true,
+    "valid": true,
+    "errors": [],
+    "errors_summary": {},
+    "warnings": [
+      "1 allele(s): vrs_id could not be verified — ACC>A is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs765804978).",
+      "1 allele(s): vrs_id could not be verified — GGCACTACGTCTTA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1199530060).",
+      "clin_sig_concordance.csv records 2 contested subject(s): 0 of them opposed calls (pathogenic-class against benign-class). A contested subject is a question, not a defect — half the time the archive is the stale side, which is why this never fails a build in either mode. Answer one by adding a row to overrides.csv naming table 'clin_sig_concordance.csv', the subject's variant_key and its genotype, with the reason you stand by the module's call.",
+      "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73).",
+      "2 genotype(s) at 1 site(s) have no row: a heterozygous genotype has no row, so a carrier matches nothing in this module. The module states two or more genotypes at each of those sites, so this is a gap in a set the author started rather than a rule that fires once — e.g. 6:26091590:G A/G; 6:26091590:G G/T",
+      "2 genotype(s) at 2 site(s) have no row: the reference homozygote has no row, so a subject carrying neither alternate matches nothing in this module. The module states two or more genotypes at each of those sites, so this is a gap in a set the author started rather than a rule that fires once — e.g. 6:26091590:G G/G; rs1800562 G/G"
+    ],
+    "info": [
+      "renamed `sources.csv` to `licensing.csv` (same table, same columns; `sources.csv` is the deprecated spelling and is removed at format 1.0, so it is stored under the current name — the rename moves no identity, since a fact sidecar sits outside `content_signature`)"
+    ],
+    "module_level_clear": false,
+    "name_matches_path": true,
+    "published_as": [
+      {
+        "canonical_id": "test-sheep/test_hfe_hemochromatosis@0.1.0",
+        "namespace": "test-sheep",
+        "name": "test_hfe_hemochromatosis",
+        "version": "0.1.0",
+        "yanked": false
+      }
+    ],
+    "published_elsewhere": [
+      {
+        "canonical_id": "test-sheep/test_hfe_hemochromatosis@0.1.0",
+        "namespace": "test-sheep",
+        "name": "test_hfe_hemochromatosis",
+        "version": "0.1.0",
+        "yanked": false
+      }
+    ],
+    "content_signature": "sha256:44ad4449794098f651f3c7d527fa405c429b635f6e92ae26ae816921c0c8de7b",
+    "verdict": false,
+    "verdict_unavailable": null,
+    "rerun_rather_than_fix": [],
+    "unresolved_causes": {},
+    "passes": {
+      "frequencies": "not_requested",
+      "literature": "not_requested",
+      "identifiers": "not_requested",
+      "acmg": "not_requested",
+      "pgx": "not_requested",
+      "repeat_bands": "not_requested",
+      "drug_labels": "not_requested",
+      "variant_impact": "not_requested",
+      "litvar": "not_requested"
+    },
+    "unchecked": [],
+    "blocking": [
+      "identical authored data is already published under another name, as test-sheep/test_hfe_hemochromatosis@0.1.0 — a publish would 409 duplicate_content, and on production that claim is permanent (a yank does not release it). The polygon's publish counts only versions your own account published, which this answer does not tell apart."
+    ],
+    "non_blocking": [],
+    "stats": {
+      "variant_count": 12,
+      "study_count": 33,
+      "gene_count": 1,
+      "genes": [
+        "HFE"
+      ],
+      "categories": [],
+      "clinvar_count": 13,
+      "pathogenic_count": 13,
+      "benign_count": 0,
+      "clin_sig_variant_counts": {
+        "affects": 0,
+        "association": 0,
+        "benign": 0,
+        "conflicting": 0,
+        "drug_response": 0,
+        "likely_benign": 0,
+        "likely_pathogenic": 1,
+        "not_provided": 0,
+        "other": 0,
+        "pathogenic": 11,
+        "protective": 0,
+        "risk_factor": 0,
+        "uncertain_significance": 0
+      },
+      "unique_rsids": 10,
+      "module_name": "test_hfe_0_48_66",
+      "table_rows": {}
+    },
+    "elapsed_seconds": 5.683,
+    "target": "test",
+    "registry_url": "https://module-polygon.just-dna.life",
+    "next_step": "Would not publish. `blocking` lists what stands in the way."
+  },
+  "registry_check": {
+    "spec_dir": "<scratch>/test_hirisplex_0_48_66",
+    "namespace": "test-sheep",
+    "name": "test_hirisplex_0_48_66",
+    "strict": true,
+    "valid": true,
+    "errors": [],
+    "errors_summary": {},
+    "warnings": [
+      "VRS allele identity covers 45/46 allele(s) in resolution.csv (98%) — 1 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  1 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT",
+      "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73)."
+    ],
+    "info": [],
+    "module_level_clear": true,
+    "name_matches_path": true,
+    "published_as": [],
+    "published_elsewhere": [],
+    "content_signature": "sha256:3aa26a2bc3abcf94996722fc698d4766c2769e69eae6a6995968f359bd24a125",
+    "verdict": true,
+    "verdict_unavailable": null,
+    "rerun_rather_than_fix": [],
+    "unresolved_causes": {},
+    "passes": {
+      "frequencies": "not_requested",
+      "literature": "not_requested",
+      "identifiers": "not_requested",
+      "acmg": "not_requested",
+      "pgx": "not_requested",
+      "repeat_bands": "not_requested",
+      "drug_labels": "not_requested",
+      "variant_impact": "not_requested",
+      "litvar": "not_requested"
+    },
+    "unchecked": [],
+    "blocking": [],
+    "non_blocking": [
+      "vrs: 1 of 46 allele(s) got no VRS id: no ALT recorded, and a VRS allele id names exactly one allele (1). Never blocks; a reason that names the registry's own reference is its limit, not your row's."
+    ],
+    "stats": {
+      "variant_count": 0,
+      "study_count": 0,
+      "gene_count": 10,
+      "genes": [
+        "HERC2",
+        "IRF4",
+        "KITLG",
+        "MC1R",
+        "OCA2",
+        "PIGU",
+        "SLC24A4",
+        "SLC45A2",
+        "TYR",
+        "TYRP1"
+      ],
+      "categories": [],
+      "clinvar_count": 0,
+      "pathogenic_count": 0,
+      "benign_count": 0,
+      "clin_sig_variant_counts": {
+        "affects": 0,
+        "association": 0,
+        "benign": 0,
+        "conflicting": 0,
+        "drug_response": 0,
+        "likely_benign": 0,
+        "likely_pathogenic": 0,
+        "not_provided": 0,
+        "other": 0,
+        "pathogenic": 0,
+        "protective": 0,
+        "risk_factor": 0,
+        "uncertain_significance": 0
+      },
+      "unique_rsids": 0,
+      "module_name": "test_hirisplex_0_48_66",
+      "table_rows": {
+        "model_terms.csv": 104
+      }
+    },
+    "elapsed_seconds": 1.009,
+    "target": "test",
+    "registry_url": "https://module-polygon.just-dna.life",
+    "next_step": "The dry run found nothing blocking. Read `non_blocking` and `unchecked` before publishing anyway — a clean verdict is not a claim that the module is good."
+  },
+  "registry_publish": {
+    "success": true,
+    "message": "Published test-sheep/test_hirisplex_0_48_66@0.1.0 to the polygon (https://module-polygon.just-dna.life). Its page: https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_hirisplex_0_48_66 — give the author this link. Identity recorded in published.json; commit it with the spec. This was a rehearsal on the polygon, not a release: publish again with target=\"prod\" when it is right, and delete this one with `registry_delete_version` so the data is free to publish again here.",
+    "data": {
+      "target": "test",
+      "canonical_id": "test-sheep/test_hirisplex_0_48_66@0.1.0",
+      "namespace": "test-sheep",
+      "name": "test_hirisplex_0_48_66",
+      "version": "0.1.0",
+      "owner": "sheep",
+      "artifact_digest": "sha256:ab1ab1fea54b6499076719c7559d8bb9593818dcbf29a3a4efdadcd7c0f4b8a0",
+      "content_signature": "sha256:3aa26a2bc3abcf94996722fc698d4766c2769e69eae6a6995968f359bd24a125",
+      "registry_url": "https://module-polygon.just-dna.life",
+      "published_at": "2026-12-27T18:46:15+00:00",
+      "page_url": "https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_hirisplex_0_48_66",
+      "receipt_file": "<scratch>/test_hirisplex_0_48_66/published.json"
+    }
+  },
+  "registry_get_module_read_back": {
+    "success": true,
+    "message": "test-sheep/test_hirisplex_0_48_66",
+    "data": {
+      "namespace": "test-sheep",
+      "name": "test_hirisplex_0_48_66",
+      "title": "Eye and hair colour (HIrisPlex)",
+      "description": "The published HIrisPlex prediction models for eye colour (6 SNPs, three classes), hair colour (22 variants, four classes) and hair shade (20 variants, light or dark), from Walsh et al. 2014, Forensic Sci Int Genet, PMID 24528593. Each model gives class probabilities, never a certainty. The HIrisPlex-S skin model is not carried, because its parameters are not published.",
+      "short_description": null,
+      "icon": "eye",
+      "icon_set": "fomantic",
+      "color": "#2185d0",
+      "logo_url": null,
+      "latest_version": "0.1.0",
+      "genome_build": "GRCh38",
+      "species": {
+        "species": 9606,
+        "name": null,
+        "source": "stated"
+      },
+      "license": null,
+      "owner": "sheep",
+      "stats": {
+        "variant_count": 0,
+        "study_count": 0,
+        "gene_count": 10,
+        "genes": [
+          "HERC2",
+          "IRF4",
+          "KITLG",
+          "MC1R",
+          "OCA2",
+          "PIGU",
+          "SLC24A4",
+          "SLC45A2",
+          "TYR",
+          "TYRP1"
+        ],
+        "categories": [],
+        "clinvar_count": 0,
+        "pathogenic_count": 0,
+        "benign_count": 0,
+        "clin_sig_variant_counts": {
+          "affects": 0,
+          "association": 0,
+          "benign": 0,
+          "conflicting": 0,
+          "drug_response": 0,
+          "likely_benign": 0,
+          "likely_pathogenic": 0,
+          "not_provided": 0,
+          "other": 0,
+          "pathogenic": 0,
+          "protective": 0,
+          "risk_factor": 0,
+          "uncertain_significance": 0
+        }
+      },
+      "downloads": 0,
+      "stars": 0,
+      "views": 0,
+      "created_at": "2026-12-27T18:46:15Z",
+      "updated_at": "2026-12-27T18:46:15Z",
+      "starred_by_me": false,
+      "featured": false,
+      "review_count": 0,
+      "avg_rating": null,
+      "curated": false,
+      "author_funding_url": null,
+      "org_funding_url": null,
+      "resolution": {
+        "mode": null,
+        "fully_resolved": true,
+        "trusted": true,
+        "vrs_alleles": 46,
+        "vrs_alleles_identified": 45,
+        "vrs_complete": false,
+        "resolution_subjects": 0,
+        "positional_rows": 98,
+        "positional_rows_placed": 98,
+        "expanded_keys": null,
+        "expanded_rows": null,
+        "sources": [
+          "authored",
+          "cache"
+        ],
+        "signature": "sha256:65fdd46def86a89abd82f2b71822cb49474c32c331c550e29773ec0a16d655f4"
+      },
+      "licensing": {
+        "commercial_use": null,
+        "redistribution": null,
+        "share_alike_layers": [],
+        "noncommercial_layers": [],
+        "nonredistributable_layers": [],
+        "unknown_terms_sources": [
+          "Walsh 2014 Forensic Sci Int Genet HIrisPlex, Supplementary Table 3"
+        ],
+        "licenses": [
+          "Apache-2.0",
+          "CC0-1.0",
+          "public-domain"
+        ],
+        "attributions": [
+          "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+          "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+          "Ensembl (https://www.ensembl.org)"
+        ],
+        "declared_uses": [
+          "unstated"
+        ]
+      },
+      "facts": {
+        "gene_validity": false,
+        "clinical_assertions": false,
+        "gwas_effects": false,
+        "frequencies": false,
+        "weighting_declared": false
+      },
+      "readme": "# Eye and hair colour (HIrisPlex)\n\nThree published multinomial-logistic models in one module, the first real example of 0.12's\n`model_terms.csv` with `link=multinomial_logit`:\n\n| model | classes | reference class | variants | first described in |\n|---|---|---|---|---|\n| `hirisplex_eye` | blue, intermediate, brown | blue | 6 | IrisPlex, Walsh 2011 |\n| `hirisplex_hair` | blond, brown, red, black | blond | 22 | HIrisPlex, Walsh 2013 |\n| `hirisplex_hair_shade` | light, dark | light | 20 | HIrisPlex, Walsh 2013 |\n\nAll three carry the 2014 refit's numbers (below), not those of the paper that first described the model.\n\nEach equation's intercept is a `covariate=constant` row; every other row is one counted allele's\ncoefficient. The consumer counts the counted allele (0, 1 or 2) in a genome, evaluates each class\nequation against the reference class, and softmaxes. The result is a probability per class, never a\ncertainty, and a missing genotype is reported as missing, never imputed.\n\n## Where the numbers came from\n\n`Supplementary Table 3` of Walsh S et al., *Developmental validation of the HIrisPlex system: DNA-based\neye and hair colour prediction for forensic and anthropological usage*, Forensic Sci Int Genet 2014;\n9:150-161, PMID 24528593, doi:10.1016/j.fsigen.2013.12.006. That supplement is the authors' own Excel\nprediction tool, and its `macro` sheet carries the three models' parameters in full: an intercept per\nclass and a coefficient per variant per class. The file is served openly by the publisher's CDN\n(`1-s2.0-S1872497313002536-mmc7.xls`, read 2026-12-15).\n\nThe same models restated: IrisPlex, Walsh 2011 (PMID 20457092, whose Supplementary Table 3 gives the\neye model as Liu 2009 fitted it, to two decimals); HIrisPlex, Walsh 2013 (PMID 22917817). The 2014\npaper refits both on larger sets, so its numbers are the ones a reader of the current tool reproduces,\nand they are the ones carried here.\n\n**Who was in the training sets** (section 3.7, p. 158 of the 2014 paper): the eye model, 9,188 people\nfrom eight European countries (`EUR`); the hair models, 1,601 people, of whom 1,551 came from Ireland,\nGreece and Poland and 50 from Japan (`EAS|EUR`). The 50 are 3% of the set and all have black hair, so\n`EAS` says who was in the training set, not that the hair models were validated in East Asians.\n\n**Not carried: the HIrisPlex-S skin model.** Walsh 2017 (PMID 28500464, Hum Genet, CC BY) publishes\na beta per class for its 36 variants in Table 2, but they are not the prediction model's: the\nfootnote says each class is measured \"versus the rest\", so they are five separate binomial fits, while\nthe model is one multinomial regression over five classes. Its own coefficients and intercepts (\"the α\nand β for each SNP were derived from the full set of 1423 individuals\") are not printed, so the\nequations cannot be evaluated, and a module may not invent them. The webtool computes skin server-side\nand publishes no parameters. RM567 tracked it until the person dropped the skin model on 2026-12-19 (D21); RM587 formalizes Hart et al. 2013's rule-based predictor instead.\n\n## The counted allele, and the strand\n\nThe workbook names each variant's **minor allele**, some on the reverse strand (its `rs12913832_T` is\nthe forward `A`). Every counted allele here was taken to the forward strand and checked twice:\n\n1. against `aHISplex`'s published per-variant strand table (`trans_GRCh38.tsv`, GPL-3.0), which states\n   F or R per variant;\n2. against gnomAD v4 non-Finnish-European frequencies from Ensembl: the forward allele chosen is the\n   minor one at all 23 SNPs, which is what the workbook says it counts.\n\nThe two agree at all 24 variants. `rs312262906` (MC1R N29insA) is an insertion, so it states\n`ref=C`, `alts=CA` and `effect_allele=CA` as 0.12 requires of an indel term.\n\n## Checked against the authors' own predictions\n\nThe transcription was checked by reproducing published probabilities, never by a second\nimplementation of the model:\n\n- **The workbook's own all-zero genotype**: all three models reproduce its printed probabilities to\n  twelve decimals (eye 0.858155 / 0.080703 / 0.061142; hair 0.742506 / 0.217572 / 0.001905 / 0.038017;\n  shade 0.949152 / 0.050848).\n- **Walsh 2014's 119-person test set** (Supplementary Table 4): for 118 of 119 people some genotype\n  of the six eye variants reproduces all three printed probabilities to within 1e-5. The 119th is off\n  by 1.1e-5, which is the supplement's own rounding.\n- **Chaitanya 2018's 19 casework samples** (Supplementary Table 2 of PMID 29753263): all 19 eye\n  predictions are reproduced exactly (worst gap 1.7e-16), and all 19 hair predictions are reproduced\n  exactly by some genotype of the 22 hair variants (worst log-odds gap 4.4e-14).\n\nA reproduction is evidence the numbers are right, not that any particular person's genotype was\nrecovered: the search finds *a* genotype giving those probabilities.\n\n## Licensing\n\nThe coefficients are facts from a paywalled Elsevier article whose supplement the publisher serves\nopenly. The paper states no licence, so its row in `licensing.csv` leaves the terms empty and the compile gate\nwarns rather than gating (`@no-named-licence`). Cite PMID 24528593. Nothing from the Erasmus MC\nwebtool or its manual is used: that manual reserves all rights, and its models are refits on a larger\ndatabase than any publication describes.\n",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "artifact_digest": "sha256:ab1ab1fea54b6499076719c7559d8bb9593818dcbf29a3a4efdadcd7c0f4b8a0",
+          "content_signature": "sha256:3aa26a2bc3abcf94996722fc698d4766c2769e69eae6a6995968f359bd24a125",
+          "genome_build": "GRCh38",
+          "species": {
+            "species": 9606,
+            "name": null,
+            "source": "stated"
+          },
+          "compile_success": true,
+          "yanked": false,
+          "signed": false,
+          "needs_upgrade": false,
+          "resolution": {
+            "mode": null,
+            "fully_resolved": true,
+            "trusted": true,
+            "vrs_alleles": 46,
+            "vrs_alleles_identified": 45,
+            "vrs_complete": false,
+            "resolution_subjects": 0,
+            "positional_rows": 98,
+            "positional_rows_placed": 98,
+            "expanded_keys": null,
+            "expanded_rows": null,
+            "sources": [
+              "authored",
+              "cache"
+            ],
+            "signature": "sha256:65fdd46def86a89abd82f2b71822cb49474c32c331c550e29773ec0a16d655f4"
+          },
+          "downloads": 0,
+          "created_at": "2026-12-27T18:46:15Z",
+          "changelog": "v0.48.66 polygon rehearsal: first publish against the 0.45 polygon on the 0.15 contract.",
+          "manifest_url": "/api/v1/modules/test-sheep/test_hirisplex_0_48_66/versions/0.1.0/manifest",
+          "toolchain": {
+            "polars": "2.2.0",
+            "python": "3.14.4"
+          },
+          "digest_moved_by_toolchain": null
+        }
+      ],
+      "latest_manifest": {
+        "manifest_version": "1.0",
+        "schema_version": "1.0",
+        "identity": {
+          "namespace": "test-sheep",
+          "name": "test_hirisplex_0_48_66",
+          "version": "0.1.0",
+          "version_coerced_from": null,
+          "canonical_id": "test-sheep/test_hirisplex_0_48_66@0.1.0"
+        },
+        "display": {
+          "title": "Eye and hair colour (HIrisPlex)",
+          "description": "The published HIrisPlex prediction models for eye colour (6 SNPs, three classes), hair colour (22 variants, four classes) and hair shade (20 variants, light or dark), from Walsh et al. 2014, Forensic Sci Int Genet, PMID 24528593. Each model gives class probabilities, never a certainty. The HIrisPlex-S skin model is not carried, because its parameters are not published.",
+          "report_title": "Eye and hair colour",
+          "icon": "eye",
+          "icon_set": "fomantic",
+          "color": "#2185d0"
+        },
+        "genome_build": "GRCh38",
+        "species": 9606,
+        "species_name": null,
+        "curator": "ai-module-creator",
+        "method": "literature-review",
+        "license": null,
+        "authority_precedence": [],
+        "weighting": null,
+        "tier_scale": null,
+        "scoring": {
+          "bound_models": {},
+          "analytic_models": 0,
+          "catalog_terms_signature": null
+        },
+        "meta_selectors": [
+          {
+            "row": 0,
+            "selector": "model_terms[model=hirisplex_eye]",
+            "matches": 0
+          },
+          {
+            "row": 1,
+            "selector": "model_terms[model=hirisplex_eye]",
+            "matches": 7
+          },
+          {
+            "row": 2,
+            "selector": "model_terms[model=hirisplex_eye]",
+            "matches": 7
+          },
+          {
+            "row": 3,
+            "selector": "model_terms[model=hirisplex_hair]",
+            "matches": 0
+          },
+          {
+            "row": 4,
+            "selector": "model_terms[model=hirisplex_hair]",
+            "matches": 23
+          },
+          {
+            "row": 5,
+            "selector": "model_terms[model=hirisplex_hair]",
+            "matches": 23
+          },
+          {
+            "row": 6,
+            "selector": "model_terms[model=hirisplex_hair]",
+            "matches": 23
+          },
+          {
+            "row": 7,
+            "selector": "model_terms[model=hirisplex_hair_shade]",
+            "matches": 0
+          },
+          {
+            "row": 8,
+            "selector": "model_terms[model=hirisplex_hair_shade]",
+            "matches": 21
+          }
+        ],
+        "owner": "sheep",
+        "authors": [],
+        "authorship": [],
+        "created_at": null,
+        "published_at": "2026-12-27T18:46:15Z",
+        "stats": {
+          "variant_count": 0,
+          "weights_rows": 0,
+          "study_count": 0,
+          "gene_count": 10,
+          "genes": [
+            "HERC2",
+            "IRF4",
+            "KITLG",
+            "MC1R",
+            "OCA2",
+            "PIGU",
+            "SLC24A4",
+            "SLC45A2",
+            "TYR",
+            "TYRP1"
+          ],
+          "categories": [],
+          "clinvar_count": 0,
+          "pathogenic_count": 0,
+          "benign_count": 0,
+          "clin_sig_counts": {
+            "affects": 0,
+            "association": 0,
+            "benign": 0,
+            "conflicting": 0,
+            "drug_response": 0,
+            "likely_benign": 0,
+            "likely_pathogenic": 0,
+            "not_provided": 0,
+            "other": 0,
+            "pathogenic": 0,
+            "protective": 0,
+            "risk_factor": 0,
+            "uncertain_significance": 0
+          },
+          "clin_sig_variant_counts": {
+            "affects": 0,
+            "association": 0,
+            "benign": 0,
+            "conflicting": 0,
+            "drug_response": 0,
+            "likely_benign": 0,
+            "likely_pathogenic": 0,
+            "not_provided": 0,
+            "other": 0,
+            "pathogenic": 0,
+            "protective": 0,
+            "risk_factor": 0,
+            "uncertain_significance": 0
+          }
+        },
+        "compilation": {
+          "compile_success": true,
+          "compiled_by": "marketplace-server",
+          "compiler_version": "just-dna-compiler 0.15.0",
+          "ensembl_reference": "just-dna-seq/ensembl_variations_split",
+          "compiled_at": "2026-12-27T18:46:15Z",
+          "warnings": [
+            "VRS allele identity covers 45/46 allele(s) in resolution.csv (98%) — 1 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+            "  1 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT",
+            "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73)."
+          ],
+          "carried": [
+            "VRS allele identity covers 45/46 allele(s) in resolution.csv (98%) — 1 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+            "  1 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT"
+          ],
+          "warnings_summary": {
+            "module_not_closed": 1,
+            "vrs_coverage_incomplete": 2
+          },
+          "dropped_rows": {},
+          "resolution_misses": {},
+          "resolution_mode": null,
+          "fully_resolved": true,
+          "resolution_subjects": 0,
+          "expanded_keys": null,
+          "expanded_rows": null,
+          "resolution_signature": "sha256:65fdd46def86a89abd82f2b71822cb49474c32c331c550e29773ec0a16d655f4",
+          "resolution_sources": [
+            "authored",
+            "cache"
+          ],
+          "vrs_alleles": 46,
+          "vrs_alleles_identified": 45,
+          "vrs_version": "2.0",
+          "positional_rows": 98,
+          "positional_rows_placed": 98,
+          "toolchain": {
+            "polars": "2.2.0",
+            "python": "3.14.4"
+          }
+        },
+        "frequency": null,
+        "gene_metrics": null,
+        "gene_validity": null,
+        "clinical_assertions": null,
+        "gwas_summary_stats": null,
+        "gwas_effects": null,
+        "expression_effects": null,
+        "locus_to_gene": null,
+        "colocalisations": null,
+        "consequences": null,
+        "ld_pairs": null,
+        "literature": null,
+        "clin_sig_concordance": null,
+        "sources": {
+          "signature": "sha256:8732eb9695c58133f32232be62c758d486595d5d046316ff76ae7e00a337d79e",
+          "sources": [
+            "Walsh 2014 Forensic Sci Int Genet HIrisPlex, Supplementary Table 3",
+            "clinvar",
+            "clinvar_gkm",
+            "ensembl"
+          ],
+          "layers": [
+            "annotation",
+            "resolution"
+          ],
+          "licenses": [
+            "Apache-2.0",
+            "CC0-1.0",
+            "public-domain"
+          ],
+          "attributions": [
+            "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+            "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+            "Ensembl (https://www.ensembl.org)"
+          ],
+          "notices": [
+            "CC0 covers ClinGen's contribution (the code and this published transformation) only. It adds no restriction, and it cannot grant rights that NCBI or ClinVar's submitters hold. ClinVar's disclaimer applies: the information is not intended for direct diagnostic use or medical decision-making without review by a genetics professional. ClinVar-GKM is not an NCBI, NLM or NIH product and is not endorsed by them.",
+            "US-government work, no copyright asserted. NCBI asks that ClinVar be cited and states the records are submitter assertions, not a clinical diagnosis."
+          ],
+          "share_alike_layers": [],
+          "noncommercial_layers": [],
+          "unknown_terms_sources": [
+            "Walsh 2014 Forensic Sci Int Genet HIrisPlex, Supplementary Table 3"
+          ],
+          "nonredistributable_layers": [],
+          "declared_uses": [
+            "unstated"
+          ],
+          "commercial_use": null,
+          "redistribution": null,
+          "row_count": 4
+        },
+        "verification": {
+          "signature": "sha256:88357fb71028d70193786d549d0d219ecec3a3977b43f851548a434926c29a98",
+          "module_hash": "sha256:dac4ab31ae5f816091383b8593920662a5feeda2e4fb46b772fecec6efe85d1e",
+          "producer": "just-dna-enricher 0.15.0",
+          "produced_at": "2026-12-27T18:46:14Z",
+          "closure": null,
+          "checks": [
+            {
+              "check": "clinical_significance",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "nothing_to_check",
+              "detail": null,
+              "source": "clinvar",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "clinvar",
+              "independence": "independent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "dataset_currency",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "not_requested",
+              "detail": null,
+              "source": null,
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "recorded_source",
+              "witness_source": "recorded_source",
+              "independence": "self_consistent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "evidence_status_currency",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "nothing_to_check",
+              "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+              "source": "civic",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "civic",
+              "witness_source": "civic",
+              "independence": "self_consistent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "genome_build_agreement",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "offline",
+              "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+              "source": "ensembl-grch37",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "ensembl-grch37",
+              "independence": "independent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "placement_agreement",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "nothing_to_check",
+              "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+              "source": null,
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "reporting_source",
+              "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+              "independence": "independent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "published_refutation",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": null,
+              "detail": "no authored direction sits beside a published refutation (basis accepted)",
+              "source": "civic",
+              "release": "civic_01-Dec-2026",
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "civic",
+              "independence": "independent",
+              "undecided": null,
+              "drafted_copies": null
+            },
+            {
+              "check": "reference_allele",
+              "subjects": 24,
+              "findings": 0,
+              "skipped": null,
+              "detail": null,
+              "source": "fasta",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "fasta",
+              "independence": "independent",
+              "undecided": null,
+              "missing_ref_count": 0,
+              "drafted_copies": null
+            },
+            {
+              "check": "rsid_coordinate_agreement",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "no_reference",
+              "detail": "no authored pair could be compared: the injected Ensembl snapshot carries no record for 1 of them (rs312262906), and absent from this snapshot is not absent from Ensembl",
+              "source": "ensembl",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "ensembl",
+              "independence": "independent",
+              "undecided": 0,
+              "drafted_copies": null
+            },
+            {
+              "check": "rsid_currency",
+              "subjects": 0,
+              "findings": 0,
+              "skipped": "not_requested",
+              "detail": null,
+              "source": "dbsnp",
+              "release": null,
+              "checked_at": "2026-12-27T18:46:14Z",
+              "producer": "just-dna-enricher 0.15.0",
+              "checked_source": "authored",
+              "witness_source": "dbsnp",
+              "independence": "independent",
+              "undecided": null,
+              "drafted_copies": null
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "module_spec.yaml",
+            "sha256": "sha256:961d664e78c3d407d97b6a428790ca5148baeabdc09a9572e29606523a1934e4",
+            "size": 691
+          },
+          {
+            "name": "model_terms.csv",
+            "sha256": "sha256:fa51bd28f8e2a34d2deb93ad03141374b9ab9b84c32f4eea7fd97da0d4c2c4df",
+            "size": 5722
+          },
+          {
+            "name": "meta.csv",
+            "sha256": "sha256:f76b85a1c7cdb1ec6cda221a2db07a36eb2fff9a1086d04ee96e678c5a04b668",
+            "size": 951
+          }
+        ],
+        "content_signature": "sha256:3aa26a2bc3abcf94996722fc698d4766c2769e69eae6a6995968f359bd24a125",
+        "artifact": {
+          "digest": "sha256:ab1ab1fea54b6499076719c7559d8bb9593818dcbf29a3a4efdadcd7c0f4b8a0",
+          "files": [
+            {
+              "name": "model_terms.parquet",
+              "sha256": "sha256:bc4c22f842c0674bb42312eee77c4a50416a15c4d11ea9e0081facf036f105e2",
+              "size": 19152
+            },
+            {
+              "name": "sources.parquet",
+              "sha256": "sha256:3ceef10b49185fdd7286068f93312ad4dee003071f08612f14d6bbe4c5b5a1f2",
+              "size": 7946
+            },
+            {
+              "name": "meta.parquet",
+              "sha256": "sha256:a1c52c888eb46fa130cbceaf9a7168a305efa6991d7b48de41a06ed86ecc6caa",
+              "size": 11387
+            },
+            {
+              "name": "meta_resolved.parquet",
+              "sha256": "sha256:98da77d7b112ab625f468d0ae42bac54a6d2282b964b7f3d1b9ae66788ed1d3f",
+              "size": 1585
+            }
+          ]
+        },
+        "logs": [],
+        "derived": [
+          {
+            "name": "resolution.csv",
+            "sha256": "sha256:01bb14bc5112057bb0fff7d2e7894dff0ae72a6e6a1e96dc22c132c2c6a19d57",
+            "size": 5985
+          },
+          {
+            "name": "verification.json",
+            "sha256": "sha256:eeaca56ac85e9d2fda10dc986d54fc953a3b4e92ae737347eab2f4a5c15eecf4",
+            "size": 5093
+          },
+          {
+            "name": "licensing.csv",
+            "sha256": "sha256:df38d8ad5b0a89ecac5bfdbd07e473d18d5c553dfdcf8d2f3f15b1b918e11b48",
+            "size": 1602
+          }
+        ],
+        "provenance": null,
+        "panel": null,
+        "panel_provenance": null,
+        "logo": null,
+        "readme": {
+          "name": "README.md",
+          "sha256": "sha256:5f9d4ff302e7ed8468738e50efb68b8d0a1b368c2c3908cb740aef2a8374529a",
+          "size": 5374
+        },
+        "signature": null
+      },
+      "verification": {
+        "closed": false,
+        "closed_at": null,
+        "closed_by": null,
+        "producer": "just-dna-enricher 0.15.0",
+        "produced_at": "2026-12-27T18:46:14Z",
+        "checks": [
+          {
+            "check": "clinical_significance",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "nothing_to_check",
+            "detail": null,
+            "source": "clinvar",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "clinvar",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "dataset_currency",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "not_requested",
+            "detail": null,
+            "source": null,
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "recorded_source",
+            "witness_source": "recorded_source",
+            "independence": "self_consistent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": false,
+            "written_here": true
+          },
+          {
+            "check": "evidence_status_currency",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "nothing_to_check",
+            "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+            "source": "civic",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "civic",
+            "witness_source": "civic",
+            "independence": "self_consistent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": false,
+            "written_here": true
+          },
+          {
+            "check": "genome_build_agreement",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "offline",
+            "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+            "source": "ensembl-grch37",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "ensembl-grch37",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "placement_agreement",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "nothing_to_check",
+            "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+            "source": null,
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "reporting_source",
+            "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "published_refutation",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": null,
+            "detail": "no authored direction sits beside a published refutation (basis accepted)",
+            "source": "civic",
+            "release": "civic_01-Dec-2026",
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "civic",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "reference_allele",
+            "subjects": 24,
+            "findings": 0,
+            "skipped": null,
+            "detail": null,
+            "source": "fasta",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "fasta",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": 0,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "rsid_coordinate_agreement",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "no_reference",
+            "detail": "no authored pair could be compared: the injected Ensembl snapshot carries no record for 1 of them (rs312262906), and absent from this snapshot is not absent from Ensembl",
+            "source": "ensembl",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "ensembl",
+            "independence": "independent",
+            "undecided": 0,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          },
+          {
+            "check": "rsid_currency",
+            "subjects": 0,
+            "findings": 0,
+            "skipped": "not_requested",
+            "detail": null,
+            "source": "dbsnp",
+            "release": null,
+            "checked_at": "2026-12-27T18:46:14Z",
+            "checked_source": "authored",
+            "witness_source": "dbsnp",
+            "independence": "independent",
+            "undecided": null,
+            "drafted_copies": null,
+            "missing_ref_count": null,
+            "agreement_is_evidence": true,
+            "written_here": true
+          }
+        ]
+      },
+      "weighting": null,
+      "clin_sig_concordance": null,
+      "authority_precedence": [],
+      "gwas_effects": null,
+      "drafted_from": [
+        {
+          "source": "Walsh 2014 Forensic Sci Int Genet HIrisPlex, Supplementary Table 3",
+          "dataset": null
+        }
+      ],
+      "target": "test"
+    }
+  }
+}
