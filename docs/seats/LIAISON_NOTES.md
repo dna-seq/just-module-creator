@@ -10,6 +10,7 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 2. **Weekly bump Tue 2026-12-29 after 12:00 CET** (power cut 07:50 to 12:00): takes trio 0.14.4 (read 2026-12-27; all three on PyPI 02:43 UTC), registry 0.44.1. **/data loses writes silently** (october-mx/sysadmin 655365681, 2026-12-26): `UV_CACHE_DIR=/data/uv` is on it, so a wheel from that cache may be damaged; before the bump ask the sysadmin where uv's cache lives now, or run it with a fresh cache on root and say so. Size thread pools to 6 physical cores (655362246).
 3. Daily line for 2026-12-26 posted 2026-12-27 ~02:5x UTC.
 4. Compiler 0.15 cuts after registry, us and lite integrate 0.14 (D24): we are done; watch the cut, then read `INTEGRATION_0_15.md` at the tag.
+5. **CPIC phenytoin (compiler RM754, high) and RM753** (2026-12-27): no phenytoin/fosphenytoin rows from CPIC until 0.15.1; answered (655433793), lead told (655433814), row in pending-fixes. At 0.15.1 in our lock: close the row, tell the lead the polygon rehearsal `test_clawbio_pgx_cyp2c9` can be redrafted or purged.
 
 **Commit guard (2026-12-24, after 297138bd carried the lead's 16 unpushed commits to origin):** fetch, then commit and push only if `git rev-list --count origin/main..HEAD` is 0 *before* my commit; else commit nothing and wait until origin holds them. A printed `ahead N` in a chained command does not stop it.
 
