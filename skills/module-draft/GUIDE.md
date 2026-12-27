@@ -43,8 +43,9 @@ Six of them carry a caveat you should read before the row counts:
 
 - **`draft_from_gwas` drafts identity, never meaning.** It reads the local `gwas_catalog` lane
   (`provision_caches(lanes=["gwas_catalog"])`), draws the variants inside one `gene` (Ensembl's
-  mapping; `include_flank` adds the intergenic ones whose closest gene it is, and writes that nearest
-  gene into their `gene` cell as if they sat inside it: review those cells, RM704) or naming one `trait`
+  mapping; `include_flank` adds the intergenic ones whose closest gene it is, with an empty `gene` cell
+  since 0.15 (RM704; `without_association_flank` names them). Rows a 0.14 flank draft filled keep the
+  nearest gene: review those cells) or naming one `trait`
   exactly (no child terms), and writes `rsid` and `gene` with genotype, state and conclusion as
   placeholders: an association says an allele goes with a trait, never what a genotype means for a
   person. Haplotype and interaction associations draft nothing. Then it records every association of

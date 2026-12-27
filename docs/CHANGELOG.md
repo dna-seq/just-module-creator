@@ -31,6 +31,14 @@ on our side, so agents in sibling repos are not surprised.
     definitions outside `non_commercial`, so their absence is not a gene without definitions.
   - **`remote_derive` tells a pass that came back `unavailable` (re-run later) from one `retired` (a
     re-run gets the same)**, both `failed` before registry 0.45.
+  - **What 0.15 changed for an existing module is taught where an agent meets it.** SYMPTOMS entries for
+    `breed_on_human_module`, `resolution_off_primary`, `haplotype_multiple_bases`, `sv_extent_describes_nothing`,
+    the three `sv_extent_*` start and chrom errors, `not_utf8` / `csv_malformed`, the AlphaGenome skips
+    (`no_credential`, `no_client`, `unreachable`) and RM747's strict refusal of a 0.14.4 symbolic verdict.
+    The "known until 0.15" passages are rewritten as fixed: RM695 (no mirrored-indel line), RM700 (an animal
+    SNV with a disagreeing base is withheld), RM703 (ClinPGx warns), RM704 (a flank stub's `gene` is empty;
+    `draft_from_gwas` said the opposite and now counts `without_association_flank`), RM699 (another build's
+    answer is asked again). `module-enrich` says how to clear human facts left by runs before `species`.
 - **`check_variant_impact` explains each finding by its kind** (F334). The `ref_mismatch` sentence followed any
   finding, so a key the Atlas rejected (`refused`) sent the author to re-check a row the Atlas never looked at.
   A refusal now quotes upstream's reason, names `ALPHAGENOME_API_KEY` and says nothing was checked. That the

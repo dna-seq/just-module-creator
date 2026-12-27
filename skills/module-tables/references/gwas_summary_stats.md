@@ -37,9 +37,10 @@ GRCh38, and a module stating another species is declined before anything is read
 - **Orientation is the file's.** `effect_allele` and `other_allele` are the harmonised file's, and
   `hm_code` keeps the Catalog's harmonisation code, including evidence of a flip. Nothing is flipped
   to agree with an authored row or with `gwas_effects.csv`. Compare alleles before comparing signs.
-  **Known issue until 0.15 (RM695):** a line is matched in either allele order, indels included, so a
-  deletion and the mirrored insertion at one anchor can both take the same line. Read a `found` indel
-  row's `effect_allele` and `other_allele` before trusting which event it measured.
+  Since 0.15 (RM695) an indel is matched only in the study's other-then-effect order, so a deletion's
+  line no longer answers for the mirrored insertion; substitutions still match in both orders. A table
+  filled before 0.15 may keep such a row, since the pass merges: re-derive it through `refresh_sidecar`
+  (or delete it with a capture) and run `enrich_gwas_summary_stats` again.
 - **`p_value` is verbatim**, kept even when it underflows float64; `p_value_num` is then empty, and
   the report counts those rows (`p_value_underflows`).
 - **`source` names the study's own licence row** (`gwas_catalog:<accession>`, layer `gwas_effect`),

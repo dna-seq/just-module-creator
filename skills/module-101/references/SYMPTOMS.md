@@ -417,6 +417,20 @@ can report a non-carrier as homozygous for the deletion. Provision the witness l
 `refresh_sidecar(sidecar="resolution")`; a row still unplaced is a curation
 decision: identify the event or remove the row (the `pharm_variants` dossier).
 
+**`resolution_off_primary`: `resolution.csv: ignored N locus row(s) off the GRCh38 primary assembly`** (0.15)
+A warning (RM707). The sidecar holds placements on alt, patch or decoy contigs (often answers from live REST
+before 0.8.1), and the compiler now ignores them, so `weights.parquet` loses those extra rows; a single
+surviving placement keeps the authored rsID key. The bytes change `artifact.digest` and leave
+`content_signature`, so publish the recompiled module as a new version. Re-derive the sidecar with
+`refresh_sidecar(sidecar="resolution")`. An rsID with no primary placement left stays unplaced, and
+`strict` refuses it, as it refuses a genotype or study effect allele only an off-primary row carried.
+
+**A strict compile refuses a symbolic deletion's spelling on a module enriched with 0.14.4** (0.15, RM747)
+0.14.4's `same_event` verdict on a symbolic ALT (`<DEL:926>`) did not name the allele it judged, so 0.15
+cannot read it as agreement and strict refuses the unsettled spelling. Re-derive once with
+`refresh_sidecar(sidecar="resolution")`, then compile; a length edit later needs a fresh verdict too.
+Spelled-out insertions keep their keys.
+
 ## Validation and compile
 
 **`haplotype_site_without_ref`: `haplotypes.csv: <gene>: N site(s) with null ref (<reason>) — haplotypes that omit each site lack a reference base in the artifact`** (0.13)
@@ -592,7 +606,7 @@ Add the taxon the message names, re-derive what those passes wrote and re-enrich
 ([`module-enrich`](../../module-enrich/GUIDE.md)); 0.15 refuses such a module. If the module was
 closed, close it again after the edit (`module-close`).
 
-**`species_unstated`: *"states no species, and its genome_build ROS_Cfam_1.0 is an assembly of NCBI taxon 9615 … Add `species: 9615`"***
+**A refusal naming `species_unstated`: *"states no species, and its genome_build ROS_Cfam_1.0 is an assembly of NCBI taxon 9615 … Add `species: 9615`"***
 From 0.15 the refusal behind the warning above. Every human-only pass, `enrich_module` and the
 registry's publish, `registry_check`, `remote_derive` and `remote_draft` (a `422`, before anything is
 charged) stop on an animal assembly with no `species:` line and ask nothing; `registry_validate`
@@ -600,6 +614,11 @@ answers valid but not clear module-level, the reason in `warnings`. The message 
 it, logged through `record_override`, and run the step again: it is a missing declaration, never a
 step to skip. A refusal may add which sidecars a human run left behind; delete those through
 `refresh_sidecar` before compiling ([`module-enrich`](../../module-enrich/GUIDE.md)).
+
+**`breed_on_human_module`: `N of M studies.csv rows state a breed on a human module`** (0.15)
+A warning in both modes (RM687). `breed` is for a non-human study; the module reads as human by its
+`species`, or by its `genome_build` when it states none. If the module is about another animal, state its
+`species` and `genome_build`; if it is human, clear `breed` and keep any cohort text in `population`.
 
 **`unknown_genome_build`: `module_spec.yaml: unknown genome_build '…'`**
 The build is not in the format's list of assemblies, so the species cannot be checked against it. The
@@ -963,7 +982,34 @@ logged edit; keep `population` for what a code cannot say. Take it from the pape
 of the `population` cell. A cohort no superpopulation covers stays uncoded and needs no edit. `ancestry`
 also picks the panel `ld_pairs` asks in, so re-run that pass on rows you filled.
 
+**`not_utf8`: `<file> is not UTF-8 (the first byte that does not decode is at offset N)`**, **`csv_malformed`: `<file> cannot be read as CSV: …`** (0.15)
+Errors (RM693) for a table or `module_spec.yaml` nobody can decode or parse; the registry answered a bare
+`500` for the first before 0.45. Re-save the file as UTF-8 (a spreadsheet's export is the usual culprit;
+the offset points at the byte) or fix the quoting the CSV parser names. Nothing in the file was read.
+
+**`haplotype_multiple_bases`: `haplotypes.csv: multiple bases at one position for the same haplotype`** (0.15)
+A warning (RM716). One haplotype gives several bases at one position, which the ambiguity check accepts as
+all allowed. Recompile: 0.14 kept the last base only and could miss pairs, and the manifest now lists them
+under `open` where their claims disagree. Move the bases to `haplotype_open_positions.csv` only once every
+consumer reads that table; until then keep the rows (the `haplotype_open_positions` dossier).
+
+**`sv_extent_describes_nothing`: `sv_extents.csv: N row(s) name an allele no variants.csv row carries`** (0.15)
+A warning (RM688): the extent describes nothing the module matches. Check the allele's spelling and length
+against the variant row's `alts`, and its `rsid` or `chrom` + `start`.
+
+**`sv_extent_start_outside_range`, `sv_extent_start_contradicts_variant`, `sv_extent_chrom_contradicts_variant`: `sv_extents.csv <row>: its start … is no start of the variant its rsid names`** (0.15)
+Errors (RM688) on a row matched by rsID whose start range holds no start of its variant row, or whose lone
+`start` or lone `chrom` is not that variant's. Correct the cell or leave it empty; two extent rows for one
+variant row's allele, one by rsID and one by position, are `duplicate_row_key`. The `sv_extents` dossier.
+
 ## Checks
+
+**`skipped: "no_credential"`, `"no_client"` or `"unreachable"` on a `check_variant_impact` record** (0.15)
+Not a finding about the module (RM689, RM711): `no_credential` is no usable `ALPHAGENOME_API_KEY`, `no_client`
+an Atlas client this machine cannot build (the `[atlas]` extra or its bindings), `unreachable` a connect
+that failed. `offline` now means only a run with no egress. Nothing was compared: set the key, or run where
+the client builds. A key the Atlas rejects is not a skip: it comes back as a `refused` finding naming the
+key, and nothing was checked then either.
 
 **`citation_not_open_access`: `Europe PMC does not list this paper as open access but serves the abstract.`** (0.13)
 An `info` finding from `lookup_citation` (and the check behind `write_provenance_quote`), not a compile

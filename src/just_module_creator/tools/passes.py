@@ -3207,13 +3207,16 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 ("p_value_unknown", result.p_unknown),
                 ("context_unknown", len(result.context_unknown)),
                 ("without_association", len(result.without_association)),
+                # 0.15 (RM704): of those, the ones drawn as flank hits, not inside the gene.
+                ("without_association_flank", len(result.without_association_flank)),
                 ("named_elsewhere", len(result.named_elsewhere)),
             )
             if count
         }
         findings = list(result.notes)
-        # Upstream's RM704 (known until 0.15): a flank-drawn stub's `gene` is the nearest gene,
-        # written as if the variant sat inside it. The skill says so; the draft names the stubs.
+        # Upstream's RM704 (fixed in 0.15): a flank-drawn stub's `gene` cell is empty, since the
+        # queried gene is only the nearest one; `drawn` still says why each was drawn. Rows a
+        # 0.14 flank draft wrote keep the nearest gene, and drafting never mutates, so say so.
         flank = sorted(
             rsid
             for rsid, reading in result.drawn.items()
@@ -3222,8 +3225,9 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         if flank:
             findings.append(
                 f"just-module-creator: {len(flank)} stub(s) drawn between genes "
-                f"({', '.join(flank)}) carry the nearest gene in `gene`, not one they lie "
-                "inside: review those cells."
+                f"({', '.join(flank)}) have an empty `gene` cell: the queried gene is only the "
+                "nearest one. A stub an earlier (0.14) flank draft wrote keeps the nearest gene "
+                "in `gene`: review those cells."
             )
         effects = result.effects
         if effects is not None:

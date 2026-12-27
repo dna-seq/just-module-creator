@@ -60,5 +60,5 @@ no code of ours.
 | Draft no phenytoin or fosphenytoin row from CPIC until 0.45.1 (RM754) | yes | `_shared.refuse_cpic_withheld_drugs` | carried |
 | A live CPIC lookup fails for 73 of 109 drugs (RM753); ask with `offline=true` | yes | skills/module-101/references/SYMPTOMS.md (the RM753 entry) | carried until 0.15.1 |
 | A strict publish accepts a deletion stating its rsID and a symbolic allele of its table's length (RM730) | no | n/a | not ours: upstream's acceptance; nothing of ours refuses it |
-| After a species pass, a disagreeing reference base is told only in the server's log (RM700, RM731 for 0.16) | yes | skills/module-enrich/GUIDE.md (the RM700 sentence) | owed: RM187 (with INTEGRATION_0_15.md's RM700 row: say the reason is not in the answer until 0.16) |
+| After a species pass, a disagreeing reference base is told only in the server's log (RM700, RM731 for 0.16) | yes | skills/module-enrich/GUIDE.md (the RM700 sentence names RM731) | carried |
 | After the sweep a module may have moved one PATCH: RM707's off-primary placements gone, or RM643's `resolution.csv` re-read; `content_signature` does not move | yes | `compare_to_published` reads `content_signature` beside `artifact_digest` | carried: the comparison already tells a sweep from an author's change |
