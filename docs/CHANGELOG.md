@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.65] — 2026-12-27
+
 - **No phenytoin or fosphenytoin drafted from CPIC until just-dna 0.15.1 (upstream RM754).** Upstream's
   drafter loses CPIC's HLA-B condition on those rows, writing "No adjustments needed" (strong) where CPIC
   says not to use the drug for HLA-B*15:02 carriers, and its published snapshot has the same fault.
