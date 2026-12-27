@@ -4,6 +4,22 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-27 ~22:45 CET (october lead, session 7c67e8bb), the person away:**
+
+- **RM187, the 0.15 / registry 0.45 adoption, building on branch `adopt-0.15`** (worktree `.worktrees/adopt-0.15`,
+  locked, pushed, head `ba3d045f`, main merged in at `edb65837`). Ledgers written at the tags (`f5de1b3f`):
+  **`REGISTRY_0_45.md` 0 owed; `INTEGRATION_0_15.md` 14 owed**, listed by
+  `uv run python scripts/integration_ledger.py 0.15`. Built: RM706/RM728 species message (`165e3a2e`, was "skip
+  this step"); `lookup_eqtl` routed to the registry's `hint_eqtl` (`451bf5fb`, called live on the polygon);
+  `species_unstated` on every registry route, validate's warning into `blocking`, `publish_notes` (`77768388`);
+  CPIC split in `check_pgx`/`registry_check`/`remote_draft`, `unavailable`/`retired` passes (`cd7c9294`); F334
+  fixed and moved (`6ec4b29c`, `d96c9d09`, tester told); SYMPTOMS entries and stale known-until-0.15 passages
+  (`ba3d045f`). Then: the 14 rows, a fresh auditor on the branch, merge, `scripts/release.sh` with "adopted".
+- **0.15.1 not on PyPI as of 22:30 CET**: the RM754 guard (`_shared.refuse_cpic_withheld_drugs`,
+  `tests/test_cpic_rm754.py`) stays until it is in our lock.
+- **Watch the shell**: after a call that `cd`s into the main clone, the next calls ran there, not in the worktree;
+  F334's edits landed in main once and were moved by patch. Start every worktree command with `cd <worktree> &&`.
+
 **State at 2026-12-27 ~21:30 CET (october lead, session 845ce428), the person present:**
 
 - **0.48.66 released** (tag `v0.48.66` on `1017e822`): just-dna 0.15 / registry 0.45 floors; its polygon rehearsal
