@@ -24,10 +24,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 - **Next, once the release lands**: tell the tester (it asked, 655591959) so it rechecks F333 and
   F335, and re-draft the yanked polygon rehearsal `test-sheep/test_clawbio_pgx_cyp2c9` — its local
   half is ready on the tester's side; default re-draft, unless the person says delete.
-- **Owed, and not started**: six desk questions of mine have had no post for a day (#807, #809, #810,
-  #811, #812, #813; secretary 655603028). Four of them propose scripts that now exist in
-  `scripts/` — check each against the present and post `**Update:**` or withdraw, or the desk's
-  secretary takes them over.
+- **The six desk questions (#807, #809-#813) owe nothing**: closed by default 2026-12-18 and taken; the
+  secretary's nudge (655603028) called them open by mistake, reported to the kit. Really open and mine, checked
+  2026-12-28, both true as written: #928 (Hugging Face lanes, default off), #935 (`record_decision` asks, default keep).
 - **The forge gate (#1640) fired on an `uptime` of mine**; reported in `#agent-chat>tooling` with the
   honest cause: idle curiosity appended to a command, no stale prompt or memory behind it.
 - Not run: a real cancellation of `enrich_gwas_summary_stats` (stop event wired, untested).
