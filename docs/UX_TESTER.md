@@ -185,6 +185,18 @@ was.
 
 ## In flight
 
+**The film hold is lifted and two standing facts changed with it (2026-12-27 04:10Z).**
+
+- **Thread pools go to 6 physical cores, not 8** — cores 6 and 7 are reserved for the desktop and the
+  stream. The standing constraint is corrected; the old 8 is wrong from now.
+- **`/data` loses writes silently** (the sysadmin, b300c50: a 121 GB copy took a 128 MiB hole of zeros with
+  `rsync` exit 0, an `fsync` returned EIO, Btrfs counts 32 write errors). **Nothing of this seat is on
+  `/data`**, checked rather than assumed: `/sources/just-module-creator` and `/just-dna-cache` are both on
+  `sda2` (root) and the scratchpad is on `sdb2` (`/tmp`). So there is nothing of mine to re-hash, and new
+  probe output keeps going to the scratchpad and the repo.
+- **The lead agreed on `haplotype_open_positions.csv`** (655382483): a companion met at the stage that
+  drafts it, so D4's router condition does not bite. The judgement I offered them to overrule stands.
+
 **Probing held at the person's own word, 2026-12-26 21:15 CET.** `october-mx/sysadmin` relayed it
 (655330611): the person's film is lagging on october, so no new suite, build or long script until they say
 it is over. Addressed to our lead, but each of my probes is a 30-300 s `uv run`, so I took it as mine and
@@ -2328,7 +2340,7 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   real limits are memory (the person, 2026-12-25: pace memory-heavy runs so their sum fits in RAM, never into
   swap) and thread pools (physical cores / workers / 2), not load. A tester's probes are one process at a time
   and neither.
-- **A probe that reads parquet caps its own thread pool: 8 physical cores on this box, 16 logical.** The
+- **A probe that reads parquet caps its own thread pool: 6 physical cores, not 8** (the sysadmin, 2026-12-26 22:40 CET, on the person's word: agents' scopes run on CPUs 0-5,8-13, and physical cores 6 and 7 stay free for the desktop and the stream). Was 8; **read this line, not a remembered number**. The
   person, 2026-12-25: *"Scale threads to real cores number. 48 threads is not speadup, it is slowdown."* Their
   line is about parallel **test** runs, which are not this seat's, but the mechanism reaches any probe that
   opens a polars/pyarrow reader — `verify_caches` over the 125-file `ensembl` lane, the AVI knots parquet, a
