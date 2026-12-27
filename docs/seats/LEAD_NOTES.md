@@ -4,6 +4,21 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-27 ~02:15 CET (october lead, session 845ce428), the person away:**
+
+- **The tester's 0.48.64 plan is finished** (cb065c01, 58f8c8fa): F332 and F277 hold, species works end to end, no
+  finding. Its one call (`haplotype_open_positions.csv` reached from stage guides, not the routers) agreed: a
+  companion table, not a new kind of module.
+- **0.15 / registry 0.45 work, `waits until` both are on PyPI** (pin only what is published). The liaison's probe
+  (6e6334d7, branch `liaison/preview-registry-0.45`, worktree locked for this seat) names: `sv_extents.csv` subject
+  and dossier; `ClientAbsence(skip="no_credential")` for a missing AlphaGenome key; `EnrichmentReport.subjects` in
+  the dry run; `partial_reason` and `table_terms` on lane answers; plus its parity list (655327260): `hint_eqtl`,
+  `publish_notes`, the CPIC declared-use split in `remote_draft`, `species_unstated`.
+- Enricher 0.14.3 and registry 0.44.1: the liaison's Tuesday bump; nothing of ours moves.
+- Roadmap check 2026-12-27: every item has an owner and a date; nothing moved. Kit pin v0.8.14, v0.8.15 to v0.8.20
+  held for the batch due 2026-12-27 05:15 CET.
+- october's `/data` loses writes (sysadmin 655365681): nothing of ours writes there (caches on `/` and `/cache`).
+
 **State at 2026-12-26 ~03:00 CET (october lead, session 845ce428), the person present:**
 
 - **0.48.64 released** (tag `v0.48.64` on `3be3414a`, `release` branch moved; suite green, polygon rehearsal true,
