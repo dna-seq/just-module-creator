@@ -200,6 +200,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   authors hold. Desk silent.
 - **Pass 2026-12-27 20:00 CET**: v0.48.65 and v0.48.66 (0.15.0 trio, registry 0.45.0): 112 tools, 22 skills; the
   record's surface proposal moved to 0.48.66. No co-author commit.
+- **Pass 2026-12-28 00:55 CET**: v0.48.67 (same pins, no tool registered or dropped, 22 skills); the record's surface
+  proposal moved to it. No co-author commit. Companion: 1 commit since d7ff189c (430f95bb, 4.4 cites the Allen
+  resource); our quoted figures, title and authors hold. The desk is now `fogbank-isles/desk` (`winternewt/desk`
+  redirects); #958, #553, #484, #485, #524 open there, no comment.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
