@@ -2521,3 +2521,14 @@ before building (the finder's "checked" marks are its own reading), teach the cu
 `to_current_state`), and turn each row `carried` with its commit. Done when `scripts/integration_ledger.py 0.9`
 exits 0.
 
+
+## RM187 — adopt just-dna 0.15 and registry 0.45 whole (D4)
+**Ended:** 2026-12-27 · done in v0.48.67, residuals: none (both ledgers exit 0)
+
+**State:** building, lead (october), branch `adopt-0.15` · **Owner:** lead · **Opened** 2026-12-27, from the
+handoff after 0.48.66 (the floors without the ledgers). Each owed row of `docs/adoption/INTEGRATION_0_15.md` and
+`docs/adoption/REGISTRY_0_45.md` names this item; the release says "adopted" once both ledgers exit 0. ETA the night
+of 2026-12-27.
+
+---
+
