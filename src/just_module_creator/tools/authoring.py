@@ -1783,7 +1783,15 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         reads them.
         """
         target = resolve_dir(spec_dir, settings)
-        sig = await run_sync(lambda: compiler.content_signature(target))
+        # 0.15 (RM693, B1-b): upstream raises `SpecError` (a ValueError) on a spec `load_spec`
+        # refuses, where 0.14 hashed it under GRCh38; the diagnosis is the answer, not a crash.
+        try:
+            sig = await run_sync(lambda: compiler.content_signature(target))
+        except ValueError as exc:
+            raise ToolError(
+                f"{target.name} has no content signature: its module_spec.yaml does not load "
+                f"({exc}). Fix the spec (validate_module names each problem) and ask again."
+            ) from exc
         # F246: the scope is read off upstream, never listed here: `spec_tables` is the
         # mapping `content_signature` hashes, and whatever else a spec may hold is outside.
         tables, _build = await run_sync(lambda: compiler.spec_tables(target))

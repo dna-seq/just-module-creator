@@ -39,6 +39,25 @@ on our side, so agents in sibling repos are not surprised.
     SNV with a disagreeing base is withheld), RM703 (ClinPGx warns), RM704 (a flank stub's `gene` is empty;
     `draft_from_gwas` said the opposite and now counts `without_association_flank`), RM699 (another build's
     answer is asked again). `module-enrich` says how to clear human facts left by runs before `species`.
+  - **The summary-statistics pass says why each study went unread, and takes time limits** (RM691).
+    `unread_reasons` carries upstream's word per accession (`time_limit`, `too_large`, `not_published`,
+    `unreachable` and the rest) and the warning names it; `run_seconds` and `study_seconds` reach upstream at
+    its defaults (an hour, ten minutes); a cancelled call stops reading at its next request. A strict refusal
+    made only of the Catalog's outages says to run later, since strict=false would read nothing more. The
+    docstring's mirrored-indel caveat is gone (RM695 fixed it; a pre-0.15 table is deleted and re-run with the same studies to correct it).
+    Cancellation is not exercised by a test.
+  - **`enrich_module` reports `subjects`** (RM686): the distinct variant keys considered, `null` when not
+    counted, so `resolved: 0` on a module a species declined reads beside a real denominator.
+  - **A spec whose `module_spec.yaml` does not load gets words, not a traceback** (RM693, RM748).
+    `module_signature` and `registry_is_published` say the spec has no signature and why; `compare_modules`
+    asks `load_spec` first, still compares the rows (both sides are read, F67) but never as folded, and says a
+    value moved into or out of `defaults:` reads as a change there.
+  - **The dossiers and routers cover the rest of 0.15**: `breed` in `studies.csv` (RM687); how
+    `diplotype_ambiguities` groups form, that a recompile refreshes them, and that the `phase`/`identical`
+    wording overstates a silent pair (RM708, RM717, RM750); tables outside the overlay and why (RM675);
+    MITOMAP's `[VUS*]` drafts once the lane is rebuilt (RM285); `sv_extents.csv` reached from `create-module`,
+    `module-101` and `module-tables` (RM688). The four reference examples are re-copied from `v0.15.0`
+    (RM723: only `cyp2c19_star_alleles`' licence rows moved).
 - **`check_variant_impact` explains each finding by its kind** (F334). The `ref_mismatch` sentence followed any
   finding, so a key the Atlas rejected (`refused`) sent the author to re-check a row the Atlas never looked at.
   A refusal now quotes upstream's reason, names `ALPHAGENOME_API_KEY` and says nothing was checked. That the

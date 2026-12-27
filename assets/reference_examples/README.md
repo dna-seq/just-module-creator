@@ -1,9 +1,9 @@
 # Reference examples, copied from just-dna-format
 
 `hfe_hemochromatosis/`, `cyp2c19_star_alleles/`, `metaprs_cad/` and `hirisplex/` are just-dna-format's own reference
-examples, copied unchanged from its tag `v0.14.1` (2026-12-25, with the 0.14 adoption: the four had moved since
-`v0.12.1` in `module_spec.yaml`, `resolution.csv`, the licensing sidecar and `verification.json`, as 0.13 and 0.14
-re-derived them).
+examples, copied unchanged from its tag `v0.15.0` (2026-12-27, with the 0.15 adoption: of the four only
+`cyp2c19_star_alleles/` moved since `v0.14.1`, its licensing sidecar and README, as RM723 re-drafted CPIC's examples
+under 0.15's terms).
 
 - `hfe_hemochromatosis/` and `cyp2c19_star_alleles/`: the suite measures `compare_modules`, the checks,
   `study_facts` and `record_override` on them.

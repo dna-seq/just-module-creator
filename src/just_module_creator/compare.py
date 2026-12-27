@@ -99,6 +99,20 @@ def read_build(spec_dir: Path) -> tuple[str | None, dict[str, Any]]:
     return doc.get("genome_build"), {**(module or {}), "genome_build": doc.get("genome_build")}
 
 
+def spec_error(spec_dir: Path) -> str | None:
+    """Why `module_spec.yaml` does not load through `compiler.load_spec`, or None when it does.
+
+    0.15 (RM748): `content_signature` raises on such a spec while `spec_tables` still reads its
+    tables under GRCh38 with no `defaults:` folded, so a row diff built on that reading would
+    report a value moved into `defaults:` as a change the signature never saw.
+    """
+    try:
+        compiler.load_spec(spec_dir / "module_spec.yaml")
+    except (ValueError, OSError) as exc:
+        return str(exc) or type(exc).__name__
+    return None
+
+
 def _load_one(spec_dir: Path, name: str, genome_build: str) -> LoadedTable:
     """One authored table read on its own, WITHOUT the `defaults:` fold.
 
@@ -138,9 +152,12 @@ def authored_tables(spec_dir: Path, genome_build: str = "GRCh38") -> dict[str, L
     """
     out: dict[str, LoadedTable] = {}
     folded: dict[str, list[Any]] = {}
-    fold_failed = False
+    # RM748: a spec `load_spec` refuses is never folded, since `spec_tables` would read it
+    # unfolded and pass that off as the folded rows; the per-table path below says what it is.
+    fold_failed = spec_error(spec_dir) is not None
     try:
-        folded, _ = compiler.spec_tables(spec_dir)
+        if not fold_failed:
+            folded, _ = compiler.spec_tables(spec_dir)
     except ValueError:
         # One data CSV will not validate, and `spec_tables` is all-or-nothing about
         # that. Fall back to reading each table alone so the comparison can still name

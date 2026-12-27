@@ -11,13 +11,14 @@ Expected values are read off the slice's own rows, never typed as counts.
 import csv
 import json
 import shutil
+import threading
 from pathlib import Path
 
 import polars as pl
 import pytest
 from conftest import REFERENCE_EXAMPLES, offline_settings, routed_settings
 from fastmcp.exceptions import ToolError
-from just_dna_enricher import gwas_catalog_build
+from just_dna_enricher import gwas_catalog_build, gwas_sumstats
 
 _SLICE = Path(__file__).resolve().parent.parent / "assets" / "gwas_catalog_slice"
 #: The slice's release folder date; the builder reads the label off the folder's path.
@@ -277,3 +278,54 @@ async def test_the_effects_pass_refuses_a_lane_online(
     """Online the pass never reads a lane, so naming one would be a flag nothing reads."""
     with pytest.raises(ToolError, match="offline=true"):
         await _effects(make_client, _hfe(tmp_path), routed_settings(), lane=str(lane))
+
+
+async def test_a_run_limit_reaches_upstream(make_client, tmp_path: Path) -> None:
+    """RM691: `run_seconds` is upstream's argument; its own check refuses a non-positive one."""
+    async with make_client(offline_settings()) as client:
+        result = (
+            await client.call_tool(
+                "enrich_gwas_summary_stats",
+                {"spec_dir": str(_spec(tmp_path)), "studies": ["GCST90448601"], "run_seconds": 0},
+            )
+        ).data
+    assert result.success is False
+    assert any("run_seconds must be finite and positive" in w for w in result.warnings)
+    assert result.rows is None
+
+
+async def test_each_unread_study_carries_its_reason(
+    make_client, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """RM691: the report hands over upstream's reason word per study, and the warning names it.
+
+    Only the network-facing pass is replaced, by one returning upstream's own result type built
+    through its own constructor (which checks each reason against its vocabulary).
+    """
+    seen: dict[str, object] = {}
+
+    def fake(spec_dir, studies, **kwargs):
+        seen.update(kwargs)
+        return gwas_sumstats.SummaryStatsResult(
+            unread={"GCST90448601": "not asked: the run's time limit passed"},
+            unread_reasons={"GCST90448601": "time_limit"},
+        )
+
+    monkeypatch.setattr(gwas_sumstats, "enrich_gwas_summary_stats", fake)
+    async with make_client(offline_settings()) as client:
+        result = (
+            await client.call_tool(
+                "enrich_gwas_summary_stats",
+                {
+                    "spec_dir": str(_spec(tmp_path)),
+                    "studies": ["GCST90448601"],
+                    "study_seconds": 30,
+                },
+            )
+        ).data
+    assert result.unread_reasons == {"GCST90448601": "time_limit"}
+    assert set(result.unread_reasons) == set(result.unread)
+    assert any("GCST90448601 (time_limit)" in w for w in result.warnings)
+    assert seen["study_seconds"] == 30
+    assert seen["run_seconds"] == gwas_sumstats.DEFAULT_RUN_SECONDS
+    assert isinstance(seen["stop"], threading.Event) and not seen["stop"].is_set()

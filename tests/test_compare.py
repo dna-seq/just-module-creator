@@ -416,3 +416,24 @@ def test_records_over_other_bytes_are_named_and_not_compared(pair):
     assert all(c.right_subjects is None and c.left_subjects is not None for c in report.checks)
     [line] = [u for u in report.unknown if u.subject == "verification.json (right)"]
     assert "describe other bytes" in line.reason
+
+
+def test_a_spec_that_does_not_load_is_compared_unfolded_and_says_so(pair):
+    """RM748: `load_spec` is asked first, and a refusal is named rather than folded around.
+
+    0.15's `content_signature` raises on such a spec while `spec_tables` still reads it under
+    GRCh38 with nothing folded, so the row diff would speak for rows the signature never hashed.
+    """
+    left, right = pair
+    spec = right / "module_spec.yaml"
+    spec.write_text("unrecognised_top_level_key: 1\n" + spec.read_text())
+    assert compare.spec_error(left) is None, "the untouched side must load"
+    why = compare.spec_error(right)
+    assert why, "the edited spec must be one load_spec refuses"
+
+    report = _compare(left, right, 12, 2)
+    subjects = {u.subject: u.reason for u in report.unknown}
+    assert "module_spec.yaml (right)" in subjects and "module_spec.yaml (left)" not in subjects
+    assert "without `defaults:` folded" in subjects["module_spec.yaml (right)"]
+    assert "content_signature (right)" in subjects
+    assert report.content != "same"

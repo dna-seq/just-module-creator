@@ -40,6 +40,7 @@ import csv
 import hashlib
 import io
 import re
+import threading
 import time
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -1663,6 +1664,8 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
                 if getattr(row, "status", None) == "resolved"
             ),
             unresolved=[str(u) for u in getattr(result, "unresolved", []) or []],
+            # 0.15 (RM686): `int | None`, passed through as is; never coalesced to 0.
+            subjects=getattr(result, "subjects", None),
             sources=[str(s) for s in getattr(result, "sources", []) or []],
             ref_mismatches=mismatches,
             clin_sig_conflicts=[str(c) for c in getattr(result, "clin_sig_conflicts", []) or []],
@@ -3261,7 +3264,12 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
     # file on the GWAS Catalog's FTP host by range where an index exists, else streams it whole
     # under `max_stream_mb`, so the cost is set by the studies' published files, not by the rows.
     # ONE except arm: `SummaryStatsUnavailable`/`SummaryStatsRetired` are subclasses of
-    # `SummaryStatsError` and mean the same here (the run wrote nothing).
+    # `SummaryStatsError` and mean the same here (the run wrote nothing). Inside it, 0.15's strict
+    # refusal made of client outages alone (RM691) is told apart by `isinstance`: a best-effort
+    # re-run would read nothing more, so its remedy is a later run, not strict=false.
+    # 0.15 (RM691): `stop` is upstream's threading.Event; a cancelled call sets it, so the thread
+    # stops reading at its next request instead of reading on for up to `run_seconds` unheard.
+    # What it had read is still merged and written, as upstream's own stop does.
     @mcp.tool(
         task=True,
         annotations=ToolAnnotations(
@@ -3277,6 +3285,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         use: str = "unstated",
         strict: bool = False,
         max_stream_mb: int = upstream_gwas_sumstats.DEFAULT_MAX_STREAM_MB,
+        run_seconds: float = upstream_gwas_sumstats.DEFAULT_RUN_SECONDS,
+        study_seconds: float = upstream_gwas_sumstats.DEFAULT_STUDY_SECONDS,
         offline: bool = False,
         ctx: Context | None = None,
     ) -> GwasSummaryStatsReport:
@@ -3292,9 +3302,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         listing, the index and one range read per variant window; a study with no index is
         streamed whole, up to `max_stream_mb` (a legacy file can be hundreds of MB). `strict`
         refuses the whole run before writing when a study cannot be read. `offline=true` is a no-op.
-        Human, GRCh38 modules only; never a source of `weight`. Known until 0.15: an insertion's
-        or a deletion's row may match the mirrored pair at its position, so read a found indel
-        row's `effect_allele` and `other_allele` against the module's allele.
+        `run_seconds` bounds every read, `study_seconds` each study (retries included); a study
+        past either is `time_limit` in `unread_reasons`. Human, GRCh38 modules only; never a
+        source of `weight`. A table filled before 0.15 may hold a row for a mirrored indel, which
+        a merge keeps: delete the table and run this again with the same studies to correct it.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -3305,6 +3316,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 ctx, f"Reading {len(studies)} study file(s) for {target.name} (mode={mode})"
             )
             await ctx.report_progress(progress=1, total=2)
+        stop = threading.Event()
         try:
             result = await run_sync(
                 lambda: upstream_gwas_sumstats.enrich_gwas_summary_stats(
@@ -3314,11 +3326,25 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                     offline=eff_offline,
                     declared_use=declared,
                     max_stream_mb=max_stream_mb,
-                )
+                    run_seconds=run_seconds,
+                    study_seconds=study_seconds,
+                    stop=stop,
+                ),
+                abandon_on_cancel=True,
             )
+        except anyio.get_cancelled_exc_class():
+            stop.set()
+            raise
         except upstream_gwas_sumstats.SummaryStatsError as exc:
             warnings = [str(exc)]
-            if strict:
+            if isinstance(exc, upstream_gwas_sumstats.SummaryStatsUnavailable) and strict:
+                warnings.append(
+                    "Every study this strict run could not read failed on the GWAS Catalog's "
+                    "side (an outage, a refusal or a retired endpoint), not on the module: "
+                    "gwas_summary_stats.csv is as it was. Run it again later; strict=false "
+                    "would read nothing more now."
+                )
+            elif strict:
                 warnings.append(
                     "This ran strict, which refuses the whole run before any write when a study "
                     "could not be read or a matched line cannot be held: gwas_summary_stats.csv "
@@ -3354,9 +3380,14 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             )
         warnings = []
         if result.unread:
+            reasons = dict(result.unread_reasons)
+            named = ", ".join(
+                f"{study} ({reasons.get(study, 'reason not given')})"
+                for study in sorted(result.unread)
+            )
             warnings.append(
                 f"{len(result.unread)} study/studies could not be read, so their variants are "
-                f"unchecked, not absent: {', '.join(sorted(result.unread))}. Reasons in `unread`."
+                f"unchecked, not absent: {named}. The sentence for each is in `unread`."
             )
         if result.unplaced:
             warnings.append(
@@ -3389,6 +3420,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             rows=len(result.rows),
             read=dict(result.read),
             unread=dict(result.unread),
+            unread_reasons=dict(result.unread_reasons),
             terms=dict(result.terms),
             found=list(result.found),
             other_alleles=list(result.other_alleles),

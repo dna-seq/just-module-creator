@@ -639,6 +639,25 @@ def pgx_spec(tmp_path: Path) -> Path:
     return target
 
 
+def _name_cpic_release(spec: Path, release: str) -> None:
+    """Point the `cpic` licence row at `release`, by column, and clear its digest for a restamp.
+
+    By column because 0.15's CPIC example carries a second CPIC row (`cpic_definitions`,
+    RM723), so a text replace on the first matching line edits the wrong source.
+    """
+    licensing = spec / "licensing.csv"
+    with licensing.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields, rows = list(reader.fieldnames or []), list(reader)
+    cpic = [row for row in rows if row["source"] == "cpic" and row["layer"] == "annotation"]
+    assert len(cpic) == 1, "the reference example's cpic licence row moved"
+    cpic[0].update(dataset=release, draft_digest="")
+    with licensing.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 async def test_pgx_check_offline_with_no_snapshot_is_a_skip_with_a_reason(
     make_client, pgx_spec: Path, monkeypatch
 ) -> None:
@@ -738,10 +757,7 @@ async def test_pgx_check_calls_a_copied_leg_a_copy_and_not_a_comparison(
     old sentence named both as "compared against cpic, pharmvar".
     """
     release = "cpic_snapshot_test"
-    licensing = pgx_spec / "licensing.csv"
-    text = licensing.read_text(encoding="utf-8")
-    assert ",non_commercial,,2026" in text, "the reference licence row moved"
-    licensing.write_text(text.replace(",non_commercial,,2026", f",non_commercial,{release},2026"))
+    _name_cpic_release(pgx_spec, release)
     assert stamp_draft_digest(pgx_spec, "cpic", "annotation", error=RuntimeError)
 
     authored = [
@@ -867,9 +883,7 @@ async def test_a_leg_that_compared_after_one_edit_says_the_rest_are_copies(
     over every row, and the copies count as agreeing with the release they were copied from.
     Nothing records how many; `next_step` now says so. Built as the drafter builds it."""
     release = "cpic_snapshot_test"
-    licensing = pgx_spec / "licensing.csv"
-    text = licensing.read_text(encoding="utf-8")
-    licensing.write_text(text.replace(",non_commercial,,2026", f",non_commercial,{release},2026"))
+    _name_cpic_release(pgx_spec, release)
     assert stamp_draft_digest(pgx_spec, "cpic", "annotation", error=RuntimeError)
     table = pgx_spec / "allele_function.csv"
     header, *lines = table.read_text().splitlines()

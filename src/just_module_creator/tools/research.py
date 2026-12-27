@@ -1885,7 +1885,14 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
 
         if spec_dir:
             spec = resolve_dir(spec_dir, settings)
-            sig = await run_sync(lambda: compiler.content_signature(spec))
+            # 0.15 (RM693): `SpecError`, a ValueError, on a spec `load_spec` refuses.
+            try:
+                sig = await run_sync(lambda: compiler.content_signature(spec))
+            except ValueError as exc:
+                raise ToolError(
+                    f"{spec.name} has no content signature to look up: its module_spec.yaml "
+                    f"does not load ({exc}). Fix the spec (validate_module) and ask again."
+                ) from exc
         else:
             sig = str(signature)
 

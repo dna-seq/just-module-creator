@@ -2297,6 +2297,13 @@ class EnrichReport(BaseModel):
         "too, and is also listed in `unresolved`. Read the two together; they no longer "
         "sum past the subject count."
     )
+    subjects: int | None = Field(
+        default=None,
+        description="Distinct variant keys this run considered, those already placed included "
+        "(upstream's `EnrichmentResult.subjects`, 0.15). `0` is an answer (a species decline "
+        "leaves no subjects, and `fully_resolved` is then vacuous); **null is not 0**: nothing "
+        "counted them.",
+    )
     unresolved: list[str] = Field(description="Variant keys that reached no coordinate.")
     sources: list[str] = Field(description="Which tiers contributed.")
     ref_mismatches: list[str] = Field(
@@ -3200,6 +3207,14 @@ class GwasSummaryStatsReport(BaseModel):
         description=(
             "Study → why it was not read. No row was written for it and its variants are "
             "unchecked, never absent."
+        ),
+    )
+    unread_reasons: dict[str, str] | None = Field(
+        default=None,
+        description=(
+            "Study → one word for why it was not read, upstream's closed vocabulary "
+            "(`SUMMARY_STATS_UNREAD_REASONS`: e.g. `unreachable`, `time_limit`, `too_large`, "
+            "`not_published`). The same accessions as `unread`, whose sentence says the rest."
         ),
     )
     terms: dict[str, str | None] | None = Field(

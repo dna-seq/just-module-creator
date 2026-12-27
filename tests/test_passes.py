@@ -4050,3 +4050,31 @@ async def test_an_rsid_currency_warning_reaches_the_enrich_answer(
     [line] = [w for w in report.warnings if "currency warning" in w]
     assert line.startswith("1 rsID(s) drew a currency warning that does not refuse")
     assert f"rs2152382691 (live): {text}" in line, "upstream's words, never re-worded"
+
+
+async def test_enrich_module_counts_subjects_even_when_it_resolves_none(make_client, tmp_path):
+    """0.15 (RM686): `subjects` is upstream's count, passed through and never coalesced.
+
+    The HFE reference declared a dog's is declined for every human source and resolves nothing,
+    yet it considered the same variant keys as the human copy: `resolved: 0` beside a real
+    denominator, where `fully_resolved` alone would read vacuously.
+    """
+    human, dog = tmp_path / "human", tmp_path / "dog"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", human)
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", dog)
+    (dog / "resolution.csv").unlink()
+    spec = dog / "module_spec.yaml"
+    text = spec.read_text(encoding="utf-8")
+    assert "species: 9606" in text, "the fixture's species line is the subject of this test"
+    spec.write_text(
+        re.sub(r"(?m)^genome_build:.*$", "genome_build: CanFam3.1", text).replace(
+            "species: 9606", "species: 9615"
+        ),
+        encoding="utf-8",
+    )
+    async with make_client(offline_settings()) as client:
+        h = (await client.call_tool("enrich_module", {"spec_dir": str(human)})).data
+        d = (await client.call_tool("enrich_module", {"spec_dir": str(dog)})).data
+    assert h.subjects is not None and h.subjects >= 1
+    assert d.resolved == 0
+    assert d.subjects == h.subjects

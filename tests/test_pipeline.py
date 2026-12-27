@@ -447,3 +447,13 @@ async def test_a_haplotype_site_with_no_reference_base_is_named_by_its_code(clie
         assert answer.warnings_summary.get("haplotype_site_without_ref") == 1
         [line] = [w for w in answer.warnings if "lack a reference base" in w]
         assert site in line and "several hosting loci" in line
+
+
+async def test_a_spec_that_does_not_load_has_no_signature_and_says_why(client, tmp_path):
+    """RM693 (B1-b): 0.15's `content_signature` raises `SpecError`; the tool answers in words."""
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    assert (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data.covers
+    (spec / "module_spec.yaml").write_text("module: [unclosed\n")
+    with pytest.raises(ToolError, match="no content signature: its module_spec.yaml does not load"):
+        await client.call_tool("module_signature", {"spec_dir": str(spec)})

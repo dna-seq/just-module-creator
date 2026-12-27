@@ -27,11 +27,11 @@ item that builds the rest of this adoption).
 | Compiler result only (RM693): `not_utf8`, `csv_malformed` | yes | skills/module-101/references/SYMPTOMS.md (`not_utf8`, `csv_malformed` entry); `errors_summary` passed through (models.py `ValidationReport.errors_summary`); tests/test_errors_summary.py | carried |
 | `sv_extents.SV_CALL_REASONS` (RM688), function result only | no | n/a | not ours: a consumer's matching verdict (just-dna-lite); we read no sample |
 | RM687/RM688 surface: `StudyRow.breed`, `sv_extents.csv`/`.parquet` for a 0.14 reader | yes | rows below | the floors make every reader of ours 0.15 |
-| Enricher result only (RM691): `SUMMARY_STATS_UNREAD_REASONS` on `SummaryStatsResult.unread_reasons` | yes | tools/passes.py `enrich_gwas_summary_stats` (reads `unread_reasons`) | owed: RM187 (check the report carries the reason per accession, not only the sentence) |
+| Enricher result only (RM691): `SUMMARY_STATS_UNREAD_REASONS` on `SummaryStatsResult.unread_reasons` | yes | tools/passes.py `enrich_gwas_summary_stats`; models.py `GwasSummaryStatsReport.unread_reasons`; tests/test_gwas_014.py `test_each_unread_study_carries_its_reason` | carried: the report carries upstream's reason word per accession beside `unread`'s sentence, and the warning names each |
 | Enricher exception only (RM728): `species_unstated`, `taxon_outside_coverage` in `SPECIES_MISMATCH_CAUSES` | yes | species.py `declined_message` (branches on `cause`); tests/test_species.py::test_an_animal_build_with_no_species_is_asked_for_the_line_not_told_to_skip | carried: an unstated species asks for the `species:` line and a rerun, never "skip this step" |
 | "Measured": neither item moves an existing module | yes | n/a | carried: nothing to do; our reference examples are copied from the tag |
 | "New authored table: structural-variant extents (RM688)" | yes | tools/authoring.py `_SUBJECTS["sv_extents.csv"]`; skills/module-tables/references/sv_extents.md | carried in `0cbee744`; router reach: see the D4 part 3 row |
-| RM688 router reach (D4 part 3) | yes | skills/create-module/SKILL.md, skills/module-101/GUIDE.md | owed: RM187 (a structural variant's extent reachable from the routers, not only the dossier) |
+| RM688 router reach (D4 part 3) | yes | skills/create-module/SKILL.md (Step 0 row: a structural variant's extent), skills/module-101/GUIDE.md (the structural row), skills/module-tables/GUIDE.md (dossier table) | carried |
 | C3: join by non-null `variant_key` and `keys.key_allele` | no | n/a | not ours: a consumer's join (just-dna-lite) |
 | "New public names and fields" | yes | rows below | item by item |
 | RM721: `CPIC_DEFINITION_TERMS`, `CacheLane.table_terms`, `terms_for_table` | yes | tools/proxy.py (`remote_table_terms` on lane answers); skills/module-tables/references/licensing.md (`cpic_definitions`); tools/passes.py `draft_from_cpic` docstring | carried in `0cbee744` |
@@ -41,22 +41,22 @@ item that builds the rest of this adoption).
 | RM693: `compiler.load.spec_csv_reader`, `drafting.draft_digest(error=)` | no | `spec_csv_reader`: NONE FOUND in src | not ours: we read authored CSVs through upstream's loaders, which raise the coded refusal |
 | RM682: `pgs.scoring_digest_columns` | no | n/a | not ours: a pin helper for a score consumer; our score tools pass upstream's answer |
 | RM680: `catalog_scores.effective_terms`, `EffectiveScore`, `EffectiveTerm`, `term_locus` | no | n/a | not ours: a consumer's replay of a bound score |
-| RM687: `StudyRow.breed` | yes | NONE FOUND in skills/module-tables/references/studies.md | owed: RM187 (the dossier: free text, split on `;` or `\|`, never a comma; non-human studies only) |
+| RM687: `StudyRow.breed` | yes | skills/module-tables/references/studies.md (`breed`) | carried: free text, split on `;` or `\|`, never a comma; context, never a filter; a per-breed estimate is its own row; enters the signature only when stated; `breed_on_human_module` |
 | RM688: `sv_extents.SvExtentRow` and § 9's four refusals | yes | skills/module-tables/references/sv_extents.md | carried in `0cbee744`; `lint_rows` reads the model |
 | RM688: `sv_call_verdict`, `SvCallVerdict`, `StructuralCall`, `sv_call_matches`, `sv_any_call_matches`, `SV_CALL_REASON_ANSWERS`, the thresholds | no | n/a | not ours: a sample-matching verdict; we read no sample |
 | RM688: `SV_EXTENTS_CSV`, `SV_EXTENTS_PARQUET`, `ARTIFACT_PARQUETS`, `_INPUT_FILES` | yes | compiler.spec_tables / `RECOGNIZED_SPEC_FILES` read from upstream | carried by the lock: no copied list of ours |
 | RM688: `sv_extent_checks.check_sv_extents`, `described_variants`, `sv_extent_frame` | yes | `validate_module`, `compile_module` call upstream's validate/compile | carried by the lock |
-| RM691: `unread_reasons`, `SummaryStatsUnavailable` raised on a strict refusal by client errors alone | yes | tools/passes.py `enrich_gwas_summary_stats` | owed: RM187 (see the RM691 row above) |
-| RM691: `enrich_gwas_summary_stats(run_seconds=, study_seconds=, stop=)` | yes | `run_seconds`: NONE FOUND | owed: RM187 (pass `run_seconds`/`study_seconds` through, or write why not) |
-| RM686: `EnrichmentResult.subjects` | yes | dryrun.py `ALWAYS_RUN_READ` ("subjects") for the registry's report | owed: RM187 (the local `enrich_module` report reads `subjects` too, `None` kept as not counted) |
+| RM691: `unread_reasons`, `SummaryStatsUnavailable` raised on a strict refusal by client errors alone | yes | tools/passes.py `enrich_gwas_summary_stats` (one `SummaryStatsError` arm, `isinstance` inside it; the AST guard in tests/test_passes.py holds) | carried: a strict refusal made of outages alone says the Catalog's side failed and a later run, not strict=false, is the remedy |
+| RM691: `enrich_gwas_summary_stats(run_seconds=, study_seconds=, stop=)` | yes | tools/passes.py `enrich_gwas_summary_stats` (`run_seconds`, `study_seconds` tool args at upstream's defaults; `stop` set when the call is cancelled); tests/test_gwas_014.py `test_a_run_limit_reaches_upstream` | carried: cancellation itself not exercised by a test |
+| RM686: `EnrichmentResult.subjects` | yes | dryrun.py `ALWAYS_RUN_READ` (registry); models.py `EnrichReport.subjects`, tools/passes.py `enrich_module`; tests/test_passes.py `test_enrich_module_counts_subjects_even_when_it_resolves_none` | carried: `None` kept as not counted |
 | RM728: `SpeciesMismatch.cause`, `SPECIES_MISMATCH_CAUSES` | yes | species.py `declined_message` | carried (as the RM728 row above) |
 | R2-2: `SpeciesMismatch.advice` | yes | species.py `declined_message` (appends `advice` when upstream gives one) | carried: shown only on a refusal, as upstream asks |
 | RM724: `CacheLane.dataset_card`, `dataset_card=` on snapshot publish | no | n/a | not ours: an operator's Hub card |
 | RM704: `GwasDraftResult.without_association_flank` | yes | tools/passes.py `draft_from_gwas` (the flank note says the cell is empty and that 0.14 drafts keep the nearest gene; `without_association_flank` counted beside `without_association`) | carried |
-| RM675: `overrides.NON_OVERRIDABLE_TABLE_REASONS` | yes | skills/module-tables/references/overrides.md | owed: RM187 (check the dossier against the new refusal, which names why and points `clin_sig_authority_calls.csv` to `clin_sig_concordance.csv`) |
+| RM675: `overrides.NON_OVERRIDABLE_TABLE_REASONS` | yes | skills/module-tables/references/overrides.md (tables outside the overlay) | carried: names the dict, `clin_sig_authority_calls.csv` → `clin_sig_concordance.csv`, a licence edited in `sources.csv` |
 | "Behaviour changes" | yes | rows below | item by item |
 | RM747: run `enrich --rederive` once before a strict compile of a module enriched with 0.14.4 | yes | skills/module-101/references/SYMPTOMS.md ("A strict compile refuses a symbolic deletion's spelling on a module enriched with 0.14.4"): `refresh_sidecar(sidecar="resolution")` | carried |
-| RM693, B1-b: `content_signature` raises `SpecError` on an unreadable spec | yes | `module_signature` tool | owed: RM187 (check `module_signature` turns the error into a message, not an unhandled raise) |
+| RM693, B1-b: `content_signature` raises `SpecError` on an unreadable spec | yes | tools/authoring.py `module_signature`, tools/research.py `registry_is_published` (a `ToolError` naming the diagnosis); tests/test_pipeline.py `test_a_spec_that_does_not_load_has_no_signature_and_says_why` | carried |
 | C2: `sv_call_verdict` refuses another allele's extent | no | n/a | not ours: consumer verdict |
 | RM687 behaviour: `breed_on_human_module` in both modes | yes | see the old-reader row | owed there |
 | RM688 behaviour: `duplicate_row_key`, the three start/chrom codes, `sv_extent_describes_nothing` | yes | skills/module-tables/references/sv_extents.md | carried in the dossier; SYMPTOMS owed above |
@@ -69,7 +69,7 @@ item that builds the rest of this adoption).
 | RM696: a stamp that cannot be ordered reads the species from the assembly | no | species.py states species at scaffold | not ours: our specs state the species |
 | RM703: `enrich_clinpgx` warns on a genotype the deletion cannot host | yes | skills/module-check/GUIDE.md ("Since 0.15 (RM703) a genotype the cited ClinPGx deletion cannot host") | carried: the known issue is gone from the guide |
 | RM702: `prepare_catalog_terms` refuses a non-human taxon | yes | species.py `declines` wraps every tool | carried: the refusal reaches the agent as a species decline |
-| RM710: no resolver exports `.env` any more | yes | userconfig.py `load_env` (`load_dotenv(..., override=False)` exports the cwd `.env` and the user config at start, server.py `_load_env`) | carried: a key in a cwd `.env` still reaches upstream through our own load (checked 2026-12-27); owed: RM187 (`userconfig.origin`'s docstring still says upstream exports the `.env`) |
+| RM710: no resolver exports `.env` any more | yes | userconfig.py `load_env` (`load_dotenv(..., override=False)` exports the cwd `.env` and the user config at start, server.py `_load_env`); `userconfig.origin`'s docstring | carried: a key in a cwd `.env` still reaches upstream through our own load (checked 2026-12-27); the docstring says upstream's export stopped in 0.15 |
 | RM719: `${VAR}` interpolation follows `load_dotenv(override=False)` | no | n/a | not ours: we interpolate nothing ourselves |
 | RM721 behaviour: CPIC curation CC0, definitions only under non-commercial, `cpic_definitions` row, `pgx --no-pharmvar` | yes | tools/passes.py `draft_from_cpic` docstring; skills/module-tables/references/licensing.md; tools/checks.py `check_pgx` (docstring; a commercial refusal names `pharmvar=false`); tests/test_checks.py::test_a_commercial_use_is_refused_by_both_pgx_checks | carried |
 | RM706: an animal build with no `species` raises `SpeciesMismatch(declined=None)` | yes | species.py `declined_message`; tests/test_species.py::test_an_animal_build_with_no_species_is_asked_for_the_line_not_told_to_skip (red on 0.48.66's code) | carried: names the line to add and says to rerun; the advice in 0.48.66 said to skip the step |
@@ -83,8 +83,8 @@ item that builds the rest of this adoption).
 | L1: the rsID index found through `.env`; `cache rebuild --dry-run --publish` | no | n/a | not ours: upstream's lane lookup and an operator command |
 | "Corrected derivations" | yes | rows below | item by item |
 | RM707: GRCh38 placements off primary contigs dropped from `weights.parquet` | yes | skills/module-101/references/SYMPTOMS.md (`resolution_off_primary` entry: recompile, a new version, `refresh_sidecar(sidecar="resolution")`); `compare_to_published` reads `content_signature` beside `artifact_digest` | carried |
-| RM708, RM717, B1-a: `diplotype_ambiguities` compares claims, not conclusion text | yes | skills/module-tables/references/haplotype_open_positions.md | owed: RM187 (the dossier says how groups form now and that a recompile refreshes them; RM750's overstated wording) |
-| RM285: MITOMAP `[VUS*]` maps to `uncertain_significance` | yes | `draft_from_mitomap` (our wrapper) | owed: RM187 (a line in the mitomap dossier or module-draft: rebuild the lane, `[VUS*]` misses now draft) |
+| RM708, RM717, B1-a: `diplotype_ambiguities` compares claims, not conclusion text | yes | skills/module-tables/references/haplotype_open_positions.md (how a group forms, from 0.15) | carried: the compared claims, `phase`/`identical` vs `open`, a recompile refreshes groups and counts |
+| RM285: MITOMAP `[VUS*]` maps to `uncertain_significance` | yes | skills/module-draft/GUIDE.md (the `draft_from_mitomap` bullet) | carried: rebuild `mitomap` then `mitomap_miss`, or pull the refreshed snapshot |
 | RM695: no `gwas_summary_stats.csv` row for a mirrored indel | yes | skills/module-tables/references/gwas_summary_stats.md ("Since 0.15 (RM695) an indel is matched only in the study's other-then-effect order") | carried: a pre-0.15 table re-derived through `refresh_sidecar` |
 | RM713 (no-integration: printed lists only) | no | n/a | not ours: upstream says no surface moved |
 | RM718 (no-integration: same SQL from the key registry) | no | n/a | not ours: no answer moves |
@@ -98,15 +98,15 @@ item that builds the rest of this adoption).
 | "just-dna-lite (the reference consumer)" | no | n/a | not ours: -lite matches samples |
 | "3. Known issues" | yes | rows below | item by item |
 | Human facts survive a change of species | yes | skills/module-enrich/GUIDE.md (bullet "State `species` before the first enrich": delete what human runs wrote through `refresh_sidecar`, rerun checks, `close_module` again) | carried |
-| RM748: `spec_tables` and `content_signature` disagree on a broken spec | yes | compare.py / `compare_modules` read `compiler.spec_tables` | owed: RM187 (call `load_spec` first where we diff rows, and stop on its error) |
-| RM750: `phase`/`identical` warnings overstate a silent pair | yes | skills/module-tables/references/haplotype_open_positions.md | owed: RM187 (with the RM708 row) |
+| RM748: `spec_tables` and `content_signature` disagree on a broken spec | yes | compare.py `spec_error`, `authored_tables`; tools/comparison.py `_compare` (an `unknown` per side); tests/test_compare.py `test_a_spec_that_does_not_load_is_compared_unfolded_and_says_so` | carried: rows are still compared (F67: both sides read) but never as folded, and the report says so |
+| RM750: `phase`/`identical` warnings overstate a silent pair | yes | skills/module-tables/references/haplotype_open_positions.md | carried: read the group's pairs before calling it a contradiction |
 | Residuals: RM688 describes `variants.csv` only; thresholds unmeasured | yes | skills/module-tables/references/sv_extents.md ("the table describes `variants.csv` rows only") | carried |
 | "4. What changed since the preview" | yes | rows below | item by item |
 | The version: all three 0.15.0 | yes | pyproject.toml | carried |
 | Built after the preview: RM711's connect arm, RM714, RM728, RM727, RM724 | yes | rows above | accounted above |
 | Review round 1: B1-a, B1-b, C2, C3, species 1 (`advice`), GWAS A (`no_study`, `refused`), L1, L3 | yes | rows above | accounted above |
 | Review round 2: R2-1, R2-2, RM747's symbolic half, `--strip-identity` named on validate and compile | yes | rows above | accounted above; `--strip-identity` is a CLI flag of upstream's, our tools never strip identity |
-| RM723: CPIC reference examples re-drafted under 0.15's terms | yes | assets/reference_examples/ | owed: RM187 (re-copy any CPIC example the suite measures on from `v0.15.0`) |
+| RM723: CPIC reference examples re-drafted under 0.15's terms | yes | assets/reference_examples/ (all four re-copied from `v0.15.0`; only `cyp2c19_star_alleles` moved), tests/test_checks.py `_name_cpic_release` | carried |
 | From `main`: 0.14.2, 0.14.3, 0.14.4 (RM643, RM644, RM681, RM712, RM725, RM726, S280, RM729, RM730, RM732) | no | docs/adoption/INTEGRATION_0_14.md | not ours here: patches of the 0.14 line, accounted with that minor or carried by the lock |
 | RM28, RM652, RM666 (cited by the 0.14 note's history) | no | docs/adoption/INTEGRATION_0_14.md | not ours here |
 | D25 | no | n/a | not ours: upstream decision |

@@ -175,6 +175,14 @@ are newer than the column list and are worth knowing before you hit them:
 
 `overlay_coherence_errors` is the file-level check by name if you want to run it directly.
 
+**Some derived tables are outside the overlay, and the refusal says why** (0.15, RM675). An `overrides.csv` row
+naming one is an error in `validate` and `compile`, and its message carries that table's reason from upstream's
+`overrides.NON_OVERRIDABLE_TABLE_REASONS` (read the dict, not a list here). The two you are likeliest to reach for:
+an archive's call in `clin_sig_authority_calls.csv` is never edited, because the edit would attribute to ClinVar a
+classification it never made, so your disagreement goes in an override of `clin_sig_concordance.csv`; and a licence
+is corrected in `sources.csv` itself, which the compiler checks, never overlaid. The set of overridable tables did
+not move in 0.15, only the message.
+
 ## Related
 
 - [`LAYOUT.md`](LAYOUT.md) — where the file sits, and what a rebuild keeps

@@ -370,7 +370,7 @@ what it demonstrates and often what it *broke*. Open the one shaped like what yo
 | single-variant drug response | `pgx_slco1b1_simvastatin` | nine rows for one variant and one drug, and the only module with a pinned licence hash |
 | a repeat expansion | `fmr1_cgg_repeat`, `htt_repeat_expansion` | bins with a citation on each; and the same thing left deliberately uncited so the gap stays visible |
 | mtDNA heteroplasmy | `mt_heteroplasmy` | tissue in the key, and VCF pointers that must name their namespace |
-| structural or copy-number | `cyp2d6_structural`, `mt_common_deletion` | symbolic alleles, and a deletion no VRS id will ever name |
+| structural or copy-number | `cyp2d6_structural`, `mt_common_deletion` | symbolic alleles, and a deletion no VRS id will ever name ; its extent (breakpoint ranges a sample's call is matched against) goes in [`sv_extents.csv`](../module-tables/references/sv_extents.md), 0.15 |
 | compound heterozygosity | `hfe_compound_het` | cis and trans as two rows, indistinguishable to a consumer without phase |
 | anything on GRCh37 | `grch37_build`, `cyp2c9_warfarin_grch37` | the non-GRCh38 paths, and the hand-injected `source=manual` resolution rows |
 | anything near a PAR | `par_boundary`, `shox_par1` | pseudoautosomal as a property of the *locus*, never of the gene |

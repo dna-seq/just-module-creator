@@ -249,6 +249,16 @@ def _compare(left: Path, right: Path, max_groups: int, examples_per_group: int) 
 
     left_tables = compare.authored_tables(left, left_build or "GRCh38")
     right_tables = compare.authored_tables(right, right_build or "GRCh38")
+    for side, path in (("left", left), ("right", right)):
+        if (why := compare.spec_error(path)) is not None:
+            unknown.append(
+                Unknown(
+                    subject=f"module_spec.yaml ({side})",
+                    reason=f"{path.name}'s module_spec.yaml does not load ({why}), so its rows "
+                    "are compared as written, without `defaults:` folded in: a value moved into "
+                    "or out of `defaults:` reads as a change here.",
+                )
+            )
 
     frame_verdict = _verdict(left_build, right_build)
     frame = FrameVerdict(

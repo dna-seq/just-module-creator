@@ -138,12 +138,12 @@ def origin(name: str) -> str | None:
     """Where the value in force came from, or None when the variable is unset.
 
     **Decided by value, not by recording what `load_env` loaded**, because we are not the
-    first loader in the process: constructing the enricher's `EutilsSettings` (which
-    `net.build_services` does) runs `locations.load_env`, exporting the working directory's
-    whole `.env`, and so does resolving a cache path. A snapshot taken after that called a
-    project `.env` value "environment" (`F115`, format-tree `S124`). The cost of deciding by
-    value: a shell export identical to a file's value is attributed to the file, which names
-    a place that does hold it.
+    only loader in the process: our own `load_env` exports the working directory's `.env` and
+    the user config file, and before 0.15 the enricher's `locations.load_env` did too, from
+    `EutilsSettings` and every cache resolver (0.15's RM710 stopped those exporting). A
+    snapshot taken after such an export called a project `.env` value "environment" (`F115`,
+    format-tree `S124`). The cost of deciding by value: a shell export identical to a file's
+    value is attributed to the file, which names a place that does hold it.
     """
     value = os.environ.get(name, "").strip()
     if not value:

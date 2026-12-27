@@ -81,6 +81,10 @@ Six of them carry a caveat you should read before the row counts:
 - **`draft_from_mitomap` is an increment over ClinVar.** Upstream writes only MITOMAP's rated
   variants ClinVar does not carry and withholds the rest as ClinVar's, so on most mtDNA genes it
   drafts nothing. Run `draft_from_clinvar` on the genes first.
+  From 0.15 MITOMAP's starred `[VUS*]` (the ClinGen panel's VUS beside `Cfrm`) drafts as
+  `uncertain_significance` where 0.14 withheld it; `[VUS+]` and `[VUS-]` still withhold. A lane built
+  before 0.15 still withholds them: rebuild `mitomap` then `mitomap_miss` (`provision_caches`), or pull
+  the refreshed snapshot once it is published with 0.15.
 
 The two PGx drafters are the expensive ones — a whole-source draft is sized by how much has been
 published rather than by what you named — which is worth knowing before you fire one at a large

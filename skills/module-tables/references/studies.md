@@ -171,6 +171,12 @@ Baseline: `content_signature sha256:44ad4449…` (matches the value published in
   says why the citation is here; nothing checks it, which is exactly why it is worth writing.
 - **`population`** — an effect estimated in one ancestry frequently does not transfer. A blank means
   *unknown*, never *all populations*.
+- **`breed`** (0.15, RM687) — for a non-human study, the breed(s) its animals came from, free text as the
+  paper names them. Several are split on `;` or `|`, **never a comma** (many breed names hold one). Context,
+  never a filter; a blank means unstated, never "any breed", and a strain or inbred line is not a breed. An
+  estimate per breed is its own row (`stratum: breed`, the breed in `stratum_level`), not a list here. The
+  column enters `studies.parquet` and `content_signature` only when a row states it. On a human module
+  (by `species`, or by `genome_build` when no species is stated) it warns `breed_on_human_module`.
 - **`p_value` vs `p_value_num`** — the string is the record, the number is what a consumer
   thresholds on. The compiler compares them at **1 % relative tolerance** and skips any string that
   does not denote one definite value (`"<0.001"`, `"NS"`, `"5e-8 (adjusted)"`) —

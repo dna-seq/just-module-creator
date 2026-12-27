@@ -48,6 +48,18 @@ module, as one carrying only `model_terms.csv` does, but it means nothing withou
   a module without it keeps the same parquets and both digests.
 - `compilation.diplotype_ambiguities` reads the open positions: a group of `kind` `open` lists diplotype
   pairs an unphased genotype cannot separate because of them.
+- **How a group forms, from 0.15** (RM708, RM717): in each context the pairs share (trait, drug, clinical
+  context) the compiler compares `phenotype`, `direction`, `clin_sig`, `response` and
+  `recommendation_strength`, and `conclusion` only where a row states no phenotype, so two pairs with one
+  phenotype but different drug advice are listed. For `phase` and `identical`, a context one pair states and
+  the other leaves out also forms a group; `open` still compares shared contexts only. 0.14 compared the
+  conclusion text, which a CPIC draft writes with the pair's own name, so every pair read as disagreeing.
+  **A recompile refreshes the groups and their warning counts** and leaves `content_signature` unchanged:
+  recompile a module compiled by 0.14 or an early 0.15 before reading its groups.
+- **The `phase` and `identical` warnings overstate a silent pair** (RM750, fixed upstream in 0.16): their text
+  says the rows conflict, but a group formed only because one pair is silent in a context holds no
+  conflict. Read the group's pairs before calling it a contradiction to anyone; withholding the call stays
+  right either way.
 - A 0.13 compiler ignores the file and compiles the module without it; a 0.13 reader of a 0.14 artifact
   sees one more parquet in `artifact.files`.
 
