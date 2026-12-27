@@ -1,0 +1,59 @@
+{
+  "probe": "U9's other direction: a 0.14 plugin against the 0.15 polygon, where we do hold a token",
+  "when": "2026-12-27T19:50Z",
+  "plugin": "0.48.65, the copy still in the plugin cache (client just-dna-format 0.14.1)",
+  "instance": "polygon, registry 0.45.0, format 0.15.0",
+  "registry_health": {
+    "reachable": true,
+    "target": "test",
+    "registry_url": "https://module-polygon.just-dna.life",
+    "status": "ok",
+    "version": "0.45.0",
+    "mode": "test",
+    "mode_matches_target": true,
+    "catalog": {
+      "modules": 74,
+      "versions": 659,
+      "yanked": 7,
+      "namespaces": 13
+    },
+    "server_format": "0.15.0",
+    "client_format": "0.14.1",
+    "contract_compatible": false,
+    "contract_note": "just-dna-format contract mismatch: server 0.15.0, client 0.14.1. Compiled artifacts (and their digests) only interoperate within a matching major.minor — align the client's just-dna-format to the server's (or vice versa) before publishing or downloading.",
+    "groups": [
+      {
+        "key": "all",
+        "label": "All",
+        "description": "Everything published on this test instance (nothing is excluded here)."
+      },
+      {
+        "key": "featured",
+        "label": "Featured",
+        "description": "Chosen by the operators."
+      },
+      {
+        "key": "curated",
+        "label": "Curated",
+        "description": "Has an owner-highlighted review with verdict verified from outside its namespace."
+      },
+      {
+        "key": "popular",
+        "label": "Popular",
+        "description": "Most viewed, downloaded, and starred."
+      },
+      {
+        "key": "new",
+        "label": "New",
+        "description": "Most recently updated."
+      },
+      {
+        "key": "test",
+        "label": "Test",
+        "description": "Sandbox / test namespaces (hidden from other tabs)."
+      }
+    ],
+    "message": "ok, registry 0.45.0. Confirmed: this really is the polygon (https://module-polygon.just-dna.life). But the CONTRACT DOES NOT MATCH: it serves just-dna-format 0.15.0 and this process runs 0.14.1, so every publish, validate, check and download refuses with a 409 while the reads above keep working. Nothing about a spec changes that — the deployment is upgraded, or the client is pinned to the contract it serves."
+  },
+  "registry_check_raises": "the polygon (https://module-polygon.just-dna.life) could not complete the dry run: HTTP 409: just-dna-format contract mismatch: server 0.15.0, client 0.14.1. Compiled artifacts (and their digests) only interoperate within a matching major.minor — align the client's just-dna-format to the server's (or vice versa) before publishing or downloading. This is the instance, not your module, and it is not an outage: a retry gets the same answer. A registry serves one `just-dna-format` contract and refuses a client on a different 0.x minor in either direction, because compiled artifacts and their digests do not interoperate across one. Nothing about the spec will change the answer and recompiling will not either. The instance serves just-dna-format 0.15.0; this plugin runs 0.14.1. The plugin is behind: update it to a release on 0.15 (reinstall the plugin, then start a new session or reload plugins)."
+}

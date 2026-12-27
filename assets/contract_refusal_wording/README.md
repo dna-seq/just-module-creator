@@ -81,3 +81,20 @@ Checked beside it:
   not know about the skew — true of the call, which never reached the instance; `registry_health` is what names it.
 
 Not filed as a finding: the wording is what was asked for, and better.
+
+### And the other direction, which is the one an author meets
+
+Same evening, 19:50Z, `answers_0_48_66_reverse.json`. The 0.48.65 copy still in the plugin cache runs client
+format **0.14.1**; the polygon now serves **0.15.0**, and that is the instance where this seat holds a token. So
+the arm with a credential, and the arm a consumer who has not updated meets today, are the same run.
+
+`registry_check(target="test")` on `assets/fto_bmi` raises, and the body is the one above with its last clause
+**flipped**:
+
+> … The instance serves just-dna-format 0.15.0; this plugin runs 0.14.1. **The plugin is behind: update it to a
+> release on 0.15 (reinstall the plugin, then start a new session or reload plugins).**
+
+*"An author has nothing to change"* is correctly **absent** here and replaced by the repair, which is what shows
+the sentence is computed per direction rather than appended to every mismatch. `registry_health(target="test")`
+from the same copy reports `contract_compatible: false`, `server_format: "0.15.0"`, `client_format: "0.14.1"`,
+and reads keep working (74 modules, 659 versions) exactly as it says they do.

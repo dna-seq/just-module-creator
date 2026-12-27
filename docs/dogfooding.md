@@ -220,3 +220,31 @@ another session, with the upstream number on it. This session found the same def
 — *"check whether it is already filed first"* — is in `CLAUDE.md` §8 and neither session ran it. Filing
 fast is right; filing without reading `docs/` first is how the same note gets written twice.
 
+
+## F334 — `check_variant_impact`'s `next_step` explains every finding as a `ref_mismatch`, including a rejected API key
+
+**Found:** 2026-12-27, tester, plugin 0.48.66 (enricher 0.15.0), own stdio server, while rechecking the release ·
+**Severity:** medium · **Status:** open; **ours** (`tools/checks.py`, the `if report.findings:` arm of
+`next_step`). Asset `assets/avi_refused_key`.
+
+`next_step` is where this tool puts the next action. Whenever the report carries findings it appends *"N
+finding(s) from the Atlas: a `ref_mismatch` says the row's identity is wrong, not its score. A model's score is
+evidence, never authority over an authored `weight`; change a row only on a reason that outranks it, and
+`record_override` keeps that reason."* The sentence names the finding kind without reading it.
+
+With a key the Atlas rejects, the single finding is `{"kind": "refused", "detail": "the Atlas declined:
+chr16:53767092 A>G: API key not valid. Please pass a valid API key."}`, `skipped` is `null` and `warnings` is
+empty. So the author is told their row's identity may be wrong and reminded not to overwrite an authored weight,
+when the Atlas never looked at the row and the repair is the key. The cause is reachable only by opening
+`findings[0].detail`.
+
+Measured beside it, and all three correct, which is what makes this one a defect rather than a vocabulary
+problem: `offline=true` records `skipped: "offline"` (*"nobody-asked, not a decision"*), an empty
+`ALPHAGENOME_API_KEY` records `no_credential` with the variable named, and `use="commercial"` is refused before
+any handshake with the Atlas terms and the repair.
+
+**Upstream's half, asked not asserted** (to the liaison, with the measurement): the attestation for the rejected
+key reads `subjects: 1, findings: 1, skipped: null`, where the no-key arm reads `subjects: 0, findings: 0,
+skipped: "no_credential"`. Both compared nothing. `VALID_VERIFICATION_SKIPS`'s eleven members hold no "the
+service answered and refused the credential" — `unreachable` is a transport failure — which is the gap S271 had
+for the keyless arm, accepted as RM689.

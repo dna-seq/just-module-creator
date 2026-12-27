@@ -143,7 +143,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | id | the item | closed by |
 |---|---|---|
 | **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
-| **U9** | the contract-**409** wording | **measured live 2026-12-27 18:35Z**, no finding. v0.48.66 raised us to format 0.15.0 while **production still serves 0.14.2** — the minor skew this waited on, and it arrived on the instance where we hold no token, which did not matter: `registry_download(target="prod")` is a catalog read that needs none, and it is refused. The body carries every clause issue #18 asked for (not an outage, both formats named, which side is behind) plus two more (recompiling will not help, the author has nothing to change), writes nothing to the destination, and `registry_health` reports `contract_compatible: false` under `status: "ok"`. Asset `assets/contract_refusal_wording` (`answers_0_48_66.json`). |
+| **U9** | the contract-**409** wording | **measured live 2026-12-27, both directions, no finding.** v0.48.66 raised us to format 0.15.0 while **production still serves 0.14.2** — the minor skew this waited on, and it arrived on the instance where we hold no token, which did not matter: `registry_download(target="prod")` is a catalog read that needs none, and it is refused. The body carries every clause issue #18 asked for (not an outage, both formats named, which side is behind) plus two more (recompiling will not help, the author has nothing to change), writes nothing to the destination, and `registry_health` reports `contract_compatible: false` under `status: "ok"`. **The other direction is the one an author meets**: the 0.48.65 copy still in the plugin cache (client 0.14.1) against the 0.15 polygon, where we do hold a token, and `registry_check` is refused with the same body **flipped** — *"The plugin is behind: update it to a release on 0.15 (reinstall the plugin, then start a new session or reload plugins)"* — and *"An author has nothing to change"* correctly **absent**, replaced by the repair. The sentence is per-direction, not boilerplate. Asset `assets/contract_refusal_wording` (`answers_0_48_66.json`). |
 
 ## Keyed for 0.48.63 — the 0.14 adoption, run these rather than read them
 
@@ -214,7 +214,22 @@ nobody asked for.
   separates CC0 curation"* — which is the counterstance working: a licence position is authored, so the
   decision is surfaced, not conformed. No finding. Asset `assets/cpic_licensing_split_0_15`.
 
-**No finding of mine is open against 0.48.66.** U9 closed; nothing filed.
+**Three controls run after the fact, each of which would have undercut a claim above had it failed.**
+
+- `check_variant_impact` with `offline=true` still records **`offline`**, *"nobody-asked, not a decision"* — so
+  `no_credential` is a new member, not a rename of the old one.
+- `registry_caches(target="prod")` against the 0.44.1 server answers `remote_table_terms: **null**` on all 23
+  lanes, where the 0.45 polygon answers `{}` on 22 and the populated map on `cpic`. Null, empty and populated
+  are three states measured on two real server generations, not on a fixture.
+- `use="commercial"` is refused before any handshake, with the AlphaGenome terms, their URL and the repair.
+
+**F334 filed (medium, ours), found by the fourth control.** With a key the Atlas *rejects*, `next_step` still
+says *"a `ref_mismatch` says the row's identity is wrong"* — there is no `ref_mismatch`, the one finding is
+`kind: "refused"` carrying *"API key not valid. Please pass a valid API key."*, and `warnings` is empty. The
+sentence is emitted for any finding and names the kind without reading it. Asset `assets/avi_refused_key`;
+upstream's half (a rejected credential attests as `subjects: 1, findings: 1, skipped: null`, and the skip
+vocabulary has no member for it) goes to the liaison as a question, not a claim.
+
 
 **v0.48.65 rechecked: F333's guard holds on both routes, with the control (2026-12-27 17:26-17:35Z).**
 Installed 0.48.65, offline for the local route, polygon for the remote one.
