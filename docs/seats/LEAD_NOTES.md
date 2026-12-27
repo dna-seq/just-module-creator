@@ -4,6 +4,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**State at 2026-12-27 ~21:30 CET (october lead, session 845ce428), the person present:**
+
+- **0.48.66 released** (tag `v0.48.66` on `1017e822`): just-dna 0.15 / registry 0.45 floors; its polygon rehearsal
+  passed on the 0.45 polygon. **Not called adopted**: `INTEGRATION_0_15.md` and `REGISTRY_0_45.md` ledgers are
+  owed, with the parity items listed in the handoff (`data/interim/lead-handoff-2026-12-27.md`). Worktree
+  `.worktrees/adopt-0.15` stays locked for that work. Announced 655545302 and after.
+
 **State at 2026-12-27 ~18:30 CET (october lead, session 845ce428), the person present:**
 
 - **0.48.65 released** (tag `v0.48.65` on `f5ae8ef0`): CPIC phenytoin/fosphenytoin drafts refused until just-dna
