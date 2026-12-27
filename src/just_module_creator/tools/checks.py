@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -705,12 +706,30 @@ def _impact_reading(report: VariantImpactReport) -> str:
             "rsID at no usable locus, or the row's genotype calls none of the locus's ALTs (a "
             "reference-homozygous row, for one)."
         )
-    if report.findings:
+    # F334: each finding is glossed by its kind. The `ref_mismatch` sentence once followed any
+    # finding, so a key the Atlas rejected (`refused`, upstream's reason in `detail`) sent the
+    # author to re-check a row the Atlas never looked at.
+    kinds = Counter(f.kind for f in report.findings)
+    if kinds["ref_mismatch"]:
         head += (
-            f" {len(report.findings)} finding(s) from the Atlas: a `ref_mismatch` says the "
-            "row's identity is wrong, not its score. A model's score is evidence, never "
-            "authority over an authored `weight`; change a row only on a reason that "
-            "outranks it, and `record_override` keeps that reason."
+            f" {kinds['ref_mismatch']} `ref_mismatch` finding(s) from the Atlas: the row's "
+            "identity is wrong, not its score. A model's score is evidence, never authority "
+            "over an authored `weight`; change a row only on a reason that outranks it, and "
+            "`record_override` keeps that reason."
+        )
+    if kinds["refused"]:
+        said = next(f.detail for f in report.findings if f.kind == "refused")
+        head += (
+            f" The Atlas declined {kinds['refused']} request(s) and looked at no row "
+            f"(`refused`): {said.rstrip('.')}. Nothing about the module was checked; if it "
+            "names the key, repair `ALPHAGENOME_API_KEY` where the server's environment sets it, "
+            "and run the check again."
+        )
+    other = sorted(k for k in kinds if k not in {"ref_mismatch", "refused"})
+    if other:
+        head += (
+            f" {sum(kinds[k] for k in other)} other finding(s) ({', '.join(other)}): read each "
+            "`detail`; none of them is a low score."
         )
     if report.threshold is None:
         head += (

@@ -1872,3 +1872,37 @@ async def test_every_variant_impact_field_upstream_fills_reaches_the_report(
     async with make_client(offline_settings()) as client:
         report = await _impact(client, spec)
     assert _left_at_default(report, VariantImpactReport, checks.IMPACT_FIELDS) == []
+
+
+#: The tester's rejected-key arm (assets/avi_refused_key, 0.48.66 on enricher 0.15.0): the one
+#: finding upstream wrote, verbatim.
+_REFUSED_KEY_DETAIL = (
+    "the Atlas declined: chr16:53767092 A>G: API key not valid. Please pass a valid API key."
+)
+
+
+@pytest.mark.parametrize("kind", ["refused", "ref_mismatch"])
+async def test_a_finding_is_explained_by_its_own_kind(
+    make_client, tmp_path: Path, monkeypatch, kind
+) -> None:
+    """F334: the `ref_mismatch` gloss followed any finding, so a key the Atlas rejected sent
+    the author to re-check a row the Atlas never looked at, while the repair was the key."""
+    detail = _REFUSED_KEY_DETAIL if kind == "refused" else "the Atlas read C at 16:53767092"
+    result = VariantImpactResult(
+        findings=[ImpactFinding(kind=kind, variant="16:53767092 A>G", detail=detail)],
+        decided=["16:53767092 A>G"],
+        straddling=["16:53767092 A>G"],
+        unanswered=[("16:53767092 A>G", "refused")] if kind == "refused" else [],
+        threshold=2.8016,
+    )
+    monkeypatch.setattr(checks, "check_variant_impact_", lambda *a, **k: result)
+    async with make_client(offline_settings()) as client:
+        report = await _impact(client, _hfe_copy(tmp_path))
+    assert [f.kind for f in report.findings] == [kind]
+    if kind == "refused":
+        assert "API key not valid" in report.next_step and "ALPHAGENOME_API_KEY" in report.next_step
+        assert "looked at no row" in report.next_step
+        assert "ref_mismatch" not in report.next_step
+    else:
+        assert "`ref_mismatch` finding(s)" in report.next_step
+        assert "ALPHAGENOME_API_KEY" not in report.next_step
