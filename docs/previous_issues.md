@@ -6,6 +6,33 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F333 — a CYP2C9 phenytoin draft says "no adjustments needed" at `strong` and never mentions HLA-B
+
+**Found:** 2026-12-27 16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), offline ·
+**Severity:** high (the drafted cells are clinical guidance, and the omission is a contraindication) ·
+**Status:** fixed in 0.48.65 (1bcdfcd2): draft_from_cpic and remote_draft(source=cpic) refuse phenytoin and fosphenytoin until just-dna 0.15.1; SYMPTOMS.md and module-draft say why and that one drug's guidance can span genes. Upstream's half is RM754 (row in just-dna-format-pending-fixes.md); the guard comes out once 0.15.1 is in our lock. The polygon rehearsal is yanked (all seven versions); delete or re-draft is the person's.
+Asset `assets/cpic_phenytoin_hla_gap`, answers in `answers_0_48_64.json`.
+
+`draft_from_cpic(gene="CYP2C9", drugs=["phenytoin"])` writes **8,550 diplotype rows, 5,700 of them
+phenytoin**, of which six conclude *"Normal phenytoin metabolism No adjustments needed from typical dosing
+strategies"* at `recommendation_strength: strong`, for `*1/*1` and `*1/*9`. **No row of any table names an
+HLA gene**, so CPIC's contraindication of phenytoin for HLA-B\*15:02 carriers is nowhere in the draft. For
+the commonest diplotype the module would say, strongly, that nothing needs adjusting.
+
+**Upstream's half is filed** (RM754, high): the CPIC draft counts genes from `phenotypes`, which omits HLA
+genes, so the contraindication is dropped at the source and the published snapshot carries the same hole.
+Their ask until 0.15.1: draft and publish no phenytoin or fosphenytoin rows from CPIC.
+
+**Ours is that the surface reaches it and says nothing.** `module-draft`'s guide tells an author HLA-A and
+HLA-B draft as `allele_function.csv` rows — true when those genes are drafted — and nothing anywhere says a
+single drug's guidance can span genes, so a gene-scoped draft that omits half a guideline reads as complete.
+That is the signature this file exists for: the surface names a thing it cannot do.
+
+**Two things this does not settle.** Which other drugs span genes the same way (fosphenytoin is named beside
+phenytoin upstream; no sweep has been run here). And what becomes of the polygon rehearsal
+`test-sheep/test_clawbio_pgx_cyp2c9@0.1.0`, which the liaison reports carries 12 such rows: it is this seat's
+rehearsal, published, `test-`prefixed — **nothing deleted, the call put to the person.**
+
 ## F277 — `registry_lane_lookup` says no licence is stated for ClinVar, MITOMAP, CIViC, STRchive and gnomAD rows, all of which have one
 
 **Found:** 2026-12-16 14:10-14:12Z, tester, plugin 0.48.39, polygon, host MCP · **Severity:** medium (a CC BY lane's attribution duty is not shown where its rows are read, and public-domain rows read as unlicensed) · **Status:** fixed 2026-12-26 on branch owed-0.14 (lead), both halves: registry 0.44 serves each source's own licence as `licence` on the lane routes (upstream RM583), and `registry_lane_lookup` reads it as `source_licences` beside the declared-use gate (tests/test_routing.py::test_a_0_44_registry_names_each_sources_own_licence, built by the server's own `lane_terms`, red on HEAD); for the tester's recheck on the polygon. Was: our half done 2026-12-16 (the texts; not the value), open upstream; rechecked on registry 0.39.0 2026-12-21 16:20Z and unchanged. Was open, both: the registry serves the wrong field as the lane's terms (to the liaison); `tools/proxy.py` renames it `licence` and `models.LaneLookup` explains the null (the lead's). Asset `assets/lane_lookup_terms_null`.
