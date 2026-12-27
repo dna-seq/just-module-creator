@@ -187,6 +187,26 @@ was.
 
 ## In flight
 
+**Desk #720 withdrawn, #1393 filed in its place (2026-12-27 21:0xZ), after the secretary's sweep asked me to
+read it against now.** The drift was mine and larger than drift:
+
+- **The sign-in #720 asked for was given on 2026-12-15**, and two of its three Codex checks ran that day on
+  0.177.4 (`c723d0d`, `assets/codex_first_install`). So most of that question had been answerable for twelve
+  days while it sat open.
+- **Today's blocker is different**: the throwaway `CODEX_HOME`'s token is **expired** — `codex login status`
+  says *"Logged in using ChatGPT"* while the API answers `token_expired`. The status command alone would have
+  told me the opposite of the truth.
+- What is left is one check: whether Codex 0.175+ reports a shell-made patch twice (`Bash` **and** the patch),
+  which `tracehook.record_edit` would write as **two `edit` events**, the second `baseline: null`, into
+  `logs/authoring.log` — and that publishes with every compile, no opt-out. Read off our code; only Codex's
+  side is unmeasured.
+- Before asking, I repinned the throwaway marketplace from `v0.48.39` to **`v0.48.66`** and reinstalled there,
+  so the approval covers today's code. The pin matters for F266: approval is bound to the installed copy's
+  content hash, and a pinned ref is the one thing that holds it still.
+- Filed as a **Your move** with the exact commands, because a yes alone would not unblock me. Deadline
+  2027-01-03: the sign-in expires again in about a fortnight, which is why option 1 is cheap or wasted on
+  timing alone. Default on silence: drop the check and record it unmeasured.
+
 **v0.48.66 rechecked: the 0.45 polygon answers again, and the 409 arm was finally reachable (2026-12-27
 18:35-18:50Z).** Installed 0.48.66 (the consumer copy in the plugin cache), format/compiler/enricher 0.15.0,
 registry client 0.45.0; own stdio server throughout. The lead's three asks, plus F333's guard and one thing
