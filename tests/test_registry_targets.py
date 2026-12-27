@@ -30,7 +30,13 @@ from just_dna_format.manifest import Identity, ModuleManifest
 from just_dna_registry.client import RegistryClient
 from just_dna_registry.config import Settings as RegistrySettings
 from just_dna_registry.errors import RegistryError, VersionMismatchError
-from just_dna_registry.models.api import EnrichmentReport, IdentifierCheck, ModuleCard, VersionRef
+from just_dna_registry.models.api import (
+    EnrichmentReport,
+    IdentifierCheck,
+    ModuleCard,
+    PublishedManifest,
+    VersionRef,
+)
 from just_dna_registry.services.purge import module_name_prefix
 from just_dna_registry.version import VersionInfo, compatibility_error
 
@@ -1703,3 +1709,49 @@ async def test_an_unknown_group_is_refused_with_the_groups_the_instance_defines(
     assert "422" in text
     assert "`all` (Everything published)" in text
     assert "`curated`" in text
+
+
+class _NotesStub(_PublishStub):
+    """A publish answering registry 0.45's `PublishedManifest`, with or without its notes."""
+
+    def __init__(self, notes: list[str] | None) -> None:
+        super().__init__()
+        self.notes = notes
+
+    def publish(self, namespace, name, version, spec_dir, **kwargs):
+        super().publish(namespace, name, version, spec_dir, **kwargs)
+        identity = Identity(
+            namespace=namespace,
+            name=name,
+            version=version,
+            canonical_id=f"{namespace}/{name}@{version}",
+        )
+        return PublishedManifest.model_construct(
+            identity=identity, owner="sheep", publish_notes=self.notes
+        )
+
+
+@pytest.mark.parametrize(
+    "notes", [["enrichment: rs9939609 reference allele does not match the build"], None]
+)
+async def test_publish_notes_reach_the_result_and_stay_out_of_the_receipt(
+    make_client, monkeypatch, tmp_path, notes
+):
+    """Registry 0.45: `publish_notes` says what a publish rewrote, found or could not check.
+    It is not part of the manifest, so the receipt never holds it; `None` stays not known."""
+    assert PublishedManifest.model_fields["publish_notes"].exclude is True
+    spec = tmp_path / "fto_bmi"
+    shutil.copytree(Path(__file__).parent.parent / "assets" / "fto_bmi", spec)
+    (spec / registry.RECEIPTS_FILE).unlink()
+    stub = _NotesStub(notes)
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
+    settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
+    args = {"namespace": "test-sheep", "name": "fto_bmi", "version": "1.0.0",
+            "spec_dir": str(spec), "target": "test"}
+    async with make_client(settings=settings) as client:
+        payload = (await client.call_tool("registry_publish", args)).structured_content
+    assert payload["success"] is True, payload["message"]
+    assert payload["data"]["publish_notes"] == notes
+    assert ("`publish_notes`" in payload["message"]) is bool(notes)
+    stored = (spec / registry.RECEIPTS_FILE).read_text()
+    assert "fto_bmi" in stored and "publish_notes" not in stored

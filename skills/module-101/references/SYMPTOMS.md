@@ -592,6 +592,15 @@ Add the taxon the message names, re-derive what those passes wrote and re-enrich
 ([`module-enrich`](../../module-enrich/GUIDE.md)); 0.15 refuses such a module. If the module was
 closed, close it again after the edit (`module-close`).
 
+**`species_unstated`: *"states no species, and its genome_build ROS_Cfam_1.0 is an assembly of NCBI taxon 9615 … Add `species: 9615`"***
+From 0.15 the refusal behind the warning above. Every human-only pass, `enrich_module` and the
+registry's publish, `registry_check`, `remote_derive` and `remote_draft` (a `422`, before anything is
+charged) stop on an animal assembly with no `species:` line and ask nothing; `registry_validate`
+answers valid but not clear module-level, the reason in `warnings`. The message names the line. Add
+it, logged through `record_override`, and run the step again: it is a missing declaration, never a
+step to skip. A refusal may add which sidecars a human run left behind; delete those through
+`refresh_sidecar` before compiling ([`module-enrich`](../../module-enrich/GUIDE.md)).
+
 **`unknown_genome_build`: `module_spec.yaml: unknown genome_build '…'`**
 The build is not in the format's list of assemblies, so the species cannot be checked against it. The
 message lists the known spellings and suggests one differing only in case. Correct the spelling; a

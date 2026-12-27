@@ -43,7 +43,7 @@ other direction is nothing, because the publish already happened.
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import quote
 
 from just_dna_registry import RegistryError
@@ -274,11 +274,11 @@ def species_note(exc: BaseException, asked: Literal["passes", "options", "source
     to validate nor an argument typo (F326's shape): the call has to drop those passes.
     """
     detail = getattr(exc, "detail", None)
-    if not (
-        getattr(exc, "status_code", None) == 422
-        and isinstance(detail, dict)
-        and detail.get("error") == "species_mismatch"
-    ):
+    if not (getattr(exc, "status_code", None) == 422 and isinstance(detail, dict)):
+        return ""
+    if detail.get("error") == "species_unstated":
+        return _unstated_note(detail)
+    if detail.get("error") != "species_mismatch":
         return ""
     names = detail.get("passes")
     named = (
@@ -292,6 +292,25 @@ def species_note(exc: BaseException, asked: Literal["passes", "options", "source
         f" `species_mismatch`: the module states {stated}, and {named} cannot answer for it, so "
         "the instance refused before anything ran and spent no token. This is not your spec "
         f"failing to validate. {_SPECIES_REMEDY[asked]}"
+    )
+
+
+def _unstated_note(detail: dict[str, Any]) -> str:
+    """Registry 0.45's `422 species_unstated`: an animal assembly with no `species` line.
+
+    Refused on publish, `/check`, `/derived` and `/drafts`, the last three before anything is
+    charged. The body names the build and the taxon to state (`genome_build`,
+    `species_to_state`). The repair is the author's declaration, never a dropped pass.
+    """
+    build = detail.get("genome_build")
+    taxon = detail.get("species_to_state")
+    line = f"`species: {taxon}`" if taxon is not None else "a `species:` line"
+    built = f"its `genome_build` {build}" if build else "its `genome_build`"
+    return (
+        f" `species_unstated`: `module_spec.yaml` states no species, and {built} is another "
+        f"organism's assembly, so the instance asked no source and spent no token. Add {line} "
+        "to `module_spec.yaml` (logged through `record_override`) and call again; nothing else "
+        "about the spec needs to change."
     )
 
 

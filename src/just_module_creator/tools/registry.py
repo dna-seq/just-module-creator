@@ -378,6 +378,16 @@ def _preflight(
         unchecked += reading.unchecked
     if repeated_quotes:
         non_blocking.append(repeated_quotes)
+    # Registry 0.45: an animal build with no `species` validates (`valid: true`) and is not
+    # clear module-level, its reason in `warnings` with no error. Without this, `blocking` was
+    # empty beside "not clear yet", and the reason sat in a field read last.
+    warned = [str(w) for w in getattr(validation, "warnings", []) or []]
+    if not module_clear and not blocking:
+        said = [w for w in warned if "species" in w.lower()] or warned
+        blocking.append(
+            "the registry says this would not publish and reports no validation error; its "
+            "reason is in `warnings`" + (f": {said[0]}" if said else ".")
+        )
 
     if skipped:
         next_step = (
@@ -435,7 +445,7 @@ def _preflight(
         errors=errors,
         # Registry 0.44 (a client below it has no such field, and then this stays null).
         errors_summary=dict(summary) if isinstance(summary, dict) else None,
-        warnings=[str(w) for w in getattr(validation, "warnings", []) or []],
+        warnings=warned,
         info=[str(i) for i in getattr(validation, "info", []) or []],
         module_level_clear=module_clear,
         name_matches_path=name_ok,
@@ -1211,7 +1221,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 message=(
                     f"{describe(target, settings)} refused the publish: "
                     f"{exc}{instance_note(exc)}{throttle_note(exc, 'publish')}"
-                    f"{refusal_codes_note(summary)}"
+                    f"{species_note(exc, 'options')}{refusal_codes_note(summary)}"
                 ),
                 data={"target": target, "errors_summary": summary},
             )
@@ -1256,16 +1266,32 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             namespace=str(receipt.get("namespace") or namespace),
             name=str(receipt.get("name") or name),
         )
+        # Registry 0.45: what the publish rewrote, found or could not check, one line each. Not
+        # part of the manifest (the client never dumps it), so it stays out of the receipt and
+        # out of `logs/`; `None` is "not known" (an older server, or a recovered answer).
+        notes = getattr(manifest, "publish_notes", None)
+        notes_note = (
+            f" The registry noted {len(notes)} thing(s) about this publish (`publish_notes`): "
+            "read each; a check that did not run is not a check that passed."
+            if notes
+            else ""
+        )
         return OpResult(
             success=True,
             message=f"Published {canonical} to {describe(target, settings)}. "
             f"Its page: {page_url} — give the author this link. {note}"
+            + notes_note
             + owner_note
             + rehearsal
             + duplicate_note
             + log_note
             + (f" {naming}" if naming else ""),
-            data={**receipt, "page_url": page_url, "receipt_file": str(spec / RECEIPTS_FILE)},
+            data={
+                **receipt,
+                "page_url": page_url,
+                "receipt_file": str(spec / RECEIPTS_FILE),
+                "publish_notes": list(notes) if notes is not None else None,
+            },
         )
 
     # ----------------------------------------------------------------- #

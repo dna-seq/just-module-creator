@@ -15,7 +15,16 @@ on our side, so agents in sibling repos are not surprised.
     here, or with `JMC_SNAPSHOT_ROUTE=registry`, it asks the registry's copy, and `route` says which
     answered. The three states pass through unchanged; an instance without the endpoint (production until
     it moves to 0.45), without the snapshot (`503`) or unreachable is a refusal that says so, never
-    `untested`. Offline it never routes out.
+    `untested`. Offline it never routes out. Called once against the polygon: rs1800562 answered
+    `significant` in 45 pairs, `route` naming the registry.
+  - **An animal build with no `species` is asked for the line on every registry route** (registry 0.45's
+    `422 species_unstated`). `registry_publish`, `registry_check`, `remote_derive` and `remote_draft` name
+    the build and the `species:` line to add, never a pass to drop; `registry_validate`, which answers valid
+    but not clear module-level, now puts the reason in `blocking` instead of leaving it empty. A SYMPTOMS
+    entry covers the refusal locally and on the registry.
+  - **`registry_publish` returns `publish_notes`** (registry 0.45): what the publish rewrote, found or could
+    not check, with a sentence when there are some. Not part of the manifest, so it stays out of
+    `published.json` and `logs/`; null means not known.
 
 ## [0.48.66] — 2026-12-27
 
