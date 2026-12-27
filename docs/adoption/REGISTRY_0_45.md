@@ -1,0 +1,64 @@
+# Integration ledger: just-dna-registry 0.45
+
+Read at: `v0.45.0`
+
+Source: `git -C /sources/just-dna-registry show v0.45.0:docs/INTEGRATION_0_45.md`, the release's own tag ("Complete
+for 0.45.0"), which our lock installs (`just-dna-registry` 0.45.0 with the trio at 0.15.0, read by
+`importlib.metadata` in the `adopt-0.15` worktree on 2026-12-27). Checked with
+`scripts/integration_ledger.py 0.45 --upstream registry`. The liaison's reading is the 0.45 paragraph in
+`docs/UPSTREAM_REGISTRY.md`.
+
+**Where it runs, as of 2026-12-27 evening:** the polygon serves 0.45.0 / format 0.15.0; production stays on
+0.44.1 / format 0.14 until just-dna-lite 0.3.28 or 2027-01-05 at the latest (the liaison's reading). So a plugin
+on format 0.15 is refused by production on contract-checked calls until production moves.
+
+States: **carried** (code, test or skill named), **not ours** (why, or whose), **owed** (what is missing; each names
+RM187). "Pass-through" means a tool hands the registry's answer to the caller whole, so a new field reaches it with
+no code of ours.
+
+| item (doc heading or bullet, quoted short) | concerns us? | evidence in our tree | note |
+|---|---|---|---|
+| Title: "Integrating registry 0.45 — what changes against 0.44" | yes | this ledger | carried |
+| "1. What you must change" | yes | rows below | item by item |
+| Move to format 0.15 first, a server and its clients together | yes | pyproject.toml (trio `>=0.15.0,<0.16`, registry `>=0.45.0`) | carried in `0cbee744`, released as 0.48.66 |
+| State `species` for an animal build: `422 species_unstated` on publish, `/check`, `/derived`, `/drafts` (body `genome_build`, `species_to_state`) | yes | tools/proxy.py (a 422 detail reader for drafts); tools/registry.py | owed: RM187 (one shared reader that names the line to add, on `registry_publish`, `registry_check`, `remote_derive`, `remote_draft`) |
+| `/validate` answers 200 with `would_publish_module_level: false` and the reason in `warnings` | yes | tools/registry.py `registry_validate` | owed: RM187 (check the warning reaches the caller and is not read as a pass) |
+| Add `sv_extents.csv` to your own list of authored file names | yes | tools/proxy.py imports the registry's `RECOGNIZED_SPEC_FILES` | carried: we keep no list of our own |
+| `/derived`'s `check.json`: `gwas-summary-stats` answers `unavailable` or `retired` where it was `failed` | yes | tools/proxy.py (pass statuses `{"ran", "skipped", "failed", "unavailable", "retired", "planned"}`) | carried: both members are read; owed: RM187 (a test for the two statuses on `gwas-summary-stats`) |
+| If you wrote CPIC as a source that forbids a sale, change that (§ 2) | yes | skills/module-tables/references/licensing.md | carried in `0cbee744` |
+| Your own `resolution.csv` written by enricher 0.14.4 with a structural variant: `enrich --rederive` once (upstream RM747) | yes | see INTEGRATION_0_15.md, RM747 row | owed there: RM187 |
+| "2. New in answers you already read" | yes | rows below | item by item |
+| An older format may go on reading what is published (just-dna-lite's #68); `RegistryClient(url, check_version=False)` | yes | `check_version`: NONE FOUND | not ours to build now: our lock is at the server's minor; a plugin a minor behind reads the catalog through the server's promise with no change of ours. Worth wrapping when production lags the polygon (as tonight): owed: RM187 (decide whether catalog reads pass `check_version=False`, so reads keep working against an instance a minor behind) |
+| `publish_notes` on publish and import answers; `RegistryClient` leaves it out on dump; `null` means not known | yes | `publish_notes`: NONE FOUND | owed: RM187 (surface it on `registry_publish`, kept out of any manifest we write and out of `logs/`) |
+| CPIC's curation CC0 (RM721): `/check?pgx=true` asks CPIC under `unstated`; `commercial` refused where a no-sale source is asked | yes | tools/registry.py `registry_check` | owed: RM187 (docstring: send `unstated` to have CPIC alone) |
+| `/drafts?source=cpic`: `haplotypes.csv` and `haplotype_open_positions.csv` only under `declared_use=non_commercial`; absence is not "no definitions" | yes | tools/proxy.py `remote_draft` (`use`) | owed: RM187 (docstring and next step say the tables are withheld, never absent) |
+| A folder with a licence table is read by it (recorded use applies; a no-sale CPIC row refuses `commercial`: `422 draft_failed` / `422 license_refused`) | yes | tools/proxy.py `remote_draft` | owed: RM187 (said in the docstring beside the split) |
+| A second licence row `cpic_definitions`; `drafted_from` names both; the stricter decides | yes | skills/module-tables/references/licensing.md | carried in `0cbee744` |
+| A module drafted before 0.45 keeps its old row; draft into a fresh folder to separate | yes | skills/module-tables/references/licensing.md ("never edit the row by hand") | carried |
+| `terms` on a keyed lane answer is the table's own; `table_terms` on `/caches` and `/lanes/{lane}` | yes | tools/proxy.py (`remote_table_terms`, `table_terms` read in `registry_caches`) | carried in `0cbee744` |
+| `enrichment.subjects` on `/check` and `check.json`; `null` not counted | yes | dryrun.py `ALWAYS_RUN_READ` ("subjects") | carried in `0cbee744`; tests/test_dryrun.py |
+| `partial_reason` on `/caches` | yes | tools/proxy.py (`partial_reason` read into the lane row) | carried in `0cbee744` |
+| `efo_traits` is a key of `POST /lanes/gwas_catalog/associations`; `compares.gene_id` on `gtex_eqtl` worded by upstream | yes | `registry_lane_lookup` passes keys and `compares` through | carried: pass-through |
+| `gwas-summary-stats` ends with your request and runs after every other pass; a study with no time says so in `detail` | yes | `remote_derive` passes `detail` through | carried: pass-through |
+| `/check?variant_impact=true`: `no_credential` or `unreachable` where both read `no_client` | yes | tools/registry.py `registry_check` (pass-through) | carried: pass-through; the local check records the same members (INTEGRATION_0_15.md) |
+| `errors_summary` can say `not_utf8` or `csv_malformed` (upstream RM693) | yes | see INTEGRATION_0_15.md, RM693 row | owed there: RM187 (SYMPTOMS) |
+| Three checks 0.44's note asked by hand: `include_flank` empty `gene` (RM704), RM703 warned, RM695 no mirrored indel row | yes | see INTEGRATION_0_15.md, RM704, RM703 and RM695 rows | owed there: RM187 |
+| A compiler version nobody can read takes `species` from `genome_build` (upstream RM696) | no | n/a | not ours: our specs state the species |
+| `compilation.diplotype_ambiguities` lists only claim disagreements (RM708, RM717); a module keeps its list until recompiled | yes | see INTEGRATION_0_15.md, RM708 row | owed there: RM187 |
+| "3. New to call" | yes | rows below | item by item |
+| `GET /hint/eqtl`, `RegistryClient.hint_eqtl`: `state` `significant` / `tested_null` / `untested`; `slope` against `effect_allele`; `gene_id` an Ensembl id; `503 snapshot_unavailable` | yes | `hint_eqtl`: NONE FOUND (our local `lookup_eqtl` reads the lane) | owed: RM187 (a routed tool beside `lookup_eqtl`, `untested` kept apart from `tested_null`) |
+| `sv_extents.csv`: match through upstream's `sv_call_verdict`; `/variants` does not read it | yes | skills/module-tables/references/sv_extents.md | carried: authoring side; matching is a consumer's |
+| `breed` in `studies.csv` (RM687): kept and served | yes | see INTEGRATION_0_15.md, RM687 row | owed there: RM187 |
+| "4. What changed since the preview" | yes | rows below | item by item |
+| The floor is upstream's 0.15.0 from PyPI | yes | pyproject.toml | carried |
+| `/check?variant_impact=true` says it on the allele (RM727) | yes | pass-through | carried |
+| A symbolic deletion's verdict is bound to its allele (RM747) | yes | see the § 1 row | owed there |
+| `gwas-summary-stats` tells a timed-out study from a withdrawn one | yes | pass-through | carried |
+| CPIC's phenytoin defect (RM754) | yes | tools `_shared.refuse_cpic_withheld_drugs`; tests/test_cpic_rm754.py | carried: our guard stays until 0.15.1 is in our lock |
+| `GET /admin/runs/{id}` `seconds`, `drift_to_read` | no | n/a | not ours: site admins only |
+| "5. Known limits" | yes | rows below | item by item |
+| Draft no phenytoin or fosphenytoin row from CPIC until 0.45.1 (RM754) | yes | `_shared.refuse_cpic_withheld_drugs` | carried |
+| A live CPIC lookup fails for 73 of 109 drugs (RM753); ask with `offline=true` | yes | skills/module-101/references/SYMPTOMS.md (the RM753 entry) | carried until 0.15.1 |
+| A strict publish accepts a deletion stating its rsID and a symbolic allele of its table's length (RM730) | no | n/a | not ours: upstream's acceptance; nothing of ours refuses it |
+| After a species pass, a disagreeing reference base is told only in the server's log (RM700, RM731 for 0.16) | yes | skills/module-enrich/GUIDE.md (the RM700 sentence) | owed: RM187 (with INTEGRATION_0_15.md's RM700 row: say the reason is not in the answer until 0.16) |
+| After the sweep a module may have moved one PATCH: RM707's off-primary placements gone, or RM643's `resolution.csv` re-read; `content_signature` does not move | yes | `compare_to_published` reads `content_signature` beside `artifact_digest` | carried: the comparison already tells a sweep from an author's change |

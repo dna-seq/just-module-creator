@@ -14,6 +14,15 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM187 — adopt just-dna 0.15 and registry 0.45 whole (D4)
+
+**State:** building, lead (october), branch `adopt-0.15` · **Owner:** lead · **Opened** 2026-12-27, from the
+handoff after 0.48.66 (the floors without the ledgers). Each owed row of `docs/adoption/INTEGRATION_0_15.md` and
+`docs/adoption/REGISTRY_0_45.md` names this item; the release says "adopted" once both ledgers exit 0. ETA the night
+of 2026-12-27.
+
+---
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** waits until 2027-01-05: the person's ✅ per badge, asked in five DMs, and each owner's production token; nothing an unattended night can build meanwhile (checked 2026-12-25), so the DMs are read again then. Desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
