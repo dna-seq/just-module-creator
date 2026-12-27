@@ -151,6 +151,11 @@ _SUBJECTS: dict[str, str] = {
         "one model-organism lifespan finding about a human gene; annotation only, it "
         "reaches no weight"
     ),
+    # Authored as of upstream 0.15 (RM688).
+    "sv_extents.csv": (
+        "how exactly a paper placed one structural allele of a variants.csv row: its start "
+        "and length ranges, and whether a larger call containing it counts"
+    ),
 }
 
 

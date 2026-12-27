@@ -425,7 +425,11 @@ _SIGNATURES: dict[str, Callable[[Sequence[BaseModel]], str]] = {
     "clin_sig_authority_calls.csv": integrity.clin_sig_authority_call_signature,
     "clin_sig_concordance.csv": integrity.clin_sig_concordance_signature,
     "expression_effects.csv": integrity.expression_effect_signature,
-    "gwas_summary_stats.csv": integrity.gwas_summary_stat_signature,
+    # Typed over its own row model since compiler 0.15; it reads the rows `load_csv_rows`
+    # gives it under that same model (`DERIVED_TABLE_MODELS`), so the cast loses nothing.
+    "gwas_summary_stats.csv": cast(
+        Callable[[Sequence[BaseModel]], str], integrity.gwas_summary_stat_signature
+    ),
 }
 SIGNED_ONLY: dict[str, SignedTable] = {
     name: SignedTable(DERIVED_TABLE_MODELS[name], fn) for name, fn in _SIGNATURES.items()

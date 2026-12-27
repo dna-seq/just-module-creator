@@ -1,0 +1,55 @@
+# sv_extents.csv: how exactly a paper placed a structural allele
+
+> **Written 2026-12-27 against format, compiler and enricher 0.15.0** (`importlib.metadata`, this
+> repo's venv). Every column, type, requirement and vocabulary is generated upstream at
+> <https://just-dna.life/just-dna-compiler/tables/sv_extents/>, and live in a session from
+> `describe_table("sv_extents.csv")` and `table_requirements("sv_extents.csv")`. This file keeps what
+> a model cannot state: who decides which cell, what an edit moves, and the symptom when the table
+> lies. Where the two disagree, the generated page and the tool are right and this file is the bug.
+
+## What it is
+
+One row says how precisely a paper placed one symbolic allele (`<DEL:1500>`, `<DUP:…>`, `<INS:…>`)
+that a `variants.csv` row already carries: a range of starts, a range of lengths, and whether a larger
+call that contains the whole allele (a whole-gene deletion around an exon deletion) counts as carrying
+it. The row names its variant the way `variants.csv` does, by `rsid` or by `chrom` with `start`, plus
+the allele with its length, so two deletions of different lengths at one position are two rows.
+
+It is **a companion of `variants.csv`, never a lead table**: an extent no variant row carries draws
+`sv_extent_describes_nothing`, and the table describes `variants.csv` rows only (upstream's stated
+residual for 0.15). A consumer matches a sample's structural call to the allele through upstream's
+`sv_extents.sv_call_verdict`, passing this row when one exists; without a row the default overlap rule
+decides (reciprocal overlap for deletions, start distance and size similarity for insertions).
+
+## When a module needs it
+
+When a structural `variants.csv` row comes from a paper that gives its breakpoints as a range, or says
+that a containing deletion counts (or does not). A paper that states one exact start and length needs
+no row: the `variants.csv` row already says it, and a row stating nothing beyond its key is refused.
+Rows are written at [`module-curate`](../../module-curate/GUIDE.md), from the paper itself.
+
+## Who decides which cell
+
+- **Every cell is the author's**, read from the paper. No drafter writes this table.
+- **Both bounds or neither.** `start_min` with `start_max`, `length_min` with `length_max`; each range
+  must hold the row's own start or the allele's own length, or the row is refused.
+- **`start` keeps the VCF convention** of the variant row: the padding base before the event.
+- **`contained_counts` empty means the paper did not say**, never "no". Leave it empty unless the paper
+  states it; the verdict then reads `contained_unstated` and the consumer withholds.
+
+## What an edit moves
+
+The table enters `content_signature` and compiles to `sv_extents.parquet`, which adds `variant_key`,
+`variant_chrom` and `variant_start` (empty when the extent describes several rows or none). A module
+with no `sv_extents.csv` keeps both digests. A plugin or registry on 0.14 drops the table: publish a
+module carrying it only from 0.15 on.
+
+## Symptoms
+
+- **`sv_extent_describes_nothing`** (warning): no `variants.csv` row carries this allele at this key.
+  Check the allele's length and the variant's key against the variant row.
+- **`duplicate_row_key`**: two extent rows describe one variant row's allele, one by rsID and one by
+  position. Keep one.
+- **`sv_extent_start_outside_range`, `sv_extent_start_contradicts_variant`,
+  `sv_extent_chrom_contradicts_variant`** (errors): a row matched by rsID whose start range, lone
+  `start` or lone `chrom` disagrees with its variant row. Fix whichever side the paper contradicts.
