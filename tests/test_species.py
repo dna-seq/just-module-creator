@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import yaml
 from fastmcp.exceptions import ToolError
@@ -154,3 +156,25 @@ def test_a_species_refusal_is_found_inside_a_group_and_a_cause() -> None:
     except RuntimeError as outer:
         assert species._species_mismatch(outer) is mismatch
     assert species._species_mismatch(RuntimeError("other")) is None
+
+
+@pytest.mark.parametrize("tool", ["enrich_gwas_effects", "enrich_facts"])
+async def test_an_animal_build_with_no_species_is_asked_for_the_line_not_told_to_skip(
+    client, tmp_path, tool
+) -> None:
+    """Enricher 0.15 (RM706, RM728) refuses a known animal build that states no `species` with
+    cause `species_unstated` and no `declined`. Our message once said "Skip this step", which
+    leaves a dog module without its declaration; it now names the line and says to rerun."""
+    spec_dir = Path(await _dog(client, tmp_path))
+    spec = spec_dir / "module_spec.yaml"
+    text = spec.read_text(encoding="utf-8")
+    assert f"species: {DOG}" in text
+    spec.write_text(text.replace(f"species: {DOG}\n", ""), encoding="utf-8")
+    assert "species:" not in spec.read_text(encoding="utf-8")
+    result = await client.call_tool(tool, {"spec_dir": str(spec_dir)}, raise_on_error=False)
+    assert result.is_error
+    message = result.content[0].text  # type: ignore[union-attr]
+    assert message.startswith(f"{tool} did nothing and wrote nothing"), message
+    assert f"species: {DOG}" in message
+    assert "run the step again" in message
+    assert "Skip this step" not in message

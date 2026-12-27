@@ -128,13 +128,25 @@ def _species_mismatch(exc: BaseException | None) -> SpeciesMismatch | None:
 
 def declined_message(tool: str, mismatch: SpeciesMismatch) -> str:
     """What a pass that cannot serve the module's species tells the agent, in place of an error."""
+    # Enricher 0.15 (RM706, RM728): a known animal build with no `species` line is refused with
+    # cause `species_unstated` and no `declined`. Skipping the step is the wrong advice there: the
+    # module is missing a declaration, and upstream's message names the line to add. `advice`
+    # (R2-2) lists the sidecars a human run left behind; upstream asks it shown only on a refusal.
+    advice = f" {mismatch.advice.strip()}" if mismatch.advice.strip() else ""
+    if mismatch.cause == "species_unstated":
+        return (
+            f"{tool} did nothing and wrote nothing: this module's `genome_build` is another "
+            f"species' assembly and `module_spec.yaml` states no `species`. {mismatch} Add that "
+            "line to `module_spec.yaml` (it is the author's declaration, logged through "
+            f"`record_override`), then run the step again.{advice}"
+        )
     declined = mismatch.declined
     if declined is None:
-        return f"{tool} did nothing: {mismatch} Skip this step for this module."
+        return f"{tool} did nothing: {mismatch} Skip this step for this module.{advice}"
     return (
         f"{tool} did nothing and wrote nothing: it reads {declined.source}, which covers no "
         f"module for species {declined.species}. Skip this step for this module; it is not a "
-        "fault in the module, and nothing about it was checked."
+        f"fault in the module, and nothing about it was checked.{advice}"
     )
 
 

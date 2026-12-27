@@ -5,6 +5,13 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The just-dna 0.15 and registry 0.45 adoption, built whole (RM187).** Both ledgers,
+  `docs/adoption/INTEGRATION_0_15.md` and `REGISTRY_0_45.md`, account for every item of upstream's notes.
+  - **An animal module with no `species` line is asked for it, not told to skip the step** (RM706, RM728).
+    Enricher 0.15 refuses a known animal build that states no species, naming the line to add; our message
+    said "Skip this step for this module", which left the module without its declaration. It now names the
+    line, says to rerun, and shows upstream's sidecar advice (R2-2) when there is some.
+
 ## [0.48.66] — 2026-12-27
 
 - **On just-dna 0.15 and registry 0.45, so the polygon answers again.** The polygon moved to registry

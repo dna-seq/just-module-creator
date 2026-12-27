@@ -28,7 +28,7 @@ item that builds the rest of this adoption).
 | `sv_extents.SV_CALL_REASONS` (RM688), function result only | no | n/a | not ours: a consumer's matching verdict (just-dna-lite); we read no sample |
 | RM687/RM688 surface: `StudyRow.breed`, `sv_extents.csv`/`.parquet` for a 0.14 reader | yes | rows below | the floors make every reader of ours 0.15 |
 | Enricher result only (RM691): `SUMMARY_STATS_UNREAD_REASONS` on `SummaryStatsResult.unread_reasons` | yes | tools/passes.py `enrich_gwas_summary_stats` (reads `unread_reasons`) | owed: RM187 (check the report carries the reason per accession, not only the sentence) |
-| Enricher exception only (RM728): `species_unstated`, `taxon_outside_coverage` in `SPECIES_MISMATCH_CAUSES` | yes | species.py `declined_message` (branches on `declined is None` only) | owed: RM187 (branch on `cause`: an unstated species asks for the `species:` line, never "skip this step") |
+| Enricher exception only (RM728): `species_unstated`, `taxon_outside_coverage` in `SPECIES_MISMATCH_CAUSES` | yes | species.py `declined_message` (branches on `cause`); tests/test_species.py::test_an_animal_build_with_no_species_is_asked_for_the_line_not_told_to_skip | carried: an unstated species asks for the `species:` line and a rerun, never "skip this step" |
 | "Measured": neither item moves an existing module | yes | n/a | carried: nothing to do; our reference examples are copied from the tag |
 | "New authored table: structural-variant extents (RM688)" | yes | tools/authoring.py `_SUBJECTS["sv_extents.csv"]`; skills/module-tables/references/sv_extents.md | carried in `0cbee744`; router reach: see the D4 part 3 row |
 | RM688 router reach (D4 part 3) | yes | skills/create-module/SKILL.md, skills/module-101/GUIDE.md | owed: RM187 (a structural variant's extent reachable from the routers, not only the dossier) |
@@ -49,8 +49,8 @@ item that builds the rest of this adoption).
 | RM691: `unread_reasons`, `SummaryStatsUnavailable` raised on a strict refusal by client errors alone | yes | tools/passes.py `enrich_gwas_summary_stats` | owed: RM187 (see the RM691 row above) |
 | RM691: `enrich_gwas_summary_stats(run_seconds=, study_seconds=, stop=)` | yes | `run_seconds`: NONE FOUND | owed: RM187 (pass `run_seconds`/`study_seconds` through, or write why not) |
 | RM686: `EnrichmentResult.subjects` | yes | dryrun.py `ALWAYS_RUN_READ` ("subjects") for the registry's report | owed: RM187 (the local `enrich_module` report reads `subjects` too, `None` kept as not counted) |
-| RM728: `SpeciesMismatch.cause`, `SPECIES_MISMATCH_CAUSES` | yes | species.py | owed: RM187 (as the RM728 row above) |
-| R2-2: `SpeciesMismatch.advice` | yes | `advice`: NONE FOUND | owed: RM187 (shown beside the refusal) |
+| RM728: `SpeciesMismatch.cause`, `SPECIES_MISMATCH_CAUSES` | yes | species.py `declined_message` | carried (as the RM728 row above) |
+| R2-2: `SpeciesMismatch.advice` | yes | species.py `declined_message` (appends `advice` when upstream gives one) | carried: shown only on a refusal, as upstream asks |
 | RM724: `CacheLane.dataset_card`, `dataset_card=` on snapshot publish | no | n/a | not ours: an operator's Hub card |
 | RM704: `GwasDraftResult.without_association_flank` | yes | tools/passes.py `draft_from_gwas` (our own flank note: "carry the nearest gene in `gene`") | owed: RM187 (our note is now false: a flank stub's `gene` is empty; read `without_association_flank`) |
 | RM675: `overrides.NON_OVERRIDABLE_TABLE_REASONS` | yes | skills/module-tables/references/overrides.md | owed: RM187 (check the dossier against the new refusal, which names why and points `clin_sig_authority_calls.csv` to `clin_sig_concordance.csv`) |
@@ -72,7 +72,7 @@ item that builds the rest of this adoption).
 | RM710: no resolver exports `.env` any more | yes | userconfig.py `load_env` (`load_dotenv(..., override=False)` exports the cwd `.env` and the user config at start, server.py `_load_env`) | carried: a key in a cwd `.env` still reaches upstream through our own load (checked 2026-12-27); owed: RM187 (`userconfig.origin`'s docstring still says upstream exports the `.env`) |
 | RM719: `${VAR}` interpolation follows `load_dotenv(override=False)` | no | n/a | not ours: we interpolate nothing ourselves |
 | RM721 behaviour: CPIC curation CC0, definitions only under non-commercial, `cpic_definitions` row, `pgx --no-pharmvar` | yes | tools/passes.py `draft_from_cpic` docstring; skills/module-tables/references/licensing.md | carried in `0cbee744` for the local drafter; `check_pgx` with a commercial use: owed: RM187 (say how to run the CPIC leg alone, if our tool can) |
-| RM706: an animal build with no `species` raises `SpeciesMismatch(declined=None)` | yes | species.py `declined_message` ("Skip this step for this module") | owed: RM187 (wrong advice: add `species: <taxon>`; test) |
+| RM706: an animal build with no `species` raises `SpeciesMismatch(declined=None)` | yes | species.py `declined_message`; tests/test_species.py::test_an_animal_build_with_no_species_is_asked_for_the_line_not_told_to_skip (red on 0.48.66's code) | carried: names the line to add and says to rerun; the advice in 0.48.66 said to skip the step |
 | RM715: `model_frequencies` refuses a non-human module | yes | species.py `declines` | carried: reaches the agent as a decline |
 | RM692: `lane_compare` declarations for `gwas_catalog` and `gtex_eqtl` | no | n/a | not ours: the remote holder's matching; answers pass through |
 | RM689/RM711/RM727 behaviour: `verification.json` records `no_credential`/`no_client`/`unreachable`, never `offline` for a missing key | yes | tools/checks.py; tests/test_checks.py (two tests named above) | carried in `0cbee744` |
