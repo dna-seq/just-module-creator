@@ -51,8 +51,14 @@ THREAD_POOL_VARS = (
 
 
 def allowed_cpus() -> set[int]:
-    """The logical CPUs this process may run on: its affinity, which a host may narrow."""
-    return set(os.sched_getaffinity(0))
+    """The logical CPUs this process may run on: its affinity, which a host may narrow.
+
+    `sched_getaffinity` is Linux's; elsewhere every CPU counts, as before.
+    """
+    getaffinity = getattr(os, "sched_getaffinity", None)
+    if getaffinity is None:
+        return set(range(os.cpu_count() or 1))
+    return set(getaffinity(0))
 
 
 def physical_cores() -> int:

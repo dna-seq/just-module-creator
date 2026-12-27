@@ -15,7 +15,7 @@ CLAUDE.md §2. What it may not do is launder its own writes as upstream's.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Container, Mapping
+from collections.abc import Callable, Container, Mapping, Sequence
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -196,6 +196,29 @@ def normalize_declared_use(use: str) -> str:
             "rather than guessed, because this is your licence position."
         )
     return normalized
+
+
+# Upstream's RM754 (compiler, high, 2026-12-27): a CPIC draft counts a recommendation's genes
+# from CPIC's `phenotypes`, which omits HLA genes, so a row CPIC keys on CYP2C9 *and* HLA-B
+# passes as CYP2C9 alone: "No adjustments needed" (strong), with HLA-B*15:02's "do not use"
+# dropped. The published `cpic` snapshot carries it too, so offline is no safe route. Upstream
+# asked every consumer to draft and publish no phenytoin or fosphenytoin rows from CPIC until
+# its 0.15.1 (RM753 with RM754). This is honouring the producer's stated limit, not patching
+# its rows. Remove it, and `test_cpic_rm754.py`, once 0.15.1 is in our lock.
+CPIC_WITHHELD_DRUGS = frozenset({"phenytoin", "fosphenytoin"})
+
+
+def refuse_cpic_withheld_drugs(drugs: Sequence[str] | None) -> None:
+    """Refuse a CPIC draft that names a drug upstream withheld (RM754), before anything runs."""
+    named = sorted({d.strip().casefold() for d in drugs or ()} & CPIC_WITHHELD_DRUGS)
+    if named:
+        raise ToolError(
+            f"CPIC drafts of {', '.join(named)} are withheld until just-dna 0.15.1 (upstream "
+            "RM754): the drafter drops CPIC's HLA-B condition, so it would write \"No "
+            "adjustments needed\" (strong) where CPIC says not to use the drug for HLA-B*15:02 "
+            "carriers. The published snapshot has the same fault, so offline does not avoid it. "
+            "Draft the other drugs now, and these once 0.15.1 is installed."
+        )
 
 
 def offline_for(settings: Settings, requested: bool) -> bool:

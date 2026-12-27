@@ -5,6 +5,16 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **No phenytoin or fosphenytoin drafted from CPIC until just-dna 0.15.1 (upstream RM754).** Upstream's
+  drafter loses CPIC's HLA-B condition on those rows, writing "No adjustments needed" (strong) where CPIC
+  says not to use the drug for HLA-B*15:02 carriers, and its published snapshot has the same fault.
+  `draft_from_cpic` and `remote_draft(source="cpic")` now refuse a `drugs` list naming either, before
+  anything runs or uploads; other drugs draft as before. `SYMPTOMS.md` explains the refusal and RM753's
+  `Expected CPIC implications, received str` (live CPIC drafts failing for most drugs). The guard comes
+  out once 0.15.1 is in the lock.
+- The test suite's thread share counts only the cores the process may run on (its CPU affinity), so a
+  host that reserves cores for the desktop is not oversubscribed; off Linux it counts every CPU.
+
 ## [0.48.64] — 2026-12-26
 
 - **F332: a refused impact or drug-label run no longer reads as describing a record it kept.** When

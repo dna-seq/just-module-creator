@@ -77,7 +77,12 @@ from just_module_creator.targets import (
     refusal_codes_note,
     species_note,
 )
-from just_module_creator.tools._shared import narrate, offline_for, resolve_dir
+from just_module_creator.tools._shared import (
+    narrate,
+    offline_for,
+    refuse_cpic_withheld_drugs,
+    resolve_dir,
+)
 from just_module_creator.tools.refresh import capture_dir, capture_now, finalize_capture
 
 log = get_logger()
@@ -1162,6 +1167,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 "holds."
             )
 
+        # The registry rents upstream's CPIC drafter, so RM754 reaches this route as well.
+        if source.strip().casefold() == "cpic":
+            refuse_cpic_withheld_drugs(drugs)
         target_dir = resolve_dir(spec_dir, settings)
         if not target_dir.is_dir():
             raise ToolError(f"{target_dir} is not a directory.")
