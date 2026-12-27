@@ -50,20 +50,34 @@ THREAD_POOL_VARS = (
 )
 
 
+def allowed_cpus() -> set[int]:
+    """The logical CPUs this process may run on: its affinity, which a host may narrow."""
+    return set(os.sched_getaffinity(0))
+
+
 def physical_cores() -> int:
-    """Distinct (socket, core) pairs in `/proc/cpuinfo`; the logical count where it says none."""
+    """Distinct (socket, core) pairs in `/proc/cpuinfo` among the CPUs this process may use.
+
+    The affinity counts because october pins the agents' processes to cores 0-5 (the sysadmin,
+    2026-12-26: "Size thread pools to 6 physical cores, not 8"), keeping two for the desktop.
+    Where `/proc/cpuinfo` names no cores, the allowed logical count stands in.
+    """
+    allowed = allowed_cpus()
     try:
         text = Path("/proc/cpuinfo").read_text()
     except OSError:
-        return os.cpu_count() or 1
-    socket, pairs = "", set()
+        return len(allowed) or 1
+    cpu, socket, pairs = -1, "", set()
     for line in text.splitlines():
         key, _, value = line.partition(":")
-        if key.strip() == "physical id":
+        key = key.strip()
+        if key == "processor":
+            cpu = int(value)
+        elif key == "physical id":
             socket = value.strip()
-        elif key.strip() == "core id":
+        elif key == "core id" and cpu in allowed:
             pairs.add((socket, value.strip()))
-    return len(pairs) or os.cpu_count() or 1
+    return len(pairs) or len(allowed) or 1
 
 
 def thread_share(workers: int) -> int:
