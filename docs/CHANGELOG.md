@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.67] — 2026-12-27
+
 - **The just-dna 0.15 and registry 0.45 adoption, built whole (RM187).** Both ledgers,
   `docs/adoption/INTEGRATION_0_15.md` and `REGISTRY_0_45.md`, account for every item of upstream's notes.
   - **An animal module with no `species` line is asked for it, not told to skip the step** (RM706, RM728).

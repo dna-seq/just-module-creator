@@ -1101,7 +1101,7 @@ server = [
 
 [[package]]
 name = "just-module-creator"
-version = "0.48.66"
+version = "0.48.67"
 source = { editable = "." }
 dependencies = [
     { name = "anyio" },
