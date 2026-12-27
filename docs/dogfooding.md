@@ -14,6 +14,28 @@ is usable, and what is missing.
 
 ---
 
+## F335 — `SYMPTOMS.md` tells an author to repair an old phenytoin row by re-drafting, and a re-draft leaves the row in place
+
+**Found:** 2026-12-27, tester, plugin 0.48.67 (installed copy, enricher 0.15.0), own stdio server, preparing the
+`test_clawbio_pgx_cyp2c9` re-draft · **Severity:** high (the rows left are F333's: clinical guidance without its
+contraindication) · **Status:** open; ours (the skill text, and whether a check names the rows). Best fixed in the
+change that takes enricher 0.15.1 and drops the guard. Asset `assets/cpic_redraft_keeps_withdrawn_rows`.
+
+`SYMPTOMS.md`: *"A phenytoin row a module already carries from CPIC has the same fault: re-draft it under 0.15.1 before
+publishing."* `module-refresh` says the opposite of what that needs: *"A re-draft appends and reports; it never
+rewrites."* Upstream's text has both steps: a module holding such rows *"keeps
+them, since drafting appends: delete those rows and re-draft"* (`INTEGRATION_0_15.md` at `v0.15.1`); ours dropped the
+deletion. On a copy of the 2026-09-20 module, an in-place draft of its five other drugs answered `added: 0`,
+`already_present: 36` and left all 12 phenytoin rows without a word. Strict validate and strict compile pass on that
+module, and neither they nor `audit_module`, `review_queue` or `trace_module` names the rows. The `SYMPTOMS.md`
+entry is keyed on the refusal, so an author meets it only by asking to draft phenytoin again. Not run: phenytoin under
+0.15.1, which the guard refuses here.
+
+`prune_rows` is the only tool that removes them, and it takes good rows along: keyed on `drug`, a keep-list of the five
+drugs drops 18 rows, the 12 and the 6 phenotype rows whose `drug` is blank. That limit is documented, but a `""` in
+`keep` is discarded silently and is missing from `unmatched_keep`. A draft into an empty directory works: 36 rows, cell
+for cell the old table without phenytoin.
+
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

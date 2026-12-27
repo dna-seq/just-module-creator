@@ -1,0 +1,812 @@
+{
+ "asis.audit": {
+  "spec_dir": "<scratch>/asis",
+  "decisions": [
+   {
+    "name": "checks_that_never_ran",
+    "state": "decide",
+    "headline": "5 of 10 recorded check(s) compared nothing — 2 of them silently, 3 saying why",
+    "detail": [
+     "clinical_significance: ran over 0 subjects and gives no reason, so it reads exactly like a clean check and established nothing",
+     "published_refutation: ran over 0 subjects and gives no reason, so it reads exactly like a clean check and established nothing",
+     "dataset_currency: did not run — unsupported (2 recorded release(s) unchecked (unsupported): clinpgx clinpgx_2026-08-05, cpic cpic_snapshot_b0ffd4c6f010)",
+     "evidence_status_currency: did not run — nothing_to_check (this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about)",
+     "genome_build_agreement: did not run — nothing_to_check (no authored ref disagreed with the reference, so no row needed a build diagnosis)",
+     "a check with no record at all is invisible here: there is no published roster of what should have run, so this reads the records present and nothing else."
+    ],
+    "why_not": null
+   },
+   {
+    "name": "haplotype_sites_without_ref",
+    "state": "decide",
+    "headline": "87 haplotype site(s) carry no reference base, so 2 haplotype(s) cannot be placed and 5 diplotype pair(s) name one",
+    "detail": [
+     "CYP2C9: 87 of 88 site(s) carry no ref (77 recorded in resolution.csv with an empty ref: rs114071557, rs1216169538, rs1237225311, rs12414460, rs1250577724, and 72 more) (10 with no resolution.csv row at all: 10:94938719, 10:94938788, 10:94942018, 10:94942226, 10:94947907, and 5 more); 2 of 3 defined haplotype(s) do not list every one of them and cannot be placed (*2, *3); 5 of 6 distinct diplotype pair(s) name one",
+     "a haplotype carries ref at a site of its gene it does not list (the format's rule for haplotypes.csv), so with no ref there a consumer's caller can place none of them: their diplotypes are never reached, and only genomes matching a placeable pair get an answer. The strict compile stays green over it (compiler 0.11).",
+     "the choice is the author's. The fill upstream recommends (compiler S221): author ref at EVERY site of the gene, not only these, from the reference allele's own row in the defining source (CPIC's *1), since their phase-ambiguity check reads only an authored ref. Or drop a site nothing needs. Log the edit (record_override). A ref copied from the sequence the reference-allele check reads makes that check agree with itself, and a site no source records stays unfilled by design: nothing here guesses a base.",
+     "scope: read from resolution.csv and haplotypes.csv's own ref column. An indel authored at a start the resolution table spells differently can also compile with no ref, at the compiler's join, and that road is not read here (issue #9, upstream's to warn on)."
+    ],
+    "why_not": null
+   }
+  ],
+  "clear": [
+   {
+    "name": "findings_without_detail",
+    "state": "clear",
+    "headline": "every recorded check that counted a finding also kept one (0 counted)",
+    "detail": [],
+    "why_not": null
+   },
+   {
+    "name": "clinical_claims_without_studies",
+    "state": "clear",
+    "headline": "no row authors a clin_sig value (activity_phenotype.csv, copynumbers.csv, diplotypes.csv, heteroplasmy.csv, repeat_alleles.csv, and 1 more read)",
+    "detail": [],
+    "why_not": null
+   },
+   {
+    "name": "sidecar_rows_nothing_authors",
+    "state": "clear",
+    "headline": "every variant in clin_sig_authority_calls.csv, clin_sig_concordance.csv, resolution.csv is named by an authored table",
+    "detail": [],
+    "why_not": null
+   },
+   {
+    "name": "indels_not_left_aligned",
+    "state": "clear",
+    "headline": "resolution.csv carries no insertion or deletion",
+    "detail": [],
+    "why_not": null
+   }
+  ],
+  "not_computed": [
+   {
+    "name": "weight_scale",
+    "state": "not_computed",
+    "headline": "this signal could not be computed, which is not the same as nothing to decide",
+    "detail": [],
+    "why_not": "no table that can carry a weight is here (looked for variants.csv), so there is no scale to declare"
+   },
+   {
+    "name": "effect_size_is_its_own_z",
+    "state": "not_computed",
+    "headline": "this signal could not be computed, which is not the same as nothing to decide",
+    "detail": [],
+    "why_not": "no studies.csv with rows: the p-value and the effect size have to sit on one row for this arithmetic, and that table is where they do"
+   },
+   {
+    "name": "directional_claims_without_studies",
+    "state": "not_computed",
+    "headline": "this signal could not be computed, which is not the same as nothing to decide",
+    "detail": [],
+    "why_not": "variants.csv is not here, so no row could be read"
+   },
+   {
+    "name": "derivations_changed_since",
+    "state": "not_computed",
+    "headline": "this signal could not be computed, which is not the same as nothing to decide",
+    "detail": [],
+    "why_not": "no table records the enricher release that wrote it (upstream S164; a stamp is RM441's to decide). Pass `enriched_with`, the enricher release the module was last enriched with, to compare against the installed 0.15.0. Meanwhile, a table derived before the release named beside it is the one a re-derive can move: clin_sig_authority_calls.csv: newest enricher release that changed it or has no record to say otherwise, 0.12.0; clin_sig_concordance.csv: newest enricher release that changed it or has no record to say otherwise, 0.12.0; licensing.csv: newest enricher release that changed it or has no record to say otherwise, 0.12.1; resolution.csv: newest enricher release that changed it or has no record to say otherwise, 0.15.0"
+   }
+  ],
+  "fill": [
+   {
+    "csv": "allele_function.csv",
+    "column": "gene",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "allele_function.csv",
+    "column": "allele",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "allele_function.csv",
+    "column": "activity_value",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "allele_function.csv",
+    "column": "function_status",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "gene",
+    "rows": 48,
+    "filled": 48
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "haplotype_a",
+    "rows": 48,
+    "filled": 48
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "haplotype_b",
+    "rows": 48,
+    "filled": 48
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "phenotype",
+    "rows": 48,
+    "filled": 48
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "conclusion",
+    "rows": 48,
+    "filled": 48
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "drug",
+    "rows": 48,
+    "filled": 42
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "recommendation_strength",
+    "rows": 48,
+    "filled": 42
+   },
+   {
+    "csv": "diplotypes.csv",
+    "column": "clinical_context",
+    "rows": 48,
+    "filled": 42
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "haplotype_name",
+    "rows": 90,
+    "filled": 90
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "rsid",
+    "rows": 90,
+    "filled": 80
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "chrom",
+    "rows": 90,
+    "filled": 90
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "start",
+    "rows": 90,
+    "filled": 90
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "allele",
+    "rows": 90,
+    "filled": 90
+   },
+   {
+    "csv": "haplotypes.csv",
+    "column": "gene",
+    "rows": 90,
+    "filled": 90
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "source",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "layer",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "license",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "license_url",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "license_sha256",
+    "rows": 4,
+    "filled": 1
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "attribution",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "notice",
+    "rows": 4,
+    "filled": 3
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "share_alike",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "commercial_use",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "redistribution",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "declared_use",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "dataset",
+    "rows": 4,
+    "filled": 3
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "fetched_at",
+    "rows": 4,
+    "filled": 4
+   },
+   {
+    "csv": "licensing.csv",
+    "column": "draft_digest",
+    "rows": 4,
+    "filled": 2
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "rsid",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "gene",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "genotype",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "drug",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "phenotype_category",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "annotation_id",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "evidence_level",
+    "rows": 3,
+    "filled": 3
+   },
+   {
+    "csv": "pharm_variants.csv",
+    "column": "conclusion",
+    "rows": 3,
+    "filled": 3
+   }
+  ],
+  "note": "Offline, over the authored files only. A quiet audit means these signals found nothing, never that the module is correct — nothing here reads a source, and anything that would is a check rather than an audit."
+ },
+ "asis.compile": {
+  "on_this_surface": [],
+  "success": true,
+  "output_dir": "<scratch>/out/asis",
+  "errors": [],
+  "errors_summary": {},
+  "warnings": [
+   "module_spec.yaml: missing species. Add 'species: 9606' or the NCBI taxon id for your organism. If the module was closed, run 'close' again after the edit. A module published before 0.14 needs no edit because it already reads as human.",
+   "VRS allele identity covers 2/89 allele(s) in resolution.csv (2%) — 87 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+   "  87 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT",
+   "haplotypes.csv: CYP2C9: 77 site(s) with null ref (no base on the resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938683 rs114071557 (2 of 3); 10:94938737 rs67807361 (2 of 3); 10:94938771 rs142240658 (2 of 3) (+74 more)",
+   "haplotypes.csv: CYP2C9: 10 site(s) with null ref (no usable resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938719 (2 of 3); 10:94938788 (2 of 3); 10:94942018 (2 of 3) (+7 more)",
+   "resolution.csv places 10 identity(ies) no table in this module names: ['10:94938719:None', '10:94938788:None', '10:94942018:None', '10:94942226:None', '10:94947907:None', '10:94949129:None', '10:94949163:None', '10:94972123:None', '10:94972183:None', '10:94981199:None']. The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its variant is gone for good"
+  ],
+  "warnings_summary": {
+   "derived_row_orphan": 1,
+   "haplotype_site_without_ref": 2,
+   "missing_species": 1,
+   "vrs_coverage_incomplete": 2
+  },
+  "carried": [
+   "VRS allele identity covers 2/89 allele(s) in resolution.csv (2%) — 87 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+   "  87 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT"
+  ],
+  "actionable": [
+   "module_spec.yaml: missing species. Add 'species: 9606' or the NCBI taxon id for your organism. If the module was closed, run 'close' again after the edit. A module published before 0.14 needs no edit because it already reads as human.",
+   "haplotypes.csv: CYP2C9: 77 site(s) with null ref (no base on the resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938683 rs114071557 (2 of 3); 10:94938737 rs67807361 (2 of 3); 10:94938771 rs142240658 (2 of 3) (+74 more)",
+   "haplotypes.csv: CYP2C9: 10 site(s) with null ref (no usable resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938719 (2 of 3); 10:94938788 (2 of 3); 10:94942018 (2 of 3) (+7 more)",
+   "resolution.csv places 10 identity(ies) no table in this module names: ['10:94938719:None', '10:94938788:None', '10:94942018:None', '10:94942226:None', '10:94947907:None', '10:94949129:None', '10:94949163:None', '10:94972123:None', '10:94972183:None', '10:94981199:None']. The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its variant is gone for good"
+  ],
+  "stats": {
+   "module_name": "test_clawbio_pgx_cyp2c9",
+   "weights_rows": 0,
+   "annotations_rows": 0,
+   "studies_rows": 0,
+   "study_effect_direction_withheld": 0,
+   "table_rows": {
+    "haplotypes.parquet": 90,
+    "allele_function.parquet": 3,
+    "diplotypes.parquet": 48,
+    "pharm_variants.parquet": 3,
+    "clin_sig_concordance.parquet": 0,
+    "clin_sig_authority_calls.parquet": 0,
+    "sources.parquet": 4
+   }
+  },
+  "artifact_digest": "sha256:be68021f9d5aa82b35ab2bac23212267f5e7f0bc58432f66ab7c13d77723bcb2",
+  "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+  "toolchain": {
+   "polars": "1.44.2",
+   "python": "3.14.8"
+  },
+  "built_with": {
+   "just-module-creator": "0.48.67",
+   "just-dna-format": "0.15.0",
+   "just-dna-compiler": "0.15.0",
+   "just-dna-enricher": "0.15.0"
+  },
+  "resolution_signature": "sha256:e804a9fc3a9cb8271cdb0ac49c2890e3978fd7c47abe44fc9ecf7ca85b1ad3f0",
+  "fully_resolved": true,
+  "resolution_subjects": 0,
+  "positional_rows": 93,
+  "resolution_misses": {},
+  "scoring": null,
+  "positional_rows_placed": 93,
+  "expanded_keys": null,
+  "expanded_rows": null,
+  "files": [
+   "haplotypes.parquet",
+   "allele_function.parquet",
+   "diplotypes.parquet",
+   "pharm_variants.parquet",
+   "clin_sig_concordance.parquet",
+   "clin_sig_authority_calls.parquet",
+   "sources.parquet"
+  ],
+  "next_step": null
+ },
+ "asis.queue": {
+  "spec_dir": "<scratch>/asis",
+  "total": 1,
+  "unbound": 0,
+  "subject_absent": 0,
+  "table_scope": 1,
+  "retirable": 0,
+  "entries": [
+   {
+    "record": {
+     "variant_key": "pharm_variants.csv",
+     "field": "rows",
+     "authored_value": "",
+     "source_name": "clinpgx",
+     "source_value": null,
+     "reason": "Scope trim: comparison artifact scoped to ClawBio's two CYP2C9 variants; the deleted rows are real ClinPGx annotations outside that panel, not disputed values.",
+     "recorded_at": "2026-09-20T14:40:01Z",
+     "recorded_by": "claude-fable-5-1",
+     "human_reviewed": false,
+     "value_sha256": "2d4325922fe4"
+    },
+    "scope": "table",
+    "still_bound": null,
+    "current_value": null,
+    "mismatch_state": "unknown",
+    "age_days": 98
+   }
+  ],
+  "other_provenance": []
+ },
+ "asis.validate": {
+  "on_this_surface": [],
+  "valid": true,
+  "strict": true,
+  "errors": [],
+  "errors_summary": {},
+  "warnings": [
+   "module_spec.yaml: missing species. Add 'species: 9606' or the NCBI taxon id for your organism. If the module was closed, run 'close' again after the edit. A module published before 0.14 needs no edit because it already reads as human.",
+   "VRS allele identity covers 2/89 allele(s) in resolution.csv (2%) — 87 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+   "  87 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT",
+   "haplotypes.csv: CYP2C9: 77 site(s) with null ref (no base on the resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938683 rs114071557 (2 of 3); 10:94938737 rs67807361 (2 of 3); 10:94938771 rs142240658 (2 of 3) (+74 more)",
+   "haplotypes.csv: CYP2C9: 10 site(s) with null ref (no usable resolution row) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94938719 (2 of 3); 10:94938788 (2 of 3); 10:94942018 (2 of 3) (+7 more)",
+   "resolution.csv places 10 identity(ies) no table in this module names: ['10:94938719:None', '10:94938788:None', '10:94942018:None', '10:94942226:None', '10:94947907:None', '10:94949129:None', '10:94949163:None', '10:94972123:None', '10:94972183:None', '10:94981199:None']. The next `enrich` that writes the table keeps a `source=manual` row and drops the others, naming both. Delete a `manual` one yourself if its variant is gone for good"
+  ],
+  "warnings_summary": {
+   "derived_row_orphan": 1,
+   "haplotype_site_without_ref": 2,
+   "missing_species": 1,
+   "vrs_coverage_incomplete": 2
+  },
+  "carried": [
+   "VRS allele identity covers 2/89 allele(s) in resolution.csv (2%) — 87 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+   "  87 allele(s): no ALT recorded, and a VRS allele id names exactly one allele — verification.json's `rsid_coordinate_agreement` record names authored rsIDs the injected Ensembl snapshot carries no record for, and a newer snapshot may fill their ALT"
+  ],
+  "info": [
+   "Files not carried into the artifact and not uploaded (1): published.json"
+  ],
+  "authored_findings": [],
+  "stats": {
+   "study_count": 0,
+   "study_effect_direction_withheld": 0,
+   "module_name": "test_clawbio_pgx_cyp2c9",
+   "table_rows": {
+    "haplotypes.csv": 90,
+    "allele_function.csv": 3,
+    "diplotypes.csv": 48,
+    "pharm_variants.csv": 3
+   },
+   "row_count": 144,
+   "variant_count": 0,
+   "unique_rsids": 0,
+   "gene_count": 1,
+   "genes": [
+    "CYP2C9"
+   ],
+   "categories": [],
+   "clinvar_count": 0,
+   "pathogenic_count": 0,
+   "benign_count": 0,
+   "clin_sig_counts": {
+    "affects": 0,
+    "association": 0,
+    "benign": 0,
+    "conflicting": 0,
+    "drug_response": 0,
+    "likely_benign": 0,
+    "likely_pathogenic": 0,
+    "not_provided": 0,
+    "other": 0,
+    "pathogenic": 0,
+    "protective": 0,
+    "risk_factor": 0,
+    "uncertain_significance": 0
+   },
+   "clin_sig_variant_counts": {
+    "affects": 0,
+    "association": 0,
+    "benign": 0,
+    "conflicting": 0,
+    "drug_response": 0,
+    "likely_benign": 0,
+    "likely_pathogenic": 0,
+    "not_provided": 0,
+    "other": 0,
+    "pathogenic": 0,
+    "protective": 0,
+    "risk_factor": 0,
+    "uncertain_significance": 0
+   }
+  }
+ },
+ "inplace.draft": {
+  "on_this_surface": [],
+  "spec_dir": "<scratch>/inplace",
+  "source": "cpic",
+  "declared_use": "non_commercial",
+  "skipped": false,
+  "tables": [
+   {
+    "csv": "haplotypes.csv",
+    "added": 0,
+    "already_present": 11,
+    "repeated_in_batch": 0,
+    "differs": 79,
+    "invalid": 0,
+    "differences": [
+     "('*1', 'rs114071557', 'A'): ref None vs source 'A'",
+     "('*1', 'rs67807361', 'C'): ref None vs source 'C'",
+     "('*1', 'rs142240658', 'C'): ref None vs source 'C'",
+     "... 76 more, same shape"
+    ],
+    "shifted": 0,
+    "written": false
+   },
+   {
+    "csv": "allele_function.csv",
+    "added": 0,
+    "already_present": 3,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": false
+   },
+   {
+    "csv": "diplotypes.csv",
+    "added": 0,
+    "already_present": 36,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": false
+   }
+  ],
+  "warnings": [
+   "CYP2C9: kept the earlier CPIC restrictions. Review licensing.csv and the origin of both definition tables before replacing the old row. A fresh draft separates CC0 curation.",
+   "CYP2C9: --allele kept 3 allele(s) *1, *2, *3 (including CPIC reference *1) — 6 of 2850 diplotype(s) drafted; the rest name an allele outside the set."
+  ],
+  "dry_run": false,
+  "candidates": null,
+  "withheld": {},
+  "source_findings": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "class_counts": null,
+  "packed_cells": null,
+  "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "dropped_positions": []
+ },
+ "live.draft": {
+  "on_this_surface": [],
+  "spec_dir": "<scratch>/live",
+  "source": "cpic",
+  "declared_use": "non_commercial",
+  "skipped": false,
+  "tables": [
+   {
+    "csv": "haplotypes.csv",
+    "added": 90,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "csv": "allele_function.csv",
+    "added": 3,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "csv": "diplotypes.csv",
+    "added": 36,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C9: kept the earlier CPIC restrictions. Review licensing.csv and the origin of both definition tables before replacing the old row. A fresh draft separates CC0 curation.",
+   "CYP2C9: --allele kept 3 allele(s) *1, *2, *3 (including CPIC reference *1) — 6 of 2850 diplotype(s) drafted; the rest name an allele outside the set."
+  ],
+  "dry_run": false,
+  "candidates": null,
+  "withheld": {},
+  "source_findings": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "class_counts": null,
+  "packed_cells": null,
+  "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "dropped_positions": []
+ },
+ "oldlane.draft": {
+  "on_this_surface": [],
+  "spec_dir": "<scratch>/oldlane",
+  "source": "cpic",
+  "declared_use": "non_commercial",
+  "skipped": false,
+  "tables": [
+   {
+    "csv": "haplotypes.csv",
+    "added": 90,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "csv": "allele_function.csv",
+    "added": 3,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   },
+   {
+    "csv": "diplotypes.csv",
+    "added": 36,
+    "already_present": 0,
+    "repeated_in_batch": 0,
+    "differs": 0,
+    "invalid": 0,
+    "differences": [],
+    "shifted": 0,
+    "written": true
+   }
+  ],
+  "warnings": [
+   "CYP2C9: kept the earlier CPIC restrictions. Review licensing.csv and the origin of both definition tables before replacing the old row. A fresh draft separates CC0 curation.",
+   "CYP2C9: --allele kept 3 allele(s) *1, *2, *3 (including CPIC reference *1) — 6 of 2850 diplotype(s) drafted; the rest name an allele outside the set."
+  ],
+  "dry_run": false,
+  "candidates": null,
+  "withheld": {},
+  "source_findings": [],
+  "panel_provenance": null,
+  "panel_provenance_status": null,
+  "class_counts": null,
+  "packed_cells": null,
+  "next_step": "Curate the stubbed cells — genotype, state, weight, conclusion are yours — then lint_rows before validating. Rows under `differs` were left as you wrote them and are the ones worth reading.",
+  "dropped_positions": []
+ },
+ "prune.blank": {
+  "table": "diplotypes.csv",
+  "key_column": "drug",
+  "dry_run": true,
+  "rows_before": 48,
+  "kept": 30,
+  "dropped": 18,
+  "dropped_keys": [
+   "phenytoin"
+  ],
+  "dropped_distinct": 1,
+  "dropped_keys_truncated": false,
+  "blank_key_rows": 6,
+  "unkeyed_kept": 0,
+  "unmatched_keep": [],
+  "ambiguous_keep": {},
+  "orphaned_studies": null,
+  "orphaned_study_keys": [],
+  "orphaned_study_keys_distinct": null,
+  "orphaned_study_keys_truncated": false,
+  "orphans_not_counted": "diplotypes.csv is not a table studies cite a variant in, so no study can lose one.",
+  "next_step": null,
+  "capture": null,
+  "logged_to": null,
+  "record": null,
+  "refused": null
+ },
+ "prune.blank_unmatched": {
+  "table": "diplotypes.csv",
+  "key_column": "drug",
+  "dry_run": true,
+  "rows_before": 48,
+  "kept": 30,
+  "dropped": 18,
+  "dropped_keys": [
+   "phenytoin"
+  ],
+  "dropped_distinct": 1,
+  "dropped_keys_truncated": false,
+  "blank_key_rows": 6,
+  "unkeyed_kept": 0,
+  "unmatched_keep": [],
+  "ambiguous_keep": {},
+  "orphaned_studies": null,
+  "orphaned_study_keys": [],
+  "orphaned_study_keys_distinct": null,
+  "orphaned_study_keys_truncated": false,
+  "orphans_not_counted": "diplotypes.csv is not a table studies cite a variant in, so no study can lose one.",
+  "next_step": null,
+  "capture": null,
+  "logged_to": null,
+  "record": null,
+  "refused": null
+ },
+ "prune.identity": {
+  "refused_as_text": "diplotypes.csv carries no variant identity (rsid, or chrom and start); name the column to match with key_column. Its columns are gene, haplotype_a, haplotype_b, phenotype, conclusion, drug, recommendation_strength, clinical_context."
+ },
+ "prune.named": {
+  "table": "diplotypes.csv",
+  "key_column": "drug",
+  "dry_run": true,
+  "rows_before": 48,
+  "kept": 30,
+  "dropped": 18,
+  "dropped_keys": [
+   "phenytoin"
+  ],
+  "dropped_distinct": 1,
+  "dropped_keys_truncated": false,
+  "blank_key_rows": 6,
+  "unkeyed_kept": 0,
+  "unmatched_keep": [],
+  "ambiguous_keep": {},
+  "orphaned_studies": null,
+  "orphaned_study_keys": [],
+  "orphaned_study_keys_distinct": null,
+  "orphaned_study_keys_truncated": false,
+  "orphans_not_counted": "diplotypes.csv is not a table studies cite a variant in, so no study can lose one.",
+  "next_step": null,
+  "capture": null,
+  "logged_to": null,
+  "record": null,
+  "refused": null
+ },
+ "verify.cpic": {
+  "lanes": [
+   {
+    "lane": "cpic",
+    "state": "checked",
+    "lane_state": "present",
+    "directory": "/just-dna-cache/cpic",
+    "env_var": "JUST_DNA_CPIC_CACHE",
+    "answers": {
+     "cannot_say": 5,
+     "differs": 0,
+     "equal": 0,
+     "missing": 0
+    },
+    "problems": [],
+    "cannot_say": {
+     "The hub publishes another release than the one on disk.": 5
+    },
+    "reason": null
+   }
+  ],
+  "totals": {
+   "cannot_say": 5,
+   "differs": 0,
+   "equal": 0,
+   "missing": 0
+  },
+  "intact": null,
+  "next_step": "Nothing differs, but not everything was shown intact: read each lane's `state`, `reason` and `cannot_say`. Where `cannot_say` says the Hub publishes another release than the one on disk, `provision_caches(dry_run=false, lanes=[...])` re-pulls a lane that came from a pull of the Hub (one built here is left alone, and its line says so). A lane built here, or pulled before pull records existed, has no record to compare against. Neither is damage."
+ }
+}

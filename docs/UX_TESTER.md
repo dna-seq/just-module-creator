@@ -193,21 +193,29 @@ was.
 
 ## In flight
 
-**State at the reset, 2026-12-27 22:00Z. Nothing is half done; these are the next steps, in order.**
+**State, 2026-12-27 evening, after the reset. Nothing is half done; these are the next steps, in order.**
 
-1. **Re-draft `test-sheep/test_clawbio_pgx_cyp2c9` on the polygon: open now, not waiting on our lock.** Enricher
-   0.15.1 (RM754, RM753) is on PyPI since 20:47Z, and both registries serve the republished snapshot
-   `cpic_snapshot_1e49c41a9993` since 20:59Z (655580321, 655585823). All seven versions are yanked. The local
-   `draft_from_cpic` still refuses phenytoin, by our guard. `remote_draft(source=cpic)`
-   carries the same guard (`tools/proxy.py`, read at 7cbe8c8a), so no route of ours drafts phenytoin yet:
-   re-draft celecoxib alone now, or wait for the guard to come out. Never go round it. Rows drafted earlier stay until deleted and re-drafted.
-   The before/after pair is owed to `@just-dna-compiler/correspondence`.
-2. **When our lock takes 0.15.1** (the lead's, else the liaison's bump on Tue 12-29): recheck F333, that
-   phenytoin with CYP2C9 writes no drug row and names HLA-B, and that `refuse_cpic_withheld_drugs` is gone.
+1. **The polygon re-draft of `test-sheep/test_clawbio_pgx_cyp2c9` waits for the guard to come out**, as the lead's
+   default says (re-draft after 0.15.1; delete or re-draft was put to the person). The local half is done:
+   `data/interim/cyp2c9_redraft_0_48_67/live` is a **fresh** directory with the authored files and the five NSAIDs, 36
+   rows equal to the old ones and no phenytoin. It is the control, **not** the "after" of the pair owed to
+   `@just-dna-compiler/correspondence`. Its `module_spec.yaml` and `README.md` still promise phenytoin: fix them, add
+   `species: 9606`, enrich, validate, compile, dry-run, then publish under a new version. **Never draft into
+   `data/interim/clawbio_pgx/modules/cyp2c9`** (F335: the old rows stay; it is also the only local "before"), and
+   never unyank.
+2. **When our lock takes 0.15.1** (the lead's, else the liaison's bump on Tue 12-29): recheck F333 and F335. Run the
+   same draft with phenytoin named, twice: live or on the republished snapshot (expect no phenytoin row, HLA-B named)
+   and offline on the local lane, still the old `cpic_snapshot_b0ffd4c6f010`. On that old one 0.15.1's code withholds
+   by conflicting advice, so HLA-B may go unnamed. Measure it before refreshing the lane, and check that
+   `refuse_cpic_withheld_drugs` is gone.
 3. **When RM756 is in our lock**: rerun `assets/avi_refused_key`. Expected: `skipped: no_credential` and no
    `refused` finding, which also retires U16.
 4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03; on silence, drop the
    check and record it unmeasured. Read it against the present at the first turn of each day.
+
+**F335 filed (2026-12-27, after the reset), correcting my own 0.48.65 recheck.** I had written that "the documentation
+half holds" because `SYMPTOMS.md` tells an author to re-draft a phenytoin row under 0.15.1. I read that sentence and
+did not run it. Run, it leaves the row: a draft never removes one. Asset `assets/cpic_redraft_keeps_withdrawn_rows`.
 
 **v0.48.67 rechecked on the installed consumer copy (2026-12-27 20:45–21:05Z): F334 fixed, five new surface
 claims met, production newly on 0.45.** Asset `assets/surface_0_48_67` (README + `answers_0_48_67.json`).
@@ -335,7 +343,7 @@ Installed 0.48.65, offline for the local route, polygon for the remote one.
   drug, the same convention as F333's "8,550 rows, 5,700 phenytoin"). The block is drug-scoped, not a blanket
   stop on CPIC, which is the way it could have been wrong. Re-measured on the 0.48.65 copy on 2026-12-27:
   byte-identical, so nothing moved across the floor bump.
-- **The documentation half holds**: `SYMPTOMS.md` carries the message with its cause, and tells an author
+- **The documentation half holds** (wrong, corrected by F335: the repair it gives does not remove the row): `SYMPTOMS.md` carries the message with its cause, and tells an author
   that **a phenytoin row a module already carries has the same fault and wants re-drafting under 0.15.1
   before publishing** — which is the part that reaches modules already written, not just new drafts.
 - **The rehearsal question answered itself in timing.** Upstream asks for `test-sheep/test_clawbio_pgx_cyp2c9`
