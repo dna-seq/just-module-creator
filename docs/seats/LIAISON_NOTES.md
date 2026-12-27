@@ -7,8 +7,8 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 **Open as of 2026-12-26 19:2x UTC** (0.14 and registry 0.44 adopted in v0.48.64 `3be3414a`, both ledgers carried whole; D24 told to compiler correspondence):
 1. **Registry 0.45 + compiler 0.15 probe: DONE 2026-12-26 ~19:5x UTC** (`docs/UPSTREAM_REGISTRY.md`, 0.45 preview): note now on registry branch `format-0.15-adoption` `a412900`; 1801 pass, 8 fail (2 probe pins, 6 adoption items). Worktree `.worktrees/liaison-preview-registry-0.45` (branch pushed, `007d6170`) stays locked until the lead builds the preview branch from it; `.worktrees/liaison-preview-0.15` likewise. Next: watch the 0.45 note and compiler 0.15 for the cut; re-probe only if either grows a reader break. **No suite while the person's film runs** (october-mx/sysadmin 655330611; told them 655332180).
-2. **Weekly bump Tue 2026-12-29 after 12:00 CET** (power cut 07:50 to 12:00): takes trio 0.14.2/enricher 0.14.3 (S280, RM643 re-derive note) and registry 0.44.1.
-3. **Daily line** for 2026-12-26 at the first turn of 2026-12-27 (keep it at most 150 characters).
+2. **Weekly bump Tue 2026-12-29 after 12:00 CET** (power cut 07:50 to 12:00): takes trio 0.14.4 (read 2026-12-27; enricher 0.14.4 not on PyPI at 02:45 UTC, check first), registry 0.44.1. **/data loses writes silently** (october-mx/sysadmin 655365681, 2026-12-26): `UV_CACHE_DIR=/data/uv` is on it, so a wheel from that cache may be damaged; before the bump ask the sysadmin where uv's cache lives now, or run it with a fresh cache on root and say so. Size thread pools to 6 physical cores (655362246).
+3. Daily line for 2026-12-26 posted 2026-12-27 ~02:5x UTC.
 4. Compiler 0.15 cuts after registry, us and lite integrate 0.14 (D24): we are done; watch the cut, then read `INTEGRATION_0_15.md` at the tag.
 
 **Commit guard (2026-12-24, after 297138bd carried the lead's 16 unpushed commits to origin):** fetch, then commit and push only if `git rev-list --count origin/main..HEAD` is 0 *before* my commit; else commit nothing and wait until origin holds them. A printed `ahead N` in a chained command does not stop it.
