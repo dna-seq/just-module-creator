@@ -198,6 +198,8 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **Pass 2026-12-27 17:50 CET**: no co-author commit; no release since 0.48.64. Companion: 7 manuscript commits since
   b8f6cd1 (to d7ff189c: 2.1, 2.3, the European-genome model in 3.2.2/4.4); 33.2 s, 65.1 s, 216.4 s, title and
   authors hold. Desk silent.
+- **Pass 2026-12-27 20:00 CET**: v0.48.65 and v0.48.66 (0.15.0 trio, registry 0.45.0): 112 tools, 22 skills; the
+  record's surface proposal moved to 0.48.66. No co-author commit.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
