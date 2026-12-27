@@ -31,6 +31,10 @@ on our side, so agents in sibling repos are not surprised.
     definitions outside `non_commercial`, so their absence is not a gene without definitions.
   - **`remote_derive` tells a pass that came back `unavailable` (re-run later) from one `retired` (a
     re-run gets the same)**, both `failed` before registry 0.45.
+- **`check_variant_impact` explains each finding by its kind** (F334). The `ref_mismatch` sentence followed any
+  finding, so a key the Atlas rejected (`refused`) sent the author to re-check a row the Atlas never looked at.
+  A refusal now quotes upstream's reason, names `ALPHAGENOME_API_KEY` and says nothing was checked. That the
+  attestation still reads as one subject checked is upstream's vocabulary, with the liaison.
 
 ## [0.48.66] — 2026-12-27
 

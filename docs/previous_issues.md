@@ -6,6 +6,42 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F334 — `check_variant_impact`'s `next_step` explains every finding as a `ref_mismatch`, including a rejected API key
+
+**Found:** 2026-12-27, tester, plugin 0.48.66 (enricher 0.15.0), own stdio server, while rechecking the release ·
+**Severity:** medium · **Status:** fixed on branch adopt-0.15 (RM187): next_step glosses each finding by its kind; a refused key names upstream's reason and ALPHAGENOME_API_KEY, and says no row was checked. Test tests/test_checks.py::test_a_finding_is_explained_by_its_own_kind (red on 0.48.66's code). The attestation half stays upstream's, with the liaison.
+`next_step`). Asset `assets/avi_refused_key`.
+
+`next_step` is where this tool puts the next action. Whenever the report carries findings it appends *"N
+finding(s) from the Atlas: a `ref_mismatch` says the row's identity is wrong, not its score. A model's score is
+evidence, never authority over an authored `weight`; change a row only on a reason that outranks it, and
+`record_override` keeps that reason."* The sentence names the finding kind without reading it.
+
+With a key the Atlas rejects, the single finding is `{"kind": "refused", "detail": "the Atlas declined:
+chr16:53767092 A>G: API key not valid. Please pass a valid API key."}`, `skipped` is `null` and `warnings` is
+empty. So the author is told their row's identity may be wrong and reminded not to overwrite an authored weight,
+when the Atlas never looked at the row and the repair is the key. The cause is reachable only by opening
+`findings[0].detail`.
+
+Measured beside it, and all three correct, which is what makes this one a defect rather than a vocabulary
+problem: `offline=true` records `skipped: "offline"` (*"nobody-asked, not a decision"*), an empty
+`ALPHAGENOME_API_KEY` records `no_credential` with the variable named, and `use="commercial"` is refused before
+any handshake with the Atlas terms and the repair.
+
+**Upstream's half, asked not asserted** (to the liaison, with the measurement): the attestation for the rejected
+key reads `subjects: 1, findings: 1, skipped: null`, where the no-key arm reads `subjects: 0, findings: 0,
+skipped: "no_credential"`. Both compared nothing, and the first publishes as a check that ran over one subject.
+
+**Whose classification it is, read rather than assumed.** Our client factory (`checks.py`, `_atlas`) decides
+only three keys, and all three are decided *before* a request: `no_credential` when `atlas_absence()` finds the
+variable unset, `unreachable` when `new_atlas_client` raises while **building** the client, `no_client` when it
+returns `None`. A key that is present but invalid passes all three — the variable is set, the client builds —
+and the rejection arrives inside upstream's per-request path, where it becomes a finding rather than a skip. So
+the record is upstream's to classify, and the vocabulary has no member for it: `no_credential` is *"the check
+needs a credential the run did not supply"* (one was supplied) and `unreachable` is *"the source was asked and
+never answered (**a failed request, not a no**)"* (it answered, with a no). The parenthetical rules out the
+substitute explicitly. Same shape as S271, which upstream accepted as RM689 for the keyless arm.
+
 ## F333 — a CYP2C9 phenytoin draft says "no adjustments needed" at `strong` and never mentions HLA-B
 
 **Found:** 2026-12-27 16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), offline ·
