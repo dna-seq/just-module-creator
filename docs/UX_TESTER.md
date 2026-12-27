@@ -133,7 +133,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U6** | `enrich_gwas_effects`' `unanswered` **timeout** branch | a real timeout against the live service | The other `unanswered` reasons are measured. A manufactured timeout exercises my stub. |
 | **U7** | `list_supplementary`'s Europe PMC **429** body | a real 429 | Provoking one means hammering Europe PMC, which is not a probe this seat will run. |
 | **U8** | F220's ClinGen date move | the file's date line moving again, **and** RM540 in our lock | Both runs read one date, so the duplicate-row path cannot be re-entered on demand; `r39_hfe_facts` cannot be re-made. |
-| **U9** | the contract-**409** wording | a live format skew between our client and an instance | Read **2026-12-25 17:05Z**: both instances serve registry 0.43.8 on `server_format` 0.13.1, matching our `client_format`. 0.44.0 is on PyPI and deployed to neither, so there is nothing to read the 409 against. |
+| **U9** | the contract-**409** wording | a **minor** format skew between our client and an instance — **not** the patch skew that now exists. Read 2026-12-27 04:21Z: server `0.14.2`, client `0.14.1`, `contract_compatible: true`, because `assert_compatible` checks major.minor only. A patch skew cannot raise the 409 | the 409 is a minor-skew refusal; manufacturing one means pointing at an instance a minor behind or ahead, which no deployment offers today |
 | **U10** | whether the Ensembl pull announces itself on stderr | a deliberate decision, not a blocker | **Not run on purpose**: measuring it means letting a ~15 GB pull start for one stderr line, and one attempt already filled 5.8 GB of scratch. The cheap version (a lane directory the process cannot write) measures the **refusal**, not the announcement. |
 | **U11** | F329's **Springer and PLOS** not-found sentences | an article whose publisher pattern rung is actually reached | Elsevier's is measured. Three attempts were each answered first by the authoritative Europe PMC rung — including F274's own asset DOI, which used to reach the pattern rung and no longer does since F274 taught a `doi`-only call to look the PMCID up. So *"every numbered walk"* is read in code for two of three publishers. |
 | **U12** | the registry dry run rendering `rsid_warnings` | a valid module put through it | Judged **not worth building one**: the gap the liaison named is in `enrich_module`, not in the dry run. Kept here so the judgement is visible rather than forgotten. |
@@ -184,6 +184,23 @@ was.
    artifact instead of an honest gap.
 
 ## In flight
+
+**Probing resumed; the live skew is a patch skew, and a real check passes across it
+(2026-12-27 04:21Z).** Installed 0.48.64, polygon on registry 0.44.1.
+
+- **The skew is real but the wrong kind for U9.** Both servers now serve `server_format: 0.14.2` while our
+  `client_format` is `0.14.1`, and `contract_compatible` is still `true` with no note — correct, since
+  `assert_compatible` checks major.minor only. **U9 needs a *minor* skew to raise the 409**, so its row now
+  says that rather than "a live format skew", which was loose enough to look satisfied today.
+- **The thing our own docs say only a real check can settle, settled for one module.** CLAUDE.md: *"a field
+  added in a patch release is refused by an older server's `extra="forbid"` model while every local gate
+  passes… Only a real `registry_check` against the target instance proves a publish."* So I ran one:
+  `assets/fto_bmi` against the 0.14.2 server answers **`valid: true`**, and the single `blocking` entry is a
+  genuine module-level one I caused (*"`module.name` does not match the name you published under"*, because
+  I checked it under a different name). **No contract complaint at all.**
+- **Its honest limit**: this module is small and I do not know which fields 0.14.2 added, so what is measured
+  is *"the patch skew does not bite this module"*, not *"patch skews are harmless"*. The documented hazard
+  stays documented; it simply did not fire here.
 
 **The film hold is lifted and two standing facts changed with it (2026-12-27 04:10Z).**
 
