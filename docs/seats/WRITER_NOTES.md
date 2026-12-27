@@ -195,6 +195,9 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   loses writes silently; write nothing there, keep caches on root or /cache). `/data/tectonic-cache` exists; run the
   build as `TECTONIC_CACHE_DIR=/cache/tectonic uv run manuscript manuscript` (process env outranks `.env`). uv's
   cache is already `/cache/uv`.
+- **Pass 2026-12-27 17:50 CET**: no co-author commit; no release since 0.48.64. Companion: 7 manuscript commits since
+  b8f6cd1 (to d7ff189c: 2.1, 2.3, the European-genome model in 3.2.2/4.4); 33.2 s, 65.1 s, 216.4 s, title and
+  authors hold. Desk silent.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
