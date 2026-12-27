@@ -198,8 +198,9 @@ was.
 1. **Re-draft `test-sheep/test_clawbio_pgx_cyp2c9` on the polygon: open now, not waiting on our lock.** Enricher
    0.15.1 (RM754, RM753) is on PyPI since 20:47Z, and both registries serve the republished snapshot
    `cpic_snapshot_1e49c41a9993` since 20:59Z (655580321, 655585823). All seven versions are yanked. The local
-   `draft_from_cpic` still refuses phenytoin, by our guard. Read whether `remote_draft(source=cpic)` is guarded
-   too before using it, and never edit round the guard. Rows drafted earlier stay until deleted and re-drafted.
+   `draft_from_cpic` still refuses phenytoin, by our guard. `remote_draft(source=cpic)`
+   carries the same guard (`tools/proxy.py`, read at 7cbe8c8a), so no route of ours drafts phenytoin yet:
+   re-draft celecoxib alone now, or wait for the guard to come out. Never go round it. Rows drafted earlier stay until deleted and re-drafted.
    The before/after pair is owed to `@just-dna-compiler/correspondence`.
 2. **When our lock takes 0.15.1** (the lead's, else the liaison's bump on Tue 12-29): recheck F333, that
    phenytoin with CYP2C9 writes no drug row and names HLA-B, and that `refuse_cpic_withheld_drugs` is gone.
