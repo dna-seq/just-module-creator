@@ -691,12 +691,12 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         The optional passes are off by default and each costs egress.
         `identifiers=true` never moves the verdict — a publish does not run that
-        pass — but it is where a fabricated row shows up. `pgx=true` needs
-        `declared_use="non_commercial"` to actually run: every PGx upstream
-        forbids sale, so on `unstated` each source is skipped with a reason rather
-        than queried, and `"commercial"` is refused outright. Known until 0.15: `pgx` can pass
-        a genotype a deletion cannot produce on a row citing a ClinPGx deletion annotation, so
-        check such a row against the annotation's own records. Four more legs, also off:
+        pass — but it is where a fabricated row shows up. `pgx=true` asks CPIC (CC0)
+        under `unstated`; PharmVar and ClinPGx forbid sale, so they run only under
+        `declared_use="non_commercial"`, and `"commercial"` is refused for the whole call
+        wherever one of them would be asked: send `unstated` to have CPIC alone. A module
+        whose licence table records no-sale CPIC terms is refused under `commercial` too.
+        Four more legs, also off:
         `repeat_bands` (STRchive), `drug_labels` (five regulators' labels, ClinPGx's
         terms, so `declared_use` again), `variant_impact` (AlphaGenome's snapshot scores;
         with `impact_threshold`, each allele's side of it; a straddling one stays undecided

@@ -1039,6 +1039,19 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
                 f" A pass came back with a status this client does not know ({', '.join(unknown)}):"
                 " read it as did not run."
             )
+        # Registry 0.45: a pass whose every study failed for one reason answers `unavailable`
+        # (the source did not answer: re-run) or `retired` (the source is gone: a re-run
+        # gets the same), both `failed` before. The remedies are opposite, so say which.
+        for status, remedy in (
+            ("unavailable", "its source did not answer; re-run it later"),
+            ("retired", "its source is retired, so a re-run gets the same answer"),
+        ):
+            named = sorted(
+                str(e.get("command")) for e in passes_report or [] if e.get("status") == status
+            )
+            if named:
+                listed = ", ".join(f"`{n}`" for n in named)
+                next_step += f" {listed} came back `{status}`: {remedy}."
         planned = [e for e in passes_report or [] if e.get("status") == "planned"]
         if planned:
             detail = str(planned[0].get("detail") or "")
@@ -1155,7 +1168,13 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         Every parameter is per source and a stray one is **refused rather than ignored**
         — `min_evidence_level` with `source="clinvar"` is an error, because a silently
         dropped filter produces a draft answering a different question from the one asked.
-        `use` is the licence declaration those sources gate on.
+        `use` is the licence declaration those sources gate on. For `source="cpic"` it
+        decides what comes back: CPIC's curation under any `use`, its allele definitions
+        (`haplotypes.csv`, `haplotype_open_positions.csv`) only under `"non_commercial"`,
+        so their absence otherwise is withholding, never a gene without definitions. A
+        folder whose licence table records a use is read under it when `use` is unset, and
+        one holding a no-sale CPIC row refuses `"commercial"`; draft into a fresh folder to
+        separate the two rows.
 
         What comes back will not validate yet, by design: drafted rows carry a placeholder
         wherever only a curator can decide, so `needs_curation` names the tables that

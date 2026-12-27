@@ -1304,8 +1304,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         denominator; `next_step` says what fell outside it: an allele a source names
         with no function is not compared, which is no disagreement.
 
-        **`use` is required**: both sources carry a no-sale clause, so `unstated` skips
-        them and `commercial` is refused. Each leg reads a built snapshot first and
+        **`use` is required**: CPIC's curation is CC0 (0.15), PharmVar's terms bar sale,
+        so `unstated` runs CPIC and skips PharmVar, and `commercial` is refused unless
+        `pharmvar=false` runs the CPIC leg alone (refused too on a module whose licence
+        table records no-sale CPIC terms). Each leg reads a built snapshot first and
         goes live only when there is none and the ceiling is clear; PharmVar live needs
         `PHARMVAR_API_KEY`. `offline` with no snapshot is a skip with a reason in
         `skipped_offline`, never a pass. Writes a `licensing.csv` row per source
@@ -1327,7 +1329,16 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
                 )
             )
         except (PgxEnrichmentError, LicenseRefusal) as exc:
-            raise ToolError(f"the PGx allele-function check could not run: {exc}") from exc
+            # Enricher 0.15 (RM721): the PharmVar leg still refuses a commercial use, and
+            # upstream's refusal does not name the way round it.
+            around = (
+                " Pass `pharmvar=false` to run the CPIC leg alone: CPIC's curation is CC0."
+                if declared == "commercial" and pharmvar and cpic
+                else ""
+            )
+            raise ToolError(
+                f"the PGx allele-function check could not run: {exc}{around}"
+            ) from exc
 
         # Upstream merges one value stated by both legs into one finding (RM580); `also`
         # carries the second leg, which a projection without it would drop.

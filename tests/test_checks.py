@@ -938,6 +938,8 @@ async def test_a_commercial_use_is_refused_by_both_pgx_checks(make_client, pgx_s
             with pytest.raises(ToolError) as excinfo:
                 await client.call_tool(tool, {"spec_dir": str(pgx_spec), "use": "commercial"})
             assert "could not run" in str(excinfo.value)
+            # Enricher 0.15 (RM721): CPIC's curation is CC0, so the way round is named.
+            assert ("`pharmvar=false`" in str(excinfo.value)) is (tool == "check_pgx")
 
 
 async def test_a_pgx_module_with_no_variants_table_is_checked_from_its_own_tables(

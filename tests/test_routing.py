@@ -2947,3 +2947,36 @@ async def test_remote_derive_sends_named_studies_only_with_their_pass(
         await client.call_tool("remote_derive", base)
     assert len(sent) == 2, "neither refused call reached the registry"
     assert "study" not in sent[1], "no study is sent when none was named"
+
+
+async def test_remote_derive_tells_an_unavailable_pass_from_a_retired_one(
+    monkeypatch, make_client, tmp_path
+):
+    """Registry 0.45: `gwas-summary-stats` answers `unavailable` (re-run) or `retired` (a re-run
+    gets the same) where every study failed for one reason; both read `failed` before."""
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    written = set(re.findall(r'"(unavailable|retired)"', inspect.getsource(registry_passes)))
+    assert written == {"unavailable", "retired"}, "the instrument: the producer writes both"
+
+    async def derive(status: str) -> str:
+        entry = {"command": "gwas-summary-stats", "status": status, "tables": [], "detail": "x"}
+        body = json.dumps({"files_absent": [], "passes": [entry]}).encode()
+        archive = _archive({"check.json": body})
+
+        class _Stub:
+            def derived(self, namespace, name, spec_dir, **kwargs):
+                return archive
+
+        monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+        settings = routed_settings(test_api_key="mk_poly_stub", workspace=str(tmp_path))
+        call = {"spec_dir": str(tmp_path), "namespace": "test-sheep", "name": "test_hfe",
+                "passes": ["gwas-summary-stats"], "studies": ["GCST009391"]}
+        async with make_client(settings) as client:
+            return (await client.call_tool("remote_derive", call)).data.next_step
+
+    unavailable = await derive("unavailable")
+    retired = await derive("retired")
+    assert "`gwas-summary-stats` came back `unavailable`" in unavailable
+    assert "re-run it later" in unavailable and "same answer" not in unavailable
+    assert "`gwas-summary-stats` came back `retired`" in retired
+    assert "same answer" in retired and "re-run it later" not in retired

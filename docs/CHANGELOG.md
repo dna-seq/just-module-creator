@@ -25,6 +25,12 @@ on our side, so agents in sibling repos are not surprised.
   - **`registry_publish` returns `publish_notes`** (registry 0.45): what the publish rewrote, found or could
     not check, with a sentence when there are some. Not part of the manifest, so it stays out of
     `published.json` and `logs/`; null means not known.
+  - **CPIC's split reaches the checks and the remote drafter** (RM721). `check_pgx` runs CPIC under
+    `unstated`, and a commercial refusal names `pharmvar=false`, which runs the CPIC leg alone;
+    `registry_check` says `unstated` has CPIC alone; `remote_draft` says a CPIC draft withholds the allele
+    definitions outside `non_commercial`, so their absence is not a gene without definitions.
+  - **`remote_derive` tells a pass that came back `unavailable` (re-run later) from one `retired` (a
+    re-run gets the same)**, both `failed` before registry 0.45.
 
 ## [0.48.66] — 2026-12-27
 
