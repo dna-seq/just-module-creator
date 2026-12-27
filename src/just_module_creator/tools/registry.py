@@ -383,10 +383,20 @@ def _preflight(
     # empty beside "not clear yet", and the reason sat in a field read last.
     warned = [str(w) for w in getattr(validation, "warnings", []) or []]
     if not module_clear and not blocking:
-        said = [w for w in warned if "species" in w.lower()] or warned
+        # Only the species warning is known to be such a reason; any other is quoted as the
+        # first of `warnings`, never as the reason.
+        species = [w for w in warned if "species" in w.lower()]
+        if species:
+            tail = f"; its reason is in `warnings`: {species[0]}"
+        elif warned:
+            tail = (
+                f"; read `warnings` ({len(warned)}) for it, which one is not marked. "
+                f"The first: {warned[0]}"
+            )
+        else:
+            tail = ", and names no warning: registry_validate gives its whole answer."
         blocking.append(
-            "the registry says this would not publish and reports no validation error; its "
-            "reason is in `warnings`" + (f": {said[0]}" if said else ".")
+            "the registry says this would not publish and reports no validation error" + tail
         )
 
     if skipped:

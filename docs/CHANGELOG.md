@@ -26,7 +26,8 @@ on our side, so agents in sibling repos are not surprised.
     not check, with a sentence when there are some. Not part of the manifest, so it stays out of
     `published.json` and `logs/`; null means not known.
   - **CPIC's split reaches the checks and the remote drafter** (RM721). `check_pgx` runs CPIC under
-    `unstated`, and a commercial refusal names `pharmvar=false`, which runs the CPIC leg alone;
+    `unstated`, and a commercial refusal names `pharmvar=false`, which runs the CPIC leg alone, except on a
+    module whose licence table records no-sale terms (CPIC's definitions among them), where it says no leg can;
     `registry_check` says `unstated` has CPIC alone; `remote_draft` says a CPIC draft withholds the allele
     definitions outside `non_commercial`, so their absence is not a gene without definitions.
   - **`remote_derive` tells a pass that came back `unavailable` (re-run later) from one `retired` (a
@@ -43,8 +44,10 @@ on our side, so agents in sibling repos are not surprised.
     `unread_reasons` carries upstream's word per accession (`time_limit`, `too_large`, `not_published`,
     `unreachable` and the rest) and the warning names it; `run_seconds` and `study_seconds` reach upstream at
     its defaults (an hour, ten minutes); a cancelled call stops reading at its next request. A strict refusal
-    made only of the Catalog's outages says to run later, since strict=false would read nothing more. The
-    docstring's mirrored-indel caveat is gone (RM695 fixed it; a pre-0.15 table is deleted and re-run with the same studies to correct it).
+    made only of the Catalog's failures says strict=false would read nothing more, and that a re-run may
+    succeed, except after a 410 (a retired endpoint) or a permanent refusal. The docstring's mirrored-indel
+    caveat is gone (RM695 fixed it; a pre-0.15 table is captured outside the spec directory, deleted and
+    re-run with the same studies).
     Cancellation is not exercised by a test.
   - **`enrich_module` reports `subjects`** (RM686): the distinct variant keys considered, `null` when not
     counted, so `resolved: 0` on a module a species declined reads beside a real denominator.
@@ -58,6 +61,12 @@ on our side, so agents in sibling repos are not surprised.
     MITOMAP's `[VUS*]` drafts once the lane is rebuilt (RM285); `sv_extents.csv` reached from `create-module`,
     `module-101` and `module-tables` (RM688). The four reference examples are re-copied from `v0.15.0`
     (RM723: only `cyp2c19_star_alleles`' licence rows moved).
+  - **Read by a fresh auditor before the merge, and its findings fixed.** `registry_check`'s
+    not-clear line quotes a warning as the reason only when it is the species one, else as the first of
+    `warnings`; `scripts/integration_ledger.py` counts a row whose state reads "owed there" or "owed above"
+    (eight such pointer rows had passed as nothing owed, now rewritten); SYMPTOMS and `module-close` stop
+    telling an agent to re-derive `resolution.csv` for RM699, which 0.15 re-asks itself; the flank-stub test
+    now pins the empty `gene` cell.
 - **`check_variant_impact` explains each finding by its kind** (F334). The `ref_mismatch` sentence followed any
   finding, so a key the Atlas rejected (`refused`) sent the author to re-check a row the Atlas never looked at.
   A refusal now quotes upstream's reason, names `ALPHAGENOME_API_KEY` and says nothing was checked. That the

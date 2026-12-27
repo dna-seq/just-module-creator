@@ -943,17 +943,48 @@ async def test_clinpgx_check_on_a_module_with_no_pharm_table_says_nothing_to_che
 
 
 async def test_a_commercial_use_is_refused_by_both_pgx_checks(make_client, pgx_spec: Path) -> None:
-    """Every PGx source carries a no-sale clause; `commercial` is a contradiction, not a skip."""
+    """`commercial` is a contradiction on a module recording no-sale terms, not a skip.
+
+    The 0.15 CPIC example records `cpic_definitions` (CC-BY-SA, RM723), so upstream refuses a
+    commercial run before any leg starts, `pharmvar=false` included: the refusal says so rather
+    than naming a way round that would be refused too.
+    """
     (pgx_spec / "pharm_variants.csv").write_text(
         "rsid,gene,drug,genotype,evidence_level,phenotype_category,conclusion\n"
     )
+    assert "cpic_definitions" in (pgx_spec / "licensing.csv").read_text(encoding="utf-8")
     async with make_client(offline_settings()) as client:
         for tool in ("check_pgx", "check_clinpgx"):
             with pytest.raises(ToolError) as excinfo:
                 await client.call_tool(tool, {"spec_dir": str(pgx_spec), "use": "commercial"})
             assert "could not run" in str(excinfo.value)
-            # Enricher 0.15 (RM721): CPIC's curation is CC0, so the way round is named.
-            assert ("`pharmvar=false`" in str(excinfo.value)) is (tool == "check_pgx")
+            assert "Pass `pharmvar=false`" not in str(excinfo.value)
+        with pytest.raises(ToolError, match="`pharmvar=false` included") as excinfo:
+            await client.call_tool(
+                "check_pgx", {"spec_dir": str(pgx_spec), "use": "commercial", "pharmvar": False}
+            )
+        assert "cpic_definitions" in str(excinfo.value)
+
+
+async def test_a_commercial_refusal_names_pharmvar_false_where_it_works(
+    make_client, pgx_spec: Path
+) -> None:
+    """RM721: with no no-sale row recorded, the PharmVar leg is what refuses, and the way
+    round it is named."""
+    licensing = pgx_spec / "licensing.csv"
+    with licensing.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields = list(reader.fieldnames or [])
+        rows = [r for r in reader if r["layer"] != "annotation"]
+    assert rows, "the example's resolution-layer rows are the denominator here"
+    with licensing.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError) as excinfo:
+            await client.call_tool("check_pgx", {"spec_dir": str(pgx_spec), "use": "commercial"})
+    assert "Pass `pharmvar=false` to run the CPIC leg alone" in str(excinfo.value)
 
 
 async def test_a_pgx_module_with_no_variants_table_is_checked_from_its_own_tables(

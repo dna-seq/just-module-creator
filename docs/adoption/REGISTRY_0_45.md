@@ -26,7 +26,7 @@ no code of ours.
 | Add `sv_extents.csv` to your own list of authored file names | yes | tools/proxy.py imports the registry's `RECOGNIZED_SPEC_FILES` | carried: we keep no list of our own |
 | `/derived`'s `check.json`: `gwas-summary-stats` answers `unavailable` or `retired` where it was `failed` | yes | tools/proxy.py `_PASS_STATUSES` and the remedies in `remote_derive`'s `next_step`; tests/test_routing.py::test_every_pass_status_the_registry_writes_is_one_remote_derive_knows, ::test_remote_derive_tells_an_unavailable_pass_from_a_retired_one | carried: re-run for `unavailable`, a re-run gets the same for `retired` |
 | If you wrote CPIC as a source that forbids a sale, change that (§ 2) | yes | skills/module-tables/references/licensing.md | carried in `0cbee744` |
-| Your own `resolution.csv` written by enricher 0.14.4 with a structural variant: `enrich --rederive` once (upstream RM747) | yes | see INTEGRATION_0_15.md, RM747 row | owed there: RM187 |
+| Your own `resolution.csv` written by enricher 0.14.4 with a structural variant: `enrich --rederive` once (upstream RM747) | yes | see INTEGRATION_0_15.md, RM747 row | carried there |
 | "2. New in answers you already read" | yes | rows below | item by item |
 | An older format may go on reading what is published (just-dna-lite's #68); `RegistryClient(url, check_version=False)` | no | n/a | not ours: our lock is at the polygon's minor, and production's catalog reads answer our 0.15 client while it runs 0.44.1 (probed 2026-12-27: `registry_search` and `registry_get_module` against prod both answered); a guarded call there is refused until production moves, which no client switch changes |
 | `publish_notes` on publish and import answers; `RegistryClient` leaves it out on dump; `null` means not known | yes | tools/registry.py `registry_publish` (`data["publish_notes"]`, a sentence when there are some); tests/test_registry_targets.py::test_publish_notes_reach_the_result_and_stay_out_of_the_receipt | carried: read off the client's public field (excluded on dump), kept out of `published.json` and `logs/`; `None` stays not known. We wrap no import |
@@ -41,18 +41,18 @@ no code of ours.
 | `efo_traits` is a key of `POST /lanes/gwas_catalog/associations`; `compares.gene_id` on `gtex_eqtl` worded by upstream | yes | `registry_lane_lookup` passes keys and `compares` through | carried: pass-through |
 | `gwas-summary-stats` ends with your request and runs after every other pass; a study with no time says so in `detail` | yes | `remote_derive` passes `detail` through | carried: pass-through |
 | `/check?variant_impact=true`: `no_credential` or `unreachable` where both read `no_client` | yes | tools/registry.py `registry_check` (pass-through) | carried: pass-through; the local check records the same members (INTEGRATION_0_15.md) |
-| `errors_summary` can say `not_utf8` or `csv_malformed` (upstream RM693) | yes | see INTEGRATION_0_15.md, RM693 row | owed there: RM187 (SYMPTOMS) |
-| Three checks 0.44's note asked by hand: `include_flank` empty `gene` (RM704), RM703 warned, RM695 no mirrored indel row | yes | see INTEGRATION_0_15.md, RM704, RM703 and RM695 rows | owed there: RM187 |
+| `errors_summary` can say `not_utf8` or `csv_malformed` (upstream RM693) | yes | see INTEGRATION_0_15.md, RM693 row | carried there |
+| Three checks 0.44's note asked by hand: `include_flank` empty `gene` (RM704), RM703 warned, RM695 no mirrored indel row | yes | see INTEGRATION_0_15.md, RM704, RM703 and RM695 rows | carried there |
 | A compiler version nobody can read takes `species` from `genome_build` (upstream RM696) | no | n/a | not ours: our specs state the species |
-| `compilation.diplotype_ambiguities` lists only claim disagreements (RM708, RM717); a module keeps its list until recompiled | yes | see INTEGRATION_0_15.md, RM708 row | owed there: RM187 |
+| `compilation.diplotype_ambiguities` lists only claim disagreements (RM708, RM717); a module keeps its list until recompiled | yes | see INTEGRATION_0_15.md, RM708 row | carried there |
 | "3. New to call" | yes | rows below | item by item |
 | `GET /hint/eqtl`, `RegistryClient.hint_eqtl`: `state` `significant` / `tested_null` / `untested`; `slope` against `effect_allele`; `gene_id` an Ensembl id; `503 snapshot_unavailable` | yes | tools/research.py `lookup_eqtl` / `_registry_eqtl` (routed: `routing.LANES_FOR["lookup_eqtl"] = ("gtex_eqtl",)`, `hint_eqtl` in `PROXY_METHODS`); tests/test_lookup_eqtl.py::test_with_no_lane_here_the_registrys_copy_answers_and_says_so, ::test_a_registry_that_cannot_answer_is_a_refusal_never_untested, ::test_offline_never_routes_out | carried: `lookup_eqtl` routes, not a second tool: no lane here (or `JMC_SNAPSHOT_ROUTE=registry`) asks the registry's copy and `route` says so; the three states pass through; a 503, a 404 (an instance before 0.45, production tonight) or no answer is a refusal naming itself, never `untested`; no live leg to fall through to |
 | `sv_extents.csv`: match through upstream's `sv_call_verdict`; `/variants` does not read it | yes | skills/module-tables/references/sv_extents.md | carried: authoring side; matching is a consumer's |
-| `breed` in `studies.csv` (RM687): kept and served | yes | see INTEGRATION_0_15.md, RM687 row | owed there: RM187 |
+| `breed` in `studies.csv` (RM687): kept and served | yes | see INTEGRATION_0_15.md, RM687 row | carried there |
 | "4. What changed since the preview" | yes | rows below | item by item |
 | The floor is upstream's 0.15.0 from PyPI | yes | pyproject.toml | carried |
 | `/check?variant_impact=true` says it on the allele (RM727) | yes | pass-through | carried |
-| A symbolic deletion's verdict is bound to its allele (RM747) | yes | see the § 1 row | owed there |
+| A symbolic deletion's verdict is bound to its allele (RM747) | yes | see the § 1 row | carried there |
 | `gwas-summary-stats` tells a timed-out study from a withdrawn one | yes | pass-through | carried |
 | CPIC's phenytoin defect (RM754) | yes | tools `_shared.refuse_cpic_withheld_drugs`; tests/test_cpic_rm754.py | carried: our guard stays until 0.15.1 is in our lock |
 | `GET /admin/runs/{id}` `seconds`, `drift_to_read` | no | n/a | not ours: site admins only |

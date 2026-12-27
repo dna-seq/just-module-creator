@@ -156,19 +156,23 @@ def _closest_intergenic(rsid: str) -> list[str]:
 async def test_a_flank_stub_says_its_gene_is_only_the_nearest(
     make_client, tmp_path: Path, lane: Path
 ) -> None:
-    """RM704: a stub drawn between genes carries the nearest gene in `gene`; the draft says so."""
+    """RM704 (fixed in 0.15): a stub drawn between genes has an empty `gene` cell, since the
+    queried gene is only the nearest one, and the draft names the stub; one drawn inside its
+    gene keeps the gene and draws no such sentence."""
     closest = _closest_intergenic(_RS1800562)
     assert closest, "the slice must place rs1800562 between genes, closest to some gene"
-    flanked = await _draft(
-        make_client, _spec(tmp_path), lane, gene=closest[0], include_flank=True, dry_run=True
-    )
+    spec_dir = _spec(tmp_path)
+    flanked = await _draft(make_client, spec_dir, lane, gene=closest[0], include_flank=True)
     assert [(t.csv, t.added) for t in flanked.tables] == [("variants.csv", 1)]
-    named = [f for f in flanked.source_findings if "nearest gene" in f]
+    named = [f for f in flanked.source_findings if "empty `gene` cell" in f]
     assert len(named) == 1 and _RS1800562 in named[0], flanked.source_findings
+    with (spec_dir / "variants.csv").open(encoding="utf-8", newline="") as stream:
+        stubs = [row for row in csv.DictReader(stream) if row["rsid"] == _RS1800562]
+    assert len(stubs) == 1 and stubs[0]["gene"] == "", stubs
     (tmp_path / "b").mkdir()
     inside = await _draft(make_client, _spec(tmp_path / "b"), lane, gene="HFE", dry_run=True)
     assert [(t.csv, t.added) for t in inside.tables] == [("variants.csv", 1)]
-    assert not [f for f in inside.source_findings if "nearest gene" in f]
+    assert not [f for f in inside.source_findings if "empty `gene` cell" in f]
 
 
 async def test_a_draft_names_exactly_one_subject(make_client, tmp_path: Path, lane: Path) -> None:

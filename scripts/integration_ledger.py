@@ -110,7 +110,22 @@ def main() -> int:
     have_ids = set(ids_pattern.findall(ledger))
     missing_headings = [h for h in headings if normalize(h) not in have]
     missing_ids = [i for i in ids if i not in have_ids]
-    owed = [line.strip() for line in ledger.splitlines() if re.search(r"\bowed:", line)]
+    # Any line with "owed:", plus a table row whose state (its last cell) opens with "owed" or
+    # points elsewhere ("owed there", "owed above"): 0.15's pointer rows read "owed there" while
+    # the rows they named said carried, and the `owed:`-only match counted none of them.
+    # "none owed" and "not owed by this adoption" stay uncounted.
+    owed = [
+        line.strip()
+        for line in ledger.splitlines()
+        if re.search(r"\bowed:", line)
+        or (
+            line.lstrip().startswith("|")
+            and re.search(
+                r"^\s*owed\b|\bowed (?:there|above|below)\b",
+                line.strip().strip("|").rsplit("|", 1)[-1],
+            )
+        )
+    ]
 
     where = ledger_path.relative_to(ROOT) if ledger_path.is_relative_to(ROOT) else ledger_path
     print(f"{where} against upstream {tag}: {len(headings)} headings, {len(ids)} ids")

@@ -234,3 +234,18 @@ def test_validate_says_its_species_warning_is_what_blocks() -> None:
     )
     assert out.module_level_clear is False and out.errors == []
     assert any("`species: 9615`" in line for line in out.blocking), out.blocking
+
+
+def test_validate_never_calls_an_unmarked_warning_the_reason() -> None:
+    """With no species warning, the first of `warnings` is quoted as the first, not the reason."""
+    report = ValidationReport(
+        valid=True, strict=True, would_publish_module_level=False, name_matches_path=True,
+        warnings=["description is longer than fifteen words", "README.md names no source"],
+    )
+    out = _preflight(
+        report, spec_dir="/tmp/spec", namespace="test-sheep", name="fgf5",
+        target="test", registry_url="https://module-polygon.just-dna.life",
+    )
+    line = next(b for b in out.blocking if "reports no validation error" in b)
+    assert "read `warnings` (2)" in line and "The first: description is longer" in line
+    assert "its reason is" not in line

@@ -2300,9 +2300,9 @@ class EnrichReport(BaseModel):
     subjects: int | None = Field(
         default=None,
         description="Distinct variant keys this run considered, those already placed included "
-        "(upstream's `EnrichmentResult.subjects`, 0.15). `0` is an answer (a species decline "
-        "leaves no subjects, and `fully_resolved` is then vacuous); **null is not 0**: nothing "
-        "counted them.",
+        "(upstream's `EnrichmentResult.subjects`, 0.15), counted even when a species decline "
+        "resolves none. `0` is an answer (nothing to resolve, and `fully_resolved` is then "
+        "vacuous); **null is not 0**: nothing counted them.",
     )
     unresolved: list[str] = Field(description="Variant keys that reached no coordinate.")
     sources: list[str] = Field(description="Which tiers contributed.")

@@ -56,7 +56,7 @@ module, as one carrying only `model_terms.csv` does, but it means nothing withou
   conclusion text, which a CPIC draft writes with the pair's own name, so every pair read as disagreeing.
   **A recompile refreshes the groups and their warning counts** and leaves `content_signature` unchanged:
   recompile a module compiled by 0.14 or an early 0.15 before reading its groups.
-- **The `phase` and `identical` warnings overstate a silent pair** (RM750, fixed upstream in 0.16): their text
+- **The `phase` and `identical` warnings overstate a silent pair** (RM750, a known issue upstream targets at 0.16): their text
   says the rows conflict, but a group formed only because one pair is silent in a context holds no
   conflict. Read the group's pairs before calling it a contradiction to anyone; withholding the call stays
   right either way.

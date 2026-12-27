@@ -3305,7 +3305,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         `run_seconds` bounds every read, `study_seconds` each study (retries included); a study
         past either is `time_limit` in `unread_reasons`. Human, GRCh38 modules only; never a
         source of `weight`. A table filled before 0.15 may hold a row for a mirrored indel, which
-        a merge keeps: delete the table and run this again with the same studies to correct it.
+        a merge keeps: copy it outside the spec directory, delete it, run this again.
         """
         target = resolve_dir(spec_dir, settings)
         eff_offline = offline_for(settings, offline)
@@ -3337,12 +3337,21 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
             raise
         except upstream_gwas_sumstats.SummaryStatsError as exc:
             warnings = [str(exc)]
+            retired = isinstance(exc, upstream_gwas_sumstats.SummaryStatsRetired) or isinstance(
+                exc.__cause__, upstream_gwas_sumstats.SummaryStatsRetired
+            )
             if isinstance(exc, upstream_gwas_sumstats.SummaryStatsUnavailable) and strict:
                 warnings.append(
                     "Every study this strict run could not read failed on the GWAS Catalog's "
-                    "side (an outage, a refusal or a retired endpoint), not on the module: "
-                    "gwas_summary_stats.csv is as it was. Run it again later; strict=false "
-                    "would read nothing more now."
+                    "side, not on the module: gwas_summary_stats.csv is as it was, and "
+                    "strict=false would read nothing more now. "
+                    + (
+                        "The Catalog answered 410 Gone: that endpoint is retired, so a re-run "
+                        "will not reach it either; it needs a client that knows its successor."
+                        if retired
+                        else "A re-run later may succeed, unless the host refused the request "
+                        "permanently (the message above says which)."
+                    )
                 )
             elif strict:
                 warnings.append(

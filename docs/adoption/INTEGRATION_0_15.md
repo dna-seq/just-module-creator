@@ -19,7 +19,7 @@ item that builds the rest of this adoption).
 | "Old-reader breaks" (upgrade format first) | yes | pyproject.toml (`just-dna-format>=0.15.0,<0.16`, compiler and enricher the same; registry `>=0.45.0`) | carried: floors raised together in `0cbee744` |
 | Old-reader: `breed_on_human_module` (RM687) | yes | skills/module-101/references/SYMPTOMS.md (`breed_on_human_module` entry) | carried |
 | Old-reader: `sv_extent_describes_nothing` (RM688) | yes | skills/module-101/references/SYMPTOMS.md (`sv_extent_describes_nothing` entry); skills/module-tables/references/sv_extents.md | carried |
-| Old-reader: `no_credential` (RM689) | yes | tools/checks.py (`_SKIP_WHY`, the client factory); tests/test_checks.py::test_an_online_run_with_no_atlas_key_records_no_credential; skills/module-101/references/SYMPTOMS.md (the `no_credential` / `no_client` / `unreachable` entry under Checks) | carried |
+| Old-reader: `no_credential` (RM689) | yes | tools/checks.py (`NO_CLIENT_CAUSES`, the client factory); tests/test_checks.py::test_an_online_run_with_no_atlas_key_records_no_credential; skills/module-101/references/SYMPTOMS.md (the `no_credential` / `no_client` / `unreachable` entry under Checks) | carried |
 | Old-reader: `resolution_off_primary` (RM707) | yes | skills/module-101/references/SYMPTOMS.md (`resolution_off_primary` entry) | carried: recompile for a new version, `refresh_sidecar(sidecar="resolution")` |
 | Old-reader: `no_client` (RM711) | yes | tools/checks.py (`ClientAbsence(skip="no_client")`); skills/module-101/references/SYMPTOMS.md (the skip entry under Checks) | carried |
 | Old-reader: `haplotype_multiple_bases` (RM716) | yes | skills/module-101/references/SYMPTOMS.md (`haplotype_multiple_bases` entry) | carried: recompile; keep the rows until consumers read `haplotype_open_positions.csv` |
@@ -58,9 +58,9 @@ item that builds the rest of this adoption).
 | RM747: run `enrich --rederive` once before a strict compile of a module enriched with 0.14.4 | yes | skills/module-101/references/SYMPTOMS.md ("A strict compile refuses a symbolic deletion's spelling on a module enriched with 0.14.4"): `refresh_sidecar(sidecar="resolution")` | carried |
 | RM693, B1-b: `content_signature` raises `SpecError` on an unreadable spec | yes | tools/authoring.py `module_signature`, tools/research.py `registry_is_published` (a `ToolError` naming the diagnosis); tests/test_pipeline.py `test_a_spec_that_does_not_load_has_no_signature_and_says_why` | carried |
 | C2: `sv_call_verdict` refuses another allele's extent | no | n/a | not ours: consumer verdict |
-| RM687 behaviour: `breed_on_human_module` in both modes | yes | see the old-reader row | owed there |
-| RM688 behaviour: `duplicate_row_key`, the three start/chrom codes, `sv_extent_describes_nothing` | yes | skills/module-tables/references/sv_extents.md | carried in the dossier; SYMPTOMS owed above |
-| RM675 behaviour: the refusal names why | yes | see the RM675 row | owed there |
+| RM687 behaviour: `breed_on_human_module` in both modes | yes | see the old-reader row; skills/module-tables/references/studies.md (`breed`) | carried there |
+| RM688 behaviour: `duplicate_row_key`, the three start/chrom codes, `sv_extent_describes_nothing` | yes | skills/module-tables/references/sv_extents.md; skills/module-101/references/SYMPTOMS.md | carried in the dossier and SYMPTOMS |
+| RM675 behaviour: the refusal names why | yes | see the RM675 row | carried there |
 | RM690: `net.stream_to_file` resumes a cut body | no | n/a | not ours: upstream's transport; our `provision_caches` calls it |
 | RM699: a non-human module asks again for another build's answers | yes | skills/module-enrich/GUIDE.md (bullet "A `resolution.csv` holding another build's answers is asked again") | carried |
 | RM686 behaviour: no subjects reads `fully_resolved: True (nothing needed resolving ...)` | yes | models.py `EnrichReport.fully_resolved` read beside `resolution_subjects` (CLAUDE.md §2) | carried: the flag is never read alone |
@@ -77,21 +77,21 @@ item that builds the rest of this adoption).
 | RM692: `lane_compare` declarations for `gwas_catalog` and `gtex_eqtl` | no | n/a | not ours: the remote holder's matching; answers pass through |
 | RM689/RM711/RM727 behaviour: `verification.json` records `no_credential`/`no_client`/`unreachable`, never `offline` for a missing key | yes | tools/checks.py; tests/test_checks.py (two tests named above) | carried in `0cbee744` |
 | RM698: `field_first_seen` answers 0.14.0 | no | n/a | not ours: model metadata |
-| RM704 behaviour: `--include-flank` writes an empty `gene` | yes | skills/module-draft/GUIDE.md ("with an empty `gene` cell since 0.15 (RM704 ...)"); tools/passes.py `draft_from_gwas`; tests/test_routing.py (the flank stub test) | carried: earlier drafts' cells named for review |
+| RM704 behaviour: `--include-flank` writes an empty `gene` | yes | skills/module-draft/GUIDE.md ("with an empty `gene` cell since 0.15 (RM704 ...)"); tools/passes.py `draft_from_gwas`; tests/test_gwas_014.py `test_a_flank_stub_says_its_gene_is_only_the_nearest` (the written cell is empty) | carried: earlier drafts' cells named for review |
 | RM705: `gtex-eqtl build`, `cache rebuild --source` | no | n/a | not ours: an operator's build |
-| R2-1: a 416 / 408 maps to `mismatch` / `unreachable` | yes | the unread reason is upstream's member | carried by the lock once RM691's reasons reach the report (owed above) |
+| R2-1: a 416 / 408 maps to `mismatch` / `unreachable` | yes | the unread reason is upstream's member | carried: the reason reaches the report as `unread_reasons` (the RM691 rows) |
 | L1: the rsID index found through `.env`; `cache rebuild --dry-run --publish` | no | n/a | not ours: upstream's lane lookup and an operator command |
 | "Corrected derivations" | yes | rows below | item by item |
 | RM707: GRCh38 placements off primary contigs dropped from `weights.parquet` | yes | skills/module-101/references/SYMPTOMS.md (`resolution_off_primary` entry: recompile, a new version, `refresh_sidecar(sidecar="resolution")`); `compare_to_published` reads `content_signature` beside `artifact_digest` | carried |
 | RM708, RM717, B1-a: `diplotype_ambiguities` compares claims, not conclusion text | yes | skills/module-tables/references/haplotype_open_positions.md (how a group forms, from 0.15) | carried: the compared claims, `phase`/`identical` vs `open`, a recompile refreshes groups and counts |
 | RM285: MITOMAP `[VUS*]` maps to `uncertain_significance` | yes | skills/module-draft/GUIDE.md (the `draft_from_mitomap` bullet) | carried: rebuild `mitomap` then `mitomap_miss`, or pull the refreshed snapshot |
-| RM695: no `gwas_summary_stats.csv` row for a mirrored indel | yes | skills/module-tables/references/gwas_summary_stats.md ("Since 0.15 (RM695) an indel is matched only in the study's other-then-effect order") | carried: a pre-0.15 table re-derived through `refresh_sidecar` |
+| RM695: no `gwas_summary_stats.csv` row for a mirrored indel | yes | skills/module-tables/references/gwas_summary_stats.md ("Since 0.15 (RM695) an indel is matched only in the study's other-then-effect order") | carried: a pre-0.15 table is captured outside the spec directory, deleted and re-run with the same studies (`refresh_sidecar` refuses this table) |
 | RM713 (no-integration: printed lists only) | no | n/a | not ours: upstream says no surface moved |
 | RM718 (no-integration: same SQL from the key registry) | no | n/a | not ours: no answer moves |
 | RM709 (no-integration: canceled) | no | n/a | not ours |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | "Module authors and compiler operators (including just-module-creator)" | yes | rows below | carried unless noted |
-| Authors: `breed` separated by `;` or `\|` | yes | see the RM687 row | owed there |
+| Authors: `breed` separated by `;` or `\|` | yes | see the RM687 row | carried there |
 | Authors: a structural row can carry an `sv_extents.csv` row | yes | skills/module-tables/references/sv_extents.md | carried |
 | Authors: teach `cpic` commercially usable, `cpic_definitions`, ClinPGx, PharmVar no-sale; re-draft, never edit the row | yes | skills/module-tables/references/licensing.md | carried in `0cbee744` |
 | "just-dna-registry (spec storage, catalog, serving)" | no | n/a | not ours: the registry's list; its consequences for us are in REGISTRY_0_45.md |

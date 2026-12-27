@@ -644,10 +644,11 @@ resolution.csv"*, the authored row is fine and the sidecar was derived for anoth
 with `refresh_sidecar(sidecar="resolution")`.
 
 **`enrich_module` on an animal module places nothing, though Ensembl serves its build**
-A `resolution.csv` written before the module stated `species` still holds human rows, and a recorded row
-counts as placed whatever its build (RM699, until 0.15), so Ensembl is never asked. Re-derive it with
-`refresh_sidecar(sidecar="resolution")`; if that reports the old bytes `restored`, Ensembl placed nothing
-on this build either ([`module-enrich`](../../module-enrich/GUIDE.md)).
+A `resolution.csv` written before the module stated `species` holds human rows. Since 0.15 (RM699) the
+species pass asks Ensembl again for a recorded row whose build is not the module's, no re-derive needed, so
+this now means it could not ask: offline, or a decline for this species, leaves the old row and the rsID
+unresolved (`strict` refuses the gap). Run `enrich_module` online; if the rsID stays unresolved, Ensembl
+placed nothing on this build either ([`module-enrich`](../../module-enrich/GUIDE.md)).
 
 **A tool answers that it did nothing for this species and the step is skipped**
 The module states a species the tool's sources do not cover (almost every drafter and pass covers

@@ -95,6 +95,7 @@ from just_dna_enricher.verification import skipped as acmg_skipped
 from just_dna_format.binning import format_group_key
 from just_dna_format.layout import sidecar_write_path
 from just_dna_format.pgx import AlleleFunctionRow
+from just_dna_format.sources import taints_commercial_use
 from just_dna_format.spelling import gene_key
 from mcp.types import ToolAnnotations
 
@@ -1349,12 +1350,24 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
             )
         except (PgxEnrichmentError, LicenseRefusal) as exc:
             # Enricher 0.15 (RM721): the PharmVar leg still refuses a commercial use, and
-            # upstream's refusal does not name the way round it.
-            around = (
-                " Pass `pharmvar=false` to run the CPIC leg alone: CPIC's curation is CC0."
-                if declared == "commercial" and pharmvar and cpic
-                else ""
+            # upstream's refusal does not name the way round it. Named only where it works:
+            # upstream refuses `commercial` before any leg runs when the licence table already
+            # records a no-sale annotation row (CPIC's definitions among them), read here with
+            # upstream's own predicate.
+            no_sale = sorted(
+                {row.source for row in read_sources_file(target) if taints_commercial_use(row)}
             )
+            if declared != "commercial" or not cpic:
+                around = ""
+            elif no_sale:
+                around = (
+                    f" The licence table records no-sale terms for {', '.join(no_sale)}, so "
+                    "no leg can run commercially on this module, `pharmvar=false` included."
+                )
+            elif pharmvar:
+                around = " Pass `pharmvar=false` to run the CPIC leg alone: CPIC's curation is CC0."
+            else:
+                around = ""
             raise ToolError(
                 f"the PGx allele-function check could not run: {exc}{around}"
             ) from exc

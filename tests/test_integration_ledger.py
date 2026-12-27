@@ -95,6 +95,29 @@ def test_an_owed_row_keeps_the_minor_unadopted(tmp_path: Path) -> None:
     assert result.returncode == 1
 
 
+def test_a_row_pointing_at_owed_work_elsewhere_is_counted_and_a_denial_is_not(
+    tmp_path: Path,
+) -> None:
+    """A state cell reading "owed there" or "owed above" is owed: 0.15's ledgers carried eight
+    such rows past an `owed:`-only match. "none owed" and "not owed by ..." are not."""
+    repo, sha = _upstream(tmp_path)
+    ledger = _ledger(
+        tmp_path,
+        sha,
+        "Integrating registry 0.39\n| 1. The one break: the contract handshake | S37 | V3 |\n"
+        "| V13 | yes | see the S37 row | owed there |\n"
+        "| a behaviour | yes | a dossier | carried in the dossier; SYMPTOMS owed above |\n"
+        "| a title | yes | per row below | carried: per row below, none owed |\n"
+        "| a cap | yes, deferred | pyproject.toml | a later call, not owed by this adoption |",
+    )
+
+    result = _run(repo, ledger, "--upstream", "registry")
+
+    assert "owed: 2 row(s)" in result.stdout, result.stdout
+    assert "owed there" in result.stdout and "SYMPTOMS owed above" in result.stdout
+    assert result.returncode == 1
+
+
 def test_the_format_upstream_does_not_count_v_ids(tmp_path: Path) -> None:
     repo, sha = _upstream(tmp_path)
     ledger = _ledger(

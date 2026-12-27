@@ -39,8 +39,9 @@ GRCh38, and a module stating another species is declined before anything is read
   to agree with an authored row or with `gwas_effects.csv`. Compare alleles before comparing signs.
   Since 0.15 (RM695) an indel is matched only in the study's other-then-effect order, so a deletion's
   line no longer answers for the mirrored insertion; substitutions still match in both orders. A table
-  filled before 0.15 may keep such a row, since the pass merges: re-derive it through `refresh_sidecar`
-  (or delete it with a capture) and run `enrich_gwas_summary_stats` again.
+  filled before 0.15 may keep such a row, since the pass merges. `refresh_sidecar` refuses this table
+  (above), so copy it outside the spec directory, read the copy back, delete the table, and run
+  `enrich_gwas_summary_stats` again with the same studies.
 - **`p_value` is verbatim**, kept even when it underflows float64; `p_value_num` is then empty, and
   the report counts those rows (`p_value_underflows`).
 - **`source` names the study's own licence row** (`gwas_catalog:<accession>`, layer `gwas_effect`),
