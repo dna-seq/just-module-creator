@@ -11,6 +11,17 @@ and a version past the mark is read from the host's release notes against the li
 
 ## Read mark
 
+- **Codex 0.180.0** (published 2026-12-23, read 2026-12-28 from its release notes and six pull requests; this machine
+  still runs 0.179.0, and Claude Code is still 2.1.358).
+  - *Touches us, not measured:* Codex now follows a tool call that returns a task (#68372) and shows its progress
+    (#68972) "when task support is negotiated". Our passes are `task=True`, so on 0.180 they may run as background tasks
+    there as they do in Claude Code: the answer then comes from `tasks/get`, within the call's deadline, and questions
+    go through `tasks/update`. Worth one pass by the tester once 0.180 is installed.
+  - *Watch:* `features.mcp_direct_call_mixed_output` (#68392, off by default) sends a tool's structured JSON and then its
+    content blocks. Eligible `workspace-write` sessions default to automatic approval review (#68884), which may change
+    how our writing tools are approved there.
+  - *Nothing for us:* the skill catalog's path changes (#68702, #68943) are for pathless, cloud and executor skills; new
+    `codex exec` flags; TUI, Cloud, Windows and sandbox fixes.
 - **Claude Code 2.1.358** (read 2026-12-26 ~19:3x UTC from the local `changelog.md` cache).
   - *Nothing for us:* one Windows auto-mode `rm` check under Git Bash. Codex still 0.179.0.
 - **Claude Code 2.1.357** (read 2026-12-23 ~14:5x UTC from the local `changelog.md` cache).
