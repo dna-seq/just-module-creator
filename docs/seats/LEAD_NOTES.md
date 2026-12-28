@@ -8,10 +8,9 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 - **0.48.68 released** (tag `v0.48.68` on `09c10531`, log `data/interim/release_0.48.68.log`): enricher 0.15.1
   adopted, the CPIC phenytoin guard out, F335 and F336 fixed, `prune_rows` keeps `""`. Both ledgers exit 0.
-  Announced 655653504; the tester rechecks F333, F335, F336 on the installed copy.
-- **The polygon re-draft of `test-sheep/test_clawbio_pgx_cyp2c9` is the tester's to publish** (its
-  `docs/UX_TESTER.md` holds the steps and `data/interim/cyp2c9_redraft_0_48_67/live`); re-draft unless the person
-  says delete.
+  Announced 655653504. **Rechecked by the tester on the installed copy, no finding** (655654288); the polygon
+  re-draft is published as `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`, the seven older versions still yanked.
+- **Kit pin v0.8.26** in this clone (2026-12-28 05:10 CET); the machine's own pin and watchdog are at v0.8.21.
 - **The first run stopped on one test** (`_cancel_midway` gave the query 5 s to start; now a 120 s hang guard,
   `a88bfe91`). `scripts/release.sh` runs its suite on 8 workers: about 20 min for the whole release, against 55 min
   for the suite alone before.
