@@ -1,0 +1,218 @@
+{
+ "probe": "F334 recheck and the RM756 rejected-key record, on the shipped 0.48.69",
+ "when": "2026-12-28T19:38Z-19:42Z",
+ "plugin": "0.48.69 (consumer copy), just-dna-enricher 0.15.2",
+ "asset": "a copy of assets/avi_knot_straddle per arm, so the committed one is not rewritten",
+ "key_used": "ALPHAGENOME_API_KEY=not-a-real-key-probe-0-48-69 (a fabricated string, never a real credential)",
+ "arms": {
+  "rejected_key": {
+   "answer": {
+    "spec_dir": "<scratch>/avi_badkey",
+    "subjects": 1,
+    "decided": [
+     "rs2151621660"
+    ],
+    "straddling": [
+     "rs2151621660"
+    ],
+    "refined": [],
+    "unanswered": [
+     {
+      "variant": "rs2151621660",
+      "reason": "no_credential"
+     }
+    ],
+    "unanswered_by_reason": {
+     "no_credential": 1
+    },
+    "findings": [],
+    "threshold": 2.8016,
+    "dataset": "2026-08-27",
+    "mode": "best_effort",
+    "sides": [
+     {
+      "variant": "16:53767092 A>G",
+      "side": "straddles",
+      "tier": "snapshot",
+      "phred_lo": 2.80137,
+      "phred_hi": 2.80194,
+      "phred": null
+     }
+    ],
+    "skipped": "no_credential",
+    "recorded_at": "2026-12-28T19:38:54Z",
+    "record_unchanged": false,
+    "warnings": [
+     "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: The Atlas rejected the credential (API_KEY_INVALID). Set an ALPHAGENOME_API_KEY that is valid and allowed to call the Atlas from here, and rerun. The knot table's interval still applies."
+    ],
+    "attested": true,
+    "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_credential). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`no_credential`): this run was online and no usable `ALPHAGENOME_API_KEY` is set (missing, or one the Atlas rejected: `warnings` says which), so the straddling rows were not refined. The record's `detail` keeps upstream's cause."
+   },
+   "attestation_records": [
+    {
+     "check": "variant_impact_agreement",
+     "subjects": 0,
+     "findings": 0,
+     "skipped": "no_credential",
+     "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: The Atlas rejected the credential (API_KEY_INVALID). Set an ALPHAGENOME_API_KEY that is valid and allowed to call the Atlas from here, and rerun. The knot table's interval still applies.",
+     "source": "alphagenome_avi",
+     "release": null,
+     "checked_at": "2026-12-28T19:38:54Z",
+     "producer": "just-dna-enricher 0.15.2",
+     "checked_source": "authored",
+     "witness_source": "alphagenome_avi",
+     "independence": "independent",
+     "undecided": null,
+     "drafted_copies": null
+    }
+   ]
+  },
+  "no_key": {
+   "answer": {
+    "spec_dir": "<scratch>/avi_nokey",
+    "subjects": 1,
+    "decided": [
+     "rs2151621660"
+    ],
+    "straddling": [
+     "rs2151621660"
+    ],
+    "refined": [],
+    "unanswered": [
+     {
+      "variant": "rs2151621660",
+      "reason": "no_credential"
+     }
+    ],
+    "unanswered_by_reason": {
+     "no_credential": 1
+    },
+    "findings": [],
+    "threshold": 2.8016,
+    "dataset": "2026-08-27",
+    "mode": "best_effort",
+    "sides": [
+     {
+      "variant": "16:53767092 A>G",
+      "side": "straddles",
+      "tier": "snapshot",
+      "phred_lo": 2.80137,
+      "phred_hi": 2.80194,
+      "phred": null
+     }
+    ],
+    "skipped": "no_credential",
+    "recorded_at": "2026-12-28T19:39:37Z",
+    "record_unchanged": false,
+    "warnings": [
+     "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies."
+    ],
+    "attested": true,
+    "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 no_credential). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`no_credential`): this run was online and no usable `ALPHAGENOME_API_KEY` is set (missing, or one the Atlas rejected: `warnings` says which), so the straddling rows were not refined. The record's `detail` keeps upstream's cause."
+   },
+   "attestation_records": [
+    {
+     "check": "variant_impact_agreement",
+     "subjects": 0,
+     "findings": 0,
+     "skipped": "no_credential",
+     "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies.",
+     "source": "alphagenome_avi",
+     "release": null,
+     "checked_at": "2026-12-28T19:39:37Z",
+     "producer": "just-dna-enricher 0.15.2",
+     "checked_source": "authored",
+     "witness_source": "alphagenome_avi",
+     "independence": "independent",
+     "undecided": null,
+     "drafted_copies": null
+    }
+   ]
+  },
+  "offline": {
+   "answer": {
+    "spec_dir": "<scratch>/avi_off",
+    "subjects": 1,
+    "decided": [
+     "rs2151621660"
+    ],
+    "straddling": [
+     "rs2151621660"
+    ],
+    "refined": [],
+    "unanswered": [
+     {
+      "variant": "rs2151621660",
+      "reason": "offline"
+     }
+    ],
+    "unanswered_by_reason": {
+     "offline": 1
+    },
+    "findings": [],
+    "threshold": 2.8016,
+    "dataset": "2026-08-27",
+    "mode": "best_effort",
+    "sides": [
+     {
+      "variant": "16:53767092 A>G",
+      "side": "straddles",
+      "tier": "snapshot",
+      "phred_lo": 2.80137,
+      "phred_hi": 2.80194,
+      "phred": null
+     }
+    ],
+    "skipped": "offline",
+    "recorded_at": "2026-12-28T19:40:33Z",
+    "record_unchanged": false,
+    "warnings": [
+     "1 variant(s) sit inside a knot spanning PHRED 2.8016 and were not refined: --offline. That is nobody-asked, not a decision — the local artifact cannot resolve them and nothing was recorded either way."
+    ],
+    "attested": true,
+    "next_step": "1 of 1 variant label(s) decided by the local snapshot (2026-08-27). No answer for 1 label(s) (1 entries: 1 offline). None of these is a low score. 1 label(s) are in both `decided` and `unanswered` (rs2151621660): a decided row left unrefined, or another row of the same variant with no answer. Recorded as skipped (`offline`)."
+   },
+   "attestation_records": [
+    {
+     "check": "variant_impact_agreement",
+     "subjects": 0,
+     "findings": 0,
+     "skipped": "offline",
+     "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and were not refined: --offline. That is nobody-asked, not a decision — the local artifact cannot resolve them and nothing was recorded either way.",
+     "source": "alphagenome_avi",
+     "release": null,
+     "checked_at": "2026-12-28T19:40:33Z",
+     "producer": "just-dna-enricher 0.15.2",
+     "checked_source": "authored",
+     "witness_source": "alphagenome_avi",
+     "independence": "independent",
+     "undecided": null,
+     "drafted_copies": null
+    }
+   ]
+  },
+  "commercial": {
+   "answer": {
+    "raw_text": "refused: alphagenome_atlas is AlphaGenome Output Terms of Use (2025-06-25; 2026-10-09 for Output generated from that date), under the AlphaGenome Services Additional Terms and its terms forbid offering the data for sale (https://deepmind.google.com/science/alphagenome/output-terms). A commercial declaration cannot be reconciled with that, so nothing was fetched. Use --use non-commercial if that describes your use."
+   },
+   "attestation_records": [
+    {
+     "check": "variant_impact_agreement",
+     "subjects": 0,
+     "findings": 0,
+     "skipped": "no_credential",
+     "detail": "1 variant(s) sit inside a knot spanning PHRED 2.8016 and could not be refined: no usable `ALPHAGENOME_API_KEY` is set. The knot table's interval still applies.",
+     "source": "alphagenome_avi",
+     "release": null,
+     "checked_at": "2026-12-27T18:43:24Z",
+     "producer": "just-dna-enricher 0.15.0",
+     "checked_source": "authored",
+     "witness_source": "alphagenome_avi",
+     "independence": "independent",
+     "undecided": null,
+     "drafted_copies": null
+    }
+   ]
+  }
+ }
+}

@@ -67,3 +67,40 @@ handshake that fails while the client is built. Recorded as U15 rather than clai
 
 The sentence in `next_step` is ours either way: it is emitted on `if report.findings:` and names `ref_mismatch`
 without reading `kind`.
+
+## Rechecked on 0.48.69 — the upstream half landed, on the shipped copy
+
+2026-12-28, 19:38–19:42Z, plugin **0.48.69** (the consumer copy), **just-dna-enricher 0.15.2**, own stdio
+server, four arms on their own copies of `assets/avi_knot_straddle` as before. The key is a fabricated
+string, never a real credential. Answers and both attestations: `answers_0_48_69.json`. The liaison had
+closed RM756 on a trial lock the same day; this is the measurement on what a consumer installs.
+
+| `ALPHAGENOME_API_KEY` | `use` | 0.48.66 (enricher 0.15.0) | 0.48.69 (enricher 0.15.2) |
+|---|---|---|---|
+| a key the Atlas rejects | non_commercial | `skipped: null`, `unanswered_by_reason {"refused": 1}`, one `refused` finding; the record published `subjects: 1, findings: 1` | `skipped: "no_credential"`, `unanswered_by_reason {"no_credential": 1}`, **no findings**; the record publishes `subjects: 0, findings: 0` |
+| unset (empty string) | non_commercial | `skipped: no_credential` | unchanged |
+| unset | non_commercial, `offline: true` | `skipped: offline` | unchanged — still discriminated from `no_credential` |
+| a rejected key | commercial | refused before any handshake, with the Atlas terms and the repair | unchanged |
+
+**The old defect is gone**: a rejected key no longer publishes as a check that ran over one subject and
+found something.
+
+**What the record now says, read rather than assumed.** The two credential arms are identical in every
+machine-readable field — `unanswered[].reason`, `unanswered_by_reason`, `findings`, `skipped`, `attested`
+— and differ only in free text:
+
+| arm | the published record's `detail` |
+|---|---|
+| a key the Atlas rejects | *"… could not be refined: **The Atlas rejected the credential (API_KEY_INVALID).** Set an ALPHAGENOME_API_KEY that is valid and allowed to call the Atlas from here, and rerun. The knot table's interval still applies."* |
+| no key at all | *"… could not be refined: **no usable `ALPHAGENOME_API_KEY` is set.** The knot table's interval still applies."* |
+
+So the cause does travel — `next_step`'s *"The record's `detail` keeps upstream's cause"* is true — but
+`skipped` collapses "no credential was supplied" and "one was supplied and the service refused it" into
+`no_credential`. That is upstream's deliberate choice (RM756: widen the member rather than add one, so no
+old reader breaks), recorded here because a consumer filtering on `skipped` alone cannot tell the two
+apart, and the question this file asked in December — whether the vocabulary needs a member for "the
+service answered and refused the credential" — is answered: not by adding one.
+
+**U15 is unchanged**: a rejected key still does not reach the `unreachable` arm. **U16 moved further out
+of reach**: it needs several `refused` findings, and on 0.15.2 a rejected key produces none at all, so
+only a per-variant refusal from some other cause could raise them.
