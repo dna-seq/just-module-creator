@@ -4,9 +4,10 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**2026-12-28 ~17:15 CET:** F337 fixed on `main`, unreleased (the next release carries it). just-dna 0.15.2 is on PyPI;
-the liaison tests the lock bump on `liaison/bump-0.15.2` and hands it over: then release 0.48.69 with both, clear of
-the 07:50 CET shutdown. The compiler files the logo-bytes check as its RM764 (minor, no date). Kit pin v0.8.27.
+**2026-12-28 ~21:10 CET:** **0.48.69 released** (tag `v0.48.69` on `bcd1f47b`, log `data/interim/release_0.48.69.log`):
+just-dna 0.15.2, F337; both rechecked by the tester, clean. **On `main`, unreleased:** F338, F339, F340 (small; they
+wait for the next release, or cut 0.48.70 once a day has passed). Registry 0.45.2 is on both servers. Kit v0.8.28 is
+held for the batch of 2026-12-29 16:40 CET. The compiler files the logo-bytes check as its RM764 (minor, no date). Kit pin v0.8.27.
 
 **Restarted 2026-12-28 ~15:20 CET after october's power cut; it shuts down again 2026-12-29 07:50 CET:** nothing was
 in flight. The session runs kit v0.8.26, the plugin's server answers (polygon on registry 0.45.1, format 0.15.0),
