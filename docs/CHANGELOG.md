@@ -5,6 +5,12 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **just-dna format, compiler and enricher 0.15.2.** `check_variant_impact` with an AlphaGenome key the Atlas
+  rejects now records `skipped: no_credential` (upstream RM756 and RM760, our S285), where the record said the
+  check had run; re-run a check made with such a key. `next_step` says a key can be missing or rejected. A module that names
+  no variant but carries variant facts draws `derived_row_orphan` (RM758), which has a `SYMPTOMS.md` entry
+  now. The `frequencies.csv` dossier no longer says a source gives one `faf95` (RM759). No table needs
+  re-deriving.
 - **`registry_amend_version(logo_path=...)` reads the picture before it sends it (F337).** It checked
   only that the file existed, and the registry checks only the name's extension, so 123 bytes of plain
   text named `.png` became a published card's logo. The bytes now go through the reader `place_logo`

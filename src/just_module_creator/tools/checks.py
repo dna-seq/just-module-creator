@@ -647,7 +647,8 @@ UNPLACED = "unplaced"
 #: enricher 0.15 (RM689, RM711, our S271 and F327) the key itself says why a straddling run had
 #: no Atlas client, where 0.14 recorded every cause as `offline`.
 NO_CLIENT_CAUSES: dict[str, str] = {
-    "no_credential": "this run was online and no usable `ALPHAGENOME_API_KEY` is set",
+    "no_credential": "this run was online and no usable `ALPHAGENOME_API_KEY` is set "
+    "(missing, or one the Atlas rejected: `warnings` says which)",
     "unreachable": "the Atlas did not answer the handshake (the first warning)",
     "no_client": "no Atlas client could be built on this machine",
 }

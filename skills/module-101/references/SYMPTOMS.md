@@ -57,6 +57,14 @@ Expected since 0.12 (RM564): while any row of a table those two findings read fa
 withholds them, because every sidecar row would read as an orphan of the rows that did not load. Fix
 the load error first; the orphan findings come back on the next validate if any are real.
 
+**`derived_row_orphan`: `<table>.csv describes N coordinate(s) no variant in this module sits at`**
+Also worded *"records N subject(s) no variant in this module carries"* or *"carries statistics for N
+identity(ies)"*. A warning, under strict too: a derived table (frequencies, clinical assertions and their
+concordance, GWAS, Open Targets) holds facts about variants the module does not have, usually because rows
+were removed after the pass ran. Since 0.15.2 (RM758) a module that names no variant at all, a `pgs.csv` alone
+for one, draws it too, where it was silent. **What to do:** if the variants were removed on purpose, re-derive
+the table with `refresh_sidecar`, which captures the old one first; if not, the missing rows are the defect.
+
 **A finding whose `row` and `line` disagree about the same CSV**
 Both are correct and they count differently: `row` is a 0-based index into the *data* rows, `line` is the
 1-based file line an editor shows, header included. So data row 1 is line 3. Jump to `line`; quote `row`
@@ -1015,11 +1023,13 @@ variant row's allele, one by rsID and one by position, are `duplicate_row_key`. 
 ## Checks
 
 **`skipped: "no_credential"`, `"no_client"` or `"unreachable"` on a `check_variant_impact` record** (0.15)
-Not a finding about the module (RM689, RM711): `no_credential` is no usable `ALPHAGENOME_API_KEY`, `no_client`
+Not a finding about the module (RM689, RM711): `no_credential` is no usable `ALPHAGENOME_API_KEY` (missing, or since 0.15.2 one the Atlas rejects or
+that is restricted to other services; the warning says which), `no_client`
 an Atlas client this machine cannot build (the `[atlas]` extra or its bindings), `unreachable` a connect
 that failed. `offline` now means only a run with no egress. Nothing was compared: set the key, or run where
-the client builds. A key the Atlas rejects is not a skip: it comes back as a `refused` finding naming the
-key, and nothing was checked then either.
+the client builds. Two exceptions: a *disabled* key may still come back as a `refused` finding naming the
+key, with nothing checked; and a record written before 0.15.2 with a rejected key says the check ran, so
+re-run it with a valid one.
 
 **`citation_not_open_access`: `Europe PMC does not list this paper as open access but serves the abstract.`** (0.13)
 An `info` finding from `lookup_citation` (and the check behind `write_provenance_quote`), not a compile

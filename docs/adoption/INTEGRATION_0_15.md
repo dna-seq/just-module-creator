@@ -1,10 +1,10 @@
 # Integration ledger: just-dna 0.15
 
-Read at: `v0.15.1`
+Read at: `v0.15.2`
 
 Source: `git -C /sources/just-dna-compiler show v0.15.0:docs/INTEGRATION_0_15.md` (270 lines), titled "Integrating
 0.15 — what changed against the 0.14 surfaces". Lock on branch `adopt-0.15`: format, compiler and enricher 0.15.0
-(floors `>=0.15.0,<0.16`; the enricher `>=0.15.1`, where RM753 and RM754 landed), registry 0.45.1, read by
+(floors `>=0.15.0,<0.16`; all three `>=0.15.2` since 0.48.69), registry 0.45.1, read by
 `importlib.metadata` in the worktree's `.venv` (`.venv/lib/python3.14/site-packages/`) on 2026-12-27.
 The floors themselves landed in `0cbee744` (released as 0.48.66, not called adopted).
 
@@ -98,6 +98,13 @@ item that builds the rest of this adoption).
 | 0.15.1 RM753: `cpic build`, `cache rebuild --only cpic` and live CPIC drafts work again | yes | skills/module-101/references/SYMPTOMS.md (the failure's entry goes with it) | carried: measured live on this lock, CYP2C9/celecoxib and CYP2D6/tamoxifen draft 6 rows each |
 | 0.15.1: the `cpic` snapshot rebuilt and republished, one row per `lookupkey` gene in `gene_count` | yes | `provision_caches`, `registry_caches` | carried: a lane built before the fix withholds those cells rather than writing them |
 | 0.15.1: `DERIVATION_RECORDS["0.15.1"]` examined and empty, `needs_rederive` false for every table | yes | n/a | carried: nothing to re-derive |
+| "0.15.2, the second patch (2026-12-28)" | yes | rows below | item by item |
+| 0.15.2: all three packages move; no closed member, no public name, no reader break | yes | pyproject.toml (floors `>=0.15.2`) | carried |
+| 0.15.2 RM758: `derived_row_orphan` for a module whose tables name no variant | yes | skills/module-101/references/SYMPTOMS.md (`derived_row_orphan`) | carried: a warning passed through as upstream words it |
+| 0.15.2 RM756, RM760: a rejected or restricted Atlas key records `skipped: no_credential`; a record written before says the check ran | yes | tools/checks.py `NO_CLIENT_CAUSES`; tests/test_checks.py `test_an_online_run_with_no_atlas_key_records_no_credential`; skills/module-101/references/SYMPTOMS.md | carried: the liaison measured a fake key on this lock (`no_credential`, no finding). The `refused` reading stays for a disabled key |
+| 0.15.2 RM759: several `faf95` on one allele are legitimate | yes | skills/module-tables/references/frequencies.md | carried |
+| 0.15.2 RM752 part 1: structural thresholds measured for every type; duplications match at 0.6 in 0.16 | yes | skills/module-tables/references/sv_extents.md | carried: no verdict moves now |
+| 0.15.2: `DERIVATION_RECORDS["0.15.2"]` examined and empty, `needs_rederive` false for every table | yes | n/a | carried: nothing to re-derive |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | "Module authors and compiler operators (including just-module-creator)" | yes | rows below | carried unless noted |
 | Authors: `breed` separated by `;` or `\|` | yes | see the RM687 row | carried there |

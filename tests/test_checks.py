@@ -1804,6 +1804,10 @@ async def test_an_online_run_with_no_atlas_key_records_no_credential(
     assert "offline" not in report.unanswered_by_reason
     assert report.skipped == "no_credential" and report.record_unchanged is False
     assert "this run was online and no usable `ALPHAGENOME_API_KEY` is set" in report.next_step
+    # Since enricher 0.15.2 (RM756) a rejected key shares this skip, so the sentence sends the
+    # reader to the warning that tells the two apart, and the warning has to be there.
+    assert "`warnings` says which" in report.next_step
+    assert any("ALPHAGENOME_API_KEY" in w for w in report.warnings)
     assert "Recorded as skipped (`offline`)." not in report.next_step
 
 

@@ -199,9 +199,10 @@ What it **needs**, and what it **drags in**:
   locus is outside the callset, so no answer exists and none can be inferred). Not `unchecked`, which
   is this codebase's word for a question never put.
 - **`faf95`** — the filtering allele frequency, 95% CI lower bound, and the number an ACMG BA1/BS1
-  filter actually uses. The source reports **one** faf95 with a named owning group, so it lands on
-  that group's row and is null everywhere else. A null `faf95` on ten of eleven rows is correct, not
-  missing data.
+  filter actually uses, for that row's own group. How many groups carry one depends on where the rows
+  were read: gnomAD's API, which the pass asks, reports only the largest and names its group, so a
+  null `faf95` on ten of eleven rows is correct, not missing data. gnomAD's VCF publishes one per
+  group, so rows read from it may carry several on one allele, and that is correct too.
 - **`allele_number`** — the denominator, and `0` is a real answer meaning *this group has no coverage
   here*. See the next section.
 
@@ -301,8 +302,8 @@ Ordered by how likely a first-timer is to hit them.
   sex-stratified counts cannot express them here.
 - **No `ambiguous` status.** Deliberately absent: a frequency row names one allele in one population,
   so there is nothing for a source to be ambiguous between.
-- **No second `faf95` column and no `faf95_population`.** One value with a named owning group lands on
-  that group's row. A reader wanting "which group owns the faf95" reads the row it is on.
+- **No second `faf95` column and no `faf95_population`.** Each value sits on the row of the group
+  it belongs to. A reader wanting "which group owns the faf95" reads the row it is on.
 - **No `describe_table("frequencies.csv")`.** This is the gap that matters most for an authoring
   agent. `hints.describe_table` raises `DraftError: 'frequencies.csv' is not an authored table of
   this format`, and so do `table_requirements`, `get_template` and `lint_rows`, all of which gate on

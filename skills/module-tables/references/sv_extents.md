@@ -19,7 +19,9 @@ It is **a companion of `variants.csv`, never a lead table**: an extent no varian
 `sv_extent_describes_nothing`, and the table describes `variants.csv` rows only (upstream's stated
 residual for 0.15). A consumer matches a sample's structural call to the allele through upstream's
 `sv_extents.sv_call_verdict`, passing this row when one exists; without a row the default overlap rule
-decides (reciprocal overlap for deletions, start distance and size similarity for insertions).
+decides (reciprocal overlap for deletions, start distance and size similarity for insertions). For
+duplications that rule is stricter than it should be until 0.16 (0.7 overlap, 0.6 then; RM752), so more
+calls answer unknown than should; it does not answer a wrong no.
 
 ## When a module needs it
 
