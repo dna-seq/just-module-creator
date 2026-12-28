@@ -208,6 +208,9 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   counted, 22 skills; the record's surface proposal moved to it. No co-author commit. Companion: 9fd03ad3 (3.1,
   Longevity Map); quoted figures hold. #484 and #485 are past 30 days, still open, unanswered: when the desk closes
   them on their defaults, record both (R2.S2 and R2.Q3 answered in Limitations; `outside-namespaces` closed).
+- **2026-12-28 21:00 CET**: #524 was stale since 94422e9 (the desk's secretary caught it, my daily check had not):
+  refiled as #1450, #524 withdrawn. **The daily desk check compares each question's body with the paper as it reads
+  today**, not only its comments. v0.48.69 (0.15.2 trio, registry 0.45.1): 112 tools, 22 skills, record moved to it.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
