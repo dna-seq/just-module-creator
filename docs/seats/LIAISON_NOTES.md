@@ -5,7 +5,7 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
-**2026-12-28 ~20:4x CET:** v0.48.69 is out with the 0.15.2 trio; S285 closed, worktree `liaison-bump-0.15.2` merged and unlocked, removal line given to the person. **Registry S50** is in 0.45.2, on both servers since 2026-12-28; the tester was asked for one raw measurement (F340's PNG named `.jpg`), then F337's row waits on RM764 alone. PyPI had no 0.45.2 at ~20:4x CET: the bump takes it if it is there. **RM764** (compiler) comes with 0.16. Next: the weekly bump below.
+**2026-12-28 ~20:4x CET:** v0.48.69 is out with the 0.15.2 trio; S285 closed, worktree `liaison-bump-0.15.2` merged and unlocked, removal line given to the person. **Registry S50** is in 0.45.2, on both servers since 2026-12-28; measured by the tester (655875095), so F337's row waits on RM764 alone. The client 0.45.2 is on PyPI: the bump takes it. F340 (our stale logo texts) is the lead's. **RM764** (compiler) comes with 0.16. Next: the weekly bump below.
 
 **Open as of 2026-12-26 19:2x UTC** (0.14 and registry 0.44 adopted in v0.48.64 `3be3414a`, both ledgers carried whole; D24 told to compiler correspondence):
 1. **0.15 / 0.45 floors released in v0.48.66** (`1017e822`, 2026-12-27 ~18:2x UTC): lock installs format/compiler/enricher 0.15.0 and registry 0.45.0; its rehearsal passed on the 0.45 polygon. Adopted whole in v0.48.67 (both ledgers). My probe worktrees (`liaison-preview-0.15`, `-preview-registry-0.45`, `-release-0.15.0`) unlocked 2026-12-27, superseded.
