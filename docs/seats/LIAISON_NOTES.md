@@ -5,7 +5,7 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
-**2026-12-28 ~17:1x CET:** 0.15.2 bump handed to the lead for 0.48.69: branch `liaison/bump-0.15.2` (08e9d553, pushed; suite 1844 passed, without F337's fix). When 0.48.69 is out: close the S285 row, unlock `.worktrees/liaison-bump-0.15.2`. **Registry S50** (the logo endpoint takes any bytes, F337's upstream half) filed, unanswered in their files; the compile half is compiler S287 = **RM764**, a minor proposed, a warning first (655818418): add both to pending-fixes.
+**2026-12-28 ~20:4x CET:** v0.48.69 is out with the 0.15.2 trio; S285 closed, worktree `liaison-bump-0.15.2` merged and unlocked, removal line given to the person. **Registry S50** fixed on their main (`fd28fe4`) for 0.45.2: when both servers run it, close F337's row half (the tester's plain-text arm should answer 422). **RM764** (compiler) comes with 0.16. Next: the weekly bump below.
 
 **Open as of 2026-12-26 19:2x UTC** (0.14 and registry 0.44 adopted in v0.48.64 `3be3414a`, both ledgers carried whole; D24 told to compiler correspondence):
 1. **0.15 / 0.45 floors released in v0.48.66** (`1017e822`, 2026-12-27 ~18:2x UTC): lock installs format/compiler/enricher 0.15.0 and registry 0.45.0; its rehearsal passed on the 0.45 polygon. Adopted whole in v0.48.67 (both ledgers). My probe worktrees (`liaison-preview-0.15`, `-preview-registry-0.45`, `-release-0.15.0`) unlocked 2026-12-27, superseded.
