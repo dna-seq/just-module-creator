@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.69] — 2026-12-28
+
 - **just-dna format, compiler and enricher 0.15.2.** `check_variant_impact` with an AlphaGenome key the Atlas
   rejects now records `skipped: no_credential` (upstream RM756 and RM760, our S285), where the record said the
   check had run; re-run a check made with such a key. `next_step` says a key can be missing or rejected. A module that names
