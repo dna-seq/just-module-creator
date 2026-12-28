@@ -4,6 +4,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**Restarted 2026-12-28 ~15:20 CET after october's power cut; it shuts down again 2026-12-29 07:50 CET:** nothing was
+in flight. The session runs kit v0.8.26, the plugin's server answers (polygon on registry 0.45.1, format 0.15.0),
+the inbox is empty, #928 and #935 have no answer. Start nothing long that would still run at 07:50. Worktree
+`.worktrees/adopt-registry-0.41` (merged, clean) unlocked.
+
 **State at 2026-12-28 ~04:45 CET (october lead, session 7af42aaf), the person away:**
 
 - **0.48.68 released** (tag `v0.48.68` on `09c10531`, log `data/interim/release_0.48.68.log`): enricher 0.15.1
