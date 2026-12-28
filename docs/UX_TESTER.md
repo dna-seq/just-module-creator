@@ -193,30 +193,49 @@ was.
 
 ## In flight
 
-**State, 2026-12-28 15:40 CET, after october came back from the power cut (booted 14:15 UTC). Nothing is
+**State, 2026-12-28 20:15 CET, the second sitting after october came back from the power cut. Nothing is
 half done, the tree is clean, everything is pushed.** **october shuts down again tomorrow, 2026-12-29 at
 07:50 CET, for the second cut**; this section is the state to resume from.
 
-**Done since the restart**: the two claims this list named as unrun — a logo over the registry's size limit,
-and `registry_amend_version(logo_path=…)` — both run on the polygon, which gave **F337** (any file reaches a
-published card; the only check that reads a logo's bytes is `place_logo`'s) and the answer that **there is no
-logo size limit at all**. Written up below; asset `assets/logo_amend_any_bytes`.
-
-**Earlier the same day** (before the cut): the 0.48.68 recheck on the installed copy, every claim met; the
-polygon re-draft published as `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`; `place_logo`'s three unrun claims
-and a fourth case; F333's evidence corrected; U18 closed. All written up below.
+**Done since the restart**: the logo probe (F337 — any file reaches a published card through
+`registry_amend_version(logo_path=…)`; and there is no logo size limit at all), asset
+`assets/logo_amend_any_bytes`; the lead has since fixed F337 on main (`8ecf9931`, not released). Then the
+**organisation surface end to end on the polygon** — `registry_create_org`, `_org_namespace`,
+`registry_members`, `registry_profile`, against `registry_whoami` / `registry_accounts` — which gave
+**F338** and **F339**; asset `assets/org_surface_polygon`. Eleven claims were checked there and nine hold,
+including the one that matters most for a team: an org-owned namespace publishes by role, with no grant per
+person (`403 insufficient_capability` on a namespace the account does not own, a clean dry run on the org's).
 
 **Next, in order:**
 
-1. **The next probe is the tester's to pick**, by the least-probed count over these notes and the assets.
-   Named here and still unrun after today: `registry_profile`, `registry_rename_account` / `_namespace`,
-   `registry_create_org` / `_namespace` (the 2026-12-14 pass left them for an attended sitting, since they
-   write account and org records), and a served-bytes read-back of a logo, which no tool of ours performs.
-2. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no
+1. **The next probe is the tester's to pick.** Named in these notes and still unrun: `registry_rename_account`
+   / `registry_rename_namespace` (both have a `dry_run=true` default, so the dry run is the cheap first arm,
+   and the rehearsal namespace `test-sheep` is renameable with its alias kept), a served-bytes read-back of a
+   logo, which no tool of ours performs, and `org_funding_url` on a card, which needs a module published under
+   an org-owned namespace — see the asset's "Seen, not filed" for why today's run could not reach it.
+2. **F337's fix is not testable here yet**: it is on main, in no release. Rerun `assets/logo_amend_any_bytes`
+   against the installed copy once 0.48.69 ships (it waits on the 0.15.2 bump).
+3. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no
    `no_credential` arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16
    stay blocked; recheck when upstream ships it.
-3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
+4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
    drop the check and record it unmeasured.
+
+**F338 / F339: the org surface, and the text that outlived it (2026-12-28 19:00-19:35Z, 0.48.68, installed
+copy, own stdio server, polygon).**
+
+- **F338** — `registry_create_org` and `module-publish` both say the registry lists no one's organisations,
+  and the skill adds that this machine forgets an org namespace at the next server start. Neither is true
+  since registry 0.32: `registry_whoami` answers `orgs` and `member_of` (with `via: "org:<org>"`), the saved
+  account keeps the namespace through the start-up check, and a fresh server's `registry_check` on it passes
+  with no `authenticate`. Our own comment above `registry_create_org_namespace` already states the correct
+  behaviour — only the author-facing text is stale.
+- **F339** — `registry_create_org` states the account-name rule and sends the name anyway, where both
+  namespace twins validate before spending the credential; `prod_refusal` is not applied to an org name, and
+  nothing on this surface unmakes an organisation.
+- **The habit this probe paid for**: a refusal is evidence of what was consulted. Two publishes came back
+  `409 duplicate_content`, which proves content, not capability — the `403` on an unowned namespace is what
+  proved the org gate, and `module_signature` had predicted the `409` locally before the registry was asked.
 
 **Two habits this session paid for.** A recorded answer is not a control until it is rerun — F333's own
 asset was wrong where I was leaning on it. And a quoted value that was cut short must say so: the cut is
