@@ -213,6 +213,34 @@ was.
 4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03; on silence, drop the
    check and record it unmeasured. Read it against the present at the first turn of each day.
 
+**Unattended pass, 2026-12-28 00:00-01:00Z, 0.48.67: `check_drug_labels` and `place_logo`, the two
+least-probed tools by a count over these notes and the assets.** F336 filed (low): `check_drug_labels` says
+`unstated` skips and it compares and attests; `licensing.csv` decides, and the control with it removed skips.
+Asset `assets/drug_labels_unstated_fallback`, which also carries five more modules of the ClawBio set put
+through the check (CYP2D6, CYP2C19, DPYD, TPMT, VKORC1): every difference is regulators contradicting each
+other, and three `position` arms are read apart.
+
+**`place_logo` holds, within a limit its own documents state. No finding.** A real 603x546 RGBA PNG places,
+logs, and is refused a second time without `replace=true`; with it, the old file is captured outside the spec
+directory and the log names both digests; a text file is refused by its bytes. **Its limit**: a PNG truncated
+to 400 bytes (its header intact, no IEND, `zlib` refuses the image data) is accepted, reported as
+`603x546, size 400, warnings: []`, compiled and shipped as `manifest.logo`. That is the written contract —
+`references/logo.md`: *"`place_logo` reads the header before it writes"*, and no layer opens the bytes as an
+image — so it is a limit, not a false claim. The fixture is constructed (`head -c 400`); a real road to it
+would be an interrupted write by a generator, which was not measured. Unrun claims on this tool: `logo.jpeg`
+beside `logo.png`, JPEG bytes under a `.png` name, and `prompt` reaching the log.
+
+**A correction I nearly filed, and the control that stopped it.** The 12 phenytoin rows of the 2026-09-20
+ClawBio module **do** name `HLA-B*15:02` in their conclusions, which reads as contradicting F333's *"no row of
+any table names an HLA gene"*. It does not: F333 measured a **December** draft (enricher 0.14.1), whose own
+recorded grep found no HLA anywhere, while those rows were drafted in September by an older enricher. Both
+hold, of different drafts. **What it leaves for the 0.48.68 recheck**: the lead's new warning reads the
+conclusion's prose for another gene's allele, so it catches the September rows and is **silent on the
+December ones**, which name no gene at all and are the worse of the two. Its docstring states that limit;
+`SYMPTOMS.md` names "a CPIC draft from before enricher 0.15.1" as the known cause without saying that the
+most recent such drafts are the ones it cannot see. Attack that sentence, on both eras, with the F333 asset's
+own grep as the control.
+
 **F335 filed (2026-12-27, after the reset), correcting my own 0.48.65 recheck.** I had written that "the documentation
 half holds" because `SYMPTOMS.md` tells an author to re-draft a phenytoin row under 0.15.1. I read that sentence and
 did not run it. Run, it leaves the row: a draft never removes one. Asset `assets/cpic_redraft_keeps_withdrawn_rows`.

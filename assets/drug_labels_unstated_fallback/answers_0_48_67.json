@@ -1,0 +1,410 @@
+{
+ "unstated": {
+  "spec_dir": "<scratch>/unstated",
+  "not_checked": null,
+  "compared": [
+   "CYP2C9 + phenytoin",
+   "CYP2C9*2 + phenytoin",
+   "CYP2C9*3 + phenytoin",
+   "CYP2C9 + celecoxib",
+   "... 7 more"
+  ],
+  "tier_subjects": {
+   "allele": 6,
+   "gene": 5
+  },
+  "findings": [],
+  "verdicts": [
+   {
+    "subject": "CYP2C9*1 + celecoxib",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*2 + phenytoin",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*2 + piroxicam",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*3 + celecoxib",
+    "tier": "allele",
+    "concordance": "concordant",
+    "position": "unplaced",
+    "contested": false
+   },
+   "... 7 more"
+  ],
+  "arm_summary": "concordance: 5 concordant (every label that stated a level states the same one), 5 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 11 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed)",
+  "concordance_arms": {
+   "concordant": 5,
+   "single": 5,
+   "unstated": 1
+  },
+  "position_arms": {
+   "unplaced": 11
+  },
+  "withheld": [
+   "CYP2C9 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*1 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*2 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*3 + ibuprofen: no regulator in this snapshot labels this pair",
+   "... 2 more"
+  ],
+  "unnamed_alleles": [
+   "CYP2C9*1 + phenytoin",
+   "CYP2C9*2 + celecoxib",
+   "CYP2C9*1 + flurbiprofen",
+   "CYP2C9*2 + flurbiprofen",
+   "... 5 more"
+  ],
+  "unstated_labels": [
+   "PA166283181"
+  ],
+  "unknown_levels": [],
+  "regulators": [
+   "EMA",
+   "FDA",
+   "HCSC",
+   "PMDA",
+   "Swissmedic"
+  ],
+  "dataset": "clinpgx_drug_labels_2026-08-05",
+  "declared_use": "unstated",
+  "mode": "best_effort",
+  "warnings": [
+   "clinpgx: use 'non_commercial' read from licensing.csv, recorded by an earlier run; pass --use to declare otherwise.",
+   "9 authored allele(s) are named by no label in this snapshot, so they were answered at the gene tier only: CYP2C9*1 + phenytoin, CYP2C9*2 + celecoxib, CYP2C9*1 + flurbiprofen, CYP2C9*2 + flurbiprofen, CYP2C9*3 + flurbiprofen and 4 more"
+  ],
+  "recorded_at": "2026-12-27T23:56:52Z",
+  "record_unchanged": false,
+  "attested": true,
+  "next_step": "11 claim(s) compared and none differs. Read `arm_summary`: an `unplaced` position is a verdict the check declined to reach, not agreement."
+ },
+ "unstated__verification_record": [
+  {
+   "check": "regulator_label_agreement",
+   "subjects": 11,
+   "findings": 0,
+   "skipped": null,
+   "detail": "compared 11 gene/allele/drug claim(s) against 5 regulator(s) in clinpgx's drug labels (clinpgx_drug_labels_2026-08-05) — 6 at the allele tier, 5 at the gene tier. concordance: 5 concordant (every label that stated a level states the same one), 5 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 11 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed). 1 label(s) reached state no testing level and are counted as unknown rather than as 'No Clinical PGx'. 9 authored allele(s) are named by no label and were answered at the gene tier only. 6 claim(s) withheld — CYP2C9 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*1 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*2 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*3 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9 + diclofenac: no regulator in this snapshot labels this pair and 1 more",
+   "source": "clinpgx",
+   "release": "clinpgx_drug_labels_2026-08-05",
+   "checked_at": "2026-12-27T23:56:52Z",
+   "producer": "just-dna-enricher 0.15.0",
+   "checked_source": null,
+   "witness_source": "clinpgx",
+   "independence": null,
+   "undecided": null,
+   "drafted_copies": null
+  }
+ ],
+ "unstated_nolic": {
+  "spec_dir": "<scratch>/unstated_nolic",
+  "not_checked": "not_permitted",
+  "compared": [],
+  "tier_subjects": {},
+  "findings": [],
+  "verdicts": [],
+  "arm_summary": null,
+  "concordance_arms": {},
+  "position_arms": {},
+  "withheld": [],
+  "unnamed_alleles": [],
+  "unstated_labels": [],
+  "unknown_levels": [],
+  "regulators": [],
+  "dataset": null,
+  "declared_use": "unstated",
+  "mode": "best_effort",
+  "warnings": [
+   "clinpgx forbids sale and no use was declared, so it was skipped. Re-run with --use non-commercial to record a declaration (https://www.clinpgx.org/page/dataUsagePolicy)."
+  ],
+  "recorded_at": "2026-12-27T23:57:46Z",
+  "record_unchanged": false,
+  "attested": true,
+  "next_step": "Not compared: ClinPGx forbids sale and the declared `use` does not permit it. Declare `use=\"non_commercial\"` if that describes the module."
+ },
+ "unstated_nolic__verification_record": [
+  {
+   "check": "regulator_label_agreement",
+   "subjects": 0,
+   "findings": 0,
+   "skipped": "not_permitted",
+   "detail": "clinpgx forbids sale and no use was declared, so it was skipped. Re-run with --use non-commercial to record a declaration (https://www.clinpgx.org/page/dataUsagePolicy).",
+   "source": "clinpgx",
+   "release": null,
+   "checked_at": "2026-12-27T23:57:46Z",
+   "producer": "just-dna-enricher 0.15.0",
+   "checked_source": "authored",
+   "witness_source": "clinpgx",
+   "independence": "independent",
+   "undecided": null,
+   "drafted_copies": null
+  }
+ ],
+ "old": {
+  "spec_dir": "<scratch>/old",
+  "not_checked": null,
+  "compared": [
+   "CYP2C9 + phenytoin",
+   "CYP2C9*2 + phenytoin",
+   "CYP2C9*3 + phenytoin",
+   "CYP2C9 + celecoxib",
+   "... 7 more"
+  ],
+  "tier_subjects": {
+   "allele": 6,
+   "gene": 5
+  },
+  "findings": [],
+  "verdicts": [
+   {
+    "subject": "CYP2C9*1 + celecoxib",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*2 + phenytoin",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*2 + piroxicam",
+    "tier": "allele",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2C9*3 + celecoxib",
+    "tier": "allele",
+    "concordance": "concordant",
+    "position": "unplaced",
+    "contested": false
+   },
+   "... 7 more"
+  ],
+  "arm_summary": "concordance: 5 concordant (every label that stated a level states the same one), 5 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 11 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed)",
+  "concordance_arms": {
+   "concordant": 5,
+   "single": 5,
+   "unstated": 1
+  },
+  "position_arms": {
+   "unplaced": 11
+  },
+  "withheld": [
+   "CYP2C9 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*1 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*2 + ibuprofen: no regulator in this snapshot labels this pair",
+   "CYP2C9*3 + ibuprofen: no regulator in this snapshot labels this pair",
+   "... 2 more"
+  ],
+  "unnamed_alleles": [
+   "CYP2C9*1 + phenytoin",
+   "CYP2C9*2 + celecoxib",
+   "CYP2C9*1 + flurbiprofen",
+   "CYP2C9*2 + flurbiprofen",
+   "... 5 more"
+  ],
+  "unstated_labels": [
+   "PA166283181"
+  ],
+  "unknown_levels": [],
+  "regulators": [
+   "EMA",
+   "FDA",
+   "HCSC",
+   "PMDA",
+   "Swissmedic"
+  ],
+  "dataset": "clinpgx_drug_labels_2026-08-05",
+  "declared_use": "non_commercial",
+  "mode": "best_effort",
+  "warnings": [
+   "9 authored allele(s) are named by no label in this snapshot, so they were answered at the gene tier only: CYP2C9*1 + phenytoin, CYP2C9*2 + celecoxib, CYP2C9*1 + flurbiprofen, CYP2C9*2 + flurbiprofen, CYP2C9*3 + flurbiprofen and 4 more"
+  ],
+  "recorded_at": "2026-12-27T23:56:44Z",
+  "record_unchanged": false,
+  "attested": true,
+  "next_step": "11 claim(s) compared and none differs. Read `arm_summary`: an `unplaced` position is a verdict the check declined to reach, not agreement."
+ },
+ "old__verification_record": [
+  {
+   "check": "regulator_label_agreement",
+   "subjects": 11,
+   "findings": 0,
+   "skipped": null,
+   "detail": "compared 11 gene/allele/drug claim(s) against 5 regulator(s) in clinpgx's drug labels (clinpgx_drug_labels_2026-08-05) — 6 at the allele tier, 5 at the gene tier. concordance: 5 concordant (every label that stated a level states the same one), 5 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 11 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed). 1 label(s) reached state no testing level and are counted as unknown rather than as 'No Clinical PGx'. 9 authored allele(s) are named by no label and were answered at the gene tier only. 6 claim(s) withheld — CYP2C9 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*1 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*2 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9*3 + ibuprofen: no regulator in this snapshot labels this pair, CYP2C9 + diclofenac: no regulator in this snapshot labels this pair and 1 more",
+   "source": "clinpgx",
+   "release": "clinpgx_drug_labels_2026-08-05",
+   "checked_at": "2026-12-27T23:56:44Z",
+   "producer": "just-dna-enricher 0.15.0",
+   "checked_source": null,
+   "witness_source": "clinpgx",
+   "independence": null,
+   "undecided": null,
+   "drafted_copies": null
+  }
+ ],
+ "commercial": {
+  "refused_as_text": "refused: clinpgx is CC-BY-SA-4.0 and its terms forbid offering the data for sale (https://www.clinpgx.org/page/dataUsagePolicy). A commercial declaration cannot be reconciled with that, so nothing was fetched. Use --use non-commercial if that describes your use."
+ },
+ "cyp2d6": {
+  "spec_dir": "<scratch>/cyp2d6",
+  "not_checked": null,
+  "compared": [
+   "CYP2D6 + codeine",
+   "CYP2D6 + tramadol",
+   "CYP2D6 + tamoxifen",
+   "CYP2D6 + nortriptyline",
+   "... 5 more"
+  ],
+  "tier_subjects": {
+   "allele": 0,
+   "gene": 9
+  },
+  "findings": [
+   {
+    "kind": "regulators_disagree",
+    "subject": "CYP2D6 + tramadol",
+    "tier": "gene",
+    "detail": "CYP2D6 + tramadol: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104799 (Actionable PGx), HCSC PA166127628 (Informative PGx), HCSC PA166344521 (Informative PGx)"
+   },
+   {
+    "kind": "regulators_disagree",
+    "subject": "CYP2D6 + tamoxifen",
+    "tier": "gene",
+    "detail": "CYP2D6 + tamoxifen: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166181925 (Informative PGx), Swissmedic PA166184392 (Actionable PGx), HCSC PA166347921 (Informative PGx)"
+   },
+   {
+    "kind": "regulators_disagree",
+    "subject": "CYP2D6 + venlafaxine",
+    "tier": "gene",
+    "detail": "CYP2D6 + venlafaxine: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx', 'No Clinical PGx'] — FDA PA166104847 (Informative PGx), Swissmedic PA166184232 (Actionable PGx), HCSC PA166359641 (No Clinical PGx)"
+   },
+   {
+    "kind": "regulators_disagree",
+    "subject": "CYP2D6 + metoprolol",
+    "tier": "gene",
+    "detail": "CYP2D6 + metoprolol: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104836 (Informative PGx), HCSC PA166127691 (Informative PGx), Swissmedic PA166183790 (Actionable PGx)"
+   },
+   {
+    "kind": "regulators_disagree",
+    "subject": "CYP2D6 + atomoxetine",
+    "tier": "gene",
+    "detail": "CYP2D6 + atomoxetine: 4 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104827 (Actionable PGx), PMDA PA166123528 (Actionable PGx), HCSC PA166127633 (Informative PGx), Swissmedic PA166184111 (Actionable PGx)"
+   }
+  ],
+  "verdicts": [
+   {
+    "subject": "CYP2D6 + atomoxetine",
+    "tier": "gene",
+    "concordance": "discordant",
+    "position": "unplaced",
+    "contested": true
+   },
+   {
+    "subject": "CYP2D6 + codeine",
+    "tier": "gene",
+    "concordance": "concordant",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2D6 + desipramine",
+    "tier": "gene",
+    "concordance": "single",
+    "position": "unplaced",
+    "contested": false
+   },
+   {
+    "subject": "CYP2D6 + metoprolol",
+    "tier": "gene",
+    "concordance": "discordant",
+    "position": "unplaced",
+    "contested": true
+   },
+   "... 5 more"
+  ],
+  "arm_summary": "concordance: 2 concordant (every label that stated a level states the same one), 5 discordant (the labels that stated a level do not state the same one), 1 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 1 unchecked (the labels reached state no testing level, so the question was put and not answered), 8 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed)",
+  "concordance_arms": {
+   "concordant": 2,
+   "discordant": 5,
+   "single": 1,
+   "unstated": 1
+  },
+  "position_arms": {
+   "unplaced": 8,
+   "unchecked": 1
+  },
+  "withheld": [
+   "CYP2D6 + hydrocodone: no regulator in this snapshot labels this pair",
+   "CYP2D6*1 + hydrocodone: no regulator in this snapshot labels this pair",
+   "CYP2D6*10 + hydrocodone: no regulator in this snapshot labels this pair",
+   "CYP2D6*2 + hydrocodone: no regulator in this snapshot labels this pair",
+   "... 3 more"
+  ],
+  "unnamed_alleles": [
+   "CYP2D6*1 + codeine",
+   "CYP2D6*10 + codeine",
+   "CYP2D6*2 + codeine",
+   "CYP2D6*4 + codeine",
+   "... 50 more"
+  ],
+  "unstated_labels": [
+   "PA166104864"
+  ],
+  "unknown_levels": [],
+  "regulators": [
+   "EMA",
+   "FDA",
+   "HCSC",
+   "PMDA",
+   "Swissmedic"
+  ],
+  "dataset": "clinpgx_drug_labels_2026-08-05",
+  "declared_use": "non_commercial",
+  "mode": "best_effort",
+  "warnings": [
+   "54 authored allele(s) are named by no label in this snapshot, so they were answered at the gene tier only: CYP2D6*1 + codeine, CYP2D6*10 + codeine, CYP2D6*2 + codeine, CYP2D6*4 + codeine, CYP2D6*41 + codeine and 49 more"
+  ],
+  "recorded_at": "2026-12-27T23:57:51Z",
+  "record_unchanged": false,
+  "attested": true,
+  "next_step": "5 difference(s) over 9 claim(s) compared. Regulators disagree with each other as well as with curators, so neither side is authoritative and nothing here fails a compile. Change a recommendation only on evidence that outranks the labels; `record_override` keeps the reason."
+ },
+ "cyp2d6__verification_record": [
+  {
+   "check": "regulator_label_agreement",
+   "subjects": 9,
+   "findings": 5,
+   "skipped": null,
+   "detail": "compared 9 gene/allele/drug claim(s) against 5 regulator(s) in clinpgx's drug labels (clinpgx_drug_labels_2026-08-05) — 0 at the allele tier, 9 at the gene tier. concordance: 2 concordant (every label that stated a level states the same one), 5 discordant (the labels that stated a level do not state the same one), 1 single (one label stated a level, and one voice is not corroboration), 1 unstated (a label reaches this subject but none of them states a testing level); position: 1 unchecked (the labels reached state no testing level, so the question was put and not answered), 8 unplaced (the levels in play are ones this check does not place against a prescribing recommendation, so no position is claimed). 1 label(s) reached state no testing level and are counted as unknown rather than as 'No Clinical PGx'. 54 authored allele(s) are named by no label and were answered at the gene tier only. CYP2D6 + tramadol: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104799 (Actionable PGx), HCSC PA166127628 (Informative PGx), HCSC PA166344521 (Informative PGx), CYP2D6 + tamoxifen: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166181925 (Informative PGx), Swissmedic PA166184392 (Actionable PGx), HCSC PA166347921 (Informative PGx), CYP2D6 + venlafaxine: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx', 'No Clinical PGx'] — FDA PA166104847 (Informative PGx), Swissmedic PA166184232 (Actionable PGx), HCSC PA166359641 (No Clinical PGx), CYP2D6 + metoprolol: 3 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104836 (Informative PGx), HCSC PA166127691 (Informative PGx), Swissmedic PA166183790 (Actionable PGx), CYP2D6 + atomoxetine: 4 label(s) reaching this pair at the gene tier state ['Actionable PGx', 'Informative PGx'] — FDA PA166104827 (Actionable PGx), PMDA PA166123528 (Actionable PGx), HCSC PA166127633 (Informative PGx), Swissmedic PA166184111 (Actionable PGx). 7 claim(s) withheld — CYP2D6 + hydrocodone: no regulator in this snapshot labels this pair, CYP2D6*1 + hydrocodone: no regulator in this snapshot labels this pair, CYP2D6*10 + hydrocodone: no regulator in this snapshot labels this pair, CYP2D6*2 + hydrocodone: no regulator in this snapshot labels this pair, CYP2D6*4 + hydrocodone: no regulator in this snapshot labels this pair and 2 more",
+   "source": "clinpgx",
+   "release": "clinpgx_drug_labels_2026-08-05",
+   "checked_at": "2026-12-27T23:57:51Z",
+   "producer": "just-dna-enricher 0.15.0",
+   "checked_source": "authored",
+   "witness_source": "clinpgx",
+   "independence": "independent",
+   "undecided": null,
+   "drafted_copies": null
+  }
+ ]
+}
