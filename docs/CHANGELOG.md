@@ -23,6 +23,13 @@ on our side, so agents in sibling repos are not surprised.
   them instead of being dropped from the list in silence; an unmatched `""` is shown as `""` in the
   refusal rather than printed as nothing. On the measured module, trimming by drug took the 6 phenotype
   rows along with the 12 phenytoin ones.
+- **`check_drug_labels` and `check_pgx` say what `use="unstated"` does (F336).** The descriptions
+  promised a skip; where `licensing.csv` declares a use for ClinPGx or PharmVar, that declaration decides
+  and the check runs. The behaviour is unchanged. `module-check` says the same, and no longer says CPIC
+  forbids sale. `SYMPTOMS.md` says a CYP2C9 phenytoin row can be wrong with no warning: some drafts from
+  before the fix never name HLA-B.
+- **A test of the suite no longer fails on a busy machine**: the check that a cancelled Atlas pass stops
+  gave the query 5 seconds to start. It now waits for the query, with two minutes only as a hang guard.
 - **Both adoption ledgers read at what the lock installs**: `INTEGRATION_0_15.md` at `v0.15.1`, its
   first patch accounted for row by row, and `REGISTRY_0_45.md` with production on registry 0.45 since
   2026-12-27 21:08 CET. Both exit 0.

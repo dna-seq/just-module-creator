@@ -117,8 +117,10 @@ check_variant_impact(spec_dir="spec")    # variants vs AlphaGenome's precomputed
 is the one to run whenever `draft_from_strchive` wrote the table — that drafter writes loci and leaves
 the bands to you, and this checks the bands you wrote against the same catalogue, with no network
 request of its own. The two PGx checks
-pair the two PGx drafters the same way, and **`use` is required on both**: every PGx source carries a
-no-sale clause, so `unstated` skips the leg and `commercial` is refused. `check_pgx` also writes a
+pair the two PGx drafters the same way, and **`use` is required on both**. PharmVar and ClinPGx forbid
+sale (CPIC does not, since 0.15), so on their legs `commercial` is refused and `unstated` skips, **unless
+`licensing.csv` already declares a use for that source: then the declaration decides and the check runs**.
+`check_pgx` also writes a
 `licensing.csv` row per source it consulted — a source you checked against is a source the module
 records. On a module drafted from CPIC or ClinPGx the leg that reads the drafting release reports
 `tautology` rather than agreement; only an edited value is compared. Since 0.15 (RM703) a genotype

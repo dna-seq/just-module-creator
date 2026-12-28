@@ -1325,7 +1325,8 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         with no function is not compared, which is no disagreement.
 
         **`use` is required**: CPIC's curation is CC0 (0.15), PharmVar's terms bar sale,
-        so `unstated` runs CPIC and skips PharmVar, and `commercial` is refused unless
+        so `unstated` runs CPIC and skips PharmVar (unless `licensing.csv` declares a use
+        for PharmVar, which then decides), and `commercial` is refused unless
         `pharmvar=false` runs the CPIC leg alone (refused too on a module whose licence
         table records no-sale CPIC terms). Each leg reads a built snapshot first and
         goes live only when there is none and the ceiling is clear; PharmVar live needs
@@ -1544,9 +1545,10 @@ def register_checks(mcp: FastMCP, settings: Settings) -> None:
         `compared` means nothing was compared. A blank testing level is unknown, never
         a negative.
 
-        **`use` is required**: ClinPGx forbids sale, so `unstated` skips and
-        `commercial` is refused. `snapshot` points at a built label snapshot; omit it
-        and the provisioned `drug_labels` lane is used. Writes the
+        **`use` is required**: ClinPGx forbids sale, so `commercial` is refused, and
+        `unstated` skips unless `licensing.csv` declares a use for ClinPGx, which then
+        decides. `snapshot` points at a built label snapshot; omit it and the
+        provisioned `drug_labels` lane is used. Writes the
         `regulator_label_agreement` record in `verification.json`, no authored cell
         and no `licensing.csv` row.
         """

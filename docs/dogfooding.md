@@ -14,25 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F336 — `check_drug_labels` promises that `unstated` skips, and it compares and attests
-
-**Found:** 2026-12-28, tester, plugin 0.48.67 (enricher 0.15.0), own stdio server, unattended, first probe of
-`check_drug_labels` · **Severity:** low (the behaviour is right and says so; the description is wrong) ·
-**Status:** open; ours (`tools/checks.py`, the docstring). Asset `assets/drug_labels_unstated_fallback`.
-
-The tool says *"**`use` is required**: ClinPGx forbids sale, so `unstated` skips and `commercial` is refused."*
-With `use="unstated"` on a module whose `licensing.csv` declares clinpgx `non_commercial`, it compared 11
-gene/allele/drug claims and wrote the `regulator_label_agreement` record, `not_checked: null` —
-indistinguishable from the `non_commercial` run beside it. The control is the same call on a copy with
-`licensing.csv` removed: `not_checked: "not_permitted"`, `subjects: 0`. So the skip turns on the declaration on
-disk, not on `use`, and `commercial` is refused as promised.
-
-Nothing downstream is misled: the run warns *"clinpgx: use 'non_commercial' read from licensing.csv, recorded by
-an earlier run"*, and the attestation records no `use`. The fallback is deliberate, and its sibling states it —
-`check_variant_impact`: *"`unstated`, the default, does not, unless `licensing.csv` declares one"*. `check_pgx`
-words a third case. Only this one promises a skip it does not perform, so an author reading it takes `unstated`
-for a way to ask nothing.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

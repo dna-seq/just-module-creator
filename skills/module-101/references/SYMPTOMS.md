@@ -119,8 +119,9 @@ because a draft only appends. `prune_rows(table="diplotypes.csv", key_column="dr
 other drug the table holds **and `""`**, which keeps the phenotype rows that name no drug; read `dropped` in
 a dry run first. A re-draft of the drug then adds no row, which is right: no table holds advice for the
 pair, so say in the module's README that it does not cover the drug. If the text only mentions the other
-gene in passing, keep the row. The warning reads the conclusion's wording, so a row that never names the
-other gene passes it unseen.
+gene in passing, keep the row. **No warning does not clear a phenytoin row.** The warning reads the
+conclusion's wording, and some drafts from before the fix, the latest among them, never name HLA-B: for
+phenytoin or fosphenytoin on CYP2C9, look for the drug in `diplotypes.csv` yourself, whatever this says.
 
 **`CYP2C9: nothing drafted for 'phenytoin' — CPIC keys every recommendation for it that names CYP2C9 on more than one gene`**, or **`14 cell(s) withheld for conflicting CPIC advice: …`**
 From `draft_from_cpic` with `drugs`; no recommendation was written for those cells, and that is the correct

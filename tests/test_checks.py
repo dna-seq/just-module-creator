@@ -1282,6 +1282,37 @@ async def test_drug_labels_unstated_use_skips_and_says_why(
     assert "non_commercial" in report.next_step
 
 
+async def test_drug_labels_unstated_use_runs_on_the_licence_tables_declaration(
+    make_client, pgx_spec: Path, label_snapshot: Path
+) -> None:
+    """F336: `unstated` is no way to ask nothing once `licensing.csv` declares a use for ClinPGx."""
+    licensing = pgx_spec / "licensing.csv"
+    with licensing.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        fields, rows = list(reader.fieldnames or []), list(reader)
+    assert not [r for r in rows if r["source"] == "clinpgx"], "the skip test's fixture declares it"
+    row = dict.fromkeys(fields, "") | {
+        "source": "clinpgx",
+        "layer": "annotation",
+        "declared_use": "non_commercial",
+    }
+    with licensing.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows([*rows, row])
+    async with make_client(offline_settings()) as client:
+        report = (
+            await client.call_tool(
+                "check_drug_labels",
+                {"spec_dir": str(pgx_spec), "use": "unstated", "snapshot": str(label_snapshot)},
+            )
+        ).data
+        tools = {tool.name: tool.description or "" for tool in await client.list_tools()}
+    assert report.not_checked is None and report.compared
+    for name in ("check_drug_labels", "check_pgx"):
+        assert "`licensing.csv` declares a use" in " ".join(tools[name].split()), name
+
+
 async def test_a_split_modules_record_in_derived_is_read_back(
     make_client, pgx_spec: Path, label_snapshot: Path
 ) -> None:
