@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.68] — 2026-12-28
+
 - **The CPIC phenytoin guard is gone: enricher 0.15.1 fixes it at the source** (upstream RM754 and
   RM753; our F333). `draft_from_cpic` and `remote_draft(source="cpic")` no longer refuse phenytoin or
   fosphenytoin: the drafter writes no drug row for a recommendation CPIC keys on two genes and names
