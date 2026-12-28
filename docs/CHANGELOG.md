@@ -5,6 +5,17 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A logo whose name says another format is refused before it is sent (F340).** `registry_amend_version`
+  sent it with a warning, and lost the warning when the registry refused the file; registry 0.45.2 refuses
+  every such mismatch. The refusal now names the file name to use (`logo.png` or `logo.jpg`).
+- **`registry_create_org` checks the name before it sends it (F339)**, as both namespace claims do: an
+  illegal one is refused with the rule, where the registry's answer was a bare `invalid_org_name`. On
+  production a `test-` organisation is created, as the registry allows, and the message says its namespaces
+  cannot carry that prefix. The description says no call undoes it.
+- **The organisation texts name the call that lists your organisations (F338).** `registry_create_org` and
+  `module-publish` said the registry has none and that a saved account forgets an org namespace;
+  since registry 0.32 `registry_whoami` answers `orgs` and `member_of`, and the account keeps it.
+
 ## [0.48.69] — 2026-12-28
 
 - **just-dna format, compiler and enricher 0.15.2.** `check_variant_impact` with an AlphaGenome key the Atlas

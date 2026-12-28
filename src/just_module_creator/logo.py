@@ -104,6 +104,12 @@ def target_name(kind: str) -> str:
     return f"logo.{ext}"
 
 
+def name_fits(kind: str, name: str) -> bool:
+    """Whether a file's extension is one a logo may have and says the format its bytes are."""
+    ext = Path(name).suffix.lower().removeprefix(".")
+    return ext in LOGO_EXTENSIONS and (ext == "png") == (kind == "png")
+
+
 def existing_logos(spec_dir: Path) -> list[Path]:
     """Every logo spelling present, in discovery order: the first is the one a compile ships."""
     return [spec_dir / name for name in LOGO_NAMES if (spec_dir / name).is_file()]

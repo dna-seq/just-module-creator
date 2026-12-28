@@ -14,6 +14,7 @@ from pathlib import Path
 import httpx
 import pytest
 from conftest import offline_settings
+from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
 from just_dna_registry.models.api import NamespaceMembership, WhoAmI
 
@@ -436,6 +437,39 @@ def test_the_account_check_keeps_a_namespace_reached_through_an_org() -> None:
     assert accountcheck.publishable(dict(reply)) == ["test-herd-ns", "test-shared", "test-sheep"]
     # A pre-0.32 answer has no `member_of`: what it owns, nothing invented.
     assert accountcheck.publishable({"namespaces": ["test-sheep"]}) == ["test-sheep"]
+
+
+@pytest.mark.parametrize("name", ["test_sheepfold", "Herd", "a--b", ""])
+async def test_an_illegal_org_name_is_refused_with_the_rule_before_any_request(
+    make_client, monkeypatch, name
+):
+    """F339: the server's whole answer is `invalid_org_name`, after a round trip and a token."""
+    _seed(("test", "sheep", "mk_sheep_aaaa", ["test-sheep"]))
+    stub = _RegistryStub()
+    monkeypatch.setattr(registry_tools, "client_for", stub)
+    async with make_client(settings=_online()) as client:
+        with pytest.raises(ToolError, match="lowercase letters and digits with single hyphens"):
+            await client.call_tool("registry_create_org", {"name": name})
+    assert stub.calls == [] and stub.tokens == []
+
+
+@pytest.mark.parametrize(
+    ("name", "target", "noted"),
+    [("test-herd", "prod", True), ("herd", "prod", False), ("test-herd", "test", False)],
+)
+async def test_a_test_org_on_production_says_what_its_namespaces_cannot_be(
+    make_client, monkeypatch, name, target, noted
+):
+    """Production accepts the handle, so it is created and the consequence is said."""
+    _seed((target, "sheep", "mk_sheep_aaaa", ["sheep"]))
+    stub = _RegistryStub()
+    monkeypatch.setattr(registry_tools, "client_for", stub)
+    async with make_client(settings=_online()) as client:
+        made = (
+            await client.call_tool("registry_create_org", {"name": name, "target": target})
+        ).structured_content
+    assert stub.calls == [("create_org", name)] and made["success"] is True
+    assert ("marked as test data" in made["message"]) is noted
 
 
 async def test_production_refuses_a_test_org_namespace_before_any_request(make_client, monkeypatch):

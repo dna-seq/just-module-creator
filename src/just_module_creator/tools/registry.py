@@ -27,7 +27,7 @@ from anyio.to_thread import run_sync
 from fastmcp import Context, FastMCP
 from fastmcp.exceptions import ToolError
 from just_dna_compiler import compiler
-from just_dna_format.identity import is_valid_version, validate_namespace
+from just_dna_format.identity import is_valid_namespace, is_valid_version, validate_namespace
 from just_dna_registry import RegistryClient, RegistryError
 from just_dna_registry.models.api import ReviewRequest
 from just_dna_registry.permissions import VALID_NS_ROLES, VALID_ORG_ROLES
@@ -43,15 +43,17 @@ from just_module_creator.auth import (
     unauthenticated_result,
 )
 from just_module_creator.logging_setup import get_logger
-from just_module_creator.logo import NotALogo, warnings_for
+from just_module_creator.logo import NotALogo, name_fits, target_name, warnings_for
 from just_module_creator.logo import describe as describe_logo
 from just_module_creator.models import OpResult, PublishPreflight
 from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import (
     DEFAULT_WRITE_TARGET,
+    TEST_NAMESPACE_PREFIX,
     client_for,
     describe,
     instance_note,
+    is_test_namespace,
     module_page_url,
     polygon_naming_note,
     prod_refusal,
@@ -1862,13 +1864,22 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
     async def registry_create_org(
         name: str, ctx: Context, target: RegistryTarget = "test"
     ) -> OpResult:
-        """Create an organisation account on the registry; you become its owner.
+        """Create an organisation account on the registry; you become its owner. No call undoes it.
 
         An organisation owns namespaces its members publish to by their role in it
         (`registry_create_org_namespace`). Its name follows the account-name rule:
-        lowercase letters and digits with single hyphens. The registry offers no call
-        that lists the organisations you belong to, so keep the name.
+        lowercase letters and digits with single hyphens; anything else is refused before a
+        request. `registry_whoami` lists your organisations (`orgs`) and the namespaces you
+        reach through them (`member_of`).
         """
+        # Name check before credentials, as the two namespace claims do (F339): the server
+        # applies the same `is_valid_namespace` and answers a bare `invalid_org_name`.
+        if not is_valid_namespace(name):
+            raise ToolError(
+                f"{name!r} is not a legal organisation name: lowercase letters and digits with "
+                "single hyphens between them, the rule accounts and namespaces follow. An "
+                "underscore is refused, not normalised. Nothing was sent."
+            )
         token = await resolve_api_key(ctx, settings, target)
         if token is None:
             return unauthenticated_result(settings, target)
@@ -1886,9 +1897,18 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 ),
                 data={"target": target, "org": name},
             )
+        # Said, not refused: production takes a `test-` handle for an organisation as it does for
+        # an account, and `registry_register` reports the consequence rather than inventing a rule.
+        test_note = (
+            f" It is marked as test data, and production refuses a {TEST_NAMESPACE_PREFIX!r} "
+            "namespace, so its namespaces need names without that prefix."
+            if target == "prod" and is_test_namespace(name)
+            else ""
+        )
         return OpResult(
             success=True,
-            message=f"Created the organisation {name} on {describe(target, settings)}; you own it.",
+            message=f"Created the organisation {name} on {describe(target, settings)}; you own it."
+            + test_note,
             data={**jsonable(payload), "target": target},
         )
 
@@ -2192,8 +2212,9 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         Both sit outside the artifact digest, like the readme (`registry_amend_readme`).
         `changelog` replaces the text, or with `append=true` adds to it. `logo_path` is
-        a PNG or JPEG on this machine; its bytes are read first, and anything else is refused
-        before any request, whatever its name. Needs the owner's token.
+        a PNG or JPEG on this machine; its bytes are read first, and anything else, or a name
+        whose extension says another format, is refused before any request. Needs the
+        owner's token.
         """
         if changelog is None and logo_path is None:
             raise ToolError("Pass `changelog`, `logo_path`, or both.")
@@ -2208,17 +2229,19 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             logo = resolve_source(logo_path, settings)
             if not logo.is_file():
                 raise ToolError(f"{logo} is not a file; `logo_path` names one image.")
-            # The registry checks the name's extension only (F337), so this is the one place the
-            # bytes are read. Before the changelog goes out: a refusal here leaves nothing done.
+            # A registry before 0.45.2 checks the name's extension only (F337), so the bytes are
+            # read here, before the changelog goes out: a refusal then leaves nothing done.
             try:
                 facts = describe_logo(await run_sync(logo.read_bytes))
             except NotALogo as exc:
                 raise ToolError(f"{exc} Nothing was sent; the card is unchanged.") from exc
             logo_warnings = warnings_for(facts)
-            if (logo.suffix.lower() == ".png") != (facts.kind == "png"):
-                logo_warnings.append(
-                    f"The bytes are a {facts.kind.upper()} and the file is named {logo.name}; the "
-                    "registry stores the logo under that extension. Rename it to match."
+            # Registry 0.45.2 refuses the mismatch too, after the round trip (F340).
+            if not name_fits(facts.kind, logo.name):
+                raise ToolError(
+                    f"The bytes are a {facts.kind.upper()} and the file is named {logo.name}, "
+                    f"which the registry refuses: pass a copy named `{target_name(facts.kind)}`. "
+                    "Nothing was sent; the card is unchanged."
                 )
 
         token = await resolve_api_key(ctx, settings, target, namespace)

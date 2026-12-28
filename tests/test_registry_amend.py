@@ -135,10 +135,37 @@ async def test_bytes_that_are_no_image_never_leave_whatever_their_name(
 
 
 @pytest.mark.parametrize(
+    ("filename", "data", "rename"),
+    [
+        ("card.jpg", png(96, 96), "logo.png"),
+        ("card.txt", png(96, 96), "logo.png"),
+        ("card", png(96, 96), "logo.png"),
+        ("card.png", jpeg(96, 96), "logo.jpg"),
+        ("card.txt", jpeg(96, 96), "logo.jpg"),
+    ],
+)
+async def test_a_name_that_says_another_format_is_refused_with_the_name_to_use(
+    make_client, monkeypatch, tmp_path, filename, data, rename
+):
+    """F340: registry 0.45.2 refuses these, and the sentence that repairs it was dropped then."""
+    _seed()
+    image = tmp_path / filename
+    image.write_bytes(data)
+    stub = _AmendStub()
+    monkeypatch.setattr(registry_tools, "client_for", stub)
+    args = {**MODULE, "version": "0.1.0", "changelog": "New text.", "logo_path": str(image)}
+    async with make_client(settings=_online()) as client:
+        with pytest.raises(ToolError, match=f"a copy named `{rename}`. Nothing was sent"):
+            await client.call_tool("registry_amend_version", args)
+    assert stub.calls == []
+
+
+@pytest.mark.parametrize(
     ("filename", "data", "warned"),
     [
         ("card.png", png(96, 96), None),
-        ("card.png", jpeg(96, 96), "The bytes are a JPEG and the file is named card.png"),
+        ("card.JPG", jpeg(96, 96), "It is a JPEG"),
+        ("card.jpeg", jpeg(96, 96), "It is a JPEG"),
         ("card.png", png(400, 100), "letterboxes"),
     ],
 )

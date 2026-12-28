@@ -92,8 +92,9 @@ spelling (`logo.jpeg` beside `logo.png`) silently wins at compile time.
 ## A version already published
 
 `registry_amend_version(logo_path=...)` replaces the logo of a published version with no new version
-and no change to its digest; the registry stores it as `logo.<ext>` whatever the file was called. It reads
-the bytes as `place_logo` does: anything but a PNG or a JPEG is refused before a request goes out. It
+and no change to its digest; the registry stores it as `logo.<ext>`, keeping your file's extension. It reads
+the bytes as `place_logo` does: anything but a PNG or a JPEG, or a file
+whose extension says the other format, is refused before a request goes out. It
 is a registry write: token-gated, and on the polygon (`target="test"`) unless the author explicitly
 asks for the production catalog, in a namespace their token owns. Amend the version the catalog
 shows (`latest_version` on its card); a later upgrade of that version carries the logo forward. Read

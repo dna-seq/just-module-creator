@@ -6,6 +6,81 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F340 — `registry_amend_version` computes "rename it to match" for a mislabelled logo and drops it when the registry refuses
+
+**Found:** 2026-12-28, tester, plugin 0.48.69, installed copy, polygon · **Severity:** low · **Status:** fixed on
+main 2026-12-28, not released: a mismatch is a refusal before any request (tests/test_registry_amend.py).
+Asset [`assets/logo_amend_any_bytes`](../assets/logo_amend_any_bytes), its 0.48.69 recheck.
+
+A real PNG named `.jpg` was sent with the warning; the same PNG named `.txt` came back `HTTP 422 invalid_logo`
+without it, since the warnings were attached on success only. JPEG bytes under any wrong extension but `.png`
+drew no warning at all. Registry 0.45.2, deployed the same evening, refuses the mismatch (the tester measured
+the `.jpg` arm there: `422 invalid_logo`), so the call the warning described no longer succeeds.
+
+## F339 — `registry_create_org` states the account-name rule and does not apply it, where both namespace twins check first
+
+**Found:** 2026-12-28, tester, plugin 0.48.68 (registry 0.45.1), installed copy, own stdio server,
+unattended · **Severity:** low · **Status:** fixed on main 2026-12-28, not released: the name is checked first with the server's own `is_valid_namespace`, and a `test-` organisation on production is said rather than refused, since production accepts the handle (as `registry_register` does).
+Asset [`assets/org_surface_polygon`](../assets/org_surface_polygon).
+
+`registry_create_org`'s description carries the rule — *"Its name follows the account-name rule: lowercase
+letters and digits with single hyphens"* — and the body sends the name as given. `registry_create_org("test_sheepfold")`
+answers:
+
+```
+the polygon refused the organisation: HTTP 422: invalid_org_name
+```
+
+The round trip is spent, the token is spent, and the message names no rule: an author who did not read the
+description learns only that the name was invalid. Both namespace calls do the opposite, deliberately —
+`registry_claim_namespace` carries the comment *"Name checks before credentials, for the reason given in
+registry_publish"*, and `registry_create_org_namespace` calls `validate_namespace` before anything else, so
+each refuses locally with the rule in the message.
+
+Two smaller asymmetries ride with it, from the same missing pre-flight:
+
+- `prod_refusal` is not applied to an org name. A `test-`prefixed **namespace** is refused locally on
+  production; a `test-`prefixed **org** is not, though the registry's `purge-test-data` collects prefixed
+  accounts, "users *and* orgs" (`services/purge.py`), which is what makes the prefix the rehearsal
+  convention in the first place.
+- Nothing on this surface unmakes an organisation: no tool deletes one, and `registry_delete_module` /
+  `registry_delete_version` do not reach it. An org created by a typo on production stays.
+
+## F338 — the org surface tells the author to keep the name in their head; `registry_whoami` has listed orgs and org namespaces since registry 0.32
+
+**Found:** 2026-12-28, tester, plugin 0.48.68 (registry client 0.45.1, both instances on registry 0.45.1),
+installed copy, own stdio server, unattended · **Severity:** low · **Status:** fixed on main 2026-12-28, not released: both texts name `registry_whoami`.
+Asset [`assets/org_surface_polygon`](../assets/org_surface_polygon).
+
+Two sentences on the shipped surface say the registry cannot answer a question it answers:
+
+- `registry_create_org`: *"The registry offers no call that lists the organisations you belong to, so keep
+  the name."*
+- `module-publish`: *"The registry lists no one's organisations, so keep the name. Until it lists org
+  namespaces on an account, this machine forgets one at the next server start, and publishing to it then
+  needs the key passed to `authenticate`."*
+
+Both halves are false on 0.48.68 against the polygon. From fresh servers, no `authenticate` call anywhere:
+
+| asked | answered |
+|---|---|
+| `registry_whoami` before | `orgs: []`, `member_of: []` |
+| after `registry_create_org("test-sheepfold")` | `orgs: [{"org": "test-sheepfold", "role": "owner"}]` |
+| after `registry_create_org_namespace(org, "test-sheepfold-pgx")` | `member_of: [{"namespace": "test-sheepfold-pgx", "role": "owner", "via": "org:test-sheepfold"}]` |
+| `registry_accounts(action="list")` | the saved account carries `test-sheepfold-pgx`, re-checked at the next start (`namespaces_checked_at` moved) |
+| `registry_check` on the org namespace | passes, `valid: true` |
+| `registry_check` on a namespace the account does not own | `HTTP 403: insufficient_capability` |
+
+So an org namespace is **not** forgotten at the next server start, and publishing to it does **not** need
+the key passed to `authenticate` again: the token resolved by namespace in a fresh process, and the
+registry answered on content, never on capability.
+
+The code already knows. The comment above `registry_create_org_namespace` says it in full: *"Since registry
+0.32 `whoami` lists it under `member_of`, and the account check keeps it (`accountcheck.publishable`);
+before, the next refresh dropped it (S31)."* The description and the skill were not moved with it, so the
+one surface an author reads tells them to rely on memory. The repair is two sentences, and
+`registry_whoami` is the call to name.
+
 ## F337 — `registry_amend_version(logo_path=…)` puts any file on a published card; the only check that reads a logo's bytes is `place_logo`'s
 
 **Found:** 2026-12-28, tester, plugin 0.48.68 (registry client 0.45.1), installed copy, own stdio server, unattended ·
