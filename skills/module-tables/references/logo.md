@@ -331,7 +331,8 @@ Ordered by how likely a first-timer is to hit them.
   that fact nowhere.
 - **No second image.** One logo per version. No screenshots, no banner, no icon set.
 - **No content validation upstream.** Neither the compiler nor the registry opens the bytes as an
-  image. `place_logo` reads the header before it writes; a file copied in by hand gets no check.
+  image. `place_logo` reads the header before it writes, and `registry_amend_version` before it sends;
+  a file copied in by hand gets no check.
 - **A published logo is replaced with `registry_amend_version(logo_path=...)`**, gated like the
   readme amend; no version is spent, and the server's `invalid_logo` refusal comes back as it is.
 - **`compile_module` here never passes `logo_file`.** This plugin relies entirely on convention

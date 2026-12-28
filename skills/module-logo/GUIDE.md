@@ -86,13 +86,14 @@ move. `made_by` names the tool or the person who drew it. Read its `warnings`: a
 square, tiny, heavy (over 1 MiB, downloaded by every card for a 48 px slot) or a JPEG is worth a
 second look; none of them refuses. The next compile ships it as `manifest.logo`.
 
-Do not copy the file in by hand. Nothing else checks that the bytes are an image, and a second
+Do not copy the file in by hand. Neither a compile nor a publish checks that the bytes are an image, and a second
 spelling (`logo.jpeg` beside `logo.png`) silently wins at compile time.
 
 ## A version already published
 
 `registry_amend_version(logo_path=...)` replaces the logo of a published version with no new version
-and no change to its digest; the registry stores it as `logo.<ext>` whatever the file was called. It
+and no change to its digest; the registry stores it as `logo.<ext>` whatever the file was called. It reads
+the bytes as `place_logo` does: anything but a PNG or a JPEG is refused before a request goes out. It
 is a registry write: token-gated, and on the polygon (`target="test"`) unless the author explicitly
 asks for the production catalog, in a namespace their token owns. Amend the version the catalog
 shows (`latest_version` on its card); a later upgrade of that version carries the logo forward. Read

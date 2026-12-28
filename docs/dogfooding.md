@@ -14,31 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F337 — `registry_amend_version(logo_path=…)` puts any file on a published card; the only check that reads a logo's bytes is `place_logo`'s
-
-**Found:** 2026-12-28, tester, plugin 0.48.68 (registry client 0.45.1), installed copy, own stdio server, unattended ·
-**Severity:** low · **Status:** open; ours (`tools/registry.py`'s `registry_amend_version`), to the lead. The
-registry's half — its logo check is the file's extension and nothing else — is the liaison's to file.
-Asset `assets/logo_amend_any_bytes`.
-
-`place_logo` promises *"anything but a PNG or a JPEG is refused, whatever its name"*, and it does: 123 bytes of
-plain text named `not_an_image.png` came back *"The bytes are not an image format a logo can be … Nothing was
-written."* The call its own `next_step` names for a version already published, `registry_amend_version(logo_path=…)`
-— whose docstring says *"`logo_path` is an image file on this machine"* — checks only `logo.is_file()`, and the
-same 123 bytes landed on `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`: `success: true`, `latest_manifest.logo`
-`{name: logo.png, sha256: 6e0868b9…, size: 123}`, `logo_url` serving it. The control is the same bytes copied to
-`not_an_image.txt`: `HTTP 422 invalid_logo`, *"logo must be one of ['jpeg', 'jpg', 'png']"* — so the file's name
-is checked and its content is not, on either side. The repair here is the function the refusal already uses
-(`logo.describe` on the bytes before the POST); the hand-copy path into a spec directory is a different case,
-stated in `module-logo` as *"Nothing else checks that the bytes are an image"*, and holds as stated (a text
-`logo.png` passes `validate_module(strict)` with `valid: true` and is carried into the artifact by a strict
-compile).
-
-Measured in the same sitting, no finding: the amend moves nothing but `logo_url` and `latest_manifest.logo`
-(0.1.7's `artifact_digest` and `content_signature` are those of its publish), and **there is no logo size limit** —
-an 8,686,512-byte PNG was accepted in 12 s, our 1 MiB warning being the only brake; upstream's reference names
-`422 invalid_logo` as the logo's one refusal and `max_upload_bytes` (100 MiB) as the whole-upload bound.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

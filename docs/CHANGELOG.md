@@ -5,6 +5,12 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`registry_amend_version(logo_path=...)` reads the picture before it sends it (F337).** It checked
+  only that the file existed, and the registry checks only the name's extension, so 123 bytes of plain
+  text named `.png` became a published card's logo. The bytes now go through the reader `place_logo`
+  uses: anything but a PNG or a JPEG is refused before any request, the changelog in the same call
+  included. A picture worth a second look, or one whose name says the other format, is sent and said.
+
 ## [0.48.68] — 2026-12-28
 
 - **The CPIC phenytoin guard is gone: enricher 0.15.1 fixes it at the source** (upstream RM754 and

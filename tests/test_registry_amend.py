@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
+from test_logo import jpeg, png
 
 from just_module_creator import localstore
 from just_module_creator.settings import Settings
@@ -99,7 +100,7 @@ async def test_a_logo_refused_after_the_changelog_says_the_changelog_landed(
     """Two upstream calls, so a refusal of the second must not read as nothing done."""
     _seed()
     logo = tmp_path / "logo.png"
-    logo.write_bytes(b"\x89PNG\r\n\x1a\n")
+    logo.write_bytes(png(96, 96))
     stub = _AmendStub(refuse_logo=RegistryError(413, "logo_too_large"))
     payload = await _call(
         make_client,
@@ -112,6 +113,56 @@ async def test_a_logo_refused_after_the_changelog_says_the_changelog_landed(
     assert payload["success"] is False
     assert "logo_too_large" in payload["message"]
     assert "Already done: changelog replaced on test-sheep/test_fto_bmi@0.1.0" in payload["message"]
+
+
+async def test_bytes_that_are_no_image_never_leave_whatever_their_name(
+    make_client, monkeypatch, tmp_path
+):
+    """F337: the registry checks the extension only, so plain text became a card's logo.
+
+    The changelog in the same call must not go out either, or a refusal is half an amend.
+    """
+    _seed()
+    fake = tmp_path / "not_an_image.png"
+    fake.write_text("This file is plain text and is not an image of any kind.")
+    stub = _AmendStub()
+    monkeypatch.setattr(registry_tools, "client_for", stub)
+    args = {**MODULE, "version": "0.1.0", "changelog": "New text.", "logo_path": str(fake)}
+    async with make_client(settings=_online()) as client:
+        with pytest.raises(ToolError, match="not a PNG or a JPEG.*Nothing was sent"):
+            await client.call_tool("registry_amend_version", args)
+    assert stub.calls == []
+
+
+@pytest.mark.parametrize(
+    ("filename", "data", "warned"),
+    [
+        ("card.png", png(96, 96), None),
+        ("card.png", jpeg(96, 96), "The bytes are a JPEG and the file is named card.png"),
+        ("card.png", png(400, 100), "letterboxes"),
+    ],
+)
+async def test_a_real_image_is_sent_and_a_second_look_is_said(
+    make_client, monkeypatch, tmp_path, filename, data, warned
+):
+    _seed()
+    image = tmp_path / filename
+    image.write_bytes(data)
+    stub = _AmendStub()
+    payload = await _call(
+        make_client,
+        monkeypatch,
+        stub,
+        "registry_amend_version",
+        {**MODULE, "version": "0.1.0", "logo_path": str(image)},
+    )
+    assert stub.calls == [("amend_logo", "test-sheep", "test_fto_bmi", "0.1.0", filename)]
+    assert payload["success"] is True
+    if warned is None:
+        assert "logo_warnings" not in payload["data"]
+    else:
+        assert warned in payload["message"]
+        assert any(warned in w for w in payload["data"]["logo_warnings"])
 
 
 @pytest.mark.parametrize(

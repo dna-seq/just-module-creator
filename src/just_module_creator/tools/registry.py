@@ -43,6 +43,8 @@ from just_module_creator.auth import (
     unauthenticated_result,
 )
 from just_module_creator.logging_setup import get_logger
+from just_module_creator.logo import NotALogo, warnings_for
+from just_module_creator.logo import describe as describe_logo
 from just_module_creator.models import OpResult, PublishPreflight
 from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import (
@@ -2190,7 +2192,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         Both sit outside the artifact digest, like the readme (`registry_amend_readme`).
         `changelog` replaces the text, or with `append=true` adds to it. `logo_path` is
-        an image file on this machine. Needs the owner's token.
+        a PNG or JPEG on this machine; its bytes are read first, and anything else is refused
+        before any request, whatever its name. Needs the owner's token.
         """
         if changelog is None and logo_path is None:
             raise ToolError("Pass `changelog`, `logo_path`, or both.")
@@ -2200,10 +2203,23 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 "rather than fix it."
             )
         logo: Path | None = None
+        logo_warnings: list[str] = []
         if logo_path is not None:
             logo = resolve_source(logo_path, settings)
             if not logo.is_file():
                 raise ToolError(f"{logo} is not a file; `logo_path` names one image.")
+            # The registry checks the name's extension only (F337), so this is the one place the
+            # bytes are read. Before the changelog goes out: a refusal here leaves nothing done.
+            try:
+                facts = describe_logo(await run_sync(logo.read_bytes))
+            except NotALogo as exc:
+                raise ToolError(f"{exc} Nothing was sent; the card is unchanged.") from exc
+            logo_warnings = warnings_for(facts)
+            if (logo.suffix.lower() == ".png") != (facts.kind == "png"):
+                logo_warnings.append(
+                    f"The bytes are a {facts.kind.upper()} and the file is named {logo.name}; the "
+                    "registry stores the logo under that extension. Rename it to match."
+                )
 
         token = await resolve_api_key(ctx, settings, target, namespace)
         if token is None:
@@ -2232,6 +2248,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                     await run_sync(lambda: client.amend_logo(namespace, name, version, image))
                 )
                 done.append("logo replaced on")
+                if logo_warnings:
+                    result["logo_warnings"] = logo_warnings
         except RegistryError as exc:
             # The changelog may have gone through before the logo was refused; say which.
             landed = f" Already done: {', '.join(done)} {where}." if done else ""
@@ -2245,7 +2263,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         return OpResult(
             success=True,
             message=f"{' and '.join(done).capitalize()} {where} at {describe(target, settings)}. "
-            "No version was spent; the artifact digest is unchanged.",
+            "No version was spent; the artifact digest is unchanged."
+            + "".join(f" {w}" for w in logo_warnings),
             data={"target": target, **result},
         )
 
