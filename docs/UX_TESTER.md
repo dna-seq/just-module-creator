@@ -193,18 +193,29 @@ was.
 
 ## In flight
 
-**State, 2026-12-28 03:50Z. Nothing is half done. The 0.48.68 recheck is finished and the re-draft is
-published.** What is left:
+**State, 2026-12-28 05:05 CET. Nothing is half done, the tree is clean, and everything is pushed**
+(the lead's release push carried this seat's six commits). **october shuts down at 07:50 CET today for a
+power cut**; this section is the state to resume from.
 
-1. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no `no_credential`
-   arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16 stay blocked;
-   recheck when upstream ships it.
-2. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
+**Done this session**: the 0.48.68 recheck on the installed copy, every claim met; the polygon re-draft
+published as `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`; `place_logo`'s three unrun claims and a fourth
+case; F333's evidence corrected; U18 closed. All four are written up below.
+
+**Next, in order:**
+
+1. **The next probe is the tester's to pick**, by the least-probed count over these notes and the assets, as
+   the 00:00-01:00Z pass picked `check_drug_labels` and `place_logo`. Named here and still unrun: a logo over
+   the registry's size limit, and `registry_amend_version(logo_path=…)`, which `next_step` names at every
+   placement.
+2. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no
+   `no_credential` arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16
+   stay blocked; recheck when upstream ships it.
+3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
    drop the check and record it unmeasured.
-3. **The next probe** is the tester's to pick: the least-probed tools by a count over these notes and the
-   assets, as the 00:00-01:00Z pass picked `check_drug_labels` and `place_logo`. Unrun claims already named
-   here: `place_logo`'s `logo.jpeg` beside `logo.png`, JPEG bytes under a `.png` name, and `prompt` reaching
-   the log.
+
+**Two habits this session paid for.** A recorded answer is not a control until it is rerun — F333's own
+asset was wrong where I was leaning on it. And a quoted value that was cut short must say so: the cut is
+what made the asset read as evidence of something it never measured.
 
 **`place_logo`'s three unrun claims met on 0.48.68, and a fourth case nobody had named. No finding
 (2026-12-28 03:48-03:53Z).** Installed 0.48.68, own stdio server, each arm on its own copy of
