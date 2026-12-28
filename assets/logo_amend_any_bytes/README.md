@@ -76,3 +76,22 @@ already holds the registry's answer — the accepted extensions are the fixed li
 
 The card was restored to `logo.png`, sha `913f4896…`, in the same sitting; `artifact_digest`
 `sha256:48ced811…` and `content_signature` `sha256:f6de9ac9…` are unchanged from the publish throughout.
+
+### The registry moved the same evening: 0.45.2 refuses the mismatch itself
+
+The two arms above ran against registry **0.45.1**. By 21:00 CET both instances answered **0.45.2**
+(`/api/v1/version`), which checks the bytes against the extension server-side. The liaison read that in
+the tag and asked for the arm to be repeated; measured, on the same module and the same installed 0.48.69:
+
+| sent | 0.45.1 (20:33 CET) | 0.45.2 (21:05 CET) |
+|---|---|---|
+| the real PNG named `real_png_named.jpg` | accepted; the card served PNG bytes as `logo.jpg`, with our *"rename it to match"* warning | `422 invalid_logo`: *"'real_png_named.jpg' is named as a .jpg image, but its bytes do not start as one"* |
+| the same PNG named `real_png_named.txt` | `422 invalid_logo`: *"logo must be one of ['jpeg', 'jpg', 'png']"* | unchanged — a different check, with a different message |
+| an aligned PNG named `.png` | accepted | accepted; no regression, and the card is back to `logo.png` |
+| 123 bytes of text named `.png` | refused locally, before any request | unchanged |
+
+This sharpens F340 rather than retiring it. Our mismatch warning is attached inside the success branch
+only, and against 0.45.2 a mismatch can no longer succeed — so the sentence that names the repair is now
+**unreachable text**, not merely lost on the failure path. `skills/module-logo/GUIDE.md`'s *"the registry
+stores it as `logo.<ext>` whatever the file was called"* is now true only when the extension matches the
+bytes.

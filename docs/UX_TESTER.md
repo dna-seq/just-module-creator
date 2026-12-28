@@ -219,10 +219,19 @@ person (`403 insufficient_capability` on a namespace the account does not own, a
    and the rehearsal namespace `test-sheep` is renameable with its alias kept), a served-bytes read-back of a
    logo, which no tool of ours performs, and `org_funding_url` on a card, which needs a module published under
    an org-owned namespace — see the asset's "Seen, not filed" for why today's run could not reach it.
-2. **F340 is found and not yet in `dogfooding.md`**: the lead was mid-fix on F338/F339 in this shared
-   clone (`dogfooding.md`, `previous_issues.md`, `registry.py` all dirty at 20:35 CET), so the entry was
-   kept out of its way and sent to the lead by message instead. Write it in once those hunks land. The
-   text is in the asset's recheck section, and the evidence is `assets/logo_amend_any_bytes/answers_0_48_69.json`.
+2. **F340 moved the same evening, and is still not in `dogfooding.md`.** The liaison read registry 0.45.2's
+   tag and asked for the `real_png_named.jpg` arm again; measured at 21:05 CET on both servers' 0.45.2, it
+   is now `422 invalid_logo` — *"named as a .jpg image, but its bytes do not start as one"* — where 0.45.1
+   accepted it at 20:33. So our mismatch warning is **unreachable text**: it is attached inside the success
+   branch only and a mismatch can no longer succeed. The `.txt` arm is a different check with a different
+   message (extension not in the list), an aligned PNG still passes, and the card is back to `logo.png`.
+   Both measurements are in the asset, each labelled with the server version it was made against — the
+   lesson being that a registry claim is dated by the instance, not only by our release.
+   F340 is not yet in `dogfooding.md`: the lead holds that file, and by 21:05 CET was also editing
+   `logo.py`, `registry.py`, `skills/module-logo/GUIDE.md` and `test_registry_amend.py` — it is writing the
+   fix. The entry was kept out of its hunks and sent by message twice instead (655871645, 655875095). Write
+   it in once those land; the text is in the asset's recheck sections and the evidence is
+   `assets/logo_amend_any_bytes/answers_0_48_69.json`.
 3. **RM756 landed and is verified on the shipped copy** (0.48.69, enricher 0.15.2, 19:38-19:42Z): a key
    the Atlas rejects records `skipped: no_credential`, `subjects: 0, findings: 0`, and the cause travels in
    the record's `detail`; the other three arms are unchanged. The liaison's CLOSED line for S285 (its trial

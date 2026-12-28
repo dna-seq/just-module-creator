@@ -3448,5 +3448,39 @@
    ],
    "target": "test"
   }
+ },
+ "registry_0_45_2_png_named_jpg": {
+  "success": false,
+  "message": "the polygon (https://module-polygon.just-dna.life) refused the amendment of test-sheep/test_clawbio_pgx_cyp2c9@0.1.7: HTTP 422: {'error': 'invalid_logo', 'errors': [\"'real_png_named.jpg' is named as a .jpg image, but its bytes do not start as one\"]}.",
+  "data": {
+   "target": "test"
+  }
+ },
+ "registry_0_45_2_png_named_txt": {
+  "success": false,
+  "message": "the polygon (https://module-polygon.just-dna.life) refused the amendment of test-sheep/test_clawbio_pgx_cyp2c9@0.1.7: HTTP 422: {'error': 'invalid_logo', 'errors': [\"logo must be one of ['jpeg', 'jpg', 'png'], got 'real_png_named.txt'\"]}.",
+  "data": {
+   "target": "test"
+  }
+ },
+ "registry_0_45_2_aligned_png": {
+  "success": true,
+  "message": "Logo replaced on test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 at the polygon (https://module-polygon.just-dna.life). No version was spent; the artifact digest is unchanged. It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot.",
+  "data": {
+   "target": "test",
+   "logo": {
+    "namespace": "test-sheep",
+    "name": "test_clawbio_pgx_cyp2c9",
+    "version": "0.1.7",
+    "logo": {
+     "name": "logo.png",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    }
+   },
+   "logo_warnings": [
+    "It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot."
+   ]
+  }
  }
 }
