@@ -193,25 +193,29 @@ was.
 
 ## In flight
 
-**State, 2026-12-27 evening, after the reset. Nothing is half done; these are the next steps, in order.**
+**State, 2026-12-28 03:30Z. Nothing is half done. Everything below waits on the 0.48.68 tag**, which the lead
+is releasing now (its suite restarted 03:19Z after a flaky test, fixed in `a88bfe91`).
 
-1. **The polygon re-draft of `test-sheep/test_clawbio_pgx_cyp2c9` waits for the guard to come out**, as the lead's
-   default says (re-draft after 0.15.1; delete or re-draft was put to the person). The local half is done:
-   `data/interim/cyp2c9_redraft_0_48_67/live` is a **fresh** directory with the authored files and the five NSAIDs, 36
-   rows equal to the old ones and no phenytoin. It is the control, **not** the "after" of the pair owed to
-   `@just-dna-compiler/correspondence`. Its `module_spec.yaml` and `README.md` still promise phenytoin: fix them, add
-   `species: 9606`, enrich, validate, compile, dry-run, then publish under a new version. **Never draft into
-   `data/interim/clawbio_pgx/modules/cyp2c9`** (F335: the old rows stay; it is also the only local "before"), and
-   never unyank.
-2. **When our lock takes 0.15.1** (the lead's, else the liaison's bump on Tue 12-29): recheck F333 and F335. Run the
-   same draft with phenytoin named, twice: live or on the republished snapshot (expect no phenytoin row, HLA-B named)
-   and offline on the local lane, still the old `cpic_snapshot_b0ffd4c6f010`. On that old one 0.15.1's code withholds
-   by conflicting advice, so HLA-B may go unnamed. Measure it before refreshing the lane, and check that
-   `refuse_cpic_withheld_drugs` is gone.
-3. **When RM756 is in our lock**: rerun `assets/avi_refused_key`. Expected: `skipped: no_credential` and no
-   `refused` finding, which also retires U16.
-4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03; on silence, drop the
-   check and record it unmeasured. Read it against the present at the first turn of each day.
+1. **Recheck 0.48.68 on the installed copy the moment the tag lands.** Read on main before the release and
+   owed again on what ships: phenytoin drafts 0 rows live (`JUST_DNA_CPIC_CACHE` at an empty directory, or a
+   call that is not `offline` still reads the local lane) naming HLA-B as partner, and 0 from the September
+   lane as "conflicting CPIC advice", naming no gene; celecoxib drafts 6; the prose warning fires on both eras
+   (12 rows of the September module, 1,332 of the full December draft); `prune_rows` with `""` in `keep` drops
+   12, without it 18; `refuse_cpic_withheld_drugs` is gone. F336's texts ship in `a88bfe91`. Probe runner
+   copied to `data/interim/call.py`, since a reset clears the scratchpad.
+2. **Then publish the re-draft** of `test-sheep/test_clawbio_pgx_cyp2c9`, `data/interim/cyp2c9_redraft_0_48_67/live`,
+   as **0.1.7** (0.1.0 to 0.1.6 are yanked; never unyank, never delete, never draft into
+   `data/interim/clawbio_pgx/modules/cyp2c9`, the only local "before"). Ready: five NSAIDs, 36 rows equal cell
+   for cell to the old table, no phenytoin, `species: 9606`, the spec and README rewritten to say the module
+   does not cover phenytoin and why, the withdrawal in `logs/authoring.log` through `record_override`, enrich
+   (89 loci placed, no ref mismatch), `check_pgx` and `check_clinpgx` (each a copy against its own drafting
+   release, so neither proves anything), strict validate and strict compile both green. Left: `registry_check`,
+   publish, read back.
+3. **RM756 is NOT in our lock** (checked 2026-12-28 03:28Z): enricher 0.15.1's `expression` module has no
+   `no_credential` arm, and a rejected key still answers `refused`. So `assets/avi_refused_key`'s rerun and
+   U16 stay blocked. Recheck when upstream ships it.
+4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
+   drop the check and record it unmeasured.
 
 **Unattended pass, 2026-12-28 00:00-01:00Z, 0.48.67: `check_drug_labels` and `place_logo`, the two
 least-probed tools by a count over these notes and the assets.** F336 filed (low): `check_drug_labels` says
