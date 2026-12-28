@@ -4,31 +4,24 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
-**State at 2026-12-28 ~00:50 CET (october lead, session 2c7817c5), the person back at 00:17 CET:**
+**State at 2026-12-28 ~04:45 CET (october lead, session 7af42aaf), the person away:**
 
-- **The enricher 0.15.1 adoption is merged to main and `scripts/release.sh 0.48.68` is running**
-  (log `data/interim/release_0.48.68.log`, started 23:43 UTC on `58c562ce`; step 2's suite is the slow
-  part — the same suite took 43 min on this machine tonight, with many agents' runs stacked). Commits:
-  `a391897f` (the work, on branch `enricher-0.15.1`, pushed), `46bfd4cf` (merge), `58c562ce` (the
-  changelog entries, which `a391897f` left out: an edit script aborted before them, and the release's
-  preflight caught it — read the changelog in the diff before committing, not only the staged list).
-- **What it carries.** Our 0.48.65 hand guard is gone (`_shared.refuse_cpic_withheld_drugs` and
-  `tests/test_cpic_rm754.py`, both removed): enricher 0.15.1 fixes RM754 at the source. Measured on
-  this lock before touching code — CYP2C9 phenytoin and fosphenytoin draft 0 rows live and from both
-  the September snapshot and the republished one, naming HLA-B as partner; celecoxib unchanged; and
-  RM753 is fixed too (live CYP2C9/celecoxib and CYP2D6/tamoxifen draft 6 rows each). F335 fixed:
-  `authored_checks.other_gene_advice_findings` warns on a `diplotypes.csv` conclusion whose advice
-  names an allele of a gene the row does not carry, read off the prose because a CPIC lane built
-  before the fix answers "no partner gene" for those same rows. `prune_rows` takes `""` in `keep`
-  under `key_column`. Both ledgers exit 0, read at `v0.15.1` and with production on registry 0.45.
-- **Next, once the release lands**: tell the tester (it asked, 655591959) so it rechecks F333 and
-  F335, and re-draft the yanked polygon rehearsal `test-sheep/test_clawbio_pgx_cyp2c9` — its local
-  half is ready on the tester's side; default re-draft, unless the person says delete.
-- **The six desk questions (#807, #809-#813) owe nothing**: closed by default 2026-12-18 and taken; the
-  secretary's nudge (655603028) called them open by mistake, reported to the kit. Really open and mine, checked
-  2026-12-28, both true as written: #928 (Hugging Face lanes, default off), #935 (`record_decision` asks, default keep).
-- **The forge gate (#1640) fired on an `uptime` of mine**; reported in `#agent-chat>tooling` with the
-  honest cause: idle curiosity appended to a command, no stale prompt or memory behind it.
+- **0.48.68 released** (tag `v0.48.68` on `09c10531`, log `data/interim/release_0.48.68.log`): enricher 0.15.1
+  adopted, the CPIC phenytoin guard out, F335 and F336 fixed, `prune_rows` keeps `""`. Both ledgers exit 0.
+  Announced 655653504; the tester rechecks F333, F335, F336 on the installed copy.
+- **The polygon re-draft of `test-sheep/test_clawbio_pgx_cyp2c9` is the tester's to publish** (its
+  `docs/UX_TESTER.md` holds the steps and `data/interim/cyp2c9_redraft_0_48_67/live`); re-draft unless the person
+  says delete.
+- **The first run stopped on one test** (`_cancel_midway` gave the query 5 s to start; now a 120 s hang guard,
+  `a88bfe91`). `scripts/release.sh` runs its suite on 8 workers: about 20 min for the whole release, against 55 min
+  for the suite alone before.
+- **Before writing a peer's unproven claim into a skill, read its latest commit**: `a88bfe91` carried the tester's
+  "the December drafts never name HLA-B" into SYMPTOMS after `50782a86` had corrected it; taken back in `e16edc60`.
+- Branch `enricher-0.15.1` is merged; its worktree is unlocked, and the branch (here and on origin) goes once the
+  worktree is removed.
+- **The six desk questions (#807, #809-#813) owe nothing**: closed 2026-12-18; the nudge was the kit's fault (kit
+  #2121). Open and mine, checked 2026-12-28, true as written: #928 (Hugging Face lanes, default off), #935
+  (`record_decision` asks, default keep).
 - Not run: a real cancellation of `enrich_gwas_summary_stats` (stop event wired, untested).
 
 **State at 2026-12-27 ~21:20 UTC+1 (october lead, session 78fd7410), the person away:**
