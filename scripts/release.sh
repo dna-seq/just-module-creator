@@ -7,7 +7,7 @@
 #
 #   1 preflight   on main, fast-forwarded to origin; the version files, uv.lock and the changelog
 #                 unchanged in the tree; tag vVERSION free here and on origin; [Unreleased] not empty
-#   2 suite       scripts/suite.sh, before the bump (a bump mid-run fails the manifest tests)
+#   2 suite       scripts/suite.sh on 8 workers, before the bump (a bump mid-run fails the manifest tests)
 #   3 bump        pyproject.toml and both manifests, uv lock, uv sync, the changelog's
 #                 [Unreleased] entries under "## [VERSION] — date"; one commit of those five files
 #   4 rehearsal   scripts/release_check.py, a registry_check on the polygon (one dry run)
@@ -60,7 +60,7 @@ entries=$(awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f && /^- /' docs/CHA
 ok "preflight ($current -> $version, $entries changelog entries, main at $(git rev-parse --short HEAD))"
 
 step 2 suite
-scripts/suite.sh || stop "the suite failed" "fix forward, then run this again"
+scripts/suite.sh -n 8 || stop "the suite failed" "fix forward, then run this again"
 ok "suite"
 
 step 3 bump
@@ -80,7 +80,7 @@ installed=$(uv run --no-sync python -c 'from importlib.metadata import version; 
 message="Release $version${summary:+: $summary}
 
 Seat: just-module-creator/lead
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git commit -q --only -m "$message" -- "${files[@]}" || stop "the bump commit failed" "git checkout -- ${files[*]}"
 ok "bump $(git rev-parse --short HEAD)"
 
