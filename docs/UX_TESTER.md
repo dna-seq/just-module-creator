@@ -197,6 +197,12 @@ was.
 half done, the tree is clean, everything is pushed.** **october shuts down again tomorrow, 2026-12-29 at
 07:50 CET, for the second cut**; this section is the state to resume from.
 
+**0.48.69 shipped at 20:2x CET and F337's fix is verified on the shipped copy**: junk bytes are refused
+before any request whatever the name, and the changelog passed in the same call stays unsent (the card's
+`updated_at` and empty changelog prove it). The recheck is appended to `assets/logo_amend_any_bytes` with
+its own answers file, and it found **F340** — the warning that names the repair for a name/bytes mismatch
+reaches only the author whose call succeeded.
+
 **Done since the restart**: the logo probe (F337 — any file reaches a published card through
 `registry_amend_version(logo_path=…)`; and there is no logo size limit at all), asset
 `assets/logo_amend_any_bytes`; the lead has since fixed F337 on main (`8ecf9931`, not released). Then the
@@ -213,8 +219,10 @@ person (`403 insufficient_capability` on a namespace the account does not own, a
    and the rehearsal namespace `test-sheep` is renameable with its alias kept), a served-bytes read-back of a
    logo, which no tool of ours performs, and `org_funding_url` on a card, which needs a module published under
    an org-owned namespace — see the asset's "Seen, not filed" for why today's run could not reach it.
-2. **F337's fix is not testable here yet**: it is on main, in no release. Rerun `assets/logo_amend_any_bytes`
-   against the installed copy once 0.48.69 ships (it waits on the 0.15.2 bump).
+2. **F340 is found and not yet in `dogfooding.md`**: the lead was mid-fix on F338/F339 in this shared
+   clone (`dogfooding.md`, `previous_issues.md`, `registry.py` all dirty at 20:35 CET), so the entry was
+   kept out of its way and sent to the lead by message instead. Write it in once those hunks land. The
+   text is in the asset's recheck section, and the evidence is `assets/logo_amend_any_bytes/answers_0_48_69.json`.
 3. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no
    `no_credential` arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16
    stay blocked; recheck when upstream ships it.

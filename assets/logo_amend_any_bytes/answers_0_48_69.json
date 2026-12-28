@@ -1,0 +1,3452 @@
+{
+ "card_before": {
+  "success": true,
+  "message": "test-sheep/test_clawbio_pgx_cyp2c9",
+  "data": {
+   "namespace": "test-sheep",
+   "name": "test_clawbio_pgx_cyp2c9",
+   "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+   "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+   "short_description": null,
+   "icon": "pills",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "logo_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/files/logo.png",
+   "latest_version": "0.1.7",
+   "genome_build": "GRCh38",
+   "species": {
+    "species": 9606,
+    "name": null,
+    "source": "stated"
+   },
+   "license": "CC-BY-SA-4.0",
+   "owner": "sheep",
+   "stats": {
+    "variant_count": 0,
+    "study_count": 0,
+    "gene_count": 1,
+    "genes": [
+     "CYP2C9"
+    ],
+    "categories": [],
+    "clinvar_count": 0,
+    "pathogenic_count": 0,
+    "benign_count": 0,
+    "clin_sig_variant_counts": {
+     "affects": 0,
+     "association": 0,
+     "benign": 0,
+     "conflicting": 0,
+     "drug_response": 0,
+     "likely_benign": 0,
+     "likely_pathogenic": 0,
+     "not_provided": 0,
+     "other": 0,
+     "pathogenic": 0,
+     "protective": 0,
+     "risk_factor": 0,
+     "uncertain_significance": 0
+    }
+   },
+   "downloads": 55,
+   "stars": 0,
+   "views": 20,
+   "created_at": "2026-09-20T14:47:48Z",
+   "updated_at": "2026-12-28T03:44:43Z",
+   "starred_by_me": false,
+   "featured": false,
+   "review_count": 0,
+   "avg_rating": null,
+   "curated": false,
+   "author_funding_url": null,
+   "org_funding_url": null,
+   "resolution": {
+    "mode": null,
+    "fully_resolved": true,
+    "trusted": true,
+    "vrs_alleles": 143,
+    "vrs_alleles_identified": 133,
+    "vrs_complete": false,
+    "resolution_subjects": 0,
+    "positional_rows": 93,
+    "positional_rows_placed": 93,
+    "expanded_keys": null,
+    "expanded_rows": null,
+    "sources": [
+     "authored",
+     "cache"
+    ],
+    "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+   },
+   "licensing": {
+    "commercial_use": false,
+    "redistribution": true,
+    "share_alike_layers": [
+     "annotation"
+    ],
+    "noncommercial_layers": [
+     "annotation"
+    ],
+    "nonredistributable_layers": [],
+    "unknown_terms_sources": [],
+    "licenses": [
+     "Apache-2.0",
+     "CC-BY-SA-4.0",
+     "CC0-1.0",
+     "public-domain"
+    ],
+    "attributions": [
+     "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+     "CPIC (https://cpicpgx.org), part of ClinPGx",
+     "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+     "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+     "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+     "Ensembl (https://www.ensembl.org)",
+     "PharmVar (https://www.pharmvar.org)",
+     "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+    ],
+    "declared_uses": [
+     "non_commercial",
+     "unstated"
+    ]
+   },
+   "facts": {
+    "gene_validity": false,
+    "clinical_assertions": false,
+    "gwas_effects": false,
+    "frequencies": false,
+    "weighting_declared": true
+   },
+   "readme": "# TEST — CYP2C9 pharmacogenomics, at ClawBio panel scope\n\nA polygon rehearsal, one of thirteen built on 2026-09-20 to test whether the just-dna toolchain can\nexpress each gene of ClawBio's `pharmgx-reporter` skill (`github.com/ClawBio/ClawBio`, commit\n`a6078a8c`, `skills/pharmgx-reporter/pharmgx_reporter.py`) as a module. Nothing here is transcribed\nfrom ClawBio: every haplotype, allele-function and diplotype row is drafted from the CPIC snapshot `cpic_snapshot_b0ffd4c6f010` through `draft_from_cpic`, and every `pharm_variants.csv` row from the ClinPGx snapshot `clinpgx_2026-08-05` through `draft_from_clinpgx`. ClawBio's panel only sets the **scope** — rs1799853 (`*2`) and rs1057910 (`*3`), so `alleles=[\"*1\",\"*2\",\"*3\"]`: 6 of CPIC's 2,850 CYP2C9 diplotypes.\nA CYP2C9 module meant for use rather than comparison would not narrow itself this way.\n\n## What ClawBio's report says, and where it is here\n\nClawBio lists eight CYP2C9 drugs. Five carry a CPIC recommendation keyed on CYP2C9 alone and are drafted as\ndrug rows in `diplotypes.csv`: celecoxib, flurbiprofen, piroxicam, meloxicam, ibuprofen.\n\n**Phenytoin is not covered, on purpose.** CPIC keys its phenytoin advice on CYP2C9 and HLA-B together, and says\nnot to use the drug for carriers of HLA-B\\*15:02. No table here holds advice for a pair of genes, so a row on\nCYP2C9 alone would leave that warning out. Earlier versions of this module carried 12 such rows; they were\nwithdrawn. Do not read the absence of phenytoin as \"no adjustment needed\".\n\n**Diclofenac** has no CPIC row; ClinPGx's level-3 annotation at rs1057910 lands in\n`pharm_variants.csv` (three genotype rows). **Naproxen** is absent: its ClinPGx annotations are keyed\non star-allele subjects or on rs780801862, outside the panel.\n\nClawBio does not carry warfarin here; CPIC's warfarin guideline is a dosing algorithm over CYP2C9 and\nVKORC1 and has no phenotype-keyed row anywhere in the snapshot.\n\n## What was checked\n\nRe-drafted and re-checked on 2026-12-28, without the phenytoin rows.\n\n- `enrich_module` placed all 89 loci and compared the reference base at each: no mismatch. 133 of 143 alleles\n  carry a VRS id; the other 10 have no ALT recorded. For two haplotype sites (rs1304490498, rs9332131) it left\n  undecided whether CPIC's coordinate and dbSNP's name the same event.\n- `check_pgx` compared the three allele functions with PharmVar, and none differs. The CPIC side is a copy of the\n  drafter's own values, so its agreement proves nothing.\n- `check_clinpgx` compared the three `pharm_variants.csv` evidence levels with the ClinPGx release they were\n  drafted from, so that agreement proves nothing either.\n\n## Licence\n\nCPIC and ClinPGx data are CC BY-SA 4.0 with a no-sale clause; `licensing.csv` records\n`declared_use = non_commercial` per source. This module may not be sold. The redistribution axis is\nrecorded and not gated by the compile step.\n",
+   "versions": [
+    {
+     "version": "0.1.0",
+     "artifact_digest": "sha256:599f4abaece1aa4e4b2d177de5b887fa923607ff5542d59a3cce815ca60b1914",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 89,
+      "vrs_alleles_identified": 2,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:e804a9fc3a9cb8271cdb0ac49c2890e3978fd7c47abe44fc9ecf7ca85b1ad3f0"
+     },
+     "downloads": 0,
+     "created_at": "2026-09-20T14:47:48Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.0/manifest",
+     "toolchain": null,
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.1",
+     "artifact_digest": "sha256:89fe30f9ffc7bbad85eee0a780603a1f9d71b547ebc70acccf2ec175254ba84a",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 130,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 27,
+     "created_at": "2026-11-07T13:37:04Z",
+     "changelog": "Automated upgrade of 0.1.0: recompiled to the current contract (compiled under 0.7.0, this server compiles with 0.8.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM363 corrected studies.csv,haplotypes.csv,pharm_variants.csv,heteroplasmy.csv:chrom; RM363 corrected studies.parquet,haplotypes.parquet,pharm_variants.parquet,heteroplasmy.parquet; RM361 corrected haplotypes.parquet).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; re-asked subjects that answer differently: 75 gained_allele, 2 undecided. 2 of them were read and accepted by the operator before publishing.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.1/manifest",
+     "toolchain": {
+      "polars": "2.1.0",
+      "python": "3.13.13"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.2",
+     "artifact_digest": "sha256:8bd2b62e695edd250ca888c201b288fea6a99bbf86c2c759416f0ec9f9ae3e7f",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-12T12:36:23Z",
+     "changelog": "Automated upgrade of 0.1.1: recompiled to the current contract (compiled under 0.8.0, this server compiles with 0.10.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.2/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": true
+    },
+    {
+     "version": "0.1.3",
+     "artifact_digest": "sha256:1bae14d4d670d27dfabda4b792a2db41370f392d337e08ccfaed4748c4907e05",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 8,
+     "created_at": "2026-12-13T16:38:53Z",
+     "changelog": "Automated upgrade of 0.1.2: recompiled to the current contract (compiled under 0.10.0, this server compiles with 0.11.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.3/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.4",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-21T14:48:21Z",
+     "changelog": "Automated upgrade of 0.1.3: recompiled to the current contract (compiled under 0.11.0, this server compiles with 0.12.1): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.4/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.5",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 1,
+     "created_at": "2026-12-23T20:18:16Z",
+     "changelog": "Automated upgrade of 0.1.4: recompiled to the current contract (compiled under 0.12.1, this server compiles with 0.13.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM545 corrected content_signature).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.5/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.6",
+     "artifact_digest": "sha256:fcd55196d184973f30e3b7efbdfe5fb4251e4f00298a5caa15139c462509444b",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "genome_build"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 19,
+     "created_at": "2026-12-25T23:14:50Z",
+     "changelog": "Automated upgrade of 0.1.5: recompiled to the current contract (compiled under 0.13.0, this server compiles with 0.14.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.6/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.7",
+     "artifact_digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "stated"
+     },
+     "compile_success": true,
+     "yanked": false,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-28T03:44:43Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    }
+   ],
+   "latest_manifest": {
+    "manifest_version": "1.0",
+    "schema_version": "1.0",
+    "identity": {
+     "namespace": "test-sheep",
+     "name": "test_clawbio_pgx_cyp2c9",
+     "version": "0.1.7",
+     "version_coerced_from": null,
+     "canonical_id": "test-sheep/test_clawbio_pgx_cyp2c9@0.1.7"
+    },
+    "display": {
+     "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+     "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+     "report_title": "TEST — CYP2C9 (ClawBio panel scope)",
+     "icon": "pills",
+     "icon_set": "fomantic",
+     "color": "#6435c9"
+    },
+    "genome_build": "GRCh38",
+    "species": 9606,
+    "species_name": null,
+    "curator": "claude-fable-5-1",
+    "method": "expert-panel",
+    "license": "CC-BY-SA-4.0",
+    "authority_precedence": [],
+    "weighting": {
+     "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+     "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+     "note": null
+    },
+    "tier_scale": null,
+    "scoring": null,
+    "meta_selectors": null,
+    "owner": "sheep",
+    "authors": [],
+    "authorship": [
+     {
+      "who": "claude-fable-5-1",
+      "role": "created",
+      "kind": [
+       "ai",
+       "agent"
+      ],
+      "at": "2026-09-20"
+     }
+    ],
+    "created_at": null,
+    "published_at": "2026-12-28T03:44:43Z",
+    "stats": {
+     "variant_count": 0,
+     "weights_rows": 0,
+     "study_count": 0,
+     "gene_count": 1,
+     "genes": [
+      "CYP2C9"
+     ],
+     "categories": [],
+     "clinvar_count": 0,
+     "pathogenic_count": 0,
+     "benign_count": 0,
+     "clin_sig_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     },
+     "clin_sig_variant_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     }
+    },
+    "compilation": {
+     "compile_success": true,
+     "compiled_by": "marketplace-server",
+     "compiler_version": "just-dna-compiler 0.15.0",
+     "ensembl_reference": "just-dna-seq/ensembl_variations_split",
+     "compiled_at": "2026-12-28T03:44:43Z",
+     "warnings": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele",
+      "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73).",
+      "haplotypes.csv: CYP2C9: 1 site(s) with null ref (spelling recorded as undecided) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94942213 rs1304490498 (2 of 3)",
+      "haplotypes.csv: 2 row(s) authored a coordinate the resolution table spells another way, and the enricher recorded whether the two are one event as undecided; they are left exactly as authored — e.g. rs1304490498: authored start=94942213 and the resolution table's start=94942205 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus; rs9332131: authored start=94949283 and the resolution table's start=94949281 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus. Undecided means the run read no reference sequence (re-derive online: `just-dna-enricher enrich --rederive`), or the authored start lies inside the event but at no VCF anchor of it (an HGVS-style position: author the VCF POS)."
+     ],
+     "carried": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele"
+     ],
+     "warnings_summary": {
+      "haplotype_site_without_ref": 1,
+      "module_not_closed": 1,
+      "positional_identity_contradicted": 1,
+      "vrs_coverage_incomplete": 2,
+      "vrs_id_unverifiable": 3
+     },
+     "dropped_rows": {},
+     "resolution_misses": {},
+     "resolution_mode": null,
+     "fully_resolved": true,
+     "resolution_subjects": 0,
+     "expanded_keys": null,
+     "expanded_rows": null,
+     "resolution_signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204",
+     "resolution_sources": [
+      "authored",
+      "cache"
+     ],
+     "vrs_alleles": 143,
+     "vrs_alleles_identified": 133,
+     "diplotype_pairs": {
+      "cyp2c9": {
+       "total": 6,
+       "placeable": 1
+      }
+     },
+     "diplotype_ambiguities": {},
+     "vrs_version": "2.0",
+     "positional_rows": 93,
+     "positional_rows_placed": 93,
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     }
+    },
+    "frequency": null,
+    "gene_metrics": null,
+    "gene_validity": null,
+    "clinical_assertions": null,
+    "gwas_summary_stats": null,
+    "gwas_effects": null,
+    "expression_effects": null,
+    "locus_to_gene": null,
+    "colocalisations": null,
+    "consequences": null,
+    "ld_pairs": null,
+    "literature": null,
+    "clin_sig_concordance": null,
+    "sources": {
+     "signature": "sha256:9ba694faa732b490a82e35ecac6aaa264f4707ae89047290e989fe86510c3187",
+     "sources": [
+      "clinpgx",
+      "clinvar",
+      "clinvar_gkm",
+      "cpic",
+      "cpic_definitions",
+      "dbsnp",
+      "ensembl",
+      "pharmvar"
+     ],
+     "layers": [
+      "annotation",
+      "resolution"
+     ],
+     "licenses": [
+      "Apache-2.0",
+      "CC-BY-SA-4.0",
+      "CC0-1.0",
+      "public-domain"
+     ],
+     "attributions": [
+      "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+      "CPIC (https://cpicpgx.org), part of ClinPGx",
+      "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+      "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+      "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+      "Ensembl (https://www.ensembl.org)",
+      "PharmVar (https://www.pharmvar.org)",
+      "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+     ],
+     "notices": [
+      "CC0 covers ClinGen's contribution (the code and this published transformation) only. It adds no restriction, and it cannot grant rights that NCBI or ClinVar's submitters hold. ClinVar's disclaimer applies: the information is not intended for direct diagnostic use or medical decision-making without review by a genetics professional. ClinVar-GKM is not an NCBI, NLM or NIH product and is not endorsed by them.",
+      "CPIC allele definitions include updates from PharmVar. Retain PharmVar's research-only, ShareAlike and no-sale restrictions until CPIC's CC0 coverage is clarified.",
+      "ShareAlike; CPIC/ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; research use only, not for sale as a commercial item; not intended for direct diagnostic use or medical decision-making.",
+      "US-government work, no copyright asserted. NCBI asks that ClinVar be cited and states the records are submitter assertions, not a clinical diagnosis.",
+      "US-government work, no copyright asserted. NCBI asks that dbSNP be cited."
+     ],
+     "share_alike_layers": [
+      "annotation"
+     ],
+     "noncommercial_layers": [
+      "annotation"
+     ],
+     "unknown_terms_sources": [],
+     "nonredistributable_layers": [],
+     "declared_uses": [
+      "non_commercial",
+      "unstated"
+     ],
+     "commercial_use": false,
+     "redistribution": true,
+     "row_count": 8
+    },
+    "verification": {
+     "signature": "sha256:cba4180b726c2001158282c7f65a33b7ee86b051505cd8b97b6c6a2b4fd28321",
+     "module_hash": "sha256:8e0f8f4e6e5e99c77c29ea46f5e191ac528443b777d2103d368ab98ade942d5b",
+     "producer": "just-dna-enricher 0.15.1",
+     "produced_at": "2026-12-28T03:44:41Z",
+     "closure": null,
+     "checks": [
+      {
+       "check": "clinical_significance",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": null,
+       "source": "clinvar",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "clinvar",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "dataset_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "recorded_source",
+       "witness_source": "recorded_source",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "evidence_status_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+       "source": "civic",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "civic",
+       "witness_source": "civic",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "genome_build_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "offline",
+       "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+       "source": "ensembl-grch37",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl-grch37",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "placement_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "reporting_source",
+       "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "published_refutation",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": null,
+       "detail": "no authored direction sits beside a published refutation (basis accepted)",
+       "source": "civic",
+       "release": "civic_01-Dec-2026",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "civic",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "reference_allele",
+       "subjects": 89,
+       "findings": 0,
+       "skipped": null,
+       "detail": null,
+       "source": "fasta",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "fasta",
+       "independence": "independent",
+       "undecided": null,
+       "missing_ref_count": 0,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_coordinate_agreement",
+       "subjects": 76,
+       "findings": 0,
+       "skipped": null,
+       "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+       "source": "ensembl",
+       "release": "ensembl-variation-2026_07_13-vep116.0",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl",
+       "independence": "independent",
+       "undecided": 1,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": "dbsnp",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "dbsnp",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      }
+     ]
+    },
+    "inputs": [
+     {
+      "name": "module_spec.yaml",
+      "sha256": "sha256:12162de29611a3836edc454178650c0387ca783981159139e65268d6830f74f4",
+      "size": 847
+     },
+     {
+      "name": "haplotypes.csv",
+      "sha256": "sha256:e7e55c89e0d2f894624a52cf5cbc95c471d40a1977979e3312cd27d32d1d1611",
+      "size": 3449
+     },
+     {
+      "name": "allele_function.csv",
+      "sha256": "sha256:edbc52344575cb5c66b839e676093be00e22974d9839ceb47225eb71c2b0d002",
+      "size": 132
+     },
+     {
+      "name": "diplotypes.csv",
+      "sha256": "sha256:8274f0bad5b6a0d0475eba9767bd49b37a61979de74fd61afeb5021788bf034c",
+      "size": 18976
+     },
+     {
+      "name": "pharm_variants.csv",
+      "sha256": "sha256:e757ddcaa8fe19cb65131c62515db31a71999abfe1f10627a5128933a85b23d5",
+      "size": 1731
+     }
+    ],
+    "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+    "artifact": {
+     "digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "files": [
+      {
+       "name": "haplotypes.parquet",
+       "sha256": "sha256:60f833ca9ab23818cee4b40763c16500a746d7049db5c69a5eaa0394af626fb3",
+       "size": 24539
+      },
+      {
+       "name": "allele_function.parquet",
+       "sha256": "sha256:27801b8a5d4bcc7b9165577f523a227d170e32e537c32bcc7723a612466b76bb",
+       "size": 3353
+      },
+      {
+       "name": "diplotypes.parquet",
+       "sha256": "sha256:ee5870fdbcf321c8db66b8fca57eb2ada9148b2686ed808b082b8b2b8156b4cc",
+       "size": 7001
+      },
+      {
+       "name": "pharm_variants.parquet",
+       "sha256": "sha256:db4234ffc147181f6d7719ba70b61ca41b8f2256f5d90715831c29b167e90b1d",
+       "size": 17554
+      },
+      {
+       "name": "sources.parquet",
+       "sha256": "sha256:95450e1bb222021c22738d6d360dfd041df5a7a1ce80a15efcee3af738f01437",
+       "size": 9500
+      }
+     ]
+    },
+    "logs": [
+     {
+      "name": "logs/authoring.log",
+      "sha256": "sha256:108f00fbcaa585ad57beef89357cb55c34c1e20e86e5a081523946bf2c9955b6",
+      "size": 357
+     }
+    ],
+    "derived": [
+     {
+      "name": "resolution.csv",
+      "sha256": "sha256:f6d885884457ceea67c34e2b058a7875b933db8414c6ebe35ae86f04fc7c01e3",
+      "size": 19950
+     },
+     {
+      "name": "verification.json",
+      "sha256": "sha256:cc2bea69d977d42f54f1938a0fde80c0c3189a8bac5787f5c84b218ffee8de7d",
+      "size": 5104
+     },
+     {
+      "name": "licensing.csv",
+      "sha256": "sha256:652a135be2b637958070c2b2894270a47138a85b5afa7dc8b2104d8da1fe82d8",
+      "size": 3255
+     }
+    ],
+    "provenance": {
+     "generator": "just-module-creator",
+     "model": null,
+     "agent_version": null,
+     "item_count": 1,
+     "file": "provenance.json",
+     "sha256": "sha256:8cb82fd6d3fc318da43486fae2ad0c987d1b9cf10a55dc23bb3c3d5195b084be"
+    },
+    "panel": null,
+    "panel_provenance": null,
+    "logo": {
+     "name": "logo.png",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    },
+    "readme": {
+     "name": "README.md",
+     "sha256": "sha256:7b50880f46eac415566279d1d907baca12b966a693860729348b49b98eacfd7f",
+     "size": 2894
+    },
+    "signature": null
+   },
+   "verification": {
+    "closed": false,
+    "closed_at": null,
+    "closed_by": null,
+    "producer": "just-dna-enricher 0.15.1",
+    "produced_at": "2026-12-28T03:44:41Z",
+    "checks": [
+     {
+      "check": "clinical_significance",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": null,
+      "source": "clinvar",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "clinvar",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "dataset_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "recorded_source",
+      "witness_source": "recorded_source",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "evidence_status_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+      "source": "civic",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "civic",
+      "witness_source": "civic",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "genome_build_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "offline",
+      "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+      "source": "ensembl-grch37",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl-grch37",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "placement_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "reporting_source",
+      "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "published_refutation",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": null,
+      "detail": "no authored direction sits beside a published refutation (basis accepted)",
+      "source": "civic",
+      "release": "civic_01-Dec-2026",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "civic",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "reference_allele",
+      "subjects": 89,
+      "findings": 0,
+      "skipped": null,
+      "detail": null,
+      "source": "fasta",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "fasta",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": 0,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_coordinate_agreement",
+      "subjects": 76,
+      "findings": 0,
+      "skipped": null,
+      "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+      "source": "ensembl",
+      "release": "ensembl-variation-2026_07_13-vep116.0",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl",
+      "independence": "independent",
+      "undecided": 1,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": "dbsnp",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "dbsnp",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     }
+    ]
+   },
+   "weighting": {
+    "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+    "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+    "note": null
+   },
+   "clin_sig_concordance": null,
+   "authority_precedence": [],
+   "gwas_effects": null,
+   "drafted_from": [
+    {
+     "source": "clinpgx",
+     "dataset": "clinpgx_2026-08-05"
+    },
+    {
+     "source": "cpic",
+     "dataset": "cpic_snapshot_b0ffd4c6f010"
+    },
+    {
+     "source": "cpic_definitions",
+     "dataset": null
+    },
+    {
+     "source": "pharmvar",
+     "dataset": "pharmvar_snapshot_56d4125c2ce4"
+    }
+   ],
+   "target": "test"
+  }
+ },
+ "amend_junk_bytes_named_png": {
+  "raw_text": "The bytes are not an image format a logo can be, not a PNG or a JPEG. Nothing was sent; the card is unchanged."
+ },
+ "amend_junk_bytes_named_txt": {
+  "raw_text": "The bytes are not an image format a logo can be, not a PNG or a JPEG. Nothing was sent; the card is unchanged."
+ },
+ "card_after_both_refusals": {
+  "success": true,
+  "message": "test-sheep/test_clawbio_pgx_cyp2c9",
+  "data": {
+   "namespace": "test-sheep",
+   "name": "test_clawbio_pgx_cyp2c9",
+   "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+   "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+   "short_description": null,
+   "icon": "pills",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "logo_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/files/logo.png",
+   "latest_version": "0.1.7",
+   "genome_build": "GRCh38",
+   "species": {
+    "species": 9606,
+    "name": null,
+    "source": "stated"
+   },
+   "license": "CC-BY-SA-4.0",
+   "owner": "sheep",
+   "stats": {
+    "variant_count": 0,
+    "study_count": 0,
+    "gene_count": 1,
+    "genes": [
+     "CYP2C9"
+    ],
+    "categories": [],
+    "clinvar_count": 0,
+    "pathogenic_count": 0,
+    "benign_count": 0,
+    "clin_sig_variant_counts": {
+     "affects": 0,
+     "association": 0,
+     "benign": 0,
+     "conflicting": 0,
+     "drug_response": 0,
+     "likely_benign": 0,
+     "likely_pathogenic": 0,
+     "not_provided": 0,
+     "other": 0,
+     "pathogenic": 0,
+     "protective": 0,
+     "risk_factor": 0,
+     "uncertain_significance": 0
+    }
+   },
+   "downloads": 55,
+   "stars": 0,
+   "views": 21,
+   "created_at": "2026-09-20T14:47:48Z",
+   "updated_at": "2026-12-28T03:44:43Z",
+   "starred_by_me": false,
+   "featured": false,
+   "review_count": 0,
+   "avg_rating": null,
+   "curated": false,
+   "author_funding_url": null,
+   "org_funding_url": null,
+   "resolution": {
+    "mode": null,
+    "fully_resolved": true,
+    "trusted": true,
+    "vrs_alleles": 143,
+    "vrs_alleles_identified": 133,
+    "vrs_complete": false,
+    "resolution_subjects": 0,
+    "positional_rows": 93,
+    "positional_rows_placed": 93,
+    "expanded_keys": null,
+    "expanded_rows": null,
+    "sources": [
+     "authored",
+     "cache"
+    ],
+    "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+   },
+   "licensing": {
+    "commercial_use": false,
+    "redistribution": true,
+    "share_alike_layers": [
+     "annotation"
+    ],
+    "noncommercial_layers": [
+     "annotation"
+    ],
+    "nonredistributable_layers": [],
+    "unknown_terms_sources": [],
+    "licenses": [
+     "Apache-2.0",
+     "CC-BY-SA-4.0",
+     "CC0-1.0",
+     "public-domain"
+    ],
+    "attributions": [
+     "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+     "CPIC (https://cpicpgx.org), part of ClinPGx",
+     "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+     "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+     "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+     "Ensembl (https://www.ensembl.org)",
+     "PharmVar (https://www.pharmvar.org)",
+     "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+    ],
+    "declared_uses": [
+     "non_commercial",
+     "unstated"
+    ]
+   },
+   "facts": {
+    "gene_validity": false,
+    "clinical_assertions": false,
+    "gwas_effects": false,
+    "frequencies": false,
+    "weighting_declared": true
+   },
+   "readme": "# TEST — CYP2C9 pharmacogenomics, at ClawBio panel scope\n\nA polygon rehearsal, one of thirteen built on 2026-09-20 to test whether the just-dna toolchain can\nexpress each gene of ClawBio's `pharmgx-reporter` skill (`github.com/ClawBio/ClawBio`, commit\n`a6078a8c`, `skills/pharmgx-reporter/pharmgx_reporter.py`) as a module. Nothing here is transcribed\nfrom ClawBio: every haplotype, allele-function and diplotype row is drafted from the CPIC snapshot `cpic_snapshot_b0ffd4c6f010` through `draft_from_cpic`, and every `pharm_variants.csv` row from the ClinPGx snapshot `clinpgx_2026-08-05` through `draft_from_clinpgx`. ClawBio's panel only sets the **scope** — rs1799853 (`*2`) and rs1057910 (`*3`), so `alleles=[\"*1\",\"*2\",\"*3\"]`: 6 of CPIC's 2,850 CYP2C9 diplotypes.\nA CYP2C9 module meant for use rather than comparison would not narrow itself this way.\n\n## What ClawBio's report says, and where it is here\n\nClawBio lists eight CYP2C9 drugs. Five carry a CPIC recommendation keyed on CYP2C9 alone and are drafted as\ndrug rows in `diplotypes.csv`: celecoxib, flurbiprofen, piroxicam, meloxicam, ibuprofen.\n\n**Phenytoin is not covered, on purpose.** CPIC keys its phenytoin advice on CYP2C9 and HLA-B together, and says\nnot to use the drug for carriers of HLA-B\\*15:02. No table here holds advice for a pair of genes, so a row on\nCYP2C9 alone would leave that warning out. Earlier versions of this module carried 12 such rows; they were\nwithdrawn. Do not read the absence of phenytoin as \"no adjustment needed\".\n\n**Diclofenac** has no CPIC row; ClinPGx's level-3 annotation at rs1057910 lands in\n`pharm_variants.csv` (three genotype rows). **Naproxen** is absent: its ClinPGx annotations are keyed\non star-allele subjects or on rs780801862, outside the panel.\n\nClawBio does not carry warfarin here; CPIC's warfarin guideline is a dosing algorithm over CYP2C9 and\nVKORC1 and has no phenotype-keyed row anywhere in the snapshot.\n\n## What was checked\n\nRe-drafted and re-checked on 2026-12-28, without the phenytoin rows.\n\n- `enrich_module` placed all 89 loci and compared the reference base at each: no mismatch. 133 of 143 alleles\n  carry a VRS id; the other 10 have no ALT recorded. For two haplotype sites (rs1304490498, rs9332131) it left\n  undecided whether CPIC's coordinate and dbSNP's name the same event.\n- `check_pgx` compared the three allele functions with PharmVar, and none differs. The CPIC side is a copy of the\n  drafter's own values, so its agreement proves nothing.\n- `check_clinpgx` compared the three `pharm_variants.csv` evidence levels with the ClinPGx release they were\n  drafted from, so that agreement proves nothing either.\n\n## Licence\n\nCPIC and ClinPGx data are CC BY-SA 4.0 with a no-sale clause; `licensing.csv` records\n`declared_use = non_commercial` per source. This module may not be sold. The redistribution axis is\nrecorded and not gated by the compile step.\n",
+   "versions": [
+    {
+     "version": "0.1.0",
+     "artifact_digest": "sha256:599f4abaece1aa4e4b2d177de5b887fa923607ff5542d59a3cce815ca60b1914",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 89,
+      "vrs_alleles_identified": 2,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:e804a9fc3a9cb8271cdb0ac49c2890e3978fd7c47abe44fc9ecf7ca85b1ad3f0"
+     },
+     "downloads": 0,
+     "created_at": "2026-09-20T14:47:48Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.0/manifest",
+     "toolchain": null,
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.1",
+     "artifact_digest": "sha256:89fe30f9ffc7bbad85eee0a780603a1f9d71b547ebc70acccf2ec175254ba84a",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 130,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 27,
+     "created_at": "2026-11-07T13:37:04Z",
+     "changelog": "Automated upgrade of 0.1.0: recompiled to the current contract (compiled under 0.7.0, this server compiles with 0.8.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM363 corrected studies.csv,haplotypes.csv,pharm_variants.csv,heteroplasmy.csv:chrom; RM363 corrected studies.parquet,haplotypes.parquet,pharm_variants.parquet,heteroplasmy.parquet; RM361 corrected haplotypes.parquet).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; re-asked subjects that answer differently: 75 gained_allele, 2 undecided. 2 of them were read and accepted by the operator before publishing.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.1/manifest",
+     "toolchain": {
+      "polars": "2.1.0",
+      "python": "3.13.13"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.2",
+     "artifact_digest": "sha256:8bd2b62e695edd250ca888c201b288fea6a99bbf86c2c759416f0ec9f9ae3e7f",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-12T12:36:23Z",
+     "changelog": "Automated upgrade of 0.1.1: recompiled to the current contract (compiled under 0.8.0, this server compiles with 0.10.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.2/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": true
+    },
+    {
+     "version": "0.1.3",
+     "artifact_digest": "sha256:1bae14d4d670d27dfabda4b792a2db41370f392d337e08ccfaed4748c4907e05",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 8,
+     "created_at": "2026-12-13T16:38:53Z",
+     "changelog": "Automated upgrade of 0.1.2: recompiled to the current contract (compiled under 0.10.0, this server compiles with 0.11.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.3/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.4",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-21T14:48:21Z",
+     "changelog": "Automated upgrade of 0.1.3: recompiled to the current contract (compiled under 0.11.0, this server compiles with 0.12.1): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.4/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.5",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 1,
+     "created_at": "2026-12-23T20:18:16Z",
+     "changelog": "Automated upgrade of 0.1.4: recompiled to the current contract (compiled under 0.12.1, this server compiles with 0.13.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM545 corrected content_signature).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.5/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.6",
+     "artifact_digest": "sha256:fcd55196d184973f30e3b7efbdfe5fb4251e4f00298a5caa15139c462509444b",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "genome_build"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 19,
+     "created_at": "2026-12-25T23:14:50Z",
+     "changelog": "Automated upgrade of 0.1.5: recompiled to the current contract (compiled under 0.13.0, this server compiles with 0.14.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.6/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.7",
+     "artifact_digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "stated"
+     },
+     "compile_success": true,
+     "yanked": false,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-28T03:44:43Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    }
+   ],
+   "latest_manifest": {
+    "manifest_version": "1.0",
+    "schema_version": "1.0",
+    "identity": {
+     "namespace": "test-sheep",
+     "name": "test_clawbio_pgx_cyp2c9",
+     "version": "0.1.7",
+     "version_coerced_from": null,
+     "canonical_id": "test-sheep/test_clawbio_pgx_cyp2c9@0.1.7"
+    },
+    "display": {
+     "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+     "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+     "report_title": "TEST — CYP2C9 (ClawBio panel scope)",
+     "icon": "pills",
+     "icon_set": "fomantic",
+     "color": "#6435c9"
+    },
+    "genome_build": "GRCh38",
+    "species": 9606,
+    "species_name": null,
+    "curator": "claude-fable-5-1",
+    "method": "expert-panel",
+    "license": "CC-BY-SA-4.0",
+    "authority_precedence": [],
+    "weighting": {
+     "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+     "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+     "note": null
+    },
+    "tier_scale": null,
+    "scoring": null,
+    "meta_selectors": null,
+    "owner": "sheep",
+    "authors": [],
+    "authorship": [
+     {
+      "who": "claude-fable-5-1",
+      "role": "created",
+      "kind": [
+       "ai",
+       "agent"
+      ],
+      "at": "2026-09-20"
+     }
+    ],
+    "created_at": null,
+    "published_at": "2026-12-28T03:44:43Z",
+    "stats": {
+     "variant_count": 0,
+     "weights_rows": 0,
+     "study_count": 0,
+     "gene_count": 1,
+     "genes": [
+      "CYP2C9"
+     ],
+     "categories": [],
+     "clinvar_count": 0,
+     "pathogenic_count": 0,
+     "benign_count": 0,
+     "clin_sig_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     },
+     "clin_sig_variant_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     }
+    },
+    "compilation": {
+     "compile_success": true,
+     "compiled_by": "marketplace-server",
+     "compiler_version": "just-dna-compiler 0.15.0",
+     "ensembl_reference": "just-dna-seq/ensembl_variations_split",
+     "compiled_at": "2026-12-28T03:44:43Z",
+     "warnings": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele",
+      "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73).",
+      "haplotypes.csv: CYP2C9: 1 site(s) with null ref (spelling recorded as undecided) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94942213 rs1304490498 (2 of 3)",
+      "haplotypes.csv: 2 row(s) authored a coordinate the resolution table spells another way, and the enricher recorded whether the two are one event as undecided; they are left exactly as authored — e.g. rs1304490498: authored start=94942213 and the resolution table's start=94942205 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus; rs9332131: authored start=94949283 and the resolution table's start=94949281 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus. Undecided means the run read no reference sequence (re-derive online: `just-dna-enricher enrich --rederive`), or the authored start lies inside the event but at no VCF anchor of it (an HGVS-style position: author the VCF POS)."
+     ],
+     "carried": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele"
+     ],
+     "warnings_summary": {
+      "haplotype_site_without_ref": 1,
+      "module_not_closed": 1,
+      "positional_identity_contradicted": 1,
+      "vrs_coverage_incomplete": 2,
+      "vrs_id_unverifiable": 3
+     },
+     "dropped_rows": {},
+     "resolution_misses": {},
+     "resolution_mode": null,
+     "fully_resolved": true,
+     "resolution_subjects": 0,
+     "expanded_keys": null,
+     "expanded_rows": null,
+     "resolution_signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204",
+     "resolution_sources": [
+      "authored",
+      "cache"
+     ],
+     "vrs_alleles": 143,
+     "vrs_alleles_identified": 133,
+     "diplotype_pairs": {
+      "cyp2c9": {
+       "total": 6,
+       "placeable": 1
+      }
+     },
+     "diplotype_ambiguities": {},
+     "vrs_version": "2.0",
+     "positional_rows": 93,
+     "positional_rows_placed": 93,
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     }
+    },
+    "frequency": null,
+    "gene_metrics": null,
+    "gene_validity": null,
+    "clinical_assertions": null,
+    "gwas_summary_stats": null,
+    "gwas_effects": null,
+    "expression_effects": null,
+    "locus_to_gene": null,
+    "colocalisations": null,
+    "consequences": null,
+    "ld_pairs": null,
+    "literature": null,
+    "clin_sig_concordance": null,
+    "sources": {
+     "signature": "sha256:9ba694faa732b490a82e35ecac6aaa264f4707ae89047290e989fe86510c3187",
+     "sources": [
+      "clinpgx",
+      "clinvar",
+      "clinvar_gkm",
+      "cpic",
+      "cpic_definitions",
+      "dbsnp",
+      "ensembl",
+      "pharmvar"
+     ],
+     "layers": [
+      "annotation",
+      "resolution"
+     ],
+     "licenses": [
+      "Apache-2.0",
+      "CC-BY-SA-4.0",
+      "CC0-1.0",
+      "public-domain"
+     ],
+     "attributions": [
+      "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+      "CPIC (https://cpicpgx.org), part of ClinPGx",
+      "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+      "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+      "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+      "Ensembl (https://www.ensembl.org)",
+      "PharmVar (https://www.pharmvar.org)",
+      "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+     ],
+     "notices": [
+      "CC0 covers ClinGen's contribution (the code and this published transformation) only. It adds no restriction, and it cannot grant rights that NCBI or ClinVar's submitters hold. ClinVar's disclaimer applies: the information is not intended for direct diagnostic use or medical decision-making without review by a genetics professional. ClinVar-GKM is not an NCBI, NLM or NIH product and is not endorsed by them.",
+      "CPIC allele definitions include updates from PharmVar. Retain PharmVar's research-only, ShareAlike and no-sale restrictions until CPIC's CC0 coverage is clarified.",
+      "ShareAlike; CPIC/ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; research use only, not for sale as a commercial item; not intended for direct diagnostic use or medical decision-making.",
+      "US-government work, no copyright asserted. NCBI asks that ClinVar be cited and states the records are submitter assertions, not a clinical diagnosis.",
+      "US-government work, no copyright asserted. NCBI asks that dbSNP be cited."
+     ],
+     "share_alike_layers": [
+      "annotation"
+     ],
+     "noncommercial_layers": [
+      "annotation"
+     ],
+     "unknown_terms_sources": [],
+     "nonredistributable_layers": [],
+     "declared_uses": [
+      "non_commercial",
+      "unstated"
+     ],
+     "commercial_use": false,
+     "redistribution": true,
+     "row_count": 8
+    },
+    "verification": {
+     "signature": "sha256:cba4180b726c2001158282c7f65a33b7ee86b051505cd8b97b6c6a2b4fd28321",
+     "module_hash": "sha256:8e0f8f4e6e5e99c77c29ea46f5e191ac528443b777d2103d368ab98ade942d5b",
+     "producer": "just-dna-enricher 0.15.1",
+     "produced_at": "2026-12-28T03:44:41Z",
+     "closure": null,
+     "checks": [
+      {
+       "check": "clinical_significance",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": null,
+       "source": "clinvar",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "clinvar",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "dataset_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "recorded_source",
+       "witness_source": "recorded_source",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "evidence_status_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+       "source": "civic",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "civic",
+       "witness_source": "civic",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "genome_build_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "offline",
+       "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+       "source": "ensembl-grch37",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl-grch37",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "placement_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "reporting_source",
+       "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "published_refutation",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": null,
+       "detail": "no authored direction sits beside a published refutation (basis accepted)",
+       "source": "civic",
+       "release": "civic_01-Dec-2026",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "civic",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "reference_allele",
+       "subjects": 89,
+       "findings": 0,
+       "skipped": null,
+       "detail": null,
+       "source": "fasta",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "fasta",
+       "independence": "independent",
+       "undecided": null,
+       "missing_ref_count": 0,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_coordinate_agreement",
+       "subjects": 76,
+       "findings": 0,
+       "skipped": null,
+       "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+       "source": "ensembl",
+       "release": "ensembl-variation-2026_07_13-vep116.0",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl",
+       "independence": "independent",
+       "undecided": 1,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": "dbsnp",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "dbsnp",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      }
+     ]
+    },
+    "inputs": [
+     {
+      "name": "module_spec.yaml",
+      "sha256": "sha256:12162de29611a3836edc454178650c0387ca783981159139e65268d6830f74f4",
+      "size": 847
+     },
+     {
+      "name": "haplotypes.csv",
+      "sha256": "sha256:e7e55c89e0d2f894624a52cf5cbc95c471d40a1977979e3312cd27d32d1d1611",
+      "size": 3449
+     },
+     {
+      "name": "allele_function.csv",
+      "sha256": "sha256:edbc52344575cb5c66b839e676093be00e22974d9839ceb47225eb71c2b0d002",
+      "size": 132
+     },
+     {
+      "name": "diplotypes.csv",
+      "sha256": "sha256:8274f0bad5b6a0d0475eba9767bd49b37a61979de74fd61afeb5021788bf034c",
+      "size": 18976
+     },
+     {
+      "name": "pharm_variants.csv",
+      "sha256": "sha256:e757ddcaa8fe19cb65131c62515db31a71999abfe1f10627a5128933a85b23d5",
+      "size": 1731
+     }
+    ],
+    "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+    "artifact": {
+     "digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "files": [
+      {
+       "name": "haplotypes.parquet",
+       "sha256": "sha256:60f833ca9ab23818cee4b40763c16500a746d7049db5c69a5eaa0394af626fb3",
+       "size": 24539
+      },
+      {
+       "name": "allele_function.parquet",
+       "sha256": "sha256:27801b8a5d4bcc7b9165577f523a227d170e32e537c32bcc7723a612466b76bb",
+       "size": 3353
+      },
+      {
+       "name": "diplotypes.parquet",
+       "sha256": "sha256:ee5870fdbcf321c8db66b8fca57eb2ada9148b2686ed808b082b8b2b8156b4cc",
+       "size": 7001
+      },
+      {
+       "name": "pharm_variants.parquet",
+       "sha256": "sha256:db4234ffc147181f6d7719ba70b61ca41b8f2256f5d90715831c29b167e90b1d",
+       "size": 17554
+      },
+      {
+       "name": "sources.parquet",
+       "sha256": "sha256:95450e1bb222021c22738d6d360dfd041df5a7a1ce80a15efcee3af738f01437",
+       "size": 9500
+      }
+     ]
+    },
+    "logs": [
+     {
+      "name": "logs/authoring.log",
+      "sha256": "sha256:108f00fbcaa585ad57beef89357cb55c34c1e20e86e5a081523946bf2c9955b6",
+      "size": 357
+     }
+    ],
+    "derived": [
+     {
+      "name": "resolution.csv",
+      "sha256": "sha256:f6d885884457ceea67c34e2b058a7875b933db8414c6ebe35ae86f04fc7c01e3",
+      "size": 19950
+     },
+     {
+      "name": "verification.json",
+      "sha256": "sha256:cc2bea69d977d42f54f1938a0fde80c0c3189a8bac5787f5c84b218ffee8de7d",
+      "size": 5104
+     },
+     {
+      "name": "licensing.csv",
+      "sha256": "sha256:652a135be2b637958070c2b2894270a47138a85b5afa7dc8b2104d8da1fe82d8",
+      "size": 3255
+     }
+    ],
+    "provenance": {
+     "generator": "just-module-creator",
+     "model": null,
+     "agent_version": null,
+     "item_count": 1,
+     "file": "provenance.json",
+     "sha256": "sha256:8cb82fd6d3fc318da43486fae2ad0c987d1b9cf10a55dc23bb3c3d5195b084be"
+    },
+    "panel": null,
+    "panel_provenance": null,
+    "logo": {
+     "name": "logo.png",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    },
+    "readme": {
+     "name": "README.md",
+     "sha256": "sha256:7b50880f46eac415566279d1d907baca12b966a693860729348b49b98eacfd7f",
+     "size": 2894
+    },
+    "signature": null
+   },
+   "verification": {
+    "closed": false,
+    "closed_at": null,
+    "closed_by": null,
+    "producer": "just-dna-enricher 0.15.1",
+    "produced_at": "2026-12-28T03:44:41Z",
+    "checks": [
+     {
+      "check": "clinical_significance",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": null,
+      "source": "clinvar",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "clinvar",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "dataset_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "recorded_source",
+      "witness_source": "recorded_source",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "evidence_status_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+      "source": "civic",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "civic",
+      "witness_source": "civic",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "genome_build_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "offline",
+      "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+      "source": "ensembl-grch37",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl-grch37",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "placement_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "reporting_source",
+      "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "published_refutation",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": null,
+      "detail": "no authored direction sits beside a published refutation (basis accepted)",
+      "source": "civic",
+      "release": "civic_01-Dec-2026",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "civic",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "reference_allele",
+      "subjects": 89,
+      "findings": 0,
+      "skipped": null,
+      "detail": null,
+      "source": "fasta",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "fasta",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": 0,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_coordinate_agreement",
+      "subjects": 76,
+      "findings": 0,
+      "skipped": null,
+      "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+      "source": "ensembl",
+      "release": "ensembl-variation-2026_07_13-vep116.0",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl",
+      "independence": "independent",
+      "undecided": 1,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": "dbsnp",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "dbsnp",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     }
+    ]
+   },
+   "weighting": {
+    "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+    "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+    "note": null
+   },
+   "clin_sig_concordance": null,
+   "authority_precedence": [],
+   "gwas_effects": null,
+   "drafted_from": [
+    {
+     "source": "clinpgx",
+     "dataset": "clinpgx_2026-08-05"
+    },
+    {
+     "source": "cpic",
+     "dataset": "cpic_snapshot_b0ffd4c6f010"
+    },
+    {
+     "source": "cpic_definitions",
+     "dataset": null
+    },
+    {
+     "source": "pharmvar",
+     "dataset": "pharmvar_snapshot_56d4125c2ce4"
+    }
+   ],
+   "target": "test"
+  }
+ },
+ "amend_real_png_named_txt": {
+  "success": false,
+  "message": "the polygon (https://module-polygon.just-dna.life) refused the amendment of test-sheep/test_clawbio_pgx_cyp2c9@0.1.7: HTTP 422: {'error': 'invalid_logo', 'errors': [\"logo must be one of ['jpeg', 'jpg', 'png'], got 'real_png_named.txt'\"]}.",
+  "data": {
+   "target": "test"
+  }
+ },
+ "amend_real_png_named_jpg": {
+  "success": true,
+  "message": "Logo replaced on test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 at the polygon (https://module-polygon.just-dna.life). No version was spent; the artifact digest is unchanged. It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot. The bytes are a PNG and the file is named real_png_named.jpg; the registry stores the logo under that extension. Rename it to match.",
+  "data": {
+   "target": "test",
+   "logo": {
+    "namespace": "test-sheep",
+    "name": "test_clawbio_pgx_cyp2c9",
+    "version": "0.1.7",
+    "logo": {
+     "name": "logo.jpg",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    }
+   },
+   "logo_warnings": [
+    "It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot.",
+    "The bytes are a PNG and the file is named real_png_named.jpg; the registry stores the logo under that extension. Rename it to match."
+   ]
+  }
+ },
+ "amend_restore_png": {
+  "success": true,
+  "message": "Logo replaced on test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 at the polygon (https://module-polygon.just-dna.life). No version was spent; the artifact digest is unchanged. It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot.",
+  "data": {
+   "target": "test",
+   "logo": {
+    "namespace": "test-sheep",
+    "name": "test_clawbio_pgx_cyp2c9",
+    "version": "0.1.7",
+    "logo": {
+     "name": "logo.png",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    }
+   },
+   "logo_warnings": [
+    "It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot."
+   ]
+  }
+ },
+ "card_after_restore": {
+  "success": true,
+  "message": "test-sheep/test_clawbio_pgx_cyp2c9",
+  "data": {
+   "namespace": "test-sheep",
+   "name": "test_clawbio_pgx_cyp2c9",
+   "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+   "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+   "short_description": null,
+   "icon": "pills",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "logo_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/files/logo.png",
+   "latest_version": "0.1.7",
+   "genome_build": "GRCh38",
+   "species": {
+    "species": 9606,
+    "name": null,
+    "source": "stated"
+   },
+   "license": "CC-BY-SA-4.0",
+   "owner": "sheep",
+   "stats": {
+    "variant_count": 0,
+    "study_count": 0,
+    "gene_count": 1,
+    "genes": [
+     "CYP2C9"
+    ],
+    "categories": [],
+    "clinvar_count": 0,
+    "pathogenic_count": 0,
+    "benign_count": 0,
+    "clin_sig_variant_counts": {
+     "affects": 0,
+     "association": 0,
+     "benign": 0,
+     "conflicting": 0,
+     "drug_response": 0,
+     "likely_benign": 0,
+     "likely_pathogenic": 0,
+     "not_provided": 0,
+     "other": 0,
+     "pathogenic": 0,
+     "protective": 0,
+     "risk_factor": 0,
+     "uncertain_significance": 0
+    }
+   },
+   "downloads": 55,
+   "stars": 0,
+   "views": 22,
+   "created_at": "2026-09-20T14:47:48Z",
+   "updated_at": "2026-12-28T03:44:43Z",
+   "starred_by_me": false,
+   "featured": false,
+   "review_count": 0,
+   "avg_rating": null,
+   "curated": false,
+   "author_funding_url": null,
+   "org_funding_url": null,
+   "resolution": {
+    "mode": null,
+    "fully_resolved": true,
+    "trusted": true,
+    "vrs_alleles": 143,
+    "vrs_alleles_identified": 133,
+    "vrs_complete": false,
+    "resolution_subjects": 0,
+    "positional_rows": 93,
+    "positional_rows_placed": 93,
+    "expanded_keys": null,
+    "expanded_rows": null,
+    "sources": [
+     "authored",
+     "cache"
+    ],
+    "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+   },
+   "licensing": {
+    "commercial_use": false,
+    "redistribution": true,
+    "share_alike_layers": [
+     "annotation"
+    ],
+    "noncommercial_layers": [
+     "annotation"
+    ],
+    "nonredistributable_layers": [],
+    "unknown_terms_sources": [],
+    "licenses": [
+     "Apache-2.0",
+     "CC-BY-SA-4.0",
+     "CC0-1.0",
+     "public-domain"
+    ],
+    "attributions": [
+     "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+     "CPIC (https://cpicpgx.org), part of ClinPGx",
+     "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+     "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+     "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+     "Ensembl (https://www.ensembl.org)",
+     "PharmVar (https://www.pharmvar.org)",
+     "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+    ],
+    "declared_uses": [
+     "non_commercial",
+     "unstated"
+    ]
+   },
+   "facts": {
+    "gene_validity": false,
+    "clinical_assertions": false,
+    "gwas_effects": false,
+    "frequencies": false,
+    "weighting_declared": true
+   },
+   "readme": "# TEST — CYP2C9 pharmacogenomics, at ClawBio panel scope\n\nA polygon rehearsal, one of thirteen built on 2026-09-20 to test whether the just-dna toolchain can\nexpress each gene of ClawBio's `pharmgx-reporter` skill (`github.com/ClawBio/ClawBio`, commit\n`a6078a8c`, `skills/pharmgx-reporter/pharmgx_reporter.py`) as a module. Nothing here is transcribed\nfrom ClawBio: every haplotype, allele-function and diplotype row is drafted from the CPIC snapshot `cpic_snapshot_b0ffd4c6f010` through `draft_from_cpic`, and every `pharm_variants.csv` row from the ClinPGx snapshot `clinpgx_2026-08-05` through `draft_from_clinpgx`. ClawBio's panel only sets the **scope** — rs1799853 (`*2`) and rs1057910 (`*3`), so `alleles=[\"*1\",\"*2\",\"*3\"]`: 6 of CPIC's 2,850 CYP2C9 diplotypes.\nA CYP2C9 module meant for use rather than comparison would not narrow itself this way.\n\n## What ClawBio's report says, and where it is here\n\nClawBio lists eight CYP2C9 drugs. Five carry a CPIC recommendation keyed on CYP2C9 alone and are drafted as\ndrug rows in `diplotypes.csv`: celecoxib, flurbiprofen, piroxicam, meloxicam, ibuprofen.\n\n**Phenytoin is not covered, on purpose.** CPIC keys its phenytoin advice on CYP2C9 and HLA-B together, and says\nnot to use the drug for carriers of HLA-B\\*15:02. No table here holds advice for a pair of genes, so a row on\nCYP2C9 alone would leave that warning out. Earlier versions of this module carried 12 such rows; they were\nwithdrawn. Do not read the absence of phenytoin as \"no adjustment needed\".\n\n**Diclofenac** has no CPIC row; ClinPGx's level-3 annotation at rs1057910 lands in\n`pharm_variants.csv` (three genotype rows). **Naproxen** is absent: its ClinPGx annotations are keyed\non star-allele subjects or on rs780801862, outside the panel.\n\nClawBio does not carry warfarin here; CPIC's warfarin guideline is a dosing algorithm over CYP2C9 and\nVKORC1 and has no phenotype-keyed row anywhere in the snapshot.\n\n## What was checked\n\nRe-drafted and re-checked on 2026-12-28, without the phenytoin rows.\n\n- `enrich_module` placed all 89 loci and compared the reference base at each: no mismatch. 133 of 143 alleles\n  carry a VRS id; the other 10 have no ALT recorded. For two haplotype sites (rs1304490498, rs9332131) it left\n  undecided whether CPIC's coordinate and dbSNP's name the same event.\n- `check_pgx` compared the three allele functions with PharmVar, and none differs. The CPIC side is a copy of the\n  drafter's own values, so its agreement proves nothing.\n- `check_clinpgx` compared the three `pharm_variants.csv` evidence levels with the ClinPGx release they were\n  drafted from, so that agreement proves nothing either.\n\n## Licence\n\nCPIC and ClinPGx data are CC BY-SA 4.0 with a no-sale clause; `licensing.csv` records\n`declared_use = non_commercial` per source. This module may not be sold. The redistribution axis is\nrecorded and not gated by the compile step.\n",
+   "versions": [
+    {
+     "version": "0.1.0",
+     "artifact_digest": "sha256:599f4abaece1aa4e4b2d177de5b887fa923607ff5542d59a3cce815ca60b1914",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 89,
+      "vrs_alleles_identified": 2,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:e804a9fc3a9cb8271cdb0ac49c2890e3978fd7c47abe44fc9ecf7ca85b1ad3f0"
+     },
+     "downloads": 0,
+     "created_at": "2026-09-20T14:47:48Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.0/manifest",
+     "toolchain": null,
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.1",
+     "artifact_digest": "sha256:89fe30f9ffc7bbad85eee0a780603a1f9d71b547ebc70acccf2ec175254ba84a",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 130,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 27,
+     "created_at": "2026-11-07T13:37:04Z",
+     "changelog": "Automated upgrade of 0.1.0: recompiled to the current contract (compiled under 0.7.0, this server compiles with 0.8.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM363 corrected studies.csv,haplotypes.csv,pharm_variants.csv,heteroplasmy.csv:chrom; RM363 corrected studies.parquet,haplotypes.parquet,pharm_variants.parquet,heteroplasmy.parquet; RM361 corrected haplotypes.parquet).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; re-asked subjects that answer differently: 75 gained_allele, 2 undecided. 2 of them were read and accepted by the operator before publishing.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.1/manifest",
+     "toolchain": {
+      "polars": "2.1.0",
+      "python": "3.13.13"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.2",
+     "artifact_digest": "sha256:8bd2b62e695edd250ca888c201b288fea6a99bbf86c2c759416f0ec9f9ae3e7f",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-12T12:36:23Z",
+     "changelog": "Automated upgrade of 0.1.1: recompiled to the current contract (compiled under 0.8.0, this server compiles with 0.10.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.2/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": true
+    },
+    {
+     "version": "0.1.3",
+     "artifact_digest": "sha256:1bae14d4d670d27dfabda4b792a2db41370f392d337e08ccfaed4748c4907e05",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 8,
+     "created_at": "2026-12-13T16:38:53Z",
+     "changelog": "Automated upgrade of 0.1.2: recompiled to the current contract (compiled under 0.10.0, this server compiles with 0.11.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.3/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.4",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-21T14:48:21Z",
+     "changelog": "Automated upgrade of 0.1.3: recompiled to the current contract (compiled under 0.11.0, this server compiles with 0.12.1): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.4/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.5",
+     "artifact_digest": "sha256:1afaa9c3a669300242f1fc96a3ae52aa4bec0cbd0a40b8f5a0bff4dc7e0cb8a3",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "pre_0_14_default"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 1,
+     "created_at": "2026-12-23T20:18:16Z",
+     "changelog": "Automated upgrade of 0.1.4: recompiled to the current contract (compiled under 0.12.1, this server compiles with 0.13.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable; picks up corrections upstream declared since this version was compiled (RM545 corrected content_signature).\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.5/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    },
+    {
+     "version": "0.1.6",
+     "artifact_digest": "sha256:fcd55196d184973f30e3b7efbdfe5fb4251e4f00298a5caa15139c462509444b",
+     "content_signature": "sha256:6314512e3bca1d60439ffffdedec4f30fc726df7ae66b5ccb8c3a4a5b6116273",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "genome_build"
+     },
+     "compile_success": true,
+     "yanked": true,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:99a5cbc76800cf74124c97e1809ef7d60084dd92e2551b468e28e72892446c93"
+     },
+     "downloads": 19,
+     "created_at": "2026-12-25T23:14:50Z",
+     "changelog": "Automated upgrade of 0.1.5: recompiled to the current contract (compiled under 0.13.0, this server compiles with 0.14.0): the authored data is unchanged, but the parquet shape and therefore `artifact.digest` differ from the predecessor's. The predecessor stays published and verifiable.\n\nResolutions re-derived (offline, from this registry's snapshots) against the current reference snapshot; no recorded resolution answers differently.",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.6/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": false
+    },
+    {
+     "version": "0.1.7",
+     "artifact_digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+     "genome_build": "GRCh38",
+     "species": {
+      "species": 9606,
+      "name": null,
+      "source": "stated"
+     },
+     "compile_success": true,
+     "yanked": false,
+     "signed": false,
+     "needs_upgrade": false,
+     "resolution": {
+      "mode": null,
+      "fully_resolved": true,
+      "trusted": true,
+      "vrs_alleles": 143,
+      "vrs_alleles_identified": 133,
+      "vrs_complete": false,
+      "resolution_subjects": 0,
+      "positional_rows": 93,
+      "positional_rows_placed": 93,
+      "expanded_keys": null,
+      "expanded_rows": null,
+      "sources": [
+       "authored",
+       "cache"
+      ],
+      "signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204"
+     },
+     "downloads": 0,
+     "created_at": "2026-12-28T03:44:43Z",
+     "changelog": "",
+     "manifest_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/manifest",
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     },
+     "digest_moved_by_toolchain": null
+    }
+   ],
+   "latest_manifest": {
+    "manifest_version": "1.0",
+    "schema_version": "1.0",
+    "identity": {
+     "namespace": "test-sheep",
+     "name": "test_clawbio_pgx_cyp2c9",
+     "version": "0.1.7",
+     "version_coerced_from": null,
+     "canonical_id": "test-sheep/test_clawbio_pgx_cyp2c9@0.1.7"
+    },
+    "display": {
+     "title": "TEST — CYP2C9 pharmacogenomics (ClawBio panel scope)",
+     "description": "CPIC CYP2C9 diplotypes and NSAID recommendations, scoped to ClawBio's two-SNP panel.",
+     "report_title": "TEST — CYP2C9 (ClawBio panel scope)",
+     "icon": "pills",
+     "icon_set": "fomantic",
+     "color": "#6435c9"
+    },
+    "genome_build": "GRCh38",
+    "species": 9606,
+    "species_name": null,
+    "curator": "claude-fable-5-1",
+    "method": "expert-panel",
+    "license": "CC-BY-SA-4.0",
+    "authority_precedence": [],
+    "weighting": {
+     "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+     "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+     "note": null
+    },
+    "tier_scale": null,
+    "scoring": null,
+    "meta_selectors": null,
+    "owner": "sheep",
+    "authors": [],
+    "authorship": [
+     {
+      "who": "claude-fable-5-1",
+      "role": "created",
+      "kind": [
+       "ai",
+       "agent"
+      ],
+      "at": "2026-09-20"
+     }
+    ],
+    "created_at": null,
+    "published_at": "2026-12-28T03:44:43Z",
+    "stats": {
+     "variant_count": 0,
+     "weights_rows": 0,
+     "study_count": 0,
+     "gene_count": 1,
+     "genes": [
+      "CYP2C9"
+     ],
+     "categories": [],
+     "clinvar_count": 0,
+     "pathogenic_count": 0,
+     "benign_count": 0,
+     "clin_sig_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     },
+     "clin_sig_variant_counts": {
+      "affects": 0,
+      "association": 0,
+      "benign": 0,
+      "conflicting": 0,
+      "drug_response": 0,
+      "likely_benign": 0,
+      "likely_pathogenic": 0,
+      "not_provided": 0,
+      "other": 0,
+      "pathogenic": 0,
+      "protective": 0,
+      "risk_factor": 0,
+      "uncertain_significance": 0
+     }
+    },
+    "compilation": {
+     "compile_success": true,
+     "compiled_by": "marketplace-server",
+     "compiler_version": "just-dna-compiler 0.15.0",
+     "ensembl_reference": "just-dna-seq/ensembl_variations_split",
+     "compiled_at": "2026-12-28T03:44:43Z",
+     "warnings": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele",
+      "This module records no closure: nothing in it states that authoring is finished, so a consumer cannot tell a spec still being edited from one its author considers done. Run `just-dna-compiler close <spec-dir>` when the module is complete — closing is a deliberate act, it is never stamped by a passing check, and editing any authored file afterwards drops the closure again. Compiling without one is a warning today; requiring it is filed for 1.0 (RM73).",
+      "haplotypes.csv: CYP2C9: 1 site(s) with null ref (spelling recorded as undecided) — haplotypes that omit each site lack a reference base in the artifact: e.g. 10:94942213 rs1304490498 (2 of 3)",
+      "haplotypes.csv: 2 row(s) authored a coordinate the resolution table spells another way, and the enricher recorded whether the two are one event as undecided; they are left exactly as authored — e.g. rs1304490498: authored start=94942213 and the resolution table's start=94942205 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus; rs9332131: authored start=94949283 and the resolution table's start=94949281 may be two spellings of one event, which the enricher recorded as undecided (`authored_event=undecided`), so the rest of that row's coordinate is left unfilled rather than completed from that locus. Undecided means the run read no reference sequence (re-derive online: `just-dna-enricher enrich --rederive`), or the authored start lies inside the event but at no VCF anchor of it (an HGVS-style position: author the VCF POS)."
+     ],
+     "carried": [
+      "1 allele(s): vrs_id could not be verified — CAATGGAAAGA>C is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs1304490498).",
+      "1 allele(s): vrs_id could not be verified — G>GA is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "1 allele(s): vrs_id could not be verified — GA>G is not a single-base substitution, so justifying it needs the reference sequence — minted upstream by the enricher, not recomputable here; carried unverified (rs9332131).",
+      "VRS allele identity covers 133/143 allele(s) in resolution.csv (93%) — 10 carry no ga4gh:VA. id. Anything keying on the VA sees only the covered fraction.",
+      "  10 allele(s): no ALT recorded, and a VRS allele id names exactly one allele"
+     ],
+     "warnings_summary": {
+      "haplotype_site_without_ref": 1,
+      "module_not_closed": 1,
+      "positional_identity_contradicted": 1,
+      "vrs_coverage_incomplete": 2,
+      "vrs_id_unverifiable": 3
+     },
+     "dropped_rows": {},
+     "resolution_misses": {},
+     "resolution_mode": null,
+     "fully_resolved": true,
+     "resolution_subjects": 0,
+     "expanded_keys": null,
+     "expanded_rows": null,
+     "resolution_signature": "sha256:dc106022b857775937bce55762d33a7311a52229e5a31b9cb40f961fa71eb204",
+     "resolution_sources": [
+      "authored",
+      "cache"
+     ],
+     "vrs_alleles": 143,
+     "vrs_alleles_identified": 133,
+     "diplotype_pairs": {
+      "cyp2c9": {
+       "total": 6,
+       "placeable": 1
+      }
+     },
+     "diplotype_ambiguities": {},
+     "vrs_version": "2.0",
+     "positional_rows": 93,
+     "positional_rows_placed": 93,
+     "toolchain": {
+      "polars": "2.2.0",
+      "python": "3.14.4"
+     }
+    },
+    "frequency": null,
+    "gene_metrics": null,
+    "gene_validity": null,
+    "clinical_assertions": null,
+    "gwas_summary_stats": null,
+    "gwas_effects": null,
+    "expression_effects": null,
+    "locus_to_gene": null,
+    "colocalisations": null,
+    "consequences": null,
+    "ld_pairs": null,
+    "literature": null,
+    "clin_sig_concordance": null,
+    "sources": {
+     "signature": "sha256:9ba694faa732b490a82e35ecac6aaa264f4707ae89047290e989fe86510c3187",
+     "sources": [
+      "clinpgx",
+      "clinvar",
+      "clinvar_gkm",
+      "cpic",
+      "cpic_definitions",
+      "dbsnp",
+      "ensembl",
+      "pharmvar"
+     ],
+     "layers": [
+      "annotation",
+      "resolution"
+     ],
+     "licenses": [
+      "Apache-2.0",
+      "CC-BY-SA-4.0",
+      "CC0-1.0",
+      "public-domain"
+     ],
+     "attributions": [
+      "CPIC (https://cpicpgx.org), allele definitions updated from PharmVar (https://www.pharmvar.org)",
+      "CPIC (https://cpicpgx.org), part of ClinPGx",
+      "ClinPGx (https://www.clinpgx.org/page/citingClinpgx)",
+      "ClinVar, NCBI (https://www.ncbi.nlm.nih.gov/clinvar/)",
+      "Derived from NCBI's ClinVar. If you use or redistribute these data, attribute ClinVar as the data source and cite it; cite ClinVar-GKM (doi:10.5281/zenodo.18343663) if you used these files.",
+      "Ensembl (https://www.ensembl.org)",
+      "PharmVar (https://www.pharmvar.org)",
+      "dbSNP, NCBI (https://www.ncbi.nlm.nih.gov/snp/)"
+     ],
+     "notices": [
+      "CC0 covers ClinGen's contribution (the code and this published transformation) only. It adds no restriction, and it cannot grant rights that NCBI or ClinVar's submitters hold. ClinVar's disclaimer applies: the information is not intended for direct diagnostic use or medical decision-making without review by a genetics professional. ClinVar-GKM is not an NCBI, NLM or NIH product and is not endorsed by them.",
+      "CPIC allele definitions include updates from PharmVar. Retain PharmVar's research-only, ShareAlike and no-sale restrictions until CPIC's CC0 coverage is clarified.",
+      "ShareAlike; CPIC/ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; ClinPGx data may not be sold for private or commercial use.",
+      "ShareAlike; research use only, not for sale as a commercial item; not intended for direct diagnostic use or medical decision-making.",
+      "US-government work, no copyright asserted. NCBI asks that ClinVar be cited and states the records are submitter assertions, not a clinical diagnosis.",
+      "US-government work, no copyright asserted. NCBI asks that dbSNP be cited."
+     ],
+     "share_alike_layers": [
+      "annotation"
+     ],
+     "noncommercial_layers": [
+      "annotation"
+     ],
+     "unknown_terms_sources": [],
+     "nonredistributable_layers": [],
+     "declared_uses": [
+      "non_commercial",
+      "unstated"
+     ],
+     "commercial_use": false,
+     "redistribution": true,
+     "row_count": 8
+    },
+    "verification": {
+     "signature": "sha256:cba4180b726c2001158282c7f65a33b7ee86b051505cd8b97b6c6a2b4fd28321",
+     "module_hash": "sha256:8e0f8f4e6e5e99c77c29ea46f5e191ac528443b777d2103d368ab98ade942d5b",
+     "producer": "just-dna-enricher 0.15.1",
+     "produced_at": "2026-12-28T03:44:41Z",
+     "closure": null,
+     "checks": [
+      {
+       "check": "clinical_significance",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": null,
+       "source": "clinvar",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "clinvar",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "dataset_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "recorded_source",
+       "witness_source": "recorded_source",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "evidence_status_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+       "source": "civic",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "civic",
+       "witness_source": "civic",
+       "independence": "self_consistent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "genome_build_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "offline",
+       "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+       "source": "ensembl-grch37",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl-grch37",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "placement_agreement",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "nothing_to_check",
+       "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+       "source": null,
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "reporting_source",
+       "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "published_refutation",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": null,
+       "detail": "no authored direction sits beside a published refutation (basis accepted)",
+       "source": "civic",
+       "release": "civic_01-Dec-2026",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "civic",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      },
+      {
+       "check": "reference_allele",
+       "subjects": 89,
+       "findings": 0,
+       "skipped": null,
+       "detail": null,
+       "source": "fasta",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "fasta",
+       "independence": "independent",
+       "undecided": null,
+       "missing_ref_count": 0,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_coordinate_agreement",
+       "subjects": 76,
+       "findings": 0,
+       "skipped": null,
+       "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+       "source": "ensembl",
+       "release": "ensembl-variation-2026_07_13-vep116.0",
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "ensembl",
+       "independence": "independent",
+       "undecided": 1,
+       "drafted_copies": null
+      },
+      {
+       "check": "rsid_currency",
+       "subjects": 0,
+       "findings": 0,
+       "skipped": "not_requested",
+       "detail": null,
+       "source": "dbsnp",
+       "release": null,
+       "checked_at": "2026-12-28T03:44:41Z",
+       "producer": "just-dna-enricher 0.15.1",
+       "checked_source": "authored",
+       "witness_source": "dbsnp",
+       "independence": "independent",
+       "undecided": null,
+       "drafted_copies": null
+      }
+     ]
+    },
+    "inputs": [
+     {
+      "name": "module_spec.yaml",
+      "sha256": "sha256:12162de29611a3836edc454178650c0387ca783981159139e65268d6830f74f4",
+      "size": 847
+     },
+     {
+      "name": "haplotypes.csv",
+      "sha256": "sha256:e7e55c89e0d2f894624a52cf5cbc95c471d40a1977979e3312cd27d32d1d1611",
+      "size": 3449
+     },
+     {
+      "name": "allele_function.csv",
+      "sha256": "sha256:edbc52344575cb5c66b839e676093be00e22974d9839ceb47225eb71c2b0d002",
+      "size": 132
+     },
+     {
+      "name": "diplotypes.csv",
+      "sha256": "sha256:8274f0bad5b6a0d0475eba9767bd49b37a61979de74fd61afeb5021788bf034c",
+      "size": 18976
+     },
+     {
+      "name": "pharm_variants.csv",
+      "sha256": "sha256:e757ddcaa8fe19cb65131c62515db31a71999abfe1f10627a5128933a85b23d5",
+      "size": 1731
+     }
+    ],
+    "content_signature": "sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+    "artifact": {
+     "digest": "sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18",
+     "files": [
+      {
+       "name": "haplotypes.parquet",
+       "sha256": "sha256:60f833ca9ab23818cee4b40763c16500a746d7049db5c69a5eaa0394af626fb3",
+       "size": 24539
+      },
+      {
+       "name": "allele_function.parquet",
+       "sha256": "sha256:27801b8a5d4bcc7b9165577f523a227d170e32e537c32bcc7723a612466b76bb",
+       "size": 3353
+      },
+      {
+       "name": "diplotypes.parquet",
+       "sha256": "sha256:ee5870fdbcf321c8db66b8fca57eb2ada9148b2686ed808b082b8b2b8156b4cc",
+       "size": 7001
+      },
+      {
+       "name": "pharm_variants.parquet",
+       "sha256": "sha256:db4234ffc147181f6d7719ba70b61ca41b8f2256f5d90715831c29b167e90b1d",
+       "size": 17554
+      },
+      {
+       "name": "sources.parquet",
+       "sha256": "sha256:95450e1bb222021c22738d6d360dfd041df5a7a1ce80a15efcee3af738f01437",
+       "size": 9500
+      }
+     ]
+    },
+    "logs": [
+     {
+      "name": "logs/authoring.log",
+      "sha256": "sha256:108f00fbcaa585ad57beef89357cb55c34c1e20e86e5a081523946bf2c9955b6",
+      "size": 357
+     }
+    ],
+    "derived": [
+     {
+      "name": "resolution.csv",
+      "sha256": "sha256:f6d885884457ceea67c34e2b058a7875b933db8414c6ebe35ae86f04fc7c01e3",
+      "size": 19950
+     },
+     {
+      "name": "verification.json",
+      "sha256": "sha256:cc2bea69d977d42f54f1938a0fde80c0c3189a8bac5787f5c84b218ffee8de7d",
+      "size": 5104
+     },
+     {
+      "name": "licensing.csv",
+      "sha256": "sha256:652a135be2b637958070c2b2894270a47138a85b5afa7dc8b2104d8da1fe82d8",
+      "size": 3255
+     }
+    ],
+    "provenance": {
+     "generator": "just-module-creator",
+     "model": null,
+     "agent_version": null,
+     "item_count": 1,
+     "file": "provenance.json",
+     "sha256": "sha256:8cb82fd6d3fc318da43486fae2ad0c987d1b9cf10a55dc23bb3c3d5195b084be"
+    },
+    "panel": null,
+    "panel_provenance": null,
+    "logo": {
+     "name": "logo.png",
+     "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+     "size": 37410
+    },
+    "readme": {
+     "name": "README.md",
+     "sha256": "sha256:7b50880f46eac415566279d1d907baca12b966a693860729348b49b98eacfd7f",
+     "size": 2894
+    },
+    "signature": null
+   },
+   "verification": {
+    "closed": false,
+    "closed_at": null,
+    "closed_by": null,
+    "producer": "just-dna-enricher 0.15.1",
+    "produced_at": "2026-12-28T03:44:41Z",
+    "checks": [
+     {
+      "check": "clinical_significance",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": null,
+      "source": "clinvar",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "clinvar",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "dataset_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "recorded_source",
+      "witness_source": "recorded_source",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "evidence_status_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "this module records no citation drafted from CIViC's API, so there is no recorded curation status to re-ask about",
+      "source": "civic",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "civic",
+      "witness_source": "civic",
+      "independence": "self_consistent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": false,
+      "written_here": true
+     },
+     {
+      "check": "genome_build_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "offline",
+      "detail": "the GRCh37 service is the only thing that can tell an old-assembly coordinate from a wrong ref, and there is no local GRCh37 data",
+      "source": "ensembl-grch37",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl-grch37",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "placement_agreement",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "nothing_to_check",
+      "detail": "no placement this run made was also placed by a witness asked about it, so none was compared — recorded rows are compared only under --rederive",
+      "source": null,
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "reporting_source",
+      "witness_source": "clinvar+clinvar_gkm+dbsnp+ensembl",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "published_refutation",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": null,
+      "detail": "no authored direction sits beside a published refutation (basis accepted)",
+      "source": "civic",
+      "release": "civic_01-Dec-2026",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "civic",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "reference_allele",
+      "subjects": 89,
+      "findings": 0,
+      "skipped": null,
+      "detail": null,
+      "source": "fasta",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "fasta",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": 0,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_coordinate_agreement",
+      "subjects": 76,
+      "findings": 0,
+      "skipped": null,
+      "detail": "Further authored pairs were not compared: 1 name an indel (rs1304490498), whose spelling can move the coordinate legitimately, so no verdict was reached.",
+      "source": "ensembl",
+      "release": "ensembl-variation-2026_07_13-vep116.0",
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "ensembl",
+      "independence": "independent",
+      "undecided": 1,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     },
+     {
+      "check": "rsid_currency",
+      "subjects": 0,
+      "findings": 0,
+      "skipped": "not_requested",
+      "detail": null,
+      "source": "dbsnp",
+      "release": null,
+      "checked_at": "2026-12-28T03:44:41Z",
+      "checked_source": "authored",
+      "witness_source": "dbsnp",
+      "independence": "independent",
+      "undecided": null,
+      "drafted_copies": null,
+      "missing_ref_count": null,
+      "agreement_is_evidence": true,
+      "written_here": true
+     }
+    ]
+   },
+   "weighting": {
+    "scale": "none — a PGx module authors no weights; every row is a source phenotype, recommendation or clinical annotation, not a score",
+    "method": "CPIC diplotype-to-phenotype tables and phenotype-keyed recommendations, or ClinPGx clinical annotations, transcribed",
+    "note": null
+   },
+   "clin_sig_concordance": null,
+   "authority_precedence": [],
+   "gwas_effects": null,
+   "drafted_from": [
+    {
+     "source": "clinpgx",
+     "dataset": "clinpgx_2026-08-05"
+    },
+    {
+     "source": "cpic",
+     "dataset": "cpic_snapshot_b0ffd4c6f010"
+    },
+    {
+     "source": "cpic_definitions",
+     "dataset": null
+    },
+    {
+     "source": "pharmvar",
+     "dataset": "pharmvar_snapshot_56d4125c2ce4"
+    }
+   ],
+   "target": "test"
+  }
+ }
+}

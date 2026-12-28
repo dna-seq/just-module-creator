@@ -49,3 +49,30 @@ and both the tool and the registry answer success.
   (`~/.cache/just-module-creator/sidecar-captures/spec-…/logo/`), as on 0.48.67.
 
 State after the probe: the card carries the 37,410-byte PNG; 0.1.7's digests are those of its publish.
+
+## Rechecked on 0.48.69 — the fix holds, and one gap opened beside it
+
+2026-12-28, 20:31–20:34 CET, plugin **0.48.69** (the release carrying F337's fix, `8ecf9931`), the
+installed consumer copy, own stdio server per call, the same polygon version
+`test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`. Raw answers: `answers_0_48_69.json`.
+
+| sent | answered on 0.48.68 | answered on 0.48.69 |
+|---|---|---|
+| 123 bytes of plain text named `not_an_image.png`, with a changelog in the same call | accepted; the card served the junk and `latest_manifest.logo` recorded it | *"The bytes are not an image format a logo can be, not a PNG or a JPEG. Nothing was sent; the card is unchanged."* **Refused before any request.** |
+| the same bytes named `not_an_image.txt` | `HTTP 422 invalid_logo` — the registry, on the name | refused locally on the bytes, before the name is ever at issue |
+| the card, read back after both | — | `logo.png`, sha `913f4896…`, 37,410 B, `updated_at` unmoved at `2026-12-28T03:44:43Z`, and **the changelog still `''`** — the changelog in a refused call stays unsent, as the fix claims |
+
+So **F337 is closed on the shipped surface**, both halves of the claim met.
+
+Two arms past the refusal, on the new warning for bytes whose name says the other format:
+
+| sent | answered |
+|---|---|
+| a real PNG named `real_png_named.jpg` | success; message and `data.logo_warnings` carry *"The bytes are a PNG and the file is named real_png_named.jpg; the registry stores the logo under that extension. Rename it to match."* The card then served PNG bytes as `logo.jpg` |
+| the same PNG named `real_png_named.txt` | `HTTP 422 … logo must be one of ['jpeg', 'jpg', 'png']`. The identical warning was computed and dropped: `logo_warnings` is attached inside the success branch only |
+
+That is **F340**: the call that fails is the one whose author needed the sentence, and the local check
+already holds the registry's answer — the accepted extensions are the fixed list its own refusal names.
+
+The card was restored to `logo.png`, sha `913f4896…`, in the same sitting; `artifact_digest`
+`sha256:48ced811…` and `content_signature` `sha256:f6de9ac9…` are unchanged from the publish throughout.
