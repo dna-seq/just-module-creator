@@ -26,8 +26,7 @@ on our side, so agents in sibling repos are not surprised.
 - **`check_drug_labels` and `check_pgx` say what `use="unstated"` does (F336).** The descriptions
   promised a skip; where `licensing.csv` declares a use for ClinPGx or PharmVar, that declaration decides
   and the check runs. The behaviour is unchanged. `module-check` says the same, and no longer says CPIC
-  forbids sale. `SYMPTOMS.md` says a CYP2C9 phenytoin row can be wrong with no warning: some drafts from
-  before the fix never name HLA-B.
+  forbids sale.
 - **A test of the suite no longer fails on a busy machine**: the check that a cancelled Atlas pass stops
   gave the query 5 seconds to start. It now waits for the query, with two minutes only as a hang guard.
 - **Both adoption ledgers read at what the lock installs**: `INTEGRATION_0_15.md` at `v0.15.1`, its
