@@ -206,6 +206,30 @@ published.** What is left:
    here: `place_logo`'s `logo.jpeg` beside `logo.png`, JPEG bytes under a `.png` name, and `prompt` reaching
    the log.
 
+**`place_logo`'s three unrun claims met on 0.48.68, and a fourth case nobody had named. No finding
+(2026-12-28 03:48-03:53Z).** Installed 0.48.68, own stdio server, each arm on its own copy of
+`assets/reference_examples/hfe_hemochromatosis`; the images are a real MX wallpaper JPEG
+(`/usr/share/backgrounds/Mountain-In-A-Lake.jpg`, 1920x1200) and the 603x546 RGBA PNG of the 0.48.67 pass.
+
+- **Named by its bytes, not by its name**: the JPEG copied to `disguised.png` is written as `logo.jpg`, with
+  the three size and format warnings, none of which refuses.
+- **Cross-format replacement leaves one spelling**, both ways: `logo.png` → `logo.jpg` and back. The old file
+  is captured under `~/.cache/just-module-creator/sidecar-captures/…`, outside the spec directory, and the
+  capture's bytes hash to the original's digest (checked with `sha256sum`, not read off the answer). The log
+  names both digests.
+- **`prompt` reaches `logs/authoring.log` verbatim** beside `made_by`, and the entry carries no filesystem
+  path: the source path appears only in `next_step`, which does not publish. The docstring's *"never a path
+  or a paste"* is an instruction to the caller, not a filter the tool applies, and nothing claims otherwise.
+- **The case nobody had named, and the one an author can really reach**: both spellings present at once (a
+  hand-copied `logo.jpg` beside the tool's `logo.png`). `place_logo` with `replace=true` captures **both**,
+  removes both and leaves one, and the log carries two `replaced` digests. This is the state
+  `existing_logos` exists for, and it holds.
+- **A compile ships the JPEG spelling**: `manifest.logo` is `{name: logo.jpg, sha256: 450f8b30…, size:
+  1941834}` on a strict compile. The 0.48.67 pass measured the PNG side.
+
+Unrun on this tool after today: whether a logo over the registry's size limit is refused at publish, and
+`registry_amend_version(logo_path=…)`, which `next_step` names at every placement and nothing here has run.
+
 **v0.48.68 rechecked on the installed consumer copy (2026-12-28 03:33-03:46Z), every claim met, no finding.**
 Installed 0.48.68, enricher 0.15.1, compiler/format 0.15.0, own stdio server. Each arm names the control.
 
