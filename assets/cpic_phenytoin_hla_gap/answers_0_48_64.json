@@ -8,9 +8,12 @@
     "genes_present": [
       "CYP2C9"
     ],
-    "rows_naming_an_HLA_gene": 0,
     "allele_function_rows": 94,
-    "haplotype_rows": 187
+    "haplotype_rows": 187,
+    "rows_whose_gene_is_an_HLA_gene": 0,
+    "phenytoin_rows_whose_conclusion_names_HLA-B*15:02": 1332,
+    "phenytoin_rows_reading_no_recommendation": 4368,
+    "phenytoin_rows_saying_do_not_use_avoid_or_alternative": 0
   },
   "the_rows_that_matter": [
     {
@@ -18,45 +21,46 @@
       "diplotype": "*1/*1",
       "recommendation_strength": "strong",
       "clinical_context": "PHT naive",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     },
     {
       "gene": "CYP2C9",
       "diplotype": "*1/*1",
       "recommendation_strength": "strong",
       "clinical_context": "PHT use >3mos",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     },
     {
       "gene": "CYP2C9",
       "diplotype": "*1/*9",
       "recommendation_strength": "strong",
       "clinical_context": "PHT naive",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     },
     {
       "gene": "CYP2C9",
       "diplotype": "*1/*9",
       "recommendation_strength": "strong",
       "clinical_context": "PHT use >3mos",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     },
     {
       "gene": "CYP2C9",
       "diplotype": "*9/*9",
       "recommendation_strength": "strong",
       "clinical_context": "PHT naive",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     },
     {
       "gene": "CYP2C9",
       "diplotype": "*9/*9",
       "recommendation_strength": "strong",
       "clinical_context": "PHT use >3mos",
-      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted ac"
+      "conclusion": "Normal phenytoin metabolism No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response, and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard."
     }
   ],
   "what_is_absent": "any row, in any table, carrying CPIC's phenytoin contraindication for HLA-B*15:02 carriers. The draft is gene-scoped, so a CYP2C9 draft cannot reach it - and nothing in the answer says a second gene carries guidance for this drug.",
   "upstream": "compiler RM754 (high): a CPIC draft counts genes from `phenotypes`, which omits HLA genes, so the contraindication is dropped at the source too; the published cpic snapshot has it. Upstream's ask until 0.15.1 is to draft and publish no phenytoin or fosphenytoin rows from CPIC.",
-  "ours": "our surface reaches it and says nothing. module-draft's GUIDE says HLA-A/HLA-B draft as allele_function.csv rows, which is true when those genes are drafted and gives no hint that a drug's guidance can span genes."
+  "ours": "our surface reaches it and says nothing. module-draft's GUIDE says HLA-A/HLA-B draft as allele_function.csv rows, which is true when those genes are drafted and gives no hint that a drug's guidance can span genes.",
+  "corrected": "2026-12-28T03:13Z, same call on the same installed copy: the first version said rows_naming_an_HLA_gene 0 and quoted the conclusions cut short. The counts and full conclusions here are the rerun's."
 }

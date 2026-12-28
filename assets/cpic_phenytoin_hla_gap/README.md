@@ -1,4 +1,10 @@
-# A phenytoin draft that says "no adjustments needed" and never mentions HLA-B — F333
+# A phenytoin draft that says "no adjustments needed" without CPIC's HLA-B contraindication — F333
+
+> **Corrected 2026-12-28.** This file first said that no row names an HLA gene and that `grep -i hla` finds
+> nothing. False: the same call, rerun on the same installed 0.48.64, writes 1,332 phenytoin rows whose
+> conclusion ends *"An HLA-B\*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN …"*.
+> The first answers file quoted the conclusions cut short, before that sentence. The defect stands: that
+> sentence is about a **negative** test, and no row says what CPIC says of a carrier.
 
 What this breaks: `draft_from_cpic(gene="CYP2C9", drugs=["phenytoin"])` writes **5,700 phenytoin
 rows**, six of which conclude *"Normal phenytoin metabolism No adjustments needed from typical
@@ -18,10 +24,12 @@ Plugin 0.48.64 (installed copy, enricher 0.14.1), own stdio server, local CPIC s
 | diplotype rows | 8,550 |
 | of them phenytoin | 5,700 |
 | genes present | `CYP2C9` only |
-| rows naming an HLA gene | **0** |
+| phenytoin rows whose conclusion names `HLA-B*15:02` (a negative test) | 1,332 |
+| phenytoin rows reading "n/a No recommendation" (Indeterminate) | 4,368 |
+| rows saying do not use, avoid, or use an alternative | **0** |
 | `"No adjustments needed"` rows | 6, all `strong` |
 
-The six are `*1/*1` and `*1/*9`, in contexts `PHT naive` and `PHT use >3mos`.
+The six are `*1/*1`, `*1/*9` and `*9/*9`, in contexts `PHT naive` and `PHT use >3mos`.
 
 ## Where the fault is, and what is ours
 
@@ -42,7 +50,8 @@ thing it cannot do*, invisible from inside the code.
 mkdir -p /tmp/phen && draft_from_cpic spec_dir=/tmp/phen gene=CYP2C9 \
   use=non-commercial drugs='["phenytoin"]'
 grep -c phenytoin /tmp/phen/diplotypes.csv            # 5700
-grep -i hla /tmp/phen/*.csv                           # nothing
+grep -ci 'hla-b' /tmp/phen/diplotypes.csv             # 1332, all on a negative test
+grep -ciE 'do not use|avoid|alternative' /tmp/phen/diplotypes.csv   # 0
 grep -c 'No adjustments needed' /tmp/phen/diplotypes.csv   # 6
 ```
 

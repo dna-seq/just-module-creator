@@ -230,16 +230,19 @@ image — so it is a limit, not a false claim. The fixture is constructed (`head
 would be an interrupted write by a generator, which was not measured. Unrun claims on this tool: `logo.jpeg`
 beside `logo.png`, JPEG bytes under a `.png` name, and `prompt` reaching the log.
 
-**A correction I nearly filed, and the control that stopped it.** The 12 phenytoin rows of the 2026-09-20
-ClawBio module **do** name `HLA-B*15:02` in their conclusions, which reads as contradicting F333's *"no row of
-any table names an HLA gene"*. It does not: F333 measured a **December** draft (enricher 0.14.1), whose own
-recorded grep found no HLA anywhere, while those rows were drafted in September by an older enricher. Both
-hold, of different drafts. **What it leaves for the 0.48.68 recheck**: the lead's new warning reads the
-conclusion's prose for another gene's allele, so it catches the September rows and is **silent on the
-December ones**, which name no gene at all and are the worse of the two. Its docstring states that limit;
-`SYMPTOMS.md` names "a CPIC draft from before enricher 0.15.1" as the known cause without saying that the
-most recent such drafts are the ones it cannot see. Attack that sentence, on both eras, with the F333 asset's
-own grep as the control.
+**F333's evidence was wrong, and I had used it as a control (corrected 2026-12-28 03:13Z).** It said a December
+CYP2C9 phenytoin draft names no HLA gene. Rerun, the same call on the same 0.48.64 writes 1,332 rows naming
+`HLA-B*15:02`, in a sentence about a negative test; the answers file had cut the conclusions short before it. I
+had noticed the September rows name it, and explained the difference by era instead of rerunning the call; the lead
+then began writing that era split into `SYMPTOMS.md` on my word. The defect itself stands (no row says "do not
+use"). **A recorded answer is not a control until it is rerun, and a quote cut short must say it is cut.**
+
+**0.48.68 read before its release (main, enricher 0.15.1, 03:10-03:20Z); every arm is owed again on the installed
+copy.** The guard is gone. Phenytoin drafts 0 rows on both routes: live (`JUST_DNA_CPIC_CACHE` at an empty
+directory; without that a call that is not `offline` still reads the local lane) names HLA-B as partner; the
+September lane says "14 cell(s) withheld for conflicting CPIC advice" and names no gene, as `SYMPTOMS.md` says.
+Celecoxib drafts 6 rows beside it. The prose warning fires on both eras: 12 rows of the September module, 1,332 of the
+full December draft. `prune_rows` with `""` in `keep` drops 12, without it 18.
 
 **F335 filed (2026-12-27, after the reset), correcting my own 0.48.65 recheck.** I had written that "the documentation
 half holds" because `SYMPTOMS.md` tells an author to re-draft a phenytoin row under 0.15.1. I read that sentence and
@@ -391,7 +394,7 @@ Installed 0.48.65, offline for the local route, polygon for the remote one.
 relayed upstream's RM754; my job was to show it on the shipped product rather than pass the claim on, and it
 reproduces worse than the relay reads.
 
-- **8,550 diplotype rows, 5,700 phenytoin, zero naming an HLA gene**, and six concluding *"No adjustments
+- **8,550 diplotype rows, 5,700 phenytoin, none carrying the HLA-B contraindication** (1,332 name it in passing), and six concluding *"No adjustments
   needed from typical dosing strategies"* at `recommendation_strength: strong` for `*1/*1` and `*1/*9`. The
   draft reads as "phenytoin, covered" while CPIC's contraindication for HLA-B\*15:02 carriers is absent.
 - **The split matters and I kept it**: the root fault is upstream's and already filed (RM754); **ours is the

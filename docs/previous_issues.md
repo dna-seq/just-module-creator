@@ -64,7 +64,7 @@ needs a credential the run did not supply"* (one was supplied) and `unreachable`
 never answered (**a failed request, not a no**)"* (it answered, with a no). The parenthetical rules out the
 substitute explicitly. Same shape as S271, which upstream accepted as RM689 for the keyless arm.
 
-## F333 — a CYP2C9 phenytoin draft says "no adjustments needed" at `strong` and never mentions HLA-B
+## F333 — a CYP2C9 phenytoin draft says "no adjustments needed" at `strong`, without CPIC's HLA-B contraindication
 
 **Found:** 2026-12-27 16:53-17:05Z, tester, plugin 0.48.64 (installed copy, enricher 0.14.1), offline ·
 **Severity:** high (the drafted cells are clinical guidance, and the omission is a contraindication) ·
@@ -74,8 +74,9 @@ Asset `assets/cpic_phenytoin_hla_gap`, answers in `answers_0_48_64.json`.
 
 `draft_from_cpic(gene="CYP2C9", drugs=["phenytoin"])` writes **8,550 diplotype rows, 5,700 of them
 phenytoin**, of which six conclude *"Normal phenytoin metabolism No adjustments needed from typical dosing
-strategies"* at `recommendation_strength: strong`, for `*1/*1` and `*1/*9`. **No row of any table names an
-HLA gene**, so CPIC's contraindication of phenytoin for HLA-B\*15:02 carriers is nowhere in the draft. For
+strategies"* at `recommendation_strength: strong`, for `*1/*1`, `*1/*9` and `*9/*9`. **No row carries CPIC's
+contraindication of phenytoin for HLA-B\*15:02 carriers.** (Corrected 2026-12-28: this said no row names an HLA
+gene. 1,332 rows do, in a sentence about a *negative* test, so 0.48.68's prose warning does see this draft.) For
 the commonest diplotype the module would say, strongly, that nothing needs adjusting.
 
 **Upstream's half is filed** (RM754, high): the CPIC draft counts genes from `phenotypes`, which omits HLA
