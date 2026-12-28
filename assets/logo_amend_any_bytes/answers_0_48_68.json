@@ -1,0 +1,59 @@
+{
+  "probe": "registry_amend_version(logo_path=...) on a published polygon card, plugin 0.48.68",
+  "when": "2026-12-28T14:27:15Z/2026-12-28T14:36:00Z",
+  "server": "installed consumer copy ~/.claude/plugins/cache/just-dna/just-module-creator/0.48.68, own stdio server",
+  "subject": "test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 (polygon), artifact_digest sha256:48ced8117be0229a01b37f1b59b787521b08c4fdc79849722e97bc4a5bae8b18, content_signature sha256:f6de9ac90311cf90b97180d05cdc8a3defea7e317fb83b968e5bb1561cbff400",
+  "before": {"logo_url": null, "latest_manifest.logo": null},
+  "place_logo_37k_png": {
+    "placed": "logo.png", "kind": "png", "width": 1920, "height": 1200, "has_alpha": true,
+    "size": 37410, "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3",
+    "warnings": ["It is 1920 x 1200: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot."]
+  },
+  "amend_37k_png": {
+    "success": true,
+    "message": "Logo replaced on test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 at the polygon (https://module-polygon.just-dna.life). No version was spent; the artifact digest is unchanged.",
+    "logo": {"name": "logo.png", "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3", "size": 37410}
+  },
+  "card_diff_after_amend": {
+    "latest_manifest.logo": "null -> {name: logo.png, sha256: sha256:913f4896..., size: 37410}",
+    "logo_url": "null -> /api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/files/logo.png",
+    "views": "14 -> 15",
+    "everything_else": "unchanged, 0.1.7 artifact_digest and content_signature included"
+  },
+  "place_logo_8_5MiB_png": {
+    "placed": "logo.png", "size": 8686512,
+    "sha256": "sha256:cad35d245714072d2a156e6a96c5e08a48864914dc5f768ff4ad448b937a51a4",
+    "warnings": [
+      "It is 1920 x 1080: shown in a square slot it letterboxes, and the picture is small at thumbnail size. A square image fills the slot.",
+      "It weighs 8482 KiB, and every card that shows it downloads that for a 20-48 px picture. An export about 600 px on its long side, in the same shape, is plenty."
+    ],
+    "refused": null
+  },
+  "amend_8_5MiB_png": {
+    "success": true,
+    "logo": {"name": "logo.png", "sha256": "sha256:cad35d245714072d2a156e6a96c5e08a48864914dc5f768ff4ad448b937a51a4", "size": 8686512},
+    "wall_clock_seconds": 12.3,
+    "note": "no size refusal; upstream names only 422 invalid_logo (bad extension) for the logo, and max_upload_bytes (100 MiB) for the whole upload"
+  },
+  "place_logo_text_named_png": {
+    "placed": null,
+    "refused": "The bytes are not an image format a logo can be, not a PNG or a JPEG. Nothing was written.",
+    "file": "123 bytes of plain text named not_an_image.png"
+  },
+  "amend_text_named_png": {
+    "success": true,
+    "message": "Logo replaced on test-sheep/test_clawbio_pgx_cyp2c9@0.1.7 at the polygon (https://module-polygon.just-dna.life). No version was spent; the artifact digest is unchanged.",
+    "logo": {"name": "logo.png", "sha256": "sha256:6e0868b96ed3e48c4fa99f2bc942de60ca34020bdac07f5dd276b54d1cd04122", "size": 123},
+    "card_after": {"logo_url": "/api/v1/modules/test-sheep/test_clawbio_pgx_cyp2c9/versions/0.1.7/files/logo.png", "latest_manifest.logo": {"name": "logo.png", "sha256": "sha256:6e0868b96ed3e48c4fa99f2bc942de60ca34020bdac07f5dd276b54d1cd04122", "size": 123}}
+  },
+  "control_same_bytes_named_txt": {
+    "success": false,
+    "message": "the polygon (https://module-polygon.just-dna.life) refused the amendment of test-sheep/test_clawbio_pgx_cyp2c9@0.1.7: HTTP 422: {'error': 'invalid_logo', 'errors': [\"logo must be one of ['jpeg', 'jpg', 'png'], got 'not_an_image.txt'\"]}."
+  },
+  "local_chain_with_the_same_text_as_logo_png": {
+    "validate_module_strict": {"valid": true, "logo_mentioned": false},
+    "compile_module_strict": {"success": true, "artifact_dir_logo_png_bytes": 123, "manifest_json_logo": {"name": "logo.png", "sha256": "sha256:6e0868b96ed3e48c4fa99f2bc942de60ca34020bdac07f5dd276b54d1cd04122", "size": 123}},
+    "documented": "skills/module-logo/GUIDE.md: 'Do not copy the file in by hand. Nothing else checks that the bytes are an image.'"
+  },
+  "restored": {"logo": {"name": "logo.png", "sha256": "sha256:913f4896cd274c49ad2e4aec01a887aed10ac9aa1fec5f4bf9f9e5372207c4a3", "size": 37410}}
+}

@@ -193,20 +193,25 @@ was.
 
 ## In flight
 
-**State, 2026-12-28 05:05 CET. Nothing is half done, the tree is clean, and everything is pushed**
-(the lead's release push carried this seat's six commits). **october shuts down at 07:50 CET today for a
-power cut**; this section is the state to resume from.
+**State, 2026-12-28 15:40 CET, after october came back from the power cut (booted 14:15 UTC). Nothing is
+half done, the tree is clean, everything is pushed.** **october shuts down again tomorrow, 2026-12-29 at
+07:50 CET, for the second cut**; this section is the state to resume from.
 
-**Done this session**: the 0.48.68 recheck on the installed copy, every claim met; the polygon re-draft
-published as `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`; `place_logo`'s three unrun claims and a fourth
-case; F333's evidence corrected; U18 closed. All four are written up below.
+**Done since the restart**: the two claims this list named as unrun — a logo over the registry's size limit,
+and `registry_amend_version(logo_path=…)` — both run on the polygon, which gave **F337** (any file reaches a
+published card; the only check that reads a logo's bytes is `place_logo`'s) and the answer that **there is no
+logo size limit at all**. Written up below; asset `assets/logo_amend_any_bytes`.
+
+**Earlier the same day** (before the cut): the 0.48.68 recheck on the installed copy, every claim met; the
+polygon re-draft published as `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`; `place_logo`'s three unrun claims
+and a fourth case; F333's evidence corrected; U18 closed. All written up below.
 
 **Next, in order:**
 
-1. **The next probe is the tester's to pick**, by the least-probed count over these notes and the assets, as
-   the 00:00-01:00Z pass picked `check_drug_labels` and `place_logo`. Named here and still unrun: a logo over
-   the registry's size limit, and `registry_amend_version(logo_path=…)`, which `next_step` names at every
-   placement.
+1. **The next probe is the tester's to pick**, by the least-probed count over these notes and the assets.
+   Named here and still unrun after today: `registry_profile`, `registry_rename_account` / `_namespace`,
+   `registry_create_org` / `_namespace` (the 2026-12-14 pass left them for an attended sitting, since they
+   write account and org records), and a served-bytes read-back of a logo, which no tool of ours performs.
 2. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no
    `no_credential` arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16
    stay blocked; recheck when upstream ships it.
@@ -216,6 +221,30 @@ case; F333's evidence corrected; U18 closed. All four are written up below.
 **Two habits this session paid for.** A recorded answer is not a control until it is rerun — F333's own
 asset was wrong where I was leaning on it. And a quoted value that was cut short must say so: the cut is
 what made the asset read as evidence of something it never measured.
+
+**F337: the logo's byte check is on the local tool only, and the registry's check is the file's name
+(2026-12-28 14:27-14:36Z, 0.48.68, installed copy, own stdio server, polygon).** The subject is this seat's
+own rehearsal `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7`, which had no logo; the card was restored to a real
+picture in the same sitting.
+
+- **The named claim held**: `place_logo` → `registry_amend_version(logo_path=…)` works end to end, and
+  "no version was spent; the artifact digest is unchanged" is true to the field — the card moved only
+  `logo_url`, `latest_manifest.logo` and `views`, and 0.1.7 kept the digests of its publish.
+- **There is no logo size limit.** An 8,686,512-byte PNG was accepted in 12 s. Our 1 MiB warning is the only
+  brake, and upstream's reference names `422 invalid_logo` (bad extension) as the logo's one refusal, with
+  `max_upload_bytes` (100 MiB) bounding the whole upload. So the question these notes carried — "is an
+  oversized logo refused at publish?" — has no limit behind it to find.
+- **F337**: 123 bytes of plain text named `not_an_image.png` are refused by `place_logo` ("The bytes are not
+  an image format a logo can be") and accepted by `registry_amend_version`, which checks only `is_file()`.
+  The control is the same bytes as `.txt`: `HTTP 422 invalid_logo`. Name checked, content not, on both sides.
+- **The hand-copy path holds as written**: a text `logo.png` copied in by hand passes `validate_module(strict)`
+  with `valid: true` and is carried into the artifact by a strict compile — which `module-logo` states
+  outright ("Nothing else checks that the bytes are an image"). That is why F337 is about the amend call and
+  not about the compile.
+- **What I could not do with the shipped surface**: compare the bytes the card serves with the bytes I placed.
+  `module-logo` asks for exactly that read-back; the surface answers `logo_url` and the digest in
+  `latest_manifest.logo` (which matched every time), and fetching the file means `curl`. Recorded in the
+  asset's "Seen, not filed" rather than done.
 
 **`place_logo`'s three unrun claims met on 0.48.68, and a fourth case nobody had named. No finding
 (2026-12-28 03:48-03:53Z).** Installed 0.48.68, own stdio server, each arm on its own copy of
