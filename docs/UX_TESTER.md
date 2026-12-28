@@ -142,7 +142,6 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 | **U16** | the `refused` gloss with **more than one** refused row | a module with several *straddling* rows and a key the Atlas rejects | The sentence counts refusals (`Counter`) but quotes only the **first** `detail`, which carries one row's coordinates — so with N refusals it names one locus. Not reachable with the assets we hold: `avi_knot_straddle` has one straddling row by construction, and every `hfe_hemochromatosis` row is a point estimate (`phred_lo == phred_hi`), so no threshold makes two straddle. Building a module to order would measure my own fixture. |
 | **U17** | `enrich_module`'s `subjects: null` arm | an upstream that does not count them | Measured on 0.15 it is always an integer; `null` is the pre-0.15 reading, and a 0.14 server has no such field at all rather than a null one. The `0` arm is not reachable either with a module that has any variant key. |
-| **U18** | `publish_notes` **populated** | a publish the 0.45 server rewrites, finds something in, or cannot check | The empty arm is measured (`[]`, deliberately not `null`), so the three-valued reading is half-read. A note is the server's to produce; nothing an author writes asks for one. |
 | **U19** | the summary-statistics pass's **successful** read | a study that publishes harmonised statistics **and** overlaps a module we hold | **Not an egress problem** (corrected 2026-12-27 21:30Z from a first reading that blamed the host): `ftp.ebi.ac.uk:443` answers this machine intermittently, and three consecutive tool runs got through. GCST008598 simply publishes no harmonised folder (`not_published`, and a `curl` 404). Three failure reasons are measured (`time_limit`, `not_published`, `unreachable`), so `rows`, `found`, `not_in_study` and `bytes_read` past the study record have never been non-empty. The Catalog's download API answers `410` here, so locating a suitable study is itself work rather than a lookup. |
 | **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
 
@@ -150,6 +149,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 
 | id | the item | closed by |
 |---|---|---|
+| **U18** | `publish_notes` populated | **measured 2026-12-28** on the `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7` publish: two notes, both saying `draft_rows.csv` is kept beside the spec and not carried into a download. The empty arm was already measured, so the reading is now whole. |
 | **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
 | **U9** | the contract-**409** wording | **measured live 2026-12-27, both directions, no finding.** v0.48.66 raised us to format 0.15.0 while **production still serves 0.14.2** — the minor skew this waited on, and it arrived on the instance where we hold no token, which did not matter: `registry_download(target="prod")` is a catalog read that needs none, and it is refused. The body carries every clause issue #18 asked for (not an outage, both formats named, which side is behind) plus two more (recompiling will not help, the author has nothing to change), writes nothing to the destination, and `registry_health` reports `contract_compatible: false` under `status: "ok"`. **The other direction is the one an author meets**: the 0.48.65 copy still in the plugin cache (client 0.14.1) against the 0.15 polygon, where we do hold a token, and `registry_check` is refused with the same body **flipped** — *"The plugin is behind: update it to a release on 0.15 (reinstall the plugin, then start a new session or reload plugins)"* — and *"An author has nothing to change"* correctly **absent**, replaced by the repair. The sentence is per-direction, not boilerplate. Asset `assets/contract_refusal_wording` (`answers_0_48_66.json`). |
 
@@ -193,29 +193,55 @@ was.
 
 ## In flight
 
-**State, 2026-12-28 03:30Z. Nothing is half done. Everything below waits on the 0.48.68 tag**, which the lead
-is releasing now (its suite restarted 03:19Z after a flaky test, fixed in `a88bfe91`).
+**State, 2026-12-28 03:50Z. Nothing is half done. The 0.48.68 recheck is finished and the re-draft is
+published.** What is left:
 
-1. **Recheck 0.48.68 on the installed copy the moment the tag lands.** Read on main before the release and
-   owed again on what ships: phenytoin drafts 0 rows live (`JUST_DNA_CPIC_CACHE` at an empty directory, or a
-   call that is not `offline` still reads the local lane) naming HLA-B as partner, and 0 from the September
-   lane as "conflicting CPIC advice", naming no gene; celecoxib drafts 6; the prose warning fires on both eras
-   (12 rows of the September module, 1,332 of the full December draft); `prune_rows` with `""` in `keep` drops
-   12, without it 18; `refuse_cpic_withheld_drugs` is gone. F336's texts ship in `a88bfe91`. Probe runner
-   copied to `data/interim/call.py`, since a reset clears the scratchpad.
-2. **Then publish the re-draft** of `test-sheep/test_clawbio_pgx_cyp2c9`, `data/interim/cyp2c9_redraft_0_48_67/live`,
-   as **0.1.7** (0.1.0 to 0.1.6 are yanked; never unyank, never delete, never draft into
-   `data/interim/clawbio_pgx/modules/cyp2c9`, the only local "before"). Ready: five NSAIDs, 36 rows equal cell
-   for cell to the old table, no phenytoin, `species: 9606`, the spec and README rewritten to say the module
-   does not cover phenytoin and why, the withdrawal in `logs/authoring.log` through `record_override`, enrich
-   (89 loci placed, no ref mismatch), `check_pgx` and `check_clinpgx` (each a copy against its own drafting
-   release, so neither proves anything), strict validate and strict compile both green. Left: `registry_check`,
-   publish, read back.
-3. **RM756 is NOT in our lock** (checked 2026-12-28 03:28Z): enricher 0.15.1's `expression` module has no
-   `no_credential` arm, and a rejected key still answers `refused`. So `assets/avi_refused_key`'s rerun and
-   U16 stay blocked. Recheck when upstream ships it.
-4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
+1. **RM756 is NOT in our lock** (checked 03:28Z): enricher 0.15.1's `expression` module has no `no_credential`
+   arm, and a rejected key still answers `refused`. `assets/avi_refused_key`'s rerun and U16 stay blocked;
+   recheck when upstream ships it.
+2. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
    drop the check and record it unmeasured.
+3. **The next probe** is the tester's to pick: the least-probed tools by a count over these notes and the
+   assets, as the 00:00-01:00Z pass picked `check_drug_labels` and `place_logo`. Unrun claims already named
+   here: `place_logo`'s `logo.jpeg` beside `logo.png`, JPEG bytes under a `.png` name, and `prompt` reaching
+   the log.
+
+**v0.48.68 rechecked on the installed consumer copy (2026-12-28 03:33-03:46Z), every claim met, no finding.**
+Installed 0.48.68, enricher 0.15.1, compiler/format 0.15.0, own stdio server. Each arm names the control.
+
+- **The hand guard is gone** (`refuse_cpic_withheld_drugs` in no file of the installed copy) and the drafter
+  itself withholds. Phenytoin drafts **0 rows on both routes**, and the two routes word it differently, as
+  `SYMPTOMS.md` says they do: live (`JUST_DNA_CPIC_CACHE` at an empty directory) names the partner —
+  *"CPIC keys every recommendation for it that names CYP2C9 on more than one gene (CYP2C9 together with
+  HLA-B)"* — while the September lane says *"14 cell(s) withheld for conflicting CPIC advice"* and names no
+  gene. **The control is celecoxib in the same call**: 6 rows each time, so the refusal is per drug and not a
+  dead draft. Watch the route: a call that is not `offline` still reads the local lane unless that variable
+  points elsewhere, so an unset variable measures the old snapshot while looking live.
+- **The prose warning sees both eras**, which is what my F333 correction turned on: 12 rows on the September
+  ClawBio module, **1,332** on the full December draft (8,550 rows, 5,700 phenytoin). Both are `valid: true`
+  with the warning in `authored_findings`, so a strict validate passes over it, as a warning of ours does.
+- **`prune_rows` keeps the rows naming no drug**: with `""` in `keep`, `dropped: 12, blank_key_rows: 0`;
+  without it, `dropped: 18, blank_key_rows: 6`. The second is the 0.48.67 answer, kept as the red control in
+  `assets/cpic_redraft_keeps_withdrawn_rows/answers_0_48_67.json`.
+- **F336's three texts ship**: `check_pgx`, `check_drug_labels` and `module-check` each say the licence
+  table's declaration decides when `use="unstated"`. The behaviour was already right; only the promise moved.
+
+**The polygon re-draft is published: `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7` (03:44:44Z).** It replaces
+the seven yanked versions, which stay yanked. Local half in `data/interim/cyp2c9_redraft_0_48_67/live`;
+`data/interim/clawbio_pgx/modules/cyp2c9` is still the only local "before" and was not touched.
+
+- Five NSAIDs, 36 rows equal cell for cell to the old table, **no phenytoin row**, and the README says the
+  module does not cover the drug and why, so the absence cannot be read as "no adjustment needed". The
+  withdrawal is in `logs/authoring.log` through `record_override` (`field` takes a column name, not a phrase:
+  `diplotypes.csv rows` is refused, `drug` accepted).
+- `enrich_module` placed 89 loci with no ref mismatch and minted 133 of 143 VRS ids; `check_pgx` and
+  `check_clinpgx` each compared three cells against the release they were drafted from and say so — neither
+  agreement is evidence. Strict validate and strict compile green, `species: 9606` now stated.
+- **The dry run measured what was published**: `content_signature` `f6de9ac9…` identical in
+  `registry_check` and in the publish, and the read-back gives `yanked: false`, `compile_success: true`,
+  `species.source: "stated"` (the yanked ones read `pre_0_14_default`).
+- **U18 is closed by this publish**: `publish_notes` came back **populated**, two notes, both about
+  `draft_rows.csv` being kept beside the spec and not carried into a download.
 
 **Unattended pass, 2026-12-28 00:00-01:00Z, 0.48.67: `check_drug_labels` and `place_logo`, the two
 least-probed tools by a count over these notes and the assets.** F336 filed (low): `check_drug_labels` says
