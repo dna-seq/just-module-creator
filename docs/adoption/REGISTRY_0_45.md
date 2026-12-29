@@ -1,10 +1,9 @@
 # Integration ledger: just-dna-registry 0.45
 
-Read at: `v0.45.0` (our lock installs 0.45.1, whose note adds nothing to a consumer: the liaison read its client surface as unchanged, `b4d15c3e`)
+Read at: `v0.45.2`, the version our lock installs. First read at `v0.45.0` (2026-12-27); reread 2026-12-30, when
+`integration_ledger.py --claim` began comparing this line with `uv.lock` and found the note had gained four items.
 
-Source: `git -C /sources/just-dna-registry show v0.45.0:docs/INTEGRATION_0_45.md`, the release's own tag ("Complete
-for 0.45.0"), which our lock installs (`just-dna-registry` 0.45.1, format and compiler 0.15.0, the enricher 0.15.1, read by
-`importlib.metadata` in the `adopt-0.15` worktree on 2026-12-27). Checked with
+Source: `git -C /sources/just-dna-registry show v0.45.2:docs/INTEGRATION_0_45.md`. Checked with
 `scripts/integration_ledger.py 0.45 --upstream registry`. The liaison's reading is the 0.45 paragraph in
 `docs/UPSTREAM_REGISTRY.md`.
 
@@ -45,6 +44,8 @@ no code of ours.
 | Three checks 0.44's note asked by hand: `include_flank` empty `gene` (RM704), RM703 warned, RM695 no mirrored indel row | yes | see INTEGRATION_0_15.md, RM704, RM703 and RM695 rows | carried there |
 | A compiler version nobody can read takes `species` from `genome_build` (upstream RM696) | no | n/a | not ours: our specs state the species |
 | `compilation.diplotype_ambiguities` lists only claim disagreements (RM708, RM717); a module keeps its list until recompiled | yes | see INTEGRATION_0_15.md, RM708 row | carried there |
+| 0.45.2's rewording: a `phase` or `identical` group is listed too when one pair is silent about a context the other states | yes | skills/module-tables/references/haplotype_open_positions.md | carried |
+| 23 more MITOMAP variants carry a rating: `[VUS*]` reads `uncertain_significance` (upstream RM285) | yes | skills/module-draft/GUIDE.md (the `draft_from_mitomap` bullet); `registry_lane_lookup` passes the value through | carried |
 | "3. New to call" | yes | rows below | item by item |
 | `GET /hint/eqtl`, `RegistryClient.hint_eqtl`: `state` `significant` / `tested_null` / `untested`; `slope` against `effect_allele`; `gene_id` an Ensembl id; `503 snapshot_unavailable` | yes | tools/research.py `lookup_eqtl` / `_registry_eqtl` (routed: `routing.LANES_FOR["lookup_eqtl"] = ("gtex_eqtl",)`, `hint_eqtl` in `PROXY_METHODS`); tests/test_lookup_eqtl.py::test_with_no_lane_here_the_registrys_copy_answers_and_says_so, ::test_a_registry_that_cannot_answer_is_a_refusal_never_untested, ::test_offline_never_routes_out | carried: `lookup_eqtl` routes, not a second tool: no lane here (or `JMC_SNAPSHOT_ROUTE=registry`) asks the registry's copy and `route` says so; the three states pass through; a 503, a 404 (an instance before 0.45, production tonight) or no answer is a refusal naming itself, never `untested`; no live leg to fall through to |
 | `sv_extents.csv`: match through upstream's `sv_call_verdict`; `/variants` does not read it | yes | skills/module-tables/references/sv_extents.md | carried: authoring side; matching is a consumer's |
@@ -60,5 +61,7 @@ no code of ours.
 | Draft no phenytoin or fosphenytoin row from CPIC until 0.45.1 (RM754) | yes | the enricher floor `>=0.15.1` | superseded: the registry republished the `cpic` snapshot on 2026-12-27 (`cpic_snapshot_1e49c41a9993`), so `remote_draft` writes no such row either |
 | A live CPIC lookup fails for 73 of 109 drugs (RM753); ask with `offline=true` | yes | the enricher floor `>=0.15.1` | superseded by enricher 0.15.1, measured live on this lock |
 | A strict publish accepts a deletion stating its rsID and a symbolic allele of its table's length (RM730) | no | n/a | not ours: upstream's acceptance; nothing of ours refuses it |
+| Stating a module's species does not remove human facts already in it: delete the derived files those passes wrote, saving your own `resolution.csv` rows first; deleting `verification.json` drops the checks and the closure | yes | skills/module-enrich/GUIDE.md and skills/module-101/references/SYMPTOMS.md (human rows written before `species` was stated) | carried |
+| The warning on a `phase` or `identical` group overstates a silent pair (upstream RM750, its 0.16) | yes | skills/module-tables/references/haplotype_open_positions.md | carried: read the two rows |
 | After a species pass, a disagreeing reference base is told only in the server's log (RM700, RM731 for 0.16) | yes | skills/module-enrich/GUIDE.md (the RM700 sentence names RM731) | carried |
 | After the sweep a module may have moved one PATCH: RM707's off-primary placements gone, or RM643's `resolution.csv` re-read; `content_signature` does not move | yes | `compare_to_published` reads `content_signature` beside `artifact_digest` | carried: the comparison already tells a sweep from an author's change |

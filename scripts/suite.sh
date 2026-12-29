@@ -3,7 +3,11 @@
 # own exit code, never from a pipe's (desk #886: `pytest | tail` reports tail's code, and a pass
 # was claimed over a failure twice).
 #
-#   scripts/suite.sh [pytest args...]
+#   scripts/suite.sh [pytest args...]            detached, and waits for the verdict
+#   scripts/suite.sh --inline [pytest args...]   in this process (what release.sh calls)
+#
+# Run it as a plain background command: the run outlives a wait that is cut, and the line printed
+# first says how to wait again (scripts/detached.sh).
 #
 # nice 18 and 4 workers (the person's rule for this machine). The log and the exit code go to
 # data/interim/suite_<UTC stamp>.log and .exit (git-ignored). Refuses to start while
@@ -14,6 +18,13 @@
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root" || exit 2
+
+if [ "${1:-}" = --inline ]; then
+    shift
+else
+    stem="data/interim/suite_run_$(date -u +%Y%m%dT%H%M%SZ)_$$"
+    exec scripts/detached.sh run "$stem" scripts/suite.sh --inline "$@"
+fi
 
 declared() {
     uv run --no-sync python -c \

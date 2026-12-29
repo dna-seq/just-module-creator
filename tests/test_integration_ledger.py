@@ -6,6 +6,7 @@ and the ledger a temporary file, so no test reads `../just-dna-format` or `../ju
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -130,3 +131,74 @@ def test_the_format_upstream_does_not_count_v_ids(tmp_path: Path) -> None:
 
     assert "2 headings, 1 ids" in result.stdout, result.stdout + result.stderr
     assert result.returncode == 0
+
+
+def _claim(root: Path, text: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(root / "scripts" / SCRIPT.name), "--claim", text],
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_a_claim_of_adoption_is_checked_against_the_ledgers_it_names(tmp_path: Path) -> None:
+    """release.sh's gate (D4): a repository whose registry 0.39 ledger is whole and whose 0.40 one
+    owes a row may say "0.39 adopted", and may not say "0.40 adopted" or plain "adopted"."""
+    upstream, sha = _upstream(tmp_path / "just-dna-registry-parent")
+    note = upstream / "docs" / "INTEGRATION_0_40.md"
+    note.write_text("# Integrating registry 0.40\n", encoding="utf-8")
+    git = ["git", "-C", str(upstream), "-c", "user.name=t", "-c", "user.email=t@example.org"]
+    subprocess.run([*git, "add", "docs/INTEGRATION_0_40.md"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "0.40"], check=True)
+    upstream.rename(tmp_path / "just-dna-registry")
+
+    root = tmp_path / "plugin"
+    (root / "scripts").mkdir(parents=True)
+    (root / "docs" / "adoption").mkdir(parents=True)
+    shutil.copy(SCRIPT, root / "scripts")
+    (root / "pyproject.toml").write_text('[project]\nversion = "0.48.71"\n', encoding="utf-8")
+    lock = '[[package]]\nname = "just-dna-registry"\nversion = "{}"\n'
+    (root / "uv.lock").write_text(lock.format("0.38.0"), encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    whole = "Integrating registry 0.39\n| 1. The one break: the contract handshake | S37 V3 V13 |"
+    _ledger(root / "docs" / "adoption", sha, whole)
+    (root / "docs" / "adoption" / "REGISTRY_0_40.md").write_text(
+        "Read at: `HEAD`\n".replace("HEAD", _head(tmp_path / "just-dna-registry"))
+        + "Integrating registry 0.40\n| a call | owed: RM999 |\n",
+        encoding="utf-8",
+    )
+
+    named = _claim(root, "registry 0.39 adopted, released as 0.48.72")
+    assert named.returncode == 0, named.stdout + named.stderr
+    assert "REGISTRY_0_39.md" in named.stdout and "REGISTRY_0_40.md" not in named.stdout
+
+    owing = _claim(root, "registry 0.40.2 adopted")
+    assert owing.returncode == 1 and "owed: RM999" in owing.stdout.replace("| a call | ", "")
+
+    plain = _claim(root, "the adoption, and F344")
+    assert plain.returncode == 1
+    assert "REGISTRY_0_39.md" in plain.stdout and "REGISTRY_0_40.md" in plain.stdout
+
+    absent = _claim(root, "0.41 adopted")
+    assert absent.returncode == 2 and "no ledger in docs/adoption for 0.41" in absent.stderr
+
+    # 0.48.72 is this package's release; a bare 0.48 can only be an upstream's.
+    foreign = _claim(root, "registry 0.48 and 0.39 adopted")
+    assert foreign.returncode == 2 and "for 0.48" in foreign.stderr
+
+    # The lock moved past the tag the ledger read: whole at that tag, not at the installed one.
+    git = ["git", "-C", str(tmp_path / "just-dna-registry")]
+    subprocess.run([*git, "tag", "v0.39.0", sha], check=True)
+    _ledger(root / "docs" / "adoption", "v0.39.0", whole)
+    (root / "uv.lock").write_text(lock.format("0.39.0"), encoding="utf-8")
+    assert _claim(root, "0.39 adopted").returncode == 0
+    (root / "uv.lock").write_text(lock.format("0.39.2"), encoding="utf-8")
+    moved = _claim(root, "0.39 adopted")
+    assert moved.returncode == 1
+    assert "was read at v0.39.0, and the lock installs 0.39.2" in moved.stdout
+
+
+def _head(repo: Path) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()

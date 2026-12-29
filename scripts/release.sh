@@ -5,13 +5,20 @@
 #
 #   scripts/release.sh VERSION ["what it carries"]      e.g. scripts/release.sh 0.48.45 "F290, RM155"
 #
+# Run it as a plain background command: it goes on when the wait for it is cut, and the line printed
+# first says how to wait again (scripts/detached.sh; `--inline` as the first argument runs it in
+# this process).
+#
 #   1 preflight   on main, fast-forwarded to origin; the version files, uv.lock and the changelog
-#                 unchanged in the tree; tag vVERSION free here and on origin; [Unreleased] not empty
+#                 unchanged in the tree; tag vVERSION free here and on origin; [Unreleased] not empty;
+#                 a summary that says adopted or adoption needs the ledger of each minor it names
+#                 whole, and every ledger when it names none (D4)
 #   2 suite       scripts/suite.sh on 8 workers, before the bump (a bump mid-run fails the manifest tests)
 #   3 bump        pyproject.toml and both manifests, uv lock, uv sync, the changelog's
 #                 [Unreleased] entries under "## [VERSION] — date"; one commit of those five files
 #   4 rehearsal   scripts/release_check.py, a registry_check on the polygon (one dry run)
-#   5 push main   a fast-forward, never forced
+#   5 push main   never forced; when a peer pushed first, scripts/push_main.sh merges, runs what the
+#                 incoming files owe and pushes again
 #   6 tag         vVERSION, pushed only after main
 #   6b release    the branch `release` fast-forwarded to the tag: what Codex users install (D8)
 #   7 reinstall   scripts/reinstall_plugin.py, retried while GitHub lacks the push
@@ -22,6 +29,13 @@
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root" || exit 2
+
+if [ "${1:-}" = --inline ]; then
+    shift
+elif printf '%s' "${1:-}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    stem="data/interim/release_$1_$(date -u +%Y%m%dT%H%M%SZ)"
+    exec scripts/detached.sh run "$stem" scripts/release.sh --inline "$@"
+fi
 
 version=${1:-}
 summary=${2:-}
@@ -57,13 +71,30 @@ current=$(grep -m1 -E '^version = ' pyproject.toml | sed -E 's/version = "(.*)"/
 [ "$current" != "$version" ] || stop "pyproject.toml is already at $version"
 entries=$(awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f && /^- /' docs/CHANGELOG.md | wc -l)
 [ "$entries" -gt 0 ] || stop "docs/CHANGELOG.md has nothing under [Unreleased]"
+if printf '%s' "$summary" | grep -Eiqw 'adopted|adoption'; then
+    uv run --no-sync python scripts/integration_ledger.py --claim "$summary" ||
+        stop "the summary says adopted, and a ledger it rests on is not whole (above)" \
+            "account for the rows, or say in the summary what is still owed without the word"
+fi
 ok "preflight ($current -> $version, $entries changelog entries, main at $(git rev-parse --short HEAD))"
 
 step 2 suite
-scripts/suite.sh -n 8 || stop "the suite failed" "fix forward, then run this again"
+tested=$(git rev-parse HEAD)
+scripts/suite.sh --inline -n 8 || stop "the suite failed" "fix forward, then run this again"
 ok "suite"
 
 step 3 bump
+# Another session may have committed on main while the suite ran.
+owed=$(git -c core.quotePath=false diff --no-renames --name-only "$tested" HEAD |
+    uv run --no-sync python scripts/tests_for.py) || stop "could not tell what moved during the suite"
+case "$owed" in
+none) ;;
+all) stop "main moved during the suite in files it reads: $(git log --format=%h "$tested..HEAD" | tr '\n' ' ')" "run this again" ;;
+*)
+    # shellcheck disable=SC2086  # a list of test files, split on purpose
+    nice -n 18 uv run --no-sync pytest -q -n 4 $owed || stop "failed after main moved: pytest $owed"
+    ;;
+esac
 sed -i -E "s/^version = \"$current\"$/version = \"$version\"/" pyproject.toml
 for m in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
     sed -i -E "s/\"version\": \"$current\"/\"version\": \"$version\"/" "$m"
@@ -82,7 +113,8 @@ message="Release $version${summary:+: $summary}
 Seat: just-module-creator/lead
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git commit -q --only -m "$message" -- "${files[@]}" || stop "the bump commit failed" "git checkout -- ${files[*]}"
-ok "bump $(git rev-parse --short HEAD)"
+release=$(git rev-parse HEAD)
+ok "bump $(git rev-parse --short "$release")"
 
 step 4 rehearsal
 uv run --no-sync python scripts/release_check.py \
@@ -90,12 +122,12 @@ uv run --no-sync python scripts/release_check.py \
 ok "polygon rehearsal"
 
 step 5 push main
-git push -q origin main || stop "origin refused main (a peer pushed?)" \
-    "git fetch; git merge origin/main; rerun the suite; git push origin main; git tag $tag; git push origin $tag; git push origin $tag^{commit}:refs/heads/release; scripts/reinstall_plugin.py; scripts/installed_compile.py --version $version"
+release=$(scripts/push_main.sh "$version" "$release") || stop "main is not on origin (the reason is above)" \
+    "git fetch; git merge origin/main; scripts/suite.sh; git push origin main; git tag $tag; git push origin $tag; git push origin $tag^{commit}:refs/heads/release; scripts/reinstall_plugin.py; scripts/installed_compile.py --version $version"
 ok "main pushed"
 
 step 6 tag
-git tag "$tag" || stop "git tag failed" "git tag $tag; git push origin $tag; then steps 6b, 7 and 8"
+git tag "$tag" "$release" || stop "git tag failed" "git tag $tag $release; git push origin $tag; then steps 6b, 7 and 8"
 git push -q origin "$tag" || stop "origin refused $tag" "git push origin $tag; then steps 6b, 7 and 8"
 ok "$tag pushed"
 

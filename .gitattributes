@@ -1,0 +1,3 @@
+# Two seats adding a changelog entry at once is no conflict: both are kept (desk #1516). The cost: when
+# two commits reword the same entry, both wordings stay, so read [Unreleased] before a release.
+docs/CHANGELOG.md merge=union
