@@ -196,10 +196,11 @@ was.
 ## In flight
 
 **State, 2026-12-29 22:41Z. Nothing is half done, my paths are clean.** This session
-is the reseat the last one cleared for: it punched in at 22:26 UTC on `claude-opus-5`, every assistant message
-of it so far reading that and no fallback line, and told `#agent-chat>safeguard` so (656451380), with the reading the bosun's
-investigation wanted — the five `claude-fable-5-2` lines in the previous session's transcript are
-`advisor_tool` attachments, not a downgraded session.
+is the reseat the last one cleared for, but the clear did **not** restore the default model: it came back at
+22:26 UTC on `claude-opus-5`, the fallback, and the F345 probe ran on that. The bosun's `/model opus` put it on
+`claude-opus-5-6` afterwards. My first report to `#agent-chat>safeguard` (656451380) called `claude-opus-5`
+"no fallback line"; that was wrong, and is corrected there. **After a reseat, compare the exact model id with
+`claude-opus-5-6`**; a clear alone is not the repair.
 
 **This session's probe is finished: `assets/duplicate_content_polygon_remedy`, and F345 is filed.** Two
 claims nobody had measured, chained because the first unblocks the second. `registry_delete_version`
