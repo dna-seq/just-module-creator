@@ -19,8 +19,8 @@ on production a botched publish is permanent in two ways at once.**
 | what it is | where a publish is a **rehearsal** | the catalog everyone installs from |
 | `test-` namespaces / `test_` module names | accepted | `422 test_data_on_prod`, at the claim as well as the publish |
 | deleting what you published | `registry_delete_version` / `registry_delete_module` | not possible — `yank` delists and does **not** free the content claim |
-| renaming a namespace | `registry_rename_namespace`: every version moves, the old name stays an alias; dry run first | the same; a `test-` name is refused |
-| renaming your account | `registry_rename_account`: each manifest's `owner` is amended, nothing changes identity, the old handle stays yours, a namespace spelled like it renames too; dry run first | the same |
+| renaming a namespace | `registry_rename_namespace`: every version moves, the old name stays an alias; dry run first. Into `test-` the operator's sweep deletes the whole namespace, out of it nothing there is swept | the same; a `test-` name is refused |
+| renaming your account | `registry_rename_account`: each manifest's `owner` is amended, nothing changes identity, the old handle stays yours, a namespace spelled like it renames too; dry run first. **Never to a `test-` name**: see [Rehearse](#rehearse) | the same; a `test-` name is refused |
 | a namespace a team shares | `registry_create_org`, then `registry_create_org_namespace`: members publish by their role in the organisation. `registry_whoami` lists your organisations (`orgs`) and the namespaces you reach through them (`member_of`), and the saved account keeps such a namespace. No call deletes an organisation | the same; this plugin refuses to claim a `test-` namespace there, since the registry refuses every publish under one; a `test-` organisation is created |
 | who may publish there | `registry_members`: list, add, re-role or remove the members of a namespace or an organisation; even the listing needs a token | the same |
 | the funding link a card shows beside your handle | `registry_profile`, for you or an organisation you own; only the fields passed are sent. Cards show the account handle, never `display_name` | the same |
@@ -156,6 +156,10 @@ sweeps — and a first-time author is precisely the person who will not come bac
 `name` you publish** (`422 name_mismatch` otherwise, prefix or not), and `registry_publish` refuses the
 mismatch before uploading: set `module.name: test_my_module` for the rehearsal, and back to
 `my_module` before publishing for real.
+
+**The prefix is for namespaces and modules, never for your account.** The same sweep deletes an account or
+an organisation whose own handle starts `test-`, with its keys and memberships, and the polygon registers
+or renames one without a warning. Keep the account's handle plain, however many `test-` names sit under it.
 
 **Rehearsing under the name you will actually publish** is the most faithful rehearsal there is and is
 accepted on the polygon; the consequence is that the operator's sweep will not collect it, so delete it

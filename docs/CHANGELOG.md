@@ -5,6 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **A `test-` account name is said to be what the cleanup deletes (F343).** The registry operator's
+  `purge-test-data` removes an account or organisation whose handle starts `test-`, and the polygon gives no
+  warning. `registry_rename_account` (its dry run too), `registry_register` and `registry_create_org` now say
+  so; `registry_rename_namespace` says when a rename puts a namespace in the sweep's reach or takes it out.
+  `registry_register` also said production refuses a `test-` account, which registry 0.45 accepts.
 - **`SYMPTOMS.md` explains a draft refused over a row longer than its header** (upstream RM734, 0.15.3): what
   the message names, how to repair the row, and what an earlier draft may have cut off.
 - **`module-publish` says which `test-` name is refused on production for a team (F341):** the namespace, by

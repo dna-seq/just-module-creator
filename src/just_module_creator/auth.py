@@ -62,6 +62,7 @@ from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import (
     DEFAULT_WRITE_TARGET,
     TEST_NAMESPACE_PREFIX,
+    account_purge_note,
     client_for,
     describe,
     is_test_namespace,
@@ -372,8 +373,9 @@ def register_auth(mcp: FastMCP, settings: Settings) -> None:
         new account. The account, token, install-id and namespaces are saved on this
         machine automatically (`registry_accounts`); a reused install-id is not echoed back.
         `account` obeys the namespace rule — lowercase letters and digits with single
-        hyphens, underscores rejected rather than normalised, and a `test-` handle is
-        fine on the polygon and refused by production. The token is stored for this
+        hyphens, underscores rejected rather than normalised. Give an account you mean to
+        keep a name without `test-`: the operator's `purge-test-data` sweep deletes an
+        account spelled so. The token is stored for this
         session, so `authenticate` is unnecessary afterwards; claiming a namespace is a
         separate, irreversible step behind `registry_namespace_available`.
         """
@@ -484,6 +486,8 @@ def register_auth(mcp: FastMCP, settings: Settings) -> None:
                 "prefix on namespaces and module names, not on accounts — but it will refuse "
                 "every namespace you try to claim under that spelling."
             )
+        if purge := account_purge_note(granted):
+            notes.append(purge)
         if granted != account:
             notes.append(
                 f"This is NOT the name you asked for: that install-id already belonged to "

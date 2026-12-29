@@ -205,6 +205,43 @@ def polygon_naming_note(
     )
 
 
+def account_purge_note(handle: str) -> str | None:
+    """What an operator's sweep does to an account (or organisation) spelled as test data.
+
+    F343. The registry checks a ``test-`` handle on production only, and on the polygon it
+    answers a rename into one with no warning, while ``services.purge`` selects accounts by
+    their **current** handle on whichever instance it is run. Our own advice to prefix a
+    rehearsal is about namespaces and modules, and reads as if it covered the account too.
+    """
+    if not is_test_namespace(handle):
+        return None
+    return (
+        f"{handle!r} is spelled as test data, so the operator's `purge-test-data` sweep would "
+        "delete this account itself, with its keys and memberships. The "
+        f"{TEST_NAMESPACE_PREFIX!r} prefix is for namespaces and module names; an account to keep "
+        "needs a name without it."
+    )
+
+
+def namespace_rename_purge_note(target: RegistryTarget, *, old: str, new: str) -> str | None:
+    """What a rename across the ``test-`` line changes about the polygon's sweep, or ``None``.
+
+    Polygon only: production refuses a rename into the prefix, and warns itself about one out
+    of it (``report["warnings"]``).
+    """
+    if target != "test" or is_test_namespace(old) == is_test_namespace(new):
+        return None
+    if is_test_namespace(new):
+        return (
+            f"{new!r} is spelled as test data, so the operator's `purge-test-data` sweep would "
+            f"delete it with every module in it; {old!r} was out of its reach."
+        )
+    return (
+        f"{new!r} is not spelled as test data, so the operator's `purge-test-data` sweep no longer "
+        "collects what is in it: delete rehearsals there yourself."
+    )
+
+
 def instance_note(exc: BaseException) -> str:
     """The sentence that says a failure is about the *instance*, not the module.
 

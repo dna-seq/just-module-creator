@@ -50,11 +50,13 @@ from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import (
     DEFAULT_WRITE_TARGET,
     TEST_NAMESPACE_PREFIX,
+    account_purge_note,
     client_for,
     describe,
     instance_note,
     is_test_namespace,
     module_page_url,
+    namespace_rename_purge_note,
     polygon_naming_note,
     prod_refusal,
     refusal_codes,
@@ -1614,7 +1616,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         `dry_run=true` (the default) returns the registry's report of what would move
         and changes nothing; read it, then call again with `dry_run=false`. Running the
         same rename again finishes one a storage error interrupted. A `test-` name is
-        refused on production, as at a claim.
+        refused on production, as at a claim. On the polygon a rename into `test-` puts the
+        whole namespace in reach of the operator's `purge-test-data` sweep, and one out of
+        it takes it out of reach; the answer says which. The registry caps how many old
+        names stay reserved, and refuses a rename past that.
         """
         token = await resolve_api_key(ctx, settings, target, namespace)
         if token is None:
@@ -1649,6 +1654,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 lambda owner: _rename_in(owner, {namespace: new_name}),
                 what=f"that it now owns {new_name}",
             )
+        purge = namespace_rename_purge_note(target, old=namespace, new=new_name)
         return OpResult(
             success=True,
             message=(
@@ -1657,7 +1663,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 if dry_run
                 else f"Renamed {namespace} to {new_name} on {describe(target, settings)}; "
                 f"{namespace} stays as an alias." + (f" {note}" if note else "")
-            ),
+            )
+            + (f" {purge}" if purge else ""),
             data={"target": target, "dry_run": dry_run, "report": jsonable(report)},
         )
 
@@ -1695,6 +1702,14 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         read it, then call again with `dry_run=false`. The account renamed is the one
         this call's token belongs to; `namespace` picks among several saved accounts by
         one it owns. Running the same rename again finishes versions listed under `failed`.
+        `versions_unattributed` are those of `versions` with no recorded publisher; they are
+        amended too. The registry caps how many old handles stay reserved, and refuses a
+        rename past that.
+
+        **Never rename an account you mean to keep to a `test-` name**: that prefix is for
+        namespaces and modules, and the operator's `purge-test-data` sweep deletes an
+        account whose handle carries it. The registry gives no warning on the polygon; the
+        answer here does.
         """
         token = await resolve_api_key(ctx, settings, target, namespace)
         if token is None:
@@ -1735,6 +1750,13 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                     f"{', '.join(unread)}; `registry_accounts` refreshes the saved namespaces."
                 ).strip()
         old = report.get("account", "your account")
+        # A dry run lists these too, so the consequence is read before the real call (F343).
+        purge = [account_purge_note(report.get("name", new_name))]
+        for pair in report.get("namespaces_renamed", []):
+            before, arrow, after = pair.partition(" -> ")
+            if arrow:
+                purge.append(namespace_rename_purge_note(target, old=before, new=after))
+        purge_note = " ".join(p for p in purge if p)
         return OpResult(
             success=True,
             message=(
@@ -1744,7 +1766,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 else f"Renamed {old} to {report.get('name', new_name)} on "
                 f"{describe(target, settings)}; {old} stays reserved to you."
                 + (f" {note}" if note else "")
-            ),
+            )
+            + (f" {purge_note}" if purge_note else ""),
             data={"target": target, "dry_run": dry_run, "report": jsonable(report)},
         )
 
@@ -1905,10 +1928,12 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             if target == "prod" and is_test_namespace(name)
             else ""
         )
+        purge = account_purge_note(name)
         return OpResult(
             success=True,
             message=f"Created the organisation {name} on {describe(target, settings)}; you own it."
-            + test_note,
+            + test_note
+            + (f" {purge}" if purge else ""),
             data={**jsonable(payload), "target": target},
         )
 

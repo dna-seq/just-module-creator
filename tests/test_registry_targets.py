@@ -1550,6 +1550,32 @@ async def test_a_namespace_rename_is_a_dry_run_unless_asked(
     assert ("nothing changed" in payload["message"]) is expected_dry
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "said"),
+    [
+        ("sheep", "test-sheep", "delete it with every module in it"),
+        ("test-sheep", "sheep", "no longer collects"),
+        ("test-sheep", "test-winternewt", None),
+        ("sheep", "winternewt", None),
+    ],
+)
+async def test_a_namespace_rename_across_the_test_line_says_what_the_sweep_does(
+    make_client, monkeypatch, tmp_path, old, new, said
+):
+    """F343, the namespace half: each direction changes what `purge-test-data` reaches."""
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: _RenameStub())
+    settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
+    async with make_client(settings=settings) as client:
+        payload = (
+            await client.call_tool("registry_rename_namespace", {"namespace": old, "new_name": new})
+        ).structured_content
+    assert payload["success"] is True and "nothing changed" in payload["message"]
+    if said is None:
+        assert "purge-test-data" not in payload["message"]
+    else:
+        assert said in payload["message"]
+
+
 async def test_a_refused_rename_keeps_the_registrys_reason(make_client, monkeypatch, tmp_path):
     stub = _RenameStub(refuse=just_dna_registry.RegistryError(403, "not the namespace owner"))
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
@@ -1682,7 +1708,7 @@ class _UnknownGroupClient:
     """Refuses the listing as the registry does an unknown group, and lists its groups."""
 
     def list_modules(self, **kwargs):
-            raise RegistryError(422, "unknown group")
+        raise RegistryError(422, "unknown group")
 
     def groups(self):
         return [
@@ -1746,8 +1772,13 @@ async def test_publish_notes_reach_the_result_and_stay_out_of_the_receipt(
     stub = _NotesStub(notes)
     monkeypatch.setattr(registry, "client_for", lambda *a, **kw: stub)
     settings = Settings(offline=False, _env_file=None, test_api_key="mk", workspace=str(tmp_path))  # type: ignore[call-arg]
-    args = {"namespace": "test-sheep", "name": "fto_bmi", "version": "1.0.0",
-            "spec_dir": str(spec), "target": "test"}
+    args = {
+        "namespace": "test-sheep",
+        "name": "fto_bmi",
+        "version": "1.0.0",
+        "spec_dir": str(spec),
+        "target": "test",
+    }
     async with make_client(settings=settings) as client:
         payload = (await client.call_tool("registry_publish", args)).structured_content
     assert payload["success"] is True, payload["message"]

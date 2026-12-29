@@ -249,6 +249,24 @@ async def _register_with(make_client, monkeypatch, settings: Settings, **args) -
     return result.structured_content
 
 
+@pytest.mark.parametrize(("account", "swept"), [("test-sheep", True), ("sheep", False)])
+async def test_registering_a_test_handle_says_the_sweep_deletes_the_account(
+    make_client, monkeypatch, account, swept
+):
+    """F343: the polygon registers it with no warning."""
+    stub = _RegistryStub(register={"token": "mk_minted_9999", "account": account, "namespaces": []})
+    monkeypatch.setattr(auth, "client_for", stub)
+    async with make_client(settings=_online()) as client:
+        made = (
+            await client.call_tool(
+                "registry_register",
+                {"account": account, "target": "test", "install_id": "a1b2c3d4e5f6"},
+            )
+        ).structured_content
+    assert "Saved on this machine" in str(made)
+    assert ("delete this account itself" in str(made)) is swept
+
+
 async def test_a_reused_install_id_is_named_by_origin_and_not_echoed(make_client, monkeypatch):
     """F126: the environment's or the saved account's install-id is an existing secret;
     the result says where it came from and leaves the value out of the transcript."""
@@ -338,6 +356,29 @@ async def test_an_account_rename_is_a_dry_run_unless_asked_and_a_dry_run_records
     assert payload["data"]["report"]["versions"] == DRY_RENAME["versions"]
     saved = localstore.load().accounts[0]
     assert (saved.account, saved.namespaces) == ("sheep", ["sheep", "test-sheep"])
+
+
+@pytest.mark.parametrize("dry_run", [True, False])
+@pytest.mark.parametrize(("new_name", "swept"), [("test-sheepdog", True), ("sheepdog", False)])
+async def test_a_rename_to_a_test_handle_says_the_sweep_deletes_the_account(
+    make_client, monkeypatch, new_name, swept, dry_run
+):
+    """F343: the registry's own reply carries `warnings: []` for either name on the polygon."""
+    assert DRY_RENAME["warnings"] == []
+    _seed(("test", "sheep", "mk_sheep_aaaa", ["sheep", "test-sheep"]))
+    monkeypatch.setattr(registry_tools, "client_for", _RegistryStub(rename_account=_account_rename))
+    async with make_client(settings=_online()) as client:
+        payload = (
+            await client.call_tool(
+                "registry_rename_account", {"new_name": new_name, "dry_run": dry_run}
+            )
+        ).structured_content
+
+    message = payload["message"]
+    assert payload["success"] is True and ("nothing changed" in message) is dry_run
+    assert ("delete this account itself" in message) is swept
+    # The applied reply also renames the namespace `sheep`, which goes with every module in it.
+    assert ("delete it with every module in it" in message) is (swept and not dry_run)
 
 
 async def test_an_applied_account_rename_moves_the_saved_handle_and_its_namespace(
@@ -470,6 +511,8 @@ async def test_a_test_org_on_production_says_what_its_namespaces_cannot_be(
         ).structured_content
     assert stub.calls == [("create_org", name)] and made["success"] is True
     assert ("marked as test data" in made["message"]) is noted
+    # F343: on either instance the sweep deletes an organisation spelled so.
+    assert ("delete this account itself" in made["message"]) is name.startswith("test-")
 
 
 async def test_production_refuses_a_test_org_namespace_before_any_request(make_client, monkeypatch):
