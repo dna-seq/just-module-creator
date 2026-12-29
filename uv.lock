@@ -995,7 +995,7 @@ wheels = [
 
 [[package]]
 name = "just-dna-compiler"
-version = "0.15.2"
+version = "0.15.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "just-dna-format" },
@@ -1003,14 +1003,14 @@ dependencies = [
     { name = "pyyaml" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fd/c8/5216c0dc009ea82a88ed2212b32dba1e468085e973838a4ed75e94f9ec7c/just_dna_compiler-0.15.2.tar.gz", hash = "sha256:e5fad08fa46572ab018d83fadc8befb55190410836aa386db1af848268de406e", size = 390495, upload-time = "2026-12-28T15:16:13.93Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/cb/30bc384cd02d23c7af123285b49e41cbfaadcf33b25b951d21ae3f3337e5/just_dna_compiler-0.15.3.tar.gz", hash = "sha256:6df4ca02806f8b7d493df1e5f5457f5bc1bb404d8b00bb60bcc72ec5824c0ce8", size = 390696, upload-time = "2026-12-29T00:54:43.771Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9f/e3/894f1729eeef0049be9c66dddfcb47a4cb4990e1558394f4a3dd39850fd0/just_dna_compiler-0.15.2-py3-none-any.whl", hash = "sha256:33422014bafb90ada77153d62b390038f589e1590740d08b2822e75202750310", size = 419066, upload-time = "2026-12-28T15:16:12.73Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/74/dab6895f489d9875c1f6bf9a201d6c0600f416c6524a47c918e8b90fb4a3/just_dna_compiler-0.15.3-py3-none-any.whl", hash = "sha256:83435ffe284bc07a19df1f1887ad0a569746dd66030715d1492871b00ae96290", size = 419255, upload-time = "2026-12-29T00:54:42.642Z" },
 ]
 
 [[package]]
 name = "just-dna-enricher"
-version = "0.15.2"
+version = "0.15.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "duckdb" },
@@ -1024,9 +1024,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ad/67/a94e09dcff3b2cbe1014fef514897811db680beb502132f0100061bb6708/just_dna_enricher-0.15.2.tar.gz", hash = "sha256:d4135c47633b7bd9efb4e1ba372fb8cc246b28e1c03414c20661739ccd79be63", size = 1422197, upload-time = "2026-12-28T15:16:17.682Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dc/2b/4f784cf96caeeba7d13eb68bf79a9f4d4ef767c4c46e78e17980241fcfc3/just_dna_enricher-0.15.3.tar.gz", hash = "sha256:86b293419beba646644987bbdb3a07027255ff980409a2281ea1d3c2bfb28093", size = 1424185, upload-time = "2026-12-29T00:54:47.793Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/d7/cee9848bfc1e3a8c2c36e9fb5920061bb549545535060591ac71ee4c40bf/just_dna_enricher-0.15.2-py3-none-any.whl", hash = "sha256:cbe85d21582bacbd7f10757b628083e90c865e60bd910e0e82cd21740c9efe2d", size = 1548451, upload-time = "2026-12-28T15:16:16.266Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/68/9123aeb2b64f153c1e54c43251a6b11a149c903502052e7d37d62f40d5e1/just_dna_enricher-0.15.3-py3-none-any.whl", hash = "sha256:999d40fd521a0cd1c219d62f745db73a2a481c097bf2b767271398dfaafdb05c", size = 1550501, upload-time = "2026-12-29T00:54:46.355Z" },
 ]
 
 [package.optional-dependencies]
@@ -1041,15 +1041,15 @@ supplements = [
 
 [[package]]
 name = "just-dna-format"
-version = "0.15.2"
+version = "0.15.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/e5/8303d7a096ef17a45977b44bbaa969b3f2b3828a4bac886101add489fba0/just_dna_format-0.15.2.tar.gz", hash = "sha256:913797b2badc397f763704282bec5f121af1967e079db797fffbc91e3b30ecc0", size = 418930, upload-time = "2026-12-28T15:16:10.69Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/dc/b7582c324b2dcf44bb2d23b95e19cf3eeec128d41a0f6e97f14072a255ad/just_dna_format-0.15.3.tar.gz", hash = "sha256:1c39768cb82f0f05743a9bfd1906d791cb803ab0c978accc058de8c137a1adf8", size = 419594, upload-time = "2026-12-29T00:54:40.497Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/b8/b795a7b1ca01c4f1956c8d1ebe248d56c5b77703d815851d7821b87803d3/just_dna_format-0.15.2-py3-none-any.whl", hash = "sha256:433a534b2aef0271f0f53fc04cac40371cac65ebde40af8d7d7f7dd230c5898e", size = 455955, upload-time = "2026-12-28T15:16:09.446Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/13/c36791d85a42b63727cb27b7789f2c5b0d9c05d61050ec5dba15d0179db9/just_dna_format-0.15.3-py3-none-any.whl", hash = "sha256:38f10f5675276ddb23ba07acf32544200b07582fbe84aef7d2195028e8ba7448", size = 456591, upload-time = "2026-12-29T00:54:39.403Z" },
 ]
 
 [[package]]
