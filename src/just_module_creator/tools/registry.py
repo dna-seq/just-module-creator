@@ -1932,13 +1932,15 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         Its members publish to it by their role in the organisation, with no grant per
         person. Needs the admin or owner role in `org`. The name rules and the polygon
-        and production split are `registry_claim_namespace`'s: production refuses a
-        `test-` name, and a claim there is permanent.
+        and production split are `registry_claim_namespace`'s: a `test-` name is refused
+        for production, and a claim there is permanent.
         """
         try:
             validate_namespace(namespace)
         except Exception as exc:
             raise ToolError(f"Invalid namespace {namespace!r}: {exc}") from exc
+        # Ours alone at this step: registry 0.45.2's org claim applies no test-data rule, where
+        # its personal claim does, and only the later publish is refused (F341).
         refusal = prod_refusal(target, namespace=namespace)
         if refusal is not None:
             return OpResult(

@@ -5,6 +5,9 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`module-publish` says which `test-` name is refused on production for a team (F341):** the namespace, by
+  this plugin before any request, and not the organisation. The row said "a `test-` name" for both calls.
+
 ## [0.48.70] — 2026-12-29
 
 - **just-dna format, compiler and enricher 0.15.3 in the lock**, no floor raised. A partial draft now refuses a

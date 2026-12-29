@@ -14,34 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F341 — `module-publish`'s table says a `test-` organisation is refused on production; `registry_create_org` says it is created and marked
-
-**Found:** 2026-12-29, tester, plugin **0.48.70**, installed copy, unattended · **Severity:** low ·
-**Status:** open; ours (`skills/module-publish/SKILL.md`'s "a namespace a team shares" row, or the
-`registry_create_org` note — one of the two), to the lead. The production half is **not measured here**:
-this seat holds no production credential (U20), so what follows is a contradiction between two shipped
-texts, not a claim about what production does.
-
-F339's fix (0.48.70) gave `registry_create_org` a production note, and its comment states the behaviour
-it was written for:
-
-> Said, not refused: production takes a `test-` handle for an organisation as it does for an account …
-> *"It is marked as test data, and production refuses a `test-` namespace, so its namespaces need names
-> without that prefix."*
-
-The skill's table still answers for both tools of that row at once:
-
-> | a namespace a team shares | `registry_create_org`, then `registry_create_org_namespace`: … | **the same; a `test-` name is refused** |
-
-Both cannot be right for the org half. The row covers two calls that now differ on production — the
-namespace claim is refused there (`422 test_data_on_prod`, as the table's own second row says), the
-organisation handle is taken and marked — and the cell flattens them into the sentence that is true of
-only one. An author rehearsing a shared namespace reads the skill, not the docstring.
-
-Shape, for whoever repairs it: this is the third text in the same cluster to say a thing the surface
-stopped doing (F338 was two), and all three were true when written. A row that answers for two tools is
-where it happens.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·
