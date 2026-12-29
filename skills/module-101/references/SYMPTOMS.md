@@ -52,6 +52,13 @@ shifted every later column left by one, so the error names the wrong column. The
 rather than jumping to the last one: from `lint_rows` it reads *"8 field(s) where the header declares
 7"*. Quote every free-text cell.
 
+**`existing <table>.csv does not validate, so a draft cannot be keyed against it: … more values than header columns`**
+A drafter refused to add rows because a row already in that file has more cells than the header, most often
+an unquoted comma in `conclusion` or `phenotype`. Nothing was written, on a dry run or a real one. The message
+names the line and the cells left over (`surplus`): quote the free-text cell on that line, `lint_rows` the
+table, then run the draft again. Before 0.15.3 (RM734) a draft that filled in partial rows dropped the extra
+cell without a word, so in a table drafted into earlier, look for a `conclusion` cut off at a comma.
+
 **A load error, and no `derived_row_orphan` / `study_variant_orphan` beside it**
 Expected since 0.12 (RM564): while any row of a table those two findings read failed to load, `validate`
 withholds them, because every sidecar row would read as an orphan of the rows that did not load. Fix

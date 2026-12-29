@@ -106,7 +106,7 @@ item that builds the rest of this adoption).
 | 0.15.2 RM752 part 1: structural thresholds measured for every type; duplications match at 0.6 in 0.16 | yes | skills/module-tables/references/sv_extents.md | carried: no verdict moves now |
 | 0.15.2: `DERIVATION_RECORDS["0.15.2"]` examined and empty, `needs_rederive` false for every table | yes | n/a | carried: nothing to re-derive |
 | "0.15.3, the third patch (2026-12-28)" | yes | rows below | item by item |
-| 0.15.3 RM734: a partial draft refuses a row longer than its header, where it dropped the extra cell | yes | uv.lock | carried by the lock: the drafters pass upstream's refusal on; not run here |
+| 0.15.3 RM734: a partial draft refuses a row longer than its header, where it dropped the extra cell | yes | uv.lock | carried by the lock: the drafters pass upstream's refusal on. Run on the installed 0.15.3 (2026-12-29): refused dry and real, file unchanged. `SYMPTOMS.md` carries the message |
 | 0.15.3 RM733, RM765, RM737: scoring digest errors and cost, `field_first_seen` corrections | no | n/a | not ours: no code here calls them by name |
 | 0.15.3 RM735: the `gwas-summary-stats` line reads `N of M` | no | n/a | not ours: a CLI line nothing in src or skills matches |
 | 0.15.3 RM736, RM738, RM739: joined `efo_id` match, resumed downloads, CPIC's CC0 tables named | yes | uv.lock | carried by the lock: upstream behaviour, no text of ours names it |

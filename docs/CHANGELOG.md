@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`SYMPTOMS.md` explains a draft refused over a row longer than its header** (upstream RM734, 0.15.3): what
+  the message names, how to repair the row, and what an earlier draft may have cut off.
 - **`module-publish` says which `test-` name is refused on production for a team (F341):** the namespace, by
   this plugin before any request, and not the organisation. The row said "a `test-` name" for both calls.
 
