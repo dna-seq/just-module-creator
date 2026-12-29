@@ -14,6 +14,44 @@ is usable, and what is missing.
 
 ---
 
+## F342 — §11 says Claude Code cannot be asked a question from inside a tool; on 2.1.358 the question reaches the person and is answered
+
+**Found:** 2026-12-29, tester, plugin 0.48.70 (fastmcp 4.2.12), Claude Code 2.1.358, host MCP ·
+**Severity:** medium · **Status:** open; ours (`CLAUDE.md` §11, and §5 step 5's F178 sentence beside it).
+Asset `assets/record_decision_no_elicitation` (the `## The Claude Code wire` section and
+`answers_host_wire_0_48_70.json`).
+
+`CLAUDE.md` §11 records that clients *"negotiate the sessionless 2026-07-28 wire by default"*, that there
+*"the server cannot push a question (`ctx.elicit` raises), so a tool that asks returns an
+`InputRequiredResult` and reads `ctx.input_responses` when the host calls again"*, and names the host:
+*"`record_decision`, F172; **Claude Code 2.1.330 negotiates this wire**"*.
+
+Measured on the host, from a session whose server process is the installed 0.48.70:
+`record_decision(basis="author")` returned **`approved: true, waited_s: 78.385`**. The host's own MCP log
+shows **one** call held open for 1m18s, a server-to-client `Received elicitation request` 79 ms into it,
+"still running" at 30 s and 60 s, and `Elicitation response: action=accept`. That is the `ctx.elicit`
+branch, which `authoring.record_decision` reaches only when `_shared.on_modern_wire(ctx)` is **False**; the
+F172 branch returns at once and would show a *second* `Calling MCP tool` line and no elicitation request.
+`mcp_types.version.MODERN_PROTOCOL_VERSIONS` is `['2026-07-28']`, so this session negotiated another wire.
+
+**Nothing shipped is wrong.** Every text in the product states the behaviour conditionally and the code
+branches on the live wire: the same tool answers `approved: null` with *"This host cannot show the wording"*
+to a client that declares no elicitation, measured the same day. What is wrong is the workspace fact a
+reader uses to decide what to build and what to test, and it is stale in the direction that hides a working
+feature — an author's decision stated in Claude Code really is put to the person, and the call waits with
+no timeout, which makes the docstring's *"with nobody at the session, do not state an `author` decision"*
+live advice on this host rather than a hypothetical.
+
+**Two consequences, and only the first is measured.** (1) The approval question works on the shipping host.
+(2) `auth.session_state_persists` returns `True` by its first branch whenever `on_modern_wire(ctx)` is
+`False`, so `authenticate` on this host would now **store** a token for the session rather than refuse it —
+the F178 refusal §5 step 5 describes. That one is derived from the branch that ran, not measured: measuring
+it means passing a token through a tool call, and this seat does not put a credential in a transcript.
+
+**Not measured by any client this seat has:** the F172 `InputRequiredResult` branch itself. It needs a
+client that both declares elicitation *and* negotiates 2026-07-28; the probe runner declares nothing and
+Claude Code is not on that wire.
+
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

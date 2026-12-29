@@ -144,6 +144,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U17** | `enrich_module`'s `subjects: null` arm | an upstream that does not count them | Measured on 0.15 it is always an integer; `null` is the pre-0.15 reading, and a 0.14 server has no such field at all rather than a null one. The `0` arm is not reachable either with a module that has any variant key. |
 | **U19** | the summary-statistics pass's **successful** read | a study that publishes harmonised statistics **and** overlaps a module we hold | **Not an egress problem** (corrected 2026-12-27 21:30Z from a first reading that blamed the host): `ftp.ebi.ac.uk:443` answers this machine intermittently, and three consecutive tool runs got through. GCST008598 simply publishes no harmonised folder (`not_published`, and a `curl` 404). Three failure reasons are measured (`time_limit`, `not_published`, `unreachable`), so `rows`, `found`, `not_in_study` and `bytes_read` past the study record have never been non-empty. The Catalog's download API answers `410` here, so locating a suitable study is itself work rather than a lookup. |
 | **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
+| **U21** | `record_decision`'s **F172 `InputRequiredResult`** branch | a client that **both** declares elicitation **and** negotiates the 2026-07-28 wire | Neither client this seat can drive reaches it. The probe runner (`data/interim/call.py`) sends `"capabilities": {}`, so it stops at `can_ask` and is told the host cannot ask. Claude Code 2.1.358 declares elicitation but took the `ctx.elicit` branch, so `on_modern_wire(ctx)` is False there (F342). The branch is live code on a wire no measured client speaks; `assets/record_decision_no_elicitation` says so in its own words.
 
 **Closed, keeping their ids:**
 
@@ -193,8 +194,21 @@ was.
 
 ## In flight
 
-**State, 2026-12-29 06:25 CET, an hour and a half before october shuts down at 07:50 for the second cut.
-Nothing is half done, the tree is clean, everything is pushed.**
+**State, 2026-12-29 18:55 CET, october back since 17:27Z from the second power cut. Nothing is half done,
+the tree is clean, everything is pushed.**
+
+**The owed host round trip is run, and it answered the opposite of what was recorded.** This session's
+server is the installed **0.48.70** (a host keeps the server from the version installed when the session
+began, so the first session after the cut is the first that could measure it). On **Claude Code 2.1.358**,
+`record_decision(basis="author")` put the question to the person at the pane and came back
+**`approved: true`, `waited_s: 78.385`** — by the `ctx.elicit` branch, which the code reaches only when
+`on_modern_wire(ctx)` is False, proven from the host's own MCP log (one call held open 1m18s, a
+server-to-client elicitation request 79 ms in, "still running" at 30 s and 60 s). `CLAUDE.md` §11 says
+Claude Code negotiates the sessionless 2026-07-28 wire, where `ctx.elicit` raises and the F172
+`InputRequiredResult` path is taken instead. **Filed as F342** (ours, the lead's to fix); the asset
+`assets/record_decision_no_elicitation` now carries both wires, and the second consequence — that
+`authenticate` would now *store* a token here rather than refuse it (§11's F178) — is left **derived, not
+measured**, because measuring it means passing a token through a tool call.
 
 **The night's work, all of it on the installed consumer copy.** 0.48.69 shipped F337's fix and just-dna
 0.15.2; 0.48.70 shipped F338, F339, F340 and 0.15.3. Everything this seat found since the restart is now
@@ -207,22 +221,17 @@ fixed and **rechecked on the release that carries it**:
 | F339 | `registry_create_org` stated the name rule and did not apply it | 0.48.70 — refused locally with the rule, and **before the credential**: the `target="prod"` call, where this seat holds no token, answers the name rather than asking for one |
 | F340 | the name/bytes warning reached only the author whose call succeeded | 0.48.70 — every mismatch refused locally, naming the file to pass; the `.txt` case too, which 0.48.69 did not warn about at all |
 
-**F341 is the one open finding of mine**: `module-publish`'s production cell says a `test-` organisation
-is refused there, while 0.48.70's new `registry_create_org` note says production takes the handle and
-marks it. One of the two is wrong; the production half is **not measurable from this seat** (no
-production credential, U20), so it is filed as a contradiction between two shipped texts.
+**F341 is closed.** `module-publish`'s production cell said a `test-` organisation is refused there,
+while 0.48.70's new `registry_create_org` note said production takes the handle and marks it. I filed it
+as a contradiction between two shipped texts rather than as a measurement, because the production half is
+**not measurable from this seat** (no production credential, U20). The lead repaired the row the same
+morning (`f18d76cb`, not yet released when october went down): it now says a `test-` organisation is
+created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **First thing after the cut, in a session started on 0.48.70: the `record_decision` host round trip**
-   the lead asked for (655987175). Half of it is done — on 0.48.70 with a client that declares no
-   elicitation capability, `basis="author"` returns `approved: null` with *"This host cannot show the
-   wording to the person from inside a tool"*, no hang and no raised error, and a `recalled` control
-   proves the arm really reached the question. The other half needs the **Claude Code wire**, and this
-   session's plugin server was started from **0.48.68**: a host keeps the server process from the version
-   installed when the session began, so a seat cannot test a release's host surface from a session older
-   than the release. Asset `assets/record_decision_no_elicitation` says so in its own words.
-2. **The next probe after that is the tester's to pick.** Still unrun: `registry_rename_account` /
+1. **F342 is with the lead** (reported 2026-12-29 after the round trip). Nothing of mine waits on it.
+2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
    ours performs, and `org_funding_url` on a card, which needs a module published under an org-owned

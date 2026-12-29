@@ -1,0 +1,37 @@
+{
+ "probe": "record_decision's author question on the Claude Code wire — the half the library probe could not reach",
+ "when": "2026-12-29T17:47:25Z to 17:49:15Z",
+ "plugin": "0.48.70 (installed consumer copy, ~/.claude/plugins/cache/just-dna/just-module-creator/0.48.70), fastmcp 4.2.12",
+ "client": "Claude Code 2.1.358, this seat's own session, stdio",
+ "how_the_server_was_reached": "the session's own MCP tool, not data/interim/call.py: a host keeps the server process from the version installed when the session began, and this session began after october's 17:27Z boot on 0.48.70",
+ "arms": {
+  "recalled_basis_control": {
+   "spec_dir": "<scratch>/dec",
+   "subject": "rs1799945",
+   "verdict": "left out of the panel",
+   "basis": "recalled",
+   "recording": "off",
+   "approved": null,
+   "waited_s": null,
+   "note": "JMC_TRACE=0 here, so the hook records nothing and this decision is not kept."
+  },
+  "author_basis": {
+   "spec_dir": "<scratch>/dec",
+   "subject": "rs1800562",
+   "verdict": "kept as authored",
+   "basis": "author",
+   "recording": "off",
+   "approved": true,
+   "waited_s": 78.385,
+   "note": "JMC_TRACE=0 here, so the hook records nothing and this decision is not kept."
+  }
+ },
+ "which_branch_ran": {
+  "claim": "the ctx.elicit branch, which the code takes only when on_modern_wire(ctx) is False",
+  "evidence": "host_wire_mcp_log.json: one 'Calling MCP tool: record_decision' at 17:47:57.416Z, 'Received elicitation request: mode=form fields=[\"value\"]' 79 ms later, two 'still running' notices at 30 s and 60 s, 'Elicitation response: action=accept' at 17:49:15.360Z, and the call completing at 17:49:15.826Z after 1m18s",
+  "why_it_settles_it": "the F172 InputRequiredResult branch returns, the host asks, and the host CALLS THE TOOL AGAIN; that would be two 'Calling MCP tool' lines and no server-to-client elicitation request. There is one call, held open while the question was out.",
+  "mcp_types": "MODERN_PROTOCOL_VERSIONS == ['2026-07-28'], so this session negotiated something else"
+ },
+ "who_answered": "not this agent: the question went to the pane and a person accepted it after 78.4 s. The `why` text said in its own words that it was a tester probe.",
+ "derived_not_measured": "on_modern_wire(ctx) False makes auth.session_state_persists return True by its first branch, so `authenticate` on this host would now store a token for the session. Derived from the branch that ran, not measured: measuring it means passing a token, and this seat does not put a credential in a transcript."
+}
