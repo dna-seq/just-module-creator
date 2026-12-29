@@ -4,9 +4,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**2026-12-29 ~22:00 CET:** **0.48.71 released** (tag `v0.48.71` on `260a19e6`, log `data/interim/release_0.48.71.log`): F343,
+F341, the RM734 symptom entry. Nothing unreleased, nothing in flight; the tester rechecks F343.
+
 **2026-12-29 ~18:45 CET, after the second power cut:** nothing in flight, tree clean, inbox read. **Kit pin v0.8.29**
-(`settings.local.json`; `automode.py --check` exit 0); the machine's watchdog stays on v0.8.27, its own pin. F341, F343
-and the RM734 symptom entry wait on `main` for the next release. The Claude Code round trip of `record_decision` passes (2.1.358, approved after 78 s); F342 withdrawn (the
+(`settings.local.json`; `automode.py --check` exit 0); the machine's watchdog stays on v0.8.27, its own pin. The Claude Code round trip of `record_decision` passes (2.1.358, approved after 78 s); F342 withdrawn (the
 host log says 2026-07-28). Registry 0.46 takes S51 and refuses a `test-` handle on production: at its adoption, reread
 the register and org texts that say production accepts one. S52 (a polygon rename warning) is filed. **Retro due at
 the next handoff**: seven days, 2026-12-21 and 12-23 to 12-28 (`nightly.py retro-due` prints the list).

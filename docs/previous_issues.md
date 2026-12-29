@@ -42,7 +42,7 @@ and not of the discriminator, which is exactly where a measurement decides what 
 ## F343 — `registry_rename_account` takes a `test-` handle on the polygon without a word; `purge-test-data` deletes accounts whose current handle starts `test-`
 
 **Found:** 2026-12-29, tester, plugin 0.48.70, polygon 0.45.2, host MCP, unattended · **Severity:** high ·
-**Status:** fixed here, on `main` after 0.48.70 (lead, 2026-12-29): the four calls that name an account or move a namespace say what the sweep deletes, and `module-publish` says the prefix is never for the account. Two details below read differently in the registry's code: `versions_unattributed` is part of `versions` and is amended too, and a purged account's modules in an unprefixed namespace are listed and skipped unless the operator asks. The registry documents the
+**Status:** fixed here in 0.48.71 (lead, 2026-12-29): the four calls that name an account or move a namespace say what the sweep deletes, and `module-publish` says the prefix is never for the account. Two details below read differently in the registry's code: `versions_unattributed` is part of `versions` and is amended too, and a purged account's modules in an unprefixed namespace are listed and skipped unless the operator asks. The registry documents the
 hazard and gates it **on production only**; whether it should warn on a test instance too is upstream's, for the
 liaison. Asset `assets/rename_dry_runs_polygon`.
 
