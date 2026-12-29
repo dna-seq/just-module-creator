@@ -30,3 +30,4 @@
 - 2026-12-26: 0.14 and registry 0.44 adopted whole; the tester and liaison stood still at the usage limit.
 - 2026-12-27: 0.15 and registry 0.45 adopted whole; wrong phenytoin rows refused until upstream fixed them.
 - 2026-12-28: 0.48.68 and 0.48.69 out with just-dna 0.15.2; october down for the first power cut.
+- 2026-12-29: 0.48.70 and 0.48.71 out on just-dna 0.15.3; the retro's five items built overnight (a release survives a peer's push), F345 fixed, the notes cut to one page.

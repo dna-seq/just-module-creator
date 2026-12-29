@@ -15,6 +15,11 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `bin/move-to-tag.py --root /sources/just-module-creator --take <newest held>` and `bin/automode.py --check`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
+- **Full suite on `47a6429f`: started 2026-12-30 00:08 CET, verdict not read yet.**
+  `scripts/detached.sh wait data/interim/suite_run_20261229T230759Z_56101`. It also records which `docs/` and `assets/`
+  files each test file reads (`data/interim/suite_reads/*.tsv`): compare with `DOC_READERS` and the assets rule in
+  `scripts/tests_for.py`, which so far rest on a grep.
+
 ## Next, in order
 
 1. **0.16, when the note is complete** (no cut date; registry 0.46's ETA is 2027-01-10). The new tables (heritability,
