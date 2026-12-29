@@ -5,6 +5,8 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
+**2026-12-29 ~22:1x CET:** S51 is built for registry 0.46 (ETA 2027-01-10); **S52 filed** (F343's upstream half) and confirmed, fix in their test run. F342 settled: Claude Code is on the 2026-07-28 wire, and the `record_decision` recheck passed. **0.16 preview probed at `65959520`**: 2 red, both ours (compiler ledger, with the hand-found `trace_module` item). The worktree `liaison-preview-0.16` stays locked until the lead has built from it. Owed: a re-probe on the complete note; close F341's row when 0.46 serves, F337's with RM764.
+
 **2026-12-29 ~19:0x CET:** october is back since 18:27 CET after the second cut; nothing was lost. **Registry S51 filed** (F341's upstream half: an organisation's claim of a `test-` namespace on production), unanswered; row in the pending-fixes file. No new compiler, registry or host release since the morning; Codex 0.180.0 is out, october still runs 0.179.0.
 
 **2026-12-28 ~20:4x CET:** v0.48.69 is out with the 0.15.2 trio; S285 closed, worktree `liaison-bump-0.15.2` merged and unlocked, removal line given to the person. **Registry S50** is in 0.45.2, on both servers since 2026-12-28; measured by the tester (655875095), so F337's row waits on RM764 alone. The client 0.45.2 is on PyPI: the bump takes it. F340 (our stale logo texts) is the lead's. **RM764** (compiler) comes with 0.16. october is off from 07:50 CET on 2026-12-29 until the person starts it. Nothing half done.
