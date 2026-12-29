@@ -25,8 +25,9 @@ on the polygon as `test-sheep/test_mt3243_heteroplasmy@0.1.0`, and the organisat
 
 - **F345** — on the polygon, where one call is the whole repair, the `409 duplicate_content` refusal
   names none of it, while the production arm of the very same tool refuses **locally, in prose**,
-  saying what the claim is and that a yank does not release it. `module-publish`'s symptoms section,
-  which opens by promising *"cause and action"*, gives this code a cause and no action.
+  saying what the claim is and that a yank does not release it. `module-publish`'s symptoms list
+  gives this code a cause and no action — a gap rather than a broken promise, since the *"cause and action"*
+  sentence above it is about `SYMPTOMS.md` and not about the rows that follow it.
 
 ## What it broke on the old behaviour
 

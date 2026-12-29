@@ -30,9 +30,10 @@ mention of the one call that fixes it. The same tool's **production** arm refuse
 naming the claiming version, that the registry refuses one set of rows under a second name, that a yank
 does not release the claim, and that a new version of the owning module is allowed. So the instance where
 nothing can be done explains itself, and the instance where one call is the whole repair does not.
-`module-publish`'s symptoms section opens *"maps upstream message text to cause and action"* and gives
-this code a cause (*"already published under another name. Check `weighting:` before assuming it is the
-rows"*) with no action.
+`module-publish`'s symptoms list gives this code a cause and no action (*"already published under another
+name. Check `weighting:` before assuming it is the rows"*). That list is a gap rather than a broken promise:
+the *"message text to cause and action"* sentence above it describes `SYMPTOMS.md`, not the rows that
+follow — but it is where an author who met the `409` goes looking, and the remedy is one call away.
 
 The remedy was then measured on the same spec: `registry_delete_version` on the version holding the claim
 left `published_as: []` and `free_to_publish: true`, and the identical publish call went through with the
