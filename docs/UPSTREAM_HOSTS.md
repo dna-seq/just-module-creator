@@ -253,6 +253,13 @@ Earlier marks:
   asks returns an `InputRequiredResult` and reads `ctx.input_responses` on the host's next call (`record_decision`,
   F172). A host release that gives that wire a session id, or drops input-required, moves us there first; one that
   drops the handshake protocol versions moves Codex's path. Read each host release for its MCP protocol line.
+- **Which wire a Claude Code session is on: read its log, never the shape of a call** (2026-12-29, 2.1.358; F342 inferred it
+  and was wrong). `~/.cache/claude-cli-nodejs/<cwd>/mcp-logs-plugin-just-module-creator-just-module-creator/<start>.jsonl`
+  holds `"protocolEra"` and `"negotiatedProtocolVersion"` in its `Connection established` line. The question of an
+  `InputRequiredResult` is logged as **one** `Calling MCP tool` line with a `Received elicitation request` under it, the
+  host's second request unlogged, so it looks like a pushed question. A slow start logs `negotiation probe timed out`
+  and still lands on 2026-07-28 (all four sessions opened here on 2026-12-29). So the F172 branch is measured on this
+  host: `record_decision` asked, a person accepted after 78 s, `approved: true`. Nothing bounds the wait.
 
 ## What to read in a host release
 
