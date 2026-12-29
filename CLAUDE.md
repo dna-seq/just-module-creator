@@ -820,7 +820,9 @@ answers a question over a number written here.*
   lasts one call without a transport session id (`auth.session_state_persists` refuses to store a
   token), and the server cannot push a question (`ctx.elicit` raises), so a tool that asks returns an
   `InputRequiredResult` and reads `ctx.input_responses` when the host calls again
-  (`record_decision`, F172; Claude Code 2.1.330 negotiates this wire). **Gate**: `tests/test_toolbox.py::test_a_reveal_reaches_a_default_mode_client`
+  (`record_decision`, F172; Claude Code 2.1.330 negotiates this wire, and 2.1.358 still did on 2026-12-29:
+  read `negotiatedProtocolVersion` in the session's MCP log, never the call lines, since the host logs the
+  question and its second request as one call, F342). **Gate**: `tests/test_toolbox.py::test_a_reveal_reaches_a_default_mode_client`
   stays, unmarked. Fixtures: `client` is the modern wire (task tools run as background tasks),
   `make_client` the handshake (`mode="legacy"`). `ToolAnnotations` kwargs are **snake_case**, SDK 2.x's field
   names (the camelCase aliases work at runtime but pyright rejects them); SDK 1.x dropped a

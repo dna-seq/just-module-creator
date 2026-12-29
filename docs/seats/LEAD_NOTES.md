@@ -6,7 +6,8 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 **2026-12-29 ~18:45 CET, after the second power cut:** nothing in flight, tree clean, inbox read. **Kit pin v0.8.29**
 (`settings.local.json`; `automode.py --check` exit 0); the machine's watchdog stays on v0.8.27, its own pin. F341 and
-the RM734 symptom entry wait on `main` for the next release. The tester still owes the Claude Code round trip of `record_decision`. **Retro due at
+the RM734 symptom entry wait on `main` for the next release. The Claude Code round trip of `record_decision` passes (2.1.358, approved after 78 s); F342's wire claim is wrong (the
+host log says 2026-07-28) and the tester corrects it. Registry S51 (organisation `test-` gap) is planned for their next minor. **Retro due at
 the next handoff**: seven days, 2026-12-21 and 12-23 to 12-28 (`nightly.py retro-due` prints the list).
 
 **2026-12-29 ~06:25 CET:** **0.48.70 released** (tag `v0.48.70` on `387761e4`, log `data/interim/release_0.48.70.log`):
