@@ -215,6 +215,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   skills, record moved to it. No co-author commit. Companion: 10 commits to ec28243f; it now calls Just-DNA-Lite a new
   platform and Just-DNA-Seq an earlier prototype, which nothing of ours contradicts; quoted figures, title and authors
   hold. #484, #485, #553, #958, #1450 open, bodies compared with today's paper: still true, no answer.
+- **Pass 2026-12-29 23:05 CET** (restart): v0.48.71 (same pins), 112 tools counted, 22 skills, record moved to it. No
+  co-author commit. Companion opened round v0.9 (`docs/manuscript/v0.9/`, read at 315d476e): 33.2, 65.1 and 216.4 s,
+  title and authors still match ours; read v0.9 from now on. The five desk questions: open, no answer, the paper
+  unchanged since they were compared; #1450 needed no update.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
