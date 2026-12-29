@@ -5,6 +5,8 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
+**2026-12-29 ~19:0x CET:** october is back since 18:27 CET after the second cut; nothing was lost. **Registry S51 filed** (F341's upstream half: an organisation's claim of a `test-` namespace on production), unanswered; row in the pending-fixes file. No new compiler, registry or host release since the morning; Codex 0.180.0 is out, october still runs 0.179.0.
+
 **2026-12-28 ~20:4x CET:** v0.48.69 is out with the 0.15.2 trio; S285 closed, worktree `liaison-bump-0.15.2` merged and unlocked, removal line given to the person. **Registry S50** is in 0.45.2, on both servers since 2026-12-28; measured by the tester (655875095), so F337's row waits on RM764 alone. The client 0.45.2 is on PyPI: the bump takes it. F340 (our stale logo texts) is the lead's. **RM764** (compiler) comes with 0.16. october is off from 07:50 CET on 2026-12-29 until the person starts it. Nothing half done.
 
 **Open as of 2026-12-26 19:2x UTC** (0.14 and registry 0.44 adopted in v0.48.64 `3be3414a`, both ledgers carried whole; D24 told to compiler correspondence):
