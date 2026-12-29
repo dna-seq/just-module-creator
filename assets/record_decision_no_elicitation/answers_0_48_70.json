@@ -1,0 +1,28 @@
+{
+ "probe": "record_decision's author question on a client that declares no elicitation capability",
+ "when": "2026-12-29T05:35Z",
+ "plugin": "0.48.70 (consumer copy), fastmcp 4.2.12",
+ "client": "data/interim/call.py: initialize sends capabilities {}, so it declares no elicitation",
+ "arms": {
+  "author_basis": {
+   "spec_dir": "<scratch>/dec",
+   "subject": "rs1800562",
+   "verdict": "kept as authored",
+   "basis": "author",
+   "recording": "hook",
+   "approved": null,
+   "waited_s": null,
+   "note": "Kept as a stated reason and labelled so; it never counts as evidence. This host cannot show the wording to the person from inside a tool, so it is kept as stated, `approved: null`: record only wording they approved in the chat."
+  },
+  "recalled_basis_control": {
+   "spec_dir": "<scratch>/dec",
+   "subject": "rs1799945",
+   "verdict": "left out of the panel",
+   "basis": "recalled",
+   "recording": "hook",
+   "approved": null,
+   "waited_s": null,
+   "note": "Kept as a stated reason and labelled so; it never counts as evidence."
+  }
+ }
+}

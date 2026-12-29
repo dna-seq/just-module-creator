@@ -214,14 +214,22 @@ production credential, U20), so it is filed as a contradiction between two shipp
 
 **Next, in order:**
 
-1. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
+1. **First thing after the cut, in a session started on 0.48.70: the `record_decision` host round trip**
+   the lead asked for (655987175). Half of it is done — on 0.48.70 with a client that declares no
+   elicitation capability, `basis="author"` returns `approved: null` with *"This host cannot show the
+   wording to the person from inside a tool"*, no hang and no raised error, and a `recalled` control
+   proves the arm really reached the question. The other half needs the **Claude Code wire**, and this
+   session's plugin server was started from **0.48.68**: a host keeps the server process from the version
+   installed when the session began, so a seat cannot test a release's host surface from a session older
+   than the release. Asset `assets/record_decision_no_elicitation` says so in its own words.
+2. **The next probe after that is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
    ours performs, and `org_funding_url` on a card, which needs a module published under an org-owned
    namespace — `assets/org_surface_polygon` says why today's run could not reach it.
-2. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
+3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
-3. **The rehearsal state left on the polygon** for `purge-test-data`: the organisation `test-sheepfold`
+4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisation `test-sheepfold`
    and its empty namespace `test-sheepfold-pgx`.
 
 **What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
