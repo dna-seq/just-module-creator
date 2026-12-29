@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "scripts" / "move_finding.py"
 
@@ -87,10 +89,10 @@ def test_a_block_carrying_another_finding_is_refused_and_nothing_written(tmp_pat
     assert new_open == nested and new_resolved == RESOLVED
 
 
-def test_refusals_without_an_open_status_or_already_resolved(tmp_path: Path) -> None:
-    closed = OPEN.replace("**Status:** open, upstream's.", "**Status:** waiting.")
-    code, err, new_open, _ = _run(tmp_path, closed, "F224", "fixed")
-    assert code == 1 and "no `**Status:** open` line" in err and new_open == closed
+def test_refusals_without_a_status_or_already_resolved(tmp_path: Path) -> None:
+    bare = OPEN.replace(" · **Status:** open, upstream's.", "")
+    code, err, new_open, _ = _run(tmp_path, bare, "F224", "fixed")
+    assert code == 1 and "no `**Status:**`" in err and new_open == bare
 
     twice = OPEN.replace("## F34 —", "## F200 —")
     code, err, _, new_resolved = _run(tmp_path, twice, "F200", "fixed")
@@ -114,3 +116,58 @@ def test_a_bold_open_status_is_replaced_to_its_closing_marks(tmp_path: Path) -> 
     kept = f"**Status:** {status} Upstream's (enricher),\nfiled as format S186."
     assert kept in new_resolved
     assert "Not to move" not in new_resolved and "**open" not in new_resolved
+
+
+def test_a_status_wrapped_over_lines_is_replaced_whole(tmp_path: Path) -> None:
+    # F343's line (dac2bc44^): the field before it ends the line above, and the status runs over
+    # three lines up to its asset. The old form took the first line and left the other two.
+    wrapped = OPEN.replace(
+        "**Severity:** medium · **Status:** open, upstream's.",
+        "**Severity:** high ·\n**Status:** open; ours (the docstring). The registry\n"
+        "documents the hazard; whether it should warn too is\n"
+        "upstream's, for the liaison. Asset `assets/rename_dry_runs_polygon`.",
+    )
+    code, err, _, new_resolved = _run(tmp_path, wrapped, "F224", "fixed in 0.48.71 ·")
+    assert code == 0, err
+    kept = "**Status:** fixed in 0.48.71 · Asset `assets/rename_dry_runs_polygon`."
+    assert f"**Severity:** high ·\n{kept}" in new_resolved
+    assert "documents the hazard" not in new_resolved and "for the liaison" not in new_resolved
+
+
+def test_a_status_that_does_not_open_with_open_moves_and_is_printed(tmp_path: Path) -> None:
+    # F277's (b4117795^) and F34's: half done here, or upstream's, and neither begins "open".
+    # A field after the status stays.
+    half = OPEN.replace(
+        "**Status:** open, upstream's.",
+        "**Status:** our half done 2026-12-16, open upstream · **Owner:** the liaison",
+    )
+    o, r = tmp_path / "o.md", tmp_path / "r.md"
+    o.write_text(half, encoding="utf-8")
+    r.write_text(RESOLVED, encoding="utf-8")
+    argv = [sys.executable, str(SCRIPT), "F224", "fixed whole"]
+    done = subprocess.run(
+        [*argv, "--open-file", str(o), "--resolved-file", str(r)], capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stderr
+    assert "**Status:** fixed whole · **Owner:** the liaison" in r.read_text(encoding="utf-8")
+    assert "the status it replaced: our half done 2026-12-16, open upstream\n" in done.stdout
+
+
+def test_a_bolded_word_alone_does_not_keep_the_old_status(tmp_path: Path) -> None:
+    word = OPEN.replace("**Status:** open, upstream's.", "**Status:** **open**; ours, not begun.")
+    code, err, _, new_resolved = _run(tmp_path, word, "F224", "fixed in 0.48.72.")
+    assert code == 0, err
+    assert "**Status:** fixed in 0.48.72.\n" in new_resolved
+    assert "not begun" not in new_resolved
+
+
+@pytest.mark.parametrize(
+    "asset",
+    ["Asset\n`assets/clingen_dosage_daily_rows`.", "Asset [`assets/x`](../assets/x/README.md)."],
+)
+def test_an_asset_on_the_next_line_or_linked_is_kept(tmp_path: Path, asset: str) -> None:
+    # F220's line breaks between the word and the path; F338's old one linked it.
+    text = OPEN.replace("open, upstream's.", f"open; upstream's (to the liaison). {asset}")
+    code, err, _, new_resolved = _run(tmp_path, text, "F224", "closed ·")
+    assert code == 0, err
+    assert f"**Status:** closed · {asset}" in new_resolved
