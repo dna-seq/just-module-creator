@@ -23,7 +23,7 @@ that the `author` arm reached the question and degraded with a reason, rather th
 this check have failed? Yes — had the refusal propagated, the call would have raised or hung, and had the
 arm skipped the question, the two notes would read the same.
 
-## The Claude Code wire: the question does reach the person, by the branch nobody expected
+## The Claude Code wire: the question reaches the person, by the F172 branch
 
 Run 2026-12-29, 17:47:25Z to 17:49:15Z, same plugin **0.48.70**, this time through **Claude Code 2.1.358's
 own server** — the session was started after october's 17:27Z boot, so its server process is the installed
@@ -39,11 +39,13 @@ the person answered, and the answer came back as an approval. Neither arm carrie
 "this host cannot show the wording" sentence that the library arm above carries, which is the control that
 the `author` arm really reached the question rather than skipping it.
 
-**Which branch ran, and why it matters.** The code asks twice: `can_ask` (does the client declare
-elicitation?) and then `on_modern_wire(ctx)` (is this the sessionless 2026-07-28 wire, where `ctx.elicit`
-raises and a tool must instead return an `InputRequiredResult` for the host to re-call — F172). Claude Code
-took **the `ctx.elicit` branch**, which the code reaches only when `on_modern_wire(ctx)` is **False**. The
-host's own MCP log settles it, kept here as `host_wire_mcp_log.json`:
+**Which branch ran — and the mistake this asset exists to stop the next reader repeating.** The code asks
+twice: `can_ask` (does the client declare elicitation?) and then `on_modern_wire(ctx)` (is this the
+sessionless 2026-07-28 wire, where `ctx.elicit` raises and a tool must instead return an
+`InputRequiredResult` for the host to re-call — F172). Claude Code 2.1.358 is **on** that wire, so the
+**F172 branch ran**, and this is the first end-to-end measurement of it on the host it was written for.
+
+I first read it the other way round, from the host's own MCP log, kept here as `host_wire_mcp_log.json`:
 
 ```
 17:47:57.416Z  Calling MCP tool: record_decision
@@ -54,39 +56,55 @@ host's own MCP log settles it, kept here as `host_wire_mcp_log.json`:
 17:49:15.826Z  Tool 'record_decision' completed successfully in 1m 18s
 ```
 
-One call, held open for 78 seconds with a server-to-client question out on the wire. The F172 branch would
-look nothing like this: it returns at once, the host asks, and the host **calls the tool again** — two
-`Calling MCP tool` lines and no elicitation request. Could this check have failed? Yes: a second call line,
-or no elicitation request, would have shown the other branch, and a client declaring nothing would have
-returned `approved: null` as the library arm does.
+One `Calling MCP tool` line, a server-to-client question 79 ms into it, one completion after 1m18s: that
+looks like a call held open inside `await ctx.elicit`, and it is not. **Claude Code logs the question and
+its own second request as one call**, and logs the `InputRequiredResult`'s embedded `ElicitRequest` as
+`Received elicitation request`. `waited_s` is computed on the F172 branch too, from `request_state`, so it
+does not tell the branches apart either.
 
-## What it broke on the recorded behaviour (F342)
+**The reading that does settle it** is in the same file, eight minutes earlier, at the handshake:
 
-`CLAUDE.md` §11 says clients "negotiate the sessionless 2026-07-28 wire by default" and that there "the
-server cannot push a question (`ctx.elicit` raises), so a tool that asks returns an `InputRequiredResult`
-… (`record_decision`, F172; **Claude Code 2.1.330 negotiates this wire**)". On **2.1.358** that is no longer
-the host's wire: `ctx.elicit` ran and was answered. The product itself is not wrong — every one of its own
-texts states the behaviour conditionally and the code branches on the live wire — but the workspace fact a
-reader uses to decide what to build and what to test is stale, and it is stale in the direction that hides
-a working feature.
+```
+17:39:35  "protocolEra":"modern","negotiatedProtocolVersion":"2026-07-28"
+```
 
-Two things follow, and only the first is measured here:
+`mcp_types.version.MODERN_PROTOCOL_VERSIONS` is `['2026-07-28']`, so `on_modern_wire(ctx)` was `True`.
+The lesson, now in `CLAUDE.md` §11: **a host's log vocabulary is the host's, not the wire's** — a line
+naming a server-to-client message is not evidence the server sent one on that call. Read
+`negotiatedProtocolVersion`, never the call lines. Could the first reading have failed? It could, and did:
+the discriminator was never checked against anything, only the arms were.
 
-1. **Measured.** An `author` decision stated in Claude Code is a real question to a real person, and the
-   call holds until they answer. The docstring's warning — *"nothing in this server times it out: with
-   nobody at the session, do not state an `author` decision"* — is live advice on this host, not a
-   hypothetical: the host printed "still running" at 30 s and 60 s and waited.
-2. **Derived, not measured.** `auth.session_state_persists` returns `True` by its first branch whenever
-   `on_modern_wire(ctx)` is `False`, so `authenticate` on this host would now **store** a token for the
-   session instead of refusing it (§11's F178 refusal). Measuring that means passing a token through a tool
-   call, and this seat does not put a credential in a transcript; it is left derived and flagged.
+## What does not follow
 
-## Still not measured by either wire
+`auth.session_state_persists` still refuses on this wire, so `authenticate` does **not** store a token
+here. An earlier version of this asset derived the opposite from the wrong branch.
 
-The **F172 `InputRequiredResult` branch itself**. Reaching it needs a client that both declares elicitation
-*and* negotiates 2026-07-28. The probe runner declares nothing, so it stops at `can_ask`; Claude Code
-declares elicitation but is not on that wire. Neither client measured here enters that branch, so nothing
-in this asset says whether it works.
+## What it broke, and what it did not (F342)
+
+**It broke nothing in the product, and nothing in `CLAUDE.md`.** §11 records that Claude Code negotiates
+the 2026-07-28 wire, and it still does on 2.1.358 — F342 was filed on a misreading of the host's call log
+and is withdrawn in that claim (`docs/previous_issues.md`). What the id keeps is the log-reading rule
+above, which §11 now carries in place (`44d5435c`).
+
+What this asset does settle, which nothing had before:
+
+1. **The F172 `InputRequiredResult` branch works end to end on the shipping host.** It was live code with
+   no measurement behind it; now there is one, 78.4 s long.
+2. **An `author` decision stated in Claude Code is a real question to a real person, and the call waits
+   with no timeout.** The docstring's *"nothing in this server times it out: with nobody at the session,
+   do not state an `author` decision"* is live advice on this host: the host printed "still running" at
+   30 s and 60 s and held.
+
+## Still not measured
+
+**The handshake wire's own `ctx.elicit` path.** The library arm stops at `can_ask`, and Claude Code takes
+the F172 branch, so the `else` arm that calls `ctx.elicit` — and with it `CancelledElicitation`,
+`AcceptedElicitation` and the `MCPError` failure note — is reached by neither client here. A client on an
+older protocol version that declares elicitation would reach it.
+
+**A `decline` and a dismissal.** Only `accept` with a yes was answered. `approved: false` and the
+dismissal note (F166, F310, F314) are unexercised on this host, and both cost a person's attention to
+produce, so they wait for a run where someone is deliberately at the pane for them.
 
 ## One difference between the two runs that is not the wire
 

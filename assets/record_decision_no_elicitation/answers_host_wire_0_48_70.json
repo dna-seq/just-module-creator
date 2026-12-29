@@ -1,5 +1,5 @@
 {
- "probe": "record_decision's author question on the Claude Code wire — the half the library probe could not reach",
+ "probe": "record_decision's author question on the Claude Code wire \u2014 the half the library probe could not reach",
  "when": "2026-12-29T17:47:25Z to 17:49:15Z",
  "plugin": "0.48.70 (installed consumer copy, ~/.claude/plugins/cache/just-dna/just-module-creator/0.48.70), fastmcp 4.2.12",
  "client": "Claude Code 2.1.358, this seat's own session, stdio",
@@ -27,11 +27,11 @@
   }
  },
  "which_branch_ran": {
-  "claim": "the ctx.elicit branch, which the code takes only when on_modern_wire(ctx) is False",
-  "evidence": "host_wire_mcp_log.json: one 'Calling MCP tool: record_decision' at 17:47:57.416Z, 'Received elicitation request: mode=form fields=[\"value\"]' 79 ms later, two 'still running' notices at 30 s and 60 s, 'Elicitation response: action=accept' at 17:49:15.360Z, and the call completing at 17:49:15.826Z after 1m18s",
-  "why_it_settles_it": "the F172 InputRequiredResult branch returns, the host asks, and the host CALLS THE TOOL AGAIN; that would be two 'Calling MCP tool' lines and no server-to-client elicitation request. There is one call, held open while the question was out.",
-  "mcp_types": "MODERN_PROTOCOL_VERSIONS == ['2026-07-28'], so this session negotiated something else"
+  "claim": "the F172 InputRequiredResult branch, which the code takes when on_modern_wire(ctx) is True",
+  "evidence": "the same MCP log, at the 17:39:35 handshake: protocolEra modern, negotiatedProtocolVersion 2026-07-28; and mcp_types.version.MODERN_PROTOCOL_VERSIONS == ['2026-07-28']",
+  "what_misled_a_first_reading": "host_wire_mcp_log.json shows ONE 'Calling MCP tool: record_decision' line, a 'Received elicitation request' 79 ms into it, 'still running' at 30 s and 60 s, and one completion after 1m18s. That looks like a call held open inside ctx.elicit, and it is not: Claude Code logs the question and its own second request as one call, and logs the InputRequiredResult's embedded ElicitRequest as a received elicitation request. waited_s is computed on this branch too, from request_state, so it does not tell the branches apart either.",
+  "the_rule": "read negotiatedProtocolVersion, never the call lines: a host's log vocabulary is the host's, not the wire's (CLAUDE.md 11, 44d5435c)"
  },
  "who_answered": "not this agent: the question went to the pane and a person accepted it after 78.4 s. The `why` text said in its own words that it was a tester probe.",
- "derived_not_measured": "on_modern_wire(ctx) False makes auth.session_state_persists return True by its first branch, so `authenticate` on this host would now store a token for the session. Derived from the branch that ran, not measured: measuring it means passing a token, and this seat does not put a credential in a transcript."
+ "derived_not_measured": "withdrawn. auth.session_state_persists still refuses on the 2026-07-28 wire, so authenticate does NOT store a token here. The earlier note derived the opposite from the wrong branch."
 }

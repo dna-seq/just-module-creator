@@ -6,6 +6,76 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F342 — the host's call log shows the F172 round trip as one call with an elicitation request, and I read that as the other branch
+
+**Found:** 2026-12-29, tester, plugin 0.48.70, Claude Code 2.1.358, host MCP, unattended ·
+**Severity:** low · **Status:** withdrawn in its first claim and closed 2026-12-29: §11 was right, Claude Code 2.1.358 is on the 2026-07-28 wire (`negotiatedProtocolVersion` in the session's own MCP log). What the id keeps is the log-reading trap, written into §11 by the lead in `44d5435c`, and the measured half: the F172 round trip passes on the shipping host and waits with no timeout. ·
+Asset `assets/record_decision_no_elicitation`.
+
+**What was measured, and stands.** `record_decision(basis="author")` on Claude Code 2.1.358 put the
+question to the person and came back **`approved: true`, `waited_s: 78.385`**. The round trip works on the
+shipping host, and the call **waits with no timeout** — the host printed "still running" at 30 s and 60 s
+and held. So the docstring's *"with nobody at the session, do not state an `author` decision"* is live
+advice here, not a hypothetical, and **F172's `InputRequiredResult` branch is measured end to end** on the
+host it was written for.
+
+**What I claimed, and why it was wrong.** I read the host's MCP log — one `Calling MCP tool:
+record_decision`, a `Received elicitation request` 79 ms into it, "still running", a response, one
+completion after 1m18s — as proof that the `ctx.elicit` branch ran, and therefore that
+`_shared.on_modern_wire(ctx)` was `False` and Claude Code had left the 2026-07-28 wire. The same log file
+carries the direct answer two lines up from where I stopped looking: at 17:39:35,
+`"protocolEra":"modern","negotiatedProtocolVersion":"2026-07-28"`. The liaison read it there and the lead
+confirmed it across all four of the day's sessions. **Claude Code logs the question and its own second
+request as one `Calling MCP tool` line**, and logs the `InputRequiredResult`'s embedded `ElicitRequest` as
+`Received elicitation request`; `waited_s` is computed on that branch too, from `request_state`. §11 was
+right, and stays.
+
+The derived consequence goes with it: `auth.session_state_persists` still refuses on this wire, so
+`authenticate` does **not** store a token here. Nothing in the product was wrong at any point.
+
+**What is worth keeping, and is why this id stays.** A host's log vocabulary is the host's, not the wire's:
+a line naming a server-to-client message is not evidence the server sent one on that call. The reading that
+settles which wire a session is on is `negotiatedProtocolVersion`, and §11 now says so in place
+(`44d5435c`). My own standing question — *could this check have failed?* — I had asked of the probe's arms
+and not of the discriminator, which is exactly where a measurement decides what it means.
+
+## F343 — `registry_rename_account` takes a `test-` handle on the polygon without a word; `purge-test-data` deletes accounts whose current handle starts `test-`
+
+**Found:** 2026-12-29, tester, plugin 0.48.70, polygon 0.45.2, host MCP, unattended · **Severity:** high ·
+**Status:** fixed here, on `main` after 0.48.70 (lead, 2026-12-29): the four calls that name an account or move a namespace say what the sweep deletes, and `module-publish` says the prefix is never for the account. Two details below read differently in the registry's code: `versions_unattributed` is part of `versions` and is amended too, and a purged account's modules in an unprefixed namespace are listed and skipped unless the operator asks. The registry documents the
+hazard and gates it **on production only**; whether it should warn on a test instance too is upstream's, for the
+liaison. Asset `assets/rename_dry_runs_polygon`.
+
+`registry_rename_account(new_name="test-sheepdog", dry_run=true, target="test")` returns a report identical
+to the one for a plain `sheepdog` apart from the name, with `warnings: []`. The registry's own reference
+says what neither our docstring nor our answer passes on: *"`registry purge-test-data` deletes accounts
+whose **current** handle starts `test-`, so an account renamed into one is an account a routine purge
+removes."* The purge sweeps *"Accounts (users and orgs) whose handle is prefixed"* and takes *"keys,
+memberships, org links, retired handles"* with it, plus the modules in every namespace that account owns.
+
+**The hazard is made by our own teaching.** `module-publish` and `server.INSTRUCTIONS` tell every author to
+prefix the namespace *and* the module `test-` on a first rehearsal, so that `purge-test-data` collects
+them. An author who has taken that rule to heart and sees their account handle sitting unprefixed among a
+dozen `test-` things has every reason to tidy it up; one call with `dry_run=false` then points the routine
+cleanup at their own account. Upstream gates this on production (`allow_test_data`, and the response
+carries a warning); on the polygon there is no gate, no warning, and our text is silent.
+
+**The namespace tool carries the same hazard in reverse.** `registry_rename_namespace` out of a `test-`
+name makes rehearsal data uncollectable, which is how a polygon fills with data no sweep reaches. Neither
+direction is named in either docstring.
+
+**Two smaller gaps in the same texts**, both found by reading the registry's reference beside our own:
+`max_handle_aliases` (default 3, then `409 alias_limit_reached`) is the ceiling on *"the old handle stays
+reserved to you"*, and `versions_unattributed` — 160 of this account's 190 versions — is a list our surface
+returns and never explains (upstream: *"the versions with no recorded publisher"*).
+
+**Measured, and what was not.** Both dry runs change nothing (`registry_whoami` identical either side), the
+`aliases` reservation is visible before committing, and an org-owned namespace renames through the personal
+token. No live arm was run: `sheep` is this seat's only registry identity and the lead's `release.sh`
+rehearses on the polygon under it, so an applied rename is a change to a peer's working surface, not a
+probe — leaving *"each version keeps its digest"* and *"the old name becomes a permanent alias"*
+unmeasured (**U22**).
+
 ## F341 — `module-publish`'s table says a `test-` organisation is refused on production; `registry_create_org` says it is created and marked
 
 **Found:** 2026-12-29, tester, plugin **0.48.70**, installed copy, unattended · **Severity:** low ·

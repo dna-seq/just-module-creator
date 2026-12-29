@@ -144,13 +144,13 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U17** | `enrich_module`'s `subjects: null` arm | an upstream that does not count them | Measured on 0.15 it is always an integer; `null` is the pre-0.15 reading, and a 0.14 server has no such field at all rather than a null one. The `0` arm is not reachable either with a module that has any variant key. |
 | **U19** | the summary-statistics pass's **successful** read | a study that publishes harmonised statistics **and** overlaps a module we hold | **Not an egress problem** (corrected 2026-12-27 21:30Z from a first reading that blamed the host): `ftp.ebi.ac.uk:443` answers this machine intermittently, and three consecutive tool runs got through. GCST008598 simply publishes no harmonised folder (`not_published`, and a `curl` 404). Three failure reasons are measured (`time_limit`, `not_published`, `unreachable`), so `rows`, `found`, `not_in_study` and `bytes_read` past the study record have never been non-empty. The Catalog's download API answers `410` here, so locating a suitable study is itself work rather than a lookup. |
 | **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
-| **U21** | `record_decision`'s **F172 `InputRequiredResult`** branch | a client that **both** declares elicitation **and** negotiates the 2026-07-28 wire | Neither client this seat can drive reaches it. The probe runner (`data/interim/call.py`) sends `"capabilities": {}`, so it stops at `can_ask` and is told the host cannot ask. Claude Code 2.1.358 declares elicitation but took the `ctx.elicit` branch, so `on_modern_wire(ctx)` is False there (F342). The branch is live code on a wire no measured client speaks; `assets/record_decision_no_elicitation` says so in its own words.
 | **U22** | an **applied** rename, either tool | a registry identity whose rename costs nobody else | `sheep` is this seat's only registry identity, every `test-sheep/*` rehearsal hangs off it, and the lead's `scripts/release.sh` rehearses on the polygon under it, so a live rename is a change to a peer's working surface rather than a probe. The dry runs are measured (F343); *"each version keeps its digest, content signature and signature"*, *"the old name becomes a permanent alias, so `old/module` links keep resolving"* and *"running the same rename again finishes versions listed under `failed`"* need an applied one. The one disposable namespace, `test-sheepfold-pgx`, holds no module, so the alias claim would have nothing to resolve there.
 
 **Closed, keeping their ids:**
 
 | id | the item | closed by |
 |---|---|---|
+| **U21** | `record_decision`'s **F172 `InputRequiredResult`** branch | **measured, and the id lasted two hours.** I opened it believing no client I can drive reaches that branch, on a misreading of the host's call log; the branch is what Claude Code 2.1.358 actually took, so the 78.4 s round trip of that same evening **is** its first end-to-end measurement. What is still unreached is the other arm: `ctx.elicit` on the handshake wire, with `CancelledElicitation`, `AcceptedElicitation` and the `MCPError` note — the library client stops at `can_ask` and Claude Code is on 2026-07-28. Asset `assets/record_decision_no_elicitation`. |
 | **U18** | `publish_notes` populated | **measured 2026-12-28** on the `test-sheep/test_clawbio_pgx_cyp2c9@0.1.7` publish: two notes, both saying `draft_rows.csv` is kept beside the spec and not carried into a download. The empty arm was already measured, so the reading is now whole. |
 | **U0** | `verify_caches`' `_lane_row` `not_checked` / `unreadable:` arm (`looked_in is None`) | **F330**, 2026-12-25: answered by reading the producer rather than by a sixth fixture — upstream catches `OSError` and returns the directory anyway, and every lane error is an `OSError` subclass on purpose, so no input reaches it. Fixed on main at `ea6af177`, ships in 0.48.63. |
 | **U9** | the contract-**409** wording | **measured live 2026-12-27, both directions, no finding.** v0.48.66 raised us to format 0.15.0 while **production still serves 0.14.2** — the minor skew this waited on, and it arrived on the instance where we hold no token, which did not matter: `registry_download(target="prod")` is a catalog read that needs none, and it is refused. The body carries every clause issue #18 asked for (not an outage, both formats named, which side is behind) plus two more (recompiling will not help, the author has nothing to change), writes nothing to the destination, and `registry_health` reports `contract_compatible: false` under `status: "ok"`. **The other direction is the one an author meets**: the 0.48.65 copy still in the plugin cache (client 0.14.1) against the 0.15 polygon, where we do hold a token, and `registry_check` is refused with the same body **flipped** — *"The plugin is behind: update it to a release on 0.15 (reinstall the plugin, then start a new session or reload plugins)"* — and *"An author has nothing to change"* correctly **absent**, replaced by the repair. The sentence is per-direction, not boilerplate. Asset `assets/contract_refusal_wording` (`answers_0_48_66.json`). |
@@ -195,7 +195,7 @@ was.
 
 ## In flight
 
-**State, 2026-12-29 18:55 CET, october back since 17:27Z from the second power cut. Nothing is half done,
+**State, 2026-12-29 20:56 CET, october back since 17:27Z from the second power cut. Nothing is half done,
 the tree is clean, everything is pushed.**
 
 **Two findings this evening, both from reading a shipped text beside what the call actually does.**
@@ -204,18 +204,25 @@ the tree is clean, everything is pushed.**
 prefixing rule invites an author into. Dry runs only; the live arm is U22, because `sheep` is this seat's
 only registry identity and the lead rehearses releases under it. Asset `assets/rename_dry_runs_polygon`.
 
-**The owed host round trip is run, and it answered the opposite of what was recorded.** This session's
-server is the installed **0.48.70** (a host keeps the server from the version installed when the session
-began, so the first session after the cut is the first that could measure it). On **Claude Code 2.1.358**,
+**The owed host round trip is run, and it passes.** This session's server is the installed **0.48.70**
+(a host keeps the server from the version installed when the session began, so the first session after
+the cut is the first that could measure it). On **Claude Code 2.1.358**,
 `record_decision(basis="author")` put the question to the person at the pane and came back
-**`approved: true`, `waited_s: 78.385`** — by the `ctx.elicit` branch, which the code reaches only when
-`on_modern_wire(ctx)` is False, proven from the host's own MCP log (one call held open 1m18s, a
-server-to-client elicitation request 79 ms in, "still running" at 30 s and 60 s). `CLAUDE.md` §11 says
-Claude Code negotiates the sessionless 2026-07-28 wire, where `ctx.elicit` raises and the F172
-`InputRequiredResult` path is taken instead. **Filed as F342** (ours, the lead's to fix); the asset
-`assets/record_decision_no_elicitation` now carries both wires, and the second consequence — that
-`authenticate` would now *store* a token here rather than refuse it (§11's F178) — is left **derived, not
-measured**, because measuring it means passing a token through a tool call.
+**`approved: true`, `waited_s: 78.385`**, by the **F172 `InputRequiredResult` branch** — its first
+end-to-end measurement on the host it was written for. The call **waits with no timeout**: the host
+printed "still running" at 30 s and 60 s and held.
+
+**I got the branch wrong first, and filed F342 on it.** I read the host's MCP log — one
+`Calling MCP tool` line, a `Received elicitation request` 79 ms in, one completion after 1m18s — as the
+`ctx.elicit` branch, and concluded Claude Code had left the 2026-07-28 wire. The same file answers it
+directly eight minutes earlier: `"negotiatedProtocolVersion":"2026-07-28"`. The liaison read it there
+(656379508) and the lead confirmed it across all four of the day's sessions. Claude Code logs the
+question and its own second request as **one** call, and logs the `InputRequiredResult`'s embedded
+`ElicitRequest` as a received elicitation request; `waited_s` is computed on that branch too. §11 was
+right and stays; the lead wrote the log-reading rule into it (`44d5435c`). **F342 is withdrawn in its
+first claim and moved to `previous_issues.md`**, keeping the trap, and the derived token consequence goes
+with it — `authenticate` still does not store on this wire. The lesson is mine to keep: I asked *could
+this check have failed?* of the probe's arms and never of the discriminator.
 
 **The night's work, all of it on the installed consumer copy.** 0.48.69 shipped F337's fix and just-dna
 0.15.2; 0.48.70 shipped F338, F339, F340 and 0.15.3. Everything this seat found since the restart is now
@@ -237,9 +244,10 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **F342 and F343 are with the lead** (both reported 2026-12-29). Nothing of mine waits on either.
-   F343's upstream half — the registry warns about the `test-` handle on production only — is the
-   liaison's to judge, and is told to them with the reproduction.
+1. **F343 is with the lead** (reported 2026-12-29, `656380971`). Nothing of mine waits on it. Its
+   upstream half — the registry warns about the `test-` handle on production only — is the liaison's to
+   judge, told to them with the reproduction (`656381139`). **F342 is closed**, withdrawn in its first
+   claim; nothing is owed on it.
 2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
@@ -2702,6 +2710,15 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **A host's log vocabulary is the host's, not the wire's, and a discriminator gets the same question as an
+  arm.** 2026-12-29: I read Claude Code's `Received elicitation request` plus a single `Calling MCP tool`
+  line as proof that `record_decision` ran `ctx.elicit`, and filed F342 saying the host had left the
+  2026-07-28 wire. The host logs an `InputRequiredResult` question and its own second request as one call,
+  and the direct reading — `negotiatedProtocolVersion` at the handshake — sat eight minutes earlier in the
+  same file. The liaison caught it within two hours. **Ask "could this check have failed?" of the thing
+  that decides what a measurement means, not only of the arms**: the arms were controlled, the
+  discriminator was never checked against anything. Where a host and a wire both have a name for the same
+  event, read the wire's.
 - **Never gate this seat's work on machine load; `uptime` is not a measurement here (D255).** The load on october
   never falls below about 40 — the remote desktop alone holds 34 — so "load 228" says nothing about whether a
   probe should run, and the forge gate refuses the call. I stopped network probing for ~15 h on 2026-12-25 on
