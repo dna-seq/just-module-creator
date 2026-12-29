@@ -19,3 +19,14 @@
 - 2026-12-14: enrich_module can ask every source live (F222); the symptom guide quotes lint_rows' wordings (F221).
 - 2026-12-16: released 0.48.40 (first install cut short now finishes alone); check_pgx and the install repair fixed on main.
 - 2026-12-17: idle at the usage limit; no turn.
+- 2026-12-18: idle at the usage limit; no steered turn.
+- 2026-12-19: released 0.48.41 to 0.48.44; the release, suite and red-check scripts were built from the retros.
+- 2026-12-20: released 0.48.45 (issue #9's sign fix, RM155).
+- 2026-12-21: just-dna 0.12 adopted; the person set the rule that an adoption is done only when its ledger is whole (D4), and 0.8 to 0.12 were checked back.
+- 2026-12-22: released 0.48.49 to 0.48.52; the owed rows of registry 0.39 built; logos take the badge style (D5).
+- 2026-12-23: six releases for issue #18 and F317-F318; upstream pins follow one format minor, any patch (D6).
+- 2026-12-24: 0.13.1 and registry 0.43 adopted, issue #19 fixed; pins stay one minor wide (D7); still from 12:53 to 23:32.
+- 2026-12-25: F325-F329 out in two releases; test threads capped by real cores; Codex users get a release branch (D8).
+- 2026-12-26: 0.14 and registry 0.44 adopted whole; the tester and liaison stood still at the usage limit.
+- 2026-12-27: 0.15 and registry 0.45 adopted whole; wrong phenytoin rows refused until upstream fixed them.
+- 2026-12-28: 0.48.68 and 0.48.69 out with just-dna 0.15.2; october down for the first power cut.

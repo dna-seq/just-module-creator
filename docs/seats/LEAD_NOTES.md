@@ -17,8 +17,8 @@ F341, the RM734 symptom entry. Nothing unreleased, nothing in flight; the tester
 **2026-12-29 ~18:45 CET, after the second power cut:** nothing in flight, tree clean, inbox read. **Kit pin v0.8.29**
 (`settings.local.json`; `automode.py --check` exit 0); the machine's watchdog stays on v0.8.27, its own pin. The Claude Code round trip of `record_decision` passes (2.1.358, approved after 78 s); F342 withdrawn (the
 host log says 2026-07-28). Registry 0.46 takes S51 and refuses a `test-` handle on production: at its adoption, reread
-the register and org texts that say production accepts one. S52 (a polygon rename warning) is filed. **Retro due at
-the next handoff**: seven days, 2026-12-21 and 12-23 to 12-28 (`nightly.py retro-due` prints the list).
+the register and org texts that say production accepts one. S52 (a polygon rename warning) is filed. The retro of 12-21 to 12-28 is filed
+(desk #1516, no question in it).
 
 **2026-12-29 ~06:25 CET:** **0.48.70 released** (tag `v0.48.70` on `387761e4`, log `data/interim/release_0.48.70.log`):
 F338, F339, F340, just-dna 0.15.3, the weekly bump. Nothing in flight; october shuts down at 07:50.
@@ -1018,8 +1018,16 @@ Owned by this seat, from retro questions that closed on their go-ahead default (
 - ~~#812, #809, #810, #813~~: built 2026-12-19 (see Now).
 - **desk #807** practice: after one auto-mode classifier refusal, stop and ask once; no retries around it. In Practice.
 - **desk #811** practice: after the context nudge, reset only at a unit boundary (a commit pushed, notes current). In Practice.
-- Waiting on tonight's retro (epic desk #883): #884 (stop reports, habit), #885 (release script), #886 (suite script);
-  #808 still waits for a yes.
+- **From the retro of 2026-12-28 (desk #1516), own work, `unattended`, in this order:**
+  1. `scripts/release.sh`: at a refused push, merge and go on when the incoming commits touch only files no test reads,
+     else rerun the suite; today it stops and steps 5 to 8 are done by hand (five releases, 12-23 to 12-25).
+  2. `release.sh` refuses "adopted" in the summary while `integration_ledger.py` reports an owed or missing row.
+  3. `scripts/move_finding.py`: take a status that wraps over lines, is bolded or is not "open" (F343, F344, F277 by hand).
+  4. One way to wait: `suite.sh` and `release.sh` detach themselves and print the one background wait command.
+  5. `docs/CHANGELOG.md merge=union` in a `.gitattributes`.
+- **Practices from it:** a fix that answers an outside issue is released the same day; a fresh auditor reads every
+  tool-surface change before it lands and asks which producer could emit each fixture; a choice with a default is said
+  once, then taken; an upstream watcher names every package (`format`, `compiler`, `enricher`, `registry`).
 
 Diary: LEAD_DIARY.md
 
