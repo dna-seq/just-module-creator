@@ -57,6 +57,7 @@ from just_module_creator.targets import (
     is_test_namespace,
     module_page_url,
     namespace_rename_purge_note,
+    org_purge_note,
     polygon_naming_note,
     prod_refusal,
     refusal_codes,
@@ -1928,7 +1929,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             if target == "prod" and is_test_namespace(name)
             else ""
         )
-        purge = account_purge_note(name)
+        purge = org_purge_note(target, name)
         return OpResult(
             success=True,
             message=f"Created the organisation {name} on {describe(target, settings)}; you own it."

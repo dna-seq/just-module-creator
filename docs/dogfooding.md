@@ -14,45 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F344 — F343's new sentence calls an organisation "this account, with its keys", and tells a rehearsal org to drop the prefix that gets it swept
-
-**Found:** 2026-12-29, tester, plugin 0.48.71, polygon 0.45.2, installed copy, unattended · **Severity:** low ·
-**Status:** open; ours (`targets.account_purge_note`, and its four call sites). Found while rechecking
-F343's fix on the two call sites my first recheck missed. Asset `assets/rename_dry_runs_polygon`.
-
-`registry_create_org(name="test-sheepfold-f343", target="test")` on 0.48.71 answers:
-
-> Created the organisation test-sheepfold-f343 on the polygon; you own it. `'test-sheepfold-f343'` is
-> spelled as test data, so the operator's `purge-test-data` sweep would delete **this account itself, with
-> its keys and memberships**. The `'test-'` prefix is for namespaces and module names; **an account to
-> keep needs a name without it**.
-
-The substance is right — `services.purge` sweeps *"Accounts (users **and** orgs) whose handle is
-prefixed"* — but the author has just made an **organisation** and is told about an account. An
-organisation holds no keys of its own; keys belong to the accounts in it. `account_purge_note`'s own
-docstring says it covers *"an account (or organisation)"*, so the helper knows it serves two objects and
-speaks of one.
-
-**The second half is the part that matters.** For an *account*, dropping the prefix is right: losing your
-identity and token to a routine sweep is the hazard F343 was filed about. For a **rehearsal organisation
-on the polygon it is backwards** — being collected is what the prefix is for, and it is what
-`module-publish` tells the author to arrange for every other rehearsal object. An author who follows the
-sentence creates an unprefixed org on the polygon, which the sweep then leaves behind: exactly the
-leftover-data problem the namespace half of the same fix warns about in its other direction (*"the sweep
-no longer collects what is in it: delete rehearsals there yourself"*).
-
-So the one sentence needs to know three things it currently does not: whether the object is an account or
-an organisation, whether this is the polygon or production, and whether being swept is the author's
-intent or their accident. The namespace twin, `namespace_rename_purge_note`, already takes `target` and
-says which direction the author moved; the account one takes only the handle.
-
-**Not a contradiction with F341**, which is about production: there a `test-` organisation is taken and
-marked, and this sentence is also true there, because a purge run against production removes it. The
-misnaming stands on both instances; the backwards advice is the polygon's.
-
-**Left on the polygon by this probe**: the organisation `test-sheepfold-f343`, prefixed so
-`purge-test-data` collects it — which is the behaviour the sentence just advised against.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

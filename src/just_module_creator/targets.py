@@ -206,7 +206,7 @@ def polygon_naming_note(
 
 
 def account_purge_note(handle: str) -> str | None:
-    """What an operator's sweep does to an account (or organisation) spelled as test data.
+    """What an operator's sweep does to a person's account spelled as test data.
 
     F343. The registry checks a ``test-`` handle on production only, and on the polygon it
     answers a rename into one with no warning, while ``services.purge`` selects accounts by
@@ -221,6 +221,24 @@ def account_purge_note(handle: str) -> str | None:
         f"{TEST_NAMESPACE_PREFIX!r} prefix is for namespaces and module names; an account to keep "
         "needs a name without it."
     )
+
+
+def org_purge_note(target: RegistryTarget, name: str) -> str | None:
+    """The organisation's half of :func:`account_purge_note`, or ``None``.
+
+    F344. The same sweep takes an organisation spelled so, but the advice turns round on the
+    polygon: a rehearsal organisation is meant to be collected, as its namespaces are, and no
+    call deletes one by hand. An organisation holds no keys, so none are named.
+    """
+    if not is_test_namespace(name):
+        return None
+    swept = (
+        f"{name!r} is spelled as test data, so the operator's `purge-test-data` sweep would delete "
+        "this organisation, with its memberships."
+    )
+    if target == "test":
+        return f"{swept} That suits a rehearsal; one to keep needs a name without the prefix."
+    return f"{swept} An organisation to keep needs a name without the prefix."
 
 
 def namespace_rename_purge_note(target: RegistryTarget, *, old: str, new: str) -> str | None:

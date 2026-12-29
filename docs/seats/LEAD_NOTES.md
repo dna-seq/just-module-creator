@@ -4,6 +4,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**2026-12-29 ~23:20 CET, after the account switch:** F343 rechecked clean. **On `main`, unreleased:** F344 (the organisation's
+cleanup sentence) and a `trace_module` guard; low, they wait for the next release. The clone's `.venv` was rebuilt from
+the new uv cache on root (sysadmin 656413351). **0.16 preview** (liaison 656413068, no cut date; registry 0.46 ETA
+2027-01-10): when the note is complete, give the new tables (heritability, condition_facts, the ancestry ones) a
+`list_tables` subject and a dossier, `SYMPTOMS.md` the four new warning codes and `logo_unreadable`, and
+`draft_from_cpic` RM755's `definitions`. Branch `liaison/preview-0.16`, worktree locked, pins never go to `main`.
+
 **2026-12-29 ~22:00 CET:** **0.48.71 released** (tag `v0.48.71` on `260a19e6`, log `data/interim/release_0.48.71.log`): F343,
 F341, the RM734 symptom entry. Nothing unreleased, nothing in flight; the tester rechecks F343.
 

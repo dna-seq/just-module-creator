@@ -511,8 +511,12 @@ async def test_a_test_org_on_production_says_what_its_namespaces_cannot_be(
         ).structured_content
     assert stub.calls == [("create_org", name)] and made["success"] is True
     assert ("marked as test data" in made["message"]) is noted
-    # F343: on either instance the sweep deletes an organisation spelled so.
-    assert ("delete this account itself" in made["message"]) is name.startswith("test-")
+    # F343: on either instance the sweep deletes an organisation spelled so. F344: it is no
+    # account and holds no keys, and on the polygon being collected suits a rehearsal.
+    swept = name.startswith("test-")
+    assert ("delete this organisation" in made["message"]) is swept
+    assert ("suits a rehearsal" in made["message"]) is (swept and target == "test")
+    assert "this account itself" not in made["message"] and "its keys" not in made["message"]
 
 
 async def test_production_refuses_a_test_org_namespace_before_any_request(make_client, monkeypatch):

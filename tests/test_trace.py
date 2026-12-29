@@ -20,6 +20,7 @@ import pytest
 from conftest import offline_settings
 from fastmcp import Client
 from fastmcp.client.elicitation import ElicitResult
+from fastmcp.exceptions import ToolError
 from just_dna_compiler import hints
 from just_dna_format.spec import StudyRow
 
@@ -257,6 +258,19 @@ async def test_no_ledger_reads_as_unknown_never_as_a_defect(module, make_client)
     assert report.ledgers == []
     assert {r.written for r in report.rows} == {"not_recorded"}
     assert "unknown, not a defect" in report.next_step
+
+
+async def test_a_table_that_does_not_validate_is_named_not_passed_on_raw(
+    module, make_client
+) -> None:
+    """The guard `module_signature` has: from upstream 0.16 a missing spec raises here too."""
+    table = module / "variants.csv"
+    header, first, *rest = table.read_text().splitlines(keepends=True)
+    table.write_text("".join([header, first.rstrip("\r\n") + ",surplus\n", *rest]))
+    async with make_client(offline_settings()) as client:
+        with pytest.raises(ToolError, match=r"fto_bmi cannot be traced: .*variants\.csv") as caught:
+            await client.call_tool("trace_module", {"spec_dir": str(module)})
+    assert "validate_module" in str(caught.value)
 
 
 def decide(env: dict[str, str], **arguments) -> None:

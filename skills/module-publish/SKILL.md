@@ -157,9 +157,10 @@ sweeps — and a first-time author is precisely the person who will not come bac
 mismatch before uploading: set `module.name: test_my_module` for the rehearsal, and back to
 `my_module` before publishing for real.
 
-**The prefix is for namespaces and modules, never for your account.** The same sweep deletes an account or
-an organisation whose own handle starts `test-`, with its keys and memberships, and the polygon registers
-or renames one without a warning. Keep the account's handle plain, however many `test-` names sit under it.
+**The prefix is for namespaces and modules, never for your account.** The same sweep deletes an account
+whose own handle starts `test-`, with its keys and memberships, and the polygon registers or renames one
+without a warning. Keep the account's handle plain, however many `test-` names sit under it. An organisation
+is swept too, which is what a rehearsal one on the polygon wants: no call deletes it by hand.
 
 **Rehearsing under the name you will actually publish** is the most faithful rehearsal there is and is
 accepted on the polygon; the consequence is that the operator's sweep will not collect it, so delete it

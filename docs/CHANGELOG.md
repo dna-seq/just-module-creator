@@ -5,6 +5,11 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **The cleanup sentence for an organisation speaks of an organisation (F344).** `registry_create_org` called it
+  an account with keys, and told a rehearsal organisation on the polygon to drop the prefix that gets it collected.
+- **`trace_module` says which spec does not load** instead of passing a raw error on when a table does not
+  validate; from upstream 0.16 a missing `module_spec.yaml` takes the same path (RM748).
+
 ## [0.48.71] — 2026-12-29
 
 - **A `test-` account name is said to be what the cleanup deletes (F343).** The registry operator's

@@ -1424,7 +1424,15 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         the ledger existed is `not_traceable`, an unknown, not a failure.
         """
         target = resolve_dir(spec_dir, settings)
-        tables, _build = await run_sync(lambda: compiler.spec_tables(target))
+        # A table that does not validate raises here today, and from 0.16 (RM748) so does a
+        # module_spec.yaml that is missing or does not load.
+        try:
+            tables, _build = await run_sync(lambda: compiler.spec_tables(target))
+        except ValueError as exc:
+            raise ToolError(
+                f"{target.name} cannot be traced: its spec does not load ({exc}). Fix it "
+                "(validate_module names each problem) and ask again."
+            ) from exc
         quote_tables = hints.REDUNDANCY_BEARING_TABLES.get(trace.QUOTE_COLUMN, frozenset())
         ledger = await run_sync(lambda: trace.read_ledger(target))
         states = await run_sync(
