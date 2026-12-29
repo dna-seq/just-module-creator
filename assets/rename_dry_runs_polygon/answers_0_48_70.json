@@ -1,0 +1,55 @@
+{
+ "probe": "the two rename tools' dry runs on the polygon, and what a `test-` handle does not say",
+ "when": "2026-12-29T19:35Z to 19:49Z",
+ "plugin": "0.48.70, Claude Code 2.1.358 (host MCP) for the arms, data/interim/call.py for the captured bytes",
+ "registry": "polygon 0.45.2, server_format 0.15.2, client_format 0.15.3",
+ "account_before_and_after": {
+  "account": "sheep",
+  "namespaces": ["test-sheep"],
+  "member_of": [{"namespace": "test-sheepfold-pgx", "role": "owner", "via": "org:test-sheepfold"}],
+  "orgs": [{"org": "test-sheepfold", "role": "owner"}],
+  "note": "registry_whoami read before the first dry run and after the last; identical. `dry_run=true` changes nothing: PASS."
+ },
+ "arms": {
+  "account_rename_plain_name": {
+   "call": "registry_rename_account(new_name='sheepdog', dry_run=true, target='test')",
+   "applied": false,
+   "aliases": ["sheep"],
+   "amended": 0,
+   "failed": [],
+   "warnings": [],
+   "conflicts": [],
+   "namespaces_renamed": [],
+   "namespaces_kept": [],
+   "counts": {"modules": 25, "versions": 190, "versions_unattributed": 160, "versions_attributed": 30},
+   "cut": "the three id lists are 190, 160 and 25 entries; only the counts are kept here. The full report is data/interim/rename_dry_runs_0_48_70/account_test_prefix.json, which does not travel."
+  },
+  "account_rename_test_prefixed_name": {
+   "call": "registry_rename_account(new_name='test-sheepdog', dry_run=true, target='test')",
+   "applied": false,
+   "warnings": [],
+   "identical_to_the_arm_above_except": ["name"],
+   "this_is_the_finding": "no warning of any kind. `registry purge-test-data` deletes accounts whose CURRENT handle starts `test-`, with their keys, memberships, org links and retired handles."
+  },
+  "namespace_rename_org_owned": {
+   "call": "registry_rename_namespace('test-sheepfold-pgx', 'sheepfold-pgx', dry_run=true, target='test')",
+   "namespace": "test-sheepfold-pgx",
+   "name": "sheepfold-pgx",
+   "applied": false,
+   "aliases": ["test-sheepfold-pgx"],
+   "modules": [],
+   "versions": [],
+   "copied": 0,
+   "failed": [],
+   "warnings": [],
+   "snapshot": null,
+   "note": "an org-owned namespace renames through the personal token that owns it via the org; the `namespace` argument also picks the saved account. The namespace is empty, so the alias claim ('old/module links keep resolving') has nothing to resolve: unmeasured."
+  }
+ },
+ "claims_checked": {
+  "dry_run=true changes nothing": "PASS, by a whoami either side",
+  "the old handle stays reserved to you": "the report returns `aliases: ['sheep']`; the cap upstream documents (`max_handle_aliases`, default 3, then `409 alias_limit_reached`) is in no text of ours",
+  "each version whose manifest owner names you is amended": "true as worded, and 160 of 190 versions here are `versions_unattributed`, a list our surface never explains",
+  "a `test-` name is refused on production, as at a claim": "not measurable from this seat (no production credential, U20)"
+ }
+}

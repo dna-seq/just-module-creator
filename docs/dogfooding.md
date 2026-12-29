@@ -14,6 +14,43 @@ is usable, and what is missing.
 
 ---
 
+## F343 — `registry_rename_account` takes a `test-` handle on the polygon without a word; `purge-test-data` deletes accounts whose current handle starts `test-`
+
+**Found:** 2026-12-29, tester, plugin 0.48.70, polygon 0.45.2, host MCP, unattended · **Severity:** high ·
+**Status:** open; ours (the docstring, and `module-publish` which teaches the `test-` rule). The registry
+documents the hazard and gates it **on production only**; whether it should warn on a test instance too is
+upstream's, for the liaison. Asset `assets/rename_dry_runs_polygon`.
+
+`registry_rename_account(new_name="test-sheepdog", dry_run=true, target="test")` returns a report identical
+to the one for a plain `sheepdog` apart from the name, with `warnings: []`. The registry's own reference
+says what neither our docstring nor our answer passes on: *"`registry purge-test-data` deletes accounts
+whose **current** handle starts `test-`, so an account renamed into one is an account a routine purge
+removes."* The purge sweeps *"Accounts (users and orgs) whose handle is prefixed"* and takes *"keys,
+memberships, org links, retired handles"* with it, plus the modules in every namespace that account owns.
+
+**The hazard is made by our own teaching.** `module-publish` and `server.INSTRUCTIONS` tell every author to
+prefix the namespace *and* the module `test-` on a first rehearsal, so that `purge-test-data` collects
+them. An author who has taken that rule to heart and sees their account handle sitting unprefixed among a
+dozen `test-` things has every reason to tidy it up; one call with `dry_run=false` then points the routine
+cleanup at their own account. Upstream gates this on production (`allow_test_data`, and the response
+carries a warning); on the polygon there is no gate, no warning, and our text is silent.
+
+**The namespace tool carries the same hazard in reverse.** `registry_rename_namespace` out of a `test-`
+name makes rehearsal data uncollectable, which is how a polygon fills with data no sweep reaches. Neither
+direction is named in either docstring.
+
+**Two smaller gaps in the same texts**, both found by reading the registry's reference beside our own:
+`max_handle_aliases` (default 3, then `409 alias_limit_reached`) is the ceiling on *"the old handle stays
+reserved to you"*, and `versions_unattributed` — 160 of this account's 190 versions — is a list our surface
+returns and never explains (upstream: *"the versions with no recorded publisher"*).
+
+**Measured, and what was not.** Both dry runs change nothing (`registry_whoami` identical either side), the
+`aliases` reservation is visible before committing, and an org-owned namespace renames through the personal
+token. No live arm was run: `sheep` is this seat's only registry identity and the lead's `release.sh`
+rehearses on the polygon under it, so an applied rename is a change to a peer's working surface, not a
+probe — leaving *"each version keeps its digest"* and *"the old name becomes a permanent alias"*
+unmeasured (**U22**).
+
 ## F342 — §11 says Claude Code cannot be asked a question from inside a tool; on 2.1.358 the question reaches the person and is answered
 
 **Found:** 2026-12-29, tester, plugin 0.48.70 (fastmcp 4.2.12), Claude Code 2.1.358, host MCP ·

@@ -145,6 +145,7 @@ and saying which input keeps anyone from "just running it" and reporting a vacuo
 | **U19** | the summary-statistics pass's **successful** read | a study that publishes harmonised statistics **and** overlaps a module we hold | **Not an egress problem** (corrected 2026-12-27 21:30Z from a first reading that blamed the host): `ftp.ebi.ac.uk:443` answers this machine intermittently, and three consecutive tool runs got through. GCST008598 simply publishes no harmonised folder (`not_published`, and a `curl` 404). Three failure reasons are measured (`time_limit`, `not_published`, `unreachable`), so `rows`, `found`, `not_in_study` and `bytes_read` past the study record have never been non-empty. The Catalog's download API answers `410` here, so locating a suitable study is itself work rather than a lookup. |
 | **U20** | a **guarded write** against production on 0.45 | credentials this seat does not hold, and must not hold | Production's reads are measured today (health, caches, download). `registry_check` and `registry_publish` there need a prod token; publishing to production is forbidden to this seat, so the release note's *"guarded calls work there"* is **unmeasured**, not passed. |
 | **U21** | `record_decision`'s **F172 `InputRequiredResult`** branch | a client that **both** declares elicitation **and** negotiates the 2026-07-28 wire | Neither client this seat can drive reaches it. The probe runner (`data/interim/call.py`) sends `"capabilities": {}`, so it stops at `can_ask` and is told the host cannot ask. Claude Code 2.1.358 declares elicitation but took the `ctx.elicit` branch, so `on_modern_wire(ctx)` is False there (F342). The branch is live code on a wire no measured client speaks; `assets/record_decision_no_elicitation` says so in its own words.
+| **U22** | an **applied** rename, either tool | a registry identity whose rename costs nobody else | `sheep` is this seat's only registry identity, every `test-sheep/*` rehearsal hangs off it, and the lead's `scripts/release.sh` rehearses on the polygon under it, so a live rename is a change to a peer's working surface rather than a probe. The dry runs are measured (F343); *"each version keeps its digest, content signature and signature"*, *"the old name becomes a permanent alias, so `old/module` links keep resolving"* and *"running the same rename again finishes versions listed under `failed`"* need an applied one. The one disposable namespace, `test-sheepfold-pgx`, holds no module, so the alias claim would have nothing to resolve there.
 
 **Closed, keeping their ids:**
 
@@ -197,6 +198,12 @@ was.
 **State, 2026-12-29 18:55 CET, october back since 17:27Z from the second power cut. Nothing is half done,
 the tree is clean, everything is pushed.**
 
+**Two findings this evening, both from reading a shipped text beside what the call actually does.**
+**F343** (high): `registry_rename_account` takes a `test-` handle on the polygon with `warnings: []`, and
+`purge-test-data` deletes accounts whose **current** handle starts `test-` — a hazard our own `test-`
+prefixing rule invites an author into. Dry runs only; the live arm is U22, because `sheep` is this seat's
+only registry identity and the lead rehearses releases under it. Asset `assets/rename_dry_runs_polygon`.
+
 **The owed host round trip is run, and it answered the opposite of what was recorded.** This session's
 server is the installed **0.48.70** (a host keeps the server from the version installed when the session
 began, so the first session after the cut is the first that could measure it). On **Claude Code 2.1.358**,
@@ -230,7 +237,9 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **F342 is with the lead** (reported 2026-12-29 after the round trip). Nothing of mine waits on it.
+1. **F342 and F343 are with the lead** (both reported 2026-12-29). Nothing of mine waits on either.
+   F343's upstream half — the registry warns about the `test-` handle on production only — is the
+   liaison's to judge, and is told to them with the reproduction.
 2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
