@@ -79,7 +79,7 @@ unmeasured (**U22**).
 ## F341 — `module-publish`'s table says a `test-` organisation is refused on production; `registry_create_org` says it is created and marked
 
 **Found:** 2026-12-29, tester, plugin **0.48.70**, installed copy, unattended · **Severity:** low ·
-**Status:** fixed on main 2026-12-29, not released: the row now separates the two. Read in registry 0.45.2's
+**Status:** fixed in 0.48.71 (2026-12-29): the row now separates the two. Read in registry 0.45.2's
 `api/routers/orgs.py`: neither `create_org` nor `create_org_namespace` applies the test-data rule the personal claim
 does, so the namespace refusal there is this plugin's own (handed to the liaison). The production half is **not measured here**:
 this seat holds no production credential (U20), so what follows is a contradiction between two shipped
