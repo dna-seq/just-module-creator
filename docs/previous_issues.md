@@ -8,8 +8,8 @@ are not copied.
 
 ## F340 — `registry_amend_version` computes "rename it to match" for a mislabelled logo and drops it when the registry refuses
 
-**Found:** 2026-12-28, tester, plugin 0.48.69, installed copy, polygon · **Severity:** low · **Status:** fixed on
-main 2026-12-28, not released: a mismatch is a refusal before any request (tests/test_registry_amend.py).
+**Found:** 2026-12-28, tester, plugin 0.48.69, installed copy, polygon · **Severity:** low · **Status:** fixed
+2026-12-28, released in 0.48.70: a mismatch is a refusal before any request (tests/test_registry_amend.py).
 Asset [`assets/logo_amend_any_bytes`](../assets/logo_amend_any_bytes), its 0.48.69 recheck.
 
 A real PNG named `.jpg` was sent with the warning; the same PNG named `.txt` came back `HTTP 422 invalid_logo`
@@ -20,7 +20,7 @@ the `.jpg` arm there: `422 invalid_logo`), so the call the warning described no 
 ## F339 — `registry_create_org` states the account-name rule and does not apply it, where both namespace twins check first
 
 **Found:** 2026-12-28, tester, plugin 0.48.68 (registry 0.45.1), installed copy, own stdio server,
-unattended · **Severity:** low · **Status:** fixed on main 2026-12-28, not released: the name is checked first with the server's own `is_valid_namespace`, and a `test-` organisation on production is said rather than refused, since production accepts the handle (as `registry_register` does).
+unattended · **Severity:** low · **Status:** fixed 2026-12-28, released in 0.48.70: the name is checked first with the server's own `is_valid_namespace`, and a `test-` organisation on production is said rather than refused, since production accepts the handle (as `registry_register` does).
 Asset [`assets/org_surface_polygon`](../assets/org_surface_polygon).
 
 `registry_create_org`'s description carries the rule — *"Its name follows the account-name rule: lowercase
@@ -49,7 +49,7 @@ Two smaller asymmetries ride with it, from the same missing pre-flight:
 ## F338 — the org surface tells the author to keep the name in their head; `registry_whoami` has listed orgs and org namespaces since registry 0.32
 
 **Found:** 2026-12-28, tester, plugin 0.48.68 (registry client 0.45.1, both instances on registry 0.45.1),
-installed copy, own stdio server, unattended · **Severity:** low · **Status:** fixed on main 2026-12-28, not released: both texts name `registry_whoami`.
+installed copy, own stdio server, unattended · **Severity:** low · **Status:** fixed 2026-12-28, released in 0.48.70: both texts name `registry_whoami`.
 Asset [`assets/org_surface_polygon`](../assets/org_surface_polygon).
 
 Two sentences on the shipped surface say the registry cannot answer a question it answers:
@@ -84,7 +84,7 @@ one surface an author reads tells them to rely on memory. The repair is two sent
 ## F337 — `registry_amend_version(logo_path=…)` puts any file on a published card; the only check that reads a logo's bytes is `place_logo`'s
 
 **Found:** 2026-12-28, tester, plugin 0.48.68 (registry client 0.45.1), installed copy, own stdio server, unattended ·
-**Severity:** low · **Status:** fixed in the tree 2026-12-28, not released: `registry_amend_version` reads the bytes with `logo.describe` before any request (tests/test_registry_amend.py). The
+**Severity:** low · **Status:** fixed 2026-12-28, released in 0.48.69: `registry_amend_version` reads the bytes with `logo.describe` before any request (tests/test_registry_amend.py). The
 registry's half — its logo check is the file's extension and nothing else — is filed there as S50 (liaison).
 Asset `assets/logo_amend_any_bytes`.
 
