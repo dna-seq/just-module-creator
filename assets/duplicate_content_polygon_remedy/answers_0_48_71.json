@@ -1,0 +1,94 @@
+{
+  "probe": "the polygon's duplicate-content claim, and org_funding_url on a card",
+  "when": "2026-12-29T22:34Z-22:40Z",
+  "plugin": "0.48.71, the installed consumer copy (~/.claude/plugins/cache/just-dna/just-module-creator/0.48.71), host MCP wire",
+  "registry": "polygon, server 0.45.2, server_format 0.15.2, client_format 0.15.3, contract_compatible true",
+  "note": "Card answers are TRIMMED to the fields this probe reads; every other field of registry_get_module's record is left out here, not absent there.",
+  "calls": [
+    {
+      "n": 1,
+      "call": "registry_health(target='test')",
+      "answer": {"status": "ok", "version": "0.45.2", "mode": "test", "mode_matches_target": true,
+                 "server_format": "0.15.2", "client_format": "0.15.3", "contract_compatible": true,
+                 "catalog": {"modules": 81, "versions": 693, "yanked": 7, "namespaces": 14}}
+    },
+    {
+      "n": 2,
+      "call": "registry_is_published(target='test', spec_dir='assets/mt3243_heteroplasmy')",
+      "answer": {"content_signature": "sha256:87937cb612256526aaff288eace4467320fc9154b3b1df6322a93f47eff298ea",
+                 "published_as": [{"canonical_id": "test-sheep/test_mt3243_heteroplasmy@0.1.0", "yanked": false}],
+                 "free_to_publish": null}
+    },
+    {
+      "n": 3,
+      "call": "registry_is_published(target='test', spec_dir='assets/mt3243_heteroplasmy', namespace='test-sheepfold-pgx', name='test_mt3243_heteroplasmy')",
+      "answer": {"published_as": [{"canonical_id": "test-sheep/test_mt3243_heteroplasmy@0.1.0", "yanked": false}],
+                 "free_to_publish": null},
+      "reading": "Naming the asking module changes nothing on the polygon: `free = None` whenever a hit sits under another module there (F257's arm, `target == 'test'`). The docstring's 'pass namespace and name to ask whether THIS module may publish them' cannot be answered on the instance the same surface tells you to rehearse on."
+    },
+    {
+      "n": 4,
+      "call": "registry_publish(namespace='test-sheepfold-pgx', name='test_mt3243_heteroplasmy', version='0.1.0', spec_dir='assets/mt3243_heteroplasmy', target='test')",
+      "answer": {"success": false,
+                 "message": "the polygon (https://module-polygon.just-dna.life) refused the publish: HTTP 409: {'error': 'duplicate_content', 'errors': ['identical module data already published as: test-sheep/test_mt3243_heteroplasmy@0.1.0'], 'warnings': [], 'info': []}",
+                 "data": {"target": "test", "errors_summary": null}},
+      "reading": "F345. The control for the delete, and the finding: no remedy, no `registry_delete_version`, the registry's raw Python dict."
+    },
+    {
+      "n": 5,
+      "call": "registry_delete_version(namespace='test-sheep', name='test_mt3243_heteroplasmy', version='0.1.0', target='test')",
+      "answer": {"success": true,
+                 "message": "Deleted test-sheep/test_mt3243_heteroplasmy@0.1.0 from the polygon (https://module-polygon.just-dna.life). The version number and the content claim are both free again. `published.json` still records the rehearsal — that is the history, not a live claim.",
+                 "data": {"deleted": "test-sheep/test_mt3243_heteroplasmy@0.1.0"}}
+    },
+    {
+      "n": 6,
+      "call": "registry_is_published(target='test', spec_dir='assets/mt3243_heteroplasmy', namespace='test-sheepfold-pgx', name='test_mt3243_heteroplasmy')",
+      "answer": {"published_as": [], "free_to_publish": true},
+      "reading": "The claim is gone. Same local bytes, same signature, so the only thing that moved is the registry's side."
+    },
+    {
+      "n": 7,
+      "call": "registry_publish(... the identical call as n=4 ...)",
+      "answer": {"success": true,
+                 "canonical_id": "test-sheepfold-pgx/test_mt3243_heteroplasmy@0.1.0",
+                 "owner": "sheep",
+                 "artifact_digest": "sha256:d473487f4f4576e4c260ae41a9a5224241163e6cfe3a10c14167fb402be8d323",
+                 "content_signature": "sha256:87937cb612256526aaff288eace4467320fc9154b3b1df6322a93f47eff298ea",
+                 "published_at": "2026-12-29T22:35:47+00:00",
+                 "page_url": "https://module-polygon.just-dna.life/ui/#/m/test-sheepfold-pgx/test_mt3243_heteroplasmy",
+                 "receipt_file": "<spec>/published.json",
+                 "publish_notes": []},
+      "reading": "Claim A holds end to end: refused, deleted, freed, published, same content_signature as the refusal named."
+    },
+    {
+      "n": 8,
+      "call": "registry_get_module(target='test', namespace='test-sheepfold-pgx', name='test_mt3243_heteroplasmy')  [TRIMMED]",
+      "answer": {"owner": "sheep", "author_funding_url": null,
+                 "org_funding_url": "https://example.org/fund-the-sheepfold",
+                 "views": 0, "created_at": "2026-12-29T22:35:46Z",
+                 "species": {"species": 9606, "name": null, "source": "genome_build"},
+                 "latest_manifest.compilation.compiler_version": "just-dna-compiler 0.15.2",
+                 "latest_manifest.compilation.compiled_by": "marketplace-server"},
+      "reading": "Claim B, first half: the org's funding link set at 0.48.68 reaches the card as `org_funding_url` the moment anything is published under its namespace. `author_funding_url` is null — the account's own, cleared in that earlier sitting — so the two are not one field read twice."
+    },
+    {
+      "n": 9,
+      "call": "registry_profile(target='test', org='test-sheepfold', funding_url='https://example.org/fund-the-sheepfold-mt3243')",
+      "answer": {"success": true, "result": {"org": "test-sheepfold", "display_name": "The Sheepfold (tester rehearsal)",
+                 "funding_url": "https://example.org/fund-the-sheepfold-mt3243", "avatar_url": null, "email": null}}
+    },
+    {
+      "n": 10,
+      "call": "registry_get_module(... the identical call as n=8 ...)  [TRIMMED]",
+      "answer": {"author_funding_url": null, "org_funding_url": "https://example.org/fund-the-sheepfold-mt3243", "views": 1},
+      "reading": "Claim B, the half that could have failed: the card reads the org live. A value copied onto the card at publish time would still have said `fund-the-sheepfold`."
+    },
+    {
+      "n": 11,
+      "call": "registry_profile(target='test', org='test-sheepfold', funding_url='https://example.org/fund-the-sheepfold')",
+      "answer": {"success": true, "result": {"funding_url": "https://example.org/fund-the-sheepfold"}},
+      "reading": "Restored to what assets/org_surface_polygon recorded, so that asset's state still reads true."
+    }
+  ]
+}

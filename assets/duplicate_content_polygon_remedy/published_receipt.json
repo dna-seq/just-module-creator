@@ -1,0 +1,14 @@
+[
+  {
+    "target": "test",
+    "canonical_id": "test-sheepfold-pgx/test_mt3243_heteroplasmy@0.1.0",
+    "namespace": "test-sheepfold-pgx",
+    "name": "test_mt3243_heteroplasmy",
+    "version": "0.1.0",
+    "owner": "sheep",
+    "artifact_digest": "sha256:d473487f4f4576e4c260ae41a9a5224241163e6cfe3a10c14167fb402be8d323",
+    "content_signature": "sha256:87937cb612256526aaff288eace4467320fc9154b3b1df6322a93f47eff298ea",
+    "registry_url": "https://module-polygon.just-dna.life",
+    "published_at": "2026-12-29T22:35:47+00:00"
+  }
+]

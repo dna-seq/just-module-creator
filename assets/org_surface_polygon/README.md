@@ -55,7 +55,9 @@ were not.
 - **Nothing reads an organisation's profile back.** `registry_whoami` answers for the calling
   account only; an org's `display_name` / `funding_url` can be written by `registry_profile(org=…)`
   and read only out of that call's own answer.
-- **`org_funding_url` on a card could not be exercised.** The card carries it beside
+- **`org_funding_url` on a card could not be exercised** — *reached on 2026-12-29, 0.48.71: see
+  `assets/duplicate_content_polygon_remedy`, which freed a content claim with `registry_delete_version` and
+  published under the org's namespace.* What this run found: The card carries it beside
   `author_funding_url`, but nothing is published under the org namespace: every spec this seat holds
   is already claimed on the polygon by its own earlier rehearsals (`duplicate_content`, above), and
   inventing rows to get past that would have been authoring fiction, not a probe.

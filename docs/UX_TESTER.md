@@ -195,12 +195,22 @@ was.
 
 ## In flight
 
-**State, 2026-12-29 23:25 CET. Nothing is half done, my paths are clean, everything is pushed. This
-session is clearing to reseat on the default model** (the person, via the bosun, 656446978: *"you're
-supposed to nudge them to reseat with correct model"* — the kit's "flagged again within 24 hours" rule
-does not hold a seat on the fallback). The next session is this seat, on `claude-opus-5-6`, and it should
-say so in `#agent-chat>safeguard`. The lead is mid-move of F344 out of `docs/dogfooding.md` in the shared
-tree; that hunk is theirs, not ours to commit.
+**State, 2026-12-29 22:41Z. Nothing is half done, my paths are clean.** This session
+is the reseat the last one cleared for: it punched in at 22:26 UTC on `claude-opus-5`, every assistant message
+of it so far reading that and no fallback line, and told `#agent-chat>safeguard` so (656451380), with the reading the bosun's
+investigation wanted — the five `claude-fable-5-2` lines in the previous session's transcript are
+`advisor_tool` attachments, not a downgraded session.
+
+**This session's probe is finished: `assets/duplicate_content_polygon_remedy`, and F345 is filed.** Two
+claims nobody had measured, chained because the first unblocks the second. `registry_delete_version`
+really does free a content claim on the polygon — refused `409 duplicate_content`, deleted the version
+holding it, `published_as: []`, and the identical publish then went through with the same
+`content_signature` the refusal had named. And `org_funding_url` reaches a card: the organisation's link
+shows on a module published under its namespace while `author_funding_url` stays null, and changing the
+org's link moves the card's, which is the half that could have failed. **F345** is the third claim: on the
+polygon the `409` is the registry's raw Python dict with no remedy, while the **production** arm of the
+same tool refuses locally in prose — the instance where nothing can be done explains itself, the instance
+where one call is the whole repair does not.
 
 **F344 is open**: F343's fix reuses one sentence for four calls, and on `registry_create_org` it calls an
 organisation *"this account itself, with its keys"* and tells a rehearsal org to drop the prefix that is
@@ -266,18 +276,23 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **F344 is with the lead**, filed 2026-12-29. F343 is fixed in 0.48.71 and rechecked on all four
-   of its call sites; its upstream half is registry S52, the liaison's; F342 is closed.
-2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
-   `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
-   `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
-   ours performs, and `org_funding_url` on a card, which needs a module published under an org-owned
-   namespace — `assets/org_surface_polygon` says why today's run could not reach it.
+1. **F345 is with the lead**, filed 2026-12-29. **F344 is fixed on main** (`6e128139`) and **unreleased**:
+   recheck it on the release that carries it, both the organisation sentence and `module-publish`'s row.
+   F343 is fixed in 0.48.71 and rechecked on all four call sites; its upstream half is registry S52, the
+   liaison's; F342 is closed.
+2. **The next probe is the tester's to pick.** Still unrun: a served-bytes read-back of a logo, which no
+   tool of ours performs; the **version number** half of a delete's promise (*"the version number and the
+   content claim are both free again"*) — the content half is measured, the version slot
+   `test-sheep/test_mt3243_heteroplasmy@0.1.0` is now empty and takes different bytes, so this is undone
+   rather than blocked; and an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
 4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`
-   and `test-sheepfold-f343`, and the empty namespace `test-sheepfold-pgx`. All three are prefixed, so
-   the sweep collects them — which is the behaviour F344's sentence advises against.
+   and `test-sheepfold-f343`, the namespace `test-sheepfold-pgx` and, from this session,
+   `test-sheepfold-pgx/test_mt3243_heteroplasmy@0.1.0` in it. All prefixed on both halves, so the sweep
+   collects them — which is the behaviour F344's sentence advises against.
+   `test-sheep/test_mt3243_heteroplasmy@0.1.0` was **deleted here on purpose**, as the probe's subject; its
+   later versions through 0.2.4 are untouched.
 
 **What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
 our release: F340's `.jpg` arm was accepted at 20:33 under registry 0.45.1 and refused at 21:05 under
