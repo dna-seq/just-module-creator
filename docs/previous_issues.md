@@ -51,7 +51,11 @@ to the one for a plain `sheepdog` apart from the name, with `warnings: []`. The 
 says what neither our docstring nor our answer passes on: *"`registry purge-test-data` deletes accounts
 whose **current** handle starts `test-`, so an account renamed into one is an account a routine purge
 removes."* The purge sweeps *"Accounts (users and orgs) whose handle is prefixed"* and takes *"keys,
-memberships, org links, retired handles"* with it, plus the modules in every namespace that account owns.
+memberships, org links, retired handles"* with it. **Corrected 2026-12-29** (the lead, from the registry's
+code, and read there myself): modules in a namespace of that account **without** the prefix are listed and
+kept by default, not deleted — upstream's own sentence is *"modules in a namespace of its own without the
+prefix are listed, and kept by default"*. My first wording said the purge takes the modules of every
+namespace the account owns, which overstates it in the direction that makes the finding sound worse.
 
 **The hazard is made by our own teaching.** `module-publish` and `server.INSTRUCTIONS` tell every author to
 prefix the namespace *and* the module `test-` on a first rehearsal, so that `purge-test-data` collects
@@ -66,8 +70,12 @@ direction is named in either docstring.
 
 **Two smaller gaps in the same texts**, both found by reading the registry's reference beside our own:
 `max_handle_aliases` (default 3, then `409 alias_limit_reached`) is the ceiling on *"the old handle stays
-reserved to you"*, and `versions_unattributed` — 160 of this account's 190 versions — is a list our surface
-returns and never explains (upstream: *"the versions with no recorded publisher"*).
+reserved to you"*, and `versions_unattributed` — 160 of this account's 190 — is a list our surface returns
+and never explains. **It is a subset of `versions`, and every one of them is amended**: upstream builds it
+as `[v for v in mine if v["published_by"] is None]` over the same list, and the amend set is *"every
+manifest naming any of this account's handles"*. My asset first read the two lists as disjoint and said
+only 30 versions would be amended; that was arithmetic on an assumption, not a reading, and the lead
+caught it. The field means "nobody recorded who published this", not "this one is left behind".
 
 **Measured, and what was not.** Both dry runs change nothing (`registry_whoami` identical either side), the
 `aliases` reservation is visible before committing, and an org-owned namespace renames through the personal
@@ -75,6 +83,28 @@ token. No live arm was run: `sheep` is this seat's only registry identity and th
 rehearses on the polygon under it, so an applied rename is a change to a peer's working surface, not a
 probe — leaving *"each version keeps its digest"* and *"the old name becomes a permanent alias"*
 unmeasured (**U22**).
+
+**Rechecked on the shipped 0.48.71** (2026-12-29 20:45Z–20:52Z, installed consumer copy, own stdio server,
+polygon 0.45.2). The fix holds on the arm an author meets first, the dry run:
+
+| arm | answer on 0.48.71 |
+|---|---|
+| account → `test-sheepdog` | the message now ends *"'test-sheepdog' is spelled as test data, so the operator's `purge-test-data` sweep would **delete this account itself, with its keys and memberships**. The `'test-'` prefix is for namespaces and module names; an account to keep needs a name without it."* — and it says only what the purge does, without my overstatement |
+| account → `sheepdog` (control) | no purge sentence; same report, 190 versions, `aliases: ['sheep']` |
+| namespace `test-sheepfold-pgx` → `sheepfold-pgx` | *"'sheepfold-pgx' is not spelled as test data, so the operator's `purge-test-data` sweep no longer collects what is in it: delete rehearsals there yourself."* — the reverse direction, which the finding asked for |
+
+The registry's `warnings` stayed `[]` in all three: the sentence is ours, computed locally, which is why it
+arrives on a **dry run** rather than after the change. Read, not run: the note is concatenated outside the
+dry-run ternary in both tools, so it reaches the applied message too — the applied arm stays U22.
+
+**Not reached:** a namespace rename *into* the prefix. It needs an unprefixed namespace on the polygon,
+and claiming one to produce the arm would leave exactly the uncollectable rehearsal data this finding is
+about. **Seen, not filed:** our note fires on `test-a` → `test-b` as well, where nothing changes; what it
+says is still true, just not news.
+
+**Upstream has it too.** The liaison filed the polygon half as registry **S52** the same evening, and their
+tree already carries `testdata.purge_reaches`, whose docstring names S52 and says *"through 0.45.2 the
+sentence about the purge went silent"* on the instance where the purge is the routine.
 
 ## F341 — `module-publish`'s table says a `test-` organisation is refused on production; `registry_create_org` says it is created and marked
 

@@ -195,14 +195,25 @@ was.
 
 ## In flight
 
-**State, 2026-12-29 20:56 CET, october back since 17:27Z from the second power cut. Nothing is half done,
+**State, 2026-12-29 21:56 CET, october back since 17:27Z from the second power cut. Nothing is half done,
 the tree is clean, everything is pushed.**
 
-**Two findings this evening, both from reading a shipped text beside what the call actually does.**
-**F343** (high): `registry_rename_account` takes a `test-` handle on the polygon with `warnings: []`, and
-`purge-test-data` deletes accounts whose **current** handle starts `test-` — a hazard our own `test-`
-prefixing rule invites an author into. Dry runs only; the live arm is U22, because `sheep` is this seat's
-only registry identity and the lead rehearses releases under it. Asset `assets/rename_dry_runs_polygon`.
+**F343 is found, fixed and rechecked inside three hours.** `registry_rename_account` took a `test-` handle
+on the polygon with `warnings: []`, while `purge-test-data` deletes accounts whose **current** handle
+starts `test-` — a hazard our own `test-` prefixing rule invites an author into. **0.48.71** carries the
+fix and it holds on the dry run, which is the arm an author meets first: the sentence is computed locally
+(`targets.account_purge_note`), so it does not wait for the registry, whose `warnings` are still `[]`. The
+reverse direction — a namespace renamed *out of* the prefix, which makes rehearsal data uncollectable — is
+answered too. The liaison filed the polygon half upstream as registry **S52** the same evening, and their
+tree already carries `testdata.purge_reaches`.
+
+**Two things in my own write-up were wrong, and the lead caught both.** `versions_unattributed` is a
+**subset** of `versions`, and all of them are amended — I subtracted one list from the other and reported
+that only 30 of 190 would be amended, which was arithmetic on an assumption about two field names. And a
+purged account's modules in a namespace **without** the prefix are listed and kept by default, not
+deleted; my wording overstated the blast radius in the direction that makes a finding sound worse. Both
+are corrected in place, in the entry and the asset, saying what they said before. The live arm is still
+U22: `sheep` is this seat's only registry identity and the lead rehearses releases under it.
 
 **The owed host round trip is run, and it passes.** This session's server is the installed **0.48.70**
 (a host keeps the server from the version installed when the session began, so the first session after
@@ -244,10 +255,8 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **F343 is with the lead** (reported 2026-12-29, `656380971`). Nothing of mine waits on it. Its
-   upstream half — the registry warns about the `test-` handle on production only — is the liaison's to
-   judge, told to them with the reproduction (`656381139`). **F342 is closed**, withdrawn in its first
-   claim; nothing is owed on it.
+1. **Nothing of mine is open.** F343 is fixed in 0.48.71 and rechecked; its upstream half is registry
+   S52, the liaison's; F342 is closed, withdrawn in its first claim.
 2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
@@ -2710,6 +2719,13 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **Two field names are not a set relation.** 2026-12-29: `versions` and `versions_unattributed` come back
+  in one report, and I subtracted the second from the first and published the difference as "only 30 of 190
+  would be amended". Upstream builds the second *from* the first, and amends all of them. Nothing in the
+  two names said they were disjoint; I needed one more line of the producer's code, and had read the file
+  that evening. **Before a count enters a finding, read where the producer builds each list** — a number is
+  a claim, and this one made the finding sound narrower than it is, as the modules-in-every-namespace
+  wording made it sound wider.
 - **A host's log vocabulary is the host's, not the wire's, and a discriminator gets the same question as an
   arm.** 2026-12-29: I read Claude Code's `Received elicitation request` plus a single `Calling MCP tool`
   line as proof that `record_decision` ran `ctx.elicit`, and filed F342 saying the host had left the

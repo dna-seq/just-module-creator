@@ -1,0 +1,54 @@
+{
+ "probe": "F343's fix rechecked on the release that carries it",
+ "when": "2026-12-29T20:45Z to 20:52Z",
+ "plugin": "0.48.71 (installed consumer copy), own stdio server via data/interim/call.py",
+ "registry": "polygon 0.45.2 \u2014 unchanged, so every difference below is ours",
+ "arms": {
+  "account_test_prefixed": {
+   "message": "Dry run on the polygon (https://module-polygon.just-dna.life): nothing changed. Read `report` for what would be amended, then call again with dry_run=false. 'test-sheepdog' is spelled as test data, so the operator's `purge-test-data` sweep would delete this account itself, with its keys and memberships. The 'test-' prefix is for namespaces and module names; an account to keep needs a name without it.",
+   "registry_warnings": [],
+   "applied": false,
+   "counts": {
+    "versions": 190,
+    "versions_unattributed": 160,
+    "modules": 25
+   },
+   "aliases": [
+    "sheep"
+   ]
+  },
+  "account_plain_control": {
+   "message": "Dry run on the polygon (https://module-polygon.just-dna.life): nothing changed. Read `report` for what would be amended, then call again with dry_run=false.",
+   "registry_warnings": [],
+   "applied": false,
+   "counts": {
+    "versions": 190,
+    "versions_unattributed": 160,
+    "modules": 25
+   },
+   "aliases": [
+    "sheep"
+   ]
+  },
+  "namespace_out_of_prefix": {
+   "message": "Dry run on the polygon (https://module-polygon.just-dna.life): nothing changed. Read `report` for what would move, then call again with dry_run=false. 'sheepfold-pgx' is not spelled as test data, so the operator's `purge-test-data` sweep no longer collects what is in it: delete rehearsals there yourself.",
+   "registry_warnings": [],
+   "applied": false,
+   "counts": {
+    "versions": 0,
+    "modules": 0
+   },
+   "aliases": [
+    "test-sheepfold-pgx"
+   ]
+  }
+ },
+ "where_the_sentence_comes_from": "targets.account_purge_note / targets.namespace_rename_purge_note, computed locally; the registry's own `warnings` stayed [] in all three arms, which is why the sentence arrives on a dry run instead of after the change",
+ "read_not_run": "in both tools the note is concatenated outside the dry-run ternary, so it reaches the applied message too. The applied arm is U22.",
+ "not_reached": "a namespace rename INTO the prefix: it needs an unprefixed namespace on the polygon, and claiming one to produce the arm would leave the uncollectable rehearsal data this finding is about.",
+ "seen_not_filed": "the account note fires on test-a -> test-b as well, where the rename changes nothing about the sweep (upstream's purge_reaches returns None there). True of the account, just not news.",
+ "corrections_to_the_original_finding": [
+  "versions_unattributed is a SUBSET of versions and every one of them is amended; the first asset subtracted the lists and said only 30 of 190 would be amended.",
+  "a purged account's modules in a namespace of its own WITHOUT the prefix are listed and kept by default, not deleted."
+ ]
+}

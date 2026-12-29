@@ -11,7 +11,7 @@ plugin **0.48.70**, Claude Code 2.1.358's own server, **polygon 0.45.2**. Answer
 | *"`dry_run=true` (the default) returns the registry's report and changes nothing"* | **PASS**, both tools. `registry_whoami` read before the first dry run and after the last is identical: account `sheep`, namespace `test-sheep`, the org and its namespace unchanged, no alias minted. |
 | *"the old handle stays reserved to you"* | the report carries `aliases: ["sheep"]` — the reservation is visible before you commit to anything |
 | *"Rename a namespace you own"* on an **org-owned** namespace | **works through the personal token**: `test-sheepfold-pgx` is owned via `org:test-sheepfold`, and the call went through, the `namespace` argument doing double duty as the saved-account picker |
-| *"each version whose manifest `owner` names you is amended"* | true as worded — and the report shows what the wording is hiding: of 190 versions, **160 come back under `versions_unattributed`** and only 30 would be amended |
+| *"each version whose manifest `owner` names you is amended"* | **true, and wider than it sounds**: the amend set is every manifest naming any handle the account has held, 190 versions here. `versions_unattributed` is a **subset** of that list, not an exclusion from it — see the correction below |
 
 ## What it found (F343): a `test-` handle is taken on the polygon without a word
 
@@ -23,8 +23,11 @@ answer, and nothing in its docstring, says what the registry's own reference say
 > renamed into one is an account a routine purge removes.
 
 The purge's own code is blunter: it sweeps *"Accounts (users **and** orgs) whose handle is prefixed"*, and
-what goes with the account is *"keys, memberships, org links, retired handles"*, plus the modules in every
-namespace that account owns.
+what goes with the account is *"keys, memberships, org links, retired handles"*. Modules in a namespace of
+that account **without** the prefix are listed and **kept by default** — upstream's wording is *"modules in
+a namespace of its own without the prefix are listed, and kept by default"*. (Corrected 2026-12-29: this
+README first said the purge takes the modules of every namespace the account owns, which overstates it in
+the direction that makes the finding sound worse than it is.)
 
 **Why this one bites here and not in theory.** The polygon is where this plugin tells every author to put
 everything: `module-publish` and `server.INSTRUCTIONS` say to prefix the namespace *and* the module name
@@ -47,7 +50,13 @@ Neither direction is named in either docstring.
 - **`versions_unattributed`.** 160 of this account's 190 versions come back in a list our surface never
   explains. Upstream's reference says they are *"the versions with no recorded publisher (successors
   `registry upgrade` minted, versions from before 0.9)"*. An author reading our report sees two long lists
-  of version ids and no way to tell what the second one means for them.
+  of version ids and no way to tell what the second one means for them. **Corrected 2026-12-29**: it is a
+  *subset* of `versions`, built as `[v for v in mine if v["published_by"] is None]`, and every one of them
+  is amended — the amend set is *"every manifest naming any of this account's handles"*. This asset first
+  subtracted one list from the other and reported that only 30 versions would be amended. That was
+  arithmetic on an assumption about two field names, not a reading of what either means, and the lead
+  caught it. The gap that stands is the one the number was meant to illustrate: our surface returns the
+  field and explains nothing.
 
 ## What is not measured here
 
@@ -68,3 +77,32 @@ Neither direction is named in either docstring.
 Nothing: both tools behave as their docstrings say. What this probe breaks is the reading that a dry run
 is the whole safety net. The dry run tells you what would move; it does not tell you that the name you
 typed is the one a cleanup job looks for.
+
+## Rechecked on the shipped 0.48.71
+
+2026-12-29, 20:45Z–20:52Z, installed consumer copy, own stdio server, polygon still 0.45.2. Answers:
+`answers_recheck_0_48_71.json`. The fix lands on the arm an author meets first — the **dry run** — because
+the sentence is computed locally rather than waited for from the registry (`warnings` stayed `[]` in all
+three arms).
+
+| arm | 0.48.71 |
+|---|---|
+| account → `test-sheepdog` | *"…the operator's `purge-test-data` sweep would **delete this account itself, with its keys and memberships**. The `'test-'` prefix is for namespaces and module names; an account to keep needs a name without it."* |
+| account → `sheepdog` (control) | no purge sentence; same report, 190 versions, `aliases: ['sheep']` |
+| namespace `test-sheepfold-pgx` → `sheepfold-pgx` | *"…the sweep no longer collects what is in it: delete rehearsals there yourself."* |
+
+Note the fixed text says only what the purge does, and does not repeat my overstatement about modules.
+
+**Read, not run**: in both tools the note is concatenated outside the dry-run ternary, so it reaches the
+applied message too. The applied arm stays U22.
+
+**Not reached**: a namespace rename *into* the prefix. It needs an unprefixed namespace on the polygon, and
+claiming one to produce the arm would leave exactly the uncollectable rehearsal data this finding is about.
+
+**Seen, not filed**: our account note fires on `test-a` → `test-b` too, where the rename changes nothing
+about the sweep (upstream's `purge_reaches` returns `None` there). What it says is still true of the
+account; it is just not news.
+
+**Upstream moved the same evening**: the liaison filed the polygon half as registry **S52**, and their tree
+already carries `testdata.purge_reaches`, whose docstring names S52 and says *"through 0.45.2 the sentence
+about the purge went silent"* on the instance where the purge is the routine.
