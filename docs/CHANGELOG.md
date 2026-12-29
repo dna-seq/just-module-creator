@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.70] — 2026-12-29
+
 - **just-dna format, compiler and enricher 0.15.3 in the lock**, no floor raised. A partial draft now refuses a
   CSV row longer than its header, where it dropped the extra cell (upstream RM734). Nothing to re-derive.
 - **A logo whose name says another format is refused before it is sent (F340).** `registry_amend_version`
