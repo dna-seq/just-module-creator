@@ -106,3 +106,22 @@ account; it is just not news.
 **Upstream moved the same evening**: the liaison filed the polygon half as registry **S52**, and their tree
 already carries `testdata.purge_reaches`, whose docstring names S52 and says *"through 0.45.2 the sentence
 about the purge went silent"* on the instance where the purge is the routine.
+
+## The two call sites the first recheck missed (and F344)
+
+F343's fix touched four calls, not two: `registry_rename_account`, `registry_rename_namespace`,
+`registry_create_org` and `registry_register`. The recheck above covered the renames. The other two,
+2026-12-29 22:0xZ, 0.48.71:
+
+- **`registry_create_org(name="test-sheepfold-f343", target="test")`** — live on the polygon, since this
+  call has no dry run. The warning fires. It also calls the organisation *"this account itself, with its
+  keys"* and tells the author that *"an account to keep needs a name without it"*, which for a rehearsal
+  org on the polygon is backwards: being collected is what the prefix is for. **Filed as F344.**
+- **`registry_register`** — **read, not run**. `auth.py` computes the note from `granted`, the handle the
+  registry actually issued, not from the one asked for, which is the right input: the registry may reissue
+  an existing account for a known install-id, and the note then describes what the author really holds.
+  Running it would mint a second polygon account and a second saved token on this machine, which is more
+  registry and local state than the arm is worth; the reading is stated as a reading.
+
+**Left on the polygon**: the organisation `test-sheepfold-f343`, prefixed so `purge-test-data` collects
+it, beside `test-sheepfold` and its empty namespace `test-sheepfold-pgx`.

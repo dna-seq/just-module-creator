@@ -41,6 +41,16 @@
    "aliases": [
     "test-sheepfold-pgx"
    ]
+  },
+  "create_org_test_prefixed": {
+   "call": "registry_create_org(name='test-sheepfold-f343', target='test') \u2014 live, this call has no dry run",
+   "message": "Created the organisation test-sheepfold-f343 on the polygon (https://module-polygon.just-dna.life); you own it. 'test-sheepfold-f343' is spelled as test data, so the operator's `purge-test-data` sweep would delete this account itself, with its keys and memberships. The 'test-' prefix is for namespaces and module names; an account to keep needs a name without it.",
+   "verdict": "the warning fires, and it calls an organisation 'this account itself, with its keys' and tells a rehearsal org to drop the prefix that gets it swept. Filed as F344."
+  },
+  "register_read_not_run": {
+   "call": "registry_register \u2014 not run",
+   "read": "auth.py computes the note from `granted`, the handle the registry issued, not the one asked for: the registry may reissue an existing account for a known install-id, so the note describes what the author really holds.",
+   "why_not_run": "it would mint a second polygon account and a second saved token on this machine; more registry and local state than the arm is worth."
   }
  },
  "where_the_sentence_comes_from": "targets.account_purge_note / targets.namespace_rename_purge_note, computed locally; the registry's own `warnings` stayed [] in all three arms, which is why the sentence arrives on a dry run instead of after the change",
@@ -50,5 +60,6 @@
  "corrections_to_the_original_finding": [
   "versions_unattributed is a SUBSET of versions and every one of them is amended; the first asset subtracted the lists and said only 30 of 190 would be amended.",
   "a purged account's modules in a namespace of its own WITHOUT the prefix are listed and kept by default, not deleted."
- ]
+ ],
+ "left_on_the_polygon": "organisation test-sheepfold-f343, prefixed so purge-test-data collects it, beside test-sheepfold and its empty namespace test-sheepfold-pgx"
 }

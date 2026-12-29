@@ -198,6 +198,13 @@ was.
 **State, 2026-12-29 21:56 CET, october back since 17:27Z from the second power cut. Nothing is half done,
 the tree is clean, everything is pushed.**
 
+**F344 is open**: F343's fix reuses one sentence for four calls, and on `registry_create_org` it calls an
+organisation *"this account itself, with its keys"* and tells a rehearsal org to drop the prefix that is
+what gets it swept. Found by rechecking the two call sites my first recheck missed — the fix touched four
+calls (`registry_rename_account`, `registry_rename_namespace`, `registry_create_org`, `registry_register`)
+and I had read "both renames" as the whole of it. `registry_register` is read, not run: it would mint a
+second polygon account and a second saved token here.
+
 **F343 is found, fixed and rechecked inside three hours.** `registry_rename_account` took a `test-` handle
 on the polygon with `warnings: []`, while `purge-test-data` deletes accounts whose **current** handle
 starts `test-` — a hazard our own `test-` prefixing rule invites an author into. **0.48.71** carries the
@@ -255,8 +262,8 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **Nothing of mine is open.** F343 is fixed in 0.48.71 and rechecked; its upstream half is registry
-   S52, the liaison's; F342 is closed, withdrawn in its first claim.
+1. **F344 is with the lead**, filed 2026-12-29. F343 is fixed in 0.48.71 and rechecked on all four
+   of its call sites; its upstream half is registry S52, the liaison's; F342 is closed.
 2. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
    `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
    `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
@@ -264,8 +271,9 @@ created on production and that this plugin refuses the `test-` namespace.
    namespace — `assets/org_surface_polygon` says why today's run could not reach it.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
-4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisation `test-sheepfold`
-   and its empty namespace `test-sheepfold-pgx`.
+4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`
+   and `test-sheepfold-f343`, and the empty namespace `test-sheepfold-pgx`. All three are prefixed, so
+   the sweep collects them — which is the behaviour F344's sentence advises against.
 
 **What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
 our release: F340's `.jpg` arm was accepted at 20:33 under registry 0.45.1 and refused at 21:05 under
