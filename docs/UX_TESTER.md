@@ -195,8 +195,12 @@ was.
 
 ## In flight
 
-**State, 2026-12-29 21:56 CET, october back since 17:27Z from the second power cut. Nothing is half done,
-the tree is clean, everything is pushed.**
+**State, 2026-12-29 23:25 CET. Nothing is half done, my paths are clean, everything is pushed. This
+session is clearing to reseat on the default model** (the person, via the bosun, 656446978: *"you're
+supposed to nudge them to reseat with correct model"* — the kit's "flagged again within 24 hours" rule
+does not hold a seat on the fallback). The next session is this seat, on `claude-opus-5-6`, and it should
+say so in `#agent-chat>safeguard`. The lead is mid-move of F344 out of `docs/dogfooding.md` in the shared
+tree; that hunk is theirs, not ours to commit.
 
 **F344 is open**: F343's fix reuses one sentence for four calls, and on `registry_create_org` it calls an
 organisation *"this account itself, with its keys"* and tells a rehearsal org to drop the prefix that is
