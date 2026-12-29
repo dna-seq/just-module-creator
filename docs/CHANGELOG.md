@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.71] — 2026-12-29
+
 - **A `test-` account name is said to be what the cleanup deletes (F343).** The registry operator's
   `purge-test-data` removes an account or organisation whose handle starts `test-`, and the polygon gives no
   warning. `registry_rename_account` (its dry run too), `registry_register` and `registry_create_org` now say
