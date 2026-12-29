@@ -370,18 +370,18 @@ title_quote_refusal:
     0.27.0 (desk issue 369's default).
   applied_2026_12_23: The proposed sentence is in Results since the update pass of 2026-12-23, on Anton's request to update the manuscript.
 surface_at_current_release:
-  checked: '2026-12-28'
-  fact: Plugin 0.48.69 (tagged 28 December 2026, 20:28 CET) locks just-dna-format, -compiler and -enricher 0.15.2
-    and just-dna-registry 0.45.1; it lists 112 tools (an in-memory client over build_server at a head whose src
+  checked: '2026-12-29'
+  fact: Plugin 0.48.70 (tagged 29 December 2026, 06:17 CET) locks just-dna-format, -compiler and -enricher 0.15.3
+    and just-dna-registry 0.45.2; it lists 112 tools (an in-memory client over build_server at a head whose src
     equals the tag's) and 22 skills, 7 commands and 15 guides. Added since 0.48.62 are a GWAS Catalog drafter
     (draft_from_gwas) and enrich_gwas_summary_stats (0.48.63), then lookup_eqtl, GTEx eQTLs (0.48.64); 0.48.65 to
-    0.48.69 add none (counted at 0.48.69). Earlier checks, 2026-12-24, 0.48.60 on 0.13.1 and 0.43.0 with 109 tools; 2026-12-26, 0.48.63
+    0.48.70 add none (counted at a head that differs from the 0.48.70 tag in one docstring). Earlier checks, 2026-12-24, 0.48.60 on 0.13.1 and 0.43.0 with 109 tools; 2026-12-26, 0.48.63
     with 111 and 0.48.64 with 112, both on 0.14.1 and 0.44.0.
   applied: Nothing. The Results sentence and the skills paragraph name 0.48.52 and its date, so both stay true.
   proposed: New text, for the authors, best done once just before a submission rather than at each release. Move
     "Version 0.48.52 (23 December 2026), built on just-dna-format, -compiler and -enricher 0.12.3 and
-    just-dna-registry 0.39" to the release current then, counts recounted; 0.48.69 would read "Version 0.48.69
-    (28 December 2026), built on just-dna-format, -compiler and -enricher 0.15.2 and just-dna-registry 0.45, lists
+    just-dna-registry 0.39" to the release current then, counts recounted; 0.48.70 would read "Version 0.48.70
+    (29 December 2026), built on just-dna-format, -compiler and -enricher 0.15.3 and just-dna-registry 0.45, lists
     112 tools and 22 skills", and the list of added drafters after it would gain "the GWAS Catalog".
 companion_timing_split:
   checked: '2026-12-23'

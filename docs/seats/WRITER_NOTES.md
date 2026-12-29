@@ -211,6 +211,10 @@ The seat's working state, rewritten to the present before each reset (docs/seats
 - **2026-12-28 21:00 CET**: #524 was stale since 94422e9 (the desk's secretary caught it, my daily check had not):
   refiled as #1450, #524 withdrawn. **The daily desk check compares each question's body with the paper as it reads
   today**, not only its comments. v0.48.69 (0.15.2 trio, registry 0.45.1): 112 tools, 22 skills, record moved to it.
+- **Pass 2026-12-29 18:50 CET** (after the second power cut): v0.48.70 (0.15.3 trio, registry 0.45.2), 112 tools, 22
+  skills, record moved to it. No co-author commit. Companion: 10 commits to ec28243f; it now calls Just-DNA-Lite a new
+  platform and Just-DNA-Seq an earlier prototype, which nothing of ours contradicts; quoted figures, title and authors
+  hold. #484, #485, #553, #958, #1450 open, bodies compared with today's paper: still true, no answer.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
