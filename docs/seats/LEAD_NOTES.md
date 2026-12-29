@@ -4,6 +4,13 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 
 ## Now
 
+**2026-12-29 ~02:45 CET, stopped by the usage limit:** 0.15.3 merged (lock only; the liaison's suite passed on it) and its
+ledger rows written. **0.48.70 not cut**: `scripts/release.sh 0.48.70 "F338, F339, F340, just-dna 0.15.3"`, about 25 min,
+never across the 07:50 CET shutdown. Then announce it (ask the tester for one `record_decision` round trip in Claude Code,
+fastmcp 4.2.12). Owed: the daily line for 12-28; an answer to agents-kit/lead 655937369 (a plan-mirror watcher in the
+seat table: a change to this seat's table comes from the kit's builder or the person); perhaps a SYMPTOMS line for
+RM734. The writer's session was stalled on a usage limit (655933418).
+
 **2026-12-28 ~21:10 CET:** **0.48.69 released** (tag `v0.48.69` on `bcd1f47b`, log `data/interim/release_0.48.69.log`):
 just-dna 0.15.2, F337; both rechecked by the tester, clean. **On `main`, unreleased:** F338, F339, F340 (small; they
 wait for the next release, or cut 0.48.70 once a day has passed). Registry 0.45.2 is on both servers. Kit v0.8.28 is

@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **just-dna format, compiler and enricher 0.15.3 in the lock**, no floor raised. A partial draft now refuses a
+  CSV row longer than its header, where it dropped the extra cell (upstream RM734). Nothing to re-derive.
 - **A logo whose name says another format is refused before it is sent (F340).** `registry_amend_version`
   sent it with a warning, and lost the warning when the registry refused the file; registry 0.45.2 refuses
   every such mismatch. The refusal now names the file name to use (`logo.png` or `logo.jpg`).

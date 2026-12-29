@@ -1,6 +1,6 @@
 # Integration ledger: just-dna 0.15
 
-Read at: `v0.15.2`
+Read at: `v0.15.3`
 
 Source: `git -C /sources/just-dna-compiler show v0.15.0:docs/INTEGRATION_0_15.md` (270 lines), titled "Integrating
 0.15 — what changed against the 0.14 surfaces". Lock on branch `adopt-0.15`: format, compiler and enricher 0.15.0
@@ -105,6 +105,14 @@ item that builds the rest of this adoption).
 | 0.15.2 RM759: several `faf95` on one allele are legitimate | yes | skills/module-tables/references/frequencies.md | carried |
 | 0.15.2 RM752 part 1: structural thresholds measured for every type; duplications match at 0.6 in 0.16 | yes | skills/module-tables/references/sv_extents.md | carried: no verdict moves now |
 | 0.15.2: `DERIVATION_RECORDS["0.15.2"]` examined and empty, `needs_rederive` false for every table | yes | n/a | carried: nothing to re-derive |
+| "0.15.3, the third patch (2026-12-28)" | yes | rows below | item by item |
+| 0.15.3 RM734: a partial draft refuses a row longer than its header, where it dropped the extra cell | yes | uv.lock | carried by the lock: the drafters pass upstream's refusal on; not run here |
+| 0.15.3 RM733, RM765, RM737: scoring digest errors and cost, `field_first_seen` corrections | no | n/a | not ours: no code here calls them by name |
+| 0.15.3 RM735: the `gwas-summary-stats` line reads `N of M` | no | n/a | not ours: a CLI line nothing in src or skills matches |
+| 0.15.3 RM736, RM738, RM739: joined `efo_id` match, resumed downloads, CPIC's CC0 tables named | yes | uv.lock | carried by the lock: upstream behaviour, no text of ours names it |
+| 0.15.3 RM740: `ClientAbsence` refuses an unknown `skip` | yes | tools/checks.py (the client factory: `no_credential`, `unreachable`, `no_client`) | carried: the words it passes are the published ones |
+| 0.15.3 RM749: `~/` in a cache variable is the home directory everywhere | yes | uv.lock | carried by the lock |
+| 0.15.3: `DERIVATION_RECORDS["0.15.3"]` examined and empty | yes | n/a | carried: nothing to re-derive |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | "Module authors and compiler operators (including just-module-creator)" | yes | rows below | carried unless noted |
 | Authors: `breed` separated by `;` or `\|` | yes | see the RM687 row | carried there |
