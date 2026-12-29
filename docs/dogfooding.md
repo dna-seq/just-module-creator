@@ -14,32 +14,6 @@ is usable, and what is missing.
 
 ---
 
-## F345 — the polygon's `409 duplicate_content` names no remedy, where production's refusal is prose and the remedy here is one call
-
-**Found:** 2026-12-29, tester, plugin 0.48.71, host MCP, polygon at registry 0.45.2, unattended ·
-**Severity:** medium · **Status:** open; ours (`registry_publish`'s `except RegistryError` arm, and
-`module-publish`'s symptoms section). Asset `assets/duplicate_content_polygon_remedy`.
-
-`registry_publish`'s own description says *"On the polygon, `registry_delete_version` frees both and you
-go again"*, and `registry_is_published`'s says *"Rehearse on the polygon, where `registry_delete_version`
-frees it"*. Publishing `assets/mt3243_heteroplasmy` under a second namespace was refused with the whole
-of what the author gets: *"the polygon … refused the publish: HTTP 409: {'error': 'duplicate_content',
-'errors': ['identical module data already published as: test-sheep/test_mt3243_heteroplasmy@0.1.0'],
-'warnings': [], 'info': []}"* — the registry's raw Python dict, `errors_summary: null`, no remedy, and no
-mention of the one call that fixes it. The same tool's **production** arm refuses *locally, in prose*,
-naming the claiming version, that the registry refuses one set of rows under a second name, that a yank
-does not release the claim, and that a new version of the owning module is allowed. So the instance where
-nothing can be done explains itself, and the instance where one call is the whole repair does not.
-`module-publish`'s symptoms list gives this code a cause and no action (*"already published under another
-name. Check `weighting:` before assuming it is the rows"*). That list is a gap rather than a broken promise:
-the *"message text to cause and action"* sentence above it describes `SYMPTOMS.md`, not the rows that
-follow — but it is where an author who met the `409` goes looking, and the remedy is one call away.
-
-The remedy was then measured on the same spec: `registry_delete_version` on the version holding the claim
-left `published_as: []` and `free_to_publish: true`, and the identical publish call went through with the
-same `content_signature` the refusal had named. Nothing is wrong with the behaviour — only with what the
-author is told at the moment it happens.
-
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

@@ -347,7 +347,8 @@ messages are mostly the registry's:
 - `422 test_data_on_prod` — a `test-` namespace or `test_` module name aimed at production, refused at
   the claim as well as the publish.
 - `409 duplicate_content` — this authored data is already published under another name.
-  Check `weighting:` before assuming it is the rows.
+  Check `weighting:` before assuming it is the rows. On the polygon, `registry_delete_version` on every
+  version it names frees the claim; on production nothing does, so publish a new version of the module that holds them.
 - *"the registry rejected your token"* — usually the wrong instance's token, not a broken account.
 - `422 too_many_variants` from `just-dna-pipelines`' `marketplace check` — that check declining to run,
   never a verdict on your module.

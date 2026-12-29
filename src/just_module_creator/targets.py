@@ -369,6 +369,37 @@ def _unstated_note(detail: dict[str, Any]) -> str:
     )
 
 
+def duplicate_content_note(exc: BaseException, target: RegistryTarget) -> str:
+    """What to do about a publish's `409 duplicate_content`, empty for any other failure (F345).
+
+    The polygon counts the versions this account published, and each one holding the rows is named,
+    so all of them have to go; deleting takes a publish right on that namespace, which an account
+    can have lost since. Production never frees a claim; its refusal reaches here only
+    when the local lookup before the publish could not run or was overtaken.
+    """
+    detail = getattr(exc, "detail", None)
+    if not (
+        getattr(exc, "status_code", None) == 409
+        and isinstance(detail, dict)
+        and detail.get("error") == "duplicate_content"
+    ):
+        return ""
+    held = (
+        " `duplicate_content`: what is named above already holds these exact authored rows, and "
+        "the registry takes one set of rows under one name."
+    )
+    if target == "test":
+        return (
+            f"{held} On the polygon that claim can be freed: if you no longer need "
+            "them, delete every version named with `registry_delete_version` and publish again. Or "
+            "publish this as a new version of the module that holds them."
+        )
+    return (
+        f"{held} A yank does not release the claim. A new version of the module that holds "
+        "them is allowed."
+    )
+
+
 #: The contract versions in upstream's own sentence (`version.compatibility_error`):
 #: "just-dna-format contract mismatch: server 0.13.0, client 0.12.3." Read only when the
 #: refusal carries no `VersionInfo` (a 409 relayed as text by a route that caught it broadly).

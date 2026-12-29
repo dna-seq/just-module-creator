@@ -53,6 +53,7 @@ from just_module_creator.targets import (
     account_purge_note,
     client_for,
     describe,
+    duplicate_content_note,
     instance_note,
     is_test_namespace,
     module_page_url,
@@ -1238,7 +1239,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 message=(
                     f"{describe(target, settings)} refused the publish: "
                     f"{exc}{instance_note(exc)}{throttle_note(exc, 'publish')}"
-                    f"{species_note(exc, 'options')}{refusal_codes_note(summary)}"
+                    f"{duplicate_content_note(exc, target)}{species_note(exc, 'options')}"
+                    f"{refusal_codes_note(summary)}"
                 ),
                 data={"target": target, "errors_summary": summary},
             )

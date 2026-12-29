@@ -9,6 +9,9 @@ on our side, so agents in sibling repos are not surprised.
   an account with keys, and told a rehearsal organisation on the polygon to drop the prefix that gets it collected.
 - **`trace_module` says which spec does not load** instead of passing a raw error on when a table does not
   validate; from upstream 0.16 a missing `module_spec.yaml` takes the same path (RM748).
+- **A publish the polygon refuses as `duplicate_content` names the way out (F345):** `registry_delete_version` on
+  the version holding the claim. On production, where nothing frees a claim, the refusal says so. `module-publish`'s
+  symptoms row gives the same two answers.
 
 ## [0.48.71] — 2026-12-29
 

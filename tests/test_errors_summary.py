@@ -90,6 +90,7 @@ def test_the_registry_preflight_carries_errors_summary() -> None:
         registry_url="https://module-polygon.just-dna.life",
     )
     assert out.errors_summary == {_CODE: 1}
+    assert out.errors_summary is not None
     assert sum(out.errors_summary.values()) == len(out.errors)
     # A report that never carried the field (a server before 0.44) is not reported, not `{}`.
     older = ValidationReport(valid=False, strict=True, errors=_REFUSAL_422["errors"])
@@ -128,6 +129,61 @@ async def test_a_refused_publish_names_its_codes(make_client, monkeypatch, tmp_p
     assert "refused the publish" in result.message, result.message
     assert result.data["errors_summary"] == {_CODE: 1}
     assert f"`{_CODE}` x1" in result.message
+
+
+@pytest.mark.parametrize(
+    ("target", "said", "unsaid"),
+    [
+        ("test", "delete every version named with `registry_delete_version`", "yank"),
+        ("prod", "A yank does not release the claim", "registry_delete_version"),
+    ],
+)
+async def test_a_duplicate_content_refusal_names_the_remedy(
+    make_client, monkeypatch, tmp_path, target, said, unsaid
+) -> None:
+    """F345: the registry's own 409 (`assets/duplicate_content_polygon_remedy`, 0.45.2) came back
+    as a bare dict on the polygon, the one instance where a call repairs it."""
+    holder = {
+        "test": "test-sheep/test_mt3243_heteroplasmy@0.1.0",
+        "prod": "just-dna-seq/hfe_hemochromatosis@1.0.0",
+    }[target]
+    refusal = {
+        "error": "duplicate_content",
+        "errors": [f"identical module data already published as: {holder}"],
+        "warnings": [],
+        "info": [],
+    }
+
+    class _Refuses:
+        def is_published(self, spec, *, namespace=None, name=None):
+            return []
+
+        def publish(self, *args, **kwargs):
+            raise RegistryError(409, refusal)
+
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: _Refuses())
+    settings = Settings(
+        offline=False,
+        _env_file=None,  # type: ignore[call-arg]
+        test_api_key="mk",
+        api_key="mk",
+        workspace=str(tmp_path),
+    )
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    args = {
+        "namespace": "test-sheep" if target == "test" else "sheep",
+        "name": "hfe_hemochromatosis",
+        "version": "1.0.0",
+        "spec_dir": str(spec),
+        "target": target,
+    }
+    async with make_client(settings=settings) as client:
+        result = (await client.call_tool("registry_publish", args)).data
+    assert result.success is False and holder in result.message, result.message
+    assert said in result.message
+    assert unsaid not in result.message
+    assert "A new version" in result.message or "a new version" in result.message
 
 
 def test_a_refusal_without_a_summary_is_not_reported_not_empty() -> None:
