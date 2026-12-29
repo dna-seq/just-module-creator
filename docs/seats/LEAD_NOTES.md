@@ -5,9 +5,11 @@ The lead seat's working state, rewritten to the present before a reset (`docs/se
 ## Now
 
 **2026-12-29 ~06:25 CET:** **0.48.70 released** (tag `v0.48.70` on `387761e4`, log `data/interim/release_0.48.70.log`):
-F338, F339, F340, just-dna 0.15.3, the weekly bump. Nothing unreleased, nothing in flight; october shuts down at 07:50.
-The tester rechecks it, one `record_decision` round trip in Claude Code included (fastmcp 4.2.12). The plan-mirror
-watcher is in the seat table (the builder's, 655984918). Next: kit batch at 16:40 CET; perhaps a SYMPTOMS line for
+F338, F339, F340, just-dna 0.15.3, the weekly bump. Nothing in flight; october shuts down at 07:50.
+F338 to F340 rechecked by the tester, clean. **On `main`, unreleased:** F341 (`f18d76cb`, one table cell; waits for the
+next release). `record_decision` with a client that cannot be asked is measured, no hang; **the Claude Code round trip
+is the tester's first item after the reboot**. The registry's org claim applies no `test-` rule: the liaison files it.
+The plan-mirror watcher runs, first sync ok (655984918). Next: kit batch at 16:40 CET; perhaps a SYMPTOMS line for
 upstream RM734 (a draft refuses a row longer than its header).
 
 **2026-12-28 ~21:10 CET:** **0.48.69 released** (tag `v0.48.69` on `bcd1f47b`, log `data/interim/release_0.48.69.log`):
