@@ -193,69 +193,42 @@ was.
 
 ## In flight
 
-**State, 2026-12-28 20:15 CET, the second sitting after october came back from the power cut. Nothing is
-half done, the tree is clean, everything is pushed.** **october shuts down again tomorrow, 2026-12-29 at
-07:50 CET, for the second cut**; this section is the state to resume from.
+**State, 2026-12-29 06:25 CET, an hour and a half before october shuts down at 07:50 for the second cut.
+Nothing is half done, the tree is clean, everything is pushed.**
 
-**0.48.69 shipped at 20:2x CET and F337's fix is verified on the shipped copy**: junk bytes are refused
-before any request whatever the name, and the changelog passed in the same call stays unsent (the card's
-`updated_at` and empty changelog prove it). The recheck is appended to `assets/logo_amend_any_bytes` with
-its own answers file, and it found **F340** — the warning that names the repair for a name/bytes mismatch
-reaches only the author whose call succeeded.
+**The night's work, all of it on the installed consumer copy.** 0.48.69 shipped F337's fix and just-dna
+0.15.2; 0.48.70 shipped F338, F339, F340 and 0.15.3. Everything this seat found since the restart is now
+fixed and **rechecked on the release that carries it**:
 
-**Done since the restart**: the logo probe (F337 — any file reaches a published card through
-`registry_amend_version(logo_path=…)`; and there is no logo size limit at all), asset
-`assets/logo_amend_any_bytes`; the lead has since fixed F337 on main (`8ecf9931`, not released). Then the
-**organisation surface end to end on the polygon** — `registry_create_org`, `_org_namespace`,
-`registry_members`, `registry_profile`, against `registry_whoami` / `registry_accounts` — which gave
-**F338** and **F339**; asset `assets/org_surface_polygon`. Eleven claims were checked there and nine hold,
-including the one that matters most for a team: an org-owned namespace publishes by role, with no grant per
-person (`403 insufficient_capability` on a namespace the account does not own, a clean dry run on the org's).
+| finding | what it was | verified on |
+|---|---|---|
+| F337 | any file reached a published card through `registry_amend_version(logo_path=…)` | 0.48.69 — refused before any request, and the changelog in the same call stays unsent |
+| F338 | the org surface told the author to keep the name in their head | 0.48.70 — both texts name `registry_whoami`, `orgs` and `member_of` |
+| F339 | `registry_create_org` stated the name rule and did not apply it | 0.48.70 — refused locally with the rule, and **before the credential**: the `target="prod"` call, where this seat holds no token, answers the name rather than asking for one |
+| F340 | the name/bytes warning reached only the author whose call succeeded | 0.48.70 — every mismatch refused locally, naming the file to pass; the `.txt` case too, which 0.48.69 did not warn about at all |
+
+**F341 is the one open finding of mine**: `module-publish`'s production cell says a `test-` organisation
+is refused there, while 0.48.70's new `registry_create_org` note says production takes the handle and
+marks it. One of the two is wrong; the production half is **not measurable from this seat** (no
+production credential, U20), so it is filed as a contradiction between two shipped texts.
 
 **Next, in order:**
 
-1. **The next probe is the tester's to pick.** Named in these notes and still unrun: `registry_rename_account`
-   / `registry_rename_namespace` (both have a `dry_run=true` default, so the dry run is the cheap first arm,
-   and the rehearsal namespace `test-sheep` is renameable with its alias kept), a served-bytes read-back of a
-   logo, which no tool of ours performs, and `org_funding_url` on a card, which needs a module published under
-   an org-owned namespace — see the asset's "Seen, not filed" for why today's run could not reach it.
-2. **F340 moved the same evening, and is still not in `dogfooding.md`.** The liaison read registry 0.45.2's
-   tag and asked for the `real_png_named.jpg` arm again; measured at 21:05 CET on both servers' 0.45.2, it
-   is now `422 invalid_logo` — *"named as a .jpg image, but its bytes do not start as one"* — where 0.45.1
-   accepted it at 20:33. So our mismatch warning is **unreachable text**: it is attached inside the success
-   branch only and a mismatch can no longer succeed. The `.txt` arm is a different check with a different
-   message (extension not in the list), an aligned PNG still passes, and the card is back to `logo.png`.
-   Both measurements are in the asset, each labelled with the server version it was made against — the
-   lesson being that a registry claim is dated by the instance, not only by our release.
-   F340 is not yet in `dogfooding.md`: the lead holds that file, and by 21:05 CET was also editing
-   `logo.py`, `registry.py`, `skills/module-logo/GUIDE.md` and `test_registry_amend.py` — it is writing the
-   fix. The entry was kept out of its hunks and sent by message twice instead (655871645, 655875095). Write
-   it in once those land; the text is in the asset's recheck sections and the evidence is
-   `assets/logo_amend_any_bytes/answers_0_48_69.json`.
-3. **RM756 landed and is verified on the shipped copy** (0.48.69, enricher 0.15.2, 19:38-19:42Z): a key
-   the Atlas rejects records `skipped: no_credential`, `subjects: 0, findings: 0`, and the cause travels in
-   the record's `detail`; the other three arms are unchanged. The liaison's CLOSED line for S285 (its trial
-   lock) is confirmed on what a consumer installs. Residual, recorded not filed: `skipped` collapses "no
-   credential supplied" and "one supplied and refused", by upstream's deliberate choice. `assets/avi_refused_key`
-   carries the recheck; U16 moved further out of reach, U15 is unchanged.
-4. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on silence:
-   drop the check and record it unmeasured.
+1. **The next probe is the tester's to pick.** Still unrun: `registry_rename_account` /
+   `registry_rename_namespace` (both default `dry_run=true`, so the dry run is the cheap first arm, and
+   `test-sheep` is renameable with its alias kept), a served-bytes read-back of a logo, which no tool of
+   ours performs, and `org_funding_url` on a card, which needs a module published under an org-owned
+   namespace — `assets/org_surface_polygon` says why today's run could not reach it.
+2. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
+   silence: drop the check and record it unmeasured.
+3. **The rehearsal state left on the polygon** for `purge-test-data`: the organisation `test-sheepfold`
+   and its empty namespace `test-sheepfold-pgx`.
 
-**F338 / F339: the org surface, and the text that outlived it (2026-12-28 19:00-19:35Z, 0.48.68, installed
-copy, own stdio server, polygon).**
-
-- **F338** — `registry_create_org` and `module-publish` both say the registry lists no one's organisations,
-  and the skill adds that this machine forgets an org namespace at the next server start. Neither is true
-  since registry 0.32: `registry_whoami` answers `orgs` and `member_of` (with `via: "org:<org>"`), the saved
-  account keeps the namespace through the start-up check, and a fresh server's `registry_check` on it passes
-  with no `authenticate`. Our own comment above `registry_create_org_namespace` already states the correct
-  behaviour — only the author-facing text is stale.
-- **F339** — `registry_create_org` states the account-name rule and sends the name anyway, where both
-  namespace twins validate before spending the credential; `prod_refusal` is not applied to an org name, and
-  nothing on this surface unmakes an organisation.
-- **The habit this probe paid for**: a refusal is evidence of what was consulted. Two publishes came back
-  `409 duplicate_content`, which proves content, not capability — the `403` on an unowned namespace is what
-  proved the org gate, and `module_signature` had predicted the `409` locally before the registry was asked.
+**What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
+our release: F340's `.jpg` arm was accepted at 20:33 under registry 0.45.1 and refused at 21:05 under
+0.45.2, same plugin, same file. Every registry measurement in these assets now carries the server version
+it was made against. And a refusal is evidence of what was consulted: two `409 duplicate_content` answers
+proved content, never capability — the `403` on an unowned namespace is what proved the org gate.
 
 **Two habits this session paid for.** A recorded answer is not a control until it is rerun — F333's own
 asset was wrong where I was leaning on it. And a quoted value that was cut short must say so: the cut is

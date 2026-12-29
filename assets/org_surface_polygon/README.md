@@ -64,3 +64,23 @@ were not.
   The tester account's own profile was restored to `null` / `null` in the same sitting.
 - `views` on `test-sheep/test_clawbio_pgx_cyp2c9` moved 14 → 19 over the probe's card reads: a
   `registry_get_module` counts as a view.
+
+## Rechecked on 0.48.70 — both findings closed, and a third text found
+
+2026-12-29, 05:20–05:35Z, plugin **0.48.70** (installed consumer copy), registry **0.45.2** on both
+servers. Answers: `recheck_0_48_70.json`.
+
+- **F338 closed.** `registry_create_org`'s description now reads *"`registry_whoami` lists your
+  organisations (`orgs`) and the namespaces you reach through them (`member_of`)"*, and
+  `module-publish`'s row says the same and adds that the saved account keeps such a namespace and that no
+  call deletes an organisation. The sentences that told the author to keep the name are gone from both.
+- **F339 closed, and its ordering claim holds where it matters.** `registry_create_org("test_sheepfold")`
+  answers *"'test_sheepfold' is not a legal organisation name: lowercase letters and digits with single
+  hyphens between them … An underscore is refused, not normalised. Nothing was sent."* The same call with
+  `target="prod"`, where this seat holds **no credential**, answers the same sentence rather than asking
+  for a token — so the name check really does run before the credential, which is the half a token-holding
+  account cannot observe.
+- **F341 opened** from the same reading: the skill's production cell for that row still says a `test-`
+  name is refused, while the new `registry_create_org` note says production takes a `test-` organisation
+  handle and marks it. One of the two texts is wrong; the production half is not measurable from this
+  seat.

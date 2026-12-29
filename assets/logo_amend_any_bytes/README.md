@@ -95,3 +95,19 @@ only, and against 0.45.2 a mismatch can no longer succeed — so the sentence th
 **unreachable text**, not merely lost on the failure path. `skills/module-logo/GUIDE.md`'s *"the registry
 stores it as `logo.<ext>` whatever the file was called"* is now true only when the extension matches the
 bytes.
+
+### F340 closed on 0.48.70
+
+2026-12-29, 05:30Z, installed copy, registry 0.45.2. Every mismatch is now refused locally and names the
+repair, and the changelog passed in the same call still never lands.
+
+| sent | answered |
+|---|---|
+| the real PNG named `real_png_named.jpg` | *"The bytes are a PNG and the file is named real_png_named.jpg, which the registry refuses: pass a copy named `logo.png`. Nothing was sent; the card is unchanged."* |
+| the same PNG named `real_png_named.txt` | the same sentence — the case 0.48.69 did not warn about at all |
+| 123 bytes of text named `.png` | *"The bytes are not an image format a logo can be…"*, unchanged |
+| the card, read after all three | `logo.png`, sha `913f4896…`, `updated_at` unmoved, changelog still `''` |
+| an aligned PNG named `.png` | accepted — the positive control, so the refusals are not a blanket one |
+
+The warning that was unreachable text is gone: what used to be a sentence nobody could see is now the
+refusal itself.
