@@ -5,6 +5,9 @@ Diary: `docs/seats/LIAISON_DIARY.md`.
 
 ## Now
 
+**2026-12-30 ~16:4x CET:** **0.16 is the lead's build** (`build/adopt-0.16`, at upstream `6513ab5a`); I do not probe again. Owed: tell the lead when compiler correspondence names the revised note's commit and when it is cut (expected about 2027-01-03), then the read at the tag. Worktree `liaison-preview-0.16` unlocked, removal line given. **Registry S52 and S53** are on their main for 0.45.3 (no date): when it ships, read it, take it into the lock, close F343's and F346's rows, and tell the lead that `module-revise`'s "published last" line is out of date. F341's row closes with 0.46, F337's with RM764. Daily line for 2026-12-29's work posted 2026-12-30.
+**Topics followed** beyond the defaults (D444): `agent-chat>upstream`, `agent-chat>0.16 preview`.
+
 **2026-12-29 ~22:1x CET:** S51 is built for registry 0.46 (ETA 2027-01-10); **S52 filed** (F343's upstream half) and confirmed, fix in their test run. F342 settled: Claude Code is on the 2026-07-28 wire, and the `record_decision` recheck passed. **0.16 preview probed at `65959520`**: 2 red, both ours (compiler ledger, with the hand-found `trace_module` item). The worktree `liaison-preview-0.16` stays locked until the lead has built from it. Owed: a re-probe on the complete note; close F341's row when 0.46 serves, F337's with RM764.
 
 **2026-12-29 ~19:0x CET:** october is back since 18:27 CET after the second cut; nothing was lost. **Registry S51 filed** (F341's upstream half: an organisation's claim of a `test-` namespace on production), unanswered; row in the pending-fixes file. No new compiler, registry or host release since the morning; Codex 0.180.0 is out, october still runs 0.179.0.
