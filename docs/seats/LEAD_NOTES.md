@@ -4,7 +4,7 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~05:00 CET)
+## Now (2026-12-30, ~06:00 CET)
 
 - **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
   polygon's duplicate-content refusal names its remedy), F347 (`version_exists` explained), `module-revise` on the card
@@ -21,16 +21,27 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `docs/`, none lists `assets/` whole, every fixture directory read is named in code. The recorder's `docs` row for
   `test_first_install.py` is a relative name from its throwaway `.venv` being deleted. Child processes are not recorded.
 
+- **0.16 is built on `build/adopt-0.16`, and its ledger exits 0 at the preview commit** (2026-12-30, five commits:
+  `a17fdd90`, `4b286b52`, `6438850f`, `0a6a0f2f`, `6e74cb96`, on `0d106260` and `ed4f6d66`). Dossiers for the three new
+  tables (the six ancestry files are one, `_COVERED_INSIDE`), every new code in `SYMPTOMS.md`, both routers reaching the
+  two new kinds, the four stale dossier lines 0.16 moved, tests for the three handovers (each red against the pre-fix
+  code through a PYTHONPATH overlay, since `red_against_head.py` reads HEAD and the fix is in HEAD), and
+  `SpeciesDeclarationError` handled. **Nothing of it is on `main` and its pins must never be**: `[tool.uv.sources]` to
+  upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
+- **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
+  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. 1595 passed, 1 skipped, 1 failed on
+  `0a6a0f2f`. **Do not loosen it**; the cut makes it green. A second red there is a real one. A confirming run on
+  `6e74cb96` was started detached at 04:53Z:
+  `scripts/detached.sh wait data/interim/suite_run_20261230T045335Z_699517` from the worktree.
+
 ## Next, in order
 
-1. **0.16: build on the preview now, `unattended`** (the consumers' preview went out 2026-12-30: just-dna-compiler
-   `docs/INTEGRATION_0_16.md` at `89b727aa`; cut expected about 2027-01-03, not before 2026-12-31 03:00 CET; Zulip
-   656570783 lists what a consumer changes and the defects known at that commit). Branch `liaison/preview-0.16`,
-   worktree locked, its pins never on `main`: ask the liaison where its probe stands first. Ours: a `list_tables`
-   subject and dossier for each new table (heritability, condition_facts, the ancestry ones), an ancestry module with no
-   `variants.csv` reached from the routers, `phenotype`, `ancestry=multi` and `covariate=constant` taught, `SYMPTOMS.md`
-   for the new codes and `logo_unreadable`, `draft_from_cpic` RM755's `definitions`; ledger
-   `docs/adoption/INTEGRATION_0_16.md`. Registry 0.46 (ETA 2027-01-10) refuses a `test-` handle on production: reread the
+1. **0.16 at the cut** (expected about 2027-01-03, never before 2026-12-31 03:00 CET), `unattended`, `RM188`: read
+   upstream's note again at the tag the lock installs, diff it against `b8c9944e`, move the ledger's `Read at:` to that
+   tag, raise the three floors on a branch cut from `main` (dropping the git sources and the override), and let the pin
+   test go green by itself. Then `ancestry_site_allele`'s `SYMPTOMS.md` entry, which lands before the cut, and review
+   round 1's `RM775` to `RM780`: two of them contradict text already written, and both pages say so in place. Only then
+   may a release say "adopted". Registry 0.46 (ETA 2027-01-10) refuses a `test-` handle on production: reread the
    register and organisation texts that say production accepts one.
 2. **From 2027-01-05:** RM164 (each badge waits on its owner's ✅ and production token), RM16, RM24, RM25; each state
    line in `docs/ROADMAP.md` says what to look at.
