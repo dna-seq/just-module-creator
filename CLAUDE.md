@@ -957,9 +957,11 @@ answers a question over a number written here.*
   are their own series. `modules_dogfooding` is not our repo.
 - **Validate a new offline signal against those real corpora**, and say what it reproduced. A signal
   measured only against your own fixture is measured against yourself.
-- **The old no-machine-quote rule produced title-as-quote on 3668 of 3668 published rows** in the four
-  `antonkulaga/*` modules — one title per PMID, so `quotes_found` reported full coverage while
-  witnessing nothing (`S54`). The calibration case for any rule that refuses instead of attributing.
+- **The old no-machine-quote rule produced title-as-quote on 3668 of 3668 rows** of a local copy of
+  the four `antonkulaga/*` modules — one title per PMID, so `quotes_found` would report full coverage
+  while witnessing nothing (`S54`). **No public version carries one**: just-dna-curation compared every
+  quote of all 338 public versions with its PubMed title on 2026-12-30 and found none; which copy was
+  measured on 2026-08-20 is unrecorded, so never call these rows published. The calibration case for any rule that refuses instead of attributing.
 - **Benchmark isolation**: `CLAUDE.md`, the memory index and skills reach a subagent unasked — check an
   isolation clause against all of them, ban **listing** as well as reading, and verify from the
   transcript's `tool_use` blocks, not the self-report. Runbook: `docs/BENCHMARKING.md`.

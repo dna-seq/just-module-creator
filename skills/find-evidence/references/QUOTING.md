@@ -2,7 +2,7 @@
 
 > **The part of finding evidence most likely to be got wrong, and the one with a measured cost.**
 > The rule that used to forbid a machine-located quote did not produce human-read quotes — it produced
-> **3668 published rows carrying the article's title**, which passes `quotes_found` every time because
+> **3668 rows carrying the article's title** in a local copy of four modules, which passes `quotes_found` every time because
 > a title is always in its own fulltext. Full coverage, witnessing nothing. What replaces it is
 > attribution, not abstention.
 
@@ -39,8 +39,8 @@ witness.
 
 The general signature, and it is worth checking your own work against: **one identical string
 across every row citing a PMID is not a located passage.** A real passage varies with the claim,
-because different rows cite the same paper for different findings. Measured on the four published
-`antonkulaga/*` modules — 3668 rows, 81 PMIDs, exactly one distinct quote per PMID, and every one of
+because different rows cite the same paper for different findings. Measured on a local copy of the four
+`antonkulaga/*` modules (no public version carries one) — 3668 rows, 81 PMIDs, exactly one distinct quote per PMID, and every one of
 them the article's title verbatim (`F42` / upstream `S54`). That is what a rule against
 machine-located quotes produced when it met an author who needed the column filled.
 

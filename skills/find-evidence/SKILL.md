@@ -175,7 +175,7 @@ stays in `gwas_effects.csv`. `population` is the cohort.
 
 **A `provenance_quote` is a passage you located, verbatim, for this row's claim — never the article's
 title.** That distinction has a measured cost: the old rule against machine-located quotes did not
-produce human-read quotes, it produced **3668 published rows carrying the title**, which passes
+produce human-read quotes, it produced **3668 rows carrying the title** in a local copy of four modules, which passes
 `quotes_found` every time because a title is always in its own fulltext. Full coverage, witnessing
 nothing.
 

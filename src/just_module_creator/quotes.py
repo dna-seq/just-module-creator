@@ -10,8 +10,9 @@ therefore one that check will find in the same text, which is the honest limit: 
 claim (CLAUDE.md §2).
 
 **A title is refused whole or in part.** A title occurs in its own fulltext, so it passes the
-verbatim test every time, and 3668 published rows carry one (`S54`). A fragment of the title is the
-same metadata, shorter, so the test is containment of the quote in the title, not equality.
+verbatim test every time, and 3668 rows of a local copy of four modules carried one (`S54`).
+A fragment of the title is the same metadata, shorter, so the test is containment of the quote
+in the title, not equality.
 """
 
 from __future__ import annotations
