@@ -26,9 +26,8 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   and the two passages that hedged included. **Nothing of it is on `main` and its pins must never be**:
   `[tool.uv.sources]` to upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
 - **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
-  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Last full run
-  read: `6e74cb96`, 1919 passed, 1 skipped, that one failed. A run on `5b683bcb`'s content started 08:12 CET
-  (`data/interim/suite_*.log` in the worktree); a second red there is a real one.
+  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Full suite on
+  `5b683bcb` (2026-12-30): 1919 passed, 1 skipped, that one failed. A second red there is a real one.
 
 ## Next, in order
 
