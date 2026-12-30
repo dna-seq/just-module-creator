@@ -5,6 +5,8 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+## [0.48.72] — 2026-12-30
+
 - **The cleanup sentence for an organisation speaks of an organisation (F344).** `registry_create_org` called it
   an account with keys, and told a rehearsal organisation on the polygon to drop the prefix that gets it collected.
 - **`trace_module` says which spec does not load** instead of passing a raw error on when a table does not
