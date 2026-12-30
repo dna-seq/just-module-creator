@@ -13,7 +13,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
   tested against a throwaway origin; the whole has not run a real release.
 - **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345, F347 and F348 on it.
-- **Kit pin v0.8.36** (2026-12-30).
+- **Kit pin v0.8.37** (2026-12-30). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
@@ -25,6 +25,9 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `.worktrees/build-adopt-0.16`, locked). Review round 1 (RM775 to RM784, RM786 to RM790) is carried, `ancestry_site_allele`
   and the two passages that hedged included. **Nothing of it is on `main` and its pins must never be**:
   `[tool.uv.sources]` to upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
+- **RM674 left 0.16 for 0.17** (upstream, 656741617, 2026-12-30): its text is out of the branch. RM785, on their branch after
+  `6513ab5a`, sits on top of it, so neither is built on. The branch stays at `6513ab5a` until upstream names the revised
+  note's commit; a second review round is running there (RM808).
 - **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
   enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Full suite on
   `5b683bcb` (2026-12-30): 1919 passed, 1 skipped, that one failed. A second red there is a real one.
