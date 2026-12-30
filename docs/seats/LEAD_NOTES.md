@@ -4,7 +4,7 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~06:00 CET)
+## Now (2026-12-30, ~08:30 CET)
 
 - **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
   polygon's duplicate-content refusal names its remedy), F347 (`version_exists` explained), `module-revise` on the card
@@ -13,7 +13,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
   tested against a throwaway origin; the whole has not run a real release.
 - **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345, F347 and F348 on it.
-- **Kit pin v0.8.32** (2026-12-30), `automode.py --check` clean.
+- **Kit pin v0.8.34** (2026-12-30).
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
@@ -21,28 +21,22 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `docs/`, none lists `assets/` whole, every fixture directory read is named in code. The recorder's `docs` row for
   `test_first_install.py` is a relative name from its throwaway `.venv` being deleted. Child processes are not recorded.
 
-- **0.16 is built on `build/adopt-0.16`, and its ledger exits 0 at the preview commit** (2026-12-30, five commits:
-  `a17fdd90`, `4b286b52`, `6438850f`, `0a6a0f2f`, `6e74cb96`, on `0d106260` and `ed4f6d66`). Dossiers for the three new
-  tables (the six ancestry files are one, `_COVERED_INSIDE`), every new code in `SYMPTOMS.md`, both routers reaching the
-  two new kinds, the four stale dossier lines 0.16 moved, tests for the three handovers (each red against the pre-fix
-  code through a PYTHONPATH overlay, since `red_against_head.py` reads HEAD and the fix is in HEAD), and
-  `SpeciesDeclarationError` handled. **Nothing of it is on `main` and its pins must never be**: `[tool.uv.sources]` to
-  upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
+- **0.16 is built on `build/adopt-0.16`, its ledger exits 0 at upstream `6513ab5a`** (`5b683bcb`, pushed; worktree
+  `.worktrees/build-adopt-0.16`, locked). Review round 1 (RM775 to RM784, RM786 to RM790) is carried, `ancestry_site_allele`
+  and the two passages that hedged included. **Nothing of it is on `main` and its pins must never be**:
+  `[tool.uv.sources]` to upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
 - **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
-  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. 1595 passed, 1 skipped, 1 failed on
-  `0a6a0f2f`. **Do not loosen it**; the cut makes it green. A second red there is a real one.
-  **The confirming run on `6e74cb96` is in: 1919 passed, 1 skipped, 1 failed**, that same pin and nothing else
-  (31 minutes, `data/interim/suite_20261230T045335Z.log`). So the branch is green but for the pin the cut moves.
+  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Last full run
+  read: `6e74cb96`, 1919 passed, 1 skipped, that one failed. A run on `5b683bcb`'s content started 08:12 CET
+  (`data/interim/suite_*.log` in the worktree); a second red there is a real one.
 
 ## Next, in order
 
 1. **0.16 at the cut** (expected about 2027-01-03, never before 2026-12-31 03:00 CET), `unattended`, `RM188`: read
-   upstream's note again at the tag the lock installs, diff it against `b8c9944e`, move the ledger's `Read at:` to that
+   upstream's note again at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that
    tag, raise the three floors on a branch cut from `main` (dropping the git sources and the override), and let the pin
-   test go green by itself. Then `ancestry_site_allele`'s `SYMPTOMS.md` entry, which lands before the cut, and review
-   round 1's `RM775` to `RM780`: two of them contradict text already written, and both pages say so in place. Only then
-   may a release say "adopted". Registry 0.46 (ETA 2027-01-10) refuses a `test-` handle on production: reread the
-   register and organisation texts that say production accepts one.
+   test go green by itself. Only then may a release say "adopted". Registry 0.46 (ETA 2027-01-10) refuses a `test-`
+   handle on production: reread the register and organisation texts that say production accepts one.
 2. **From 2027-01-05:** RM164 (each badge waits on its owner's ✅ and production token), RM16, RM24, RM25; each state
    line in `docs/ROADMAP.md` says what to look at.
 3. **RM32** needs a sitting with the person (a live run on each host).
@@ -70,7 +64,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 **Releasing and testing**
 - Run `scripts/release.sh X.Y.Z "what it carries"` and `scripts/suite.sh` as plain background commands. Each detaches,
   waits, and exits with the run's own code; if the wait is cut, `scripts/detached.sh wait STEM` picks it up.
-- A test I add is run against the old code before I trust it (`scripts/red_against_head.py`). While any suite runs in
+- A test I add is run against the old code before I trust it (`scripts/red_against_head.py`, `--ref COMMIT` when the fix is committed). While any suite runs in
   this tree, stub the fix out instead: that script swaps files under the running tests.
 - When other seats' runs stack, a file that takes 30 s alone takes ten minutes: affected files side by side, each to its
   own log, in the background, never under a short timeout.
