@@ -19,7 +19,7 @@ item that builds the rest of this adoption).
 **One test is red on this branch, and it is the preview saying so.**
 `test_the_contract_libraries_are_pinned_to_one_minor_any_patch` requires the three contract libraries to sit on one
 minor, each pinned across exactly one; here the enricher is `>=0.15.3,<0.17` beside format and compiler on 0.16,
-because upstream moves the enricher only at the cut. The full suite on `0a6a0f2f` is **1595 passed, 1 skipped, 1
+because upstream moves the enricher only at the cut. The full suite on `5b683bcb` is **1919 passed, 1 skipped, 1
 failed**, that one. It is not to be loosened: the cut makes the enricher 0.16.0, the pin becomes `>=0.16.0,<0.17`
 and the test goes green by itself. A second red here would be a real one.
 
