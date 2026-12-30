@@ -13,7 +13,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
   tested against a throwaway origin; the whole has not run a real release.
 - **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345, F347 and F348 on it.
-- **Kit pin v0.8.37** (2026-12-30). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
+- **Kit pin v0.8.38** (2026-12-30). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
