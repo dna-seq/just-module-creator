@@ -219,6 +219,19 @@ citation(s) no study or bin in this module cites … left out of the artifact, a
   `supplement`, or `fulltext` on an article whose `supplementary_files` is `false`. An abstract miss is
   counted as *unchecked*, not as *not found*, and so is any other `fulltext` miss
   (`LiteratureRow.quotes_checked`, `enricher/literature.py`).
+
+  **0.16 widens what "none unread" covers, and names what still defeats it.** The pass now reads Word
+  `.docx`, including text split across runs (RM670); it opens one level of publisher archives
+  (`.tgz`, `.tar.gz`, `.zip`) on both PMC routes and for preprints, so coverage can name
+  `ARCHIVE/MEMBER`, with the 200-file limit and both PDF clocks applying across all archives of one
+  article (RM774); and it tries every version of an open article's supplements before falling back to
+  Europe PMC, with coverage naming the versions and telling an **absent article** from a **failed
+  listing** (RM767, which also gives PDF extraction its own 60-second limit and empty files their own
+  reason). A workbook carrying a DTD or an entity declaration is reported as an *unreadable file*, and
+  **a quote missed in one stays unsettled** rather than counting as not found (RM770). Read the two
+  apart: a wider search makes a miss mean more, and an unreadable member makes it mean nothing.
+  **Repeating a pinned search needs a re-derive** (`literature --rederive`; here
+  `refresh_sidecar(sidecar="literature")`), because a row already answered is never asked again.
 - **`license`** — stored **verbatim** as Europe PMC spells it (`cc by`, `cc by-nc`, `cc by-nc-nd`,
   `cc0` — lowercase, probed over 100 records on 2026-08-13). Independent of `is_open_access` and not
   derivable from it: PMID 28546431 is `isOpenAccess: N` with `license: cc by`.

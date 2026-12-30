@@ -15,9 +15,13 @@ call that contains the whole allele (a whole-gene deletion around an exon deleti
 it. The row names its variant the way `variants.csv` does, by `rsid` or by `chrom` with `start`, plus
 the allele with its length, so two deletions of different lengths at one position are two rows.
 
-It is **a companion of `variants.csv`, never a lead table**: an extent no variant row carries draws
-`sv_extent_describes_nothing`, and the table describes `variants.csv` rows only (upstream's stated
-residual for 0.15). A consumer matches a sample's structural call to the allele through upstream's
+It is **a companion, never a lead table**: an extent nothing in the module carries draws
+`sv_extent_describes_nothing`. Through 0.15 it could describe `variants.csv` rows only (upstream's
+stated residual there); **since 0.16 it may also describe a symbolic allele of `haplotypes.csv`**
+(RM751), and that refusal now names both tables. The existing range, chromosome and duplicate checks
+cover those rows too, and neither the parquet's columns nor `sv_call_verdict` changed. A consumer
+joins the two by non-null `variant_key` and case-folded `allele`, and several definitions may share
+one extent. A consumer matches a sample's structural call to the allele through upstream's
 `sv_extents.sv_call_verdict`, passing this row when one exists; without a row the default overlap rule
 decides (reciprocal overlap for deletions, start distance and size similarity for insertions). **Since
 0.16 a duplication matches from a reciprocal overlap of 0.6** (`SV_DUPLICATION_OVERLAP_MATCH`, RM752),

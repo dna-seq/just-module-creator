@@ -33,8 +33,18 @@ each placed row's `chrom`, `start`, `ref` and `alts` into `variants.csv`, logged
 `record_override` (one record for the set is enough; say in `reason` how it was derived). That is not
 the source checking itself: off GRCh38 the `variants.csv` position is the only one the compiler reads,
 and since 0.15 (RM700) a species placement withholds a substitution whose `ref` disagrees with the
-assembly (or could not be read), which then stays unplaced and `strict` refuses. The reason is not in the
-answer until upstream's 0.16 (RM731): an unplaced animal SNV is either, so check its `ref` yourself. Evidence stays the author's.
+assembly (or could not be read), which then stays unplaced and `strict` refuses. **Since 0.16 the
+reason is in the answer** (RM731): `enrich_module` returns `withheld_rsids` and
+`partially_withheld_rsids`, each keyed by upstream's reason — `ref_mismatch` means the assembly and
+Ensembl disagree about the base, `ref_unreadable` only that the base could not be read, so a re-run may
+yet place it. **Read `partially_withheld_rsids` even on a fully resolved run**: those rsIDs got a row
+from another placement and so are *not* in `unresolved`. Evidence stays the author's.
+
+- **Re-check an animal module's placements after 0.16** (RM745). Multi-base substitutions are tested
+  now, so run `refresh_sidecar(sidecar="resolution")` over a module placed by an earlier release. A
+  failed or incomplete reference read gives **no verdict at all** rather than a negative one, and a
+  resolved rsID is not the end of it: another locus of the same rsID may have been withheld, which is
+  what the two dictionaries above are for.
 
 - **State `species` before the first enrich.** From 0.15 an animal `genome_build` with no `species:` is
   refused by every human-only pass and by `enrich_module`, before anything is asked (`species_unstated`,

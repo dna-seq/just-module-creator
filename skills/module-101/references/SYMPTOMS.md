@@ -441,6 +441,15 @@ can report a non-carrier as homozygous for the deletion. Provision the witness l
 `refresh_sidecar(sidecar="resolution")`; a row still unplaced is a curation
 decision: identify the event or remove the row (the `pharm_variants` dossier).
 
+**0.16 changes what a re-derive here produces** (RM674). A checked multi-ALT mirror can now yield
+*several* resolution rows rather than one whole-locus verdict, and the ClinPGx drafter skips carriers
+where both swapped alleles are witnessed (rs746071566 among them). An append leaves existing carrier
+rows in place, so a re-draft does not retract them. A previously unique positional fill can become
+ambiguous: read the `unplaced_mirrored_genotype` findings again after the re-derive, and spell out the
+event's chromosome, start and REF where the rsID and genotype alone leave it ambiguous. Replacing old
+whole-locus verdicts takes a re-derive **with the witness snapshots** and a recompile; ordinary
+enrichment keeps the recorded rows.
+
 **`resolution_off_primary`: `resolution.csv: ignored N locus row(s) off the GRCh38 primary assembly`** (0.15)
 A warning (RM707). The sidecar holds placements on alt, patch or decoy contigs (often answers from live REST
 before 0.8.1), and the compiler now ignores them, so `weights.parquet` loses those extra rows; a single
@@ -885,6 +894,13 @@ several names. Distinct from the next entry.
 Same unphased genotype, different conclusions, but the haplotype definitions *do* differ — so phase
 resolves it. Correct and expected for a cis/trans pair; a consumer with unphased calls must withhold.
 
+**Since 0.16 both texts above count a merely silent pair apart** (RM750, `SILENT_PAIR_PHRASE`): the
+phrases *"different conclusions"* and *"the rows disagree"* are now used only of groups whose rows
+actually conflict, and a group where one pair is simply silent on a trait, drug or context is reported
+under "nothing conflicts". Where every group conflicts the text reads as before. The codes, the counts
+and `diplotype_ambiguities` did not move, so a reader keying on them sees no change — but a message
+that used to say your rows disagreed may now say they do not.
+
 **`sources.csv declares N source(s) no table in this module uses`**
 Over-declaration; usually a stale row after you removed a table. Harmless — the message means what it
 says, so remove the stale row.
@@ -1020,7 +1036,9 @@ consumer reads that table; until then keep the rows (the `haplotype_open_positio
 
 **`sv_extent_describes_nothing`: `sv_extents.csv: N row(s) name an allele no variants.csv row carries`** (0.15)
 A warning (RM688): the extent describes nothing the module matches. Check the allele's spelling and length
-against the variant row's `alts`, and its `rsid` or `chrom` + `start`.
+against the variant row's `alts`, and its `rsid` or `chrom` + `start`. **Since 0.16 the message names
+`haplotypes.csv` too** (RM751): an extent may describe a symbolic allele of either table, so a row that
+looks orphaned may simply be keyed against the wrong one of the two.
 
 **`sv_extent_start_outside_range`, `sv_extent_start_contradicts_variant`, `sv_extent_chrom_contradicts_variant`: `sv_extents.csv <row>: its start … is no start of the variant its rsid names`** (0.15)
 Errors (RM688) on a row matched by rsID whose start range holds no start of its variant row, or whose lone
