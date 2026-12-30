@@ -27,22 +27,9 @@ Deleting 0.1.1 does not restore it: the card describes a version that no longer 
 card from whichever manifest came last; `latest_version` is the highest SemVer. The same statement writes
 `genome_build`, not measured here (both specs were GRCh38).
 
-**Ours, meanwhile:** `module-revise` says of the card *"README, title and display come from the newest spec"*. Until
-the registry changes, it is the last one published, whatever its number, and nothing we ship warns an author patching
-an older line. `skills/module-tables/references/readme.md` already says "last-publish-wins", for the README only.
-
-## F347 — a publish to a number already taken is refused as the bare code `version_exists`
-
-**Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** low ·
-**Status:** open; ours, F345's sibling on the same tool. Asset `assets/older_line_rewrites_card`, section 1.
-
-`registry_publish` answers *"refused the publish: HTTP 409: version_exists"*, `errors_summary: null`, and stops. The
-code appears nowhere in `src/` or `skills/`, `module-publish`'s symptoms list included. The way out differs by
-instance: another number on either, or on the polygon `registry_delete_version`, which does free it (measured, same
-asset). The registry's client also says a retry of a publish that landed after a dropped connection gets this same
-answer, so it can mean "your first try worked". Read on main: F345's fix covers `duplicate_content` only.
-
----
+**Ours, on `main` after 0.48.71:** `module-revise` said of the card *"README, title and display come from the newest
+spec"*; it now says the version published last, whatever its number, and to tell the author before patching an older
+line. `skills/module-tables/references/readme.md` already says "last-publish-wins", for the README only.
 
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 

@@ -349,6 +349,10 @@ messages are mostly the registry's:
 - `409 duplicate_content` — this authored data is already published under another name.
   Check `weighting:` before assuming it is the rows. On the polygon, `registry_delete_version` on every
   version it names frees the claim; on production nothing does, so publish a new version of the module that holds them.
+- `409 version_exists` — this module already has that version number, yanked ones included. If an earlier try
+  lost its answer it may have landed: call `compare_to_published` with the namespace, name and version. It landed
+  if `content` and every one of `files` read the same; `content` alone also matches an older version with the
+  same rows. Otherwise take another number; on the polygon `registry_delete_version` also frees this one.
 - *"the registry rejected your token"* — usually the wrong instance's token, not a broken account.
 - `422 too_many_variants` from `just-dna-pipelines`' `marketplace check` — that check declining to run,
   never a verdict on your module.

@@ -186,6 +186,53 @@ async def test_a_duplicate_content_refusal_names_the_remedy(
     assert "A new version" in result.message or "a new version" in result.message
 
 
+@pytest.mark.parametrize(
+    ("target", "said", "unsaid"),
+    [
+        ("test", "free this one with `registry_delete_version`", "never free again"),
+        ("prod", "a used number is never free again", "registry_delete_version"),
+    ],
+)
+async def test_a_taken_version_number_is_explained(
+    make_client, monkeypatch, tmp_path, target, said, unsaid
+) -> None:
+    """F347: the registry's 409 (`assets/older_line_rewrites_card`, 0.45.2) is a bare string,
+    and reached the author as the code alone."""
+
+    class _Refuses:
+        def is_published(self, spec, *, namespace=None, name=None):
+            return []
+
+        def publish(self, *args, **kwargs):
+            raise RegistryError(409, "version_exists")
+
+    monkeypatch.setattr(registry, "client_for", lambda *a, **kw: _Refuses())
+    settings = Settings(
+        offline=False,
+        _env_file=None,  # type: ignore[call-arg]
+        test_api_key="mk",
+        api_key="mk",
+        workspace=str(tmp_path),
+    )
+    spec = tmp_path / "hfe"
+    shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
+    args = {
+        "namespace": "test-sheep" if target == "test" else "sheep",
+        "name": "hfe_hemochromatosis",
+        "version": "1.0.0",
+        "spec_dir": str(spec),
+        "target": target,
+    }
+    async with make_client(settings=settings) as client:
+        result = (await client.call_tool("registry_publish", args)).data
+    assert result.success is False and "HTTP 409: version_exists" in result.message
+    assert "`compare_to_published` with this namespace, name and version" in result.message
+    assert f'target="{target}" tells' in result.message
+    assert "every one of `files`" in result.message
+    assert said in result.message
+    assert unsaid not in result.message
+
+
 def test_a_refusal_without_a_summary_is_not_reported_not_empty() -> None:
     assert refusal_codes(RegistryError(503, "maintenance")) is None
     assert refusal_codes(RegistryError(422, {"error": "invalid_spec", "errors": []})) is None

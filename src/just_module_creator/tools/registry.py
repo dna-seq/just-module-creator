@@ -65,6 +65,7 @@ from just_module_creator.targets import (
     refusal_codes_note,
     species_note,
     throttle_note,
+    version_exists_note,
 )
 from just_module_creator.tools._shared import (
     jsonable,
@@ -1239,7 +1240,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 message=(
                     f"{describe(target, settings)} refused the publish: "
                     f"{exc}{instance_note(exc)}{throttle_note(exc, 'publish')}"
-                    f"{duplicate_content_note(exc, target)}{species_note(exc, 'options')}"
+                    f"{duplicate_content_note(exc, target)}{version_exists_note(exc, target)}"
+                    f"{species_note(exc, 'options')}"
                     f"{refusal_codes_note(summary)}"
                 ),
                 data={"target": target, "errors_summary": summary},

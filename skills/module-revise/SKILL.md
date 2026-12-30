@@ -298,9 +298,12 @@ is what is already claimed.
   `revalidate` classifies every published version (`ok` / `upgradable` / `needs_upgrade` / `blocked` /
   `strict_blocked` / `superseded`), and `upgrade` remediates by **re-publishing the latest non-yanked
   version as the next patch, never mutating old bytes.**
-- **v2 replaces the card.** README, title and display come from the newest spec; `updated_at` advances,
-  `created_at` does not. A spec with **no** README leaves the existing prose alone rather than blanking
-  it.
+- **v2 replaces the card.** README, title, description, display and licence come from the spec **published last**,
+  whatever its number; `updated_at` advances, `created_at` does not. A spec with **no** README leaves the
+  existing prose alone rather than blanking it. So a patch to an older line (0.1.1 after 0.2.0) lists 0.2.0 under
+  the patch's title and licence, and yanking or deleting the version published last does not put the earlier ones
+  back (measured on the polygon, registry 0.45.2). Publishing a higher number does: after withdrawing a version
+  for a wrong licence or description, publish the corrected one, and tell the author before patching an older line.
 - **Rehearse v2 too.** A first pass is not the only thing worth rehearsing — on production a botched
   publish is permanent in two ways at once. `module-publish` owns the rehearsal.
 

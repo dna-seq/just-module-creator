@@ -12,6 +12,12 @@ on our side, so agents in sibling repos are not surprised.
 - **A publish the polygon refuses as `duplicate_content` names the way out (F345):** `registry_delete_version` on
   the version holding the claim. On production, where nothing frees a claim, the refusal says so. `module-publish`'s
   symptoms row gives the same two answers.
+- **A publish refused as `version_exists` says what that means (F347):** the number is taken, a yanked version
+  included. It says how to tell with `compare_to_published` whether an earlier try whose answer was lost landed;
+  otherwise another number, or on the polygon `registry_delete_version`.
+- **`module-revise` says the card follows the version published last, not the newest (F346):** a patch to an older
+  line puts its title, description, licence and README on the module's card, and a yank leaves the withdrawn
+  version's there until a higher number is published. The registry's to change (their S53).
 
 ## [0.48.71] — 2026-12-29
 

@@ -6,6 +6,17 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F347 — a publish to a number already taken is refused as the bare code `version_exists`
+
+**Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** low ·
+**Status:** fixed here, on `main` after 0.48.71 (lead, 2026-12-30): `targets.version_exists_note` says the number is taken, how to tell an earlier try that landed, and the way out per instance; `module-publish`'s symptoms list has the row. · Asset `assets/older_line_rewrites_card`, section 1.
+
+`registry_publish` answers *"refused the publish: HTTP 409: version_exists"*, `errors_summary: null`, and stops. The
+code appears nowhere in `src/` or `skills/`, `module-publish`'s symptoms list included. The way out differs by
+instance: another number on either, or on the polygon `registry_delete_version`, which does free it (measured, same
+asset). The registry's client also says a retry of a publish that landed after a dropped connection gets this same
+answer, so it can mean "your first try worked". Read on main: F345's fix covers `duplicate_content` only.
+
 ## F345 — the polygon's `409 duplicate_content` names no remedy, where production's refusal is prose and the remedy here is one call
 
 **Found:** 2026-12-29, tester, plugin 0.48.71, host MCP, polygon at registry 0.45.2, unattended ·

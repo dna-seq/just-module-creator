@@ -400,6 +400,30 @@ def duplicate_content_note(exc: BaseException, target: RegistryTarget) -> str:
     )
 
 
+def version_exists_note(exc: BaseException, target: RegistryTarget) -> str:
+    """What a publish's `409 version_exists` means, empty for any other failure (F347).
+
+    The registry answers it as a bare string, and counts a yanked version. The occupied number can
+    be this author's own publish whose answer was lost, so the way to tell comes first.
+    """
+    if not (
+        getattr(exc, "status_code", None) == 409
+        and getattr(exc, "detail", None) == "version_exists"
+    ):
+        return ""
+    held = (
+        " `version_exists`: this module already has a version with that number, a yanked one "
+        "included. An earlier try of this same publish whose answer was lost may have landed: "
+        "`compare_to_published` with this namespace, name and version and "
+        f'target="{target}" tells. It landed if `content` and every one of `files` read the same; '
+        "`content` alone also matches an older version with the same rows, and a README's text is "
+        "not compared. Otherwise publish under another number"
+    )
+    if target == "test":
+        return f"{held}, or free this one with `registry_delete_version`."
+    return f"{held}; on production a used number is never free again."
+
+
 #: The contract versions in upstream's own sentence (`version.compatibility_error`):
 #: "just-dna-format contract mismatch: server 0.13.0, client 0.12.3." Read only when the
 #: refusal carries no `VersionInfo` (a 409 relayed as text by a route that caught it broadly).
