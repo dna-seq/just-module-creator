@@ -130,8 +130,12 @@ exception does not reach you: `compile_module` catches it and returns
 `CompilationResult(success=False, errors=[str(exc)])`, so a bad extension **fails the compile**
 rather than raising out of it. `validate_spec` never
 opens it — `docs/audit/COMPILER_FROM_CODE.md:616` lists "provenance / logo / readme validation" as
-*error at compile, not checked at validate*. Nothing anywhere checks that the bytes are an image;
-a text file named `logo.png` compiles, hashes and publishes.
+*error at compile, not checked at validate*. **Since 0.16 both commands read the file's leading
+bytes** (RM764, `manifest.IMAGE_MAGIC`): a prefix that does not match the extension warns
+`logo_magic_mismatch`, and the original bytes still ship and hash unchanged — a refusal only at 1.0.
+A file the command cannot open at all is the error `logo_unreadable` (RM768), raised before anything
+is written. **Neither says the image decodes**: matching leading bytes are a prefix and nothing more,
+so a truncated PNG compiles, hashes and publishes. `place_logo` is what actually reads the bytes.
 
 ## The decisions that carry judgement
 

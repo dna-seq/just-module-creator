@@ -14,6 +14,29 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 ---
 
+## RM188 — adopt just-dna 0.16 whole (D4)
+
+**State:** building, lead (october), branch `build/adopt-0.16` (worktree `.worktrees/build-adopt-0.16`,
+locked; its pins to upstream's branch never reach `main`) · **Owner:** lead · **Opened** 2026-12-30, from
+the consumers' preview (`docs/INTEGRATION_0_16.md` at `b8c9944e`; the liaison's 656570783 and 656574461,
+its own probe not repeated). Each owed row of `docs/adoption/INTEGRATION_0_16.md` names this item, and the
+release that raises the floors says "adopted" only once `scripts/integration_ledger.py 0.16` exits 0.
+
+Carried so far: the eight new tables' subjects, their three dossiers, every new code in `SYMPTOMS.md`,
+both routers' reach, `draft_from_cpic(definitions=)`, `draft_from_supplement`'s long-class shape,
+`enrich_module`'s withheld rsIDs, and the panel reference example. Owed: the rows the ledger marks, chiefly
+tests for the four tool-surface changes, `SpeciesDeclarationError` (RM742), the literature pass's new
+reach (RM670, RM770, RM774) in `find-evidence/references/SUPPLEMENTARY.md`, and the `module-refresh` lines
+RM745 and RM751 want.
+
+**The cut moves the note.** Upstream expects to cut about 2027-01-03 and not before 2026-12-31 03:00 CET;
+seven defects known at `b8c9944e` are fixed before it (do not report them, and publish nothing enriched
+with that build), and review round 1 filed RM775 to RM780 against the trait tables after it. Re-read the
+note at the tag the lock installs, diff it against the preview, and move the ledger's `Read at:` to that
+tag before claiming the adoption.
+
+---
+
 ## RM164 — a module's logo: make one, place it, and update published versions
 
 **State:** waits until 2027-01-05: the person's ✅ per badge, asked in five DMs, and each owner's production token; nothing an unattended night can build meanwhile (checked 2026-12-25), so the DMs are read again then. Desk #927 answered 2026-12-22, badge (D5; the guide's default moved); the 17 badge drafts sent to the person in five DMs (653972266 to 653972440) for vetting, each production amend waits on their ✅ per module and on the owner's token (Anton's for his ten; just-dna-seq's, eric-mods', ksuha-dna's; this seat holds a test account only); redraws on their notes go through Codex (`data/interim/logos/gen/*/badge.prompt.txt`) · **Owner:** lead · **Opened** 2026-12-21, the person: "Anton also nagged me about report icons ...
