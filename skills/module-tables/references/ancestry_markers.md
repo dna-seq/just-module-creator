@@ -74,6 +74,15 @@ single most important property: a list member means nothing except by its index.
   with two real alternates is not two rows — it is a position the panel leaves out.
   `ancestry_repeated_position` refuses the duplicate, because two rows would count an absent site as
   reference twice.
+- **Both alleles are plain sequences that differ.** `ref` and `alt` hold A, C, G and T only, at any
+  length, so an insertion or deletion is spelled out. A symbolic allele, or an `alt`
+  equal to its `ref` once case is ignored, is `ancestry_site_allele`; `*` and `N` are refused by the
+  allele rule every table shares, without that code. A panel counts copies of one exact
+  sequence, and a site that cannot be spelled so is a site the panel leaves out.
+- **`correction` is for the genome being placed, never for the panel.** Where the source publishes a
+  shrinkage factor per axis, copy it; a reader multiplies the new genome's coordinate by it and leaves
+  the groups' centroids and the published people alone (RM782). Empty means none was published. Do not
+  fold it into `singular_value` or into the loadings: they are independent numbers.
 - **An unknown member is empty, in both count lists at once.** `ancestry_half_known_count` refuses a
   count without its number, and `ancestry_count_above_number` refuses a count above it.
 - **`population` is the token, `source_label` the source's own spelling.** The token is unique across

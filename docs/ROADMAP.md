@@ -18,22 +18,17 @@ something and invites a workaround where a note was owed. A probe belongs in
 
 **State:** building, lead (october), branch `build/adopt-0.16` (worktree `.worktrees/build-adopt-0.16`,
 locked; its pins to upstream's branch never reach `main`) · **Owner:** lead · **Opened** 2026-12-30, from
-the consumers' preview (`docs/INTEGRATION_0_16.md` at `b8c9944e`; the liaison's 656570783 and 656574461,
+the consumers' preview (`docs/INTEGRATION_0_16.md` at `6513ab5a`; the liaison's 656570783 and 656574461,
 its own probe not repeated). Each owed row of `docs/adoption/INTEGRATION_0_16.md` names this item, and the
 release that raises the floors says "adopted" only once `scripts/integration_ledger.py 0.16` exits 0.
 
-Carried so far: the eight new tables' subjects, their three dossiers, every new code in `SYMPTOMS.md`,
-both routers' reach, `draft_from_cpic(definitions=)`, `draft_from_supplement`'s long-class shape,
-`enrich_module`'s withheld rsIDs, and the panel reference example. Owed: the rows the ledger marks, chiefly
-tests for the four tool-surface changes, `SpeciesDeclarationError` (RM742), the literature pass's new
-reach (RM670, RM770, RM774) in `find-evidence/references/SUPPLEMENTARY.md`, and the `module-refresh` lines
-RM745 and RM751 want.
+Carried: every heading and id of the note at `6513ab5a`, review round 1 (RM775 to RM784, RM786 to RM790)
+included; the ledger exits 0 there.
 
-**The cut moves the note.** Upstream expects to cut about 2027-01-03 and not before 2026-12-31 03:00 CET;
-seven defects known at `b8c9944e` are fixed before it (do not report them, and publish nothing enriched
-with that build), and review round 1 filed RM775 to RM780 against the trait tables after it. Re-read the
-note at the tag the lock installs, diff it against the preview, and move the ledger's `Read at:` to that
-tag before claiming the adoption.
+**Owed at the cut.** Upstream expects it about 2027-01-03 and not before 2026-12-31 03:00 CET. Read the
+note at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that tag,
+and raise the floors on a branch cut from `main`, without the git sources and the override. Publish
+nothing enriched with a preview build.
 
 ---
 

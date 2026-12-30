@@ -464,6 +464,13 @@ cannot read it as agreement and strict refuses the unsettled spelling. Re-derive
 `refresh_sidecar(sidecar="resolution")`, then compile; a length edit later needs a fresh verdict too.
 Spelled-out insertions keep their keys.
 
+**A strict compile refuses a coordinate disagreement after an `alts` edit** (0.16, RM747, RM783)
+Since 0.16 a `same_event` verdict records the ALTs that each agreed on their own, spelled ones too, and
+every row at that coordinate shares it. A row stating no ALT, or at least one recorded ALT, is covered;
+removing the last recorded one leaves the row unjudged, and `strict` refuses it. Re-derive with
+`refresh_sidecar(sidecar="resolution")`, reference available, then compile. A fresh verdict may still
+disagree: then the edit, or the coordinate, is what to read again.
+
 ## Validation and compile
 
 **`haplotype_site_without_ref`: `haplotypes.csv: <gene>: N site(s) with null ref (<reason>) — haplotypes that omit each site lack a reference base in the artifact`** (0.13)
@@ -1043,7 +1050,8 @@ looks orphaned may simply be keyed against the wrong one of the two.
 **`sv_extent_start_outside_range`, `sv_extent_start_contradicts_variant`, `sv_extent_chrom_contradicts_variant`: `sv_extents.csv <row>: its start … is no start of the variant its rsid names`** (0.15)
 Errors (RM688) on a row matched by rsID whose start range holds no start of its variant row, or whose lone
 `start` or lone `chrom` is not that variant's. Correct the cell or leave it empty; two extent rows for one
-variant row's allele, one by rsID and one by position, are `duplicate_row_key`. The `sv_extents` dossier.
+variant row's allele, one by rsID and one by position, are `duplicate_row_key` — since 0.16 for a
+`haplotypes.csv` allele as well (RM784). The `sv_extents` dossier.
 
 **`logo_unreadable`: `<name> could not be read: …`** (0.16)
 An **error** (RM768), raised before anything is written, in both `validate` and `compile`: the selected
@@ -1063,9 +1071,9 @@ A warning (RM648, RM763) on `heritability.csv` or `condition_facts.csv`: a row's
 `category` on any of the module's annotation rows, so the fact describes a report section that does not
 exist and will print nowhere. It is a **spelling check** — fix the cell to the section's own spelling.
 The check is skipped entirely when a category-bearing table could not be read, so a green run here is not
-evidence when another table is broken. **One case where the advice cannot be followed**: a module whose
-tables carry no `category` column at all has no spelling to match, and every fact row draws the warning
-with nothing to correct; upstream has filed that as a defect to settle before the 0.16 cut (`RM778`).
+evidence when another table is broken. It is skipped too when the module has no row in any table that
+can carry a `category` (RM778), so silence on an ancestry panel is not a match. Where such
+rows exist with every `category` empty, the warning is right: name the section on the rows first.
 The `heritability` and `condition_facts` dossiers.
 
 **`condition_source_missing`: `condition_facts.csv: N source(s) lack an annotation row in licensing.csv`** (0.16)
@@ -1078,6 +1086,15 @@ the figure. Add the `annotation` row with the source's real terms.
 A warning (RM763): the `annotation` row exists but its `commercial_use` is unstated, so nothing knows
 whether the figure may be distributed. It is a warning because only a human can settle it — read the
 source's terms and fill the cell before distribution rather than filtering the message.
+
+**A file of your own named `heritability.csv`, `condition_facts.csv` or `ancestry_*.csv` is refused** (0.16, RM776)
+0.16 reads `heritability.csv`, `condition_facts.csv`, `ancestry_markers.csv`, `ancestry_groups.csv`,
+`ancestry_parameters.csv`, `ancestry_loadings.csv`, `ancestry_axes.csv` and `ancestry_people.csv` as
+tables. A private working file under one of these names passed 0.15 with a notice that it was not
+carried; 0.16 reads it and refuses columns it does not know. The rows are not at fault: rename the file,
+or convert it to the table's columns if it holds what the table is for. **The other way round**, a 0.15
+compiler (an older registry's too) compiles a module *without* these tables and says so only in an info
+line, so check `registry_health(target=…)` before publishing one that carries them.
 
 **The `ancestry_*` codes: a reference panel the compiler will not accept** (0.16)
 All errors (RM761, RM762), on the six files the [ancestry panel dossier](../../module-tables/references/ancestry_markers.md) covers. Read them in three groups.
@@ -1101,7 +1118,9 @@ panel. **`ancestry_half_known_count`** — leave the same members empty in both 
 **`ancestry_count_above_number`** — a count exceeds its called alleles. **`ancestry_number_above_people`**
 — called alleles above twice a group's `n_people`, usually a column pasted from another group or release.
 **`ancestry_repeated_position`** — two rows at one `chrom` and `start`; keep one `alt` per position, or
-two rows would count an absent site as reference twice. **`ancestry_alleles_disagree`** — the loadings and
+two rows would count an absent site as reference twice. **`ancestry_site_allele`** — `ref` or `alt` is
+symbolic, or the two are the same once case is ignored; spell an indel out, or leave the site out of the
+panel. **`ancestry_alleles_disagree`** — the loadings and
 the markers name different `ref` or `alt` at one site, so one half was read against the other strand.
 **`ancestry_axis_not_unit`** — with `ancestry_people.csv` the loadings and the people are two factors of
 one decomposition, so each axis's squares sum to 1: rows are missing or an axis was scaled otherwise, and

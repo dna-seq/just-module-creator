@@ -48,10 +48,9 @@ reader to supply it.
   (when a database first saw it). **Neither age reading can be inferred from the other** — a row states
   which one the source published. Read the live vocabulary rather than this sentence.
 - **`statistic` goes with an age kind and with nothing else.** An age is a `mean` or a `median`; a
-  prevalence is neither. As this is written the model requires it on *every* age row, including one
-  that reports no central figure at all, which upstream has filed as a defect to settle before the
-  0.16 cut (`RM775`) — so ask `table_requirements("condition_facts.csv")` rather than taking the
-  strength of the rule from this line.
+  prevalence is neither. It is required once an age row has a `value` and optional without one: two
+  printed ends have no middle to name (RM775). Copy the one the paper names, since the two differ
+  wherever a distribution is skewed, as most ages at diagnosis are.
 - **The unit is the source's and nothing converts it.** `unit` is `years` for an age — required there,
   and refused everywhere else — and otherwise `percent`, `per_1000`, `per_10000` or `per_100000`. The
   model refuses a value above the scale's full share.
@@ -63,7 +62,8 @@ reader to supply it.
   consumer draws both ends. Any other interval needs its central value.
 - **`status` governs whether a figure may be present at all**, as on the twin table: `estimated` for a
   reported figure including a measured zero, otherwise the reason for its absence. Here `withheld` is
-  legitimate — it is what a source says when it suppresses a small count.
+  legitimate — it is what a source says when it suppresses a small count, so the row must say which
+  source did, by `source` or by citation (RM777).
 - **A figure needs provenance: a `source`, or a citation.** `source` names a dataset in
   `licensing.csv`; `pmid`/`doi` cite a paper. The compiler refuses `condition_source_missing` when a
   named `source` has no `annotation`-layer row in the licence table, because **only annotation terms
@@ -73,7 +73,8 @@ reader to supply it.
 - **`trait_match` is required whenever `trait` is set**, and it is a judgement: `same`, `broader`,
   `narrower` or `close` says how the source's condition compares with the section's. A registry-wide
   figure for "all dementias" under a section about one subtype is `broader`, and saying so is what
-  stops a reader reading it as the subtype's own rate.
+  stops a reader reading it as the subtype's own rate. Without a `trait`, only `same` may stand: any
+  other answer has nothing to compare with the section, and is refused (RM777).
 - **`sex`, `age_min` and `age_max` are the stratum**, all in the key. A figure not split by sex leaves
   `sex` empty; an open-ended band leaves its bound empty.
 - **`category` is the report section**, matched against the module's annotation rows exactly as on the

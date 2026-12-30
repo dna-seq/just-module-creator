@@ -273,6 +273,6 @@ typeCheckingMode = "basic"
 
 # 0.16 preview (throwaway branch, never main): the three tiers at just-dna-compiler's branch 0.16.
 [tool.uv.sources]
-just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "schema" }
-just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "compiler" }
-just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "enricher" }
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "enricher" }

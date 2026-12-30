@@ -230,6 +230,13 @@ citation(s) no study or bin in this module cites … left out of the artifact, a
   reason). A workbook carrying a DTD or an entity declaration is reported as an *unreadable file*, and
   **a quote missed in one stays unsettled** rather than counting as not found (RM770). Read the two
   apart: a wider search makes a miss mean more, and an unreadable member makes it mean nothing.
+  An image file in the store that the article does not name as a figure also keeps a miss open (RM787).
+
+  **A complete search still has places it does not look and does not name** (RM800, upstream's, placed
+  in 0.17): a workbook's cell comments, text boxes, images, charts and embedded files, and files
+  attached to a PDF. A table printed as a picture inside a PDF page is outside it too, and stays so.
+  So `quotes_found` 0 beside `supplement` is strong evidence, not proof: before calling a quote wrong,
+  open the file it was taken from.
   **Repeating a pinned search needs a re-derive** (`literature --rederive`; here
   `refresh_sidecar(sidecar="literature")`), because a row already answered is never asked again.
 - **`license`** — stored **verbatim** as Europe PMC spells it (`cc by`, `cc by-nc`, `cc by-nc-nd`,

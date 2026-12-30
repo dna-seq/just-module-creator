@@ -1,11 +1,11 @@
 # Integration ledger: just-dna 0.16
 
-Read at: `b8c9944e`
+Read at: `6513ab5a`
 
-Source: `git -C /sources/just-dna-compiler show b8c9944e:docs/INTEGRATION_0_16.md` (235 lines), titled
+Source: `git -C /sources/just-dna-compiler show 6513ab5a:docs/INTEGRATION_0_16.md` (290 lines), titled
 "Integrating 0.16 — what changed against the 0.15 surfaces". **This is a preview, not a tag**: 0.16 is not cut
 (expected about 2027-01-03, never before 2026-12-31 03:00 CET), the note says of itself that a section can still
-change, and `b8c9944e` is the head of upstream's `0.16` branch as of 2026-12-30 04:50 CET. The ledger is read at a
+change, and `6513ab5a` is the head of upstream's `0.16` branch as of 2026-12-30 08:00 CET (first read at `b8c9944e`, 04:50). The ledger is read at a
 commit for that reason, and **`Read at:` moves to the tag the lock installs before any release says "adopted"**.
 
 Lock on branch `build/adopt-0.16`: format 0.16.0, compiler 0.16.0, enricher 0.15.3 (upstream moves the enricher at
@@ -23,10 +23,8 @@ because upstream moves the enricher only at the cut. The full suite on `0a6a0f2f
 failed**, that one. It is not to be loosened: the cut makes the enricher 0.16.0, the pin becomes `>=0.16.0,<0.17`
 and the test goes green by itself. A second red here would be a real one.
 
-**Seven defects are known at this commit and fixed before the cut** (the liaison, 656574461): none is to be
-reported upstream, and no module enriched with this build is to be published. Review round 1, after the commit this
-ledger reads, filed `RM775` to `RM780` against the two trait tables; two of our own pages say so where they describe
-the behaviour those items change.
+**No module enriched with this build is to be published** (the liaison, 656574461): it is a preview, and
+upstream's review rounds still move what the enricher writes.
 
 | item (doc heading or id, quoted short) | concerns us? | evidence in our tree | note |
 |---|---|---|---|
@@ -64,13 +62,23 @@ the behaviour those items change.
 | RM750: `table_checks.SILENT_PAIR_PHRASE` | yes | SYMPTOMS.md (the paragraph under the two diplotype ambiguity entries) | carried: the phrases are used only of conflicting groups now, codes and counts unmoved, so a message that used to say the rows disagree may now say they do not |
 | RM761, RM762: the six `ancestry_panel` row models; the compiler's pairings; `subjects.names_module_sites` | yes | tools/authoring.py `_SUBJECTS` (six subjects); skills/module-tables/references/ancestry_markers.md; tests/test_skills.py `_COVERED_INSIDE`; module-tables/GUIDE.md; create-module and module-101; assets/reference_examples/gnomad_ancestry_panel/ | carried |
 | RM761: `reference_examples/gnomad_ancestry_panel/` is the worked example | yes | assets/reference_examples/gnomad_ancestry_panel/ (copied from upstream's branch in `0d106260`); its README states the site-selection rule | carried: measured by hand on the branch — validates strict, compiles, verifies, reverses, compares `same` |
+| RM781: `ancestry_site_allele` refuses a marker or loading whose `ref` and `alt` are not distinct A/C/G/T sequences | yes | ancestry_markers.md ("Both alleles are plain sequences that differ"); SYMPTOMS.md (the `ancestry_*` entry) | carried: probed on the installed format, where `*` and `N` meet the shared allele rule first and carry no code |
+| RM782: a reader multiplies the placed genome's coordinate by its axis's `correction` | yes | ancestry_markers.md (`correction`) | carried on our half: copy it, never fold it into another number. The multiplication is a consumer's |
 | "Behaviour changes" | yes | rows below | item by item |
+| New CSV names (RM776): a private file under one of the eight names is refused; "Publishing with 0.15" compiles without the tables | yes | SYMPTOMS.md ("A file of your own named ...") | carried: probed, an unknown-column `heritability.csv` in `hfe` is refused by name |
+| Field meanings (RM780); `reported_range` without a middle (RM771) | yes | condition_facts.md, heritability.md | carried: the members' meanings are in the descriptions `describe_table` passes through, the range rule in the dossier |
+| RM775: only a central age needs a `statistic` | yes | condition_facts.md (`statistic`) | carried: the hedge written at `b8c9944e` is gone; probed both ways |
+| RM777: `trait_match` other than `same` needs a `trait`; a withheld count needs its source | yes | condition_facts.md (`trait_match`, `status`) | carried: probed |
+| RM778: section names are checked only where an annotation table can use them | yes | SYMPTOMS.md (`trait_category_unused`) | carried: the hedge is gone; probed on `hfe` (warns) and on the panel example (silent) |
+| RM779: both tables store negative zero as zero | no | n/a | not ours: upstream's canonical form, and nothing of ours hashes a cell |
 | RM674: multi-ALT mirrors, the ClinPGx drafter skips witnessed swapped carriers, rs746071566 | yes | SYMPTOMS.md (`unplaced_mirrored_genotype`, its 0.16 paragraph); skills/module-tables/references/pharm_variants.md | carried: several resolution rows from one check, an append that retracts nothing, and a unique positional fill that can become ambiguous |
 | RM744: coordinate queries skip and count off-primary GRCh38 loci | yes | SYMPTOMS.md (`resolution_off_primary`, 0.15); `refresh_sidecar(sidecar="resolution")` | carried: the 0.16 half is "check previously generated sidecars before publishing", which the refresh route already is |
 | RM745: recheck animal rsID placements with `enrich --rederive`; a failed reference read gives no verdict | yes | skills/module-enrich/GUIDE.md ("Re-check an animal module's placements after 0.16") | carried: `refresh_sidecar(sidecar="resolution")` is the route, no verdict is not a negative, and a resolved rsID may still have a withheld locus |
 | RM755: `draft --no-definitions` / `--definitions`; `draft_gene(..., definitions=)` | yes | tools/passes.py `draft_from_cpic(definitions=)` and its docstring (CC0 curation alone, or a refusal rather than a silent omission) | carried in `0d106260`; tests/test_upstream_0_16.py (all three states, `None` handed over as `None`) |
-| RM747: verdicts bind every supplied ALT in `judged_coordinate`; reordering keeps the verdict | yes | SYMPTOMS.md ("A strict compile refuses a symbolic deletion's spelling on a module enriched with 0.14.4") | carried: the 0.15 entry is the route, and a changed ALT list is the same repair |
+| RM747, RM783: a `same_event` verdict records the ALTs that agree individually; a row with none, or with one in common, is covered | yes | SYMPTOMS.md ("A strict compile refuses a coordinate disagreement after an `alts` edit", beside the 0.14.4 entry) | carried: `refresh_sidecar(sidecar="resolution")` is the route |
 | RM751: `sv_extents.csv` can describe a symbolic `haplotypes.csv` allele; `sv_extent_describes_nothing` names both tables | yes | sv_extents.md ("a companion, never a lead table"); SYMPTOMS.md (`sv_extent_describes_nothing`) | carried: both now name either table, and the consumer's join is upstream's |
+| RM784: an extent keeps its `variants.csv` key and position; two extents for one haplotype allele are `duplicate_row_key` | yes | sv_extents.md (the two joins, `duplicate_row_key`); SYMPTOMS.md (the `sv_extent_*` errors) | carried: the dossier's join on `variant_key` for both tables was the preview's and is corrected |
+| RM786: `other_assembly` only when no locus survives on the module's assembly | yes | skills/module-enrich/GUIDE.md (the withheld reasons) | carried |
 | RM748: `spec_tables` raises `SpecError` on a missing, unreadable or invalid `module_spec.yaml` | yes | tools/authoring.py `trace_module` (the guard, naming RM748) and `module_signature`; tools/research.py `registry_is_published`; tests/test_pipeline.py | carried: the one unguarded caller the liaison's probe found is guarded |
 | RM750: the two diplotype texts say "different conclusions" only of conflicting groups | yes | as the `SILENT_PAIR_PHRASE` row | carried there |
 | RM752: `sv_call_verdict` matches a duplication from 0.6 | yes | sv_extents.md | carried |
@@ -84,29 +92,27 @@ the behaviour those items change.
 | RM767: unsigned HTTPS to `pmc-oa-opendata.s3.amazonaws.com`; every version of an open article's supplements; a separate 60-second PDF limit | partly | literature.md (the same paragraph) | carried on our half: coverage names the versions and tells an absent article from a failed listing. The behaviour is upstream's pass, carried by the lock, and the egress allowance is a deployment's |
 | RM670: the supplements extra searches Word `.docx`, including text split across runs | yes | literature.md (the same paragraph), naming `refresh_sidecar(sidecar="literature")` as the re-derive | carried |
 | RM774: the literature pass searches one level of publisher archives; coverage can name `ARCHIVE/MEMBER` | yes | literature.md (the same paragraph), with the 200-file limit and both PDF clocks across all archives of one article | carried |
+| RM787, RM788, RM789: a store image leaves a miss open unless JATS names it a figure; inline supplements, tar directories, a stale worksheet range | yes | literature.md (the `quote_source` bullet) | carried: the first changes what a miss means; the other three are repairs a re-derive picks up, by the route already named there |
+| RM790: a script running the literature pass needs `if __name__ == "__main__":` | yes | server.py (its guard; the console script's own); launch.py | carried: the server is started only under a guard, so a child process that imports the main module again starts nothing |
 | "Corrected derivations" | yes | rows below | item by item |
 | RM674: `enrich --rederive` with witness snapshots, then recompile, to replace whole-locus verdicts at mirrored indels | yes | as the RM674 row above | carried there |
+| RM783: `enrich --rederive` and recompile to replace earlier 0.16 verdicts | no | n/a | not ours: only a module enriched by a 0.16 preview build holds one, and this branch publishes none |
 | `manifest.stats` tier maps: a module with no variant row and no gene-bearing table now carries every tier at zero | yes | skills/module-tables/GUIDE.md and skills/module-101/GUIDE.md (`manifest.stats` is written at compile time) | carried: a reader of ours that treated an absent key as zero sees no difference, and the panel example is exactly the module that found it |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | Score readers (RM653): skip `statistic=auc` when placing people; read it as discrimination | yes | score_references.md | carried |
 | Publishers (RM747): upgrade the compiler before refreshing verdicts with the 0.16 enricher | yes | pyproject.toml floors move the trio together on the branch | carried: our floors cannot admit a 0.15 compiler beside a 0.16 enricher |
-| Structural call readers (RM751): join `sv_extents.parquet` to `haplotypes.parquet` | no | n/a | not ours: a consumer's join; we read no sample |
+| Structural call readers (RM751, RM784): join `sv_extents.parquet` to `haplotypes.parquet` | no | n/a | not ours: a consumer's join; we read no sample |
 | Report readers: display `heritability.parquet` and `condition_facts.parquet` by section; respect the unit; a `reported_range` with no `value` draws two ends | partly | condition_facts.md (the `reported_range` rule, stated for the author); just-dna-lite owns the report | carried on our half: the authoring rule is the dossier's, the drawing is -lite's |
 | Discovery and registry readers (RM761, RM762): accept either panel table as a lead table | yes | ancestry_markers.md ("a lead table with no `variants.csv`"); the routers | carried on our half; the registry's index is its own |
 | Manifest readers should upgrade format before reading the new warning code (RM741) | yes | pyproject.toml floors | carried |
 | Publishers should check the species and remove stale human rows before distributing an animal module | yes | SYMPTOMS.md (`derived_rows_of_another_species`) | carried |
 | Enricher callers should handle `SpeciesDeclarationError` (RM742) and `SpeciesMismatch` on direct HLA checks (RM743) | yes | species.py `_species_refusal` finds either, one walk, through causes and groups; `declines` wraps every tool | carried: the two are unrelated types, so neither shadows the other, and the test pins that |
-| "3. Known issues" — none yet; INTEGRATION_0_15 § 3's RM748 and RM750 are fixed on this branch | yes | the RM748 and RM750 rows above | carried: RM748 is guarded here, RM750 is the one owed wording |
+| "3. Known issues": RM748 and RM750 are fixed on this branch | yes | the RM748 and RM750 rows above | carried there |
+| Known issue RM800 (placed in 0.17): supplement searches skip comments, text boxes, images, charts, embedded and attached files without naming them; a table printed as an image is outside the search | yes | literature.md ("A complete search still has places it does not look") | carried: it limits what `quotes_found` 0 beside `supplement` may be read as |
 
-## What this ledger does not yet account for
+## What the cut still owes
 
-Upstream's note moves until the cut, so two things are deliberately outside the table above and are
-`RM188`'s to close when the tag exists:
-
-- **`ancestry_site_allele`**, a code the liaison says lands before the cut and which the installed
-  vocabularies do not carry: it owes a `SYMPTOMS.md` entry beside the other `ancestry_` codes.
-- **`RM775` to `RM780`**, review round 1's six items against the trait tables, filed after `b8c9944e`.
-  Two of them contradict text we have already written, and both pages say so in place (`RM775` on
-  `statistic`, `RM778` on `trait_category_unused`). Re-read all six at the cut: the others touch
-  `trait_match` beside an empty `trait`, a negative zero's round trip, the two file names 0.16 claims,
-  and closed members defined only in upstream's proposal.
+Every heading and id of the note at `6513ab5a` is accounted for above. `RM188` closes the rest when the
+tag exists: read the note at the tag the lock installs, diff it against `6513ab5a`, add a row for whatever
+moved, and move `Read at:`. Review round 1 landed between `b8c9944e` and `6513ab5a` and was carried on
+2026-12-30; a second round may follow.

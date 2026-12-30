@@ -37,7 +37,8 @@ assembly (or could not be read), which then stays unplaced and `strict` refuses.
 reason is in the answer** (RM731): `enrich_module` returns `withheld_rsids` and
 `partially_withheld_rsids`, each keyed by upstream's reason — `ref_mismatch` means the assembly and
 Ensembl disagree about the base, `ref_unreadable` only that the base could not be read, so a re-run may
-yet place it. **Read `partially_withheld_rsids` even on a fully resolved run**: those rsIDs got a row
+yet place it, and `other_assembly` that Ensembl maps the rsID on another build and nowhere on this one
+(so it is never among the partial ones, RM786). **Read `partially_withheld_rsids` even on a fully resolved run**: those rsIDs got a row
 from another placement and so are *not* in `unresolved`. Evidence stays the author's.
 
 - **Re-check an animal module's placements after 0.16** (RM745). Multi-base substitutions are tested

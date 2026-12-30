@@ -19,9 +19,11 @@ It is **a companion, never a lead table**: an extent nothing in the module carri
 `sv_extent_describes_nothing`. Through 0.15 it could describe `variants.csv` rows only (upstream's
 stated residual there); **since 0.16 it may also describe a symbolic allele of `haplotypes.csv`**
 (RM751), and that refusal now names both tables. The existing range, chromosome and duplicate checks
-cover those rows too, and neither the parquet's columns nor `sv_call_verdict` changed. A consumer
-joins the two by non-null `variant_key` and case-folded `allele`, and several definitions may share
-one extent. A consumer matches a sample's structural call to the allele through upstream's
+cover those rows too, and neither the parquet's columns nor `sv_call_verdict` changed. **The two
+tables are joined differently** (RM784): a `weights.parquet` row by non-null `variant_key`, a
+haplotype by `variant_chrom` and `variant_start`, never by the key, each with the case-folded
+`allele`. When a variant row and a haplotype share an rsID, the variant row supplies the extent's key
+and position. Several definitions may share one extent. A consumer matches a sample's structural call to the allele through upstream's
 `sv_extents.sv_call_verdict`, passing this row when one exists; without a row the default overlap rule
 decides (reciprocal overlap for deletions, start distance and size similarity for insertions). **Since
 0.16 a duplication matches from a reciprocal overlap of 0.6** (`SV_DUPLICATION_OVERLAP_MATCH`, RM752),
@@ -49,16 +51,17 @@ Rows are written at [`module-curate`](../../module-curate/GUIDE.md), from the pa
 ## What an edit moves
 
 The table enters `content_signature` and compiles to `sv_extents.parquet`, which adds `variant_key`,
-`variant_chrom` and `variant_start` (empty when the extent describes several rows or none). A module
+`variant_chrom` and `variant_start` (empty when the extent describes several sites or none). A module
 with no `sv_extents.csv` keeps both digests. A plugin or registry on 0.14 drops the table: publish a
 module carrying it only from 0.15 on.
 
 ## Symptoms
 
-- **`sv_extent_describes_nothing`** (warning): no `variants.csv` row carries this allele at this key.
-  Check the allele's length and the variant's key against the variant row.
-- **`duplicate_row_key`**: two extent rows describe one variant row's allele, one by rsID and one by
-  position. Keep one.
+- **`sv_extent_describes_nothing`** (warning): no `variants.csv` or `haplotypes.csv` row carries this
+  allele at this key. Check the allele's length and the key against the row it should describe.
+- **`duplicate_row_key`**: two extent rows describe one allele, one by rsID and one by position, so
+  they state two tolerances for it. Keep one. For a haplotype's allele this is new in 0.16 (RM784):
+  0.15 compiled the pair with `sv_extent_describes_nothing`.
 - **`sv_extent_start_outside_range`, `sv_extent_start_contradicts_variant`,
   `sv_extent_chrom_contradicts_variant`** (errors): a row matched by rsID whose start range, lone
   `start` or lone `chrom` disagrees with its variant row. Fix whichever side the paper contradicts.

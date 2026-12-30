@@ -14,9 +14,9 @@ constraints = [
     { name = "polars", specifier = "<2" },
 ]
 overrides = [
-    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
-    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
-    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
+    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
+    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
 ]
 
 [[package]]
@@ -1001,7 +1001,7 @@ wheels = [
 [[package]]
 name = "just-dna-compiler"
 version = "0.16.0"
-source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58#6513ab5aed7fe984dc3f83ae88b319477e8e8b58" }
 dependencies = [
     { name = "just-dna-format" },
     { name = "polars" },
@@ -1012,7 +1012,7 @@ dependencies = [
 [[package]]
 name = "just-dna-enricher"
 version = "0.15.3"
-source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58#6513ab5aed7fe984dc3f83ae88b319477e8e8b58" }
 dependencies = [
     { name = "duckdb" },
     { name = "ga4gh-vrs" },
@@ -1039,7 +1039,7 @@ supplements = [
 [[package]]
 name = "just-dna-format"
 version = "0.16.0"
-source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58#6513ab5aed7fe984dc3f83ae88b319477e8e8b58" }
 dependencies = [
     { name = "cryptography" },
     { name = "pydantic" },
@@ -1117,9 +1117,9 @@ requires-dist = [
     { name = "fastmcp", extras = ["tasks"], specifier = ">=4.2.5,<5" },
     { name = "filelock", specifier = ">=4.0.4" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
-    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
-    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
+    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
+    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=6513ab5aed7fe984dc3f83ae88b319477e8e8b58" },
     { name = "just-dna-registry", specifier = ">=0.45.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "platformdirs", specifier = ">=4.12.0" },
