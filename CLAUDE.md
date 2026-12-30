@@ -961,7 +961,10 @@ answers a question over a number written here.*
   the four `antonkulaga/*` modules — one title per PMID, so `quotes_found` would report full coverage
   while witnessing nothing (`S54`). **No public version carries one**: just-dna-curation compared every
   quote of all 338 public versions with its PubMed title on 2026-12-30 and found none; which copy was
-  measured on 2026-08-20 is unrecorded, so never call these rows published. The calibration case for any rule that refuses instead of attributing.
+  measured on 2026-08-20 is unrecorded, so never call these rows published. **Where they came from**
+  (Anton, relayed by just-dna-curation's lead, 2026-12-30): a very old version, made when human-curated
+  modules without quotes were moved into the format; migration history, not how modules are curated
+  now. Never cite them as a curation failure (he asked they be left out of the Catalyst proposal). The calibration case for any rule that refuses instead of attributing.
 - **Benchmark isolation**: `CLAUDE.md`, the memory index and skills reach a subagent unasked — check an
   isolation clause against all of them, ban **listing** as well as reading, and verify from the
   transcript's `tool_use` blocks, not the self-report. Runbook: `docs/BENCHMARKING.md`.
