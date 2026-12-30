@@ -17,8 +17,8 @@ from typing import Any
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
-from just_dna_enricher.pass_species import SpeciesMismatch
-from just_dna_format.spelling import ASSEMBLIES
+from just_dna_enricher.pass_species import SpeciesDeclarationError, SpeciesMismatch
+from just_dna_format.spelling import ASSEMBLIES, module_taxon
 
 HUMAN = 9606
 #: The build a human module defaults to: the one the format's own spec template writes.
@@ -58,7 +58,11 @@ def resolve(species: int | None, genome_build: str | None) -> SpeciesChoice:
         return SpeciesChoice(HUMAN, HUMAN_DEFAULT_BUILD, defaulted=True)
     if species is None:
         assert genome_build is not None
-        return SpeciesChoice(ASSEMBLIES[genome_build].taxon, genome_build, defaulted=False)
+        # `module_taxon(None, build)` is how upstream's own species gate reads a build's taxon
+        # (enricher 0.16, RM742), so our refusal and its refusal cannot drift apart.
+        build_taxon = module_taxon(None, genome_build)
+        assert build_taxon is not None  # genome_build is in ASSEMBLIES, checked above
+        return SpeciesChoice(build_taxon, genome_build, defaulted=False)
     if genome_build is None:
         if species == HUMAN:
             return SpeciesChoice(HUMAN, HUMAN_DEFAULT_BUILD, defaulted=False)
@@ -73,7 +77,7 @@ def resolve(species: int | None, genome_build: str | None) -> SpeciesChoice:
                 "cannot be checked; ask the format to add one."
             )
         )
-    taxon = ASSEMBLIES[genome_build].taxon
+    taxon = module_taxon(None, genome_build)
     if taxon != species:
         raise SpeciesError(
             f"{genome_build} is a build of taxon {taxon}, not {species}. "
@@ -107,8 +111,17 @@ def stamp(spec_text: str, choice: SpeciesChoice) -> str:
     return text
 
 
-def _species_mismatch(exc: BaseException | None) -> SpeciesMismatch | None:
-    """The `SpeciesMismatch` behind an exception: itself, its causes, or inside a group."""
+def _species_refusal(
+    exc: BaseException | None,
+) -> SpeciesMismatch | SpeciesDeclarationError | None:
+    """The species refusal behind an exception: itself, its causes, or inside a group.
+
+    Two unrelated types, searched in one walk because a caller handles them in one place.
+    `SpeciesMismatch` is a coverage decline (the module is fine, this source cannot serve it);
+    `SpeciesDeclarationError` (enricher 0.16, RM742) is the spec contradicting itself, which stops
+    even a run that would survive a decline. Neither is a subclass of the other, so the order of
+    the `isinstance` test below carries no risk of one shadowing the other.
+    """
     pending: list[BaseException] = [exc] if exc is not None else []
     seen: set[int] = set()
     while pending:
@@ -116,7 +129,7 @@ def _species_mismatch(exc: BaseException | None) -> SpeciesMismatch | None:
         if id(current) in seen:
             continue
         seen.add(id(current))
-        if isinstance(current, SpeciesMismatch):
+        if isinstance(current, (SpeciesMismatch, SpeciesDeclarationError)):
             return current
         if isinstance(current, BaseExceptionGroup):
             pending.extend(current.exceptions)
@@ -150,6 +163,28 @@ def declined_message(tool: str, mismatch: SpeciesMismatch) -> str:
     )
 
 
+def _refusal_message(tool: str, refusal: SpeciesMismatch | SpeciesDeclarationError) -> str:
+    """The sentence for whichever of the two refusals was raised."""
+    if isinstance(refusal, SpeciesDeclarationError):
+        return contradiction_message(tool, refusal)
+    return declined_message(tool, refusal)
+
+
+def contradiction_message(tool: str, error: SpeciesDeclarationError) -> str:
+    """What an unreadable or self-contradicting species declaration tells the agent.
+
+    Not a decline: nothing about this module can be enriched until the spec is corrected, so the
+    advice is never "skip this step". Upstream's own sentence names the two cells and the taxon it
+    read from the build (enricher 0.16, RM742); it is passed through rather than restated.
+    """
+    return (
+        f"{tool} did nothing and wrote nothing: this module's species declaration cannot be read "
+        f"as it stands. {error} Correct `species` or `genome_build` in `module_spec.yaml` so the "
+        "two name one taxon (the author's declaration, logged through `record_override`), then "
+        "run the step again. Every pass is stopped by this, not just this one."
+    )
+
+
 def declines(fn: Callable[..., Any]) -> Callable[..., Any]:
     """`fn`, with a pass's species refusal (enricher RM667) said as one plain sentence.
 
@@ -166,10 +201,10 @@ def declines(fn: Callable[..., Any]) -> Callable[..., Any]:
             try:
                 return await fn(*args, **kwargs)
             except Exception as exc:
-                mismatch = _species_mismatch(exc)
-                if mismatch is None:
+                refusal = _species_refusal(exc)
+                if refusal is None:
                     raise
-                raise ToolError(declined_message(fn.__name__, mismatch)) from exc
+                raise ToolError(_refusal_message(fn.__name__, refusal)) from exc
 
         return wrapped_async
 
@@ -178,10 +213,10 @@ def declines(fn: Callable[..., Any]) -> Callable[..., Any]:
         try:
             return fn(*args, **kwargs)
         except Exception as exc:
-            mismatch = _species_mismatch(exc)
-            if mismatch is None:
+            refusal = _species_refusal(exc)
+            if refusal is None:
                 raise
-            raise ToolError(declined_message(fn.__name__, mismatch)) from exc
+            raise ToolError(_refusal_message(fn.__name__, refusal)) from exc
 
     return wrapped
 

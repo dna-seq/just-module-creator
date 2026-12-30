@@ -16,6 +16,13 @@ trio to upstream's branch by git source and carries `[tool.uv] override-dependen
 States: carried (where it lives), not ours (whose, why), or owed (what is missing; each names `RM188`, the roadmap
 item that builds the rest of this adoption).
 
+**One test is red on this branch, and it is the preview saying so.**
+`test_the_contract_libraries_are_pinned_to_one_minor_any_patch` requires the three contract libraries to sit on one
+minor, each pinned across exactly one; here the enricher is `>=0.15.3,<0.17` beside format and compiler on 0.16,
+because upstream moves the enricher only at the cut. The full suite on `0a6a0f2f` is **1595 passed, 1 skipped, 1
+failed**, that one. It is not to be loosened: the cut makes the enricher 0.16.0, the pin becomes `>=0.16.0,<0.17`
+and the test goes green by itself. A second red here would be a real one.
+
 **Seven defects are known at this commit and fixed before the cut** (the liaison, 656574461): none is to be
 reported upstream, and no module enriched with this build is to be published. Review round 1, after the commit this
 ledger reads, filed `RM775` to `RM780` against the two trait tables; two of our own pages say so where they describe
@@ -50,7 +57,7 @@ the behaviour those items change.
 | RM648, RM763: `HeritabilityRow`, `ConditionFactRow`, their parquets and authored identity | yes | tools/authoring.py `_SUBJECTS`; heritability.md; condition_facts.md; module-tables/GUIDE.md; the routers | carried |
 | RM773: `condition_kind` gains `period_prevalence` and `age_at_diagnosis` | yes | condition_facts.md (neither age reading can be inferred from the other) | carried |
 | RM764: `manifest.IMAGE_MAGIC`, `compiler.LOG_IMAGE_MAGIC` | yes | logo.md; SYMPTOMS.md | carried: we name neither constant, and read the warning |
-| RM742: `spelling.module_taxon(species, genome_build)` | yes | **NONE FOUND in src/** | owed: RM188 — nothing of ours asks the taxon, and `SpeciesDeclarationError` is unhandled (its own row below) |
+| RM742: `spelling.module_taxon(species, genome_build)` | yes | species.py `resolve` (the build's taxon, as `module_taxon(None, build)`) | carried: upstream's own species gate reads a build's taxon the same way, so our refusal and its refusal cannot drift. `manifest.module_species` stays the answer for a compiled artifact, which this layer does not read |
 | RM741: `spelling.SOURCE_TAXA`, `source_taxa(...)` | yes | SYMPTOMS.md (`derived_rows_of_another_species`) | carried: we read the warning, never the constant |
 | RM752: `SV_DUPLICATION_OVERLAP_MATCH` 0.6, `SV_OVERLAP_MATCH` 0.7 for deletions and inversions | yes | skills/module-tables/references/sv_extents.md | carried: the dossier's "until 0.16" line is replaced, and says a stored `DUP` verdict is recomputed |
 | RM746: `catalog_scores.override_rows(artifact_rows)` | no | n/a | not ours: a consumer's replay of a bound score |
@@ -71,7 +78,7 @@ the behaviour those items change.
 | RM768: an unreadable selected logo stops both commands before output | yes | SYMPTOMS.md (`logo_unreadable`); logo.md | carried |
 | RM770: a workbook with a DTD or entity declaration appears under "unreadable file"; a missed quote stays unsettled | yes | skills/module-tables/references/literature.md (the `quote_source` bullet's 0.16 paragraph) | carried: it belongs with the pass's coverage, not with our four fetch tools, because it decides what a miss means |
 | RM764: `validate` and `compile` warn once on a logo prefix mismatch; bytes and digests unmoved; a refusal at 1.0 | yes | SYMPTOMS.md; logo.md | carried |
-| RM742: human-only passes warn and continue on no verifiable taxon; a conflicting species and assembly stop them | yes | species.py `declined_message` | owed: RM188 — the refusal path is carried, the new warn-and-continue path is not named anywhere of ours |
+| RM742: human-only passes warn and continue on no verifiable taxon; a conflicting species and assembly stop them | yes | species.py `_species_refusal`, `contradiction_message`; tests/test_species.py::test_a_contradictory_species_declaration_is_found_and_is_not_a_decline | carried: a contradiction is said as a correction to make, never as a step to skip, and the message says every pass is stopped by it. A warn-and-continue run raises nothing, so nothing of ours intercepts it |
 | RM741: both modes warn once per derived table with facts outside the module's species; rows intact | yes | SYMPTOMS.md | carried |
 | RM743: direct IPD-IMGT/HLA checks refuse animal modules before reading a reference | yes | species.py (`SpeciesMismatch` through `declined_message`) | carried |
 | RM767: unsigned HTTPS to `pmc-oa-opendata.s3.amazonaws.com`; every version of an open article's supplements; a separate 60-second PDF limit | partly | literature.md (the same paragraph) | carried on our half: coverage names the versions and tells an absent article from a failed listing. The behaviour is upstream's pass, carried by the lock, and the egress allowance is a deployment's |
@@ -88,7 +95,7 @@ the behaviour those items change.
 | Discovery and registry readers (RM761, RM762): accept either panel table as a lead table | yes | ancestry_markers.md ("a lead table with no `variants.csv`"); the routers | carried on our half; the registry's index is its own |
 | Manifest readers should upgrade format before reading the new warning code (RM741) | yes | pyproject.toml floors | carried |
 | Publishers should check the species and remove stale human rows before distributing an animal module | yes | SYMPTOMS.md (`derived_rows_of_another_species`) | carried |
-| Enricher callers should handle `SpeciesDeclarationError` (RM742) and `SpeciesMismatch` on direct HLA checks (RM743) | yes | species.py handles `SpeciesMismatch`; **`SpeciesDeclarationError` is NONE FOUND in src/** | owed: RM188 — a contradictory declaration propagates as an unhandled exception today |
+| Enricher callers should handle `SpeciesDeclarationError` (RM742) and `SpeciesMismatch` on direct HLA checks (RM743) | yes | species.py `_species_refusal` finds either, one walk, through causes and groups; `declines` wraps every tool | carried: the two are unrelated types, so neither shadows the other, and the test pins that |
 | "3. Known issues" — none yet; INTEGRATION_0_15 § 3's RM748 and RM750 are fixed on this branch | yes | the RM748 and RM750 rows above | carried: RM748 is guarded here, RM750 is the one owed wording |
 
 ## What this ledger does not yet account for

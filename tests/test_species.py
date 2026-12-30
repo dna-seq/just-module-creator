@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 import yaml
 from fastmcp.exceptions import ToolError
-from just_dna_enricher.pass_species import SpeciesDecline, SpeciesMismatch
+from just_dna_enricher.pass_species import (
+    SpeciesDeclarationError,
+    SpeciesDecline,
+    SpeciesMismatch,
+)
 from just_dna_format.spec import ModuleSpecConfig
 from just_dna_format.spelling import ASSEMBLIES
 
@@ -154,8 +158,33 @@ def test_a_species_refusal_is_found_inside_a_group_and_a_cause() -> None:
         except ExceptionGroup as group:
             raise RuntimeError("wrapped") from group
     except RuntimeError as outer:
-        assert species._species_mismatch(outer) is mismatch
-    assert species._species_mismatch(RuntimeError("other")) is None
+        assert species._species_refusal(outer) is mismatch
+    assert species._species_refusal(RuntimeError("other")) is None
+
+
+def test_a_contradictory_species_declaration_is_found_and_is_not_a_decline() -> None:
+    """Enricher 0.16 (RM742): a spec whose species and build name two taxa stops every pass.
+
+    The same walk finds it, and the sentence must not tell the author to skip the step: nothing
+    of this module can be enriched until the two cells agree. Neither class descends from the
+    other, so finding one must not depend on the order they are tested in.
+    """
+    error = SpeciesDeclarationError(
+        "module_spec.yaml: species 9606 disagrees with genome_build 'CanFam3.1' (NCBI taxon 9615)."
+    )
+    try:
+        try:
+            raise ExceptionGroup("run", [error])
+        except ExceptionGroup as group:
+            raise RuntimeError("wrapped") from group
+    except RuntimeError as outer:
+        found = species._species_refusal(outer)
+    assert found is error
+    said = species._refusal_message("enrich_module", error)
+    assert said.startswith("enrich_module did nothing and wrote nothing")
+    assert "disagrees with genome_build" in said, "upstream's own sentence is passed through"
+    assert "skip" not in said.lower(), "a contradiction is corrected, never skipped"
+    assert "Every pass is stopped by this" in said
 
 
 @pytest.mark.parametrize("tool", ["enrich_gwas_effects", "enrich_facts"])
