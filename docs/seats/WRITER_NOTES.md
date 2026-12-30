@@ -219,6 +219,11 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   co-author commit. Companion opened round v0.9 (`docs/manuscript/v0.9/`, read at 315d476e): 33.2, 65.1 and 216.4 s,
   title and authors still match ours; read v0.9 from now on. The five desk questions: open, no answer, the paper
   unchanged since they were compared; #1450 needed no update.
+- **Pass 2026-12-30 16:45 CET**: v0.48.71 still newest (0.48.72 and the 0.16 adoption are being built: refresh the
+  record at the tag). No co-author commit; five desk questions open, no answer. Companion v0.9 read at 8fd48b6e: 33.2,
+  65.1, 216.4 s, title, authors hold. It now calls the December run's node "another, slower machine", and does not set
+  the times beside each other; ours gives them as two separate facts, so nothing to change.
+- **Topics followed** (kit D444): the defaults only, this repository's channel and `agent-chat>general chat`.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
 
