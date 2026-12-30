@@ -37,9 +37,22 @@ licence that version does not carry. After the delete, the card describes a vers
 `genome_build`, `license`, `owner` and the README from whichever manifest was published last, while `latest_version`
 is recomputed as the highest non-yanked SemVer. Their reference says the card carries "the newest spec's" prose.
 
-**Not measured:** `genome_build` (both specs are GRCh38), `icon`, `color`; a yank, which moves `latest_version` down by
-the same recomputation; production, where this seat never publishes. Whether publishing a newer version repairs the
-card follows from the code and was not run.
+## 3. A yank leaves the withdrawn version's card behind (01:02 UTC, added after F346 was filed)
+
+A second module, `test-sheep/test_card_after_yank`, published in order, from `yank_0_1_0/` and `yank_0_2_0/`:
+
+| step | listed version | card title | card `license` | that version's own licence |
+|---|---|---|---|---|
+| publish 0.1.0, then 0.2.0 | 0.2.0 | Card probe, newer line | CC0-1.0 | CC0-1.0 |
+| yank 0.2.0 | **0.1.0** | **Card probe, newer line** | **CC0-1.0** | **CC-BY-SA-4.0** |
+
+No odd numbering is needed here: this is the documented answer to a bad publish. A version withdrawn because its
+licence or description was wrong goes on lending both to the version people are sent back to, and in this run the
+card is more permissive than the module. The first row also shows the way back: publishing a higher number rewrites
+the card to match it.
+
+**Not measured:** `genome_build` (every spec is GRCh38), `icon`, `color`; `registry_unyank`; production, where this
+seat never publishes.
 
 ## Reproduce
 
@@ -50,6 +63,7 @@ fixed, the second read still says CC-BY-4.0.
 
 ## Left on the polygon
 
+`test-sheep/test_card_after_yank`, 0.1.0 live and 0.2.0 yanked, with its card wrong;
 `test-sheep/test_card_older_line@0.2.0` (its card still wrong, as the evidence) and
-`test-sheep/test_mt3243_heteroplasmy@0.1.0`, whose publish put its README on that module's card. Both are prefixed on
+`test-sheep/test_mt3243_heteroplasmy@0.1.0`, whose publish put its README on that module's card. All are prefixed on
 both halves, so `purge-test-data` collects them.

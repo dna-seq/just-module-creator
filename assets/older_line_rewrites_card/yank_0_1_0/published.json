@@ -1,0 +1,14 @@
+[
+  {
+    "target": "test",
+    "canonical_id": "test-sheep/test_card_after_yank@0.1.0",
+    "namespace": "test-sheep",
+    "name": "test_card_after_yank",
+    "version": "0.1.0",
+    "owner": "sheep",
+    "artifact_digest": "sha256:cee273a9a16f4a5b21aa5ad591128481d4eeaab43f9c611b6a98044d007da654",
+    "content_signature": "sha256:5d707ea98350875f79025894182c97189dd0f7bf13380ccc5714c0b7b9db3ee9",
+    "registry_url": "https://module-polygon.just-dna.life",
+    "published_at": "2026-12-30T01:02:22+00:00"
+  }
+]

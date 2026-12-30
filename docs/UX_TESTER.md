@@ -199,7 +199,8 @@ was.
 a delete's promise **holds** (an occupied number refused, the deleted one took different rows, read back
 byte-identical). Reading the card afterwards found **F346**: publishing a patch to an older line rewrites the
 card's title, description, licence and README while `latest_version` stays, and deleting the patch does not
-restore it. The registry's, sent to the liaison. **F347** is ours: `409 version_exists` comes back as the bare code.
+restore it. The registry's, sent to the liaison. A **yank** of the newest version does the same (measured 01:02Z, asset section 3): the older version is
+listed under the withdrawn one's title and licence. **F347** is ours: `409 version_exists` came back as the bare code.
 What found F346 was reading the whole card before and after a call whose answer was already green.
 
 **State, 2026-12-29 22:41Z. Nothing is half done, my paths are clean.** This session
@@ -287,10 +288,11 @@ created on production and that this plugin refuses the `test-` namespace.
 1. **On 0.48.72, recheck F344** (`6e128139`: the organisation sentence, `module-publish`'s row) **and F345**
    (`019f149e`: the polygon's refusal names `registry_delete_version`, production's says a yank frees nothing, the
    symptoms row says both). Both are fixed on main, neither released as of 2026-12-30 00:55Z. F345 was tested on
-   the recorded 409 only, so the live polygon refusal is the check. **F347** is with the lead, **F346** with the liaison.
-2. **The next probe is the tester's to pick.** Still unrun: whether a **yank** of the newest version leaves the card
-   describing it (F346's neighbour); a served-bytes read-back of a logo, which no tool of ours performs; an applied
-   rename, which stays **U22**.
+   the recorded 409 only, so the live polygon refusal is the check. **F347** is the lead's (recheck it on the same
+   release), **F346** is filed as registry S53.
+2. **The next probe is the tester's to pick.** Still unrun: a served-bytes read-back of a logo, which no tool of ours
+   performs; an applied rename, which stays **U22**. When the registry answers S53, rerun
+   `assets/older_line_rewrites_card` sections 2 and 3.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
 4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`
@@ -299,7 +301,8 @@ created on production and that this plugin refuses the `test-` namespace.
    collects them — which is the behaviour F344's sentence advises against.
    `test-sheep/test_mt3243_heteroplasmy@0.1.0` was deleted on 2026-12-29 and refilled with other rows on 2026-12-30,
    which put its README on that card; its later versions through 0.2.4 are untouched.
-   `test-sheep/test_card_older_line@0.2.0` stands with its card still wrong, as F346's evidence.
+   `test-sheep/test_card_older_line@0.2.0` and `test-sheep/test_card_after_yank` (0.2.0 yanked) stand with their cards
+   wrong, as F346's evidence.
 
 **What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
 our release: F340's `.jpg` arm was accepted at 20:33 under registry 0.45.1 and refused at 21:05 under
