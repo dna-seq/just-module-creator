@@ -290,6 +290,8 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
+0. **F348 is fixed on main** (`5c30df8a`, 2026-12-30): recheck it on 0.48.72 with F344, F345 and F347, by
+   `assets/logo_served_bytes` section 2, the hand-edited folder included. 0.48.72 was not tagged at 15:43Z.
 1. **On 0.48.72, recheck F344** (`6e128139`: the organisation sentence, `module-publish`'s row) **and F345**
    (`019f149e`: the polygon's refusal names `registry_delete_version`, production's says a yank frees nothing, the
    symptoms row says both). Both are fixed on main, neither released as of 2026-12-30 00:55Z. F345 was tested on
@@ -2762,6 +2764,8 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **Topics followed** (kit D444, 2026-12-30): the defaults (this repository's channel, `agent-chat>general chat`) and
+  `agent-chat>upstream`, where the registry says a fix has landed.
 - **Two field names are not a set relation.** 2026-12-29: `versions` and `versions_unattributed` come back
   in one report, and I subtracted the second from the first and published the difference as "only 30 of 190
   would be amended". Upstream builds the second *from* the first, and amends all of them. Nothing in the
