@@ -7,7 +7,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 ## Now (2026-12-30, ~22:25 CET)
 
 - **Released: 0.48.72** (2026-12-30 22:19 CET, `5ba3e761`): F344 to F348, the `trace_module` guard, Anton's title-quote
-  wording. The tester is asked to recheck F344, F345, F347 and F348. **On `main`, unreleased:** nothing.
+  wording. The tester rechecked F344, F345, F347 and F348: all hold (`fece9eb2`). **On `main`, unreleased:** nothing.
 - **`scripts/release.sh` ran whole for the first time on it**: detached, suite, bump, rehearsal, push, tag, `release` branch,
   reinstall, installed compile, about 12 minutes. No peer pushed meanwhile and no summary said "adopted", so its
   `push_main.sh` merge and its ledger check have still run only in tests.
