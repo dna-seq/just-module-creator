@@ -1,4 +1,4 @@
-**Where it stands (2026-12-19).** 0.48.44 runs on just-dna 0.11.0; both registries serve format 0.11.0. Every finding of the plugin's own from the latest test rounds is fixed; the open ones, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), wait on upstream. Held by the lead, acting for the pm.
+**Where it stands (2026-12-30).** 0.48.71 runs on just-dna 0.15.3 and registry client 0.45; both registries serve registry 0.45.2 with format 0.15.2. Every upstream integration note from 0.12 to 0.15, and the registry's from 0.39 to 0.45, is accounted for whole. The open findings, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), are upstream's or parked. Held by the lead, acting for the pm.
 
 **Results**
 - ✅ just-dna 0.8 shipped (0.48.7). Both registries accept it; a test-registry dry run of a real module passes.
@@ -30,7 +30,17 @@
 - ✅ Trimming a large panel takes variants named by rs-number or by position in one list, and counts the studies left without a variant (0.48.35, 0.48.37).
 - ✅ Answers that read as "all clear" when something was never asked now say what was not asked: literature coverage, old-genome lookups, ClinVar comparisons (0.48.31, 0.48.36, 0.48.37).
 - ✅ A located passage can be written as a study's quote by a tool that checks it is verbatim in the paper and not its title, and logs who found it; a registry check under strict says, per variant, why a position did not resolve and which remedy applies; a ClinGen allele id can be looked up from an rs-number (0.48.42 to 0.48.44).
+- ✅ just-dna 0.12 to 0.15 and registry 0.39 to 0.45 adopted, each integration note checked item by item (0.48.49 to 0.48.70).
+- ✅ Modules for other species: a dog, cat, cattle, horse or mouse module has a way in, the catalog can be searched by organism, and a missing `species` line is asked for (0.48.63 to 0.48.67).
+- ✅ Drafting from the GWAS Catalog by gene or trait, and reading named studies' full test results, nulls included (0.48.63).
+- ✅ What GTEx measured about one allele, with "tested, nothing found" kept apart from "never tested"; it answers from the registry when no local copy is held (0.48.64, 0.48.67).
+- ✅ A module's variants read against AlphaGenome's impact scores, and its drug claims against regulators' drug labels (0.48.50).
+- ✅ CPIC drafts name each defining position they could not draft, and no longer lose the HLA-B condition on phenytoin; a module drafted before that fix is told so (0.48.59, 0.48.68).
+- ✅ Elsevier supplements are found, also when their numbering starts above one (0.48.52, 0.48.61).
+- ✅ A module logo defaults to the catalog's badge, and a file that is not a real PNG or JPEG is refused before it is sent (0.48.52, 0.48.69, 0.48.70).
 
 **Next**
-1. Adopt just-dna 0.12. Lead; ⏸ waits until it is released and both registries serve it. It brings the region reader that searching variants by gene or region needs ([#7](https://github.com/dna-seq/just-module-creator/issues/7)).
-2. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
+1. 0.48.72: clearer answers when the test registry refuses a duplicate publish and when a spec does not load. Lead; after a day on 0.48.71 and a green suite.
+2. Adopt just-dna 0.16 and registry 0.46. Lead; ⏸ waits on upstream's note (registry 0.46's ETA is 2027-01-10).
+3. Module badges ([RM164](https://github.com/dna-seq/just-module-creator/blob/main/docs/ROADMAP.md)). ⏸ waits on each owner's ✅ and production token; looked at again 2027-01-05.
+4. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.

@@ -4,21 +4,21 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~00:30 CET)
+## Now (2026-12-30, ~01:30 CET)
 
 - **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
   polygon's duplicate-content refusal names its remedy), and the release scripts below. Low: the next release takes them.
 - **`scripts/release.sh`'s next run is the first with its new parts**: it detaches itself, `scripts/push_main.sh` merges
   a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
   tested against a throwaway origin; the whole has not run a real release.
-- **Kit pin v0.8.29.** v0.8.30 is held for the batch of 2026-12-30 18:40 CET; the watchdog says when, then
-  `bin/move-to-tag.py --root /sources/just-module-creator --take <newest held>` and `bin/automode.py --check`.
+- **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F345 on it.
+- **Kit pin v0.8.31** (2026-12-30), `automode.py --check` clean.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
-- **Full suite on `47a6429f`: started 2026-12-30 00:08 CET, verdict not read yet.**
-  `scripts/detached.sh wait data/interim/suite_run_20261229T230759Z_56101`. It also records which `docs/` and `assets/`
-  files each test file reads (`data/interim/suite_reads/*.tsv`): compare with `DOC_READERS` and the assets rule in
-  `scripts/tests_for.py`, which so far rest on a grep.
+- **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
+  of which files each test opens agrees with `scripts/tests_for.py`: only `test_skills.py` and `test_manuscript.py` read
+  `docs/`, none lists `assets/` whole, every fixture directory read is named in code. The recorder's `docs` row for
+  `test_first_install.py` is a relative name from its throwaway `.venv` being deleted. Child processes are not recorded.
 
 ## Next, in order
 
