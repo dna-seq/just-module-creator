@@ -7,12 +7,13 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 ## Now (2026-12-30, ~01:30 CET)
 
 - **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
-  polygon's duplicate-content refusal names its remedy), and the release scripts below. Low: the next release takes them.
+  polygon's duplicate-content refusal names its remedy), F347 (`version_exists` explained), `module-revise` on the card
+  (F346, the registry's S53), and the release scripts below. Low: the next release takes them.
 - **`scripts/release.sh`'s next run is the first with its new parts**: it detaches itself, `scripts/push_main.sh` merges
   a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
   tested against a throwaway origin; the whole has not run a real release.
-- **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F345 on it.
-- **Kit pin v0.8.31** (2026-12-30), `automode.py --check` clean.
+- **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345 and F347 on it.
+- **Kit pin v0.8.32** (2026-12-30), `automode.py --check` clean.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
