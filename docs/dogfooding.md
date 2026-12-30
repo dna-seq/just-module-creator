@@ -14,6 +14,36 @@ is usable, and what is missing.
 
 ---
 
+## F346 — publishing a patch to an older line rewrites the module's card: the newest version is listed under the older one's title and licence
+
+**Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** medium ·
+**Status:** open; the registry's (`Repository.upsert_module`), to the liaison; same code on their trunk at `3bb908f`.
+Asset `assets/older_line_rewrites_card`.
+
+A module at 0.2.0, titled "current line", CC-BY-4.0. Publishing 0.1.1, titled "older line", CC-BY-SA-4.0, leaves
+`latest_version` at 0.2.0 and changes the card's title, description, licence and README to 0.1.1's. `registry_search`
+then answers `test_card_older_line@0.2.0` with `license: CC-BY-SA-4.0`, while that version's manifest says CC-BY-4.0.
+Deleting 0.1.1 does not restore it: the card describes a version that no longer exists. `upsert_module` writes the
+card from whichever manifest came last; `latest_version` is the highest SemVer. The same statement writes
+`genome_build`, not measured here (both specs were GRCh38).
+
+**Ours, meanwhile:** `module-revise` says of the card *"README, title and display come from the newest spec"*. Until
+the registry changes, it is the last one published, whatever its number, and nothing we ship warns an author patching
+an older line. `skills/module-tables/references/readme.md` already says "last-publish-wins", for the README only.
+
+## F347 — a publish to a number already taken is refused as the bare code `version_exists`
+
+**Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** low ·
+**Status:** open; ours, F345's sibling on the same tool. Asset `assets/older_line_rewrites_card`, section 1.
+
+`registry_publish` answers *"refused the publish: HTTP 409: version_exists"*, `errors_summary: null`, and stops. The
+code appears nowhere in `src/` or `skills/`, `module-publish`'s symptoms list included. The way out differs by
+instance: another number on either, or on the polygon `registry_delete_version`, which does free it (measured, same
+asset). The registry's client also says a retry of a publish that landed after a dropped connection gets this same
+answer, so it can mean "your first try worked". Read on main: F345's fix covers `duplicate_content` only.
+
+---
+
 ## F218 — `lint_rows` reports no error on a blank defaulted cell that `validate_module` refuses
 
 **Found:** 2026-12-12, tester, plugin 0.48.31 (compiler 0.10.0), host MCP, unattended · **Severity:** medium ·

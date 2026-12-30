@@ -1,0 +1,17 @@
+{
+  "_note": "Trimmed from the tools' answers, 2026-12-30 00:48-00:51 UTC. Plugin 0.48.71 (installed copy, host MCP), polygon at registry 0.45.2. Fields not shown were left out, none was reworded.",
+  "version_slot": {
+    "is_published_new_rows": {"content_signature": "sha256:22691b2ff7ea6d900880b3796bfdd5fa4a148bf659330d527c2a516a08822249", "published_as": [], "free_to_publish": true},
+    "publish_0_1_1_occupied": {"success": false, "message": "the polygon (https://module-polygon.just-dna.life) refused the publish: HTTP 409: version_exists", "data": {"target": "test", "errors_summary": null}},
+    "publish_0_1_0_deleted_the_day_before": {"success": true, "canonical_id": "test-sheep/test_mt3243_heteroplasmy@0.1.0", "content_signature": "sha256:22691b2ff7ea6d900880b3796bfdd5fa4a148bf659330d527c2a516a08822249", "artifact_digest": "sha256:63df6e36b89c1f04a35931ad74ceff287695cdc7f098788b731da80f8c962112", "published_at": "2026-12-30T00:48:39+00:00"},
+    "card_before": {"latest_version": "0.2.4", "readme": "", "updated_at": "2026-12-27T18:02:31Z"},
+    "card_after": {"latest_version": "0.2.4", "readme": "[4009-byte README.md of the 0.1.0 spec]", "updated_at": "2026-12-30T00:48:39Z", "latest_manifest.readme": null}
+  },
+  "card": {
+    "search_after_0_2_0": {"canonical_id": "test-sheep/test_card_older_line@0.2.0", "title": "Card probe, current line", "description": "Current line: blood level of the MELAS variant m.3243A>G", "license": "CC-BY-4.0"},
+    "search_after_0_1_1": {"canonical_id": "test-sheep/test_card_older_line@0.2.0", "title": "Card probe, older line", "description": "Older line, patched: blood level of the MELAS variant m.3243A>G", "license": "CC-BY-SA-4.0"},
+    "get_module_after_0_1_1": {"latest_version": "0.2.0", "title": "Card probe, older line", "license": "CC-BY-SA-4.0", "readme": "# Card probe, the older line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n", "latest_manifest.identity.version": "0.2.0", "latest_manifest.display.title": "Card probe, current line", "latest_manifest.license": "CC-BY-4.0"},
+    "delete_0_1_1": {"success": true, "deleted": "test-sheep/test_card_older_line@0.1.1"},
+    "search_after_delete": {"canonical_id": "test-sheep/test_card_older_line@0.2.0", "title": "Card probe, older line", "description": "Older line, patched: blood level of the MELAS variant m.3243A>G", "license": "CC-BY-SA-4.0"}
+  }
+}
