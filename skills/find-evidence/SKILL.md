@@ -174,10 +174,9 @@ stays in `gwas_effects.csv`. `population` is the cohort.
 ## What may honestly go in `provenance_quote`
 
 **A `provenance_quote` is a passage you located, verbatim, for this row's claim — never the article's
-title.** That distinction has a measured cost: the old rule against machine-located quotes did not
-produce human-read quotes, it produced **3668 rows carrying the title** in a local copy of four modules, which passes
-`quotes_found` every time because a title is always in its own fulltext. Full coverage, witnessing
-nothing.
+title.** A title passes `quotes_found` every time, because a title is always in its own fulltext:
+full coverage, witnessing nothing. An empty column is not the honest alternative either; an attributed
+passage is.
 
 **You are a legitimate reader.** `fetch_fulltext` hands you the article, so the reading happened. What
 is required is attribution, not abstention: locate it, quote it verbatim, and record who located it in
