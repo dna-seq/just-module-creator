@@ -1,0 +1,65 @@
+{
+ "plugin": "0.48.71",
+ "registry": "0.45.2",
+ "logo": {
+  "placed_png": "ada3ef55…, 85767 B",
+  "first_swap_png": "913f4896…, 37410 B",
+  "second_swap_jpg": "4d4f62dd…, 9048 B"
+ },
+ "download_message_all_calls": "Downloaded and verified into <dest>.",
+ "bodybuilding_2_0_10_clean_dest_recompiled": {
+  "content_signature": "sha256:ef12504adb130a6b839500b97a604c0dcdce6d229dfc3a6ae844315e4e49c923",
+  "artifact_digest": "sha256:1269276139a9324631d33814b1df094103733cdcbee13ed28add35491288af6e",
+  "files": [
+   "weights.parquet",
+   "annotations.parquet",
+   "studies.parquet",
+   "literature.parquet",
+   "clin_sig_concordance.parquet",
+   "clin_sig_authority_calls.parquet",
+   "sources.parquet"
+  ]
+ },
+ "bodybuilding_2_0_10_over_2_0_3_recompiled": {
+  "content_signature": "sha256:c222979a9fb997f788fd6a6d51eb7a525d748deb5dd6a4a884e21a82f721bcf9",
+  "artifact_digest": "sha256:835943848cd203ab17273fadc7a9d08a311337591eb8fe9b9d6addff40cca25b",
+  "files": [
+   "weights.parquet",
+   "annotations.parquet",
+   "studies.parquet",
+   "pgs.parquet",
+   "literature.parquet",
+   "clin_sig_concordance.parquet",
+   "clin_sig_authority_calls.parquet",
+   "sources.parquet"
+  ]
+ },
+ "published_2_0_10": {
+  "content_signature": "sha256:ef12504adb130a6b839500b97a604c0dcdce6d229dfc3a6ae844315e4e49c923",
+  "artifact_digest": "sha256:6c13f14ea1c54f8f83c49a7d8b1d631ff2f328aeb7c16e877df57d8b5723d542",
+  "files": [
+   "weights.parquet",
+   "annotations.parquet",
+   "studies.parquet",
+   "literature.parquet",
+   "clin_sig_concordance.parquet",
+   "clin_sig_authority_calls.parquet",
+   "sources.parquet"
+  ]
+ },
+ "verify_artifact_on_reused_dest": {
+  "verified": true,
+  "checked": [
+   "artifact files (7) and artifact.digest",
+   "inputs (3 of 3 on disk)",
+   "derived (6 of 6 on disk)",
+   "readme",
+   "logo"
+  ],
+  "names_pgs_csv": false
+ },
+ "only_in_reused_dest": [
+  "pgs.csv",
+  "pgs.parquet"
+ ]
+}

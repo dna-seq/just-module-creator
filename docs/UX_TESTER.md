@@ -195,6 +195,11 @@ was.
 
 ## In flight
 
+**State, 2026-12-30 03:15Z. Nothing is half done.** `assets/logo_served_bytes`: the served logo is the placed one after
+every swap (**holds**). Looking at the folder instead of the answer found **F348**: `registry_download` into a used
+folder leaves the earlier version's files, or wipes a hand edit, and says "verified"; on production's `bodybuilding`
+nine withdrawn scores came back into a compile.
+
 **State, 2026-12-30 00:55Z. Nothing is half done.** `assets/older_line_rewrites_card`: the version-number half of
 a delete's promise **holds** (an occupied number refused, the deleted one took different rows, read back
 byte-identical). Reading the card afterwards found **F346**: publishing a patch to an older line rewrites the
@@ -290,8 +295,8 @@ created on production and that this plugin refuses the `test-` namespace.
    symptoms row says both). Both are fixed on main, neither released as of 2026-12-30 00:55Z. F345 was tested on
    the recorded 409 only, so the live polygon refusal is the check. **F347** is the lead's (recheck it on the same
    release), **F346** is filed as registry S53.
-2. **The next probe is the tester's to pick.** Still unrun: a served-bytes read-back of a logo, which no tool of ours
-   performs; an applied rename, which stays **U22**. When the registry answers S53, rerun
+2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
+   Still unrun: an applied rename, which stays **U22**. **F348** is open, the lead's. When the registry answers S53, rerun
    `assets/older_line_rewrites_card` sections 2 and 3.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
@@ -301,6 +306,7 @@ created on production and that this plugin refuses the `test-` namespace.
    collects them — which is the behaviour F344's sentence advises against.
    `test-sheep/test_mt3243_heteroplasmy@0.1.0` was deleted on 2026-12-29 and refilled with other rows on 2026-12-30,
    which put its README on that card; its later versions through 0.2.4 are untouched.
+   `test-sheep/test_logo_served` 0.1.0 and 0.2.0 stand too.
    `test-sheep/test_card_older_line@0.2.0` and `test-sheep/test_card_after_yank` (0.2.0 yanked) stand with their cards
    wrong, as F346's evidence.
 

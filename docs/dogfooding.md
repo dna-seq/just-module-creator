@@ -14,6 +14,28 @@ is usable, and what is missing.
 
 ---
 
+## F348 — `registry_download` into a folder already in use mixes two versions, or wipes an author's edits, and answers "verified"
+
+**Found:** 2026-12-30, tester, plugin 0.48.71, both instances at registry 0.45.2, host MCP, unattended · **Severity:**
+medium · **Status:** open; the lead's, and perhaps the registry client's (`RegistryClient.download` writes into `dest`
+as it finds it). Asset `assets/logo_served_bytes`, section 2.
+
+Production's `just-dna-seq/bodybuilding` withdrew `pgs.csv` after 2.0.3. Download 2.0.3 and then 2.0.10 into one
+folder: both answer *"Downloaded and verified"*, `verify_artifact` says `verified: true` for 2.0.10, and
+`compile_module` then ships the nine withdrawn scores, with another `content_signature` than 2.0.10's. The control, an
+empty folder, compiles to the published signature. A logo swapped from PNG to JPEG leaves both files the same way.
+
+The other half: a line added by hand to a downloaded README is gone after the same download again, with no word and no
+copy kept. The authored CSVs are written by the same loop (read, not run).
+
+`module-revise` and `module-status` both teach `dest="./work"` for any version, so the taught call is the one that
+does this on a second module or a second version. `verify_artifact`'s claim is accurate as documented (it checks what the
+manifest records); it is the download's "verified" that a reader takes for the folder.
+
+**Why it matters which repair:** deleting what is there would destroy an author's work, and refusing every non-empty
+folder would refuse a harmless repeat. What the answer lacks is the list: files present that this version does not have,
+and files whose bytes are about to change.
+
 ## F346 — publishing a patch to an older line rewrites the module's card: the newest version is listed under the older one's title and licence
 
 **Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** medium ·
