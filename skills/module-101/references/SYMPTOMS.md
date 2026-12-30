@@ -441,15 +441,6 @@ can report a non-carrier as homozygous for the deletion. Provision the witness l
 `refresh_sidecar(sidecar="resolution")`; a row still unplaced is a curation
 decision: identify the event or remove the row (the `pharm_variants` dossier).
 
-**0.16 changes what a re-derive here produces** (RM674). A checked multi-ALT mirror can now yield
-*several* resolution rows rather than one whole-locus verdict, and the ClinPGx drafter skips carriers
-where both swapped alleles are witnessed (rs746071566 among them). An append leaves existing carrier
-rows in place, so a re-draft does not retract them. A previously unique positional fill can become
-ambiguous: read the `unplaced_mirrored_genotype` findings again after the re-derive, and spell out the
-event's chromosome, start and REF where the rsID and genotype alone leave it ambiguous. Replacing old
-whole-locus verdicts takes a re-derive **with the witness snapshots** and a recompile; ordinary
-enrichment keeps the recorded rows.
-
 **`resolution_off_primary`: `resolution.csv: ignored N locus row(s) off the GRCh38 primary assembly`** (0.15)
 A warning (RM707). The sidecar holds placements on alt, patch or decoy contigs (often answers from live REST
 before 0.8.1), and the compiler now ignores them, so `weights.parquet` loses those extra rows; a single

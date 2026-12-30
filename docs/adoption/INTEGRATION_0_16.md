@@ -51,7 +51,7 @@ upstream's review rounds still move what the enricher writes.
 | `ScoreReferenceRow.phenotype`; `rs334_dosage`'s digest moves on recompile (RM653) | yes | score_references.md | carried: the digest note is upstream's own example, nothing of ours pins it |
 | RM731: `EnrichmentResult.withheld_rsids`, `.partially_withheld_rsids` | yes | models.py `EnrichReport.withheld_rsids`, `.partially_withheld_rsids`; tools/passes.py `enrich_module` | carried in `0d106260`; the description says to read the second even when `fully_resolved` is true. tests/test_upstream_0_16.py (both dictionaries over a fully resolved run, and `{}` rather than null on an unpatched one) |
 | RM660: `draft_model_terms(long_class_column=, long_class=)` | yes | tools/passes.py `draft_from_supplement(long_class_column=, long_classes=)`; model_terms.md | carried in `0d106260`; tests/test_upstream_0_16.py (the classes reach upstream in equation order) |
-| RM674: `PlacementCheck.pieces(rsid, locus)` | no | n/a | not ours: a caller's placement question; our passes hand upstream's answer across |
+| RM674: `PlacementCheck.pieces(rsid, locus)` | no | n/a | not ours: moved to 0.17. Withdrawn from 0.16 after this commit (upstream's correction, 656741617): its second review round found it refuses genotype sets 0.15.3 compiles, so mirrored sites behave as in 0.15.3 and the text written for it here is taken out |
 | RM648, RM763: `HeritabilityRow`, `ConditionFactRow`, their parquets and authored identity | yes | tools/authoring.py `_SUBJECTS`; heritability.md; condition_facts.md; module-tables/GUIDE.md; the routers | carried |
 | RM773: `condition_kind` gains `period_prevalence` and `age_at_diagnosis` | yes | condition_facts.md (neither age reading can be inferred from the other) | carried |
 | RM764: `manifest.IMAGE_MAGIC`, `compiler.LOG_IMAGE_MAGIC` | yes | logo.md; SYMPTOMS.md | carried: we name neither constant, and read the warning |
@@ -71,7 +71,7 @@ upstream's review rounds still move what the enricher writes.
 | RM777: `trait_match` other than `same` needs a `trait`; a withheld count needs its source | yes | condition_facts.md (`trait_match`, `status`) | carried: probed |
 | RM778: section names are checked only where an annotation table can use them | yes | SYMPTOMS.md (`trait_category_unused`) | carried: the hedge is gone; probed on `hfe` (warns) and on the panel example (silent) |
 | RM779: both tables store negative zero as zero | no | n/a | not ours: upstream's canonical form, and nothing of ours hashes a cell |
-| RM674: multi-ALT mirrors, the ClinPGx drafter skips witnessed swapped carriers, rs746071566 | yes | SYMPTOMS.md (`unplaced_mirrored_genotype`, its 0.16 paragraph); skills/module-tables/references/pharm_variants.md | carried: several resolution rows from one check, an append that retracts nothing, and a unique positional fill that can become ambiguous |
+| RM674: multi-ALT mirrors, the ClinPGx drafter skips witnessed swapped carriers, rs746071566 | no | n/a | not ours: moved to 0.17. As the first RM674 row |
 | RM744: coordinate queries skip and count off-primary GRCh38 loci | yes | SYMPTOMS.md (`resolution_off_primary`, 0.15); `refresh_sidecar(sidecar="resolution")` | carried: the 0.16 half is "check previously generated sidecars before publishing", which the refresh route already is |
 | RM745: recheck animal rsID placements with `enrich --rederive`; a failed reference read gives no verdict | yes | skills/module-enrich/GUIDE.md ("Re-check an animal module's placements after 0.16") | carried: `refresh_sidecar(sidecar="resolution")` is the route, no verdict is not a negative, and a resolved rsID may still have a withheld locus |
 | RM755: `draft --no-definitions` / `--definitions`; `draft_gene(..., definitions=)` | yes | tools/passes.py `draft_from_cpic(definitions=)` and its docstring (CC0 curation alone, or a refusal rather than a silent omission) | carried in `0d106260`; tests/test_upstream_0_16.py (all three states, `None` handed over as `None`) |
@@ -95,7 +95,7 @@ upstream's review rounds still move what the enricher writes.
 | RM787, RM788, RM789: a store image leaves a miss open unless JATS names it a figure; inline supplements, tar directories, a stale worksheet range | yes | literature.md (the `quote_source` bullet) | carried: the first changes what a miss means; the other three are repairs a re-derive picks up, by the route already named there |
 | RM790: a script running the literature pass needs `if __name__ == "__main__":` | yes | server.py (its guard; the console script's own); launch.py | carried: the server is started only under a guard, so a child process that imports the main module again starts nothing |
 | "Corrected derivations" | yes | rows below | item by item |
-| RM674: `enrich --rederive` with witness snapshots, then recompile, to replace whole-locus verdicts at mirrored indels | yes | as the RM674 row above | carried there |
+| RM674: `enrich --rederive` with witness snapshots, then recompile, to replace whole-locus verdicts at mirrored indels | no | n/a | not ours: moved to 0.17. As the first RM674 row |
 | RM783: `enrich --rederive` and recompile to replace earlier 0.16 verdicts | no | n/a | not ours: only a module enriched by a 0.16 preview build holds one, and this branch publishes none |
 | `manifest.stats` tier maps: a module with no variant row and no gene-bearing table now carries every tier at zero | yes | skills/module-tables/GUIDE.md and skills/module-101/GUIDE.md (`manifest.stats` is written at compile time) | carried: a reader of ours that treated an absent key as zero sees no difference, and the panel example is exactly the module that found it |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
@@ -114,5 +114,6 @@ upstream's review rounds still move what the enricher writes.
 
 Every heading and id of the note at `6513ab5a` is accounted for above. `RM188` closes the rest when the
 tag exists: read the note at the tag the lock installs, diff it against `6513ab5a`, add a row for whatever
-moved, and move `Read at:`. Review round 1 landed between `b8c9944e` and `6513ab5a` and was carried on
-2026-12-30; a second round may follow.
+moved, and move `Read at:`. **Expected to move:** RM674 leaves for 0.17, and RM785, written on top of it after
+`6513ab5a`, may go or change with it, so neither is built on. Upstream says it will name the commit of the
+revised note. A `resolution.csv` any preview build wrote is re-derived with the final 0.16.
