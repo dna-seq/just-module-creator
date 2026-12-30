@@ -8,8 +8,14 @@ done nine times in two days, with the restore the step a session can forget (des
     uv run python scripts/red_against_head.py src/just_module_creator/dryrun.py \
         -- tests/test_dryrun.py -k cache_remedy
 
-Each FILE is replaced by its HEAD version for the second run (a file new since HEAD is taken
-away). The test runs twice, at `nice -n 18`: once on the working tree, once on HEAD's files.
+    # the fix is already committed: compare with the commit before it
+    uv run python scripts/red_against_head.py --ref 1efe5c1c \
+        src/just_module_creator/tools/advanced.py -- tests/test_registry_download.py
+
+Each FILE is replaced by its HEAD version (`--ref`'s, when given) for the second run (a file that
+version lacks is taken away). A ref git cannot resolve is refused before anything runs: read as "no
+such file", it would take every FILE away and report a red that proves nothing. The test runs twice,
+at `nice -n 18`: once on the working tree, once on the older files.
 
 **How HEAD's version is put in place, so other seats in this clone see nothing:** a file under
 `src/just_module_creator/` goes into a copy of the package in a temporary folder that
@@ -41,10 +47,21 @@ PACKAGE = Path("src/just_module_creator")
 CAPTURE = REPO / "data" / "interim" / "red_against_head"
 
 
-def _head_bytes(rel: Path) -> bytes | None:
-    """HEAD's bytes for a path, or None when HEAD has no such file."""
+def _commit(ref: str) -> str | None:
+    """The full id of the commit a ref names, or None when it names none here."""
+    parsed = subprocess.run(
+        ["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return parsed.stdout.strip() if parsed.returncode == 0 else None
+
+
+def _old_bytes(rel: Path, commit: str) -> bytes | None:
+    """The commit's bytes for a path, or None when it has no such file."""
     shown = subprocess.run(
-        ["git", "-C", str(REPO), "show", f"HEAD:{rel.as_posix()}"],
+        ["git", "-C", str(REPO), "show", f"{commit}:{rel.as_posix()}"],
         capture_output=True,
         check=False,
     )
@@ -65,7 +82,8 @@ def _terminate(signum: int, _frame: object) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("files", nargs="+", type=Path, help="files to take from HEAD")
+    parser.add_argument("files", nargs="+", type=Path, help="files to take from HEAD, or --ref")
+    parser.add_argument("--ref", default="HEAD", help="the commit to take them from")
     argv = sys.argv[1:]
     if "--" not in argv or argv.index("--") == len(argv) - 1:
         parser.error("name the test after --, e.g. -- tests/test_x.py -k name")
@@ -77,6 +95,10 @@ def main() -> int:
     for rel in rels:
         if rel.parts[0] == "..":
             parser.error(f"{rel} is outside this repository")
+
+    commit = _commit(ns.ref)
+    if commit is None:
+        parser.error(f"--ref {ns.ref} names no commit here")
 
     base_env = dict(os.environ)
     print("— on the working tree —", flush=True)
@@ -97,7 +119,7 @@ def main() -> int:
             shutil.copytree(REPO / PACKAGE, overlay / PACKAGE.name)
             for rel in overlaid:
                 target = overlay / rel.relative_to(PACKAGE.parent)
-                old = _head_bytes(rel)
+                old = _old_bytes(rel, commit)
                 if old is None:
                     target.unlink(missing_ok=True)
                 else:
@@ -119,12 +141,12 @@ def main() -> int:
                     captured[rel] = (copy, digest)
                 else:
                     captured[rel] = (None, None)
-                old = _head_bytes(rel)
+                old = _old_bytes(rel, commit)
                 if old is None:
                     live.unlink(missing_ok=True)
                 else:
                     live.write_bytes(old)
-            print("— on HEAD's version of " + ", ".join(map(str, rels)) + " —", flush=True)
+            print(f"— on {ns.ref}'s version of " + ", ".join(map(str, rels)) + " —", flush=True)
             before = _pytest(pytest_args, env)
         finally:
             for rel, (copy, digest) in captured.items():
@@ -141,9 +163,11 @@ def main() -> int:
         print("red_against_head: restore NOT verified for " + "; ".join(unverified))
         return 3
     if before == 0:
-        print("red_against_head: the test PASSES on HEAD too: it would not have caught the bug")
+        print(
+            f"red_against_head: the test PASSES on {ns.ref} too: it would not have caught the bug"
+        )
         return 1
-    print(f"red_against_head: red on HEAD (pytest exit {before}), green on the working tree")
+    print(f"red_against_head: red on {ns.ref} (pytest exit {before}), green on the working tree")
     return 0
 
 
