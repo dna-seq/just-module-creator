@@ -56,6 +56,8 @@ help: almost every archive this plugin reads covers humans only.
 | point at a published polygenic score | yes, as a manifest of PGS Catalog ids | [`module-weights`](../module-weights/GUIDE.md) |
 | carry a published prediction model: an additive score's or a multinomial model's equations, e.g. eye colour from six SNPs | yes, as its terms (`model_terms.csv`) and the outcome each equation predicts (`meta.csv`); a consumer evaluates them, nothing here does | [`module-tables`](../module-tables/GUIDE.md) |
 | carry a classifier as rules: ranked rules where the first that holds names the outcome, or a count ("two or more of these variants") | yes, as rule rows in `meta.csv`; a consumer evaluates them, nothing here does | [the `meta` dossier](../module-tables/references/meta.md) |
+| carry an ancestry reference panel: the sites a detector reads, with each population's counts or a PCA decomposition | yes, as its own lead table with no `variants.csv`; the genome under test never enters the module, and a reader brings it | [`module-tables`](../module-tables/GUIDE.md) |
+| cite the background a report section needs: how heritable a trait is, how common the condition is, at what age it appears | yes, as `heritability.csv` and `condition_facts.csv` beside whatever leads the module | [`module-tables`](../module-tables/GUIDE.md) |
 | build and verify the artifact | yes, reproducibly and offline once resolved | [`module-compile`](../module-compile/GUIDE.md) |
 | rehearse a publish, then publish | polygon first, then the immutable catalog | `module-publish` |
 | **revise a module that already exists** | yes — and this is the common case | `module-revise` |
@@ -351,8 +353,10 @@ kinds of module you can build are:** a curated variant panel; a gene panel draft
 curated; a pharmacogenomics module (star alleles, single-variant drug response, or both); a measurement
 module (repeat expansion, copy number, mtDNA heteroplasmy, metabolizer activity, PRS percentile bands); a
 pointer module naming published PGS scores; a prediction model carried as its published equations (an
-additive score, or class probabilities such as eye and hair colour), with no `variants.csv` at all; or
-a mix.
+additive score, or class probabilities such as eye and hair colour), with no `variants.csv` at all; an
+ancestry reference panel, which is a detector's sites and its populations and annotates no genotype at
+all (0.16); or a mix. Any of them can carry cited background for its report sections —
+`heritability.csv` and `condition_facts.csv` — but neither of those can be a module on its own.
 
 **Which table a finding belongs in, and every column of every one of them, is [`module-tables`](../module-tables/GUIDE.md).** It
 routes to an exhaustive dossier per table. Do not decide a table from this file.

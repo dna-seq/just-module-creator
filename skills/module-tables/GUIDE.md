@@ -74,6 +74,9 @@ here would be the hand-kept list this whole file argues against.
 | [`score_references.md`](references/score_references.md) | one statistic a paper published for a score in one reference population | what places a raw score on a scale |
 | [`meta.md`](references/meta.md) | a statement **about other rows**: a combination, a per-trait judgement, a tier | never a lead table; members name rows by a selector |
 | [`model_organisms.md`](references/model_organisms.md) | one animal lifespan experiment on a human gene's orthologue | annotation only: scores nothing, joins no other table |
+| [`heritability.md`](references/heritability.md) | one published estimate of how much of a trait is inherited, for one report section (0.16) | a fact about a population, never a variant; cannot lead a module |
+| [`condition_facts.md`](references/condition_facts.md) | one published figure about the condition itself — how common, or at what age (0.16) | the baseline a reader needs to read a risk; cannot lead a module |
+| [`ancestry_markers.md`](references/ancestry_markers.md) | an ancestry reference panel: its sites, its groups and what each group looks like (0.16) | **six files, one dossier**: markers, groups, parameters, loadings, axes, people. Leads a module with no `variants.csv`; its sites are not the module's subjects |
 | [`licensing.md`](references/licensing.md) | what one source is, and on what terms | **author or enricher** — see *three levels*, below |
 | [`overrides.md`](references/overrides.md) | a **correction** laid over one derived row, and why | Authored input, and the only way to overrule a machine-written table |
 
@@ -224,9 +227,12 @@ ran, so no pass will write the row — and the compile licence gate reads that f
 | repeat-count bins (HTT) | `repeat_alleles.csv` |
 | tissue- and variant-conditional bins with `unresolved` sentinels | `heteroplasmy.csv` |
 | a pseudoautosomal panel | `variants.csv` + `studies.csv`, X spelling only |
+| an ancestry reference panel (0.16) | `ancestry_markers.csv` + `ancestry_groups.csv`, or the PCA half; no `variants.csv` at all |
+| a report section's cited background (0.16) | `heritability.csv` and `condition_facts.csv` **beside** whatever leads the module; neither can lead one |
 
-**Each of those is a whole module.** Seven of the sixteen reference examples carry no `variants.csv` at
-all, and six of those carry no `studies.csv` either. Adding an empty `variants.csv` to a PGx module to
+**Each of those is a whole module.** A large share of the reference examples carry no `variants.csv`
+at all, and therefore no `studies.csv` either — `ls assets/reference_examples/` and look, rather than
+trusting a number here, because the set grows with each release. Adding an empty `variants.csv` to a PGx module to
 make it look complete is the mistake this rule exists to prevent.
 
 **`manifest.stats` describes the module, and is taken over every authored table** — so a star-allele,

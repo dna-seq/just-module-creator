@@ -12,17 +12,23 @@
 ## In one paragraph
 
 A raw score means little until it is placed on a scale. One row here is **one statistic a paper
-published for an additive score in one reference population**: a mean, an SD, a quantile at a level.
-With these a consumer can say where a genome's score sits among the people the paper measured. It
-never turns a score into an absolute risk, and a distribution alone cannot lead a module: it
-accompanies a model in `model_terms.csv` or a Catalog binding in `pgs.csv`.
+published for a score in one reference population**: a mean, an SD, a quantile at a level. With these
+a consumer can say where a genome's score sits among the people the paper measured. It never turns a
+score into an absolute risk, and a distribution alone cannot lead a module: it accompanies a model in
+`model_terms.csv` or a Catalog binding in `pgs.csv`.
+
+**Since 0.16 the table also carries discrimination, which is not a distribution** (RM653). `statistic`
+accepts `auc`: the area under the ROC curve for the cohort, a number in `[0, 1]` rather than in the
+model's score units, saying how well the score separates two groups. **A consumer placing a person on
+a distribution must skip it** — it describes the model, not a scale anyone sits on. An altered Catalog
+score loses its published AUC along with its distribution.
 
 ## Identity card
 
 | | |
 |---|---|
 | Model | `just_dna_format.scoring.ScoreReferenceRow` |
-| One row is | one published statistic of one model in one ancestry and cohort |
+| One row is | one published statistic of one model in one ancestry and cohort, and for an `auc` one outcome class |
 | Natural key | run `hints.key_fields("score_references.csv")` |
 | Becomes | `score_references.parquet`, in authored order; `authored_score_references.parquet` when rows are withheld |
 | Authored | yes; no drafter fills it |
@@ -33,7 +39,16 @@ accompanies a model in `model_terms.csv` or a Catalog binding in `pgs.csv`.
   together (its mean with its SD, its quantiles as a set) so a consumer can place a complete score on
   that scale. Quantiles must rise or stay level as their levels rise.
 - **`ancestry` and `cohort` say whose distribution it is.** A statistic from one population does not
-  describe another; never fill a missing population from a neighbouring one.
+  describe another; never fill a missing population from a neighbouring one. **Since 0.16 `ancestry`
+  also takes `multi`**, for a cohort the paper pooled over several populations. Three cells now read
+  differently and none of them matches a person's ancestry: `multi` is a stated pooling, empty is
+  unstated, and empty **in a row written before 0.16 may also be a pooling** that had no other
+  spelling. Say which in `cohort` where the paper does.
+- **`phenotype` belongs to an `auc` and to nothing else** (0.16). On a `multinomial_logit` model it
+  names the `meta.csv` outcome class the AUC compares against all the others, the reference class
+  included; the model refuses it on any other statistic, and the compiler refuses a class that model
+  never declared (`score_auc_phenotype_unmatched`) or a `phenotype` on an identity score's AUC
+  (`score_identity_auc_phenotype`). It joins the natural key only when it is stated.
 - **Nothing here is computed.** A reference computed from allele frequencies is a different thing
   (the compiler's analytic reference, a separate parquet), and neither kind gives an absolute risk.
 

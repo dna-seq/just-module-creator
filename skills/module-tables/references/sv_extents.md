@@ -19,9 +19,12 @@ It is **a companion of `variants.csv`, never a lead table**: an extent no varian
 `sv_extent_describes_nothing`, and the table describes `variants.csv` rows only (upstream's stated
 residual for 0.15). A consumer matches a sample's structural call to the allele through upstream's
 `sv_extents.sv_call_verdict`, passing this row when one exists; without a row the default overlap rule
-decides (reciprocal overlap for deletions, start distance and size similarity for insertions). For
-duplications that rule is stricter than it should be until 0.16 (0.7 overlap, 0.6 then; RM752), so more
-calls answer unknown than should; it does not answer a wrong no.
+decides (reciprocal overlap for deletions, start distance and size similarity for insertions). **Since
+0.16 a duplication matches from a reciprocal overlap of 0.6** (`SV_DUPLICATION_OVERLAP_MATCH`, RM752),
+where deletions and inversions keep 0.7 (`SV_OVERLAP_MATCH`). A `DUP` call between the two numbers was
+*unknown* under 0.15 and is a match now; no answer became a no. A consumer that stored its verdicts
+should recompute the `DUP` rows, and one applying `SV_OVERLAP_MATCH` to duplications by itself should
+call `sv_call_verdict` instead.
 
 ## When a module needs it
 

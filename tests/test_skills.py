@@ -697,6 +697,14 @@ def test_the_wrapped_table_never_says_a_wrapped_tool_is_cli_only() -> None:
 _COVERED_INSIDE = {
     "clin_sig_authority_calls": "clin_sig_concordance",  # a parent and its detail, one page
     "sources": "licensing",  # licensing.csv's deprecated spelling, one table
+    # 0.16 (RM761, RM762): an ancestry panel's six files are one table. The compiler refuses a
+    # half-panel (`_PANEL_NEEDS`, five pairings), and an index in one file numbers the list members
+    # in another, so no one of them can be decided on its own page.
+    "ancestry_groups": "ancestry_markers",
+    "ancestry_parameters": "ancestry_markers",
+    "ancestry_loadings": "ancestry_markers",
+    "ancestry_axes": "ancestry_markers",
+    "ancestry_people": "ancestry_markers",
 }
 
 

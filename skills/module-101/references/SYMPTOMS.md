@@ -1027,6 +1027,88 @@ Errors (RM688) on a row matched by rsID whose start range holds no start of its 
 `start` or lone `chrom` is not that variant's. Correct the cell or leave it empty; two extent rows for one
 variant row's allele, one by rsID and one by position, are `duplicate_row_key`. The `sv_extents` dossier.
 
+**`logo_unreadable`: `<name> could not be read: …`** (0.16)
+An **error** (RM768), raised before anything is written, in both `validate` and `compile`: the selected
+logo exists and its extension is accepted, but opening it failed. This is permissions or a broken file,
+never the image's content. Fix the permissions or replace the file. A logo whose bytes are fine but whose
+leading bytes do not match its extension is the next entry and is only a warning.
+
+**`logo_magic_mismatch`: `<name> is not a <PNG|JPEG|…> according to its leading bytes`** (0.16)
+A **warning** (RM764), and the module still ships: the compiler hashes and copies the original bytes, and
+neither `artifact.digest` nor `content_signature` moves. Usually a renamed file — a JPEG saved as
+`logo.png`. **Matching leading bytes would not prove the file decodes either**, so this is a prefix check
+and nothing more. Replace the logo through `place_logo`, which reads the bytes properly. Version 1.0 turns
+the mismatch into a refusal.
+
+**`trait_category_unused`: `<table>: N unused category name(s) (…)`** (0.16)
+A warning (RM648, RM763) on `heritability.csv` or `condition_facts.csv`: a row's `category` matches no
+`category` on any of the module's annotation rows, so the fact describes a report section that does not
+exist and will print nowhere. It is a **spelling check** — fix the cell to the section's own spelling.
+The check is skipped entirely when a category-bearing table could not be read, so a green run here is not
+evidence when another table is broken. **One case where the advice cannot be followed**: a module whose
+tables carry no `category` column at all has no spelling to match, and every fact row draws the warning
+with nothing to correct; upstream has filed that as a defect to settle before the 0.16 cut (`RM778`).
+The `heritability` and `condition_facts` dossiers.
+
+**`condition_source_missing`: `condition_facts.csv: N source(s) lack an annotation row in licensing.csv`** (0.16)
+An **error** (RM763): a figure names a `source` that the licence table does not declare at layer
+`annotation`. A declaration of the same source at another layer does not count and is not a near miss —
+only annotation terms govern the sale of authored content, so a row about a different use cannot cover
+the figure. Add the `annotation` row with the source's real terms.
+
+**`condition_source_terms_unknown`: `condition_facts.csv: commercial terms are unknown for N source(s)`** (0.16)
+A warning (RM763): the `annotation` row exists but its `commercial_use` is unstated, so nothing knows
+whether the figure may be distributed. It is a warning because only a human can settle it — read the
+source's terms and fill the cell before distribution rather than filtering the message.
+
+**The `ancestry_*` codes: a reference panel the compiler will not accept** (0.16)
+All errors (RM761, RM762), on the six files the [ancestry panel dossier](../../module-tables/references/ancestry_markers.md) covers. Read them in three groups.
+
+*The panel is incomplete.* **`ancestry_markers_missing`**, **`ancestry_groups_missing`**,
+**`ancestry_axes_missing`**, **`ancestry_loadings_missing`** each say which file needs which partner
+("ancestry_markers.csv and ancestry_people.csv need ancestry_groups.csv."). A panel is the counts half,
+the PCA half, or both; `ancestry_parameters.csv` needs one of the two site tables to belong to.
+
+*An index or a list is wrong.* **`ancestry_index_gap`** — number `population_index` or `axis_index` from
+1 upward with no gaps; the rows themselves may sit in any order. **`ancestry_list_length`** — a
+pipe-separated list has a member for every index, no more and no fewer. **`ancestry_population_repeated`**
+— two groups share a `population` token. **`ancestry_population_missing`** — a person names a population
+no group declares. **`ancestry_singular_value_missing`** — `ancestry_people.csv` needs a `singular_value`
+on every axis. **`ancestry_source_group_partial`** — `source_group` is stated for some groups and not
+others; state it for all or for none, since a vote over a half-filled column means nothing.
+
+*The numbers contradict each other.* **`ancestry_marker_shape`** and **`ancestry_mixed_shapes`** — give
+`allele_counts` with `allele_numbers`, or `allele_frequencies` alone, and use one shape throughout the
+panel. **`ancestry_half_known_count`** — leave the same members empty in both count lists.
+**`ancestry_count_above_number`** — a count exceeds its called alleles. **`ancestry_number_above_people`**
+— called alleles above twice a group's `n_people`, usually a column pasted from another group or release.
+**`ancestry_repeated_position`** — two rows at one `chrom` and `start`; keep one `alt` per position, or
+two rows would count an absent site as reference twice. **`ancestry_alleles_disagree`** — the loadings and
+the markers name different `ref` or `alt` at one site, so one half was read against the other strand.
+**`ancestry_axis_not_unit`** — with `ancestry_people.csv` the loadings and the people are two factors of
+one decomposition, so each axis's squares sum to 1: rows are missing or an axis was scaled otherwise, and
+people would be placed wrongly. That last check runs only on a whole-read panel **with people** and only
+when nothing else is wrong, so clear every other code first and ask it again.
+
+**None of these catches a list in the wrong order.** A shifted list of the right length compiles, hashes
+and publishes, and the detector then reports the wrong ancestry with full confidence. Check one marker
+row's numbers against the source by hand.
+
+**`score_auc_phenotype_unmatched`, `score_identity_auc_phenotype`** (0.16)
+Errors (RM653), from `score_references.csv` now that `statistic` accepts `auc`. The first: an `auc` row on
+a `multinomial_logit` model states a `phenotype` that model declares no outcome for in `meta.csv` — an
+AUC is per class, and the class must exist (the reference class may be named too). The second: an identity
+score's `auc` states a `phenotype` at all, which it cannot, because there are no classes to compare.
+Neither code ever reaches a manifest. An AUC is **not** a distribution statistic: it does not place a
+person on a scale, its value lies in [0, 1] rather than in the model's score units, and a consumer
+placing people on a distribution skips it. The `score_references` dossier.
+
+**`derived_rows_of_another_species`: `<table> contains derived rows of another species`** (0.16)
+A warning (RM741), once per derived table, in both compiler modes: a source behind those rows does not
+cover the module's taxon — human rows left in an animal module, most often. **The rows are left intact**
+and `verification.json` is excluded from the check. Check the species and remove the stale rows before
+publishing; `module_spec.yaml`'s `species` and `genome_build` are what the taxon is read from.
+
 ## Checks
 
 **`skipped: "no_credential"`, `"no_client"` or `"unreachable"` on a `check_variant_impact` record** (0.15)
