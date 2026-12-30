@@ -4,15 +4,13 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~08:30 CET)
+## Now (2026-12-30, ~22:25 CET)
 
-- **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
-  polygon's duplicate-content refusal names its remedy), F347 (`version_exists` explained), `module-revise` on the card
-  (F346, the registry's S53), F348 (`registry_download` refuses a folder it would mix or change), and the release scripts below. Low: the next release takes them.
-- **`scripts/release.sh`'s next run is the first with its new parts**: it detaches itself, `scripts/push_main.sh` merges
-  a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
-  tested against a throwaway origin; the whole has not run a real release.
-- **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345, F347 and F348 on it.
+- **Released: 0.48.72** (2026-12-30 22:19 CET, `5ba3e761`): F344 to F348, the `trace_module` guard, Anton's title-quote
+  wording. The tester is asked to recheck F344, F345, F347 and F348. **On `main`, unreleased:** nothing.
+- **`scripts/release.sh` ran whole for the first time on it**: detached, suite, bump, rehearsal, push, tag, `release` branch,
+  reinstall, installed compile, about 12 minutes. No peer pushed meanwhile and no summary said "adopted", so its
+  `push_main.sh` merge and its ledger check have still run only in tests.
 - **Kit pin v0.8.40** (2026-12-30). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 

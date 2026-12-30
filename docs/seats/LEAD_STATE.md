@@ -1,4 +1,4 @@
-**Where it stands (2026-12-30).** 0.48.71 runs on just-dna 0.15.3 and registry client 0.45; both registries serve registry 0.45.2 with format 0.15.2. Every upstream integration note from 0.12 to 0.15, and the registry's from 0.39 to 0.45, is accounted for whole. The open findings, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), are upstream's or parked. Held by the lead, acting for the pm.
+**Where it stands (2026-12-30).** 0.48.72 runs on just-dna 0.15.3 and registry client 0.45; both registries serve registry 0.45.2 with format 0.15.2. Every upstream integration note from 0.12 to 0.15, and the registry's from 0.39 to 0.45, is accounted for whole. The open findings, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), are upstream's or parked. Held by the lead, acting for the pm.
 
 **Results**
 - ✅ just-dna 0.8 shipped (0.48.7). Both registries accept it; a test-registry dry run of a real module passes.
@@ -38,6 +38,7 @@
 - ✅ CPIC drafts name each defining position they could not draft, and no longer lose the HLA-B condition on phenytoin; a module drafted before that fix is told so (0.48.59, 0.48.68).
 - ✅ Elsevier supplements are found, also when their numbering starts above one (0.48.52, 0.48.61).
 - ✅ A module logo defaults to the catalog's badge, and a file that is not a real PNG or JPEG is refused before it is sent (0.48.52, 0.48.69, 0.48.70).
+- ✅ Downloading a module into a folder that holds another version or your edits is refused, with nothing written; a publish refused because its number or its data is taken says what to do next (0.48.72).
 
 **Next**
 1. 0.48.72: clearer answers when the test registry refuses a duplicate publish and when a spec does not load. Lead; after a day on 0.48.71 and a green suite.
