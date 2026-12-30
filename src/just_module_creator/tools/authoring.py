@@ -156,6 +156,31 @@ _SUBJECTS: dict[str, str] = {
         "how exactly a paper placed one structural allele of a variants.csv row: its start "
         "and length ranges, and whether a larger call containing it counts"
     ),
+    # Authored as of upstream 0.16 (RM648, RM763): cited facts about a report section.
+    "heritability.csv": (
+        "one published estimate of how much of a trait is inherited, for one report section, "
+        "or a statement that nobody has estimated it"
+    ),
+    "condition_facts.csv": (
+        "one published figure about the condition itself (how common it is, or at what age it "
+        "appears) for one report section, never about a variant or a person"
+    ),
+    # Authored as of upstream 0.16 (RM761, RM762): the six files of an ancestry reference panel.
+    "ancestry_markers.csv": (
+        "one reference site of an ancestry panel, with every group's allele counts or "
+        "frequencies in one list"
+    ),
+    "ancestry_groups.csv": (
+        "one named group of an ancestry panel and its position in every marker list"
+    ),
+    "ancestry_parameters.csv": "one number a method fitted or chose for this ancestry panel",
+    "ancestry_loadings.csv": (
+        "one reference site of a PCA ancestry panel, with its loading on every axis"
+    ),
+    "ancestry_axes.csv": "one axis of a PCA ancestry panel and its position in every loading list",
+    "ancestry_people.csv": (
+        "one published reference person of a PCA ancestry panel and where they sit on every axis"
+    ),
 }
 
 
@@ -498,34 +523,6 @@ def _echo_if_it_differs(csv_text: str, csv_out: list[str]) -> str | None:
     return echoed
 
 
-def _scoped_redundancy(csv_name: str, columns: set[str]) -> dict[str, str]:
-    """Column -> the check that later reads it, saying so where that check never opens this table.
-
-    A check is only as wide as the table it reads, and `REDUNDANCY_BEARING` is keyed on a bare
-    column name: `clin_sig` on a binning kind used to be answered with the reason
-    `verify_clin_sig` gives, and that checker takes `list[VariantRow]` and never sees the row.
-    Right advice, false reason, and a false reason implies a green run was an agreement.
-    `REDUNDANCY_BEARING_TABLES` (upstream 0.6.6, our `S59` / their RM123) scopes the EXPLANATION;
-    an absent key means unscoped, which is the honest answer for more columns than not. The
-    advice does not soften: nothing cross-examines the cell, so an independently authored value
-    is more load-bearing here, not less.
-    """
-    out: dict[str, str] = {}
-    for col, why in hints.REDUNDANCY_BEARING.items():
-        if col not in columns:
-            continue
-        reads = hints.REDUNDANCY_BEARING_TABLES.get(col)
-        if reads is None or csv_name in reads:
-            out[col] = why
-            continue
-        out[col] = (
-            f"{why} — but that checker does not read {csv_name}: it loads "
-            f"{', '.join(sorted(reads))} only. Nothing cross-examines this column here, "
-            "so an independent reading is the ONLY thing standing behind the cell."
-        )
-    return out
-
-
 def register_essentials(mcp: FastMCP, settings: Settings) -> None:
     """Register the always-on authoring tools, a resource, and a prompt."""
 
@@ -796,23 +793,18 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
         _refuse_spec_file(csv_name)
         name = known_kind(csv_name, draft.DRAFTABLE, _PRODUCED_CSVS)
         described = hints.describe_table(name)
-        # Both constants are global across kinds; narrow each to this table's
-        # columns so an agent is not told to hand-author a column it has not got.
-        present = {
-            str(c["name"])
-            for c in described.get("columns", [])
-            if isinstance(c, dict) and c.get("name")
+        columns = jsonable(described.get("columns", []))
+        # The map is read off upstream's own column entries, so the two cannot give one question
+        # two answers (F262). Upstream scopes each reason to the table since 0.12 (S211), and
+        # since 0.16 (RM761) says of an ancestry panel's sites that no check reads them.
+        redundancy = {
+            str(c["name"]): str(c["redundancy_bearing"])
+            for c in columns
+            if c.get("redundancy_bearing")
         }
-        redundancy = _scoped_redundancy(name, present)
-        # Copied rather than mutated: upstream's dict is its answer, and its column entry
-        # carries the unscoped reason, which beside the scoped map is a second answer to one
-        # question (F262).
-        columns = [
-            {**column, "redundancy_bearing": redundancy.get(str(column["name"]))}
-            if "redundancy_bearing" in column
-            else column
-            for column in jsonable(described.get("columns", []))
-        ]
+        # The attestation constant is global across kinds; narrow it to this table's columns so
+        # an agent is not told to hand-author a column it has not got.
+        present = {str(c["name"]) for c in columns if c.get("name")}
         attestation = sorted(
             str(col)
             for col in getattr(hints, "ATTESTATION_BEARING", frozenset())
@@ -1797,8 +1789,8 @@ def register_essentials(mcp: FastMCP, settings: Settings) -> None:
             sig = await run_sync(lambda: compiler.content_signature(target))
         except ValueError as exc:
             raise ToolError(
-                f"{target.name} has no content signature: its module_spec.yaml does not load "
-                f"({exc}). Fix the spec (validate_module names each problem) and ask again."
+                f"{target.name} has no content signature: its spec does not load ({exc}). "
+                "Fix it (validate_module names each problem) and ask again."
             ) from exc
         # F246: the scope is read off upstream, never listed here: `spec_tables` is the
         # mapping `content_signature` hashes, and whatever else a spec may hold is outside.

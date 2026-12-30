@@ -2305,6 +2305,18 @@ class EnrichReport(BaseModel):
         "vacuous); **null is not 0**: nothing counted them.",
     )
     unresolved: list[str] = Field(description="Variant keys that reached no coordinate.")
+    withheld_rsids: dict[str, list[str]] | None = Field(
+        default=None,
+        description="Enricher RM731, an animal module's rsIDs that got no new row, by reason: "
+        "`ref_mismatch` means the reference base Ensembl maps disagrees with the assembly, "
+        "`ref_unreadable` only that the base could not be read, so a re-run may place it. "
+        "Empty: none withheld. Null: not reported (the run failed).",
+    )
+    partially_withheld_rsids: dict[str, list[str]] | None = Field(
+        default=None,
+        description="The same reasons for rsIDs where another placement did produce a row, so "
+        "they are NOT in `unresolved`: read this even when `fully_resolved` is true.",
+    )
     sources: list[str] = Field(description="Which tiers contributed.")
     ref_mismatches: list[str] = Field(
         description="THE check nothing offline can catch. A 'coordinate shifted 1 base' "

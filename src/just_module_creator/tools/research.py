@@ -1890,7 +1890,7 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 sig = await run_sync(lambda: compiler.content_signature(spec))
             except ValueError as exc:
                 raise ToolError(
-                    f"{spec.name} has no content signature to look up: its module_spec.yaml "
+                    f"{spec.name} has no content signature to look up: its spec "
                     f"does not load ({exc}). Fix the spec (validate_module) and ask again."
                 ) from exc
         else:

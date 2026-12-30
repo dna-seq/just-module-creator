@@ -455,5 +455,5 @@ async def test_a_spec_that_does_not_load_has_no_signature_and_says_why(client, t
     shutil.copytree(REFERENCE_EXAMPLES / "hfe_hemochromatosis", spec)
     assert (await client.call_tool("module_signature", {"spec_dir": str(spec)})).data.covers
     (spec / "module_spec.yaml").write_text("module: [unclosed\n")
-    with pytest.raises(ToolError, match="no content signature: its module_spec.yaml does not load"):
+    with pytest.raises(ToolError, match="no content signature: its spec does not load"):
         await client.call_tool("module_signature", {"spec_dir": str(spec)})

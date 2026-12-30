@@ -1665,6 +1665,9 @@ def register_passes(mcp: FastMCP, settings: Settings, services: NetworkServices)
             unresolved=[str(u) for u in getattr(result, "unresolved", []) or []],
             # 0.15 (RM686): `int | None`, passed through as is; never coalesced to 0.
             subjects=getattr(result, "subjects", None),
+            # 0.16 (RM731): why an animal module's rsID was left unplaced, by upstream's reason.
+            withheld_rsids=getattr(result, "withheld_rsids", None),
+            partially_withheld_rsids=getattr(result, "partially_withheld_rsids", None),
             sources=[str(s) for s in getattr(result, "sources", []) or []],
             ref_mismatches=mismatches,
             clin_sig_conflicts=[str(c) for c in getattr(result, "clin_sig_conflicts", []) or []],
@@ -2001,6 +2004,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         drugs: list[str] | None = None,
         alleles: list[str] | None = None,
         population: str | None = None,
+        definitions: bool | None = None,
         dry_run: bool = False,
         offline: bool = False,
         sequence_uri: str | None = None,
@@ -2015,6 +2019,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         (`haplotypes.csv`, `haplotype_open_positions.csv`) are no-sale and are drafted only
         under `use="non-commercial"`, recorded as a second `cpic_definitions` licence row;
         otherwise they are withheld and `warnings` says so. ClinPGx and PharmVar stay no-sale.
+        `definitions=false` drafts the CC0 curation alone whatever the use, so a module can stay
+        sellable; `true` refuses the draft rather than leave the definitions out.
 
         **`drugs` names the drugs whose recommendations are drafted, and without it
         none are**: `diplotypes.csv` then holds phenotypes alone. For each drug named,
@@ -2067,6 +2073,7 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 alleles=tuple(alleles or ()),
                 population=population,
                 declared_use=declared,
+                definitions=definitions,
                 dry_run=dry_run,
                 offline=eff_offline,
                 sequences=sequences,
@@ -3469,6 +3476,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         ignore_columns: list[str] | None = None,
         packed: list[str] | None = None,
         class_columns: list[str] | None = None,
+        long_class_column: str | None = None,
+        long_classes: list[str] | None = None,
         reference_class: str | None = None,
         class_sign: str | None = None,
         intercept_row: str | None = None,
@@ -3495,7 +3504,10 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
         **A multinomial model**: `class_columns` binds `CLASS=HEADER` for each non-reference
         class, `reference_class` and `class_sign` (`class-vs-reference` or `reference-vs-class`)
         come together, and only the row named by `intercept_row` supplies each class's
-        constant. `class_counts` says what each class appended.
+        constant. `class_counts` says what each class appended. A table giving one class per row
+        instead takes `long_class_column` (the header naming the class) with `long_classes` (its
+        non-reference classes, in equation order), `rsid` and `coefficient` in `columns`, and
+        `intercept_row`.
 
         **Each term's strand is checked against Ensembl's placement of the site**, and a term it
         cannot settle (absent, ambiguous, palindromic, alleles not at the site) is written as a
@@ -3528,6 +3540,8 @@ def register_bulk_passes(mcp: FastMCP, settings: Settings, services: NetworkServ
                 citation=citation,
                 column=tuple(columns or ()),
                 class_column=tuple(class_columns or ()),
+                long_class_column=long_class_column,
+                long_class=tuple(long_classes or ()),
                 reference_class=reference_class,
                 class_sign=class_sign,
                 intercept_row=intercept_row,
