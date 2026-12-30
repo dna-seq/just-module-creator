@@ -27,6 +27,10 @@ manifest records); it is the download's "verified" that a reader takes for the f
 folder would refuse a harmless repeat. What the answer lacks is the list: files present that this version does not have,
 and files whose bytes are about to change.
 
+**Rechecked on the shipped 0.48.72** (2026-12-30 21:22Z, polygon, installed copy, own stdio server): holds. Another
+version and a hand edit are refused with the files named and the folder byte-identical; an unedited repeat passes, and a
+deleted file is put back. Production's `bodybuilding` was not rerun. Asset, section 3.
+
 ## F347 — a publish to a number already taken is refused as the bare code `version_exists`
 
 **Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** low ·
@@ -37,6 +41,9 @@ code appears nowhere in `src/` or `skills/`, `module-publish`'s symptoms list in
 instance: another number on either, or on the polygon `registry_delete_version`, which does free it (measured, same
 asset). The registry's client also says a retry of a publish that landed after a dropped connection gets this same
 answer, so it can mean "your first try worked". Read on main: F345's fix covers `duplicate_content` only.
+
+**Rechecked on the shipped 0.48.72** (2026-12-30 21:22Z, polygon): holds. The `compare_to_published` it names tells a
+publish that landed from other rows under the same number. `assets/logo_served_bytes`, section 3.
 
 ## F345 — the polygon's `409 duplicate_content` names no remedy, where production's refusal is prose and the remedy here is one call
 
@@ -62,6 +69,9 @@ The remedy was then measured on the same spec: `registry_delete_version` on the 
 left `published_as: []` and `free_to_publish: true`, and the identical publish call went through with the
 same `content_signature` the refusal had named. Nothing is wrong with the behaviour — only with what the
 author is told at the moment it happens.
+
+**Rechecked on the shipped 0.48.72** (2026-12-30 21:22Z, live polygon refusal): holds, the holder and
+`registry_delete_version` are both named. `assets/logo_served_bytes`, section 3.
 
 ## F344 — F343's new sentence calls an organisation "this account, with its keys", and tells a rehearsal org to drop the prefix that gets it swept
 
@@ -101,6 +111,8 @@ misnaming stands on both instances; the backwards advice is the polygon's.
 
 **Left on the polygon by this probe**: the organisation `test-sheepfold-f343`, prefixed so
 `purge-test-data` collects it — which is the behaviour the sentence just advised against.
+
+**Rechecked on the shipped 0.48.72** (2026-12-30 21:22Z, polygon): holds. `assets/logo_served_bytes`, section 3.
 
 ## F342 — the host's call log shows the F172 round trip as one call with an elicitation request, and I read that as the other branch
 

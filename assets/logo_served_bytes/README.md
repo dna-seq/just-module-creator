@@ -46,3 +46,28 @@ Of the first 20 modules each instance lists, production's `bodybuilding` and `lo
 with a table the latest lacks; many more differ by log files, which a later compile would publish.
 
 Left on the polygon: `test-sheep/test_logo_served` 0.1.0 and 0.2.0, which `purge-test-data` collects.
+
+## 3. Recheck on 0.48.72: F348 holds, and F344, F345, F347 with it
+
+Run 2026-12-30 21:22 UTC, polygon only (registry 0.45.2), against the installed 0.48.72 copy started by its own launcher
+over stdio, because the session's host server was still 0.48.71. Answers: `answers_0_48_72.json`. Every file in the folder
+was hashed before and after each download.
+
+| download of `test_logo_served` | answer | folder |
+|---|---|---|
+| 0.1.0 into nothing, then again | verified, twice | byte-identical after the repeat |
+| 0.2.0 into 0.1.0's folder | refused: 6 it would overwrite, 2 not in this download (`logo.png`, `logs/authoring.log`) | unchanged |
+| 0.1.0 over a hand-edited `heteroplasmy.csv` | refused, naming that one file | unchanged, the edit kept |
+| 0.1.0 with `README.md` deleted and a `.git` added | verified | only `README.md` added |
+| 0.1.0 with `include_inputs=false` into the full folder | refused, naming the 6 authored and derived files | unchanged |
+| the artifact alone into nothing, then with inputs | verified, twice | the 6 missing files added |
+
+- **F347**: 0.1.0 published again, with the same rows and with one row changed, is refused both times with the meaning
+  and the way out. The check it names tells the two apart: `content` and every file `same`, against `content: moved`.
+- **F345**: the same rows under `test-sheepfold-pgx` are refused, and the answer names the holder and
+  `registry_delete_version`. The delete itself was measured on 0.48.71 (`assets/duplicate_content_polygon_remedy`).
+- **F344**: a new `test-sheepfold-f344` is called an organisation, with memberships and no keys, and told the sweep suits
+  a rehearsal.
+
+Not rerun: production's `bodybuilding`, where the withdrawn table was found, and the production wording of the three
+notes. Left on the polygon: the organisation `test-sheepfold-f344`, for `purge-test-data`.

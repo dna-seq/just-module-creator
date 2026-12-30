@@ -195,6 +195,10 @@ was.
 
 ## In flight
 
+**State, 2026-12-30 21:25Z. Nothing is half done.** F344, F345, F347 and F348 **hold on 0.48.72** (polygon only, the
+installed copy over its own stdio server; `assets/logo_served_bytes` section 3). The host's server in this session was
+still 0.48.71 after three `/reload-plugins`: read the version off the process, not the installed file.
+
 **State, 2026-12-30 03:15Z. Nothing is half done.** `assets/logo_served_bytes`: the served logo is the placed one after
 every swap (**holds**). Looking at the folder instead of the answer found **F348**: `registry_download` into a used
 folder leaves the earlier version's files, or wipes a hand edit, and says "verified"; on production's `bodybuilding`
@@ -290,20 +294,14 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-0. **F348 is fixed on main** (`5c30df8a`, 2026-12-30): recheck it on 0.48.72 with F344, F345 and F347, by
-   `assets/logo_served_bytes` section 2, the hand-edited folder included. 0.48.72 was not tagged at 15:43Z.
-1. **On 0.48.72, recheck F344** (`6e128139`: the organisation sentence, `module-publish`'s row) **and F345**
-   (`019f149e`: the polygon's refusal names `registry_delete_version`, production's says a yank frees nothing, the
-   symptoms row says both). Both are fixed on main, neither released as of 2026-12-30 00:55Z. F345 was tested on
-   the recorded 409 only, so the live polygon refusal is the check. **F347** is the lead's (recheck it on the same
-   release), **F346** is filed as registry S53.
-2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
-   Still unrun: an applied rename, which stays **U22**. **F348** is open, the lead's. When the registry answers S53, rerun
+1. **F346 waits on the registry** (their S53, on their main for a release after 0.45.2). Once the polygon runs it, rerun
    `assets/older_line_rewrites_card` sections 2 and 3.
+2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
+   Still unrun: an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
-4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`
-   and `test-sheepfold-f343`, the namespace `test-sheepfold-pgx` and, from this session,
+4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`,
+   `test-sheepfold-f343` and `test-sheepfold-f344`, the namespace `test-sheepfold-pgx` and, from this session,
    `test-sheepfold-pgx/test_mt3243_heteroplasmy@0.1.0` in it. All prefixed on both halves, so the sweep
    collects them — which is the behaviour F344's sentence advises against.
    `test-sheep/test_mt3243_heteroplasmy@0.1.0` was deleted on 2026-12-29 and refilled with other rows on 2026-12-30,
