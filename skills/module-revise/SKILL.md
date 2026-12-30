@@ -21,8 +21,11 @@ registered, no flag. It verifies the bytes as it fetches, so a corrupted or tamp
 of landing.
 
 ```
-registry_download(target="prod", namespace=ns, name=name, version="2.0.0", dest="./work")
+registry_download(target="prod", namespace=ns, name=name, version="2.0.0", dest="./NAME-2.0.0")
 ```
+
+**A new or empty folder per version.** One that holds another version, or your own edits, is refused with the
+files listed and nothing written, since a compile there would take another version's table as this one's.
 
 **`target` is required and the two instances share no database**, so name the one the version was
 published to. **Leave `include_inputs` at its default `true`**: without it you get the compiled

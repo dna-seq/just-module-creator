@@ -19,6 +19,11 @@ on our side, so agents in sibling repos are not surprised.
   line puts its title, description, licence and README on the module's card, and a yank leaves the withdrawn
   version's there until a higher number is published. The registry's to change (their S53).
 
+- **`registry_download` no longer mixes two versions in one folder or overwrites an edit (F348).** It wrote into
+  `dest` as it found it and answered "verified", so a table a later version withdrew stayed and compiled in. A
+  folder holding a file the download would change, or one it does not bring, is now refused with both lists and
+  nothing is written; repeating a download unedited still works, and a hidden name at the top (`.git`) is not counted.
+
 ## [0.48.71] — 2026-12-29
 
 - **A `test-` account name is said to be what the cleanup deletes (F343).** The registry operator's

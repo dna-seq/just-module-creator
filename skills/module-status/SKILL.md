@@ -22,10 +22,10 @@ This skill reads a disk. When nobody handed you anything and the module exists o
 the acquisition comes first and it is one call:
 
 ```
-registry_download(target="prod", namespace=ns, name=name, version="1.0.0", dest="./work")
+registry_download(target="prod", namespace=ns, name=name, version="1.0.0", dest="./NAME-1.0.0")
 ```
 
-Always registered, no flag. It verifies the bytes as it fetches, and its default `include_inputs=true` is
+Always registered, no flag. Give each version a new or empty folder: one holding another version, or edits, is refused. It verifies the bytes as it fetches, and its default `include_inputs=true` is
 what brings the authored CSVs down beside the parquets — without them there is almost nothing here to
 read, because every marker in the table below is an authored file. `target` is required and the two
 instances share no database. Which version to name is `registry_get_module`'s answer, not this skill's.

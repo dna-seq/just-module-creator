@@ -6,6 +6,27 @@ are not copied.
 
 **Check here before re-investigating a finding that looks fixed.**
 
+## F348 — `registry_download` into a folder already in use mixes two versions, or wipes an author's edits, and answers "verified"
+
+**Found:** 2026-12-30, tester, plugin 0.48.71, both instances at registry 0.45.2, host MCP, unattended · **Severity:**
+medium · **Status:** fixed here, on `main` after 0.48.71 (lead, 2026-12-30): the download is staged, compared with `dest`, and refused with both lists when it would change or sit beside anything there; else only missing files are added. Run on production's `bodybuilding` 2.0.3 then 2.0.10: refused, `pgs.csv` named. Upstream's client still writes as it finds; the liaison's to judge. · Asset `assets/logo_served_bytes`, section 2.
+
+Production's `just-dna-seq/bodybuilding` withdrew `pgs.csv` after 2.0.3. Download 2.0.3 and then 2.0.10 into one
+folder: both answer *"Downloaded and verified"*, `verify_artifact` says `verified: true` for 2.0.10, and
+`compile_module` then ships the nine withdrawn scores, with another `content_signature` than 2.0.10's. The control, an
+empty folder, compiles to the published signature. A logo swapped from PNG to JPEG leaves both files the same way.
+
+The other half: a line added by hand to a downloaded README is gone after the same download again, with no word and no
+copy kept. The authored CSVs are written by the same loop (read, not run).
+
+`module-revise` and `module-status` both teach `dest="./work"` for any version, so the taught call is the one that
+does this on a second module or a second version. `verify_artifact`'s claim is accurate as documented (it checks what the
+manifest records); it is the download's "verified" that a reader takes for the folder.
+
+**Why it matters which repair:** deleting what is there would destroy an author's work, and refusing every non-empty
+folder would refuse a harmless repeat. What the answer lacks is the list: files present that this version does not have,
+and files whose bytes are about to change.
+
 ## F347 — a publish to a number already taken is refused as the bare code `version_exists`
 
 **Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** low ·

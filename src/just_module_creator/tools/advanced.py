@@ -23,6 +23,10 @@ generalise; removing the axis is what finally generalises it.
 
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from anyio.to_thread import run_sync
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
@@ -45,8 +49,59 @@ from just_module_creator.targets import (
     instance_note,
 )
 from just_module_creator.tools._shared import offline_for, resolve_dir
+from just_module_creator.tools.comparison import scratch_root
 
 log = get_logger()
+
+
+def _entries(root: Path) -> set[str]:
+    """Every file under `root` by relative path; a linked folder is one entry, never entered."""
+    found = set()
+    for folder, subfolders, files in root.walk():
+        links = [d for d in subfolders if (folder / d).is_symlink()]
+        found |= {(folder / name).relative_to(root).as_posix() for name in [*files, *links]}
+    return found
+
+
+def _in_the_way(staged: Path, dest: Path) -> tuple[list[str], list[str]]:
+    """What `dest` holds that this download would change, and what it holds beside it.
+
+    A hidden name at the top (`.git`) is the author's own and not looked at, unless the download
+    carries it: `logs/.x.log` publishes like any log, so hidden names below the top count.
+    """
+    if not dest.is_dir():
+        return [], []
+    arriving = _entries(staged)
+    tops = {name.split("/")[0] for name in arriving}
+    held = {n for n in _entries(dest) if not n.startswith(".") or n.split("/")[0] in tops}
+    changed = [
+        name
+        for name in arriving
+        if ((there := dest / name).is_symlink() or there.exists())
+        and not (there.is_file() and there.read_bytes() == (staged / name).read_bytes())
+    ]
+    return sorted(changed), sorted(held - arriving)
+
+
+def _add_missing(staged: Path, dest: Path) -> None:
+    """Put the staged files `dest` lacks into it, each whole or not at all."""
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in sorted(_entries(staged)):
+        out = dest / name
+        if out.exists():
+            continue
+        out.parent.mkdir(parents=True, exist_ok=True)
+        part = out.with_name(f".{out.name}.part")
+        try:
+            shutil.copyfile(staged / name, part)
+            part.replace(out)
+        finally:
+            part.unlink(missing_ok=True)
+
+
+def _named(names: list[str]) -> str:
+    more = f" and {len(names) - 8} more" if len(names) > 8 else ""
+    return ", ".join(f"`{n}`" for n in names[:8]) + more
 
 
 def register_citation_graph(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
@@ -251,6 +306,11 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
         Verification happens as part of the download — a failure raises rather
         than writing a module you cannot trust.
 
+        **Give each version a new or empty `dest`.** A folder holding anything this
+        download would change, or a file it does not bring, is refused with both
+        lists and nothing is written: a compile there would take another version's
+        table as this one's. The same download again, unedited, is fine.
+
         **`include_inputs` defaults to `true` here, and upstream's client defaults
         it to `false`.** That is deliberate rather than an oversight: without it a
         download is the compiled parquets and `manifest.json` alone, and the
@@ -271,8 +331,25 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
         if settings.offline:
             raise ToolError("The server is configured offline (JMC_OFFLINE).")
         dest_dir = resolve_dir(dest, settings, must_exist=False)
+        if dest_dir.exists() and not dest_dir.is_dir():
+            raise ToolError(f"{dest_dir} is a file, not a folder to download into.")
+        scratch = scratch_root(settings)
 
-        def _download():
+        # F348: upstream's client writes into `dest` as it finds it, so a second version left the
+        # first one's tables beside its own and an author's edit was overwritten, both reported
+        # as verified. The version lands in a scratch folder first and is compared with `dest`.
+        # Nothing is deleted or merged for the author: which side is wanted is theirs to say.
+        def _download() -> tuple[object, list[str], list[str]]:
+            scratch.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=scratch, prefix="download-") as tmp:
+                staged = Path(tmp)
+                manifest = _fetch(staged)
+                changed, foreign = _in_the_way(staged, dest_dir)
+                if not changed and not foreign:
+                    _add_missing(staged, dest_dir)
+                return manifest, changed, foreign
+
+        def _fetch(staged: Path) -> object:
             client = client_for(target, settings)
             # `layout` stays flat and is not exposed. 0.14 added `layout="split"`,
             # which emits the enricher's files under `derived/` — genuinely useful
@@ -280,15 +357,44 @@ def register_artifact_reads(mcp: FastMCP, settings: Settings, services: NetworkS
             # `just-dna-compiler compile` REFUSES, because it wants the authored
             # tables at the spec root. Offering it from an authoring surface would
             # hand someone a directory that cannot be rebuilt.
-            return client.download(
-                namespace, name, version, dest_dir, include_inputs=include_inputs
-            )
+            return client.download(namespace, name, version, staged, include_inputs=include_inputs)
 
         try:
-            manifest = await run_sync(_download)
+            manifest, changed, foreign = await run_sync(_download)
         except RegistryError as exc:
             return OpResult(success=False, message=f"Registry error: {exc}{instance_note(exc)}")
+        except OSError as exc:
+            return OpResult(
+                success=False,
+                message=(
+                    f"The download could not be written ({exc}). Any file already in {dest_dir} is "
+                    "whole and nothing was overwritten, but some may be missing: once the cause is "
+                    "fixed, the same call adds them."
+                ),
+            )
         identity = getattr(manifest, "identity", None)
+        if changed or foreign:
+            found = []
+            if changed:
+                found.append(f"{len(changed)} it would overwrite: {_named(changed)}")
+            if foreign:
+                found.append(f"{len(foreign)} not in this download: {_named(foreign)}")
+            return OpResult(
+                success=False,
+                message=(
+                    f"Nothing was written: {dest_dir} already holds files that differ from this "
+                    f"download ({'; '.join(found)}). They may be another version's, or edits of "
+                    "yours. Download into a new or empty folder; `compare_modules` then says how "
+                    "the two modules' tables differ."
+                ),
+                data={
+                    "dest": str(dest_dir),
+                    "target": target,
+                    "canonical_id": getattr(identity, "canonical_id", None),
+                    "would_overwrite": changed,
+                    "not_in_this_download": foreign,
+                },
+            )
         return OpResult(
             success=True,
             message=f"Downloaded and verified into {dest_dir}.",
