@@ -85,8 +85,8 @@ dependencies = [
     # >=0.15.0 (PyPI 2026-12-27): the 0.15 minor, with registry 0.45; the polygon served it the
     # same evening and refuses a 0.14 client (docs/adoption/INTEGRATION_0_15.md). A 0.14.4
     # `resolution.csv` needs one `enrich --rederive` before a strict compile (RM747).
-    "just-dna-compiler>=0.15.2,<0.16",
-    "just-dna-format>=0.15.2,<0.16",
+    "just-dna-compiler>=0.16.0,<0.17",
+    "just-dna-format>=0.16.0,<0.17",
     # 0.8.7 for RM444: `lookup_old_assembly`'s trimmed `next_step` (F152) leaves the
     # `ref`/`alts` and overlap wording to upstream's own message, which 0.8.6 lacks.
     # 0.8.8 for RM445: a pull put the hub's release label over kept files it never fetched,
@@ -106,7 +106,7 @@ dependencies = [
     # live CPIC recommendation drafts failed for about two drugs in three.
     # >=0.15.2 (all three): RM756/RM760, a rejected or restricted Atlas key records
     # `skipped: no_credential` instead of one `refused` finding per row (S285, the upstream half of F334).
-    "just-dna-enricher[atlas,supplements]>=0.15.2,<0.16",
+    "just-dna-enricher[atlas,supplements]>=0.15.3,<0.17",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling
@@ -215,6 +215,8 @@ build-backend = "uv_build"
 #    on (format's RM344); every just-dna tool on this machine reads that cache, 0.7 ones included.
 # Lift them once nothing on this machine reads the shared cache with duckdb 1.
 constraint-dependencies = ["polars<2", "duckdb<2"]
+# 0.16 preview only: registry 0.45 caps format below 0.16.
+override-dependencies = ["just-dna-format>=0.16.0.dev0", "just-dna-compiler>=0.16.0.dev0", "just-dna-enricher[atlas,supplements]>=0.15.3"]
 
 # Second root module: the EASRP manuscript CLI lives at src/manuscript/,
 # same layout as glucose-forecasting. uv_build defaults to one module named
@@ -268,3 +270,9 @@ select = ["E", "F", "I", "UP", "B", "SIM", "PLC0415"]
 include = ["src", "tests"]
 pythonVersion = "3.13"
 typeCheckingMode = "basic"
+
+# 0.16 preview (throwaway branch, never main): the three tiers at just-dna-compiler's branch 0.16.
+[tool.uv.sources]
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "b8c9944eff1b7c3014c7d082b308611ace223bcc", subdirectory = "enricher" }

@@ -13,6 +13,11 @@ constraints = [
     { name = "duckdb", specifier = "<2" },
     { name = "polars", specifier = "<2" },
 ]
+overrides = [
+    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+]
 
 [[package]]
 name = "aiofile"
@@ -995,23 +1000,19 @@ wheels = [
 
 [[package]]
 name = "just-dna-compiler"
-version = "0.15.3"
-source = { registry = "https://pypi.org/simple" }
+version = "0.16.0"
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
 dependencies = [
     { name = "just-dna-format" },
     { name = "polars" },
     { name = "pyyaml" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3e/cb/30bc384cd02d23c7af123285b49e41cbfaadcf33b25b951d21ae3f3337e5/just_dna_compiler-0.15.3.tar.gz", hash = "sha256:6df4ca02806f8b7d493df1e5f5457f5bc1bb404d8b00bb60bcc72ec5824c0ce8", size = 390696, upload-time = "2026-12-29T00:54:43.771Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ed/74/dab6895f489d9875c1f6bf9a201d6c0600f416c6524a47c918e8b90fb4a3/just_dna_compiler-0.15.3-py3-none-any.whl", hash = "sha256:83435ffe284bc07a19df1f1887ad0a569746dd66030715d1492871b00ae96290", size = 419255, upload-time = "2026-12-29T00:54:42.642Z" },
-]
 
 [[package]]
 name = "just-dna-enricher"
 version = "0.15.3"
-source = { registry = "https://pypi.org/simple" }
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
 dependencies = [
     { name = "duckdb" },
     { name = "ga4gh-vrs" },
@@ -1023,10 +1024,6 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "tenacity" },
     { name = "typer" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/dc/2b/4f784cf96caeeba7d13eb68bf79a9f4d4ef767c4c46e78e17980241fcfc3/just_dna_enricher-0.15.3.tar.gz", hash = "sha256:86b293419beba646644987bbdb3a07027255ff980409a2281ea1d3c2bfb28093", size = 1424185, upload-time = "2026-12-29T00:54:47.793Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/2f/68/9123aeb2b64f153c1e54c43251a6b11a149c903502052e7d37d62f40d5e1/just_dna_enricher-0.15.3-py3-none-any.whl", hash = "sha256:999d40fd521a0cd1c219d62f745db73a2a481c097bf2b767271398dfaafdb05c", size = 1550501, upload-time = "2026-12-29T00:54:46.355Z" },
 ]
 
 [package.optional-dependencies]
@@ -1041,15 +1038,11 @@ supplements = [
 
 [[package]]
 name = "just-dna-format"
-version = "0.15.3"
-source = { registry = "https://pypi.org/simple" }
+version = "0.16.0"
+source = { git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc#b8c9944eff1b7c3014c7d082b308611ace223bcc" }
 dependencies = [
     { name = "cryptography" },
     { name = "pydantic" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/dc/b7582c324b2dcf44bb2d23b95e19cf3eeec128d41a0f6e97f14072a255ad/just_dna_format-0.15.3.tar.gz", hash = "sha256:1c39768cb82f0f05743a9bfd1906d791cb803ab0c978accc058de8c137a1adf8", size = 419594, upload-time = "2026-12-29T00:54:40.497Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a0/13/c36791d85a42b63727cb27b7789f2c5b0d9c05d61050ec5dba15d0179db9/just_dna_format-0.15.3-py3-none-any.whl", hash = "sha256:38f10f5675276ddb23ba07acf32544200b07582fbe84aef7d2195028e8ba7448", size = 456591, upload-time = "2026-12-29T00:54:39.403Z" },
 ]
 
 [[package]]
@@ -1073,7 +1066,7 @@ server = [
     { name = "fastapi" },
     { name = "huggingface-hub" },
     { name = "just-dna-compiler" },
-    { name = "just-dna-enricher", extra = ["supplements"] },
+    { name = "just-dna-enricher", extra = ["atlas", "supplements"] },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pyjwt" },
@@ -1124,9 +1117,9 @@ requires-dist = [
     { name = "fastmcp", extras = ["tasks"], specifier = ">=4.2.5,<5" },
     { name = "filelock", specifier = ">=4.0.4" },
     { name = "httpx", specifier = ">=0.28" },
-    { name = "just-dna-compiler", specifier = ">=0.15.2,<0.16" },
-    { name = "just-dna-enricher", extras = ["atlas", "supplements"], specifier = ">=0.15.2,<0.16" },
-    { name = "just-dna-format", specifier = ">=0.15.2,<0.16" },
+    { name = "just-dna-compiler", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=compiler&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-enricher", extras = ["atlas", "supplements"], git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=enricher&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
+    { name = "just-dna-format", git = "https://github.com/dna-seq/just-dna-compiler?subdirectory=schema&rev=b8c9944eff1b7c3014c7d082b308611ace223bcc" },
     { name = "just-dna-registry", specifier = ">=0.45.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "platformdirs", specifier = ">=4.12.0" },
