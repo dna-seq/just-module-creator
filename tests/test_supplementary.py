@@ -1671,6 +1671,7 @@ def test_an_empty_elsevier_walk_says_how_wide_it_looked(monkeypatch) -> None:
         elsevier_pii=lambda _d: _NETHANDER_PII,
     )
     assert result.verdict == "not_determinable"
+    assert result.why_not is not None
     assert f"-mmc1 to 1-s2.0-{_NETHANDER_PII}-mmc{S.LEADING_WINDOW}" in result.why_not
     assert f"{len(S.CANDIDATE_EXTENSIONS)} extensions" in result.why_not
     assert "and the next" not in result.why_not

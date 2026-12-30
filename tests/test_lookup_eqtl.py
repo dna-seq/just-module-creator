@@ -17,18 +17,21 @@ import pytest
 from conftest import offline_settings
 from fastmcp.exceptions import ToolError
 from just_dna_enricher.gtex_eqtl import (
+    lookup_eqtl as lookup_eqtl_reader,
+)
+from just_dna_enricher.locations import (
+    GTEX_EQTL_CACHE_VAR,
     GTEX_EQTL_SIGNIFICANT,
     GTEX_EQTL_TESTED_GENES,
     GTEX_EQTL_TESTED_VARIANTS,
     GTEX_EQTL_TISSUES,
+)
+from just_dna_format.snapshot import (
     SNAPSHOT_DATA_DIRNAME,
+    SNAPSHOT_LICENSE_FILENAME,
+    SnapshotRelease,
+    begin_snapshot_write,
 )
-from just_dna_enricher.gtex_eqtl import (
-    lookup_eqtl as lookup_eqtl_reader,
-)
-from just_dna_enricher.gtex_eqtl_build import SNAPSHOT_LICENSE_FILENAME
-from just_dna_enricher.locations import GTEX_EQTL_CACHE_VAR
-from just_dna_format.snapshot import SnapshotRelease, begin_snapshot_write
 from just_dna_registry.client import RegistryError
 from just_dna_registry.models.api import EqtlHintReport, HintCost
 
