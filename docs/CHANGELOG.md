@@ -24,6 +24,10 @@ on our side, so agents in sibling repos are not surprised.
   folder holding a file the download would change, or one it does not bring, is now refused with both lists and
   nothing is written; repeating a download unedited still works, and a hidden name at the top (`.git`) is not counted.
 
+- **The 3668 title-quotes are no longer called published (Anton).** They were in a local copy of four modules
+  converted from older ones; no public version carries one. The skills that cited them now say so, and the rule
+  is unchanged: a title is never a `provenance_quote`.
+
 ## [0.48.71] — 2026-12-29
 
 - **A `test-` account name is said to be what the cleanup deletes (F343).** The registry operator's
