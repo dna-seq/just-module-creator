@@ -30,9 +30,9 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
 - **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
   enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. 1595 passed, 1 skipped, 1 failed on
-  `0a6a0f2f`. **Do not loosen it**; the cut makes it green. A second red there is a real one. A confirming run on
-  `6e74cb96` was started detached at 04:53Z:
-  `scripts/detached.sh wait data/interim/suite_run_20261230T045335Z_699517` from the worktree.
+  `0a6a0f2f`. **Do not loosen it**; the cut makes it green. A second red there is a real one.
+  **The confirming run on `6e74cb96` is in: 1919 passed, 1 skipped, 1 failed**, that same pin and nothing else
+  (31 minutes, `data/interim/suite_20261230T045335Z.log`). So the branch is green but for the pin the cut moves.
 
 ## Next, in order
 
