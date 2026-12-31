@@ -51,7 +51,11 @@ licence or description was wrong goes on lending both to the version people are 
 card is more permissive than the module. The first row also shows the way back: publishing a higher number rewrites
 the card to match it.
 
-**Not measured:** `genome_build` (every spec is GRCh38), `icon`, `color`; `registry_unyank`; production, where this
+**`registry_unyank` puts it right** (2026-12-31 21:06 UTC, plugin 0.48.72, registry still 0.45.2): 0.2.0 is listed again
+and is `latest`, so the card, which had never moved, matches the listed version. A second unyank of the same version
+answers the same success. 0.2.0 was yanked again afterwards and the record read back as before, so the evidence stands.
+
+**Not measured:** `genome_build` (every spec is GRCh38), `icon`, `color`; production, where this
 seat never publishes.
 
 ## Reproduce

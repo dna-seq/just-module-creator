@@ -195,6 +195,10 @@ was.
 
 ## In flight
 
+**State, 2026-12-31 21:10Z. Nothing is half done.** Both registries are still 0.45.2, so F346's rerun waits.
+`registry_unyank` against the card **holds** (`assets/older_line_rewrites_card` section 3), and that module was yanked
+back. This session's host server is 0.48.72 now.
+
 **State, 2026-12-30 21:25Z. Nothing is half done.** F344, F345, F347 and F348 **hold on 0.48.72** (polygon only, the
 installed copy over its own stdio server; `assets/logo_served_bytes` section 3). The host's server in this session was
 still 0.48.71 after three `/reload-plugins`: read the version off the process, not the installed file.
