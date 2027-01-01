@@ -158,8 +158,8 @@ mismatch before uploading: set `module.name: test_my_module` for the rehearsal, 
 `my_module` before publishing for real.
 
 **The prefix is for namespaces and modules, never for your account.** The same sweep deletes an account
-whose own handle starts `test-`, with its keys and memberships, and the polygon registers or renames one
-without a warning. Keep the account's handle plain, however many `test-` names sit under it. An organisation
+whose own handle starts `test-`, with its keys and memberships. The registry warns when a rename does this, and not when a
+registration does; `registry_register` here says it. Keep the account's handle plain, however many `test-` names sit under it. An organisation
 is swept too, which is what a rehearsal one on the polygon wants: no call deletes it by hand.
 
 **Rehearsing under the name you will actually publish** is the most faithful rehearsal there is and is

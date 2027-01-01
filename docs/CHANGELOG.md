@@ -5,6 +5,13 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`module-revise` says what the card shows on registry 0.45.3 (F346).** Title, description and licence follow the
+  latest version, whichever was published last, so a patch to an older line no longer changes them. Only the README
+  stays behind when the latest version is yanked or deleted; the skill names `registry_amend_readme` for it. The
+  README guide no longer says the last publish wins.
+- **The texts on `test-` account names say what the registry now warns about itself (F343):** a rename, and not a
+  registration.
+
 ## [0.48.72] — 2026-12-30
 
 - **The cleanup sentence for an organisation speaks of an organisation (F344).** `registry_create_org` called it

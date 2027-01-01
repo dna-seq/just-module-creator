@@ -1713,8 +1713,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
 
         **Never rename an account you mean to keep to a `test-` name**: that prefix is for
         namespaces and modules, and the operator's `purge-test-data` sweep deletes an
-        account whose handle carries it. The registry gives no warning on the polygon; the
-        answer here does.
+        account whose handle carries it. The answer says so, in a dry run too.
         """
         token = await resolve_api_key(ctx, settings, target, namespace)
         if token is None:
