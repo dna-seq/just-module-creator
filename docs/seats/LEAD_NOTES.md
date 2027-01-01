@@ -4,7 +4,7 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2027-01-01, ~02:40 CET)
+## Now (2027-01-01, ~12:50 CET)
 
 - **Released: 0.48.72** (2026-12-30 22:19 CET, `5ba3e761`): F344 to F348, the `trace_module` guard, Anton's title-quote
   wording. The tester rechecked F344, F345, F347 and F348: all hold (`fece9eb2`). **On `main`, unreleased:** the card and
@@ -22,8 +22,8 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 
 - **0.16 is built on `build/adopt-0.16` at the final cut** (`9592bc71`, pushed 2027-01-01; worktree
   `.worktrees/build-adopt-0.16`, locked): format `701589e0` and registry 0.46's client `94cb78c`, both ledgers exit 0
-  (`INTEGRATION_0_16.md`, `REGISTRY_0_46.md`). Affected tests, ruff and pyright pass; **the full suite was started there
-  at about 12:15 CET, its verdict in that worktree's `data/interim/suite_*.exit`**. No red is expected any more: the
+  (`INTEGRATION_0_16.md`, `REGISTRY_0_46.md`). Full suite on
+  `9592bc71`: PASS, 1936 passed, 1 skipped, 35 minutes (2027-01-01 12:46 CET); ruff clean. No red is expected any more: the
   contract pin is green since the cut. **Its git sources and `override-dependencies` must never reach `main`.**
 - **Nothing it enriches goes to a registry on 0.45**: a 0.15 compiler cannot read a 0.16 `resolution.csv`.
 
