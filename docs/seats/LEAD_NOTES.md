@@ -4,10 +4,11 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~22:25 CET)
+## Now (2027-01-01, ~02:40 CET)
 
 - **Released: 0.48.72** (2026-12-30 22:19 CET, `5ba3e761`): F344 to F348, the `trace_module` guard, Anton's title-quote
-  wording. The tester rechecked F344, F345, F347 and F348: all hold (`fece9eb2`). **On `main`, unreleased:** nothing.
+  wording. The tester rechecked F344, F345, F347 and F348: all hold (`fece9eb2`). **On `main`, unreleased:** the card and
+  `test-` account texts for registry 0.45.3 (F346, F343), text only; the tester rechecks the wording in the next release.
 - **`scripts/release.sh` ran whole for the first time on it**: detached, suite, bump, rehearsal, push, tag, `release` branch,
   reinstall, installed compile, about 12 minutes. No peer pushed meanwhile and no summary said "adopted", so its
   `push_main.sh` merge and its ledger check have still run only in tests.
@@ -32,10 +33,10 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 
 ## Next, in order
 
-1. **0.16 at the cut** (expected about 2027-01-03, never before 2026-12-31 03:00 CET), `unattended`, `RM188`: read
+1. **0.16 at the cut** (upstream's estimate about 2027-01-05, as of 2027-01-01 02:10 CET; it adds RM808), `unattended`, `RM188`: read
    upstream's note again at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that
    tag, raise the three floors on a branch cut from `main` (dropping the git sources and the override), and let the pin
-   test go green by itself. Only then may a release say "adopted". Registry 0.46 (ETA 2027-01-10) refuses a `test-`
+   test go green by itself. Only then may a release say "adopted". Registry 0.46 (planned about 2027-01-05, alone by 01-10 if 0.16 is late) refuses a `test-`
    handle on production: reread the register and organisation texts that say production accepts one.
 2. **From 2027-01-05:** RM164 (each badge waits on its owner's ✅ and production token), RM16, RM24, RM25; each state
    line in `docs/ROADMAP.md` says what to look at.
