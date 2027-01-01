@@ -1,36 +1,30 @@
 # Integration ledger: just-dna 0.16
 
-Read at: `6513ab5a`
+Read at: `701589e0`
 
-Source: `git -C /sources/just-dna-compiler show 6513ab5a:docs/INTEGRATION_0_16.md` (290 lines), titled
-"Integrating 0.16 — what changed against the 0.15 surfaces". **This is a preview, not a tag**: 0.16 is not cut
-(expected about 2027-01-03, never before 2026-12-31 03:00 CET), the note says of itself that a section can still
-change, and `6513ab5a` is the head of upstream's `0.16` branch as of 2026-12-30 08:00 CET (first read at `b8c9944e`, 04:50). The ledger is read at a
-commit for that reason, and **`Read at:` moves to the tag the lock installs before any release says "adopted"**.
+Source: `git -C /sources/just-dna-format show 701589e0:docs/INTEGRATION_0_16.md`, "Complete for the release" by its
+own words (the 0.16.0 cut, 2027-01-01). First read at `b8c9944e`, then `6513ab5a` (2026-12-30), both previews; the
+delta from `6513ab5a` was read whole with the source diff on 2027-01-01. **No tag and nothing on PyPI yet** (as of
+2027-01-01 12:00 CET), so this is read at the cut's commit, and **`Read at:` moves to `v0.16.0` when the lock installs
+it, before any release says "adopted"**.
 
-Lock on branch `build/adopt-0.16`: format 0.16.0, compiler 0.16.0, enricher 0.15.3 (upstream moves the enricher at
-the cut), registry 0.45.2, read by `importlib.metadata` in the worktree's `.venv` on 2026-12-30. The branch pins the
-trio to upstream's branch by git source and carries `[tool.uv] override-dependencies`, because registry 0.45 floors
-`just-dna-format<0.16`; **neither reaches `main`**.
+Lock on branch `build/adopt-0.16`: format, compiler and enricher 0.16.0 at `701589e0`, and the registry client at
+`94cb78c` (0.46's branch, which still calls itself 0.45.3), all by git source. The branch also carries `[tool.uv]
+override-dependencies`, because that client still caps format below 0.16; **neither reaches `main`**.
 
 States: carried (where it lives), not ours (whose, why), or owed (what is missing; each names `RM188`, the roadmap
 item that builds the rest of this adoption).
 
-**One test is red on this branch, and it is the preview saying so.**
-`test_the_contract_libraries_are_pinned_to_one_minor_any_patch` requires the three contract libraries to sit on one
-minor, each pinned across exactly one; here the enricher is `>=0.15.3,<0.17` beside format and compiler on 0.16,
-because upstream moves the enricher only at the cut. The full suite on `5b683bcb` is **1919 passed, 1 skipped, 1
-failed**, that one. It is not to be loosened: the cut makes the enricher 0.16.0, the pin becomes `>=0.16.0,<0.17`
-and the test goes green by itself. A second red here would be a real one.
+The contract pin test, red on the previews, is green since the cut moved the enricher to 0.16.0.
 
-**No module enriched with this build is to be published** (the liaison, 656574461): it is a preview, and
-upstream's review rounds still move what the enricher writes.
+**Nothing enriched with this build is published, and a `resolution.csv` it wrote is not sent to a registry on 0.45**
+(registry 0.46's note): a 0.15 compiler cannot read its verdicts. So the release waits for 0.46 on both instances.
 
 | item (doc heading or id, quoted short) | concerns us? | evidence in our tree | note |
 |---|---|---|---|
 | Title: "Integrating 0.16 — what changed against the 0.15 surfaces" | yes | this ledger; pyproject.toml floors on the branch | carried: this ledger is the account |
 | Preamble: a preview opened with the `0.16` branch, grows until the cut; `D25` | no | n/a | not ours: upstream's release process. Our own D-series ids are unrelated |
-| Preamble: "Versions on the branch" — format and compiler 0.16.0, enricher 0.15.3 until the cut | yes | pyproject.toml (`>=0.16.0,<0.17` for format and compiler, `>=0.15.3,<0.17` for the enricher), uv.lock | carried on the branch only; the floors reach `main` at the cut |
+| Preamble: "Versions": all three packages 0.16.0, floors `>=0.16.0` | yes | pyproject.toml (`>=0.16.0,<0.17` for all three), uv.lock | carried on the branch only; the floors reach `main` at the cut |
 | "1. The surface delta" | yes | rows below | item by item |
 | "Old-reader breaks" (the closed-vocabulary table) | yes | pyproject.toml floors; skills/module-101/references/SYMPTOMS.md | carried: the floors move every reader of ours to 0.16 together |
 | Old-reader: `VALID_STATISTICS` gains `auc` (RM653) | yes | skills/module-tables/references/score_references.md ("discrimination, which is not a distribution"); SYMPTOMS.md (the two score auc codes) | carried |
@@ -74,6 +68,7 @@ upstream's review rounds still move what the enricher writes.
 | RM674: multi-ALT mirrors, the ClinPGx drafter skips witnessed swapped carriers, rs746071566 | no | n/a | not ours: moved to 0.17. As the first RM674 row |
 | RM744: coordinate queries skip and count off-primary GRCh38 loci | yes | SYMPTOMS.md (`resolution_off_primary`, 0.15); `refresh_sidecar(sidecar="resolution")` | carried: the 0.16 half is "check previously generated sidecars before publishing", which the refresh route already is |
 | RM745: recheck animal rsID placements with `enrich --rederive`; a failed reference read gives no verdict | yes | skills/module-enrich/GUIDE.md ("Re-check an animal module's placements after 0.16") | carried: `refresh_sidecar(sidecar="resolution")` is the route, no verdict is not a negative, and a resolved rsID may still have a withheld locus |
+| RM745, added at the cut: a re-derivation keeps a row whose only locus was refuted and names it in `withheld_rsids`; delete that row by hand | yes | skills/module-enrich/GUIDE.md ("Re-check an animal module's placements after 0.16") | carried |
 | RM755: `draft --no-definitions` / `--definitions`; `draft_gene(..., definitions=)` | yes | tools/passes.py `draft_from_cpic(definitions=)` and its docstring (CC0 curation alone, or a refusal rather than a silent omission) | carried in `0d106260`; tests/test_upstream_0_16.py (all three states, `None` handed over as `None`) |
 | RM747, RM783: a `same_event` verdict records the ALTs that agree individually; a row with none, or with one in common, is covered | yes | SYMPTOMS.md ("A strict compile refuses a coordinate disagreement after an `alts` edit", beside the 0.14.4 entry) | carried: `refresh_sidecar(sidecar="resolution")` is the route |
 | RM751: `sv_extents.csv` can describe a symbolic `haplotypes.csv` allele; `sv_extent_describes_nothing` names both tables | yes | sv_extents.md ("a companion, never a lead table"); SYMPTOMS.md (`sv_extent_describes_nothing`) | carried: both now name either table, and the consumer's join is upstream's |
@@ -97,6 +92,8 @@ upstream's review rounds still move what the enricher writes.
 | "Corrected derivations" | yes | rows below | item by item |
 | RM674: `enrich --rederive` with witness snapshots, then recompile, to replace whole-locus verdicts at mirrored indels | no | n/a | not ours: moved to 0.17. As the first RM674 row |
 | RM783: `enrich --rederive` and recompile to replace earlier 0.16 verdicts | no | n/a | not ours: only a module enriched by a 0.16 preview build holds one, and this branch publishes none |
+| "Two variants at one coordinate" (RM747, RM783, RM808): a second row with a wrong ALT, compiled by 0.15.3, is refused under `strict`; correct the ALT or coordinate, then re-derive | yes | SYMPTOMS.md ("A strict compile refuses the second of two `variants.csv` rows at one rsID and coordinate") | carried: names the blank first row and the scoring term too |
+| RM808: a module with a respelled blank-ALT row beside a positionless scoring term compiles again after `enrich --rederive` | no | n/a | not ours: only an earlier 0.16 preview build refused it |
 | `manifest.stats` tier maps: a module with no variant row and no gene-bearing table now carries every tier at zero | yes | skills/module-tables/GUIDE.md and skills/module-101/GUIDE.md (`manifest.stats` is written at compile time) | carried: a reader of ours that treated an absent key as zero sees no difference, and the panel example is exactly the module that found it |
 | "2. Per-consumer check / change lists" | yes | rows below | item by item |
 | Score readers (RM653): skip `statistic=auc` when placing people; read it as discrimination | yes | score_references.md | carried |
@@ -109,11 +106,11 @@ upstream's review rounds still move what the enricher writes.
 | Enricher callers should handle `SpeciesDeclarationError` (RM742) and `SpeciesMismatch` on direct HLA checks (RM743) | yes | species.py `_species_refusal` finds either, one walk, through causes and groups; `declines` wraps every tool | carried: the two are unrelated types, so neither shadows the other, and the test pins that |
 | "3. Known issues": RM748 and RM750 are fixed on this branch | yes | the RM748 and RM750 rows above | carried there |
 | Known issue RM800 (placed in 0.17): supplement searches skip comments, text boxes, images, charts, embedded and attached files without naming them; a table printed as an image is outside the search | yes | literature.md ("A complete search still has places it does not look") | carried: it limits what `quotes_found` 0 beside `supplement` may be read as |
+| Known issue: mirrored indels (RM674, placed in 0.17): a homozygous longer insertion can be filled on the deletion's locus, as in 0.15.3 | no | n/a | not ours: unchanged from what we install, and upstream's to fix |
+| "4. What changed since the preview": RM674 and RM785 out; the "Two variants" entry added; preview-enriched sidecars re-derived | yes | the rows above | carried there. No module of ours enriched with a preview build is published |
 
-## What the cut still owes
+## What the release still owes
 
-Every heading and id of the note at `6513ab5a` is accounted for above. `RM188` closes the rest when the
-tag exists: read the note at the tag the lock installs, diff it against `6513ab5a`, add a row for whatever
-moved, and move `Read at:`. **Expected to move:** RM674 leaves for 0.17, and RM785, written on top of it after
-`6513ab5a`, may go or change with it, so neither is built on. Upstream says it will name the commit of the
-revised note. A `resolution.csv` any preview build wrote is re-derived with the final 0.16.
+Every heading and id of the note at `701589e0` is accounted for above. `RM188` closes the rest once PyPI serves
+0.16.0 and registry 0.46 is on both instances: read the note at the tag and diff it against `701589e0`, move
+`Read at:`, and raise the floors without the git sources and the override.

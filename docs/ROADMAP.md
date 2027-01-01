@@ -22,13 +22,12 @@ the consumers' preview (`docs/INTEGRATION_0_16.md` at `6513ab5a`; the liaison's 
 its own probe not repeated). Each owed row of `docs/adoption/INTEGRATION_0_16.md` names this item, and the
 release that raises the floors says "adopted" only once `scripts/integration_ledger.py 0.16` exits 0.
 
-Carried: every heading and id of the note at `6513ab5a`, review round 1 (RM775 to RM784, RM786 to RM790)
-included; the ledger exits 0 there.
+Carried: both notes whole, format 0.16's at the cut (`701589e0`, 2027-01-01) and registry 0.46's at `94cb78c`
+(`docs/adoption/REGISTRY_0_46.md`); both ledgers exit 0. The branch installs the cut and 0.46's client from git.
 
-**Owed at the cut.** Upstream expects it about 2027-01-03 and not before 2026-12-31 03:00 CET. Read the
-note at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that tag,
-and raise the floors on a branch cut from `main`, without the git sources and the override. Publish
-nothing enriched with a preview build.
+**Owed at the release.** Waits for two events the liaison names: PyPI serving format 0.16.0, and registry 0.46 on
+both instances (a `resolution.csv` from enricher 0.16 must not reach a 0.45 server). Then read each note at its tag,
+move both `Read at:` lines, raise the four floors without the git sources and the override, and release.
 
 ---
 

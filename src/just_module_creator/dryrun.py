@@ -99,6 +99,8 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
     # `pinned > settled`), so their quotes sit in `quotes_unchecked`, never in that difference.
     # Registry 0.44: where such an article's supplementary files went unread, the quote may be in
     # them, so it is named as unchecked with upstream's reason, not as the claim to look at first.
+    # Registry 0.46: `quotes_not_found` names the settled misses, which until then were only a
+    # count; those are the claim to look at first, and every `fulltext_misses` row is still open.
     missed = block.quotes_checked - block.quotes_found
     if missed > 0:
         found.append(
@@ -106,12 +108,19 @@ def _literature(block: LiteratureCheck) -> tuple[list[str], list[str]]:
             "found in it."
         )
     unread = block.unread_supplements
-    read_whole = [pmid for pmid in block.fulltext_misses if pmid not in unread]
+    unexplained = [pmid for pmid in block.fulltext_misses if pmid not in unread]
     unsettled = [pmid for pmid in block.fulltext_misses if pmid in unread]
-    if read_whole:
+    if block.quotes_not_found:
         found.append(
-            f"The full text was read and lacks the quote for PMID {_listed(read_whole)}: look at "
-            "those first."
+            "The text and every supplementary file were read and lack an authored quote for "
+            f"{_listed(block.quotes_not_found)} (a PMID, or a DOI cited alone): look at those "
+            "first."
+        )
+    if unexplained:
+        unchecked.append(
+            f"The full text lacks the quote for PMID {_listed(unexplained)}, and the registry "
+            "leaves it open without naming a file it did not read, so the quote is unchecked, "
+            "not missing."
         )
     if unsettled:
         unchecked.append(
@@ -390,6 +399,8 @@ ALWAYS_RUN_READ: frozenset[str] = frozenset(
         "spellable_deletions",
         "spellable_deletions_not_checked",
         "subjects",
+        "withheld_rsids",
+        "partially_withheld_rsids",
     }
 )
 
@@ -401,6 +412,10 @@ ALWAYS_RUN_LEFT_OUT: Mapping[str, str] = {
     "that list is what the snapshot could not place and only an online re-run asks (RM170)",
     "sources": "the lanes the tier read, not a finding; `registry_url` names who answered",
 }
+
+#: The `withheld_rsids` reasons a re-run may clear, in the registry's own words for the field
+#: ("worth a re-run; the others are answers"). A reason it adds later reads as an answer.
+RERUN_REASONS: frozenset[str] = frozenset({"ref_unreadable", "unanchored"})
 
 #: `PlacementSummary` fields read, and those left out with the reason.
 PLACEMENT_READ: frozenset[str] = frozenset(
@@ -496,7 +511,45 @@ def _causes(e: EnrichmentReport) -> list[tuple[str, list[str], str]]:
             "the reference shows the indel at that locus is a different event of the same size "
             "from the authored genotype. Check the genotype's spelling against the locus",
         ),
+        *(
+            (
+                f"species_withheld_{reason}",
+                list(rsids),
+                f"Ensembl's own species answered and gave no usable position (`{reason}`). A "
+                "re-run asks the same source. Check the rsID against the module's assembly, and "
+                "delete a `resolution.csv` row that still places it before enriching again",
+            )
+            for reason, rsids in sorted(e.withheld_rsids.items())
+            if reason not in RERUN_REASONS
+        ),
     ]
+
+
+def _species_withheld(e: EnrichmentReport, out: AlwaysRunReading) -> None:
+    """Registry 0.46 (enricher RM731): an animal module's rsIDs Ensembl gave no usable position.
+
+    The settled reasons are in `_causes`, beside `unresolved`. Here are the ones a re-run may
+    clear, and the partial half, which is about rsIDs that DID resolve and so is said even when
+    nothing is unresolved.
+    """
+    for reason in sorted(RERUN_REASONS & set(e.withheld_rsids)):
+        # `unanchored_rsids` has its own line; the same rsID is not said twice.
+        rsids = [r for r in e.withheld_rsids[reason] if r not in e.unanchored_rsids]
+        if rsids:
+            out.causes[f"species_withheld_{reason}"] = rsids
+            out.rerun += [r for r in rsids if r not in out.rerun]
+            out.unchecked.append(
+                f"unresolved: {len(rsids)} ({_listed(rsids)}): the reference could not be read "
+                f"there (`{reason}`), so no locus was written. Re-run once before changing "
+                "anything."
+            )
+    partial = {reason: rsids for reason, rsids in e.partially_withheld_rsids.items() if rsids}
+    if partial:
+        out.non_blocking.append(
+            "some rsIDs were placed while another position of theirs was left out: "
+            + "; ".join(f"{reason} ({_listed(rsids)})" for reason, rsids in sorted(partial.items()))
+            + ". They are not in `unresolved`; check the position written is the one you mean."
+        )
 
 
 def _placement(block: PlacementSummary, out: AlwaysRunReading) -> None:
@@ -637,7 +690,9 @@ def _spellable_deletions(e: EnrichmentReport, out: AlwaysRunReading) -> None:
 
 #: The causes a re-run may clear (`read_always_run` puts them in `rerun`). Every other cause is
 #: an answer the same sources give again.
-TRANSIENT_CAUSES: frozenset[str] = frozenset({"unreachable", "unanchored"})
+TRANSIENT_CAUSES: frozenset[str] = frozenset(
+    {"unreachable", "unanchored", *(f"species_withheld_{reason}" for reason in RERUN_REASONS)}
+)
 
 #: The compiler's strict refusal of rows left with no position
 #: (`just_dna_compiler.compiler.resolution_step.unplaced_refusal`), which upstream gives no code,
@@ -870,6 +925,7 @@ def read_always_run(e: EnrichmentReport, *, strict: bool) -> AlwaysRunReading:
             "before changing anything: this one is transient."
         )
     out.rerun = list(dict.fromkeys([*e.unreachable_rsids, *e.unanchored_rsids]))
+    _species_withheld(e, out)
 
     if e.clin_sig_not_checked:
         out.unchecked.append(

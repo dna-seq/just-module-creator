@@ -106,7 +106,7 @@ dependencies = [
     # live CPIC recommendation drafts failed for about two drugs in three.
     # >=0.15.2 (all three): RM756/RM760, a rejected or restricted Atlas key records
     # `skipped: no_credential` instead of one `refused` finding per row (S285, the upstream half of F334).
-    "just-dna-enricher[atlas,supplements]>=0.15.3,<0.17",
+    "just-dna-enricher[atlas,supplements]>=0.16.0,<0.17",
     # 0.25.2 is the first PUBLISHED client carrying the whole caching-proxy surface —
     # `cache_status`, `derived`, `draft`, the six `hint_*` methods and
     # `models.api.VariantHintReport`. Verified against the wheel rather than a sibling
@@ -216,7 +216,7 @@ build-backend = "uv_build"
 # Lift them once nothing on this machine reads the shared cache with duckdb 1.
 constraint-dependencies = ["polars<2", "duckdb<2"]
 # 0.16 preview only: registry 0.45 caps format below 0.16.
-override-dependencies = ["just-dna-format>=0.16.0.dev0", "just-dna-compiler>=0.16.0.dev0", "just-dna-enricher[atlas,supplements]>=0.15.3"]
+override-dependencies = ["just-dna-format>=0.16.0.dev0", "just-dna-compiler>=0.16.0.dev0", "just-dna-enricher[atlas,supplements]>=0.16.0"]
 
 # Second root module: the EASRP manuscript CLI lives at src/manuscript/,
 # same layout as glucose-forecasting. uv_build defaults to one module named
@@ -273,6 +273,8 @@ typeCheckingMode = "basic"
 
 # 0.16 preview (throwaway branch, never main): the three tiers at just-dna-compiler's branch 0.16.
 [tool.uv.sources]
-just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "schema" }
-just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "compiler" }
-just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "6513ab5aed7fe984dc3f83ae88b319477e8e8b58", subdirectory = "enricher" }
+just-dna-format = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "701589e06f2a08136e58ed0bfc3daf54a8027d40", subdirectory = "schema" }
+just-dna-compiler = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "701589e06f2a08136e58ed0bfc3daf54a8027d40", subdirectory = "compiler" }
+just-dna-enricher = { git = "https://github.com/dna-seq/just-dna-compiler", rev = "701589e06f2a08136e58ed0bfc3daf54a8027d40", subdirectory = "enricher" }
+# The client half of registry 0.46, whose branch still says 0.45.3 and still caps format below 0.16.
+just-dna-registry = { git = "https://github.com/dna-seq/just-dna-registry", rev = "94cb78ce224ff203863d3a5f95694a08f0aa0ca5" }

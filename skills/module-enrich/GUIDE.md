@@ -45,7 +45,9 @@ from another placement and so are *not* in `unresolved`. Evidence stays the auth
   now, so run `refresh_sidecar(sidecar="resolution")` over a module placed by an earlier release. A
   failed or incomplete reference read gives **no verdict at all** rather than a negative one, and a
   resolved rsID is not the end of it: another locus of the same rsID may have been withheld, which is
-  what the two dictionaries above are for.
+  what the two dictionaries above are for. A refuted locus is dropped only beside a surviving one: a row
+  whose **only** locus was refuted stays in `resolution.csv` and its rsID is named in `withheld_rsids`.
+  Delete that row by hand, log it with `record_override`, and enrich again.
 
 - **State `species` before the first enrich.** From 0.15 an animal `genome_build` with no `species:` is
   refused by every human-only pass and by `enrich_module`, before anything is asked (`species_unstated`,

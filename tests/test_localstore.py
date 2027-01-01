@@ -495,13 +495,14 @@ async def test_an_illegal_org_name_is_refused_with_the_rule_before_any_request(
 
 
 @pytest.mark.parametrize(
-    ("name", "target", "noted"),
+    ("name", "target", "refused"),
     [("test-herd", "prod", True), ("herd", "prod", False), ("test-herd", "test", False)],
 )
-async def test_a_test_org_on_production_says_what_its_namespaces_cannot_be(
-    make_client, monkeypatch, name, target, noted
+async def test_a_test_org_is_refused_for_production_before_any_request(
+    make_client, monkeypatch, name, target, refused
 ):
-    """Production accepts the handle, so it is created and the consequence is said."""
+    """Registry 0.46 (S51) refuses the handle, and no call deletes an organisation an older
+    server would create, so ours refuses first on either."""
     _seed((target, "sheep", "mk_sheep_aaaa", ["sheep"]))
     stub = _RegistryStub()
     monkeypatch.setattr(registry_tools, "client_for", stub)
@@ -509,14 +510,42 @@ async def test_a_test_org_on_production_says_what_its_namespaces_cannot_be(
         made = (
             await client.call_tool("registry_create_org", {"name": name, "target": target})
         ).structured_content
-    assert stub.calls == [("create_org", name)] and made["success"] is True
-    assert ("marked as test data" in made["message"]) is noted
+    assert made["success"] is not refused
+    if refused:
+        assert stub.calls == [] and stub.tokens == []
+        assert "Nothing was created" in made["message"] and 'target="test"' in made["message"]
+        return
+    assert stub.calls == [("create_org", name)]
     # F343: on either instance the sweep deletes an organisation spelled so. F344: it is no
     # account and holds no keys, and on the polygon being collected suits a rehearsal.
     swept = name.startswith("test-")
     assert ("delete this organisation" in made["message"]) is swept
-    assert ("suits a rehearsal" in made["message"]) is (swept and target == "test")
+    assert ("suits a rehearsal" in made["message"]) is swept
     assert "this account itself" not in made["message"] and "its keys" not in made["message"]
+
+
+async def test_a_new_test_account_refused_by_production_says_the_way_out(make_client, monkeypatch):
+    """Registry 0.46 (S51). The call is sent: a known install-id gets its key back whatever the
+    name, and only the server knows which case it is."""
+    stub = _RegistryStub()
+    asked: list[str] = []
+
+    def refuse(install_id, account):
+        asked.append(account)
+        raise RegistryError(422, "test_data_on_prod")
+
+    monkeypatch.setattr(stub, "register", refuse)
+    monkeypatch.setattr(auth, "client_for", stub)
+    async with make_client(settings=_online()) as client:
+        result = (
+            await client.call_tool(
+                "registry_register",
+                {"account": "test-sheep", "target": "prod", "install_id": "sheep-install-id"},
+            )
+        ).structured_content
+    assert asked == ["test-sheep"] and result["registered"] is False
+    assert 'target="test"' in result["message"] and "gets its key back" in result["message"]
+    assert localstore.load().accounts == []
 
 
 async def test_production_refuses_a_test_org_namespace_before_any_request(make_client, monkeypatch):

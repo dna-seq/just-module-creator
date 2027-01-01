@@ -49,13 +49,11 @@ from just_module_creator.models import OpResult, PublishPreflight
 from just_module_creator.settings import RegistryTarget, Settings
 from just_module_creator.targets import (
     DEFAULT_WRITE_TARGET,
-    TEST_NAMESPACE_PREFIX,
     account_purge_note,
     client_for,
     describe,
     duplicate_content_note,
     instance_note,
-    is_test_namespace,
     module_page_url,
     namespace_rename_purge_note,
     org_purge_note,
@@ -1897,7 +1895,7 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
         (`registry_create_org_namespace`). Its name follows the account-name rule:
         lowercase letters and digits with single hyphens; anything else is refused before a
         request. `registry_whoami` lists your organisations (`orgs`) and the namespaces you
-        reach through them (`member_of`).
+        reach through them (`member_of`). A `test-` name is refused for production.
         """
         # Name check before credentials, as the two namespace claims do (F339): the server
         # applies the same `is_valid_namespace` and answers a bare `invalid_org_name`.
@@ -1906,6 +1904,14 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 f"{name!r} is not a legal organisation name: lowercase letters and digits with "
                 "single hyphens between them, the rule accounts and namespaces follow. An "
                 "underscore is refused, not normalised. Nothing was sent."
+            )
+        # Registry 0.46 (S51) refuses it too; an older server takes it, and no call deletes one.
+        refusal = prod_refusal(target, org=name)
+        if refusal is not None:
+            return OpResult(
+                success=False,
+                message=f"Nothing was created. {refusal}",
+                data={"target": target, "org": name},
             )
         token = await resolve_api_key(ctx, settings, target)
         if token is None:
@@ -1924,19 +1930,10 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
                 ),
                 data={"target": target, "org": name},
             )
-        # Said, not refused: production takes a `test-` handle for an organisation as it does for
-        # an account, and `registry_register` reports the consequence rather than inventing a rule.
-        test_note = (
-            f" It is marked as test data, and production refuses a {TEST_NAMESPACE_PREFIX!r} "
-            "namespace, so its namespaces need names without that prefix."
-            if target == "prod" and is_test_namespace(name)
-            else ""
-        )
         purge = org_purge_note(target, name)
         return OpResult(
             success=True,
             message=f"Created the organisation {name} on {describe(target, settings)}; you own it."
-            + test_note
             + (f" {purge}" if purge else ""),
             data={**jsonable(payload), "target": target},
         )
@@ -1968,8 +1965,8 @@ def register_registry(mcp: FastMCP, settings: Settings) -> None:
             validate_namespace(namespace)
         except Exception as exc:
             raise ToolError(f"Invalid namespace {namespace!r}: {exc}") from exc
-        # Ours alone at this step: registry 0.45.2's org claim applies no test-data rule, where
-        # its personal claim does, and only the later publish is refused (F341).
+        # The server's own rule from registry 0.46 (S51); an older one takes the claim and refuses
+        # only the later publish (F341).
         refusal = prod_refusal(target, namespace=namespace)
         if refusal is not None:
             return OpResult(

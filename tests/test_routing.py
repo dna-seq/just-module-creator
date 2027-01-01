@@ -1897,6 +1897,32 @@ async def test_a_gwas_draft_sends_its_arguments_and_reads_its_effects_block(
     assert "rs1799945" not in drafted.next_step
 
 
+@pytest.mark.parametrize("asked", [True, False, None])
+async def test_the_cpic_definitions_choice_reaches_the_registry_in_all_three_states(
+    monkeypatch, make_client, tmp_path, asked
+):
+    """Registry 0.46 (RM755): unset is not `false`, so it is not sent at all."""
+    report = _producer_report([{"csv": "diplotypes.csv", "added": 2}], needs=["diplotypes.csv"])
+    archive = _archive({"draft-report.json": _json.dumps(report).encode()})
+    sent: dict = {}
+
+    class _Stub:
+        def draft(self, spec_dir, **kwargs):
+            sent.update(kwargs)
+            return archive
+
+    monkeypatch.setattr(proxy, "client_for", lambda *_a, **_k: _Stub())
+    (tmp_path / "module_spec.yaml").write_text("module:\n  name: x\n")
+    args = {"spec_dir": str(tmp_path), "source": "cpic", "genes": ["CYP2C19"],
+            "use": "non_commercial"}
+    async with make_client(routed_settings(test_api_key="mk_poly_stub")) as client:
+        await client.call_tool(
+            "remote_draft", args if asked is None else {**args, "definitions": asked}
+        )
+    assert sent["source"] == "cpic"
+    assert sent.get("definitions", "not sent") == ("not sent" if asked is None else asked)
+
+
 async def test_a_draft_archive_writes_only_recognised_spec_files(
     monkeypatch, make_client, tmp_path
 ):
@@ -2441,7 +2467,10 @@ async def test_remote_derive_says_what_ensembls_species_answered(
         species="canis_lupus_familiaris", genome_build="ROS_Cfam_1.0", served=None,
         outcome="not_asked",
     ).model_dump()
-    body = json.dumps({"files_absent": [], "enrichment": {"species_link": link}}).encode()
+    # Registry 0.46 sends the withheld rsIDs beside it, by reason.
+    withheld = {"withheld_rsids": {"ref_mismatch": ["rs850683"]}, "partially_withheld_rsids": {}}
+    enrichment = {"species_link": link, **withheld}
+    body = json.dumps({"files_absent": [], "enrichment": enrichment}).encode()
     archive = _archive({"check.json": body})
 
     class _Stub:
@@ -2454,6 +2483,8 @@ async def test_remote_derive_says_what_ensembls_species_answered(
     async with make_client(settings) as client:
         report = (await client.call_tool("remote_derive", base)).data
     assert report.species_link.outcome == "not_asked"
+    assert report.withheld_rsids == {"ref_mismatch": ["rs850683"]}
+    assert report.partially_withheld_rsids == {}, "said and empty, which is not null"
     assert "canis_lupus_familiaris" in report.next_step
     assert "Re-run with `live=true`" in report.next_step and "offline=false" not in report.next_step
 

@@ -2503,6 +2503,12 @@ class RegistryModule(BaseModel):
         "`pre_0_14_default` (compiled before 0.14, so human), `genome_build` (read off a known "
         "build) or `unknown`. Null when the catalog sent no species block (a server before 0.44).",
     )
+    facts: dict[str, bool] | None = Field(
+        default=None,
+        description="Which fact tables the latest version carries, by the catalog's own keys. "
+        "`ancestry_panel` true is a reference panel, whose `variant_count` is 0 and which says "
+        "nothing about a person. A key that is missing was not said, never false.",
+    )
 
 
 class RegistrySearchResult(BaseModel):
@@ -4686,6 +4692,17 @@ class DerivedTreeReport(BaseModel):
         default=None,
         description="Registry 0.44 (enricher RM683): what the run asked of an animal module's "
         "own species at Ensembl. Null for a human module, or an older server.",
+    )
+    withheld_rsids: dict[str, list[str]] | None = Field(
+        default=None,
+        description="Registry 0.46, an animal module: rsIDs Ensembl gave no usable position, by "
+        "reason. `ref_unreadable` and `unanchored` are worth a re-run; the others are answers. "
+        "Null: an older server did not say.",
+    )
+    partially_withheld_rsids: dict[str, list[str]] | None = Field(
+        default=None,
+        description="The same for rsIDs that did get a position while another was left out, so "
+        "read it even when nothing is unresolved.",
     )
     next_step: str = Field(description="What to do now.")
 

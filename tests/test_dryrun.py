@@ -389,6 +389,8 @@ _ONE_EACH = {
         SpellableDeletionEntry(chrom="7", start=117559590, token="<DEL:3>", ref="ATCT", alt="A")
     ],
     "spellable_deletions_not_checked": "no_reference",
+    "withheld_rsids": {"ref_mismatch": ["rs850683"]},
+    "partially_withheld_rsids": {"off_contig": ["rs850683"]},
 }
 
 
@@ -517,7 +519,8 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
     found = "\n".join(reading.non_blocking)
     unchecked = "\n".join(reading.unchecked)
     assert "1 of 4 quote(s) a retrieved text could settle were not found" in found
-    assert "PMID 11788828: look at those first" in found
+    assert "PMID 11788828, and the registry leaves it open" in unchecked
+    assert "look at those first" not in found, "an open case is not the claim to look at first"
     assert "5 of 9 quote(s) could not be checked" in unchecked
     assert "2 of them were never looked up" in unchecked and "enrich_literature_pass" in unchecked
     assert "3 row(s) are cited with `pmid=NONE`, 1 of them quoted" in unchecked
@@ -527,23 +530,48 @@ def test_literature_counts_misses_out_of_what_a_text_settled_and_names_what_it_n
 def test_a_miss_on_an_article_with_unread_supplements_is_unchecked() -> None:
     """Registry 0.44, in the state enricher 0.14 emits: `fulltext_misses` are rows whose quotes are
     still unsettled (counted in `quotes_unchecked`), apart from the settled misses. One settled miss
-    on a third paper; 11788828's text was read whole and lacks its quote; 20231535's supplements
-    went unread, so its quote is unchecked and leaves "look at those first"."""
+    on a third paper, which registry 0.46 names in `quotes_not_found`: the one to look at first.
+    11788828's text lacks its quote and no unread file is named; 20231535's supplements went
+    unread. Both are still open, so both are unchecked."""
     block = LiteratureCheck(
         quotes_authored=4,
         quotes_checked=2,
         quotes_found=1,
         quotes_unchecked=2,
         fulltext_misses=["11788828", "20231535"],
+        quotes_not_found=["17554300"],
         unread_supplements={"20231535": {"size cap": ["MOESM1_ESM.xlsx"]}},
     )
     reading = read_passes(_report(literature=block), PASSES)
     found = "\n".join(reading.non_blocking)
     unchecked = "\n".join(reading.unchecked)
     assert "1 of 2 quote(s) a retrieved text could settle were not found in it." in found
-    assert "PMID 11788828: look at those first" in found and "20231535" not in found
+    [first] = [line for line in reading.non_blocking if "look at those first" in line]
+    assert "17554300" in first and "11788828" not in found and "20231535" not in found
+    assert "17554300" not in unchecked and "PMID 11788828, and" in unchecked
     assert "PMID 20231535, but supplementary files of that article" in unchecked
     assert "size cap" in unchecked and "unchecked, not missing" in unchecked
+
+
+def test_a_withheld_animal_rsid_is_an_answer_or_a_rerun_by_its_reason() -> None:
+    """Registry 0.46 (RM731): a settled reason is a cause to fix, an unreadable base a re-run, and
+    an rsID with another position is reported though nothing is unresolved."""
+    report = _report(
+        unresolved=["rs850683", "rs24748362"],
+        withheld_rsids={"ref_mismatch": ["rs850683"], "ref_unreadable": ["rs24748362"]},
+    )
+    reading = dryrun.read_always_run(report, strict=True)
+    [settled] = [line for line in reading.blocking if "rs850683" in line]
+    assert "`ref_mismatch`" in settled and "resolution.csv" in settled and reading.settled
+    assert reading.rerun == ["rs24748362"] and "rs24748362" not in " ".join(reading.blocking)
+    assert any("rs24748362" in line and "Re-run" in line for line in reading.unchecked)
+    remedy = dryrun.cache_remedy_misapplied([dryrun.UNPLACED_REFUSAL], reading.causes)
+    assert remedy and "rs850683" in remedy and "rs24748362" not in remedy
+
+    partial = dryrun.read_always_run(
+        _report(partially_withheld_rsids={"off_contig": ["rs850683"]}), strict=True
+    )
+    assert partial.blocking == [] and "off_contig (rs850683)" in " ".join(partial.non_blocking)
 
 
 def test_variant_impact_says_each_side_of_the_threshold_and_what_decides_a_straddle() -> None:

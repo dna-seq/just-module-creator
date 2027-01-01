@@ -388,6 +388,27 @@ async def test_a_quote_written_while_this_call_waited_on_the_paper_survives(
     assert (kept["provenance_quote"], kept["curator"]) == (SHERLOC_PASSAGE, SECOND)
 
 
+async def test_replacing_a_quote_says_the_literature_row_keeps_the_old_result(
+    make_client, monkeypatch, spec: Path, tmp_path: Path
+) -> None:
+    """Upstream pins how many quotes an article has, not which, so an edited one inherits the old
+    verdict. A first quote and a new curator on the same quote replace nothing."""
+    _paper(monkeypatch)
+    replacement = " ".join(PASSAGE.split()[:-1])
+    async with make_client(routed_settings(workspace=str(tmp_path))) as client:
+        notes = [
+            (await client.call_tool("write_provenance_quote", args)).data
+            for args in (
+                _args(spec),
+                _args(spec, curator=SECOND),
+                _args(spec, quote=replacement),
+            )
+        ]
+    assert [n.rows_written for n in notes] == [1, 1, 1], [n.refused for n in notes]
+    says = ['refresh_sidecar(sidecar="literature")' in n.note for n in notes]
+    assert says == [False, False, True]
+
+
 async def test_a_second_curator_joins_the_first_and_a_clear_runs_offline(
     make_client, monkeypatch, spec: Path, tmp_path: Path
 ) -> None:

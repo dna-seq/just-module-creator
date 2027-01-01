@@ -264,6 +264,14 @@ def _registration_failure(exc: RegistryError, *, account: str, origin: str) -> s
             f"the one checked here ({NAMESPACE_PATTERN.pattern}). Report this — the local check "
             "should not disagree with the server."
         )
+    if "test_data_on_prod" in detail:
+        return (
+            f"Production refuses {account!r}: a new account starting {TEST_NAMESPACE_PREFIX!r} "
+            "counts as test data there. The registry has an explicit override and this surface "
+            'does not offer it. Rehearse on the polygon (target="test"), or register a name '
+            "without the prefix. An install-id that already owns an account is not refused: it "
+            "gets its key back whatever name is passed."
+        )
     if "self_register_disabled" in detail:
         return (
             "This registry has self-registration switched off, so an account cannot be minted "
@@ -375,7 +383,7 @@ def register_auth(mcp: FastMCP, settings: Settings) -> None:
         `account` obeys the namespace rule — lowercase letters and digits with single
         hyphens, underscores rejected rather than normalised. Give an account you mean to
         keep a name without `test-`: the operator's `purge-test-data` sweep deletes an
-        account spelled so. The token is stored for this
+        account spelled so, and production refuses a new one. The token is stored for this
         session, so `authenticate` is unnecessary afterwards; claiming a namespace is a
         separate, irreversible step behind `registry_namespace_available`.
         """
@@ -384,13 +392,11 @@ def register_auth(mcp: FastMCP, settings: Settings) -> None:
                 "The server is configured offline (JMC_OFFLINE), so the registry cannot be reached."
             )
 
-        # No local test-prefix refusal here, deliberately: production's own
-        # `test_data_refusal` guards the namespace claim, the publish and the
-        # `issue-key` CLI, and NOT the self-register route — a `test-` handle is
-        # accepted there today. Refusing it locally would invent a rule the
-        # server does not have. The consequence is reported after the fact
-        # instead, where it is true: the handle registers, its namespaces will
-        # not.
+        # No local test-prefix refusal here, deliberately: a known install-id reissues a key for
+        # its own account whatever `account` says, `test-` included, and only the server knows
+        # which case this is. Since registry 0.46 (S51) production refuses a NEW `test-` handle
+        # itself and `_registration_failure` says what to do; an older one takes it, and the
+        # note below says what that handle cannot do.
         if not is_valid_namespace(account):
             raise ToolError(
                 f"{account!r} is not a legal account name. Accounts obey the same rule as "
@@ -482,9 +488,8 @@ def register_auth(mcp: FastMCP, settings: Settings) -> None:
             )
         elif is_test_namespace(granted):
             notes.append(
-                f"Production accepted a {TEST_NAMESPACE_PREFIX!r} account handle — it refuses the "
-                "prefix on namespaces and module names, not on accounts — but it will refuse "
-                "every namespace you try to claim under that spelling."
+                f"This account's handle starts {TEST_NAMESPACE_PREFIX!r}, and production refuses "
+                "every namespace claimed under that spelling."
             )
         if purge := account_purge_note(granted):
             notes.append(purge)

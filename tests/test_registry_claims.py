@@ -16,7 +16,12 @@ import pytest
 from fastmcp.exceptions import ToolError
 from just_dna_registry import RegistryError
 from just_dna_registry import client as registry_client
-from just_dna_registry.models.api import SpeciesInfo, UpgradeStatusItem, UpgradeStatusReport
+from just_dna_registry.models.api import (
+    FactTablesInfo,
+    SpeciesInfo,
+    UpgradeStatusItem,
+    UpgradeStatusReport,
+)
 from just_dna_registry.version import VersionInfo
 
 from just_module_creator.settings import Settings
@@ -30,6 +35,7 @@ APOE = json.loads((REPLIES / "gene_claims_apoe.json").read_text())
 V030 = VersionInfo(registry="0.30.0", format="0.8.4", compiler="0.8.4", mode="test")
 V031 = VersionInfo(registry="0.31.0", format="0.8.6", compiler="0.8.6", mode="prod")
 V044 = VersionInfo(registry="0.44.0", format="0.14.1", compiler="0.14.1", mode="test")
+V046 = VersionInfo(registry="0.46.0", format="0.16.0", compiler="0.16.0", mode="test")
 
 
 class _ClaimsStub:
@@ -491,6 +497,38 @@ async def test_species_reaches_the_listing_and_the_card_says_it(make_client, mon
     sent = [c[1] for c in stub.calls if c[0] == "list_modules"]
     assert sent and "species" not in sent[0], "an unset filter is never sent"
     assert [c[0] for c in stub.calls] == ["list_modules"], "and costs no version request"
+
+
+@pytest.mark.parametrize("name", ["has_heritability", "has_condition_facts", "has_ancestry_panel"])
+@pytest.mark.parametrize("asked", [True, False])
+async def test_a_table_filter_reaches_the_listing_in_both_states(
+    make_client, monkeypatch, name, asked
+):
+    """Registry 0.46: `false` keeps the modules without the table, so it must be sent too."""
+    facts = FactTablesInfo(ancestry_panel=True).model_dump()
+    card = {"namespace": "test-sheep", "name": "test_panel", "facts": facts}
+    stub = _ClaimsStub(version=V046, listing={"items": [card], "total": 1, "page": 1})
+    data = await _call(
+        make_client, monkeypatch, stub, "registry_search", {"target": "test", name: asked}
+    )
+    [sent] = [c[1] for c in stub.calls if c[0] == "list_modules"]
+    assert sent[name] is asked
+    assert [k for k in sent if k.startswith("has_")] == [name], "an unset filter is never sent"
+    assert data["modules"][0]["facts"] == facts and facts["ancestry_panel"] is True
+
+
+@pytest.mark.parametrize("asked", [True, False])
+async def test_a_table_filter_is_not_sent_to_an_instance_that_would_ignore_it(
+    make_client, monkeypatch, asked
+):
+    stub = _ClaimsStub(version=V044, listing={"items": [], "total": 47, "page": 1})
+    monkeypatch.setattr(research, "client_for", lambda *a, **kw: stub)
+    async with make_client(settings=_online()) as client:
+        with pytest.raises(ToolError, match=r"`has_ancestry_panel` needs registry 0\.46"):
+            await client.call_tool(
+                "registry_search", {"target": "test", "has_ancestry_panel": asked}
+            )
+    assert not [c for c in stub.calls if c[0] == "list_modules"]
 
 
 async def test_species_is_not_sent_to_an_instance_that_would_ignore_it(make_client, monkeypatch):

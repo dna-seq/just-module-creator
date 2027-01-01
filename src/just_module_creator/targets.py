@@ -137,7 +137,9 @@ def module_page_url(
     return f"{base}{UI_PREFIX}/{UI_MODULE_ROUTE}{quote(namespace, safe='')}/{quote(name, safe='')}"
 
 
-def prod_refusal(target: RegistryTarget, *, namespace: str = "", name: str = "") -> str | None:
+def prod_refusal(
+    target: RegistryTarget, *, namespace: str = "", name: str = "", org: str = ""
+) -> str | None:
     """The reason production will refuse these names, or ``None``.
 
     A local pre-check, not a replacement for the server's: production answers
@@ -146,7 +148,8 @@ def prod_refusal(target: RegistryTarget, *, namespace: str = "", name: str = "")
 
     **As of registry 0.14 the server's ban is a default rather than an absolute** —
     ``allow_test_data=true`` is a documented way through, on publish, import and the
-    namespace claim. This surface deliberately does **not** expose it, so the refusal
+    namespace claim, and from 0.46 (S51) on a new account, organisation and organisation
+    namespace. This surface deliberately does **not** expose it, so the refusal
     below is now partly *ours*, and it says so rather than claiming the server makes
     it impossible. The reason to keep refusing is the one upstream gives for keeping
     the default: the failure is silent and permanent, because a mistyped namespace
@@ -164,6 +167,14 @@ def prod_refusal(target: RegistryTarget, *, namespace: str = "", name: str = "")
             "namespace there spends a version number and a global content hash that only an "
             'operator purge frees. Rehearse under this name on the polygon (target="test"), and '
             "publish to production under a name that is not marked as test data."
+        )
+    if org and is_test_namespace(org):
+        return (
+            f"An organisation starting {TEST_NAMESPACE_PREFIX!r} is refused on production by "
+            "default from registry 0.46 — `422 test_data_on_prod`. The registry has an explicit "
+            "override; this surface does not offer it, because no call deletes an organisation and "
+            "it could own no namespace spelled like it there. Rehearse on the polygon "
+            '(target="test"), and create the real one under a name not marked as test data.'
         )
     if name and is_test_module_name(name):
         return (
@@ -211,9 +222,9 @@ def account_purge_note(handle: str) -> str | None:
     F343. The registry checks a ``test-`` handle on production only, while ``services.purge``
     selects accounts by their **current** handle on whichever instance it is run. From 0.45.3 a
     rename into the prefix warns on the polygon too (S52, ``report["warnings"]``), a registration
-    still does not, and neither says what the prefix is for, so this note stays. Our own advice
-    to prefix a rehearsal is about namespaces and modules, and reads as if it covered the
-    account too.
+    there still does not, and neither says what the prefix is for, so this note stays. Our own
+    advice to prefix a rehearsal is about namespaces and modules, and reads as if it covered
+    the account too.
     """
     if not is_test_namespace(handle):
         return None

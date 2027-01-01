@@ -456,6 +456,23 @@ def _passes_from(archive: bytes) -> list[dict] | None:
     return [entry for entry in passes if isinstance(entry, dict)]
 
 
+def _withheld_from(archive: bytes, field: str) -> dict[str, list[str]] | None:
+    """Registry 0.46's `enrichment.withheld_rsids` or `.partially_withheld_rsids`, by reason.
+
+    `None` where the report carries no such block (an older server): not said, never none.
+    """
+    report = _report_from(archive)
+    enrichment = report.get("enrichment") if report is not None else None
+    found = enrichment.get(field) if isinstance(enrichment, dict) else None
+    if not isinstance(found, dict):
+        return None
+    return {
+        str(reason): [str(r) for r in rsids]
+        for reason, rsids in sorted(found.items())
+        if isinstance(rsids, list)
+    }
+
+
 def _species_link_from(archive: bytes) -> SpeciesLinkReport | None:
     """Registry 0.44's `enrichment.species_link`: what Ensembl's own species answered.
 
@@ -1109,6 +1126,8 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             species_link=(
                 SpeciesLinkAnswer(**species_link.model_dump()) if species_link is not None else None
             ),
+            withheld_rsids=_withheld_from(archive, "withheld_rsids"),
+            partially_withheld_rsids=_withheld_from(archive, "partially_withheld_rsids"),
             next_step=next_step,
         )
 
@@ -1138,6 +1157,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         max_p: float | None = None,
         max_variants: int | None = None,
         use: str | None = None,
+        definitions: bool | None = None,
         target: RegistryTarget = "test",
         dry_run: bool = True,
         ctx: Context | None = None,
@@ -1170,7 +1190,9 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
         `use` is the licence declaration those sources gate on. For `source="cpic"` it
         decides what comes back: CPIC's curation under any `use`, its allele definitions
         (`haplotypes.csv`, `haplotype_open_positions.csv`) only under `"non_commercial"`,
-        so their absence otherwise is withholding, never a gene without definitions. A
+        so their absence otherwise is withholding, never a gene without definitions.
+        `definitions=false` leaves them out there too and `true` refuses the draft where
+        `use` forbids them (registry 0.46; an older instance ignores it). A
         folder whose licence table records a use is read under it when `use` is unset, and
         one holding a no-sale CPIC row refuses `"commercial"`; draft into a fresh folder to
         separate the two rows.
@@ -1215,6 +1237,7 @@ def register_proxy(mcp: FastMCP, settings: Settings) -> None:
             ("max_p", max_p),
             ("max_variants", max_variants),
             ("declared_use", use),
+            ("definitions", definitions),
         ):
             if value not in (None, ()):
                 kwargs[key] = value

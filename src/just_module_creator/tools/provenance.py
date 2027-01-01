@@ -172,6 +172,13 @@ PAIRING_NOTE = (
     "in the paper. The human author holds responsibility for the row either way."
 )
 
+#: The literature pass pins a count of an article's quotes, not their text (`_tally_quotes`: "a
+#: count is not a fingerprint"), so an edited quote inherits the verdict on the one before it.
+REPLACED_NOTE = (
+    " It replaced another quote: a `literature.csv` row already written for this article keeps the "
+    'old one\'s result until you run `refresh_sidecar(sidecar="literature")`.'
+)
+
 
 def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServices) -> None:
     @mcp.tool(
@@ -627,6 +634,7 @@ def register_provenance(mcp: FastMCP, settings: Settings, services: NetworkServi
                 "Cleared. The rows keep their curator; the log says why."
                 if quote is None
                 else PAIRING_NOTE
+                + (REPLACED_NOTE if any(old != quote for old in change.previous) else "")
             )
             return result
 

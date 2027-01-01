@@ -462,6 +462,16 @@ removing the last recorded one leaves the row unjudged, and `strict` refuses it.
 `refresh_sidecar(sidecar="resolution")`, reference available, then compile. A fresh verdict may still
 disagree: then the edit, or the coordinate, is what to read again.
 
+**A strict compile refuses the second of two `variants.csv` rows at one rsID and coordinate** (0.16, RM747,
+RM783, RM808)
+The two rows share an rsID whose coordinate the reference spells differently, and the second states an ALT
+that is another event. 0.15 could pass it on the first row's verdict, so a module that compiled before is
+refused now, and the row was wrong then too. Check that row's ALT against the reference and the paper,
+correct the ALT or the coordinate, **then** `refresh_sidecar(sidecar="resolution")` and compile.
+Re-deriving alone never clears it. Where the first row's ALT is blank both rows are refused on that one
+cause and only the second's message names an ALT: correct that one. A scoring term of the same rsID at
+another spelling brings the same refusal.
+
 ## Validation and compile
 
 **`haplotype_site_without_ref`: `haplotypes.csv: <gene>: N site(s) with null ref (<reason>) — haplotypes that omit each site lack a reference base in the artifact`** (0.13)

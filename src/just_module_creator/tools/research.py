@@ -215,6 +215,8 @@ def _module_card(card: dict) -> RegistryModule:
         species=species.get("species"),
         species_name=species.get("name"),
         species_source=species.get("source"),
+        # Passed through by key: a fact an older server does not send is missing, never false.
+        facts=dict(card["facts"]) if isinstance(card.get("facts"), dict) else None,
     )
 
 
@@ -300,6 +302,9 @@ def serves_claims(info: VersionInfo | None) -> bool | None:
 #: Registry 0.44's `species` filter on the listing; an older server ignores it the same way.
 SPECIES_RELEASE = (0, 44)
 
+#: Registry 0.46's three filters on what a module carries; an older server ignores them too.
+CARRIES_RELEASE = (0, 46)
+
 
 def serves_release(info: VersionInfo | None, release_floor: tuple[int, int]) -> bool | None:
     """Whether an instance's `/version` is at `release_floor` or later; `None` if it did not say."""
@@ -312,14 +317,20 @@ def serves_release(info: VersionInfo | None, release_floor: tuple[int, int]) -> 
     return (int(parts[0]), int(parts[1])) >= release_floor
 
 
-def older_instance(target: str, info: VersionInfo | None, what: str) -> str:
-    """The refusal for a 0.31 read on an instance that does not serve it, or did not say."""
+def older_instance(
+    target: str,
+    info: VersionInfo | None,
+    what: str,
+    since: tuple[int, int] = CLAIMS_RELEASE,
+) -> str:
+    """The refusal for a read on an instance older than `since`, or that did not say."""
+    release = f"registry {since[0]}.{since[1]}"
     if info is None or not getattr(info, "registry", None):
         return (
             f"The {target} instance did not say which registry release it runs, so whether it "
-            f"serves {what} (registry 0.31) is unknown; `registry_health` reads what it can."
+            f"serves {what} ({release}) is unknown; `registry_health` reads what it can."
         )
-    return f"The {target} instance runs registry {info.registry}, and {what} is registry 0.31."
+    return f"The {target} instance runs registry {info.registry}, and {what} needs {release}."
 
 
 def _claim_order(claim: dict[str, Any]) -> tuple[str, ...]:
@@ -1317,6 +1328,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         namespace: str | None = None,
         pgs_id: str | None = None,
         species: int | None = None,
+        has_heritability: bool | None = None,
+        has_condition_facts: bool | None = None,
+        has_ancestry_panel: bool | None = None,
         page: int = 1,
         per_page: int = 20,
     ) -> RegistrySearchResult:
@@ -1330,6 +1344,9 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
         answers the whole listing. `species` (registry 0.44) is an NCBI taxon id
         (`9606` human, `9615` dog) and keeps the modules about that organism; a module whose
         organism cannot be said matches none, human included. An older instance is refused.
+        `has_heritability`, `has_condition_facts` and `has_ancestry_panel` (registry 0.46)
+        keep the modules whose latest version carries that table, or with `false` those
+        without it; unset does not filter, and an older instance is refused.
 
         `target` is REQUIRED and has no default. `prod` is the published world
         this question is usually about; `test` is the polygon, where a publish is
@@ -1377,17 +1394,31 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
             params["pgs_id"] = pgs_id
         if species is not None:
             params["species"] = species
+        # Tri-state: `False` asks for the modules without the table, so only None is unset.
+        carries = {
+            "has_heritability": has_heritability,
+            "has_condition_facts": has_condition_facts,
+            "has_ancestry_panel": has_ancestry_panel,
+        }
+        params |= {name: value for name, value in carries.items() if value is not None}
+        # A server older than a filter ignores it and answers every module, which reads as a
+        # filtered result; so the release is read first and the filter never sent to an
+        # instance that would drop it. Each asked filter with the release it came in.
+        floors = [
+            (name, floor)
+            for name, floor in (
+                ("pgs_id", CLAIMS_RELEASE),
+                ("species", SPECIES_RELEASE),
+                *((name, CARRIES_RELEASE) for name in carries),
+            )
+            if name in params
+        ]
 
         def _search() -> tuple[dict | None, VersionInfo | None]:
             client = client_for(target, settings)
-            # A server older than a filter ignores it and answers every module, which reads
-            # as a filtered result; so the release is read first and the filter never sent
-            # to an instance that would drop it (`pgs_id` from 0.31, `species` from 0.44).
-            floors = [f for f, asked in ((CLAIMS_RELEASE, pgs_id), (SPECIES_RELEASE, species))
-                      if asked is not None and asked != ""]
             if floors:
                 info = client.server_version()
-                if not all(serves_release(info, floor) for floor in floors):
+                if not all(serves_release(info, floor) for _, floor in floors):
                     return None, info
             return client.list_modules(**params), None
 
@@ -1413,7 +1444,8 @@ def register_research(mcp: FastMCP, settings: Settings, services: NetworkService
                 older_instance(
                     target,
                     refused_by,
-                    " and ".join(n for n, v in (("`pgs_id`", pgs_id), ("`species`", species)) if v),
+                    " and ".join(f"`{name}`" for name, _ in floors),
+                    max(floor for _, floor in floors),
                 )
                 + " An older server ignores the filter and answers the unfiltered listing, so "
                 "nothing was asked; search by `query` or `gene` there."

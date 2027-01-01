@@ -12,6 +12,20 @@ on our side, so agents in sibling repos are not surprised.
 - **The texts on `test-` account names say what the registry now warns about itself (F343):** a rename, and not a
   registration.
 
+### With registry 0.46 and format 0.16 (on `build/adopt-0.16`, not on `main` until both are out)
+
+- **A `test-` organisation is refused for production before any request**, as its namespaces already were: registry
+  0.46 refuses it (F341's rule). A new `test-` account production refuses is explained, with the way out.
+- **`registry_search` takes `has_heritability`, `has_condition_facts` and `has_ancestry_panel`**, and each card
+  carries the registry's `facts`, so an ancestry panel no longer reads as an empty module.
+- **`remote_draft` takes `definitions`** for a CPIC draft, as `draft_from_cpic` does.
+- **`registry_check` names the quotes that are settled as missing**, and no longer says an open case is one to look
+  at first. It and `remote_derive` say why Ensembl gave an animal module's rsID no usable position.
+- **`write_provenance_quote` says a replaced quote keeps the old one's result** in `literature.csv` until that
+  table is re-derived: upstream counts an article's quotes and cannot see that one was edited.
+- **Two 0.16 refusals have their cure written down:** a second variant row with a wrong ALT at a shared coordinate
+  (`SYMPTOMS.md`), and an animal row whose only placement was refuted (`module-enrich`).
+
 ## [0.48.72] — 2026-12-30
 
 - **The cleanup sentence for an organisation speaks of an organisation (F344).** `registry_create_org` called it
