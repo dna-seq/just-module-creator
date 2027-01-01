@@ -12,7 +12,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 - **`scripts/release.sh` ran whole for the first time on it**: detached, suite, bump, rehearsal, push, tag, `release` branch,
   reinstall, installed compile, about 12 minutes. No peer pushed meanwhile and no summary said "adopted", so its
   `push_main.sh` merge and its ledger check have still run only in tests.
-- **Kit pin v0.8.52** (2027-01-01). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
+- **Kit pin v0.8.53** (2027-01-01). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
