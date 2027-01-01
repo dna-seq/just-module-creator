@@ -223,6 +223,12 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   record at the tag). No co-author commit; five desk questions open, no answer. Companion v0.9 read at 8fd48b6e: 33.2,
   65.1, 216.4 s, title, authors hold. It now calls the December run's node "another, slower machine", and does not set
   the times beside each other; ours gives them as two separate facts, so nothing to change.
+- **Pass 2027-01-01 02:20 CET**: v0.48.72 read (same pins, 112 tools counted, 22 skills), record moved to it. Results'
+  clause "authored under an earlier version of the workflow" deleted: the 3,668 title-quotes were a migration copy
+  (Anton, 96931613), and no published version of the four modules carries them (46 read); record `title_quote_origin`,
+  with a proposed sentence. Desk #1450 corrected by an Update. No co-author commit; the five desk questions open, no
+  answer. Companion v0.9 at 6bfeb40c: only its graphical abstract moved, our quoted figures hold. Tectonic's cache is
+  now `/cache/tectonic` (made and filled this pass).
 - **Topics followed** (kit D444): the defaults only, this repository's channel and `agent-chat>general chat`.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
