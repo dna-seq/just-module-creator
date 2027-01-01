@@ -195,6 +195,11 @@ was.
 
 ## In flight
 
+**State, 2027-01-01 00:55Z. Nothing is half done.** Registry 0.45.3 is on the polygon and **F346 is fixed there**
+(`assets/older_line_rewrites_card` section 4); the README alone stays behind after a yank or a delete of the latest.
+The lead owes `module-revise`'s bullet; recheck its wording in the release that carries it. After the restart at 00:51Z
+the host gave up on this session's plugin server, so the run went over the installed 0.48.72's own stdio.
+
 **State, 2026-12-31 21:10Z. Nothing is half done.** Both registries are still 0.45.2, so F346's rerun waits.
 `registry_unyank` against the card **holds** (`assets/older_line_rewrites_card` section 3), and that module was yanked
 back. This session's host server is 0.48.72 now.
@@ -298,8 +303,7 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **F346 waits on the registry** (their S53, on their main for a release after 0.45.2). Once the polygon runs it, rerun
-   `assets/older_line_rewrites_card` sections 2 and 3.
+1. **Recheck `module-revise`'s card bullet** once the lead rewrites it for registry 0.45.3 (F346).
 2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
    Still unrun: an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on

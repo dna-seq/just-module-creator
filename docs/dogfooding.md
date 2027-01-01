@@ -17,7 +17,10 @@ is usable, and what is missing.
 ## F346 — publishing a patch to an older line rewrites the module's card: the newest version is listed under the older one's title and licence
 
 **Found:** 2026-12-30, tester, plugin 0.48.71, polygon at registry 0.45.2, host MCP, unattended · **Severity:** medium ·
-**Status:** open; the registry's (`Repository.upsert_module`), to the liaison; same code on their trunk at `3bb908f`.
+**Status:** fixed upstream in registry 0.45.3 (S53) and **rechecked** on the polygon 2027-01-01 (asset, section 4):
+title, description and licence follow `latest_version` through a publish, a delete, a yank and an unyank. The README does
+not follow a yank or a delete of the latest; `registry_amend_readme` on the version then shown repairs it. Still ours:
+`module-revise`'s "published last" bullet describes 0.45.2 (the lead's).
 Asset `assets/older_line_rewrites_card`.
 
 A module at 0.2.0, titled "current line", CC-BY-4.0. Publishing 0.1.1, titled "older line", CC-BY-SA-4.0, leaves
