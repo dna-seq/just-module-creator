@@ -1,4 +1,4 @@
-**Where it stands (2026-12-30).** 0.48.72 runs on just-dna 0.15.3 and registry client 0.45; both registries serve registry 0.45.2 with format 0.15.2. Every upstream integration note from 0.12 to 0.15, and the registry's from 0.39 to 0.45, is accounted for whole. The open findings, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), are upstream's or parked. Held by the lead, acting for the pm.
+**Where it stands (2027-01-01).** 0.48.72 runs on just-dna 0.15.3 and registry client 0.45; both registries serve registry 0.45.3 with format 0.15.3. The move to just-dna 0.16 is built and its full test run passes; it ships once upstream publishes. Every upstream integration note from 0.12 to 0.15, and the registry's from 0.39 to 0.45, is accounted for whole. The open findings, in [docs/dogfooding.md](https://github.com/dna-seq/just-module-creator/blob/main/docs/dogfooding.md), are upstream's or parked. Held by the lead, acting for the pm.
 
 **Results**
 - ✅ just-dna 0.8 shipped (0.48.7). Both registries accept it; a test-registry dry run of a real module passes.
@@ -41,7 +41,6 @@
 - ✅ Downloading a module into a folder that holds another version or your edits is refused, with nothing written; a publish refused because its number or its data is taken says what to do next (0.48.72).
 
 **Next**
-1. 0.48.72: clearer answers when the test registry refuses a duplicate publish and when a spec does not load. Lead; after a day on 0.48.71 and a green suite.
-2. Adopt just-dna 0.16 and registry 0.46. Lead; ⏸ waits on upstream's note (registry 0.46's ETA is 2027-01-10).
-3. Module badges ([RM164](https://github.com/dna-seq/just-module-creator/blob/main/docs/ROADMAP.md)). ⏸ waits on each owner's ✅ and production token; looked at again 2027-01-05.
-4. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
+1. Release on just-dna 0.16 and registry 0.46. Lead; built on a branch, both integration notes accounted for. ⏸ waits on format 0.16.0 reaching PyPI and registry 0.46 reaching both servers (registry 0.46's ETA is 2027-01-10).
+2. Module badges ([RM164](https://github.com/dna-seq/just-module-creator/blob/main/docs/ROADMAP.md)). ⏸ waits on each owner's ✅ and production token; looked at again 2027-01-05.
+3. Renaming the `test-sheep` rehearsals into the `winternewt` account. Lead; ⏸ waits on the person's token.
