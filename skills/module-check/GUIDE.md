@@ -261,8 +261,8 @@ nothing, and that is worth saying in the README rather than leaving for a review
 ### The one check the compiler cannot make, and this layer does
 
 **No compile sees a quote repeated across every row citing a paper.** Two spec directories differing
-*only* in `provenance_quote`, one honestly located and one all article titles, compile alike, and four
-published modules reached production that way carrying **3668** title-quotes. The literature pass catches
+*only* in `provenance_quote`, one honestly located and one all article titles, compile alike, and a local
+copy of four modules carried **3668** title-quotes that way (none reached a public version). The literature pass catches
 one shape of it, the article's own title, and only when it is asked for: `enrich_literature_pass`, or
 `registry_check(literature=true)`, whose `non_blocking` names the papers.
 

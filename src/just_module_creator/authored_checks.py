@@ -2,9 +2,9 @@
 
 Everything else in this package transports what upstream said. This module is the
 exception and it is deliberate: `RM17` established that nothing anywhere in the
-toolchain can see the defect that put 3668 article titles into published
-`provenance_quote` cells, and waiting for the compiler to grow the check would
-leave the modules that motivated it unexamined either way.
+toolchain can see the defect that put 3668 article titles into the
+`provenance_quote` cells of a local copy of four modules, and waiting for the
+compiler to grow the check would leave the modules that motivated it unexamined either way.
 
 **The layer distinction is preserved rather than blurred.** Upstream's own strings
 stay in `errors` / `warnings` / `info` exactly as they arrived; anything computed

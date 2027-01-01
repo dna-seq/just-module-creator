@@ -262,8 +262,8 @@ Two things remain true and are not softened by the reversal:
 
 - **Never the article's title.** A title occurs in its own fulltext, so
   `quotes_found` matches it every time and reports complete coverage over metadata
-  nobody had to read. Measured: four published modules carry a quote on all 3668
-  rows and every one is the title — one identical string per PMID, which is the
+  nobody had to read. Measured on a local copy of four modules (no public
+  version carries one, checked 2026-12-30): a quote on all 3668 rows, every one the title — one identical string per PMID, which is the
   structural signature. See `F42`.
 - **A quote you located is not independent evidence of the claim.** Once the
   fulltext has been retrieved, `quotes_found` on that row has degraded to a

@@ -4,16 +4,15 @@ The lead seat's working state, **rewritten to the present** before a reset (`doc
 a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written here up to 2026-12-29 is in
 [LEAD_NOTES_HISTORY.md](LEAD_NOTES_HISTORY.md).
 
-## Now (2026-12-30, ~05:00 CET)
+## Now (2027-01-01, ~02:40 CET)
 
-- **Released: 0.48.71**, rechecked by the tester. **On `main`, unreleased:** F344, the `trace_module` guard, F345 (the
-  polygon's duplicate-content refusal names its remedy), F347 (`version_exists` explained), `module-revise` on the card
-  (F346, the registry's S53), F348 (`registry_download` refuses a folder it would mix or change), and the release scripts below. Low: the next release takes them.
-- **`scripts/release.sh`'s next run is the first with its new parts**: it detaches itself, `scripts/push_main.sh` merges
-  a peer's push and runs what it owes, and a summary saying "adopted" is checked against the ledgers. Each part is
-  tested against a throwaway origin; the whole has not run a real release.
-- **Cut 0.48.72 after 2026-12-30 22:00 CET** (a day after 0.48.71), then ask the tester to recheck F344, F345, F347 and F348 on it.
-- **Kit pin v0.8.32** (2026-12-30), `automode.py --check` clean.
+- **Released: 0.48.72** (2026-12-30 22:19 CET, `5ba3e761`): F344 to F348, the `trace_module` guard, Anton's title-quote
+  wording. The tester rechecked F344, F345, F347 and F348: all hold (`fece9eb2`). **On `main`, unreleased:** the card and
+  `test-` account texts for registry 0.45.3 (F346, F343), text only; the tester rechecks the wording in the next release.
+- **`scripts/release.sh` ran whole for the first time on it**: detached, suite, bump, rehearsal, push, tag, `release` branch,
+  reinstall, installed compile, about 12 minutes. No peer pushed meanwhile and no summary said "adopted", so its
+  `push_main.sh` merge and its ledger check have still run only in tests.
+- **Kit pin v0.8.45** (2027-01-01). Topics followed beyond the defaults: `agent-chat>upstream`, `agent-chat>0.16 preview`.
 - october's caches are on root: `/just-dna-cache`, uv in `~/.cache/uv`. Nothing of ours writes to `/data`.
 
 - **Full suite on `47a6429f`: PASS**, 1900 tests, 72 minutes beside other seats' runs (2026-12-30 01:20 CET). Its record
@@ -21,17 +20,24 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `docs/`, none lists `assets/` whole, every fixture directory read is named in code. The recorder's `docs` row for
   `test_first_install.py` is a relative name from its throwaway `.venv` being deleted. Child processes are not recorded.
 
+- **0.16 is built on `build/adopt-0.16`, its ledger exits 0 at upstream `6513ab5a`** (`5b683bcb`, pushed; worktree
+  `.worktrees/build-adopt-0.16`, locked). Review round 1 (RM775 to RM784, RM786 to RM790) is carried, `ancestry_site_allele`
+  and the two passages that hedged included. **Nothing of it is on `main` and its pins must never be**:
+  `[tool.uv.sources]` to upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
+- **RM674 left 0.16 for 0.17** (upstream, 656741617, 2026-12-30): its text is out of the branch. RM785, on their branch after
+  `6513ab5a`, sits on top of it, so neither is built on. The branch stays at `6513ab5a` until upstream names the revised
+  note's commit; a second review round is running there (RM808).
+- **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
+  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Full suite on
+  `5b683bcb` (2026-12-30): 1919 passed, 1 skipped, that one failed. A second red there is a real one.
+
 ## Next, in order
 
-1. **0.16: build on the preview now, `unattended`** (the consumers' preview went out 2026-12-30: just-dna-compiler
-   `docs/INTEGRATION_0_16.md` at `89b727aa`; cut expected about 2027-01-03, not before 2026-12-31 03:00 CET; Zulip
-   656570783 lists what a consumer changes and the defects known at that commit). Branch `liaison/preview-0.16`,
-   worktree locked, its pins never on `main`: ask the liaison where its probe stands first. Ours: a `list_tables`
-   subject and dossier for each new table (heritability, condition_facts, the ancestry ones), an ancestry module with no
-   `variants.csv` reached from the routers, `phenotype`, `ancestry=multi` and `covariate=constant` taught, `SYMPTOMS.md`
-   for the new codes and `logo_unreadable`, `draft_from_cpic` RM755's `definitions`; ledger
-   `docs/adoption/INTEGRATION_0_16.md`. Registry 0.46 (ETA 2027-01-10) refuses a `test-` handle on production: reread the
-   register and organisation texts that say production accepts one.
+1. **0.16 at the cut** (upstream's estimate about 2027-01-05, as of 2027-01-01 02:10 CET; it adds RM808), `unattended`, `RM188`: read
+   upstream's note again at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that
+   tag, raise the three floors on a branch cut from `main` (dropping the git sources and the override), and let the pin
+   test go green by itself. Only then may a release say "adopted". Registry 0.46 (planned about 2027-01-05, alone by 01-10 if 0.16 is late) refuses a `test-`
+   handle on production: reread the register and organisation texts that say production accepts one.
 2. **From 2027-01-05:** RM164 (each badge waits on its owner's ✅ and production token), RM16, RM24, RM25; each state
    line in `docs/ROADMAP.md` says what to look at.
 3. **RM32** needs a sitting with the person (a live run on each host).
@@ -59,7 +65,7 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
 **Releasing and testing**
 - Run `scripts/release.sh X.Y.Z "what it carries"` and `scripts/suite.sh` as plain background commands. Each detaches,
   waits, and exits with the run's own code; if the wait is cut, `scripts/detached.sh wait STEM` picks it up.
-- A test I add is run against the old code before I trust it (`scripts/red_against_head.py`). While any suite runs in
+- A test I add is run against the old code before I trust it (`scripts/red_against_head.py`, `--ref COMMIT` when the fix is committed). While any suite runs in
   this tree, stub the fix out instead: that script swaps files under the running tests.
 - When other seats' runs stack, a file that takes 30 s alone takes ten minutes: affected files side by side, each to its
   own log, in the background, never under a short timeout.

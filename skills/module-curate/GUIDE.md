@@ -131,8 +131,8 @@ honest; a falsely verified one is not, and nothing downstream can tell them apar
 
 > **Ask of any green check: could this have failed?** A value that satisfies a check *vacuously* is as
 > bad as one copied from the checker. The worked case is `provenance_quote` set to the article's
-> **title** — a title always occurs in its own fulltext, so `quotes_found` matches every time. Four
-> published modules carry a quote on all **3668** rows, exactly one distinct string per PMID, and every
+> **title** — a title always occurs in its own fulltext, so `quotes_found` matches every time. A local
+> copy of four modules carried a quote on all **3668** rows, exactly one distinct string per PMID, and every
 > one is the title. Full coverage, witnessing nothing. `find-evidence` owns what may honestly go in
 > that cell, and **an agent may locate and write one** — verbatim, for this row's claim, never the
 > title, saying who found it.

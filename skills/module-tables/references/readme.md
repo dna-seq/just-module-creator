@@ -47,7 +47,7 @@ It is optional, it is never parsed, and nothing downstream branches on its conte
 | In `content_signature`? | **no.** `specfiles.SIGNATURE_INPUTS` is `module_spec.yaml` + the twelve authored CSVs; `README.md` is absent (measured below) |
 | In `artifact.digest`? | **no.** It is not in `artifact.files[]`; the digest is a Merkle root over the parquets only |
 | In the attestation binding? | **no.** `compiler.authored_input_entries` returns `_INPUT_FILES` only — measured as `['module_spec.yaml','variants.csv','studies.csv']` on `hfe_hemochromatosis` |
-| Registry card | yes — module-level, last-publish-wins, amendable without a version bump |
+| Registry card | yes — module-level, set by a publish or an amend of the latest version, no version bump needed to amend |
 
 And its neighbour:
 
@@ -217,8 +217,8 @@ second-pass material anywhere in this workspace, and it is unambiguous:
   exists for — and the prose is the only thing claiming anything happened.
 
 **Nothing in the format records that a readme changed, or that it did not.** `manifest.readme.sha256`
-moves, but nobody diffs it across versions, and the registry's `readme` column is *module-level and
-last-publish-wins* (`db/repository.py`), so a v4 publish carrying stale prose overwrites v3's on
+moves, but nobody diffs it across versions, and the registry's `readme` column is *module-level*,
+written by each publish of a new latest version (`db/repository.py`), so a v4 publish carrying stale prose overwrites v3's on
 the card with no trace. The hand-written `## Changelog` section is the only mechanism, and the corpus
 shows it fails.
 
@@ -376,8 +376,8 @@ it to your own repo**; that is the only place it survives.
   most from a preprint"*. That is the exact inversion the three-valued rule exists to prevent,
   arriving through presentation. **Ask: surface `manifest.readme` (or the downloaded `README.md`)
   wherever a module is presented to a person.**
-- **Nothing diffs prose across versions.** `manifest.readme.sha256` is per-version and the card is
-  module-level last-publish-wins, so a stale readme silently overwrites a current one — measured
+- **Nothing diffs prose across versions.** `manifest.readme.sha256` is per-version and the card's
+  is module-level, replaced by each new latest version, so a stale readme silently overwrites a current one — measured
   three times in the corpus. **Ask: when publishing version *n+1*, compare `manifest.readme.sha256`
   against version *n* and say "the prose did not change" out loud.**
 

@@ -195,6 +195,21 @@ was.
 
 ## In flight
 
+**State, 2027-01-01 00:55Z. Nothing is half done.** Registry 0.45.3 is on the polygon and **F346 is fixed there**
+(`assets/older_line_rewrites_card` section 4); the README alone stays behind after a yank or a delete of the latest.
+The lead owes `module-revise`'s bullet; recheck its wording in the release that carries it. After the restart at 00:51Z
+the host gave up on this session's plugin server, so the run went over the installed 0.48.72's own stdio.
+The seat's watchdog was dark from 00:51Z to about 02:05Z and is lit again (kit #2385): the machine's `serve` process kept
+the account for ten minutes after a timed-out add, and only the next prompt tried again.
+
+**State, 2026-12-31 21:10Z. Nothing is half done.** Both registries are still 0.45.2, so F346's rerun waits.
+`registry_unyank` against the card **holds** (`assets/older_line_rewrites_card` section 3), and that module was yanked
+back. This session's host server is 0.48.72 now.
+
+**State, 2026-12-30 21:25Z. Nothing is half done.** F344, F345, F347 and F348 **hold on 0.48.72** (polygon only, the
+installed copy over its own stdio server; `assets/logo_served_bytes` section 3). The host's server in this session was
+still 0.48.71 after three `/reload-plugins`: read the version off the process, not the installed file.
+
 **State, 2026-12-30 03:15Z. Nothing is half done.** `assets/logo_served_bytes`: the served logo is the placed one after
 every swap (**holds**). Looking at the folder instead of the answer found **F348**: `registry_download` into a used
 folder leaves the earlier version's files, or wipes a hand edit, and says "verified"; on production's `bodybuilding`
@@ -290,18 +305,13 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **On 0.48.72, recheck F344** (`6e128139`: the organisation sentence, `module-publish`'s row) **and F345**
-   (`019f149e`: the polygon's refusal names `registry_delete_version`, production's says a yank frees nothing, the
-   symptoms row says both). Both are fixed on main, neither released as of 2026-12-30 00:55Z. F345 was tested on
-   the recorded 409 only, so the live polygon refusal is the check. **F347** is the lead's (recheck it on the same
-   release), **F346** is filed as registry S53.
+1. **Recheck `module-revise`'s card bullet** once the lead rewrites it for registry 0.45.3 (F346).
 2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
-   Still unrun: an applied rename, which stays **U22**. **F348** is open, the lead's. When the registry answers S53, rerun
-   `assets/older_line_rewrites_card` sections 2 and 3.
+   Still unrun: an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
    silence: drop the check and record it unmeasured.
-4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`
-   and `test-sheepfold-f343`, the namespace `test-sheepfold-pgx` and, from this session,
+4. **The rehearsal state left on the polygon** for `purge-test-data`: the organisations `test-sheepfold`,
+   `test-sheepfold-f343` and `test-sheepfold-f344`, the namespace `test-sheepfold-pgx` and, from this session,
    `test-sheepfold-pgx/test_mt3243_heteroplasmy@0.1.0` in it. All prefixed on both halves, so the sweep
    collects them — which is the behaviour F344's sentence advises against.
    `test-sheep/test_mt3243_heteroplasmy@0.1.0` was deleted on 2026-12-29 and refilled with other rows on 2026-12-30,
@@ -2762,6 +2772,8 @@ lead asked for the new surface at 653540229). Four findings, each with its asset
   F191, and F44 via RM152 and RM150.
 
 ## Standing constraints
+- **Topics followed** (kit D444, 2026-12-30): the defaults (this repository's channel, `agent-chat>general chat`) and
+  `agent-chat>upstream`, where the registry says a fix has landed.
 - **Two field names are not a set relation.** 2026-12-29: `versions` and `versions_unattributed` come back
   in one report, and I subtracted the second from the first and published the difference as "only 30 of 190
   would be amended". Upstream builds the second *from* the first, and amends all of them. Nothing in the

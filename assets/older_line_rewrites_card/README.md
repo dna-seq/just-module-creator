@@ -51,8 +51,32 @@ licence or description was wrong goes on lending both to the version people are 
 card is more permissive than the module. The first row also shows the way back: publishing a higher number rewrites
 the card to match it.
 
-**Not measured:** `genome_build` (every spec is GRCh38), `icon`, `color`; `registry_unyank`; production, where this
+**`registry_unyank` puts it right** (2026-12-31 21:06 UTC, plugin 0.48.72, registry still 0.45.2): 0.2.0 is listed again
+and is `latest`, so the card, which had never moved, matches the listed version. A second unyank of the same version
+answers the same success. 0.2.0 was yanked again afterwards and the record read back as before, so the evidence stands.
+
+**Not measured:** `genome_build` (every spec is GRCh38), `icon`, `color`; production, where this
 seat never publishes.
+
+## 4. Registry 0.45.3: the card follows the listed version, its README does not (2027-01-01 00:53 UTC)
+
+Plugin 0.48.72, polygon. Answers: `answers_registry_0_45_3.json`. The cards section 2 and 3 left wrong were already right
+before the first call. The specs published were `spec_0_1_1/` with one sentence of the sentinel row changed (the
+original rows are held by `test_card_after_yank@0.1.0`) and a README naming its version.
+
+| step | `latest_version` | title, description, licence on the card | README on the card |
+|---|---|---|---|
+| publish 0.1.1 beside 0.2.0 | 0.2.0 | 0.2.0's | unchanged |
+| delete 0.1.1 | 0.2.0 | 0.2.0's | unchanged |
+| publish 0.3.0 | 0.3.0 | 0.3.0's | 0.3.0's |
+| delete 0.3.0 | 0.2.0 | 0.2.0's | **0.3.0's, a version that is gone** |
+| `registry_amend_readme` on 0.2.0 | 0.2.0 | 0.2.0's | 0.2.0's |
+| unyank 0.2.0 of `test_card_after_yank` | 0.2.0 | 0.2.0's | 0.2.0's |
+| yank it again | 0.1.0 | 0.1.0's | **0.2.0's** |
+
+`registry_search` gave the same title and licence as the card each time. **F346 is fixed.** The README half is the
+registry's documented behaviour (their 0.45.3 changelog), with the amend as its way out. Not read: `icon`, `color`,
+`genome_build`, `owner`, production.
 
 ## Reproduce
 
@@ -63,7 +87,7 @@ fixed, the second read still says CC-BY-4.0.
 
 ## Left on the polygon
 
-`test-sheep/test_card_after_yank`, 0.1.0 live and 0.2.0 yanked, with its card wrong;
-`test-sheep/test_card_older_line@0.2.0` (its card still wrong, as the evidence) and
+`test-sheep/test_card_after_yank`, 0.1.0 live and 0.2.0 yanked, whose card 0.45.3 corrected, README excepted;
+`test-sheep/test_card_older_line@0.2.0` (corrected by 0.45.3) and
 `test-sheep/test_mt3243_heteroplasmy@0.1.0`, whose publish put its README on that module's card. All are prefixed on
 both halves, so `purge-test-data` collects them.

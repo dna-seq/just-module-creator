@@ -1,0 +1,291 @@
+{
+ "publish_and_delete": [
+  {
+   "step": "before",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, current line",
+    "description": "Current line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-4.0"
+   },
+   "readme": "# Card probe, the older line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, current line",
+     "license": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "step": "publish 0.1.1",
+   "answer": {
+    "success": true,
+    "message": "Published test-sheep/test_card_older_line@0.1.1 to the polygon (https://module-polygon.just-dna.life). Its page: https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_card_older_line — give the author this link. Identity recorded in published.json; commit it with the spec. This was a rehearsal on the polygon, not a release: publish again with target=\"prod\" when it is right, and delete this one with `registry_delete_version` so the data is free to publish again here."
+   }
+  },
+  {
+   "step": "after publishing 0.1.1",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, current line",
+    "description": "Current line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-4.0"
+   },
+   "readme": "# Card probe, the older line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ],
+    [
+     "0.1.1",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, current line",
+     "license": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "step": "delete 0.1.1",
+   "answer": {
+    "success": true,
+    "message": "Deleted test-sheep/test_card_older_line@0.1.1 from the polygon (https://module-polygon.just-dna.life). The version number and the content claim are both free again. `published.json` still records the rehearsal — that is the history, not a live claim."
+   }
+  },
+  {
+   "step": "after deleting 0.1.1",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, current line",
+    "description": "Current line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-4.0"
+   },
+   "readme": "# Card probe, the older line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, current line",
+     "license": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "step": "publish 0.3.0",
+   "answer": {
+    "success": true,
+    "message": "Published test-sheep/test_card_older_line@0.3.0 to the polygon (https://module-polygon.just-dna.life). Its page: https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_card_older_line — give the author this link. Identity recorded in published.json; commit it with the spec. This was a rehearsal on the polygon, not a release: publish again with target=\"prod\" when it is right, and delete this one with `registry_delete_version` so the data is free to publish again here."
+   }
+  },
+  {
+   "step": "after publishing 0.3.0",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.3.0",
+    "title": "Card probe, older line",
+    "description": "Older line, patched: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-SA-4.0"
+   },
+   "readme": "# Card probe, README of 0.3.0\n\nA polygon rehearsal by the tester seat.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ],
+    [
+     "0.3.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, older line",
+     "license": "CC-BY-SA-4.0"
+    }
+   ]
+  },
+  {
+   "step": "delete 0.3.0",
+   "answer": {
+    "success": true,
+    "message": "Deleted test-sheep/test_card_older_line@0.3.0 from the polygon (https://module-polygon.just-dna.life). The version number and the content claim are both free again. `published.json` still records the rehearsal — that is the history, not a live claim."
+   }
+  },
+  {
+   "step": "after deleting 0.3.0",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, current line",
+    "description": "Current line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-4.0"
+   },
+   "readme": "# Card probe, README of 0.3.0\n\nA polygon rehearsal by the tester seat.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, current line",
+     "license": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "step": "amend 0.2.0's README",
+   "answer": {
+    "success": true,
+    "message": "Readme replaced on test-sheep/test_card_older_line@0.2.0 at the polygon (https://module-polygon.just-dna.life). No version was spent and the artifact digest is unchanged — the readme is outside it."
+   }
+  },
+  {
+   "step": "after amending",
+   "module": "test_card_older_line",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, current line",
+    "description": "Current line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-4.0"
+   },
+   "readme": "# Card probe, the current line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.2.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, current line",
+     "license": "CC-BY-4.0"
+    }
+   ]
+  }
+ ],
+ "unyank_and_yank": [
+  {
+   "step": "before",
+   "module": "test_card_after_yank",
+   "card": {
+    "latest_version": "0.1.0",
+    "title": "Card probe, older line",
+    "description": "Older line, patched: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-SA-4.0"
+   },
+   "readme": "# Card probe, the newer line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.1.0",
+     false
+    ],
+    [
+     "0.2.0",
+     true
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, older line",
+     "license": "CC-BY-SA-4.0"
+    }
+   ]
+  },
+  {
+   "step": "unyank 0.2.0",
+   "answer": {
+    "success": true,
+    "message": "Un-yanked test-sheep/test_card_after_yank@0.2.0 on the polygon (https://module-polygon.just-dna.life). It is listed again and eligible for `latest`."
+   }
+  },
+  {
+   "step": "after unyank",
+   "module": "test_card_after_yank",
+   "card": {
+    "latest_version": "0.2.0",
+    "title": "Card probe, newer line",
+    "description": "Newer line: blood level of the MELAS variant m.3243A>G",
+    "license": "CC0-1.0"
+   },
+   "readme": "# Card probe, the newer line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.1.0",
+     false
+    ],
+    [
+     "0.2.0",
+     false
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, newer line",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "step": "yank 0.2.0",
+   "answer": {
+    "success": true,
+    "message": "Yanked test-sheep/test_card_after_yank@0.2.0 on the polygon (https://module-polygon.just-dna.life). It is out of default listings and out of `latest`, and still fetchable for anyone pinned to it. Nothing is corrected by this — publish the fixed version separately. Until you do, new installs get the newest version not yanked; if this was the module's only one, there is none, and `latest` answers that it has no published version. The content claim is NOT released. Reverse with `registry_unyank`."
+   }
+  },
+  {
+   "step": "after yank",
+   "module": "test_card_after_yank",
+   "card": {
+    "latest_version": "0.1.0",
+    "title": "Card probe, older line",
+    "description": "Older line, patched: blood level of the MELAS variant m.3243A>G",
+    "license": "CC-BY-SA-4.0"
+   },
+   "readme": "# Card probe, the newer line\n\nA polygon rehearsal by the tester seat: which version a module card describes.\n",
+   "versions": [
+    [
+     "0.1.0",
+     false
+    ],
+    [
+     "0.2.0",
+     true
+    ]
+   ],
+   "search": [
+    {
+     "latest_version": null,
+     "title": "Card probe, older line",
+     "license": "CC-BY-SA-4.0"
+    }
+   ]
+  }
+ ]
+}

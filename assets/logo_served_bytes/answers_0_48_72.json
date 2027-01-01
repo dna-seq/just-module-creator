@@ -1,0 +1,380 @@
+[
+ {
+  "step": "a first",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/a"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/a.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0"
+   }
+  }
+ },
+ {
+  "step": "b repeat",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/a"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/a.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0"
+   }
+  }
+ },
+ {
+  "step": "c other version",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.2.0",
+   "dest": "work/a"
+  },
+  "answer": {
+   "success": false,
+   "message": "Nothing was written: work/a already holds files that differ from this download (6 it would overwrite: `heteroplasmy.csv`, `heteroplasmy.parquet`, `licensing.csv`, `manifest.json`, `sources.parquet`, `verification.json`; 2 not in this download: `logo.png`, `logs/authoring.log`). They may be another version's, or edits of yours. Download into a new or empty folder; `compare_modules` then says how the two modules' tables differ.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.2.0",
+    "would_overwrite": [
+     "heteroplasmy.csv",
+     "heteroplasmy.parquet",
+     "licensing.csv",
+     "manifest.json",
+     "sources.parquet",
+     "verification.json"
+    ],
+    "not_in_this_download": [
+     "logo.png",
+     "logs/authoring.log"
+    ]
+   }
+  }
+ },
+ {
+  "step": "d edited csv",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/a"
+  },
+  "answer": {
+   "success": false,
+   "message": "Nothing was written: work/a already holds files that differ from this download (1 it would overwrite: `heteroplasmy.csv`). They may be another version's, or edits of yours. Download into a new or empty folder; `compare_modules` then says how the two modules' tables differ.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0",
+    "would_overwrite": [
+     "heteroplasmy.csv"
+    ],
+    "not_in_this_download": []
+   }
+  }
+ },
+ {
+  "step": "e missing file, .git",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/a"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/a.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0"
+   }
+  }
+ },
+ {
+  "step": "f artifact only into full",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/a",
+   "include_inputs": "False"
+  },
+  "answer": {
+   "success": false,
+   "message": "Nothing was written: work/a already holds files that differ from this download (6 not in this download: `heteroplasmy.csv`, `licensing.csv`, `module_spec.yaml`, `resolution.csv`, `studies.csv`, `verification.json`). They may be another version's, or edits of yours. Download into a new or empty folder; `compare_modules` then says how the two modules' tables differ.",
+   "data": {
+    "dest": "work/a",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0",
+    "would_overwrite": [],
+    "not_in_this_download": [
+     "heteroplasmy.csv",
+     "licensing.csv",
+     "module_spec.yaml",
+     "resolution.csv",
+     "studies.csv",
+     "verification.json"
+    ]
+   }
+  }
+ },
+ {
+  "step": "g artifact only, empty",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/g",
+   "include_inputs": "False"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/g.",
+   "data": {
+    "dest": "work/g",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0"
+   }
+  }
+ },
+ {
+  "step": "h then with inputs",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "dest": "work/g"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/g.",
+   "data": {
+    "dest": "work/g",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.1.0"
+   }
+  }
+ },
+ {
+  "step": "i 0.2.0 clean",
+  "tool": "registry_download",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.2.0",
+   "dest": "work/i"
+  },
+  "answer": {
+   "success": true,
+   "message": "Downloaded and verified into work/i.",
+   "data": {
+    "dest": "work/i",
+    "target": "test",
+    "canonical_id": "test-sheep/test_logo_served@0.2.0"
+   }
+  }
+ },
+ {
+  "step": "i2",
+  "tool": "verify_artifact",
+  "args": {
+   "module_dir": "work/i"
+  },
+  "answer": {
+   "verified": true,
+   "module_dir": "work/i",
+   "artifact_digest": "sha256:0f46b20161b5496a17bcf2533426016922f839025298a1f24536ddecfed9759f",
+   "canonical_id": "test-sheep/test_logo_served@0.2.0",
+   "signature_checked": false,
+   "checked": [
+    "artifact files (3) and artifact.digest",
+    "inputs (3 of 3 on disk)",
+    "derived (3 of 3 on disk)",
+    "readme"
+   ],
+   "not_checked": {
+    "identity": "canonical_id, curator, authors and the rest of the manifest are in no hash; a signature covers artifact.digest only"
+   },
+   "message": "Every file listed in `checked` re-hashed and the digest recomputed. The SIGNATURE was not checked — pass public_key to check it."
+  }
+ },
+ {
+  "step": "F347 same bytes",
+  "tool": "registry_publish",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "spec_dir": "s1",
+   "changelog": "recheck, expected refusal"
+  },
+  "answer": {
+   "success": false,
+   "message": "the polygon (https://module-polygon.just-dna.life) refused the publish: HTTP 409: version_exists `version_exists`: this module already has a version with that number, a yanked one included. An earlier try of this same publish whose answer was lost may have landed: `compare_to_published` with this namespace, name and version and target=\"test\" tells. It landed if `content` and every one of `files` read the same; `content` alone also matches an older version with the same rows, and a README's text is not compared. Otherwise publish under another number, or free this one with `registry_delete_version`.",
+   "data": {
+    "target": "test",
+    "errors_summary": null
+   }
+  }
+ },
+ {
+  "step": "F347 way to tell, same",
+  "tool": "compare_to_published",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "spec_dir": "s1"
+  },
+  "answer": {
+   "canonical_id": "test-sheep/test_logo_served@0.1.0",
+   "content": "same",
+   "files": [
+    {
+     "name": "heteroplasmy.csv",
+     "verdict": "same",
+     "local_sha256": "sha256:e3626d88a3c90e5f550d9288f504605a0c005655804d01d90ac048284097ad6f",
+     "published_sha256": "sha256:e3626d88a3c90e5f550d9288f504605a0c005655804d01d90ac048284097ad6f"
+    },
+    {
+     "name": "module_spec.yaml",
+     "verdict": "same",
+     "local_sha256": "sha256:018d1761574efb8dee04f979f4fbe72405c0898a7d2508b482a223d4bc760f0b",
+     "published_sha256": "sha256:018d1761574efb8dee04f979f4fbe72405c0898a7d2508b482a223d4bc760f0b"
+    },
+    {
+     "name": "studies.csv",
+     "verdict": "same",
+     "local_sha256": "sha256:66d2b3e249299568bb04ad50ce2da2e57a8d926ba8d2d7a182d44993fd81074e",
+     "published_sha256": "sha256:66d2b3e249299568bb04ad50ce2da2e57a8d926ba8d2d7a182d44993fd81074e"
+    }
+   ]
+  }
+ },
+ {
+  "step": "F347 other rows",
+  "tool": "registry_publish",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "spec_dir": "s2",
+   "changelog": "recheck, expected refusal"
+  },
+  "answer": {
+   "success": false,
+   "message": "the polygon (https://module-polygon.just-dna.life) refused the publish: HTTP 409: version_exists `version_exists`: this module already has a version with that number, a yanked one included. An earlier try of this same publish whose answer was lost may have landed: `compare_to_published` with this namespace, name and version and target=\"test\" tells. It landed if `content` and every one of `files` read the same; `content` alone also matches an older version with the same rows, and a README's text is not compared. Otherwise publish under another number, or free this one with `registry_delete_version`.",
+   "data": {
+    "target": "test",
+    "errors_summary": null
+   }
+  }
+ },
+ {
+  "step": "F347 way to tell, other",
+  "tool": "compare_to_published",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheep",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "spec_dir": "s2"
+  },
+  "answer": {
+   "canonical_id": "test-sheep/test_logo_served@0.1.0",
+   "content": "moved",
+   "files": [
+    {
+     "name": "heteroplasmy.csv",
+     "verdict": "moved",
+     "local_sha256": "sha256:4632d3cc576c1dd196157edcfff35fecfddb80472b7a1cb7dde6d2502c503ace",
+     "published_sha256": "sha256:e3626d88a3c90e5f550d9288f504605a0c005655804d01d90ac048284097ad6f"
+    },
+    {
+     "name": "module_spec.yaml",
+     "verdict": "same",
+     "local_sha256": "sha256:018d1761574efb8dee04f979f4fbe72405c0898a7d2508b482a223d4bc760f0b",
+     "published_sha256": "sha256:018d1761574efb8dee04f979f4fbe72405c0898a7d2508b482a223d4bc760f0b"
+    },
+    {
+     "name": "studies.csv",
+     "verdict": "same",
+     "local_sha256": "sha256:66d2b3e249299568bb04ad50ce2da2e57a8d926ba8d2d7a182d44993fd81074e",
+     "published_sha256": "sha256:66d2b3e249299568bb04ad50ce2da2e57a8d926ba8d2d7a182d44993fd81074e"
+    }
+   ]
+  }
+ },
+ {
+  "step": "F345",
+  "tool": "registry_publish",
+  "args": {
+   "target": "test",
+   "namespace": "test-sheepfold-pgx",
+   "name": "test_logo_served",
+   "version": "0.1.0",
+   "spec_dir": "s1",
+   "changelog": "recheck, expected refusal"
+  },
+  "answer": {
+   "success": false,
+   "message": "the polygon (https://module-polygon.just-dna.life) refused the publish: HTTP 409: {'error': 'duplicate_content', 'errors': ['identical module data already published as: test-sheep/test_logo_served@0.1.0'], 'warnings': [], 'info': []} `duplicate_content`: what is named above already holds these exact authored rows, and the registry takes one set of rows under one name. On the polygon that claim can be freed: if you no longer need them, delete every version named with `registry_delete_version` and publish again. Or publish this as a new version of the module that holds them.",
+   "data": {
+    "target": "test",
+    "errors_summary": null
+   }
+  }
+ },
+ {
+  "step": "F344",
+  "tool": "registry_create_org",
+  "args": {
+   "name": "test-sheepfold-f344",
+   "target": "test"
+  },
+  "answer": {
+   "success": true,
+   "message": "Created the organisation test-sheepfold-f344 on the polygon (https://module-polygon.just-dna.life); you own it. 'test-sheepfold-f344' is spelled as test data, so the operator's `purge-test-data` sweep would delete this organisation, with its memberships. That suits a rehearsal; one to keep needs a name without the prefix.",
+   "data": {
+    "org": "test-sheepfold-f344",
+    "owner": "sheep",
+    "target": "test"
+   }
+  }
+ }
+]

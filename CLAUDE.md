@@ -481,7 +481,7 @@ operator's sweep, a build hook, or only a deployment calls it. Say which.
   - **A search can't be floored, so anchor it**: check the name you're most sure of first; if it's
     missing, the instrument is wrong, not the subject.
 - **Never claim a test "would have caught" a bug** without running it against the buggy code: `uv run python scripts/red_against_head.py FILE... -- <pytest args>` runs it against
-  HEAD's version of the files and puts them back.
+  HEAD's version of the files and puts them back; `--ref COMMIT` takes an older version, for a fix already committed.
 - `from conftest import ...`, not `from tests.conftest import ...` — a dependency ships a `tests`
   package that shadows ours.
 - **Never mark a test `@pytest.mark.anyio`.** `asyncio_mode = "auto"` already runs every
@@ -957,9 +957,14 @@ answers a question over a number written here.*
   are their own series. `modules_dogfooding` is not our repo.
 - **Validate a new offline signal against those real corpora**, and say what it reproduced. A signal
   measured only against your own fixture is measured against yourself.
-- **The old no-machine-quote rule produced title-as-quote on 3668 of 3668 published rows** in the four
-  `antonkulaga/*` modules — one title per PMID, so `quotes_found` reported full coverage while
-  witnessing nothing (`S54`). The calibration case for any rule that refuses instead of attributing.
+- **The old no-machine-quote rule produced title-as-quote on 3668 of 3668 rows** of a local copy of
+  the four `antonkulaga/*` modules — one title per PMID, so `quotes_found` would report full coverage
+  while witnessing nothing (`S54`). **No public version carries one**: just-dna-curation compared every
+  quote of all 338 public versions with its PubMed title on 2026-12-30 and found none; which copy was
+  measured on 2026-08-20 is unrecorded, so never call these rows published. **Where they came from**
+  (Anton, relayed by just-dna-curation's lead, 2026-12-30): a very old version, made when human-curated
+  modules without quotes were moved into the format; migration history, not how modules are curated
+  now. Never cite them as a curation failure (he asked they be left out of the Catalyst proposal). The calibration case for any rule that refuses instead of attributing.
 - **Benchmark isolation**: `CLAUDE.md`, the memory index and skills reach a subagent unasked — check an
   isolation clause against all of them, ban **listing** as well as reading, and verify from the
   transcript's `tool_use` blocks, not the self-report. Runbook: `docs/BENCHMARKING.md`.

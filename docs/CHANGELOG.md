@@ -5,6 +5,15 @@ on our side, so agents in sibling repos are not surprised.
 
 ## [Unreleased]
 
+- **`module-revise` says what the card shows on registry 0.45.3 (F346).** Title, description and licence follow the
+  latest version, whichever was published last, so a patch to an older line no longer changes them. Only the README
+  stays behind when the latest version is yanked or deleted; the skill names `registry_amend_readme` for it. The
+  README guide no longer says the last publish wins.
+- **The texts on `test-` account names say what the registry now warns about itself (F343):** a rename, and not a
+  registration.
+
+## [0.48.72] — 2026-12-30
+
 - **The cleanup sentence for an organisation speaks of an organisation (F344).** `registry_create_org` called it
   an account with keys, and told a rehearsal organisation on the polygon to drop the prefix that gets it collected.
 - **`trace_module` says which spec does not load** instead of passing a raw error on when a table does not
@@ -23,6 +32,10 @@ on our side, so agents in sibling repos are not surprised.
   `dest` as it found it and answered "verified", so a table a later version withdrew stayed and compiled in. A
   folder holding a file the download would change, or one it does not bring, is now refused with both lists and
   nothing is written; repeating a download unedited still works, and a hidden name at the top (`.git`) is not counted.
+
+- **The 3668 title-quotes are no longer called published (Anton).** They were in a local copy of four modules
+  converted from older ones; no public version carries one. The skills that cited them now say so, and the rule
+  is unchanged: a title is never a `provenance_quote`.
 
 ## [0.48.71] — 2026-12-29
 

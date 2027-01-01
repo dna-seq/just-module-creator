@@ -208,10 +208,12 @@ def polygon_naming_note(
 def account_purge_note(handle: str) -> str | None:
     """What an operator's sweep does to a person's account spelled as test data.
 
-    F343. The registry checks a ``test-`` handle on production only, and on the polygon it
-    answers a rename into one with no warning, while ``services.purge`` selects accounts by
-    their **current** handle on whichever instance it is run. Our own advice to prefix a
-    rehearsal is about namespaces and modules, and reads as if it covered the account too.
+    F343. The registry checks a ``test-`` handle on production only, while ``services.purge``
+    selects accounts by their **current** handle on whichever instance it is run. From 0.45.3 a
+    rename into the prefix warns on the polygon too (S52, ``report["warnings"]``), a registration
+    still does not, and neither says what the prefix is for, so this note stays. Our own advice
+    to prefix a rehearsal is about namespaces and modules, and reads as if it covered the
+    account too.
     """
     if not is_test_namespace(handle):
         return None

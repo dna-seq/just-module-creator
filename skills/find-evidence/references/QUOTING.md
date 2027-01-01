@@ -1,10 +1,9 @@
 # What may honestly go in `provenance_quote`
 
-> **The part of finding evidence most likely to be got wrong, and the one with a measured cost.**
-> The rule that used to forbid a machine-located quote did not produce human-read quotes — it produced
-> **3668 published rows carrying the article's title**, which passes `quotes_found` every time because
-> a title is always in its own fulltext. Full coverage, witnessing nothing. What replaces it is
-> attribution, not abstention.
+> **The part of finding evidence most likely to be got wrong.** A quote that is the article's title
+> passes `quotes_found` every time, because a title is always in its own fulltext. Full coverage,
+> witnessing nothing. The rule is attribution, not abstention: an agent may locate a passage, and
+> says it did.
 
 **Contents.** The four rules and their sub-cases, then the counters and what each can and cannot prove:
 
@@ -39,10 +38,10 @@ witness.
 
 The general signature, and it is worth checking your own work against: **one identical string
 across every row citing a PMID is not a located passage.** A real passage varies with the claim,
-because different rows cite the same paper for different findings. Measured on the four published
-`antonkulaga/*` modules — 3668 rows, 81 PMIDs, exactly one distinct quote per PMID, and every one of
-them the article's title verbatim (`F42` / upstream `S54`). That is what a rule against
-machine-located quotes produced when it met an author who needed the column filled.
+because different rows cite the same paper for different findings. The shape was
+seen on a local copy of four modules converted from older human-curated ones that had no quotes:
+3668 rows, 81 PMIDs, exactly one distinct quote per PMID, every one the article's title verbatim.
+No public version carries one; it is migration history, not a curation failure.
 
 ### 2. Choose a grain and hold it
 
@@ -186,7 +185,7 @@ useful, because it catches a quote filed against the wrong PMID.
 | `fetch_fulltext` output for that same PMID | **yes** | citation pairing only — say so |
 
 Say the consequence out loud in the module's log or README. Never use it as a reason not to quote:
-the alternative that rule actually produced was 3668 titles.
+an empty column, or a title standing in for a passage, says less than an attributed quote.
 
 **And never write a passage that is not verbatim in the retrieved text.** A fabricated quote is a
 fabricated quote whoever typed it. `quote_matches` is whitespace- and case-insensitive literal
