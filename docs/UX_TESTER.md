@@ -199,7 +199,7 @@ was.
 (`assets/older_line_rewrites_card` section 4); the README alone stays behind after a yank or a delete of the latest.
 The lead owes `module-revise`'s bullet; recheck its wording in the release that carries it. After the restart at 00:51Z
 the host gave up on this session's plugin server, so the run went over the installed 0.48.72's own stdio.
-The seat's watchdog was dark from 00:51Z to about 02:05Z and is lit again (kit #2385): the machine's `serve` process kept
+The seat's watchdog was dark from 00:51Z to about 02:05Z and is lit again (kit #2385, fixed in v0.8.48): the machine's `serve` process kept
 the account for ten minutes after a timed-out add, and only the next prompt tried again.
 
 **State, 2026-12-31 21:10Z. Nothing is half done.** Both registries are still 0.45.2, so F346's rerun waits.
@@ -305,7 +305,9 @@ created on production and that this plugin refuses the `test-` namespace.
 
 **Next, in order:**
 
-1. **Recheck `module-revise`'s card bullet** once the lead rewrites it for registry 0.45.3 (F346).
+1. **Recheck `module-revise`'s card bullet and `references/readme.md`** in the release after 0.48.72 (F346). The lead's
+   rewrite is on main, 3d511ea1, unreleased; read on 2027-01-01 it agrees with section 4 of
+   `assets/older_line_rewrites_card`. Its "display" is the registry's changelog's claim, not measured here.
 2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
    Still unrun: an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
@@ -317,8 +319,8 @@ created on production and that this plugin refuses the `test-` namespace.
    `test-sheep/test_mt3243_heteroplasmy@0.1.0` was deleted on 2026-12-29 and refilled with other rows on 2026-12-30,
    which put its README on that card; its later versions through 0.2.4 are untouched.
    `test-sheep/test_logo_served` 0.1.0 and 0.2.0 stand too.
-   `test-sheep/test_card_older_line@0.2.0` and `test-sheep/test_card_after_yank` (0.2.0 yanked) stand with their cards
-   wrong, as F346's evidence.
+   `test-sheep/test_card_older_line@0.2.0` and `test-sheep/test_card_after_yank` (0.2.0 yanked) stand; registry 0.45.3
+   corrected their cards, the README of the second excepted.
 
 **What this stretch taught, beyond the findings.** A registry claim is dated by the **instance**, not by
 our release: F340's `.jpg` arm was accepted at 20:33 under registry 0.45.1 and refused at 21:05 under
