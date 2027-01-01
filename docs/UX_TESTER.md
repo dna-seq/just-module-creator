@@ -199,6 +199,9 @@ was.
 (`assets/older_line_rewrites_card` section 4); the README alone stays behind after a yank or a delete of the latest.
 The lead owes `module-revise`'s bullet; recheck its wording in the release that carries it. After the restart at 00:51Z
 the host gave up on this session's plugin server, so the run went over the installed 0.48.72's own stdio.
+**This seat's watchdog is dark since 00:51Z**: the machine's `serve` process holds its account (kit #2385, the bosun
+told). Until it is freed nothing wakes the seat: read the inbox at every prompt, and do not run `stop tester` (read in
+the code: it drops the claim and leaves the lock).
 
 **State, 2026-12-31 21:10Z. Nothing is half done.** Both registries are still 0.45.2, so F346's rerun waits.
 `registry_unyank` against the card **holds** (`assets/older_line_rewrites_card` section 3), and that module was yanked
