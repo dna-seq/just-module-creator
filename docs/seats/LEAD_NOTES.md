@@ -20,24 +20,19 @@ a finished block goes, its line in `LEAD_DIARY.md` stays. Everything written her
   `docs/`, none lists `assets/` whole, every fixture directory read is named in code. The recorder's `docs` row for
   `test_first_install.py` is a relative name from its throwaway `.venv` being deleted. Child processes are not recorded.
 
-- **0.16 is built on `build/adopt-0.16`, its ledger exits 0 at upstream `6513ab5a`** (`5b683bcb`, pushed; worktree
-  `.worktrees/build-adopt-0.16`, locked). Review round 1 (RM775 to RM784, RM786 to RM790) is carried, `ancestry_site_allele`
-  and the two passages that hedged included. **Nothing of it is on `main` and its pins must never be**:
-  `[tool.uv.sources]` to upstream's branch plus `override-dependencies`, because registry 0.45 caps format below 0.16.
-- **RM674 left 0.16 for 0.17** (upstream, 656741617, 2026-12-30): its text is out of the branch. RM785, on their branch after
-  `6513ab5a`, sits on top of it, so neither is built on. The branch stays at `6513ab5a` until upstream names the revised
-  note's commit; a second review round is running there (RM808).
-- **One red on that branch, expected**: `test_the_contract_libraries_are_pinned_to_one_minor_any_patch`, because the
-  enricher sits on 0.15.3 beside format and compiler on 0.16 until the cut moves it. **Do not loosen it.** Full suite on
-  `5b683bcb` (2026-12-30): 1919 passed, 1 skipped, that one failed. A second red there is a real one.
+- **0.16 is built on `build/adopt-0.16` at the final cut** (`9592bc71`, pushed 2027-01-01; worktree
+  `.worktrees/build-adopt-0.16`, locked): format `701589e0` and registry 0.46's client `94cb78c`, both ledgers exit 0
+  (`INTEGRATION_0_16.md`, `REGISTRY_0_46.md`). Affected tests, ruff and pyright pass; **the full suite was started there
+  at about 12:15 CET, its verdict in that worktree's `data/interim/suite_*.exit`**. No red is expected any more: the
+  contract pin is green since the cut. **Its git sources and `override-dependencies` must never reach `main`.**
+- **Nothing it enriches goes to a registry on 0.45**: a 0.15 compiler cannot read a 0.16 `resolution.csv`.
 
 ## Next, in order
 
-1. **0.16 at the cut** (upstream's estimate about 2027-01-05, as of 2027-01-01 02:10 CET; it adds RM808), `unattended`, `RM188`: read
-   upstream's note again at the tag the lock installs, diff it against `6513ab5a`, move the ledger's `Read at:` to that
-   tag, raise the three floors on a branch cut from `main` (dropping the git sources and the override), and let the pin
-   test go green by itself. Only then may a release say "adopted". Registry 0.46 (planned about 2027-01-05, alone by 01-10 if 0.16 is late) refuses a `test-`
-   handle on production: reread the register and organisation texts that say production accepts one.
+1. **The 0.16 release** (`RM188`), on two events the liaison names: PyPI serves format 0.16.0, and registry 0.46 is on
+   both instances. Then read both notes at their tags, move both `Read at:` lines, raise the four floors without the
+   git sources and the override, merge to `main`, fold the changelog's "With registry 0.46" block into the release, and
+   release. It carries the 0.45.3 texts on `main` too; tell the tester (F346's wording, F341, F337).
 2. **From 2027-01-05:** RM164 (each badge waits on its owner's ✅ and production token), RM16, RM24, RM25; each state
    line in `docs/ROADMAP.md` says what to look at.
 3. **RM32** needs a sitting with the person (a live run on each host).
