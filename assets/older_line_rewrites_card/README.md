@@ -75,8 +75,21 @@ original rows are held by `test_card_after_yank@0.1.0`) and a README naming its 
 | yank it again | 0.1.0 | 0.1.0's | **0.2.0's** |
 
 `registry_search` gave the same title and licence as the card each time. **F346 is fixed.** The README half is the
-registry's documented behaviour (their 0.45.3 changelog), with the amend as its way out. Not read: `icon`, `color`,
-`genome_build`, `owner`, production.
+registry's documented behaviour (their 0.45.3 changelog), with the amend as its way out. Not read: `genome_build`
+and `owner` with differing values (every spec here has one build and one owner), production.
+
+**Icon and colour, 2027-01-02 04:46 UTC** (same plugin and registry; `answers_display.json`), with `spec_0_1_1/` given
+another icon and colour per version. They follow `latest_version` too:
+
+| step | `latest_version` | icon, colour on the card |
+|---|---|---|
+| before | 0.2.0 | database, #6435c9 (0.2.0's) |
+| publish 0.4.0 (heart, #db2828) | 0.4.0 | heart, #db2828 |
+| publish 0.1.2 (leaf, #21ba45) | 0.4.0 | heart, #db2828 |
+| delete 0.1.2 | 0.4.0 | heart, #db2828 |
+| delete 0.4.0 | 0.2.0 | database, #6435c9 |
+
+The README stayed 0.4.0's after that last delete, as above, and was amended back to 0.2.0's.
 
 ## Reproduce
 

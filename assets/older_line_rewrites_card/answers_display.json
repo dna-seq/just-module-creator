@@ -1,0 +1,157 @@
+[
+ {
+  "step": "before",
+  "card": {
+   "latest_version": "0.2.0",
+   "title": "Card probe, current line",
+   "icon": "database",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, the current line\n\nA polygon reh",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ]
+  ]
+ },
+ {
+  "step": "publish 0.4.0",
+  "success": true,
+  "message": "Published test-sheep/test_card_older_line@0.4.0 to the polygon (https://module-polygon.just-dna.life). Its page: https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_card_older_line — give the author this link. Identity recorded in published.json; commit it with the spec. This was a rehearsal on the polygon, not a release: publish again with target=\"prod\" when it is right, and delete this one with `registry_delete_version` so the data is free to publish again here."
+ },
+ {
+  "step": "after publishing 0.4.0",
+  "card": {
+   "latest_version": "0.4.0",
+   "title": "Card probe, older line",
+   "icon": "heart",
+   "icon_set": "fomantic",
+   "color": "#db2828",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, README of 0.4.0\n\nA polygon rehe",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ],
+   [
+    "0.4.0",
+    false
+   ]
+  ]
+ },
+ {
+  "step": "publish 0.1.2",
+  "success": true,
+  "message": "Published test-sheep/test_card_older_line@0.1.2 to the polygon (https://module-polygon.just-dna.life). Its page: https://module-polygon.just-dna.life/ui/#/m/test-sheep/test_card_older_line — give the author this link. Identity recorded in published.json; commit it with the spec. This was a rehearsal on the polygon, not a release: publish again with target=\"prod\" when it is right, and delete this one with `registry_delete_version` so the data is free to publish again here."
+ },
+ {
+  "step": "after publishing 0.1.2",
+  "card": {
+   "latest_version": "0.4.0",
+   "title": "Card probe, older line",
+   "icon": "heart",
+   "icon_set": "fomantic",
+   "color": "#db2828",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, README of 0.4.0\n\nA polygon rehe",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ],
+   [
+    "0.4.0",
+    false
+   ],
+   [
+    "0.1.2",
+    false
+   ]
+  ]
+ },
+ {
+  "step": "delete 0.1.2",
+  "success": true,
+  "message": "Deleted test-sheep/test_card_older_line@0.1.2 from the polygon (https://module-polygon.just-dna.life). The version number and the content claim are both free again. `published.json` still records the rehearsal — that is the history, not a live claim."
+ },
+ {
+  "step": "after deleting 0.1.2",
+  "card": {
+   "latest_version": "0.4.0",
+   "title": "Card probe, older line",
+   "icon": "heart",
+   "icon_set": "fomantic",
+   "color": "#db2828",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, README of 0.4.0\n\nA polygon rehe",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ],
+   [
+    "0.4.0",
+    false
+   ]
+  ]
+ },
+ {
+  "step": "delete 0.4.0",
+  "success": true,
+  "message": "Deleted test-sheep/test_card_older_line@0.4.0 from the polygon (https://module-polygon.just-dna.life). The version number and the content claim are both free again. `published.json` still records the rehearsal — that is the history, not a live claim."
+ },
+ {
+  "step": "after deleting 0.4.0",
+  "card": {
+   "latest_version": "0.2.0",
+   "title": "Card probe, current line",
+   "icon": "database",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, README of 0.4.0\n\nA polygon rehe",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ]
+  ]
+ },
+ {
+  "step": "amend 0.2.0's README",
+  "success": true,
+  "message": "Readme replaced on test-sheep/test_card_older_line@0.2.0 at the polygon (https://module-polygon.just-dna.life). No version was spent and the artifact digest is unchanged — the readme is outside it."
+ },
+ {
+  "step": "after amending",
+  "card": {
+   "latest_version": "0.2.0",
+   "title": "Card probe, current line",
+   "icon": "database",
+   "icon_set": "fomantic",
+   "color": "#6435c9",
+   "genome_build": "GRCh38",
+   "owner": "sheep"
+  },
+  "readme": "# Card probe, the current line\n\nA polygon reh",
+  "versions": [
+   [
+    "0.2.0",
+    false
+   ]
+  ]
+ }
+]

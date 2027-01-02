@@ -307,7 +307,8 @@ created on production and that this plugin refuses the `test-` namespace.
 
 1. **Recheck `module-revise`'s card bullet and `references/readme.md`** in the release after 0.48.72 (F346). The lead's
    rewrite is on main, 3d511ea1, unreleased; read on 2027-01-01 it agrees with section 4 of
-   `assets/older_line_rewrites_card`. Its "display" is the registry's changelog's claim, not measured here.
+   `assets/older_line_rewrites_card`. Its "display" holds too: icon and colour
+   measured on 2027-01-02 (the same asset).
 2. **The next probe is the tester's to pick.** The logo's served bytes are done (`assets/logo_served_bytes`).
    Still unrun: an applied rename, which stays **U22**.
 3. **Desk #1393** waits on the person (Codex sign-in and `/hooks`), deadline 2027-01-03. Default on
