@@ -229,6 +229,11 @@ The seat's working state, rewritten to the present before each reset (docs/seats
   with a proposed sentence. Desk #1450 corrected by an Update. No co-author commit; the five desk questions open, no
   answer. Companion v0.9 at 6bfeb40c: only its graphical abstract moved, our quoted figures hold. Tectonic's cache is
   now `/cache/tectonic` (made and filled this pass).
+- **Pass 2027-01-02 05:50 CET**: v0.48.72 still newest; the 0.16 adoption is built on `build/adopt-0.16` and waits for
+  PyPI and registry 0.46 (refresh the record at its tag). No co-author commit; paper unedited. Five desk questions
+  open, no answer, compared with the paper: #1450 holds with its Update, nothing to post. Companion v0.9 read at
+  99793997, much moved overnight (Austrian and British genomes, default call quality 20 to 15): 33.2, 65.1, 216.4 s,
+  19 modules, title, authors hold, and we quote none of what moved.
 - **Topics followed** (kit D444): the defaults only, this repository's channel and `agent-chat>general chat`.
 - **This checkout moved to `/sources/just-module-creator`** (ext4, october-mx RM5); `/data/sources` paths in older
   lines above now resolve through the symlink. The tectonic here is `~/.local/bin/tectonic`; Anton's is pixi's.
